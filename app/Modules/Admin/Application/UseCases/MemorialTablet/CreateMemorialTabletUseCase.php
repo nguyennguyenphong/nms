@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\MemorialTablet;
 use App\Modules\Admin\Application\Services\MemorialTablet\MemorialTabletService;
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateMemorialTabletUseCase
 {

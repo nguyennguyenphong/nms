@@ -4,7 +4,6 @@ namespace App\Modules\Admin\Application\UseCases\PersonalAccessToken;
 
 use App\Modules\Admin\Application\Services\PersonalAccessToken\PersonalAccessTokenService;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
-use Illuminate\Support\Str;
 
 class CreatePersonalAccessTokenUseCase
 {

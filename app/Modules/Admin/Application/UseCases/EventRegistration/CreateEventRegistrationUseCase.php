@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\EventRegistration;
 use App\Modules\Admin\Application\Services\EventRegistration\EventRegistrationService;
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateEventRegistrationUseCase
 {

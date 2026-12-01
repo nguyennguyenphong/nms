@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleTag;
 use App\Modules\Admin\Application\Services\TempleTag\TempleTagService;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateTempleTagUseCase
 {

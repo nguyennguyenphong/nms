@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleHistoryTimeline;
 use App\Modules\Admin\Application\Services\TempleHistoryTimeline\TempleHistoryTimelineService;
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateTempleHistoryTimelineUseCase
 {

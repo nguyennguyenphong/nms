@@ -9,7 +9,6 @@ class TempleScriptureCategory
 {
     private int $id;
 
-
     private ?int $parent_id;
 
     private string $scripture_category_name;
@@ -39,8 +38,6 @@ class TempleScriptureCategory
     private ?string $created_name;
 
     private ?string $updated_name;
-
-
 
     private ?string $parent_name;
 

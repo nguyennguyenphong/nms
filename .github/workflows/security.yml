@@ -1,3 +1,4 @@
+
 name: NMS Security Analysis
 
 on:
@@ -15,13 +16,13 @@ concurrency:
 
 permissions:
   contents: read
-  security-events: write
-  actions: read
 
 jobs:
   secret-scan:
     name: Secret Leak Detection
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Check out full history
         uses: actions/checkout@v6
@@ -40,14 +41,14 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v6
 
-      - name: Set up PHP 8.5
+      - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
           coverage: none
           tools: composer:v2
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -60,11 +61,14 @@ jobs:
 
   codeql:
     name: CodeQL Static Analysis
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [php, javascript-typescript]
+
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
     steps:
       - name: Check out source
         uses: actions/checkout@v6
@@ -72,10 +76,10 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
+          languages: javascript-typescript, actions
           queries: security-extended,security-and-quality
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
         with:
-          category: /language:${{ matrix.language }}
+          category: /language:javascript-typescript-and-actions

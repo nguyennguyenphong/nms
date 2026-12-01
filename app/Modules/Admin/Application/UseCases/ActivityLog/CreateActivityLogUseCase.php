@@ -4,7 +4,6 @@ namespace App\Modules\Admin\Application\UseCases\ActivityLog;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
-use Illuminate\Support\Str;
 
 class CreateActivityLogUseCase
 {

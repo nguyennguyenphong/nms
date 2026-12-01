@@ -3,22 +3,21 @@
 namespace App\Modules\Admin\Application\UseCases\Permissions;
 
 use App\Modules\Admin\Application\Services\Permission\PermissionService;
-use App\Modules\Admin\Domain\Entities\Permissions as PermissionsEntity;
+use App\Modules\Admin\Domain\Entities\Permission as PermissionEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreatePermissionsUseCase
 {
     protected PermissionService $service;
 
-    public function __construct(PermissionsService $service)
+    public function __construct(PermissionService $service)
     {
         $this->service = $service;
     }
 
-    public function execute(array $data): PermissionsEntity
+    public function execute(array $data): PermissionEntity
     {
-        $entity = PermissionsEntity::create(
+        $entity = PermissionEntity::create(
             permission_name: isset($data['permission_name']) ? $data['permission_name'] : null,
             description: isset($data['description']) ? $data['description'] : null,
             resource: isset($data['resource']) ? $data['resource'] : null,

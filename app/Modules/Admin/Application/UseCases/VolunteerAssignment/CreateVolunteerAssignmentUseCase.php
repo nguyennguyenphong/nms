@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\VolunteerAssignment;
 use App\Modules\Admin\Application\Services\VolunteerAssignment\VolunteerAssignmentService;
 use App\Modules\Admin\Domain\Entities\VolunteerAssignment as VolunteerAssignmentEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateVolunteerAssignmentUseCase
 {

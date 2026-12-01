@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleMedia;
 use App\Modules\Admin\Application\Services\TempleMedia\TempleMediaService;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateTempleMediaUseCase
 {

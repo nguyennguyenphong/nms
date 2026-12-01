@@ -4,7 +4,6 @@ namespace App\Modules\Admin\Application\UseCases\EmailSubscriber;
 
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
-use Illuminate\Support\Str;
 
 class CreateEmailSubscriberUseCase
 {

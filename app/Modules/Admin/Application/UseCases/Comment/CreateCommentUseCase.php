@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\Comment;
 use App\Modules\Admin\Application\Services\Comment\CommentService;
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateCommentUseCase
 {

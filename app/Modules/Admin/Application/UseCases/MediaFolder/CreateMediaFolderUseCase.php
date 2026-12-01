@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\MediaFolder;
 use App\Modules\Admin\Application\Services\MediaFolder\MediaFolderService;
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateMediaFolderUseCase
 {

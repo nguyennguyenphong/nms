@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\Faq;
 use App\Modules\Admin\Application\Services\Faq\FaqService;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateFaqUseCase
 {

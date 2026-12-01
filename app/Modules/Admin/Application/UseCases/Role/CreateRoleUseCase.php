@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\Role;
 use App\Modules\Admin\Application\Services\Role\RoleService;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateRoleUseCase
 {

@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\Model;
 use App\Modules\Admin\Application\Services\Model\ModelService;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateModelUseCase
 {

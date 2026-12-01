@@ -7,7 +7,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryIn
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Support\Str;
 
 class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
 {

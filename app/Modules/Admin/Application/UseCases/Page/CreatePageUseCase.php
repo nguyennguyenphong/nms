@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\Page;
 use App\Modules\Admin\Application\Services\Page\PageService;
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreatePageUseCase
 {

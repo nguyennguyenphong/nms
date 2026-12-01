@@ -6,7 +6,6 @@ use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateUserUseCase
 {

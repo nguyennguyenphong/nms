@@ -4,7 +4,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleNotificationLog;
 
 use App\Modules\Admin\Application\Services\TempleNotificationLog\TempleNotificationLogService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
-use Illuminate\Support\Str;
 
 class CreateTempleNotificationLogUseCase
 {

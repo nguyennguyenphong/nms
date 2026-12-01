@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\VolunteerTeam;
 use App\Modules\Admin\Application\Services\VolunteerTeam\VolunteerTeamService;
 use App\Modules\Admin\Domain\Entities\VolunteerTeam as VolunteerTeamEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateVolunteerTeamUseCase
 {

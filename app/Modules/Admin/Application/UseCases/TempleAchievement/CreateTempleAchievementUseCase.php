@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleAchievement;
 use App\Modules\Admin\Application\Services\TempleAchievement\TempleAchievementService;
 use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateTempleAchievementUseCase
 {

@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\PermissionModel;
 use App\Modules\Admin\Application\Services\PermissionModel\PermissionModelService;
 use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreatePermissionModelUseCase
 {

@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\PrayerRequest;
 use App\Modules\Admin\Application\Services\PrayerRequest\PrayerRequestService;
 use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreatePrayerRequestUseCase
 {

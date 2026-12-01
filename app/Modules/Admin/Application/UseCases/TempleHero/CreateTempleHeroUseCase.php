@@ -5,7 +5,6 @@ namespace App\Modules\Admin\Application\UseCases\TempleHero;
 use App\Modules\Admin\Application\Services\TempleHero\TempleHeroService;
 use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class CreateTempleHeroUseCase
 {
