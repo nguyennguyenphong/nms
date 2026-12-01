@@ -22,7 +22,7 @@ class AdminResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Yêu cầu đặt lại mật khẩu Admin – Chùa Long Khánh',
+            subject: 'Mã OTP đặt lại mật khẩu - '.config('app.name'),
         );
     }
 

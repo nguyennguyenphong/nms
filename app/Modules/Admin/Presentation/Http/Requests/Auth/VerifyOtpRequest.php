@@ -14,7 +14,7 @@ class VerifyOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'otp' => ['required', 'string', 'size:6'],
+            'otp' => ['required', 'string', 'digits:6'],
         ];
     }
 
@@ -22,7 +22,7 @@ class VerifyOtpRequest extends FormRequest
     {
         return [
             'otp.required' => 'Mã OTP không được để trống.',
-            'otp.size' => 'Mã OTP phải có độ dài đúng 6 ký tự.',
+            'otp.digits' => 'Mã OTP phải gồm đúng 6 chữ số.',
         ];
     }
 }

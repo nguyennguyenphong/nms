@@ -11,6 +11,7 @@ use App\Modules\Admin\Presentation\Http\Requests\Auth\VerifyOtpRequest;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class AuthController extends Controller
 {
@@ -34,7 +35,7 @@ class AuthController extends Controller
             return redirect()->route('admin.dashboard.index');
         }
 
-        return view('pages.admin.auth.login');
+        return Inertia::render('admin/auth/login');
     }
 
     public function loginPost(LoginRequest $request)
@@ -79,31 +80,19 @@ class AuthController extends Controller
 
     public function forgotPassword()
     {
-        return view('pages.admin.auth.forgot-password');
+        return Inertia::render('admin/auth/forgot-password');
     }
 
     public function forgotPasswordPost(ForgotPasswordRequest $request)
     {
-        try {
-            $this->authService->sendPasswordResetOtp($request->email);
+        $this->authService->sendPasswordResetOtp(
+            $request->string('email')->toString()
+        );
 
-            return redirect()->route('admin.auth.verifyOtp')->with('toast', [
-                'type' => 'success',
-                'message' => 'Mã xác thực OTP đã được gửi đến email của bạn.',
-            ]);
-        } catch (Exception $e) {
-            if ($e instanceof ValidationException) {
-                return back()->withInput()->withErrors($e->errors())->with('toast', [
-                    'type' => 'error',
-                    'message' => collect($e->errors())->flatten()->first(),
-                ]);
-            }
-
-            return back()->withInput()->with('toast', [
-                'type' => 'error',
-                'message' => 'Lỗi. Vui lòng thử lại',
-            ]);
-        }
+        return redirect()->route('admin.auth.verifyOtp')->with('toast', [
+            'type' => 'success',
+            'message' => 'Nếu email thuộc tài khoản quản trị, mã xác thực sẽ được gửi đến địa chỉ đó.',
+        ]);
     }
 
     public function verifyOtp()
@@ -115,7 +104,9 @@ class AuthController extends Controller
             ]);
         }
 
-        return view('pages.admin.auth.verify-otp');
+        return Inertia::render('admin/auth/verify-otp', [
+            'email' => session('admin_reset_email'),
+        ]);
     }
 
     public function verifyOtpPost(VerifyOtpRequest $request)
@@ -128,73 +119,45 @@ class AuthController extends Controller
             ]);
         }
 
-        try {
-            $this->authService->verifyOtp($email, $request->otp);
+        $this->authService->verifyOtp($email, $request->string('otp')->toString());
 
-            return redirect()->route('admin.auth.confirmPassword')->with('toast', [
-                'type' => 'success',
-                'message' => 'Mã OTP chính xác. Vui lòng đặt mật khẩu mới.',
-            ]);
-        } catch (Exception $e) {
-            if ($e instanceof ValidationException) {
-                return back()->withInput()->withErrors($e->errors())->with('toast', [
-                    'type' => 'error',
-                    'message' => collect($e->errors())->flatten()->first(),
-                ]);
-            }
-
-            return back()->with('toast', [
-                'type' => 'error',
-                'message' => 'Lỗi. Vui lòng thử lại',
-            ]);
-        }
+        return redirect()->route('admin.auth.confirmPassword')->with('toast', [
+            'type' => 'success',
+            'message' => 'Mã OTP chính xác. Vui lòng đặt mật khẩu mới.',
+        ]);
     }
 
     public function confirmPassword()
     {
-        if (! session('admin_reset_email') || ! session('admin_reset_otp_verified')) {
+        if (! $this->authService->canResetPassword()) {
             return redirect()->route('admin.auth.forgotPassword')->with('toast', [
                 'type' => 'error',
                 'message' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
             ]);
         }
 
-        return view('pages.admin.auth.confirm-password');
+        return Inertia::render('admin/auth/confirm-password');
     }
 
     public function confirmPasswordPost(ConfirmPasswordRequest $request)
     {
         $email = session('admin_reset_email');
-        if (! $email || ! session('admin_reset_otp_verified')) {
+        if (! $email || ! $this->authService->canResetPassword()) {
             return redirect()->route('admin.auth.forgotPassword')->with('toast', [
                 'type' => 'error',
                 'message' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
             ]);
         }
 
-        try {
-            $this->authService->resetPassword($email, $request->password);
+        $this->authService->resetPassword($email, $request->string('password')->toString());
 
-            return redirect()->route('admin.auth.login')->with('toast', [
-                'type' => 'success',
-                'message' => 'Đổi mật khẩu thành công. Vui lòng đăng nhập với mật khẩu mới.',
-            ]);
-        } catch (Exception $e) {
-            if ($e instanceof ValidationException) {
-                return back()->withInput()->withErrors($e->errors())->with('toast', [
-                    'type' => 'error',
-                    'message' => collect($e->errors())->flatten()->first(),
-                ]);
-            }
-
-            return back()->with('toast', [
-                'type' => 'error',
-                'message' => 'Lỗi. Vui lòng thử lại',
-            ]);
-        }
+        return redirect()->route('admin.auth.login')->with('toast', [
+            'type' => 'success',
+            'message' => 'Đổi mật khẩu thành công. Vui lòng đăng nhập với mật khẩu mới.',
+        ]);
     }
 
-    public function resendOtp(Request $request)
+    public function resendOtp()
     {
         $email = session('admin_reset_email');
         if (! $email) {
@@ -204,18 +167,11 @@ class AuthController extends Controller
             ]);
         }
 
-        try {
-            $this->authService->sendPasswordResetOtp($email);
+        $this->authService->sendPasswordResetOtp($email);
 
-            return back()->with('toast', [
-                'type' => 'success',
-                'message' => 'Mã xác thực OTP mới đã được gửi đến email của bạn.',
-            ]);
-        } catch (Exception $e) {
-            return back()->with('toast', [
-                'type' => 'error',
-                'message' => 'Lỗi. Vui lòng thử lại',
-            ]);
-        }
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => 'Nếu email thuộc tài khoản quản trị, mã xác thực mới sẽ được gửi đến địa chỉ đó.',
+        ]);
     }
 }

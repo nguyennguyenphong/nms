@@ -2,11 +2,13 @@
 
 namespace App\Modules\Admin\Application\Services\Auth;
 
+use App\Domain\ValueObjects\OtpCode;
 use App\Models\User;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AdminAuthService
@@ -93,34 +95,34 @@ class AdminAuthService
      */
     public function sendPasswordResetOtp(string $email): void
     {
-        $user = User::where('email', $email)->first();
+        $email = Str::lower(trim($email));
+        session()->forget([
+            'admin_reset_otp_verified',
+            'admin_reset_otp_verified_until',
+        ]);
+        session(['admin_reset_email' => $email]);
+
+        $user = User::query()->where('email', $email)->first();
 
         if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
-            throw ValidationException::withMessages([
-                'email' => 'Tài khoản email không phải là quản trị viên hoặc không tồn tại.',
-            ]);
+            return;
         }
 
-        // Generate OTP
-        $otp = sprintf('%06d', random_int(0, 999999));
+        $otp = OtpCode::generate();
+        $expiresAt = now()->addMinutes(5);
 
-        // Store OTP in cache for 5 minutes
-        Cache::put("admin_password_reset_otp_{$email}", [
-            'otp' => $otp,
-            'expires_at' => now()->addMinutes(5),
+        Cache::put($this->passwordResetOtpCacheKey($email), [
+            'otp_hash' => OtpCode::hash($otp),
+            'expires_at' => $expiresAt->timestamp,
             'attempts' => 0,
-        ], now()->addMinutes(10)); // Cache entry lives 10 mins to log blockages
+        ], $expiresAt);
 
-        // Dispatch async background Queue Job to send OTP email
         SendAdminOtpEmailJob::dispatch($user, $otp, [
             'expires_in' => 5,
             'ip' => request()->ip(),
             'device' => request()->userAgent(),
             'time' => now()->toDateTimeString(),
         ]);
-
-        // Put email into session to track reset process
-        session(['admin_reset_email' => $email]);
     }
 
     /**
@@ -128,7 +130,7 @@ class AdminAuthService
      */
     public function verifyOtp(string $email, string $otp): void
     {
-        $cacheKey = "admin_password_reset_otp_{$email}";
+        $cacheKey = $this->passwordResetOtpCacheKey($email);
         $data = Cache::get($cacheKey);
 
         if (! $data) {
@@ -137,7 +139,7 @@ class AdminAuthService
             ]);
         }
 
-        if (now()->greaterThan($data['expires_at'])) {
+        if (now()->timestamp >= $data['expires_at']) {
             Cache::forget($cacheKey);
             throw ValidationException::withMessages([
                 'otp' => 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.',
@@ -150,16 +152,43 @@ class AdminAuthService
             ]);
         }
 
-        if ($data['otp'] !== $otp) {
+        if (! OtpCode::verify($otp, $data['otp_hash'])) {
             $data['attempts']++;
-            Cache::put($cacheKey, $data, now()->addMinutes(10));
+            Cache::put($cacheKey, $data, now()->addMinutes(5));
             throw ValidationException::withMessages([
                 'otp' => 'Mã xác thực OTP không chính xác.',
             ]);
         }
 
-        // OTP verified successfully, mark in session
-        session(['admin_reset_otp_verified' => true]);
+        Cache::forget($cacheKey);
+        session([
+            'admin_reset_otp_verified' => true,
+            'admin_reset_otp_verified_until' => now()->addMinutes(5)->timestamp,
+        ]);
+    }
+
+    /**
+     * Determine whether the current session can reset an administrator password.
+     */
+    public function canResetPassword(): bool
+    {
+        $expiresAt = session('admin_reset_otp_verified_until');
+
+        if (
+            ! session('admin_reset_email')
+            || ! session('admin_reset_otp_verified')
+            || ! is_numeric($expiresAt)
+            || now()->timestamp >= (int) $expiresAt
+        ) {
+            session()->forget([
+                'admin_reset_otp_verified',
+                'admin_reset_otp_verified_until',
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -167,7 +196,7 @@ class AdminAuthService
      */
     public function resetPassword(string $email, string $password): void
     {
-        if (! session('admin_reset_otp_verified')) {
+        if (! $this->canResetPassword()) {
             throw ValidationException::withMessages([
                 'password' => 'Vui lòng xác thực mã OTP trước khi đổi mật khẩu.',
             ]);
@@ -175,9 +204,9 @@ class AdminAuthService
 
         $user = User::where('email', $email)->first();
 
-        if (! $user) {
+        if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'password' => 'Tài khoản không còn tồn tại.',
+                'password' => 'Tài khoản không còn đủ điều kiện để đặt lại mật khẩu.',
             ]);
         }
 
@@ -188,8 +217,17 @@ class AdminAuthService
         ]);
 
         // Clean up session and cache
-        session()->forget(['admin_reset_email', 'admin_reset_otp_verified']);
-        Cache::forget("admin_password_reset_otp_{$email}");
+        session()->forget([
+            'admin_reset_email',
+            'admin_reset_otp_verified',
+            'admin_reset_otp_verified_until',
+        ]);
+        Cache::forget($this->passwordResetOtpCacheKey($email));
+    }
+
+    private function passwordResetOtpCacheKey(string $email): string
+    {
+        return 'admin_password_reset_otp_'.hash('sha256', Str::lower($email));
     }
 
     /**

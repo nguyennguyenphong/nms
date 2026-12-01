@@ -12,6 +12,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -69,7 +70,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => 'Too many requests.'], 429);
             }
 
-            return response()->view('errors.429', [], 429);
+            if ($request->headers->has('X-Inertia')) {
+                return back()->with('toast', [
+                    'type' => 'warning',
+                    'message' => 'Bạn thao tác quá nhanh. Vui lòng đợi một chút rồi thử lại.',
+                ]);
+            }
+
+            return Inertia::render('errors/too-many-requests', [
+                'retryAfter' => (int) ($e->getHeaders()['Retry-After'] ?? 60),
+            ])->toResponse($request)->setStatusCode(429);
         });
 
         $exceptions->render(function (BusinessException $e, $request) {

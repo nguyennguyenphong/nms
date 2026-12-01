@@ -3,8 +3,7 @@ import { IconActivity, IconArticle, IconCalendarEvent, IconChevronDown, IconDash
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { useDisclosure } from "@mantine/hooks";
-import { notifications } from "@mantine/notifications";
-import { useEffect } from "react";
+import { t as FlashNotifications } from "./FlashNotifications-sSSN-yUh.js";
 // resources/js/features/admin/dashboard/components/CategorySummaryCard.tsx
 var numberFormat$3 = new Intl.NumberFormat("vi-VN");
 function CategorySummaryCard({ categories }) {
@@ -658,27 +657,6 @@ function AdminSidebar({ onNavigate }) {
 		})]
 	});
 }
-// resources/js/shared/ui/feedback/FlashNotifications.tsx
-var notificationColors = {
-	danger: "red",
-	error: "red",
-	info: "blue",
-	success: "green",
-	warning: "yellow"
-};
-function FlashNotifications() {
-	const { flash } = usePage().props;
-	useEffect(() => {
-		const toast = flash.toast;
-		if (!toast) return;
-		notifications.show({
-			title: toast.type === "success" ? "Hoàn tất" : "Thông báo",
-			message: toast.message,
-			color: notificationColors[toast.type] ?? "blue"
-		});
-	}, [flash.toast]);
-	return null;
-}
 // resources/js/shared/layouts/admin/AdminLayout.tsx
 function AdminLayout({ title, children }) {
 	const [mobileOpened, { close, toggle }] = useDisclosure();
@@ -862,4 +840,4 @@ function Dashboard({ dashboard, recentNews, topNews, categoryStats, recentActivi
 }
 export { Dashboard as default };
 
-//# sourceMappingURL=dashboard-CQHbNoIc.js.map
+//# sourceMappingURL=dashboard-C2Zlh7ob.js.map

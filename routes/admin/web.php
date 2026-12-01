@@ -5,14 +5,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix(config('admin.prefix', 'admin'))
     ->as('admin.')
-    ->middleware([
-        'web',
-        'throttle:60,1',
-    ])
+    ->middleware(['web'])
     ->group(function () {
         require __DIR__.'/web/auth.php';
 
-        Route::middleware(['auth:admin'])->group(function () {
+        Route::middleware(['auth:admin', 'throttle:60,1'])->group(function () {
             $routeFiles = glob(__DIR__.'/web/*.php');
             foreach ($routeFiles as $filePath) {
                 if (basename($filePath) !== 'auth.php') {
