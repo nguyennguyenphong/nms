@@ -23,9 +23,9 @@ class TempleEvent
 
     private ?string $location;
 
-    private ?int $map_latitude;
+    private ?float $map_latitude;
 
-    private ?int $map_longitude;
+    private ?float $map_longitude;
 
     private ?Carbon $start_date;
 
@@ -85,8 +85,8 @@ class TempleEvent
         ?string $content,
         ?string $event_type,
         ?string $location,
-        ?int $map_latitude,
-        ?int $map_longitude,
+        ?float $map_latitude,
+        ?float $map_longitude,
         ?Carbon $start_date,
         ?Carbon $end_date,
         ?int $requires_approval,
@@ -154,8 +154,8 @@ class TempleEvent
         ?string $content,
         ?string $event_type,
         ?string $location,
-        ?int $map_latitude,
-        ?int $map_longitude,
+        ?float $map_latitude,
+        ?float $map_longitude,
         ?Carbon $start_date,
         ?Carbon $end_date,
         ?int $requires_approval,
@@ -217,8 +217,8 @@ class TempleEvent
         ?string $content,
         ?string $event_type,
         ?string $location,
-        ?int $map_latitude,
-        ?int $map_longitude,
+        ?float $map_latitude,
+        ?float $map_longitude,
         ?Carbon $start_date,
         ?Carbon $end_date,
         ?int $requires_approval,
@@ -310,12 +310,12 @@ class TempleEvent
         return $this->location;
     }
 
-    public function getMapLatitude(): ?int
+    public function getMapLatitude(): ?float
     {
         return $this->map_latitude;
     }
 
-    public function getMapLongitude(): ?int
+    public function getMapLongitude(): ?float
     {
         return $this->map_longitude;
     }
