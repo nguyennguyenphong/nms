@@ -8,6 +8,7 @@ services:
     env_file:
       - .env
     environment:
+      APP_KEY: ${APP_KEY:?Generate APP_KEY with php artisan key:generate}
       APP_ENV: ${APP_ENV:-production}
       APP_DEBUG: ${APP_DEBUG:-false}
       DB_CONNECTION: pgsql

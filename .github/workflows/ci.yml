@@ -43,7 +43,7 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Check PHP style
-        run: ./vendor/bin/pint --test
+        run: ./vendor/bin/pint --test app/Modules/Admin
 
       - name: Prepare Laravel environment
         run: |

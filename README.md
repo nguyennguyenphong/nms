@@ -18,7 +18,7 @@ Laravel routes remain under `routes/`, database code under `database/`, and auto
 
 ## Local setup
 
-Requirements: PHP 8.5+, Composer 2, Node.js 22+, npm, and a PostgreSQL server.
+Requirements: PHP 8.4+, Composer 2, Node.js 22+, npm, and a PostgreSQL server.
 
 1. Copy `.env.example` to `.env`.
 2. Set `DB_PASSWORD` to a strong local PostgreSQL password and configure the remaining `DB_*` values for your PostgreSQL server.
@@ -46,6 +46,7 @@ Docker Compose starts the PHP-FPM application, Nginx, and PostgreSQL. The `.env`
 
 ```sh
 cp .env.example .env
+php artisan key:generate
 # Set DB_PASSWORD to a strong value in .env.
 docker compose up -d --build
 docker compose exec -T app php artisan migrate --force

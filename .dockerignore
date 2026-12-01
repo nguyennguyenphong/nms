@@ -9,6 +9,7 @@ vendor
 public/hot
 public/storage
 public/build
+bootstrap/cache/*.php
 database/*.sqlite
 database/*.sqlite-*
 storage/logs/*

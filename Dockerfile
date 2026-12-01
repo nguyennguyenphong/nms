@@ -8,32 +8,27 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM php:8.5-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 WORKDIR /var/www
 
 RUN apk add --no-cache \
         ffmpeg \
-        libcurl \
         freetype \
         libjpeg-turbo \
         libpng \
         libzip \
-        libxml2 \
         oniguruma \
         postgresql-libs \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
-        curl-dev \
         freetype-dev \
         libjpeg-turbo-dev \
         libpng-dev \
         libzip-dev \
-        libxml2-dev \
-        oniguruma-dev \
         postgresql-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" curl dom exif gd mbstring pcntl pdo_pgsql zip \
+    && docker-php-ext-install -j"$(nproc)" exif gd pcntl pdo_pgsql zip \
     && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
