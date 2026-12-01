@@ -3,8 +3,6 @@ import { Notifications } from '@mantine/notifications';
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from 'react';
 
 const theme = createTheme({
-    primaryColor: 'blue',
-    fontFamily: 'Inter, sans-serif',
     defaultRadius: 'md',
     cursorType: 'pointer',
 });

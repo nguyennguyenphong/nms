@@ -1,13 +1,25 @@
-import { Button, type ButtonProps } from '@mantine/core';
-import type { ReactNode } from 'react';
+import {
+    Button,
+    type ButtonProps,
+} from '@mantine/core';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 interface AppButtonProps extends ButtonProps {
     children: ReactNode;
+    type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
 }
 
-export default function AppButton({ children, ...props }: AppButtonProps) {
+export default function AppButton({
+    children,
+    type = 'button',
+    ...props
+}: AppButtonProps) {
     return (
-        <Button radius="md" {...props}>
+        <Button
+            type={type}
+            radius="md"
+            {...props}
+        >
             {children}
         </Button>
     );
