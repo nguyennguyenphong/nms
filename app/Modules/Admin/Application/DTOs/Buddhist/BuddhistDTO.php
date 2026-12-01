@@ -22,7 +22,8 @@ class BuddhistDTO
         public readonly ?string $occupation,
         public readonly ?string $education_level,
         public readonly ?array $volunteer_skills,
-        public readonly string $member_status,
+        public readonly ?string $url_qualification,
+        public readonly bool $member_status,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
         public readonly ?int $id = null,
@@ -47,7 +48,8 @@ class BuddhistDTO
             occupation: $data['occupation'] ?? null,
             education_level: $data['education_level'] ?? null,
             volunteer_skills: isset($data['volunteer_skills']) ? (array) $data['volunteer_skills'] : null,
-            member_status: $data['member_status'] ?? 'active',
+            url_qualification: $data['url_qualification'] ?? null,
+            member_status: filter_var($data['member_status'] ?? true, FILTER_VALIDATE_BOOLEAN),
             created_by: $userId,
             updated_by: $userId, operation: 'create');
     }
@@ -71,7 +73,8 @@ class BuddhistDTO
             occupation: $data['occupation'] ?? null,
             education_level: $data['education_level'] ?? null,
             volunteer_skills: isset($data['volunteer_skills']) ? (array) $data['volunteer_skills'] : null,
-            member_status: $data['member_status'] ?? 'active',
+            url_qualification: $data['url_qualification'] ?? null,
+            member_status: filter_var($data['member_status'] ?? true, FILTER_VALIDATE_BOOLEAN),
             updated_by: $userId, operation: 'update');
     }
 }

@@ -12,9 +12,9 @@ class Role
 
     private ?string $description;
 
-    private int $is_system;
+    private bool $is_system;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -34,8 +34,8 @@ class Role
         int $id,
         string $role_name,
         ?string $description,
-        int $is_system,
-        int $is_active,
+        bool $is_system,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -61,8 +61,8 @@ class Role
     public static function create(
         ?string $role_name,
         ?string $description,
-        ?int $is_system,
-        ?int $is_active,
+        ?bool $is_system,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -84,8 +84,8 @@ class Role
         int $id,
         ?string $role_name,
         ?string $description,
-        ?int $is_system,
-        ?int $is_active,
+        ?bool $is_system,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -117,12 +117,12 @@ class Role
         return $this->description;
     }
 
-    public function getIsSystem(): int
+    public function getIsSystem(): bool
     {
         return $this->is_system;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

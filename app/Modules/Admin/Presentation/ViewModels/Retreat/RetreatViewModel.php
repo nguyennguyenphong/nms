@@ -20,7 +20,7 @@ class RetreatViewModel implements JsonSerializable
         public readonly string $end_time,
         public readonly ?int $max_participants,
         public readonly int $current_participants,
-        public readonly int $fee_amount,
+        public readonly float $fee_amount,
         public readonly string $status,
         public readonly ?string $thumbnail,
         public readonly ?string $banner,
@@ -71,7 +71,6 @@ class RetreatViewModel implements JsonSerializable
     public function toArray(): array
     {
         return [
-            'id' => $this->id,
             'id' => $this->id,
             'retreat_category_id' => $this->retreat_category_id,
             'retreat_name' => $this->retreat_name,

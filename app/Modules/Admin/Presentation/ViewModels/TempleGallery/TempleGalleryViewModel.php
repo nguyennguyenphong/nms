@@ -20,7 +20,7 @@ class TempleGalleryViewModel implements JsonSerializable
         public readonly ?string $location,
         public readonly ?string $photographer,
         public readonly string $status,
-        public readonly int $is_featured,
+        public readonly bool $is_featured,
         public readonly int $display_order,
         public readonly int $view_count,
         public readonly int $like_count,
@@ -68,7 +68,7 @@ class TempleGalleryViewModel implements JsonSerializable
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             category_name: $entity->getCategoryName(),
-            category_id: $entity->getCategoryId(),
+            category_id: $entity->getGalleryCategoryId(),
             photos: $entity->getPhotos(),
             videos: $entity->getVideos()
         );

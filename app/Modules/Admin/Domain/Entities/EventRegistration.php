@@ -32,7 +32,7 @@ class EventRegistration
 
     private ?Carbon $checked_in_at;
 
-    private int $payment_required;
+    private bool $payment_required;
 
     private ?int $donation_id;
 
@@ -64,7 +64,7 @@ class EventRegistration
         ?int $approved_by,
         ?Carbon $approved_at,
         ?Carbon $checked_in_at,
-        int $payment_required,
+        bool $payment_required,
         ?int $donation_id,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -111,7 +111,7 @@ class EventRegistration
         ?int $approved_by,
         ?Carbon $approved_at,
         ?Carbon $checked_in_at,
-        ?int $payment_required,
+        ?bool $payment_required,
         ?int $donation_id,
         ?int $created_by,
         ?int $updated_by
@@ -154,7 +154,7 @@ class EventRegistration
         ?int $approved_by,
         ?Carbon $approved_at,
         ?Carbon $checked_in_at,
-        ?int $payment_required,
+        ?bool $payment_required,
         ?int $donation_id,
         ?int $updated_by
     ): self {
@@ -247,7 +247,7 @@ class EventRegistration
         return $this->checked_in_at;
     }
 
-    public function getPaymentRequired(): int
+    public function getPaymentRequired(): bool
     {
         return $this->payment_required;
     }

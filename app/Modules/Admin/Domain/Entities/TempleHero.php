@@ -26,7 +26,7 @@ class TempleHero
 
     private ?int $source_limit;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -53,7 +53,7 @@ class TempleHero
         ?string $text_color,
         ?string $source_type,
         ?int $source_limit,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -92,7 +92,7 @@ class TempleHero
         ?string $text_color,
         ?string $source_type,
         ?int $source_limit,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -127,7 +127,7 @@ class TempleHero
         ?string $text_color,
         ?string $source_type,
         ?int $source_limit,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -200,7 +200,7 @@ class TempleHero
         return $this->source_limit;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

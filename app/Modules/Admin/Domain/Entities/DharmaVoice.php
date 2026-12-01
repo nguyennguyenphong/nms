@@ -29,7 +29,7 @@ class DharmaVoice
 
     private int $view_count;
 
-    private int $is_featured;
+    private bool $is_featured;
 
     private string $status;
 
@@ -66,7 +66,7 @@ class DharmaVoice
         string $type,
         ?int $duration,
         int $view_count,
-        int $is_featured,
+        bool $is_featured,
         string $status,
         ?string $thumbnail,
         int $version = 1,
@@ -123,7 +123,7 @@ class DharmaVoice
         ?string $content,
         string $type,
         ?int $duration,
-        int $is_featured,
+        bool $is_featured,
         string $status,
         ?string $thumbnail,
         ?int $created_by,
@@ -172,7 +172,7 @@ class DharmaVoice
         ?string $content,
         string $type,
         ?int $duration,
-        int $is_featured,
+        bool $is_featured,
         string $status,
         ?string $thumbnail,
         ?int $updated_by,
@@ -265,7 +265,7 @@ class DharmaVoice
         return $this->view_count;
     }
 
-    public function getIsFeatured(): int
+    public function getIsFeatured(): bool
     {
         return $this->is_featured;
     }

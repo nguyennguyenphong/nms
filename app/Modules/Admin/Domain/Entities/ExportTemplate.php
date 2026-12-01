@@ -29,7 +29,7 @@ class ExportTemplate
 
     private string $paper_size;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -60,7 +60,7 @@ class ExportTemplate
         array $variables,
         string $orientation,
         string $paper_size,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -112,7 +112,7 @@ class ExportTemplate
         array $variables,
         string $orientation,
         string $paper_size,
-        int $is_active,
+        bool $is_active,
         ?int $created_by,
         ?int $updated_by,
         ?int $model_id = null
@@ -151,7 +151,7 @@ class ExportTemplate
         array $variables,
         string $orientation,
         string $paper_size,
-        int $is_active,
+        bool $is_active,
         ?int $updated_by,
         ?int $model_id = null
     ): self {
@@ -228,7 +228,7 @@ class ExportTemplate
         return $this->paper_size;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

@@ -19,7 +19,7 @@ test('create temple gallery category dto instantiates and serializes correctly',
     expect($dto->parent_id)->toBe(5);
     expect($dto->gallery_category_name)->toBe('Hình Ảnh Lễ Hội');
     expect($dto->slug)->toBe('hinh-anh-le-hoi');
-    expect($dto->is_active)->toBe(1);
+    expect($dto->is_active)->toBeTrue();
     expect($dto->display_order)->toBe(2);
     expect($dto->description)->toBe('Mô tả hình ảnh lễ hội');
     expect($dto->created_by)->toBe(99);
@@ -47,7 +47,7 @@ test('update temple gallery category dto handles version, parent and slug correc
     expect($dto->parent_id)->toBeNull();
     expect($dto->gallery_category_name)->toBe('Hoạt Động Thiện Nguyện');
     expect($dto->slug)->toBe('hoat-dong-thien-nguyen');
-    expect($dto->is_active)->toBe(0);
+    expect($dto->is_active)->toBeFalse();
     expect($dto->display_order)->toBe(3);
     expect($dto->version)->toBe(4);
     expect($dto->description)->toBe('Mô tả cập nhật');
@@ -75,7 +75,7 @@ test('temple gallery category domain entity getters return expected state', func
     expect($entity->getSlug())->toBe('album-xuan');
     expect($entity->getGalleryCategoryName())->toBe('Album Xuân');
     expect($entity->getVersion())->toBe(2);
-    expect($entity->getIsActive())->toBe(1);
+    expect($entity->getIsActive())->toBeTrue();
     expect($entity->getParentName())->toBe('Album Năm');
     expect($entity->getDepthLevel())->toBe(2);
 });

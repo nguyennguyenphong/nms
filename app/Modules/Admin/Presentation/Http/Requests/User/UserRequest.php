@@ -32,7 +32,7 @@ class UserRequest extends BaseFormRequest
             'email' => 'required|string|email|unique:users,email',
             'password' => 'required|string|min:6',
             'phone' => 'nullable|string|regex:/^[0-9]{10}$/',
-            'is_active' => 'required|integer|in:0,1,2,3',
+            'is_active' => 'required|boolean',
             'user_avatar' => 'nullable|string',
             'image_qr' => 'nullable|string',
         ];
@@ -43,11 +43,11 @@ class UserRequest extends BaseFormRequest
         $id = $this->route('id');
 
         return [
-            'username' => 'required|string|min:6|unique:users,username,'.$id.',code',
-            'email' => 'required|string|email|unique:users,email,'.$id.',code',
+            'username' => 'required|string|min:6|unique:users,username,'.$id.',id',
+            'email' => 'required|string|email|unique:users,email,'.$id.',id',
             'password' => 'nullable|string|min:6',
             'phone' => 'nullable|string|regex:/^[0-9]{10}$/',
-            'is_active' => 'required|integer|in:0,1,2,3',
+            'is_active' => 'required|boolean',
             'user_avatar' => 'nullable|string',
             'image_qr' => 'nullable|string',
             'locked_until' => 'nullable|date',
@@ -74,8 +74,7 @@ class UserRequest extends BaseFormRequest
             'phone.regex' => 'Số điện thoại phải bao gồm đúng 10 chữ số.',
 
             'is_active.required' => 'Trạng thái tài khoản không được để trống.',
-            'is_active.integer' => 'Trạng thái tài khoản phải là số nguyên.',
-            'is_active.in' => 'Trạng thái tài khoản không hợp lệ.',
+            'is_active.boolean' => 'Trạng thái tài khoản không hợp lệ.',
         ];
     }
 
@@ -97,8 +96,7 @@ class UserRequest extends BaseFormRequest
             'phone.regex' => 'Số điện thoại phải bao gồm đúng 10 chữ số.',
 
             'is_active.required' => 'Trường User Status không được để trống.',
-            'is_active.integer' => 'Trường User Status phải là số nguyên.',
-            'is_active.in' => 'Trường User Status không hợp lệ.',
+            'is_active.boolean' => 'Trường User Status không hợp lệ.',
             'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
         ];
     }

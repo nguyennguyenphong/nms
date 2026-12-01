@@ -9,7 +9,7 @@ class ModelViewModel
         public readonly string $model_name,
         public readonly string $table_name,
         public readonly string $display_name,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

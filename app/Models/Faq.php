@@ -29,7 +29,7 @@ class Faq extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'display_order' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',

@@ -27,7 +27,7 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
         public readonly ?string $push_content,
         public readonly ?string $in_app_content,
         public readonly ?array $variables,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

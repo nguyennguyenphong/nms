@@ -26,7 +26,7 @@ class Retreat
 
     private int $current_participants;
 
-    private int $fee_amount;
+    private float $fee_amount;
 
     private string $status;
 
@@ -65,7 +65,7 @@ class Retreat
         Carbon $end_time,
         ?int $max_participants,
         int $current_participants,
-        int $fee_amount,
+        float $fee_amount,
         string $status,
         ?string $thumbnail,
         ?string $banner,
@@ -116,7 +116,7 @@ class Retreat
         ?Carbon $end_time,
         ?int $max_participants,
         ?int $current_participants,
-        ?int $fee_amount,
+        ?float $fee_amount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
@@ -159,7 +159,7 @@ class Retreat
         ?Carbon $end_time,
         ?int $max_participants,
         ?int $current_participants,
-        ?int $fee_amount,
+        ?float $fee_amount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
@@ -190,9 +190,8 @@ class Retreat
             $updated_by,
             null,
             null,
-            null,
-            null,
-            $version
+            $version,
+            null
         );
     }
 
@@ -246,7 +245,7 @@ class Retreat
         return $this->current_participants;
     }
 
-    public function getFeeAmount(): int
+    public function getFeeAmount(): float
     {
         return $this->fee_amount;
     }

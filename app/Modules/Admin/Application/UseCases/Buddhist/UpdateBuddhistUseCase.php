@@ -14,6 +14,7 @@ class UpdateBuddhistUseCase
     public function execute(int $id, array $data): UpdateResult
     {
         $dto = BuddhistDTO::forUpdate(
+            id: $id,
             data: $data,
             userId: Auth::id() ? (int) Auth::id() : null
         );

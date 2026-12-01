@@ -12,7 +12,7 @@ class TempleScriptureCategoryDTO
         public readonly ?string $icon,
         public readonly ?string $description,
         public readonly ?int $display_order,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
         public readonly ?int $id = null,
@@ -30,7 +30,7 @@ class TempleScriptureCategoryDTO
             icon: $data['icon'] ?? null,
             description: $data['description'] ?? null,
             display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             created_by: $userId,
             updated_by: $userId,
             id: null, operation: 'create');
@@ -48,7 +48,7 @@ class TempleScriptureCategoryDTO
             description: $data['description'] ?? null,
             display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
             version: (int) ($data['version'] ?? 1),
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             updated_by: $userId,
             operation: 'update');
     }

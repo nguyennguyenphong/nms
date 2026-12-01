@@ -16,7 +16,7 @@ class TempleAchievement
 
     private ?string $achievement_icon_color;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -40,7 +40,7 @@ class TempleAchievement
         ?string $achievement_image,
         ?string $achievement_icon,
         ?string $achievement_icon_color,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -71,7 +71,7 @@ class TempleAchievement
         ?string $achievement_image,
         ?string $achievement_icon,
         ?string $achievement_icon_color,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by
@@ -98,7 +98,7 @@ class TempleAchievement
         ?string $achievement_image,
         ?string $achievement_icon,
         ?string $achievement_icon_color,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $updated_by
     ): self {
@@ -143,7 +143,7 @@ class TempleAchievement
         return $this->achievement_icon_color;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

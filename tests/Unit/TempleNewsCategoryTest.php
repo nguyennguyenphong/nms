@@ -17,7 +17,7 @@ test('create temple news category dto instantiates and serializes correctly', fu
     expect($dto->id)->toBeNull();
     expect($dto->news_category_name)->toBe('Tin Tức Phật Sự');
     expect($dto->slug)->toBe('tin-tuc-phat-su');
-    expect($dto->is_active)->toBe(1);
+    expect($dto->is_active)->toBeTrue();
     expect($dto->display_order)->toBe(2);
     expect($dto->description)->toBe('Mô tả tin tức phật sự');
     expect($dto->created_by)->toBe(99);
@@ -43,7 +43,7 @@ test('update temple news category dto handles version and slug correctly', funct
     expect($dto->id)->toBe(2);
     expect($dto->news_category_name)->toBe('Hoạt Động Từ Thiện');
     expect($dto->slug)->toBe('hoat-dong-tu-thien');
-    expect($dto->is_active)->toBe(0);
+    expect($dto->is_active)->toBeFalse();
     expect($dto->display_order)->toBe(3);
     expect($dto->version)->toBe(4);
     expect($dto->description)->toBe('Mô tả cập nhật');
@@ -66,5 +66,5 @@ test('domain entity getters return expected state', function () {
     expect($entity->getSlug())->toBe('thong-bach');
     expect($entity->getNewsCategoryName())->toBe('Thông Bạch');
     expect($entity->getVersion())->toBe(2);
-    expect($entity->getIsActive())->toBe(1);
+    expect($entity->getIsActive())->toBeTrue();
 });

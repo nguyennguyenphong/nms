@@ -9,7 +9,11 @@ use App\Models\PasswordResetToken;
 use App\Models\PersonalAccessToken;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Modules\Admin\Application\UseCases\TempleMenu\CreateTempleMenuUseCase;
+use App\Modules\Admin\Application\UseCases\UserSession\CreateUserSessionUseCase;
+use App\Modules\Admin\Application\UseCases\UserSession\UpdateUserSessionUseCase;
 use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
+use App\Modules\Admin\Presentation\ViewModels\TempleMenu\TempleMenuViewModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
@@ -105,6 +109,56 @@ test('UserSession model handles custom primary key, backward compatibility alias
     $session->revoke();
     expect($session->isRevoked())->toBeTrue();
     expect(UserSession::active()->count())->toBe(0);
+});
+
+test('UserSession use cases persist payload and activity with a string primary key', function () {
+    $session = app(CreateUserSessionUseCase::class)->execute([
+        'session_token' => 'session-key',
+        'payload' => 'serialized-session',
+        'last_activity' => 1_700_000_000,
+        'device' => 'desktop',
+    ]);
+
+    expect($session->getId())->toBe('session-key');
+    expect($session->getPayload())->toBe('serialized-session');
+    expect($session->getLastActivity())->toBe(1_700_000_000);
+    $this->assertDatabaseHas('user_sessions', [
+        'id' => 'session-key',
+        'payload' => 'serialized-session',
+        'last_activity' => 1_700_000_000,
+        'device' => 'desktop',
+    ]);
+
+    $updated = app(UpdateUserSessionUseCase::class)->execute('session-key', [
+        'payload' => 'updated-session',
+    ]);
+
+    expect($updated->getId())->toBe('session-key');
+    expect($updated->getPayload())->toBe('updated-session');
+    expect($updated->getLastActivity())->toBe(1_700_000_000);
+    $this->assertDatabaseHas('user_sessions', [
+        'id' => 'session-key',
+        'payload' => 'updated-session',
+        'last_activity' => 1_700_000_000,
+    ]);
+});
+
+test('TempleMenu preserves multilingual titles in storage and presents the Vietnamese title', function () {
+    $title = [
+        'vi' => 'Giới thiệu',
+        'en' => 'About',
+    ];
+
+    $entity = app(CreateTempleMenuUseCase::class)->execute([
+        'title' => $title,
+    ]);
+
+    expect($entity->getTitle())->toBe($title);
+    expect(TempleMenuViewModel::fromEntity($entity)->title)->toBe('Giới thiệu');
+    $this->assertDatabaseHas('temple_menus', [
+        'id' => $entity->getId(),
+        'title' => json_encode($title),
+    ]);
 });
 
 test('Cache and CacheLock models manage database cache entries and lock states', function () {

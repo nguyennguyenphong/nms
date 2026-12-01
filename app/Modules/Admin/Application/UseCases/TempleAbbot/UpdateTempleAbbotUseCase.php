@@ -15,6 +15,7 @@ class UpdateTempleAbbotUseCase
     {
         $dto = TempleAbbotDTO::forUpdate(
             data: $data,
+            id: $id,
             userId: Auth::id() ? (int) Auth::id() : null,
         );
 

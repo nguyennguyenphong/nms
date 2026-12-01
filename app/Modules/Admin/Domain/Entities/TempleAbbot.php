@@ -27,7 +27,7 @@ class TempleAbbot
 
     private ?int $tenure_end_year;
 
-    private int $is_current;
+    private bool $is_current;
 
     private ?string $achievements;
 
@@ -43,9 +43,9 @@ class TempleAbbot
 
     private ?string $home_town;
 
-    private int $is_published;
+    private bool $is_published;
 
-    private int $status;
+    private bool $status;
 
     private ?string $avatar;
 
@@ -59,9 +59,9 @@ class TempleAbbot
 
     private ?Carbon $updated_at;
 
-    private ?string $created_by;
+    private ?int $created_by;
 
-    private ?string $updated_by;
+    private ?int $updated_by;
 
     private ?string $created_name;
 
@@ -78,7 +78,7 @@ class TempleAbbot
         string $tenure,
         ?int $tenure_start_year,
         ?int $tenure_end_year,
-        int $is_current,
+        bool $is_current,
         ?string $achievements,
         ?string $note,
         ?string $education,
@@ -86,16 +86,16 @@ class TempleAbbot
         ?string $teacher_name,
         ?int $monastic_id,
         ?string $home_town,
-        int $is_published,
-        int $status,
+        bool $is_published,
+        bool $status,
         ?string $avatar,
         int $display_order,
         int $version,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
-        ?string $created_by,
-        ?string $updated_by,
+        ?int $created_by,
+        ?int $updated_by,
         ?string $created_name,
         ?string $updated_name,
     ) {
@@ -188,7 +188,7 @@ class TempleAbbot
         ?string $tenure,
         ?int $tenure_start_year,
         ?int $tenure_end_year,
-        int $is_current,
+        bool $is_current,
         ?string $achievements,
         ?string $note,
         ?string $education,
@@ -196,12 +196,12 @@ class TempleAbbot
         ?string $teacher_name,
         ?int $monastic_id,
         ?string $home_town,
-        int $is_published,
-        int $status,
+        bool $is_published,
+        bool $status,
         ?string $avatar,
         int $display_order,
-        ?string $created_by,
-        ?string $updated_by
+        ?int $created_by,
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic(
             $dharma_name, $full_name, $date_of_birth,
@@ -254,7 +254,7 @@ class TempleAbbot
         ?string $tenure,
         ?int $tenure_start_year,
         ?int $tenure_end_year,
-        int $is_current,
+        bool $is_current,
         ?string $achievements,
         ?string $note,
         ?string $education,
@@ -262,12 +262,12 @@ class TempleAbbot
         ?string $teacher_name,
         ?int $monastic_id,
         ?string $home_town,
-        int $is_published,
-        int $status,
+        bool $is_published,
+        bool $status,
         ?string $avatar,
         int $display_order,
         int $version,
-        ?string $updated_by
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic(
             $dharma_name, $full_name, $date_of_birth,
@@ -364,7 +364,7 @@ class TempleAbbot
         return $this->tenure_end_year;
     }
 
-    public function getIsCurrent(): int
+    public function getIsCurrent(): bool
     {
         return $this->is_current;
     }
@@ -404,12 +404,12 @@ class TempleAbbot
         return $this->home_town;
     }
 
-    public function getIsPublished(): int
+    public function getIsPublished(): bool
     {
         return $this->is_published;
     }
 
-    public function getStatus(): int
+    public function getStatus(): bool
     {
         return $this->status;
     }
@@ -444,12 +444,12 @@ class TempleAbbot
         return $this->updated_at?->format('d-m-Y H:i:s');
     }
 
-    public function getCreatedBy(): ?string
+    public function getCreatedBy(): ?int
     {
         return $this->created_by;
     }
 
-    public function getUpdatedBy(): ?string
+    public function getUpdatedBy(): ?int
     {
         return $this->updated_by;
     }

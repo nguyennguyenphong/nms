@@ -26,19 +26,19 @@ test('DonationDTO correctly parses array input with charity activity and receipt
     expect($dto->fund_id)->toBe(3)
         ->and($dto->buddhist_id)->toBe(12)
         ->and($dto->donor_name)->toBe('Lê Văn E')
-        ->and($dto->is_anonymous)->toBe(1)
-        ->and($dto->amount)->toBe(750000)
+        ->and($dto->is_anonymous)->toBeTrue()
+        ->and($dto->amount)->toBe(750000.0)
         ->and($dto->payment_method)->toBe('bank_transfer')
         ->and($dto->charity_activity_id)->toBe(8)
         ->and($dto->related_event_id)->toBe(4)
         ->and($dto->status)->toBe('confirmed')
-        ->and($dto->receipt_issued)->toBe(1)
+        ->and($dto->receipt_issued)->toBeTrue()
         ->and($dto->created_by)->toBe(99);
 
     $array = $dto->toArray();
     expect($array['fund_id'])->toBe(3)
         ->and($array['charity_activity_id'])->toBe(8)
-        ->and($array['receipt_issued'])->toBe(1);
+        ->and($array['receipt_issued'])->toBeTrue();
 });
 
 test('DonationDTO defaults payment_method and status when omitted', function () {

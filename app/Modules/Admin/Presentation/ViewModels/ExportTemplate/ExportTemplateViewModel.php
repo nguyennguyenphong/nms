@@ -15,7 +15,7 @@ class ExportTemplateViewModel
         public readonly array $variables,
         public readonly string $orientation,
         public readonly string $paper_size,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

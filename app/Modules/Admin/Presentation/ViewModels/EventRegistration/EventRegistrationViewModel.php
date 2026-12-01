@@ -18,7 +18,7 @@ class EventRegistrationViewModel
         public readonly ?int $approved_by,
         public readonly ?string $approved_at,
         public readonly ?string $checked_in_at,
-        public readonly int $payment_required,
+        public readonly bool $payment_required,
         public readonly ?int $donation_id,
         public readonly ?string $deleted_at,
         public readonly string $created_at,

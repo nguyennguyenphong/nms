@@ -9,7 +9,6 @@ class Buddhist
 {
     private int $id;
 
-
     private ?int $user_id;
 
     private ?string $dharma_name;
@@ -38,7 +37,9 @@ class Buddhist
 
     private ?array $volunteer_skills;
 
-    private string $member_status;
+    private ?string $url_qualification;
+
+    private bool $member_status;
 
     private ?Carbon $deleted_at;
 
@@ -70,7 +71,8 @@ class Buddhist
         ?string $occupation,
         ?string $education_level,
         ?array $volunteer_skills,
-        string $member_status,
+        ?string $url_qualification,
+        bool $member_status,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -94,6 +96,7 @@ class Buddhist
         $this->occupation = $occupation;
         $this->education_level = $education_level;
         $this->volunteer_skills = $volunteer_skills;
+        $this->url_qualification = $url_qualification;
         $this->member_status = $member_status;
         $this->deleted_at = $deleted_at;
         $this->created_at = $created_at;
@@ -126,7 +129,8 @@ class Buddhist
         ?string $occupation,
         ?string $education_level,
         ?array $volunteer_skills,
-        string $member_status,
+        ?string $url_qualification,
+        bool $member_status,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -148,6 +152,7 @@ class Buddhist
             occupation: $occupation,
             education_level: $education_level,
             volunteer_skills: $volunteer_skills,
+            url_qualification: $url_qualification,
             member_status: $member_status,
             deleted_at: null,
             created_at: null,
@@ -173,7 +178,8 @@ class Buddhist
         ?string $occupation,
         ?string $education_level,
         ?array $volunteer_skills,
-        string $member_status,
+        ?string $url_qualification,
+        bool $member_status,
         ?int $updated_by
     ): self {
         self::validateBusinessLogic($full_name);
@@ -194,6 +200,7 @@ class Buddhist
             occupation: $occupation,
             education_level: $education_level,
             volunteer_skills: $volunteer_skills,
+            url_qualification: $url_qualification,
             member_status: $member_status,
             deleted_at: null,
             created_at: null,
@@ -278,7 +285,12 @@ class Buddhist
         return $this->volunteer_skills;
     }
 
-    public function getMemberStatus(): string
+    public function getUrlQualification(): ?string
+    {
+        return $this->url_qualification;
+    }
+
+    public function getMemberStatus(): bool
     {
         return $this->member_status;
     }

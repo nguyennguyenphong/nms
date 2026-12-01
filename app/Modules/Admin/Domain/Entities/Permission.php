@@ -16,7 +16,7 @@ class Permission
 
     private string $action;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -38,7 +38,7 @@ class Permission
         ?string $description,
         string $resource,
         string $action,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -67,7 +67,7 @@ class Permission
         ?string $description,
         ?string $resource,
         ?string $action,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -92,7 +92,7 @@ class Permission
         ?string $description,
         ?string $resource,
         ?string $action,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -135,7 +135,7 @@ class Permission
         return $this->action;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

@@ -74,8 +74,8 @@ class TempleAbbot extends Model
     {
         return [
             'display_order' => 'integer',
-            'is_published' => 'integer',
-            'status' => 'integer',
+            'is_published' => 'boolean',
+            'status' => 'boolean',
             'version' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',
@@ -84,7 +84,7 @@ class TempleAbbot extends Model
             'ordination_year' => 'integer',
             'tenure_start_year' => 'integer',
             'tenure_end_year' => 'integer',
-            'is_current' => 'integer',
+            'is_current' => 'boolean',
             'monastic_id' => 'integer',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',

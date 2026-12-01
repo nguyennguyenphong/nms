@@ -52,6 +52,7 @@ class Role extends Model
         'display_name',
         'description',
         'is_active',
+        'is_system',
         'created_by',
         'updated_by',
     ];
@@ -73,7 +74,8 @@ class Role extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
+            'is_system' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'created_at' => 'datetime',
@@ -154,7 +156,6 @@ class Role extends Model
     {
         parent::boot();
 
-        static::creating(function (Model $model) {
-        });
+        static::creating(function (Model $model) {});
     }
 }

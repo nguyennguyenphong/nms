@@ -12,7 +12,7 @@ class RoleUserViewModel
         public readonly ?int $assigned_by,
         public readonly ?string $revoked_at,
         public readonly ?int $revoked_by,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

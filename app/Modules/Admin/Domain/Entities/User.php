@@ -16,7 +16,7 @@ class User
 
     private ?string $phone;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?string $user_avatar;
 
@@ -32,7 +32,7 @@ class User
 
     private ?Carbon $phone_verified_at;
 
-    private int $two_factor_enabled;
+    private bool $two_factor_enabled;
 
     private ?string $two_factor_secret;
 
@@ -60,7 +60,7 @@ class User
         string $email,
         string $password,
         ?string $phone,
-        int $is_active,
+        bool $is_active,
         ?string $user_avatar,
         ?Carbon $last_login_at,
         ?string $last_login_ip,
@@ -68,7 +68,7 @@ class User
         ?Carbon $locked_until,
         ?Carbon $email_verified_at,
         ?Carbon $phone_verified_at,
-        int $two_factor_enabled,
+        bool $two_factor_enabled,
         ?string $two_factor_secret,
         ?string $remember_token,
         ?string $image_qr,
@@ -111,7 +111,7 @@ class User
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?int $is_active,
+        ?bool $is_active,
         ?string $user_avatar,
         ?Carbon $last_login_at,
         ?string $last_login_ip,
@@ -119,7 +119,7 @@ class User
         ?Carbon $locked_until,
         ?Carbon $email_verified_at,
         ?Carbon $phone_verified_at,
-        ?int $two_factor_enabled,
+        ?bool $two_factor_enabled,
         ?string $two_factor_secret,
         ?string $remember_token,
         ?string $image_qr,
@@ -158,7 +158,7 @@ class User
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?int $is_active,
+        ?bool $is_active,
         ?string $user_avatar,
         ?Carbon $last_login_at,
         ?string $last_login_ip,
@@ -166,7 +166,7 @@ class User
         ?Carbon $locked_until,
         ?Carbon $email_verified_at,
         ?Carbon $phone_verified_at,
-        ?int $two_factor_enabled,
+        ?bool $two_factor_enabled,
         ?string $two_factor_secret,
         ?string $remember_token,
         ?string $image_qr,
@@ -263,7 +263,7 @@ class User
         return $this->phone_verified_at;
     }
 
-    public function getTwoFactorEnabled(): int
+    public function getTwoFactorEnabled(): bool
     {
         return $this->two_factor_enabled;
     }

@@ -14,7 +14,7 @@ class PermissionModel
 
     private ?int $record_id;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -35,7 +35,7 @@ class PermissionModel
         int $model_id,
         int $permission_id,
         ?int $record_id,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -62,7 +62,7 @@ class PermissionModel
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -85,7 +85,7 @@ class PermissionModel
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -122,7 +122,7 @@ class PermissionModel
         return $this->record_id;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

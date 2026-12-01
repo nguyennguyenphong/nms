@@ -9,7 +9,7 @@ class FaqViewModel
         public readonly ?string $category,
         public readonly string $question,
         public readonly string $answer,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly int $display_order,
         public readonly ?string $deleted_at,
         public readonly string $created_at,

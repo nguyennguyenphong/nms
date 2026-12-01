@@ -45,6 +45,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             'occupation' => $entity->getOccupation(),
             'education_level' => $entity->getEducationLevel(),
             'volunteer_skills' => $entity->getVolunteerSkills(),
+            'url_qualification' => $entity->getUrlQualification(),
             'member_status' => $entity->getMemberStatus(),
             'created_by' => $entity->getCreatedBy(),
             'updated_by' => $entity->getUpdatedBy(),
@@ -81,6 +82,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             'occupation' => $entity->getOccupation(),
             'education_level' => $entity->getEducationLevel(),
             'volunteer_skills' => $entity->getVolunteerSkills(),
+            'url_qualification' => $entity->getUrlQualification(),
             'member_status' => $entity->getMemberStatus(),
             'updated_by' => $entity->getUpdatedBy(),
         ]);
@@ -117,6 +119,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             occupation: $m->occupation,
             education_level: $m->education_level,
             volunteer_skills: $m->volunteer_skills,
+            url_qualification: $m->url_qualification,
             member_status: $m->member_status,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
@@ -140,7 +143,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('member_status', 0)->count();
+        return $this->model->query()->where('member_status', false)->count();
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

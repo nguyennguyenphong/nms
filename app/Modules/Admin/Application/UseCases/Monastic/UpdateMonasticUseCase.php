@@ -14,6 +14,7 @@ class UpdateMonasticUseCase
     public function execute(int $id, array $data): UpdateResult
     {
         $dto = MonasticDTO::forUpdate(
+            id: $id,
             data: $data,
             userId: Auth::id() ? (int) Auth::id() : null
         );

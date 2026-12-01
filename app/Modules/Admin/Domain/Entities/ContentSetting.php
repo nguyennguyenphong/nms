@@ -16,21 +16,21 @@ class ContentSetting
 
     private int $sort_order;
 
-    private int $is_featured;
+    private bool $is_featured;
 
-    private int $is_public;
+    private bool $is_public;
 
-    private int $is_breaking;
+    private bool $is_breaking;
 
-    private int $is_repeated;
+    private bool $is_repeated;
 
-    private int $allow_comment;
+    private bool $allow_comment;
 
-    private int $allow_share;
+    private bool $allow_share;
 
-    private int $allow_download;
+    private bool $allow_download;
 
-    private int $allow_print;
+    private bool $allow_print;
 
     private string $notification_method;
 
@@ -66,14 +66,14 @@ class ContentSetting
         int $content_id,
         string $status,
         int $sort_order,
-        int $is_featured,
-        int $is_public,
-        int $is_breaking,
-        int $is_repeated,
-        int $allow_comment,
-        int $allow_share,
-        int $allow_download,
-        int $allow_print,
+        bool $is_featured,
+        bool $is_public,
+        bool $is_breaking,
+        bool $is_repeated,
+        bool $allow_comment,
+        bool $allow_share,
+        bool $allow_download,
+        bool $allow_print,
         string $notification_method,
         ?string $meta_title,
         string $slug,
@@ -123,14 +123,14 @@ class ContentSetting
         ?int $content_id,
         ?string $status,
         ?int $sort_order,
-        ?int $is_featured,
-        ?int $is_public,
-        ?int $is_breaking,
-        ?int $is_repeated,
-        ?int $allow_comment,
-        ?int $allow_share,
-        ?int $allow_download,
-        ?int $allow_print,
+        ?bool $is_featured,
+        ?bool $is_public,
+        ?bool $is_breaking,
+        ?bool $is_repeated,
+        ?bool $allow_comment,
+        ?bool $allow_share,
+        ?bool $allow_download,
+        ?bool $allow_print,
         ?string $notification_method,
         ?string $meta_title,
         ?string $slug,
@@ -176,14 +176,14 @@ class ContentSetting
         ?int $content_id,
         ?string $status,
         ?int $sort_order,
-        ?int $is_featured,
-        ?int $is_public,
-        ?int $is_breaking,
-        ?int $is_repeated,
-        ?int $allow_comment,
-        ?int $allow_share,
-        ?int $allow_download,
-        ?int $allow_print,
+        ?bool $is_featured,
+        ?bool $is_public,
+        ?bool $is_breaking,
+        ?bool $is_repeated,
+        ?bool $allow_comment,
+        ?bool $allow_share,
+        ?bool $allow_download,
+        ?bool $allow_print,
         ?string $notification_method,
         ?string $meta_title,
         ?string $slug,
@@ -247,42 +247,42 @@ class ContentSetting
         return $this->sort_order;
     }
 
-    public function getIsFeatured(): int
+    public function getIsFeatured(): bool
     {
         return $this->is_featured;
     }
 
-    public function getIsPublic(): int
+    public function getIsPublic(): bool
     {
         return $this->is_public;
     }
 
-    public function getIsBreaking(): int
+    public function getIsBreaking(): bool
     {
         return $this->is_breaking;
     }
 
-    public function getIsRepeated(): int
+    public function getIsRepeated(): bool
     {
         return $this->is_repeated;
     }
 
-    public function getAllowComment(): int
+    public function getAllowComment(): bool
     {
         return $this->allow_comment;
     }
 
-    public function getAllowShare(): int
+    public function getAllowShare(): bool
     {
         return $this->allow_share;
     }
 
-    public function getAllowDownload(): int
+    public function getAllowDownload(): bool
     {
         return $this->allow_download;
     }
 
-    public function getAllowPrint(): int
+    public function getAllowPrint(): bool
     {
         return $this->allow_print;
     }

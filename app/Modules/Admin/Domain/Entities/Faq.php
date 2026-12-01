@@ -14,7 +14,7 @@ class Faq
 
     private string $answer;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -37,7 +37,7 @@ class Faq
         ?string $category,
         string $question,
         string $answer,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -66,7 +66,7 @@ class Faq
         ?string $category,
         ?string $question,
         ?string $answer,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by
@@ -91,7 +91,7 @@ class Faq
         ?string $category,
         ?string $question,
         ?string $answer,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $updated_by
     ): self {
@@ -130,7 +130,7 @@ class Faq
         return $this->answer;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

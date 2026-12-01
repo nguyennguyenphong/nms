@@ -316,7 +316,7 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             end_time: $m->end_time ? Carbon::parse($m->end_time) : null,
             max_participants: $m->max_participants,
             current_participants: $m->current_participants,
-            fee_amount: (int) $m->fee_amount,
+            fee_amount: (float) $m->fee_amount,
             status: $m->status,
             thumbnail: $m->thumbnail,
             banner: $m->banner,

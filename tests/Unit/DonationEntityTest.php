@@ -32,11 +32,11 @@ test('Donation entity can be created with valid attributes', function () {
         ->and($entity->getFundId())->toBe(1)
         ->and($entity->getBuddhistId())->toBe(2)
         ->and($entity->getDonorName())->toBe('Nguyễn Văn A')
-        ->and($entity->getAmount())->toBe(500000)
+        ->and($entity->getAmount())->toBe(500000.0)
         ->and($entity->getPaymentMethod())->toBe('bank_transfer')
         ->and($entity->getStatus())->toBe('confirmed')
         ->and($entity->getCharityActivityId())->toBe(3)
-        ->and($entity->getReceiptIssued())->toBe(1)
+        ->and($entity->getReceiptIssued())->toBeTrue()
         ->and($entity->getVersion())->toBe(1);
 });
 

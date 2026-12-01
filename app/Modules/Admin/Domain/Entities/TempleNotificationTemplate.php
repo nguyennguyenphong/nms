@@ -26,7 +26,7 @@ class TempleNotificationTemplate
 
     private ?array $variables;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -55,7 +55,7 @@ class TempleNotificationTemplate
         ?string $push_content,
         ?string $in_app_content,
         ?array $variables,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -96,7 +96,7 @@ class TempleNotificationTemplate
         ?string $push_content,
         ?string $in_app_content,
         ?array $variables,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by,
         ?string $slug = null
@@ -133,7 +133,7 @@ class TempleNotificationTemplate
         ?string $push_content,
         ?string $in_app_content,
         ?array $variables,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by,
         ?string $slug = null
     ): self {
@@ -213,7 +213,7 @@ class TempleNotificationTemplate
         return $this->variables;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

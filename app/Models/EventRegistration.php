@@ -44,7 +44,7 @@ class EventRegistration extends Model
             'approved_by' => 'integer',
             'approved_at' => 'datetime',
             'checked_in_at' => 'datetime',
-            'payment_required' => 'integer',
+            'payment_required' => 'boolean',
             'donation_id' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',

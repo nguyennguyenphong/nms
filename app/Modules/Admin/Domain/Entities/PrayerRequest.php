@@ -20,7 +20,7 @@ class PrayerRequest
 
     private string $content;
 
-    private int $is_public;
+    private bool $is_public;
 
     private string $status;
 
@@ -48,7 +48,7 @@ class PrayerRequest
         ?string $requester_email,
         string $request_type,
         string $content,
-        int $is_public,
+        bool $is_public,
         string $status,
         ?Carbon $scheduled_date,
         ?Carbon $deleted_at,
@@ -85,7 +85,7 @@ class PrayerRequest
         ?string $requester_email,
         ?string $request_type,
         ?string $content,
-        ?int $is_public,
+        ?bool $is_public,
         ?string $status,
         ?Carbon $scheduled_date,
         ?int $created_by,
@@ -118,7 +118,7 @@ class PrayerRequest
         ?string $requester_email,
         ?string $request_type,
         ?string $content,
-        ?int $is_public,
+        ?bool $is_public,
         ?string $status,
         ?Carbon $scheduled_date,
         ?int $updated_by
@@ -177,7 +177,7 @@ class PrayerRequest
         return $this->content;
     }
 
-    public function getIsPublic(): int
+    public function getIsPublic(): bool
     {
         return $this->is_public;
     }

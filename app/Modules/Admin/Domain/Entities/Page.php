@@ -18,9 +18,9 @@ class Page
 
     private ?string $meta_description;
 
-    private int $is_active;
+    private bool $is_active;
 
-    private int $is_system;
+    private bool $is_system;
 
     private ?string $version;
 
@@ -45,8 +45,8 @@ class Page
         string $content,
         ?string $meta_title,
         ?string $meta_description,
-        int $is_active,
-        int $is_system,
+        bool $is_active,
+        bool $is_system,
         ?string $version,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -80,8 +80,8 @@ class Page
         ?string $content,
         ?string $meta_title,
         ?string $meta_description,
-        ?int $is_active,
-        ?int $is_system,
+        ?bool $is_active,
+        ?bool $is_system,
         ?string $version,
         ?int $created_by,
         ?int $updated_by
@@ -111,8 +111,8 @@ class Page
         ?string $content,
         ?string $meta_title,
         ?string $meta_description,
-        ?int $is_active,
-        ?int $is_system,
+        ?bool $is_active,
+        ?bool $is_system,
         ?string $version,
         ?int $updated_by
     ): self {
@@ -164,12 +164,12 @@ class Page
         return $this->meta_description;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }
 
-    public function getIsSystem(): int
+    public function getIsSystem(): bool
     {
         return $this->is_system;
     }

@@ -9,7 +9,7 @@ class TempleHistoryTimelineViewModel
         public readonly int $history_year,
         public readonly string $history_timeline_name,
         public readonly string $description,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly int $display_order,
         public readonly ?string $deleted_at,
         public readonly string $created_at,

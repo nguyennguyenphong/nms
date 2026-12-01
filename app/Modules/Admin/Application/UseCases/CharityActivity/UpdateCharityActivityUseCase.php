@@ -21,6 +21,7 @@ class UpdateCharityActivityUseCase
     {
         $dto = CharityActivityDTO::forUpdate(
             data: $data,
+            id: $id,
             userId: Auth::id() ? (int) Auth::id() : null,
         );
 

@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $password
  * @property string|null $avatar
  * @property string|null $qr_path
- * @property int $status 1:active, 2:inactive, 3:banned, 4:suspended
+ * @property bool $is_active
  * @property string|null $google_id
  * @property bool $two_factor_enabled
  * @property string|null $two_factor_secret
@@ -97,7 +97,7 @@ class User extends Authenticatable implements QrCodeable
     protected function casts(): array
     {
         return [
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'two_factor_enabled' => 'boolean',
             'login_attempts' => 'integer',
             'password' => 'hashed',
@@ -216,7 +216,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function isActive(): bool
     {
-        return $this->is_active === 1;
+        return $this->is_active;
     }
 
     /* =======================================================
@@ -269,7 +269,6 @@ class User extends Authenticatable implements QrCodeable
     {
         parent::boot();
 
-        static::creating(function ($model) {
-        });
+        static::creating(function ($model) {});
     }
 }

@@ -73,7 +73,7 @@ class Permission extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'created_at' => 'datetime',
@@ -136,7 +136,6 @@ class Permission extends Model
     {
         parent::boot();
 
-        static::creating(function (Model $model) {
-        });
+        static::creating(function (Model $model) {});
     }
 }

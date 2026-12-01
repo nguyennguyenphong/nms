@@ -17,7 +17,7 @@ class TempleEventCategory
 
     private ?string $description;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -42,7 +42,7 @@ class TempleEventCategory
         ?string $slug,
         string $event_category_name,
         ?string $description,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         int $version = 1,
         ?Carbon $deleted_at = null,
@@ -75,7 +75,7 @@ class TempleEventCategory
     public static function create(
         ?string $event_category_name,
         ?string $description,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by,
@@ -105,7 +105,7 @@ class TempleEventCategory
         int $id,
         ?string $event_category_name,
         ?string $description,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $updated_by,
         ?string $slug = null,
@@ -147,7 +147,7 @@ class TempleEventCategory
         return $this->description;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

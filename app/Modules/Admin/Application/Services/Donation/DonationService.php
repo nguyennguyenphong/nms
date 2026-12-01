@@ -283,7 +283,7 @@ class DonationService
             || trim((string) $entity->getDonorPhone()) !== trim((string) $dto->donor_phone)
             || trim((string) $entity->getDonorEmail()) !== trim((string) $dto->donor_email)
             || (int) $entity->getIsAnonymous() !== (int) $dto->is_anonymous
-            || (int) $entity->getAmount() !== (int) $dto->amount
+            || $entity->getAmount() !== $dto->amount
             || trim((string) $entity->getCurrency()) !== trim((string) $dto->currency)
             || trim((string) $entity->getPaymentMethod()) !== trim((string) $dto->payment_method)
             || trim((string) $entity->getPaymentReference()) !== trim((string) $dto->payment_reference)

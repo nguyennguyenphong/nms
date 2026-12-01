@@ -11,9 +11,9 @@ interface UserSessionRepositoryInterface
 
     public function create(UserSessionEntity $entity): UserSessionEntity;
 
-    public function findById(int $id): UserSessionEntity;
+    public function findById(string $id): UserSessionEntity;
 
     public function update(UserSessionEntity $entity): UserSessionEntity;
 
-    public function delete(int $id): bool;
+    public function delete(string $id): bool;
 }

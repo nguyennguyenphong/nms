@@ -34,7 +34,7 @@ class PrayerRequest extends Model
     {
         return [
             'requester_buddhist_id' => 'integer',
-            'is_public' => 'integer',
+            'is_public' => 'boolean',
             'scheduled_date' => 'datetime',
             'created_by' => 'integer',
             'updated_by' => 'integer',

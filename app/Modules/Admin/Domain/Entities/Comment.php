@@ -18,15 +18,15 @@ class Comment
 
     private string $content;
 
-    private int $is_approved;
+    private bool $is_approved;
 
     private ?int $approved_by;
 
     private ?Carbon $approved_at;
 
-    private int $is_pinned;
+    private bool $is_pinned;
 
-    private int $is_spam;
+    private bool $is_spam;
 
     private ?string $spam_reason;
 
@@ -53,11 +53,11 @@ class Comment
         int $user_id,
         ?int $parent_id,
         string $content,
-        int $is_approved,
+        bool $is_approved,
         ?int $approved_by,
         ?Carbon $approved_at,
-        int $is_pinned,
-        int $is_spam,
+        bool $is_pinned,
+        bool $is_spam,
         ?string $spam_reason,
         int $like_count,
         ?Carbon $deleted_at,
@@ -96,11 +96,11 @@ class Comment
         ?int $user_id,
         ?int $parent_id,
         ?string $content,
-        ?int $is_approved,
+        ?bool $is_approved,
         ?int $approved_by,
         ?Carbon $approved_at,
-        ?int $is_pinned,
-        ?int $is_spam,
+        ?bool $is_pinned,
+        ?bool $is_spam,
         ?string $spam_reason,
         ?int $like_count,
         ?int $created_by,
@@ -135,11 +135,11 @@ class Comment
         ?int $user_id,
         ?int $parent_id,
         ?string $content,
-        ?int $is_approved,
+        ?bool $is_approved,
         ?int $approved_by,
         ?Carbon $approved_at,
-        ?int $is_pinned,
-        ?int $is_spam,
+        ?bool $is_pinned,
+        ?bool $is_spam,
         ?string $spam_reason,
         ?int $like_count,
         ?int $updated_by
@@ -196,7 +196,7 @@ class Comment
         return $this->content;
     }
 
-    public function getIsApproved(): int
+    public function getIsApproved(): bool
     {
         return $this->is_approved;
     }
@@ -211,12 +211,12 @@ class Comment
         return $this->approved_at;
     }
 
-    public function getIsPinned(): int
+    public function getIsPinned(): bool
     {
         return $this->is_pinned;
     }
 
-    public function getIsSpam(): int
+    public function getIsSpam(): bool
     {
         return $this->is_spam;
     }

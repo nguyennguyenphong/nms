@@ -28,7 +28,7 @@ test('create temple gallery dto instantiates and formats correctly', function ()
     expect($dto->title)->toBe('Lễ Phật Đản 2026');
     expect($dto->slug)->toBe('le-phat-dan-2026');
     expect($dto->status)->toBe('published');
-    expect($dto->is_featured)->toBe(1);
+    expect($dto->is_featured)->toBeTrue();
     expect($dto->display_order)->toBe(1);
     expect($dto->location)->toBe('Chánh điện');
     expect($dto->photographer)->toBe('Ban truyền thông');
@@ -57,11 +57,11 @@ test('update temple gallery dto parses flags and version correctly', function ()
     expect($dto->gallery_category_id)->toBe(2);
     expect($dto->title)->toBe('Đại Lễ Vu Lan');
     expect($dto->status)->toBe('draft');
-    expect($dto->is_featured)->toBe(0);
+    expect($dto->is_featured)->toBeFalse();
     expect($dto->display_order)->toBe(5);
     expect($dto->version)->toBe(3);
-    expect($dto->remove_thumbnail)->toBe(1);
-    expect($dto->remove_banner)->toBe(0);
+    expect($dto->remove_thumbnail)->toBeTrue();
+    expect($dto->remove_banner)->toBeFalse();
     expect($dto->updated_by)->toBe(55);
 });
 
@@ -96,6 +96,6 @@ test('temple gallery domain entity methods return valid properties', function ()
     expect($entity->getLocation())->toBe('Khuôn viên chùa');
     expect($entity->getPhotographer())->toBe('Phật tử Tâm Thiện');
     expect($entity->getStatus())->toBe('published');
-    expect($entity->getIsFeatured())->toBe(1);
+    expect($entity->getIsFeatured())->toBeTrue();
     expect($entity->getViewCount())->toBe(150);
 });

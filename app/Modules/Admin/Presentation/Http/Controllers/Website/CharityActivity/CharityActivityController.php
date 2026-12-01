@@ -435,7 +435,7 @@ class CharityActivityController extends Controller
 
         $options = [];
         foreach ($funds as $fund) {
-            $isInactive = (int) $fund->is_active === 0;
+            $isInactive = ! $fund->is_active;
             $options[] = [
                 'label' => $fund->fund_name.($isInactive ? ' (Đang ẩn)' : ''),
                 'value' => $fund->id,

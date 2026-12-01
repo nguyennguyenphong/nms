@@ -29,7 +29,7 @@ class VolunteerTeam extends Model
     {
         return [
             'leader_id' => 'integer',
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
         ];

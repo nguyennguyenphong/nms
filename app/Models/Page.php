@@ -32,8 +32,8 @@ class Page extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'integer',
-            'is_system' => 'integer',
+            'is_active' => 'boolean',
+            'is_system' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
         ];

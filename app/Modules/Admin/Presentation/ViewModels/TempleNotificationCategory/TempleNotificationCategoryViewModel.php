@@ -16,7 +16,7 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
         public readonly ?string $description,
         public readonly int $display_order,
         public readonly int $version,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

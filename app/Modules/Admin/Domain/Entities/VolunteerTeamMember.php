@@ -16,7 +16,7 @@ class VolunteerTeamMember
 
     private ?Carbon $left_at;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $created_at;
 
@@ -36,7 +36,7 @@ class VolunteerTeamMember
         int $buddhist_id,
         Carbon $joined_at,
         ?Carbon $left_at,
-        int $is_active,
+        bool $is_active,
         ?Carbon $created_at,
         ?Carbon $updated_at,
         ?int $created_by,
@@ -63,7 +63,7 @@ class VolunteerTeamMember
         ?int $buddhist_id,
         ?Carbon $joined_at,
         ?Carbon $left_at,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -87,7 +87,7 @@ class VolunteerTeamMember
         ?int $buddhist_id,
         ?Carbon $joined_at,
         ?Carbon $left_at,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -129,7 +129,7 @@ class VolunteerTeamMember
         return $this->left_at;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

@@ -24,7 +24,7 @@ class TempleScriptureCategory
 
     private int $version;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -32,9 +32,9 @@ class TempleScriptureCategory
 
     private ?Carbon $updated_at;
 
-    private ?string $created_by;
+    private ?int $created_by;
 
-    private ?string $updated_by;
+    private ?int $updated_by;
 
     private ?string $created_name;
 
@@ -53,12 +53,12 @@ class TempleScriptureCategory
         ?string $description,
         int $display_order,
         int $version,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
-        ?string $created_by,
-        ?string $updated_by,
+        ?int $created_by,
+        ?int $updated_by,
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $parent_name = null
@@ -106,9 +106,9 @@ class TempleScriptureCategory
         ?string $icon,
         ?string $description,
         int $display_order,
-        int $is_active,
-        ?string $created_by,
-        ?string $updated_by
+        bool $is_active,
+        ?int $created_by,
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic(
             scripture_category_name: $scripture_category_name,
@@ -143,8 +143,8 @@ class TempleScriptureCategory
         ?string $description,
         int $display_order,
         int $version,
-        int $is_active,
-        ?string $updated_by
+        bool $is_active,
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic(
             scripture_category_name: $scripture_category_name,
@@ -211,7 +211,7 @@ class TempleScriptureCategory
         return $this->display_order;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }
@@ -231,12 +231,12 @@ class TempleScriptureCategory
         return $this->updated_at?->format('d-m-Y H:i:s');
     }
 
-    public function getCreatedBy(): ?string
+    public function getCreatedBy(): ?int
     {
         return $this->created_by;
     }
 
-    public function getUpdatedBy(): ?string
+    public function getUpdatedBy(): ?int
     {
         return $this->updated_by;
     }

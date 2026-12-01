@@ -55,9 +55,9 @@ class TempleNotificationCampaign
 
     private ?Carbon $updated_at;
 
-    private ?string $created_by;
+    private ?int $created_by;
 
-    private ?string $updated_by;
+    private ?int $updated_by;
 
     private ?string $created_name;
 
@@ -92,8 +92,8 @@ class TempleNotificationCampaign
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
-        ?string $created_by,
-        ?string $updated_by,
+        ?int $created_by,
+        ?int $updated_by,
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $category_name = null,
@@ -161,8 +161,8 @@ class TempleNotificationCampaign
         ?Carbon $scheduled_at,
         ?string $recurrence_pattern,
         string $status,
-        ?string $created_by,
-        ?string $updated_by
+        ?int $created_by,
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic($title, $notification_category_id);
 
@@ -211,7 +211,7 @@ class TempleNotificationCampaign
         ?string $recurrence_pattern,
         string $status,
         int $version,
-        ?string $updated_by
+        ?int $updated_by
     ): self {
         self::validateBusinessLogic($title, $notification_category_id);
 
@@ -370,12 +370,12 @@ class TempleNotificationCampaign
         return $this->updated_at?->format('d-m-Y H:i:s');
     }
 
-    public function getCreatedBy(): ?string
+    public function getCreatedBy(): ?int
     {
         return $this->created_by;
     }
 
-    public function getUpdatedBy(): ?string
+    public function getUpdatedBy(): ?int
     {
         return $this->updated_by;
     }

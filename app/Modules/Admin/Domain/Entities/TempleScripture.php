@@ -9,7 +9,6 @@ class TempleScripture
 {
     private int $id;
 
-
     private int $category_id;
 
     private string $title;
@@ -38,9 +37,11 @@ class TempleScripture
 
     private int $view_count;
 
-    private int $is_featured;
+    private bool $is_featured;
 
-    private int $is_public;
+    private bool $is_public;
+
+    private bool $is_downloaded;
 
     private int $version;
 
@@ -58,10 +59,7 @@ class TempleScripture
 
     private ?string $updated_name;
 
-
-
     private ?string $category_name;
-
 
     public function __construct(
         int $id,
@@ -79,8 +77,9 @@ class TempleScripture
         ?string $cover_image,
         int $download_count,
         int $view_count,
-        int $is_featured,
-        int $is_public,
+        bool $is_featured,
+        bool $is_public,
+        bool $is_downloaded,
         int $version = 1,
         ?Carbon $deleted_at = null,
         ?Carbon $created_at = null,
@@ -108,6 +107,7 @@ class TempleScripture
         $this->view_count = $view_count;
         $this->is_featured = $is_featured;
         $this->is_public = $is_public;
+        $this->is_downloaded = $is_downloaded;
         $this->version = $version;
         $this->deleted_at = $deleted_at;
         $this->created_at = $created_at;
@@ -139,8 +139,9 @@ class TempleScripture
         ?int $pdf_page_count,
         ?string $epub_url,
         ?string $cover_image,
-        int $is_featured,
-        int $is_public,
+        bool $is_featured,
+        bool $is_public,
+        bool $is_downloaded,
         ?int $created_by,
         ?int $updated_by,
         ?string $category_name = null
@@ -165,6 +166,7 @@ class TempleScripture
             view_count: 0,
             is_featured: $is_featured,
             is_public: $is_public,
+            is_downloaded: $is_downloaded,
             version: 1,
             deleted_at: null,
             created_at: null,
@@ -191,8 +193,9 @@ class TempleScripture
         ?int $pdf_page_count,
         ?string $epub_url,
         ?string $cover_image,
-        int $is_featured,
-        int $is_public,
+        bool $is_featured,
+        bool $is_public,
+        bool $is_downloaded,
         int $version,
         ?int $updated_by,
         ?string $category_name = null
@@ -217,6 +220,7 @@ class TempleScripture
             view_count: 0,
             is_featured: $is_featured,
             is_public: $is_public,
+            is_downloaded: $is_downloaded,
             version: $version,
             deleted_at: null,
             created_at: null,
@@ -309,14 +313,19 @@ class TempleScripture
         return $this->view_count;
     }
 
-    public function getIsFeatured(): int
+    public function getIsFeatured(): bool
     {
         return $this->is_featured;
     }
 
-    public function getIsPublic(): int
+    public function getIsPublic(): bool
     {
         return $this->is_public;
+    }
+
+    public function getIsDownloaded(): bool
+    {
+        return $this->is_downloaded;
     }
 
     public function getDeletedAt(): ?Carbon
@@ -358,5 +367,4 @@ class TempleScripture
     {
         return $this->category_name;
     }
-
 }

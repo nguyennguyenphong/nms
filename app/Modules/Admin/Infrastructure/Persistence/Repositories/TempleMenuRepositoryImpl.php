@@ -101,11 +101,13 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
 
     private function mapToEntity(TempleMenuModel $m): TempleMenuEntity
     {
-        $title = is_array($m->title) ? ($m->title['vi'] ?? json_encode($m->title)) : $m->title;
+        $title = is_array($m->title)
+            ? $m->title
+            : ['vi' => (string) $m->getRawOriginal('title')];
 
         return new TempleMenuEntity(
             id: $m->id,
-            title: $title, // Dùng biến đã xử lý thành string
+            title: $title,
             slug: $m->slug,
             link: $m->link,
             icon: $m->icon,

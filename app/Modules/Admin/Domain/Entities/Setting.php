@@ -18,7 +18,7 @@ class Setting
 
     private ?string $description;
 
-    private int $is_encrypted;
+    private bool $is_encrypted;
 
     private ?Carbon $deleted_at;
 
@@ -41,7 +41,7 @@ class Setting
         string $type,
         string $group_name,
         ?string $description,
-        int $is_encrypted,
+        bool $is_encrypted,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -72,7 +72,7 @@ class Setting
         ?string $type,
         ?string $group_name,
         ?string $description,
-        ?int $is_encrypted,
+        ?bool $is_encrypted,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -99,7 +99,7 @@ class Setting
         ?string $type,
         ?string $group_name,
         ?string $description,
-        ?int $is_encrypted,
+        ?bool $is_encrypted,
         ?int $updated_by
     ): self {
         return new self(
@@ -148,7 +148,7 @@ class Setting
         return $this->description;
     }
 
-    public function getIsEncrypted(): int
+    public function getIsEncrypted(): bool
     {
         return $this->is_encrypted;
     }

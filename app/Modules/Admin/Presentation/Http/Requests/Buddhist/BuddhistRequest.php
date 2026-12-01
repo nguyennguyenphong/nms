@@ -30,7 +30,8 @@ class BuddhistRequest extends FormRequest
             'occupation' => 'nullable|string|max:255',
             'education_level' => 'nullable|string|max:100',
             'volunteer_skills' => 'nullable|array',
-            'member_status' => 'required|string|in:active,inactive',
+            'url_qualification' => 'nullable|string|max:255',
+            'member_status' => 'required|boolean',
         ];
     }
 

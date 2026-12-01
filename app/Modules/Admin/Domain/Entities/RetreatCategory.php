@@ -12,7 +12,7 @@ class RetreatCategory
 
     private int $display_order;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -36,7 +36,7 @@ class RetreatCategory
         int $id,
         string $retreat_category_name,
         int $display_order,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -65,7 +65,7 @@ class RetreatCategory
     public static function create(
         ?string $retreat_category_name,
         ?int $display_order,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by,
         ?string $slug = null
@@ -93,7 +93,7 @@ class RetreatCategory
         int $id,
         ?string $retreat_category_name,
         ?int $display_order,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by,
         ?string $slug = null,
         int $version = 1
@@ -132,7 +132,7 @@ class RetreatCategory
         return $this->display_order;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

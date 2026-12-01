@@ -23,7 +23,7 @@ class TempleGalleryCategory
 
     private ?string $cover_image;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -52,7 +52,7 @@ class TempleGalleryCategory
         string $gallery_category_name,
         ?string $description = null,
         ?string $cover_image = null,
-        int $is_active = 1,
+        bool $is_active = true,
         int $display_order = 1,
         int $depth_level = 1,
         int $version = 1,
@@ -92,7 +92,7 @@ class TempleGalleryCategory
         ?string $description = null,
         ?string $cover_image = null,
         int $display_order = 1,
-        int $is_active = 1,
+        bool $is_active = true,
         int $depth_level = 1,
         ?int $created_by = null,
         ?int $updated_by = null
@@ -151,7 +151,7 @@ class TempleGalleryCategory
         return $this->cover_image;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

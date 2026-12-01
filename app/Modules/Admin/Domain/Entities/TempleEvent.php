@@ -30,9 +30,9 @@ class TempleEvent
 
     private Carbon $end_date;
 
-    private int $requires_approval;
+    private bool $requires_approval;
 
-    private int $requires_registration;
+    private bool $requires_registration;
 
     private ?int $max_participants;
 
@@ -85,8 +85,8 @@ class TempleEvent
         ?float $map_longitude,
         Carbon $start_date,
         Carbon $end_date,
-        int $requires_approval,
-        int $requires_registration,
+        bool $requires_approval,
+        bool $requires_registration,
         ?int $max_participants,
         int $current_participants,
         string $status,
@@ -154,8 +154,8 @@ class TempleEvent
         ?float $map_longitude,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        ?int $requires_approval,
-        ?int $requires_registration,
+        ?bool $requires_approval,
+        ?bool $requires_registration,
         ?int $max_participants,
         ?int $current_participants,
         ?string $status,
@@ -217,8 +217,8 @@ class TempleEvent
         ?float $map_longitude,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        ?int $requires_approval,
-        ?int $requires_registration,
+        ?bool $requires_approval,
+        ?bool $requires_registration,
         ?int $max_participants,
         ?int $current_participants,
         ?string $status,
@@ -326,12 +326,12 @@ class TempleEvent
         return $this->end_date;
     }
 
-    public function getRequiresApproval(): int
+    public function getRequiresApproval(): bool
     {
         return $this->requires_approval;
     }
 
-    public function getRequiresRegistration(): int
+    public function getRequiresRegistration(): bool
     {
         return $this->requires_registration;
     }

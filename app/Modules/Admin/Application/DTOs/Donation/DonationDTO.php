@@ -14,8 +14,8 @@ class DonationDTO
         public readonly ?string $donor_name,
         public readonly ?string $donor_phone,
         public readonly ?string $donor_email,
-        public readonly int $is_anonymous,
-        public readonly int $amount,
+        public readonly bool $is_anonymous,
+        public readonly float $amount,
         public readonly string $currency,
         public readonly string $payment_method,
         public readonly ?string $payment_reference,
@@ -25,7 +25,7 @@ class DonationDTO
         public readonly string $status,
         public readonly ?Carbon $confirmed_at,
         public readonly ?int $confirmed_by,
-        public readonly int $receipt_issued,
+        public readonly bool $receipt_issued,
         public readonly ?string $receipt_url,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
@@ -37,7 +37,7 @@ class DonationDTO
     /** Build the DTO for the create workflow. */
     public static function forCreate(array $data, ?int $userId): self
     {
-        $isAnonymous = ! empty($data['is_anonymous']) ? 1 : 0;
+        $isAnonymous = ! empty($data['is_anonymous']) ? true : false;
         $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
         $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
         $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
@@ -52,7 +52,7 @@ class DonationDTO
             donor_phone: ! empty($data['donor_phone']) ? trim((string) $data['donor_phone']) : null,
             donor_email: ! empty($data['donor_email']) ? trim((string) $data['donor_email']) : null,
             is_anonymous: $isAnonymous,
-            amount: (int) $data['amount'],
+            amount: (float) $data['amount'],
             currency: ! empty($data['currency']) ? trim((string) $data['currency']) : 'VND',
             payment_method: $paymentMethod,
             payment_reference: ! empty($data['payment_reference']) ? trim((string) $data['payment_reference']) : null,
@@ -62,7 +62,7 @@ class DonationDTO
             status: $status,
             confirmed_at: ! empty($data['confirmed_at']) ? Carbon::parse($data['confirmed_at']) : null,
             confirmed_by: ! empty($data['confirmed_by']) ? (int) $data['confirmed_by'] : null,
-            receipt_issued: ! empty($data['receipt_issued']) ? 1 : 0,
+            receipt_issued: ! empty($data['receipt_issued']) ? true : false,
             receipt_url: ! empty($data['receipt_url']) ? trim((string) $data['receipt_url']) : null,
             created_by: $userId,
             updated_by: $userId,
@@ -73,7 +73,7 @@ class DonationDTO
     /** Build the DTO for the update workflow. */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
-        $isAnonymous = ! empty($data['is_anonymous']) ? 1 : 0;
+        $isAnonymous = ! empty($data['is_anonymous']) ? true : false;
         $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
         $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
         $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
@@ -88,7 +88,7 @@ class DonationDTO
             donor_phone: ! empty($data['donor_phone']) ? trim((string) $data['donor_phone']) : null,
             donor_email: ! empty($data['donor_email']) ? trim((string) $data['donor_email']) : null,
             is_anonymous: $isAnonymous,
-            amount: (int) $data['amount'],
+            amount: (float) $data['amount'],
             currency: ! empty($data['currency']) ? trim((string) $data['currency']) : 'VND',
             payment_method: $paymentMethod,
             payment_reference: ! empty($data['payment_reference']) ? trim((string) $data['payment_reference']) : null,
@@ -98,7 +98,7 @@ class DonationDTO
             status: $status,
             confirmed_at: ! empty($data['confirmed_at']) ? Carbon::parse($data['confirmed_at']) : null,
             confirmed_by: ! empty($data['confirmed_by']) ? (int) $data['confirmed_by'] : null,
-            receipt_issued: ! empty($data['receipt_issued']) ? 1 : 0,
+            receipt_issued: ! empty($data['receipt_issued']) ? true : false,
             receipt_url: ! empty($data['receipt_url']) ? trim((string) $data['receipt_url']) : null,
             version: (int) ($data['version'] ?? 1),
             updated_by: $userId,

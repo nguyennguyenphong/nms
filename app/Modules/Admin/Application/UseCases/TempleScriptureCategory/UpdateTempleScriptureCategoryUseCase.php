@@ -17,6 +17,7 @@ class UpdateTempleScriptureCategoryUseCase
     {
         $dto = TempleScriptureCategoryDTO::forUpdate(
             data: $data,
+            id: $id,
             userId: Auth::id() ? (int) Auth::id() : null,
         );
 

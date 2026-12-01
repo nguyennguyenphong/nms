@@ -17,6 +17,7 @@ class UpdateTempleNotificationCampaignUseCase
     {
         $dto = TempleNotificationCampaignDTO::forUpdate(
             data: $data,
+            id: $id,
             userId: Auth::id() ? (int) Auth::id() : null,
         );
 

@@ -87,7 +87,7 @@ class TempleNotificationCategory extends Model
             'parent_id' => 'integer',
             'display_order' => 'integer',
             'version' => 'integer',
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'created_at' => 'datetime',

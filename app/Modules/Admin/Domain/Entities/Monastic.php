@@ -31,11 +31,11 @@ class Monastic
 
     private int $display_order;
 
-    private int $is_current;
+    private bool $is_current;
 
-    private int $is_published;
+    private bool $is_published;
 
-    private int $is_deceased;
+    private bool $is_deceased;
 
     private ?int $date_of_death;
 
@@ -76,9 +76,9 @@ class Monastic
         ?string $rank_title,
         ?string $avatar,
         int $display_order,
-        int $is_current,
-        int $is_published,
-        int $is_deceased,
+        bool $is_current,
+        bool $is_published,
+        bool $is_deceased,
         ?int $date_of_death,
         ?Carbon $ordination_date,
         ?Carbon $precept_date,
@@ -156,9 +156,9 @@ class Monastic
         ?string $rank_title,
         ?string $avatar,
         ?int $display_order,
-        ?int $is_current,
-        ?int $is_published,
-        ?int $is_deceased,
+        ?bool $is_current,
+        ?bool $is_published,
+        ?bool $is_deceased,
         ?int $date_of_death,
         ?Carbon $ordination_date,
         ?Carbon $precept_date,
@@ -216,9 +216,9 @@ class Monastic
         ?string $rank_title,
         ?string $avatar,
         ?int $display_order,
-        ?int $is_current,
-        ?int $is_published,
-        ?int $is_deceased,
+        ?bool $is_current,
+        ?bool $is_published,
+        ?bool $is_deceased,
         ?int $date_of_death,
         ?Carbon $ordination_date,
         ?Carbon $precept_date,
@@ -323,17 +323,17 @@ class Monastic
         return $this->display_order;
     }
 
-    public function getIsCurrent(): int
+    public function getIsCurrent(): bool
     {
         return $this->is_current;
     }
 
-    public function getIsPublished(): int
+    public function getIsPublished(): bool
     {
         return $this->is_published;
     }
 
-    public function getIsDeceased(): int
+    public function getIsDeceased(): bool
     {
         return $this->is_deceased;
     }

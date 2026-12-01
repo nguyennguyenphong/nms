@@ -12,7 +12,7 @@ class PrayerRequestViewModel
         public readonly ?string $requester_email,
         public readonly string $request_type,
         public readonly string $content,
-        public readonly int $is_public,
+        public readonly bool $is_public,
         public readonly string $status,
         public readonly ?string $scheduled_date,
         public readonly ?string $deleted_at,

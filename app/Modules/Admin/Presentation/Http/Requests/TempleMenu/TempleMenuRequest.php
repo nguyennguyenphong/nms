@@ -9,6 +9,14 @@ use Illuminate\Validation\Rule;
 
 class TempleMenuRequest extends BaseFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $title = $this->input('title');
+        if (is_string($title)) {
+            $this->merge(['title' => ['vi' => $title]]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -17,7 +25,8 @@ class TempleMenuRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
-            'title' => 'nullable|string',
+            'title' => 'required|array',
+            'title.*' => 'string',
             'slug' => 'nullable|string',
             'link' => 'nullable|string',
             'icon' => 'nullable|string',
@@ -29,8 +38,8 @@ class TempleMenuRequest extends BaseFormRequest
             'visibility' => 'nullable|string',
             'type' => ['nullable', Rule::enum(TempleMenuType::class)],
             'reference_id' => 'nullable|integer',
-            'is_active' => 'nullable|integer',
-            'is_system' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
+            'is_system' => 'nullable|boolean',
         ];
     }
 
@@ -38,7 +47,7 @@ class TempleMenuRequest extends BaseFormRequest
     {
         return [
             'title.required' => 'Trường Title không được để trống.',
-            'title.string' => 'Trường Title phải là chuỗi ký tự.',
+            'title.*.string' => 'Mỗi tên menu phải là chuỗi ký tự.',
             'slug.required' => 'Trường Slug không được để trống.',
             'slug.string' => 'Trường Slug phải là chuỗi ký tự.',
             'link.required' => 'Trường Link không được để trống.',
@@ -62,9 +71,9 @@ class TempleMenuRequest extends BaseFormRequest
             'reference_id.required' => 'Trường Reference Id không được để trống.',
             'reference_id.integer' => 'Trường Reference Id phải là số nguyên.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active không hợp lệ.',
             'is_system.required' => 'Trường Is System không được để trống.',
-            'is_system.integer' => 'Trường Is System phải là số nguyên.',
+            'is_system.boolean' => 'Trường Is System không hợp lệ.',
         ];
     }
 

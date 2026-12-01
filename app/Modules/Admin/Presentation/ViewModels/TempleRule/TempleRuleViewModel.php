@@ -14,7 +14,7 @@ class TempleRuleViewModel
         public readonly string $schedule_content,
         public readonly ?string $prohibited_items,
         public readonly ?string $note,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly int $display_order,
         public readonly int $version,
         public readonly ?string $deleted_at,

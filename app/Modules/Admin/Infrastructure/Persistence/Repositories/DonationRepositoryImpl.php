@@ -315,7 +315,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             donor_phone: $m->donor_phone,
             donor_email: $m->donor_email,
             is_anonymous: $m->is_anonymous,
-            amount: (int) $m->amount,
+            amount: (float) $m->amount,
             currency: $m->currency,
             payment_method: $m->payment_method,
             payment_reference: $m->payment_reference,

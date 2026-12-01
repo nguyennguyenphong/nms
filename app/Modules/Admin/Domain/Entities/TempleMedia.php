@@ -42,9 +42,9 @@ class TempleMedia
 
     private ?array $conversions;
 
-    private int $is_public;
+    private bool $is_public;
 
-    private int $is_optimized;
+    private bool $is_optimized;
 
     private ?Carbon $deleted_at;
 
@@ -79,8 +79,8 @@ class TempleMedia
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        int $is_public,
-        int $is_optimized,
+        bool $is_public,
+        bool $is_optimized,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -136,8 +136,8 @@ class TempleMedia
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        ?int $is_public,
-        ?int $is_optimized,
+        ?bool $is_public,
+        ?bool $is_optimized,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -189,8 +189,8 @@ class TempleMedia
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        ?int $is_public,
-        ?int $is_optimized,
+        ?bool $is_public,
+        ?bool $is_optimized,
         ?int $updated_by
     ): self {
         return new self(
@@ -312,12 +312,12 @@ class TempleMedia
         return $this->conversions;
     }
 
-    public function getIsPublic(): int
+    public function getIsPublic(): bool
     {
         return $this->is_public;
     }
 
-    public function getIsOptimized(): int
+    public function getIsOptimized(): bool
     {
         return $this->is_optimized;
     }

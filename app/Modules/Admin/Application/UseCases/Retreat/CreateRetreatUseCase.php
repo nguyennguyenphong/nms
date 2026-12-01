@@ -36,7 +36,7 @@ class CreateRetreatUseCase
             end_time: ! empty($data['end_time']) ? Carbon::parse($data['end_time']) : null,
             max_participants: isset($data['max_participants']) ? (int) $data['max_participants'] : null,
             current_participants: isset($data['current_participants']) ? (int) $data['current_participants'] : 0,
-            fee_amount: isset($data['fee_amount']) ? (int) $data['fee_amount'] : 0,
+            fee_amount: isset($data['fee_amount']) ? (float) $data['fee_amount'] : 0.0,
             status: isset($data['status']) ? $data['status'] : 'draft',
             thumbnail: isset($data['thumbnail']) ? $data['thumbnail'] : null,
             banner: isset($data['banner']) ? $data['banner'] : null,

@@ -51,7 +51,7 @@ class AdminAuthService
         }
 
         // Check status
-        if ($user->is_active !== 1) {
+        if (! $user->is_active) {
             throw ValidationException::withMessages([
                 'email' => 'Tài khoản của bạn đang bị khóa hoặc ngưng hoạt động.',
             ]);

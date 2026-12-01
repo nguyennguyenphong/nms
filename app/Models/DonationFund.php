@@ -48,7 +48,7 @@ class DonationFund extends Model
             'raised_amount' => 'decimal:2',
             'start_date' => 'datetime',
             'end_date' => 'datetime',
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'display_order' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',

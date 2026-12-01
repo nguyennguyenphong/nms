@@ -11,7 +11,7 @@ class SettingViewModel
         public readonly string $type,
         public readonly string $group_name,
         public readonly ?string $description,
-        public readonly int $is_encrypted,
+        public readonly bool $is_encrypted,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

@@ -35,7 +35,7 @@ class TempleGallery
 
     private string $status;
 
-    private int $is_featured;
+    private bool $is_featured;
 
     private int $display_order;
 
@@ -78,7 +78,7 @@ class TempleGallery
         ?string $location = null,
         ?string $photographer = null,
         string $status = 'published',
-        int $is_featured = 0,
+        bool $is_featured = false,
         int $display_order = 1,
         int $view_count = 0,
         int $like_count = 0,
@@ -137,7 +137,7 @@ class TempleGallery
         ?string $location = null,
         ?string $photographer = null,
         string $status = 'published',
-        int $is_featured = 0,
+        bool $is_featured = false,
         int $display_order = 1,
         ?int $created_by = null,
         ?int $updated_by = null,
@@ -183,7 +183,7 @@ class TempleGallery
         ?string $location = null,
         ?string $photographer = null,
         string $status = 'published',
-        int $is_featured = 0,
+        bool $is_featured = false,
         int $display_order = 1,
         int $view_count = 0,
         int $like_count = 0,
@@ -283,7 +283,7 @@ class TempleGallery
         return $this->status;
     }
 
-    public function getIsFeatured(): int
+    public function getIsFeatured(): bool
     {
         return $this->is_featured;
     }

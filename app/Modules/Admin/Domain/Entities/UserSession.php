@@ -6,9 +6,7 @@ use Carbon\Carbon;
 
 class UserSession
 {
-    private int $id;
-
-    private ?string $session_token;
+    private string $id;
 
     private ?int $user_id;
 
@@ -16,9 +14,11 @@ class UserSession
 
     private ?string $user_agent;
 
-    private string $device;
+    private string $payload;
 
-    private ?Carbon $last_activity_at;
+    private int $last_activity;
+
+    private string $device;
 
     private ?Carbon $expires_at;
 
@@ -27,47 +27,48 @@ class UserSession
     private ?Carbon $created_at;
 
     public function __construct(
-        int $id,
-        ?string $session_token,
+        string $id,
         ?int $user_id,
         ?string $ip_address,
         ?string $user_agent,
+        string $payload,
+        int $last_activity,
         string $device,
-        ?Carbon $last_activity_at,
         ?Carbon $expires_at,
         ?Carbon $revoked_at,
         ?Carbon $created_at
     ) {
         $this->id = $id;
-        $this->session_token = $session_token;
         $this->user_id = $user_id;
         $this->ip_address = $ip_address;
         $this->user_agent = $user_agent;
+        $this->payload = $payload;
+        $this->last_activity = $last_activity;
         $this->device = $device;
-        $this->last_activity_at = $last_activity_at;
         $this->expires_at = $expires_at;
         $this->revoked_at = $revoked_at;
         $this->created_at = $created_at;
     }
 
     public static function create(
-        ?string $session_token,
+        string $id,
         ?int $user_id,
         ?string $ip_address,
         ?string $user_agent,
-        ?string $device,
-        ?Carbon $last_activity_at,
+        string $payload,
+        int $last_activity,
+        string $device,
         ?Carbon $expires_at,
         ?Carbon $revoked_at
     ): self {
         return new self(
-            0,
-            $session_token,
+            $id,
             $user_id,
             $ip_address,
             $user_agent,
+            $payload,
+            $last_activity,
             $device,
-            $last_activity_at,
             $expires_at,
             $revoked_at,
             null
@@ -75,38 +76,38 @@ class UserSession
     }
 
     public static function update(
-        int $id,
-        ?string $session_token,
+        string $id,
         ?int $user_id,
         ?string $ip_address,
         ?string $user_agent,
-        ?string $device,
-        ?Carbon $last_activity_at,
+        string $payload,
+        int $last_activity,
+        string $device,
         ?Carbon $expires_at,
         ?Carbon $revoked_at
     ): self {
         return new self(
             $id,
-            $session_token,
             $user_id,
             $ip_address,
             $user_agent,
+            $payload,
+            $last_activity,
             $device,
-            $last_activity_at,
             $expires_at,
             $revoked_at,
             null
         );
     }
 
-    public function getId(): int
+    public function getId(): string
     {
         return $this->id;
     }
 
-    public function getSessionToken(): ?string
+    public function getSessionToken(): string
     {
-        return $this->session_token;
+        return $this->id;
     }
 
     public function getUserId(): ?int
@@ -124,14 +125,24 @@ class UserSession
         return $this->user_agent;
     }
 
+    public function getPayload(): string
+    {
+        return $this->payload;
+    }
+
+    public function getLastActivity(): int
+    {
+        return $this->last_activity;
+    }
+
+    public function getLastActivityAt(): Carbon
+    {
+        return Carbon::createFromTimestamp($this->last_activity);
+    }
+
     public function getDevice(): string
     {
         return $this->device;
-    }
-
-    public function getLastActivityAt(): ?Carbon
-    {
-        return $this->last_activity_at;
     }
 
     public function getExpiresAt(): ?Carbon

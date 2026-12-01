@@ -59,7 +59,7 @@ class UserSessionController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(string $id)
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = UserSessionViewModel::fromEntity($entity);
@@ -69,7 +69,7 @@ class UserSessionController extends Controller
         ]);
     }
 
-    public function update(UserSessionRequest $request, int $id): RedirectResponse
+    public function update(UserSessionRequest $request, string $id): RedirectResponse
     {
         $data = $request->validated();
         $this->updateUseCase->execute($id, $data);
@@ -80,7 +80,7 @@ class UserSessionController extends Controller
         ]);
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(string $id): RedirectResponse
     {
         $this->deleteUseCase->execute($id);
 

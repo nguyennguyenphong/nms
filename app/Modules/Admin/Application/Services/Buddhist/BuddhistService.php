@@ -48,6 +48,7 @@ class BuddhistService
                 occupation: $dto->occupation,
                 education_level: $dto->education_level,
                 volunteer_skills: $dto->volunteer_skills,
+                url_qualification: $dto->url_qualification,
                 member_status: $dto->member_status,
                 created_by: $dto->created_by,
                 updated_by: $dto->updated_by
@@ -91,6 +92,7 @@ class BuddhistService
                 occupation: $dto->occupation,
                 education_level: $dto->education_level,
                 volunteer_skills: $dto->volunteer_skills,
+                url_qualification: $dto->url_qualification,
                 member_status: $dto->member_status,
                 updated_by: $dto->updated_by
             );
@@ -137,6 +139,7 @@ class BuddhistService
             || trim((string) $entity->getOccupation()) !== trim((string) $dto->occupation)
             || trim((string) $entity->getEducationLevel()) !== trim((string) $dto->education_level)
             || $entity->getVolunteerSkills() !== $dto->volunteer_skills
+            || $entity->getUrlQualification() !== $dto->url_qualification
             || $entity->getMemberStatus() !== $dto->member_status;
     }
 }

@@ -252,11 +252,11 @@ class DonationFundService
         $entityEndDate = $entity->getEndDate() ? Carbon::parse($entity->getEndDate())->format('Y-m-d') : null;
         $dtoEndDate = $endDate ? $endDate->format('Y-m-d') : null;
 
-        $entityGoal = $entity->getGoalAmount() !== null ? (int) $entity->getGoalAmount() : null;
-        $dtoGoal = $dto->goal_amount !== null ? (int) $dto->goal_amount : null;
+        $entityGoal = $entity->getGoalAmount();
+        $dtoGoal = $dto->goal_amount;
 
-        $entityRaised = $entity->getRaisedAmount() !== null ? (int) $entity->getRaisedAmount() : 0;
-        $dtoRaised = $dto->raised_amount !== null ? (int) $dto->raised_amount : 0;
+        $entityRaised = $entity->getRaisedAmount();
+        $dtoRaised = $dto->raised_amount ?? 0.0;
 
         return trim((string) $entity->getFundName()) !== trim((string) $dto->fund_name)
             || ($entity->getSlug() !== $slug)
@@ -265,7 +265,7 @@ class DonationFundService
             || $entityRaised !== $dtoRaised
             || $entityStartDate !== $dtoStartDate
             || $entityEndDate !== $dtoEndDate
-            || (int) $entity->getIsActive() !== (int) $dto->is_active
+            || $entity->getIsActive() !== $dto->is_active
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
     }
 }

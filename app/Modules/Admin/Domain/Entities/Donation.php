@@ -23,9 +23,9 @@ class Donation
 
     private ?string $donor_email;
 
-    private int $is_anonymous;
+    private bool $is_anonymous;
 
-    private int $amount;
+    private float $amount;
 
     private string $currency;
 
@@ -45,7 +45,7 @@ class Donation
 
     private ?int $confirmed_by;
 
-    private int $receipt_issued;
+    private bool $receipt_issued;
 
     private ?string $receipt_url;
 
@@ -82,8 +82,8 @@ class Donation
         string $donor_name,
         ?string $donor_phone,
         ?string $donor_email,
-        int $is_anonymous,
-        int $amount,
+        bool $is_anonymous,
+        float $amount,
         string $currency,
         string $payment_method,
         ?string $payment_reference,
@@ -92,7 +92,7 @@ class Donation
         string $status,
         ?Carbon $confirmed_at,
         ?int $confirmed_by,
-        int $receipt_issued,
+        bool $receipt_issued,
         ?string $receipt_url,
         int $version = 1,
         ?Carbon $deleted_at = null,
@@ -152,8 +152,8 @@ class Donation
     private static function validateBusinessLogic(
         ?int &$fund_id,
         ?string &$donor_name,
-        ?int $is_anonymous,
-        ?int $amount,
+        ?bool $is_anonymous,
+        ?float $amount,
         ?string &$payment_method,
         ?string &$status
     ): void {
@@ -196,8 +196,8 @@ class Donation
         ?string $donor_name,
         ?string $donor_phone,
         ?string $donor_email,
-        ?int $is_anonymous,
-        ?int $amount,
+        ?bool $is_anonymous,
+        ?float $amount,
         ?string $currency,
         ?string $payment_method,
         ?string $payment_reference,
@@ -206,7 +206,7 @@ class Donation
         ?string $status,
         ?Carbon $confirmed_at,
         ?int $confirmed_by,
-        ?int $receipt_issued,
+        ?bool $receipt_issued,
         ?string $receipt_url,
         ?int $created_by,
         ?int $updated_by,
@@ -221,7 +221,7 @@ class Donation
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
             donor_phone: $donor_phone,
             donor_email: $donor_email,
-            is_anonymous: $is_anonymous ?? 0,
+            is_anonymous: $is_anonymous ?? false,
             amount: $amount,
             currency: $currency ?? 'VND',
             payment_method: $payment_method ?: 'cash',
@@ -231,7 +231,7 @@ class Donation
             status: $status ?: DonationStatus::PENDING->value,
             confirmed_at: $confirmed_at,
             confirmed_by: $confirmed_by,
-            receipt_issued: $receipt_issued ?? 0,
+            receipt_issued: $receipt_issued ?? false,
             receipt_url: $receipt_url,
             version: 1,
             deleted_at: null,
@@ -253,8 +253,8 @@ class Donation
         ?string $donor_name,
         ?string $donor_phone,
         ?string $donor_email,
-        ?int $is_anonymous,
-        ?int $amount,
+        ?bool $is_anonymous,
+        ?float $amount,
         ?string $currency,
         ?string $payment_method,
         ?string $payment_reference,
@@ -263,7 +263,7 @@ class Donation
         ?string $status,
         ?Carbon $confirmed_at,
         ?int $confirmed_by,
-        ?int $receipt_issued,
+        ?bool $receipt_issued,
         ?string $receipt_url,
         int $version,
         ?int $updated_by,
@@ -278,7 +278,7 @@ class Donation
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
             donor_phone: $donor_phone,
             donor_email: $donor_email,
-            is_anonymous: $is_anonymous ?? 0,
+            is_anonymous: $is_anonymous ?? false,
             amount: $amount,
             currency: $currency ?? 'VND',
             payment_method: $payment_method ?: 'cash',
@@ -288,7 +288,7 @@ class Donation
             status: $status ?: DonationStatus::PENDING->value,
             confirmed_at: $confirmed_at,
             confirmed_by: $confirmed_by,
-            receipt_issued: $receipt_issued ?? 0,
+            receipt_issued: $receipt_issued ?? false,
             receipt_url: $receipt_url,
             version: $version,
             deleted_at: null,
@@ -330,12 +330,12 @@ class Donation
         return $this->donor_email;
     }
 
-    public function getIsAnonymous(): int
+    public function getIsAnonymous(): bool
     {
         return $this->is_anonymous;
     }
 
-    public function getAmount(): int
+    public function getAmount(): float
     {
         return $this->amount;
     }
@@ -385,7 +385,7 @@ class Donation
         return $this->confirmed_by;
     }
 
-    public function getReceiptIssued(): int
+    public function getReceiptIssued(): bool
     {
         return $this->receipt_issued;
     }

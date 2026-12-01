@@ -48,6 +48,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             'view_count' => $entity->getViewCount(),
             'is_featured' => $entity->getIsFeatured(),
             'is_public' => $entity->getIsPublic(),
+            'is_downloaded' => $entity->getIsDownloaded(),
             'created_by' => $entity->getCreatedBy(),
             'updated_by' => $entity->getUpdatedBy(),
         ];
@@ -109,6 +110,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             'cover_image' => $entity->getCoverImage(),
             'is_featured' => $entity->getIsFeatured(),
             'is_public' => $entity->getIsPublic(),
+            'is_downloaded' => $entity->getIsDownloaded(),
             'updated_by' => $entity->getUpdatedBy(),
             'version' => $dbVersion + 1,
         ]);
@@ -200,8 +202,9 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             cover_image: $m->cover_image,
             download_count: $m->download_count,
             view_count: $m->view_count,
-            is_featured: $m->is_featured ? 1 : 0,
-            is_public: $m->is_public ? 1 : 0,
+            is_featured: $m->is_featured,
+            is_public: $m->is_public,
+            is_downloaded: $m->is_downloaded,
             version: (int) ($m->version ?? 1),
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,

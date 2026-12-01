@@ -7,6 +7,7 @@ class TempleMenuViewModel
     public function __construct(
         public readonly int $id,
         public readonly string $title,
+        public readonly array $title_translations,
         public readonly ?string $slug,
         public readonly ?string $link,
         public readonly ?string $icon,
@@ -18,8 +19,8 @@ class TempleMenuViewModel
         public readonly string $visibility,
         public readonly string $type,
         public readonly ?int $reference_id,
-        public readonly int $is_active,
-        public readonly int $is_system,
+        public readonly bool $is_active,
+        public readonly bool $is_system,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,
@@ -31,9 +32,12 @@ class TempleMenuViewModel
 
     public static function fromEntity($entity): self
     {
+        $titleTranslations = $entity->getTitle();
+
         return new self(
             id: $entity->getId(),
-            title: $entity->getTitle(),
+            title: (string) ($titleTranslations['vi'] ?? array_values($titleTranslations)[0] ?? ''),
+            title_translations: $titleTranslations,
             slug: $entity->getSlug(),
             link: $entity->getLink(),
             icon: $entity->getIcon(),

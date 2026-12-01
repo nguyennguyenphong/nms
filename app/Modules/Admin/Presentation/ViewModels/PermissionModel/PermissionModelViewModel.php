@@ -9,7 +9,7 @@ class PermissionModelViewModel
         public readonly int $model_id,
         public readonly int $permission_id,
         public readonly ?int $record_id,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?string $deleted_at,
         public readonly string $created_at,
         public readonly string $updated_at,

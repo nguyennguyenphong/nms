@@ -32,7 +32,7 @@ class VolunteerTeamMember extends Model
             'buddhist_id' => 'integer',
             'joined_at' => 'datetime',
             'left_at' => 'datetime',
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
         ];

@@ -32,8 +32,8 @@ class UpdateTempleMenuUseCase
             visibility: isset($data['visibility']) ? $data['visibility'] : $existing->getVisibility(),
             type: isset($data['type']) ? $data['type'] : $existing->getType(),
             reference_id: isset($data['reference_id']) ? $data['reference_id'] : $existing->getReferenceId(),
-            is_active: isset($data['is_active']) ? $data['is_active'] : $existing->getIsActive(),
-            is_system: isset($data['is_system']) ? $data['is_system'] : $existing->getIsSystem(),
+            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive(),
+            is_system: isset($data['is_system']) ? (bool) $data['is_system'] : $existing->getIsSystem(),
             updated_by: Auth::id() ? (int) Auth::id() : null
         );
 

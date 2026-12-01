@@ -17,7 +17,7 @@ class DharmaVoiceCategory
 
     private int $display_order;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $version;
 
@@ -41,7 +41,7 @@ class DharmaVoiceCategory
         ?string $slug,
         ?string $description,
         int $display_order,
-        int $is_active,
+        bool $is_active,
         int $version = 1,
         ?Carbon $deleted_at = null,
         ?Carbon $created_at = null,
@@ -79,7 +79,7 @@ class DharmaVoiceCategory
         ?string $slug,
         ?string $description,
         int $display_order,
-        int $is_active,
+        bool $is_active,
         ?int $created_by,
         ?int $updated_by,
         int $version = 1
@@ -108,7 +108,7 @@ class DharmaVoiceCategory
         ?string $slug,
         ?string $description,
         int $display_order,
-        int $is_active,
+        bool $is_active,
         ?int $updated_by,
         int $version = 1
     ): self {
@@ -155,7 +155,7 @@ class DharmaVoiceCategory
         return $this->display_order;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

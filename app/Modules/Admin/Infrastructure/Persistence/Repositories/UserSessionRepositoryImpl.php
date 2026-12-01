@@ -30,20 +30,21 @@ class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
     public function create(UserSessionEntity $entity): UserSessionEntity
     {
         $model = $this->model->create([
-            'session_token' => $entity->getSessionToken(),
+            'id' => $entity->getId(),
             'user_id' => $entity->getUserId(),
             'ip_address' => $entity->getIpAddress(),
             'user_agent' => $entity->getUserAgent(),
+            'payload' => $entity->getPayload(),
+            'last_activity' => $entity->getLastActivity(),
             'device' => $entity->getDevice(),
-            'last_activity_at' => $entity->getLastActivityAt()?->toDateString(),
-            'expires_at' => $entity->getExpiresAt()?->toDateString(),
-            'revoked_at' => $entity->getRevokedAt()?->toDateString(),
+            'expires_at' => $entity->getExpiresAt(),
+            'revoked_at' => $entity->getRevokedAt(),
         ]);
 
         return $this->mapToEntity($model);
     }
 
-    public function findById(int $id): UserSessionEntity
+    public function findById(string $id): UserSessionEntity
     {
         $model = $this->model->find($id);
         if ($model === null) {
@@ -57,21 +58,21 @@ class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
     {
         $model = $this->model->findOrFail($entity->getId());
         $model->fill([
-            'session_token' => $entity->getSessionToken(),
             'user_id' => $entity->getUserId(),
             'ip_address' => $entity->getIpAddress(),
             'user_agent' => $entity->getUserAgent(),
+            'payload' => $entity->getPayload(),
+            'last_activity' => $entity->getLastActivity(),
             'device' => $entity->getDevice(),
-            'last_activity_at' => $entity->getLastActivityAt()?->toDateString(),
-            'expires_at' => $entity->getExpiresAt()?->toDateString(),
-            'revoked_at' => $entity->getRevokedAt()?->toDateString(),
+            'expires_at' => $entity->getExpiresAt(),
+            'revoked_at' => $entity->getRevokedAt(),
         ]);
         $model->save();
 
         return $this->mapToEntity($model);
     }
 
-    public function delete(int $id): bool
+    public function delete(string $id): bool
     {
         $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
@@ -85,12 +86,12 @@ class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
     {
         return new UserSessionEntity(
             id: $m->id,
-            session_token: $m->session_token,
             user_id: $m->user_id,
             ip_address: $m->ip_address,
             user_agent: $m->user_agent,
+            payload: $m->payload,
+            last_activity: (int) $m->last_activity,
             device: $m->device,
-            last_activity_at: $m->last_activity_at ? Carbon::parse($m->last_activity_at) : null,
             expires_at: $m->expires_at ? Carbon::parse($m->expires_at) : null,
             revoked_at: $m->revoked_at ? Carbon::parse($m->revoked_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null

@@ -48,6 +48,7 @@ class TempleScriptureService
                 cover_image: $dto->cover_image,
                 is_featured: $dto->is_featured,
                 is_public: $dto->is_public,
+                is_downloaded: $dto->is_downloaded ?? true,
                 created_by: $dto->created_by,
                 updated_by: $dto->updated_by,
                 category_name: $dto->category_name
@@ -158,6 +159,7 @@ class TempleScriptureService
                 cover_image: $newCover,
                 is_featured: $dto->is_featured,
                 is_public: $dto->is_public,
+                is_downloaded: $dto->is_downloaded ?? $existingEntity->getIsDownloaded(),
                 version: $dto->version,
                 updated_by: $dto->updated_by,
                 category_name: $dto->category_name ?? $existingEntity->getCategoryName()
@@ -255,7 +257,8 @@ class TempleScriptureService
             || ($dto->epub_url !== null && $dto->epub_url !== '' && $entity->getEpubUrl() !== $dto->epub_url)
             || ($dto->cover_image === '' && $entity->getCoverImage() !== null)
             || ($dto->cover_image !== null && $dto->cover_image !== '' && $entity->getCoverImage() !== $dto->cover_image)
-            || (int) $entity->getIsFeatured() !== (int) $dto->is_featured
-            || (int) $entity->getIsPublic() !== (int) $dto->is_public;
+            || $entity->getIsFeatured() !== $dto->is_featured
+            || $entity->getIsPublic() !== $dto->is_public
+            || ($dto->is_downloaded !== null && $entity->getIsDownloaded() !== $dto->is_downloaded);
     }
 }

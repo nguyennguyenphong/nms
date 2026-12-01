@@ -14,7 +14,7 @@ class TempleHistoryTimeline
 
     private string $description;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -37,7 +37,7 @@ class TempleHistoryTimeline
         int $history_year,
         string $history_timeline_name,
         string $description,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -66,7 +66,7 @@ class TempleHistoryTimeline
         ?int $history_year,
         ?string $history_timeline_name,
         ?string $description,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by
@@ -91,7 +91,7 @@ class TempleHistoryTimeline
         ?int $history_year,
         ?string $history_timeline_name,
         ?string $description,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $updated_by
     ): self {
@@ -130,7 +130,7 @@ class TempleHistoryTimeline
         return $this->description;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

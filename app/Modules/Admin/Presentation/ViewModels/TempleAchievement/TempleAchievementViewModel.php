@@ -10,7 +10,7 @@ class TempleAchievementViewModel
         public readonly ?string $achievement_image,
         public readonly ?string $achievement_icon,
         public readonly ?string $achievement_icon_color,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly int $display_order,
         public readonly ?string $deleted_at,
         public readonly string $created_at,

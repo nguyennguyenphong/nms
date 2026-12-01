@@ -49,7 +49,10 @@ class AppServiceProvider extends ServiceProvider
                 $hasSlug = in_array('slug', $model->getFillable()) || array_key_exists('slug', $model->getAttributes());
                 if ($hasSlug && empty($model->slug)) {
                     $source = $model->title ?? $model->name ?? $model->question ?? $model->question_text ?? null;
-                    if ($source) {
+                    if (is_array($source)) {
+                        $source = $source['vi'] ?? (reset($source) ?: null);
+                    }
+                    if (is_string($source) && $source !== '') {
                         $model->slug = Str::slug($source);
                     }
                 }

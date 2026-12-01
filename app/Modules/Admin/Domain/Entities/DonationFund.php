@@ -14,15 +14,15 @@ class DonationFund
 
     private ?string $description;
 
-    private ?int $goal_amount;
+    private ?float $goal_amount;
 
-    private int $raised_amount;
+    private float $raised_amount;
 
     private ?Carbon $start_date;
 
     private ?Carbon $end_date;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -45,11 +45,11 @@ class DonationFund
         ?string $slug,
         string $fund_name,
         ?string $description,
-        ?int $goal_amount,
-        int $raised_amount,
+        ?float $goal_amount,
+        float $raised_amount,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -82,11 +82,11 @@ class DonationFund
         ?string $slug,
         ?string $fund_name,
         ?string $description,
-        ?int $goal_amount,
-        ?int $raised_amount,
+        ?float $goal_amount,
+        ?float $raised_amount,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by
@@ -115,11 +115,11 @@ class DonationFund
         ?string $slug,
         ?string $fund_name,
         ?string $description,
-        ?int $goal_amount,
-        ?int $raised_amount,
+        ?float $goal_amount,
+        ?float $raised_amount,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $updated_by
     ): self {
@@ -162,12 +162,12 @@ class DonationFund
         return $this->description;
     }
 
-    public function getGoalAmount(): ?int
+    public function getGoalAmount(): ?float
     {
         return $this->goal_amount;
     }
 
-    public function getRaisedAmount(): int
+    public function getRaisedAmount(): float
     {
         return $this->raised_amount;
     }
@@ -182,7 +182,7 @@ class DonationFund
         return $this->end_date;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

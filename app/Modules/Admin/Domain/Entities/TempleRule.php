@@ -24,7 +24,7 @@ class TempleRule
 
     private ?string $note;
 
-    private int $is_active;
+    private bool $is_active;
 
     private int $display_order;
 
@@ -54,7 +54,7 @@ class TempleRule
         string $schedule_content,
         ?string $prohibited_items,
         ?string $note,
-        int $is_active,
+        bool $is_active,
         int $display_order,
         int $version,
         ?Carbon $deleted_at,
@@ -95,7 +95,7 @@ class TempleRule
         ?string $schedule_content,
         ?string $prohibited_items,
         ?string $note,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $created_by,
         ?int $updated_by
@@ -132,7 +132,7 @@ class TempleRule
         ?string $schedule_content,
         ?string $prohibited_items,
         ?string $note,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $display_order,
         ?int $version,
         ?int $updated_by
@@ -203,7 +203,7 @@ class TempleRule
         return $this->note;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

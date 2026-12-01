@@ -25,7 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $occupation
  * @property string|null $education_level
  * @property array|null $volunteer_skills
- * @property bool $is_active
+ * @property string|null $url_qualification
+ * @property bool $member_status
  * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -65,7 +66,8 @@ class Buddhist extends Model
         'occupation',
         'education_level',
         'volunteer_skills',
-        'is_active',
+        'url_qualification',
+        'member_status',
         'created_by',
         'updated_by',
     ];
@@ -90,7 +92,7 @@ class Buddhist extends Model
             'user_id' => 'integer',
             'gender' => 'integer',
             'volunteer_skills' => 'array', // Automatic JSON conversion for text field
-            'is_active' => 'boolean',
+            'member_status' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'date_of_birth' => 'date:Y-m-d',

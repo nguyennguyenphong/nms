@@ -14,7 +14,7 @@ class GetUserSessionDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(int $id): UserSessionEntity
+    public function execute(string $id): UserSessionEntity
     {
         return $this->service->findById($id);
     }

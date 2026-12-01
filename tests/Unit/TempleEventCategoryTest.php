@@ -17,7 +17,7 @@ test('create temple event category dto instantiates and serializes correctly', f
     expect($dto->id)->toBeNull();
     expect($dto->event_category_name)->toBe('Lễ Cầu An');
     expect($dto->slug)->toBe('le-cau-an');
-    expect($dto->is_active)->toBe(1);
+    expect($dto->is_active)->toBeTrue();
     expect($dto->display_order)->toBe(2);
     expect($dto->description)->toBe('Mô tả lễ cầu an');
     expect($dto->created_by)->toBe(99);
@@ -43,7 +43,7 @@ test('update temple event category dto handles version and slug correctly', func
     expect($dto->id)->toBe(2);
     expect($dto->event_category_name)->toBe('Lễ Cầu Siêu');
     expect($dto->slug)->toBe('le-cau-sieu');
-    expect($dto->is_active)->toBe(0);
+    expect($dto->is_active)->toBeFalse();
     expect($dto->display_order)->toBe(3);
     expect($dto->version)->toBe(4);
     expect($dto->description)->toBe('Mô tả cập nhật');
@@ -66,5 +66,5 @@ test('domain entity getters return expected state', function () {
     expect($entity->getSlug())->toBe('le-phat-dan');
     expect($entity->getEventCategoryName())->toBe('Lễ Phật Đản');
     expect($entity->getVersion())->toBe(2);
-    expect($entity->getIsActive())->toBe(1);
+    expect($entity->getIsActive())->toBeTrue();
 });

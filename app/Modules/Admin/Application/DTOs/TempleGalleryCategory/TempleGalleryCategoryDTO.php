@@ -13,7 +13,7 @@ class TempleGalleryCategoryDTO
         public readonly ?string $description,
         public readonly ?string $cover_image,
         public readonly int $display_order,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?int $remove_cover_image = null,
@@ -32,7 +32,7 @@ class TempleGalleryCategoryDTO
             description: $data['description'] ?? null,
             cover_image: $data['cover_image'] ?? null,
             display_order: isset($data['display_order']) ? (int) $data['display_order'] : 1,
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             created_by: $userId,
             updated_by: $userId, operation: 'create');
     }
@@ -49,7 +49,7 @@ class TempleGalleryCategoryDTO
             cover_image: $data['cover_image'] ?? null,
             remove_cover_image: ! empty($data['remove_cover_image']) ? 1 : 0,
             display_order: isset($data['display_order']) ? (int) $data['display_order'] : 1,
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             version: (int) ($data['version'] ?? 1),
             updated_by: $userId, operation: 'update');
     }

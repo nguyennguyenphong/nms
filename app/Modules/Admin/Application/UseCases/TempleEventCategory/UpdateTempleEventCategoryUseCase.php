@@ -16,6 +16,7 @@ class UpdateTempleEventCategoryUseCase
     public function execute(int $id, array $data): UpdateResult
     {
         $dto = TempleEventCategoryDTO::forUpdate(
+            id: $id,
             data: $data,
             userId: Auth::id() ? (int) Auth::id() : null,
         );

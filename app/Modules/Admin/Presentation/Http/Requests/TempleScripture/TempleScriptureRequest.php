@@ -60,8 +60,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp|max:5120' : 'nullable',
             'download_count' => 'nullable|integer|min:0',
             'view_count' => 'nullable|integer|min:0',
-            'is_featured' => 'required|integer|in:0,1',
-            'is_public' => 'required|integer|in:0,1',
+            'is_featured' => 'required|boolean',
+            'is_public' => 'required|boolean',
+            'is_downloaded' => 'nullable|boolean',
         ];
     }
 
@@ -82,8 +83,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp|max:5120' : 'nullable',
             'download_count' => 'nullable|integer|min:0',
             'view_count' => 'nullable|integer|min:0',
-            'is_featured' => 'required|integer|in:0,1',
-            'is_public' => 'required|integer|in:0,1',
+            'is_featured' => 'required|boolean',
+            'is_public' => 'required|boolean',
+            'is_downloaded' => 'nullable|boolean',
             'version' => 'required|integer|min:1',
         ];
     }

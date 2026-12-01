@@ -14,7 +14,7 @@ class Model
 
     private string $display_name;
 
-    private int $is_active;
+    private bool $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -35,7 +35,7 @@ class Model
         string $model_name,
         string $table_name,
         string $display_name,
-        int $is_active,
+        bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -62,7 +62,7 @@ class Model
         ?string $model_name,
         ?string $table_name,
         ?string $display_name,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $created_by,
         ?int $updated_by
     ): self {
@@ -85,7 +85,7 @@ class Model
         ?string $model_name,
         ?string $table_name,
         ?string $display_name,
-        ?int $is_active,
+        ?bool $is_active,
         ?int $updated_by
     ): self {
         return new self(
@@ -122,7 +122,7 @@ class Model
         return $this->display_name;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }

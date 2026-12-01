@@ -15,7 +15,7 @@ class ExportTemplateDTO
         public readonly array $variables,
         public readonly string $orientation,
         public readonly string $paper_size,
-        public readonly int $is_active,
+        public readonly bool $is_active,
         public readonly ?int $model_id,
         public readonly ?int $updated_by
     ) {}
@@ -49,7 +49,7 @@ class ExportTemplateDTO
             variables: $variables,
             orientation: (string) ($data['orientation'] ?? 'portrait'),
             paper_size: (string) ($data['paper_size'] ?? 'A4'),
-            is_active: (int) ($data['is_active'] ?? 1),
+            is_active: (int) ($data['is_active'] ?? true),
             model_id: ! empty($data['model_id']) ? (int) $data['model_id'] : null,
             updated_by: $userId
         );

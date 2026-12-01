@@ -13,7 +13,7 @@ class DeleteUserSessionUseCase
         $this->service = $service;
     }
 
-    public function execute(int $id): bool
+    public function execute(string $id): bool
     {
         return $this->service->delete($id);
     }

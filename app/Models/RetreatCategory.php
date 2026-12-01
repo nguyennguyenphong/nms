@@ -2,14 +2,12 @@
 
 namespace App\Models;
 
-use Database\Factories\RetreatCategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class RetreatCategory extends Model
@@ -36,7 +34,7 @@ class RetreatCategory extends Model
     {
         return [
             'display_order' => 'integer',
-            'is_active' => 'integer',
+            'is_active' => 'boolean',
             'version' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',

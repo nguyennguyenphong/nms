@@ -26,7 +26,7 @@ class UserSessionService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findById(int $id): UserSessionEntity
+    public function findById(string $id): UserSessionEntity
     {
         return $this->repository->findById($id);
     }
@@ -36,7 +36,7 @@ class UserSessionService
         return DB::transaction(fn () => $this->repository->update($entity));
     }
 
-    public function delete(int $id): bool
+    public function delete(string $id): bool
     {
         return DB::transaction(fn () => $this->repository->delete($id));
     }

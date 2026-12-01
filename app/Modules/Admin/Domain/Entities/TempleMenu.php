@@ -8,7 +8,7 @@ class TempleMenu
 {
     private int $id;
 
-    private string $title;
+    private array $title;
 
     private ?string $slug;
 
@@ -32,9 +32,9 @@ class TempleMenu
 
     private ?int $reference_id;
 
-    private int $is_active;
+    private bool $is_active;
 
-    private int $is_system;
+    private bool $is_system;
 
     private ?Carbon $deleted_at;
 
@@ -52,7 +52,7 @@ class TempleMenu
 
     public function __construct(
         int $id,
-        string $title,
+        array $title,
         ?string $slug,
         ?string $link,
         ?string $icon,
@@ -64,8 +64,8 @@ class TempleMenu
         string $visibility,
         string $type,
         ?int $reference_id,
-        int $is_active,
-        int $is_system,
+        bool $is_active,
+        bool $is_system,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -99,26 +99,26 @@ class TempleMenu
     }
 
     public static function create(
-        ?string $title,
+        array|string $title,
         ?string $slug,
         ?string $link,
         ?string $icon,
-        ?string $target,
+        string $target,
         ?int $parent_id,
-        ?int $display_order,
-        ?int $depth,
-        ?string $guard_name,
-        ?string $visibility,
-        ?string $type,
+        int $display_order,
+        int $depth,
+        string $guard_name,
+        string $visibility,
+        string $type,
         ?int $reference_id,
-        ?int $is_active,
-        ?int $is_system,
+        bool $is_active,
+        bool $is_system,
         ?int $created_by,
         ?int $updated_by
     ): self {
         return new self(
             0,
-            $title,
+            self::normalizeTitle($title),
             $slug,
             $link,
             $icon,
@@ -142,25 +142,25 @@ class TempleMenu
 
     public static function update(
         int $id,
-        ?string $title,
+        array|string $title,
         ?string $slug,
         ?string $link,
         ?string $icon,
-        ?string $target,
+        string $target,
         ?int $parent_id,
-        ?int $display_order,
-        ?int $depth,
-        ?string $guard_name,
-        ?string $visibility,
-        ?string $type,
+        int $display_order,
+        int $depth,
+        string $guard_name,
+        string $visibility,
+        string $type,
         ?int $reference_id,
-        ?int $is_active,
-        ?int $is_system,
+        bool $is_active,
+        bool $is_system,
         ?int $updated_by
     ): self {
         return new self(
             $id,
-            $title,
+            self::normalizeTitle($title),
             $slug,
             $link,
             $icon,
@@ -187,9 +187,14 @@ class TempleMenu
         return $this->id;
     }
 
-    public function getTitle(): string
+    public function getTitle(): array
     {
         return $this->title;
+    }
+
+    private static function normalizeTitle(array|string $title): array
+    {
+        return is_array($title) ? $title : ['vi' => $title];
     }
 
     public function getSlug(): ?string
@@ -247,12 +252,12 @@ class TempleMenu
         return $this->reference_id;
     }
 
-    public function getIsActive(): int
+    public function getIsActive(): bool
     {
         return $this->is_active;
     }
 
-    public function getIsSystem(): int
+    public function getIsSystem(): bool
     {
         return $this->is_system;
     }
