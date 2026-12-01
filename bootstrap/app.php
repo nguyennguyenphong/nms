@@ -1,12 +1,12 @@
 <?php
 
-use App\Admin\Exceptions\BusinessException;
-use App\Admin\Exceptions\NotFoundException;
-use App\Admin\Middleware\AdminMiddleware;
-use App\Admin\Middleware\EnsurePermission;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SessionInactivityTimeoutMiddleware;
 use App\Http\Middleware\SetLocale;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
+use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\User\RolePermissionController;
-use App\Admin\Http\Controllers\Website\User\UserController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\User\RolePermissionController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('user')->as('user.')->group(function () {

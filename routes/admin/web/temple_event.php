@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleEvent\TempleEventController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent\TempleEventController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-event')->as('temple-event.')->group(function () {

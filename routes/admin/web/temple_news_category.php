@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleNewsCategory\TempleNewsCategoryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNewsCategory\TempleNewsCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-news-category')->as('temple-news-category.')->group(function () {

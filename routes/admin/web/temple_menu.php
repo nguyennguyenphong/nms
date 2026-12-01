@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleMenu\TempleMenuController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMenu\TempleMenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-menu')->as('temple-menu.')->group(function () {

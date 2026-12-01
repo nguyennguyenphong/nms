@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleNotificationTemplate\TempleNotificationTemplateController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationTemplate\TempleNotificationTemplateController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-notification-template')->as('temple-notification-template.')->group(function () {

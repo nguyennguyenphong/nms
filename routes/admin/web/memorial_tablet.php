@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\MemorialTablet\MemorialTabletController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\MemorialTablet\MemorialTabletController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('memorial-tablet')->as('memorial-tablet.')->group(function () {

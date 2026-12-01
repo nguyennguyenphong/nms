@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\VolunteerAssignment\VolunteerAssignmentController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerAssignment\VolunteerAssignmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('volunteer-assignment')->as('volunteer-assignment.')->group(function () {

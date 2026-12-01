@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleScriptureCategory\TempleScriptureCategoryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScriptureCategory\TempleScriptureCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-scripture-category')->as('temple-scripture-category.')->group(function () {

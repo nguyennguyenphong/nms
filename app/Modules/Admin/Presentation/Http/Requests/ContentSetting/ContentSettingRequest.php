@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Modules\Admin\Presentation\Http\Requests\ContentSetting;
+
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+
+class ContentSettingRequest extends BaseFormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'content_type' => 'nullable|string',
+            'content_id' => 'nullable|integer',
+            'status' => 'nullable|string',
+            'sort_order' => 'nullable|integer',
+            'is_public' => 'nullable|integer',
+            'is_breaking' => 'nullable|integer',
+            'is_repeated' => 'nullable|integer',
+            'allow_comment' => 'nullable|integer',
+            'allow_share' => 'nullable|integer',
+            'allow_download' => 'nullable|integer',
+            'allow_print' => 'nullable|integer',
+            'notification_method' => 'nullable|string',
+            'meta_title' => 'nullable|string',
+            'slug' => 'nullable|string',
+            'meta_description' => 'nullable|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'content_type.required' => 'Trường Content Type không được để trống.',
+            'content_type.string' => 'Trường Content Type phải là chuỗi ký tự.',
+            'content_id.required' => 'Trường Content Id không được để trống.',
+            'content_id.integer' => 'Trường Content Id phải là số nguyên.',
+            'status.required' => 'Trường Status không được để trống.',
+            'status.string' => 'Trường Status phải là chuỗi ký tự.',
+            'sort_order.required' => 'Trường Sort Order không được để trống.',
+            'sort_order.integer' => 'Trường Sort Order phải là số nguyên.',
+            'is_public.required' => 'Trường Is Public không được để trống.',
+            'is_public.integer' => 'Trường Is Public phải là số nguyên.',
+            'is_breaking.required' => 'Trường Is Breaking không được để trống.',
+            'is_breaking.integer' => 'Trường Is Breaking phải là số nguyên.',
+            'is_repeated.required' => 'Trường Is Repeated không được để trống.',
+            'is_repeated.integer' => 'Trường Is Repeated phải là số nguyên.',
+            'allow_comment.required' => 'Trường Allow Comment không được để trống.',
+            'allow_comment.integer' => 'Trường Allow Comment phải là số nguyên.',
+            'allow_share.required' => 'Trường Allow Share không được để trống.',
+            'allow_share.integer' => 'Trường Allow Share phải là số nguyên.',
+            'allow_download.required' => 'Trường Allow Download không được để trống.',
+            'allow_download.integer' => 'Trường Allow Download phải là số nguyên.',
+            'allow_print.required' => 'Trường Allow Print không được để trống.',
+            'allow_print.integer' => 'Trường Allow Print phải là số nguyên.',
+            'notification_method.required' => 'Trường Notification Method không được để trống.',
+            'notification_method.string' => 'Trường Notification Method phải là chuỗi ký tự.',
+            'meta_title.required' => 'Trường Meta Title không được để trống.',
+            'meta_title.string' => 'Trường Meta Title phải là chuỗi ký tự.',
+            'slug.required' => 'Trường Slug không được để trống.',
+            'slug.string' => 'Trường Slug phải là chuỗi ký tự.',
+            'meta_description.required' => 'Trường Meta Description không được để trống.',
+            'meta_description.string' => 'Trường Meta Description phải là chuỗi ký tự.',
+        ];
+    }
+
+    private function isUpdateRequest(): bool
+    {
+        return $this->route()?->getActionMethod() === 'update';
+    }
+}

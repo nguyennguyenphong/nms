@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
+use App\Modules\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
 
 test('TempleScriptureCategoryDTO captures custom slug when provided', function () {
     $dto = TempleScriptureCategoryDTO::forCreate([

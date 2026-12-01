@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleGallery\TempleGalleryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleGallery\TempleGalleryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-gallery')->as('temple-gallery.')->group(function () {

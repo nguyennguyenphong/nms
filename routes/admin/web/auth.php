@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Auth\AuthController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->as('auth.')->group(function () {

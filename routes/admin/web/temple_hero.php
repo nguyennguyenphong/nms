@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleHero\TempleHeroController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHero\TempleHeroController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-hero')->as('temple-hero.')->group(function () {

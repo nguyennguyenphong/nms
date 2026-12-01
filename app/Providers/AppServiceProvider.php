@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
-use App\Admin\Providers\AdminServiceProvider;
+use App\Modules\Admin\Infrastructure\Providers\AdminServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -34,10 +35,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Standard website date & time directives
-        \Illuminate\Support\Facades\Blade::directive('datetime', function ($expression) {
+        Blade::directive('datetime', function ($expression) {
             return "<?php echo format_datetime($expression); ?>";
         });
-        \Illuminate\Support\Facades\Blade::directive('date', function ($expression) {
+        Blade::directive('date', function ($expression) {
             return "<?php echo format_date($expression); ?>";
         });
 

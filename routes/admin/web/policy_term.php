@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\PolicyTerm\PolicyTermController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\PolicyTerm\PolicyTermController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('policy-term')->as('policy-term.')->group(function () {

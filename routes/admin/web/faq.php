@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Faq\FaqController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Faq\FaqController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('faq')->as('faq.')->group(function () {

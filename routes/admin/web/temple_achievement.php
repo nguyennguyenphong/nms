@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleAchievement\TempleAchievementController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAchievement\TempleAchievementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-achievement')->as('temple-achievement.')->group(function () {

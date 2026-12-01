@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Model\ModelController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Model\ModelController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('model')->as('model.')->group(function () {

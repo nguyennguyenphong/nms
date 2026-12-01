@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
+use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use App\Models\ActivityLog;
 use App\Models\Buddhist;
 use App\Models\EmailSubscriber;

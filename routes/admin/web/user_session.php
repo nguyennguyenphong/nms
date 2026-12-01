@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\UserSession\UserSessionController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\UserSession\UserSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('user-session')->as('user-session.')->group(function () {

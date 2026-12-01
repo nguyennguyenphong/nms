@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Application\DTOs\Donation\DonationDTO;
+use App\Modules\Admin\Application\DTOs\Donation\DonationDTO;
 
 test('DonationDTO correctly parses array input with charity activity and receipt', function () {
     $data = [

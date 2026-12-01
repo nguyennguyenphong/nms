@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleAbbot\TempleAbbotController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAbbot\TempleAbbotController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-abbots')->as('temple-abbot.')->group(function () {

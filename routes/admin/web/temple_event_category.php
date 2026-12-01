@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleEventCategory\TempleEventCategoryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEventCategory\TempleEventCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-event-category')->as('temple-event-category.')->group(function () {

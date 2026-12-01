@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
-use App\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
+use App\Modules\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
+use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
 
 test('create temple news category dto instantiates and serializes correctly', function () {
     $data = [

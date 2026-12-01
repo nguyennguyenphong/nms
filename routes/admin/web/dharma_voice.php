@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\DharmaVoice\DharmaVoiceController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\DharmaVoice\DharmaVoiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('dharma-voice')->as('dharma-voice.')->group(function () {

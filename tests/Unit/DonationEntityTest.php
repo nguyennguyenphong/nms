@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Domain\Entities\Donation;
-use App\Admin\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\Entities\Donation;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Carbon\Carbon;
 
 test('Donation entity can be created with valid attributes', function () {

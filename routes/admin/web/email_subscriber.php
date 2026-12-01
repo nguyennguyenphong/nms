@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\EmailSubscriber\EmailSubscriberController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\EmailSubscriber\EmailSubscriberController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('email-subscriber')->as('email-subscriber.')->group(function () {

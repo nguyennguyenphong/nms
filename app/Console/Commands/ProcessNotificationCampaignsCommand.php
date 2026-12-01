@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Admin\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
+use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use Illuminate\Console\Command;
 
 /**

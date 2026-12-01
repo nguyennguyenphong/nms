@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\CharityActivity\CharityActivityController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\CharityActivity\CharityActivityController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('charity-activity')->as('charity-activity.')->group(function () {

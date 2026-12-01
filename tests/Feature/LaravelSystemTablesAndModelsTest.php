@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Jobs\LogActivityJob;
+use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
 use App\Models\Cache;
 use App\Models\CacheLock;
 use App\Models\FailedJob;
@@ -134,7 +134,7 @@ test('Cache and CacheLock models manage database cache entries and lock states',
 test('Job model can be created and queried from jobs table', function () {
     $job = Job::create([
         'queue' => 'default',
-        'payload' => json_encode(['displayName' => 'App\\Admin\\Jobs\\LogActivityJob', 'job' => 'Illuminate\\Queue\\CallQueuedHandler@call']),
+        'payload' => json_encode(['displayName' => 'App\\Modules\\Admin\\Infrastructure\\Jobs\\LogActivityJob', 'job' => 'Illuminate\\Queue\\CallQueuedHandler@call']),
         'attempts' => 0,
         'reserved_at' => null,
         'available_at' => time(),

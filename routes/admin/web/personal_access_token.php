@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\PersonalAccessToken\PersonalAccessTokenController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\PersonalAccessToken\PersonalAccessTokenController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('personal-access-token')->as('personal-access-token.')->group(function () {

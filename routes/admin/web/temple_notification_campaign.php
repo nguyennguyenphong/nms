@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleNotificationCampaign\TempleNotificationCampaignController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCampaign\TempleNotificationCampaignController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-notification-campaign')->as('temple-notification-campaign.')->group(function () {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\SecurityLog\SecurityLogController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog\SecurityLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('security-log')->as('security-log.')->group(function () {

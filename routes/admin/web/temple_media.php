@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleMedia\TempleMediaController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMedia\TempleMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-media')->as('temple-media.')->group(function () {

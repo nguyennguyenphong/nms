@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\PrayerRequest\PrayerRequestController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\PrayerRequest\PrayerRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('prayer-request')->as('prayer-request.')->group(function () {

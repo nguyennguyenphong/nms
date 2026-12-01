@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TemplateExport\TemplateExportController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TemplateExport\TemplateExportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('template-export')->as('template-export.')->group(function () {

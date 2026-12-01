@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
-use App\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
+use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
+use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
 
 test('create temple event category dto instantiates and serializes correctly', function () {
     $data = [

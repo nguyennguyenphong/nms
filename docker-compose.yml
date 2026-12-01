@@ -1,0 +1,76 @@
+services:
+  app:
+    image: ghcr.io/${IMAGE_REPOSITORY:-nguyennguyenphong/nms}/app:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-nms}
+      DB_USERNAME: ${DB_USERNAME:-nms}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env before starting Docker Compose}
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - storage_data:/var/www/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - nms
+
+  webserver:
+    image: ghcr.io/${IMAGE_REPOSITORY:-nguyennguyenphong/nms}/webserver:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - storage_data:/var/www/storage:ro
+    depends_on:
+      app:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/up || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - nms
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-nms}
+      POSTGRES_USER: ${DB_USERNAME:-nms}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env before starting Docker Compose}
+    ports:
+      - "127.0.0.1:${DB_PORT_HOST:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - nms
+
+volumes:
+  postgres_data:
+  storage_data:
+
+networks:
+  nms:
+    driver: bridge

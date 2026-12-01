@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Account\PermissionSystemController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Account\PermissionSystemController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(config('admin.prefix', 'admin'))

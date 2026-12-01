@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Like\LikeController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Like\LikeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('like')->as('like.')->group(function () {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleNotificationCategory\TempleNotificationCategoryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCategory\TempleNotificationCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-notification-category')->as('temple-notification-category.')->group(function () {

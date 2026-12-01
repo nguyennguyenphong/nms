@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Comment\CommentController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Comment\CommentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('comment')->as('comment.')->group(function () {

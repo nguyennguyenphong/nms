@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Monastic\MonasticController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Monastic\MonasticController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('monastics')->as('monastic.')->group(function () {

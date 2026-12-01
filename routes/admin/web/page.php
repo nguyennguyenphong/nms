@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Page\PageController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Page\PageController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('page')->as('page.')->group(function () {

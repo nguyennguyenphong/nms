@@ -1,0 +1,67 @@
+name: NMS Production Deployment
+
+on:
+  workflow_run:
+    workflows: ["NMS Container Build, Scan & Publish"]
+    types: [completed]
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: nms-production-deployment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    name: Deploy NMS containers
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: ${{ secrets.DEPLOY_PORT || 22 }}
+          envs: DEPLOY_PATH,REGISTRY_USERNAME,REGISTRY_TOKEN
+          script: |
+            set -eu
+            test -n "$DEPLOY_PATH"
+            cd "$DEPLOY_PATH"
+            printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USERNAME" --password-stdin
+            docker compose pull app webserver
+            docker compose up -d --no-build --remove-orphans --wait
+            docker compose exec -T app php artisan migrate --force
+            docker compose exec -T app php artisan optimize:clear
+            docker compose exec -T app php artisan config:cache
+            docker compose exec -T app php artisan route:cache
+            docker compose exec -T app php artisan view:cache
+            docker compose exec -T app php artisan event:cache
+            docker compose exec -T app php artisan queue:restart
+            docker image prune -f
+
+      - name: Verify production health
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          test -n "$APP_URL"
+          for attempt in $(seq 1 10); do
+            status=$(curl --silent --output /dev/null --write-out "%{http_code}" "$APP_URL/up" || true)
+            if [ "$status" -ge 200 ] && [ "$status" -lt 400 ]; then
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "NMS health check failed for the configured APP_URL." >&2
+          exit 1

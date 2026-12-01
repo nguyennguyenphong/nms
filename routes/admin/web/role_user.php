@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\RoleUser\RoleUserController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\RoleUser\RoleUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('role-user')->as('role-user.')->group(function () {

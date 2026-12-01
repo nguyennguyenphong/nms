@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\RetreatCategory\RetreatCategoryController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\RetreatCategory\RetreatCategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('retreat-category')->as('retreat-category.')->group(function () {

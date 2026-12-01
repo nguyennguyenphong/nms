@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Buddhist\BuddhistController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Buddhist\BuddhistController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('buddhists')->as('buddhist.')->group(function () {

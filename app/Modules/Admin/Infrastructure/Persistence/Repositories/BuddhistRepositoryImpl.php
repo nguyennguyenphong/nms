@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
+
+use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
+use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
+use App\Models\Buddhist as BuddhistModel;
+use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
+{
+    protected BuddhistModel $model;
+
+    public function __construct(BuddhistModel $model)
+    {
+        $this->model = $model;
+    }
+
+    /** @return BuddhistEntity[] */
+    public function getAll(): array
+    {
+        return $this->model->query()
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn (BuddhistModel $m) => $this->mapToEntity($m))
+            ->all();
+    }
+
+    public function create(BuddhistEntity $entity): BuddhistEntity
+    {
+        $model = $this->model->create([
+            'code' => $entity->getCode(),
+            'user_id' => $entity->getUserId(),
+            'dharma_name' => $entity->getDharmaName(),
+            'full_name' => $entity->getFullName(),
+            'date_of_birth' => $entity->getDateOfBirth()?->toDateString(),
+            'gender' => $entity->getGender(),
+            'address' => $entity->getAddress(),
+            'city' => $entity->getCity(),
+            'ward' => $entity->getWard(),
+            'refuge_date' => $entity->getRefugeDate()?->toDateString(),
+            'refuge_master' => $entity->getRefugeMaster(),
+            'refuge_certificate_number' => $entity->getRefugeCertificateNumber(),
+            'occupation' => $entity->getOccupation(),
+            'education_level' => $entity->getEducationLevel(),
+            'volunteer_skills' => $entity->getVolunteerSkills(),
+            'member_status' => $entity->getMemberStatus(),
+            'created_by' => $entity->getCreatedBy(),
+            'updated_by' => $entity->getUpdatedBy(),
+        ]);
+
+        return $this->mapToEntity($model);
+    }
+
+    public function findByCode(string $code): BuddhistEntity
+    {
+        $model = $this->model->query()->where('code', $code)->first();
+        if ($model === null) {
+            throw new NotFoundException('Buddhist not found by code: '.$code);
+        }
+
+        return $this->mapToEntity($model);
+    }
+
+    public function update(BuddhistEntity $entity): BuddhistEntity
+    {
+        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model->fill([
+            'user_id' => $entity->getUserId(),
+            'dharma_name' => $entity->getDharmaName(),
+            'full_name' => $entity->getFullName(),
+            'date_of_birth' => $entity->getDateOfBirth()?->toDateString(),
+            'gender' => $entity->getGender(),
+            'address' => $entity->getAddress(),
+            'city' => $entity->getCity(),
+            'ward' => $entity->getWard(),
+            'refuge_date' => $entity->getRefugeDate()?->toDateString(),
+            'refuge_master' => $entity->getRefugeMaster(),
+            'refuge_certificate_number' => $entity->getRefugeCertificateNumber(),
+            'occupation' => $entity->getOccupation(),
+            'education_level' => $entity->getEducationLevel(),
+            'volunteer_skills' => $entity->getVolunteerSkills(),
+            'member_status' => $entity->getMemberStatus(),
+            'updated_by' => $entity->getUpdatedBy(),
+        ]);
+        $model->save();
+
+        return $this->mapToEntity($model);
+    }
+
+    public function delete(string $code): bool
+    {
+        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        if ($affectedRows === 0) {
+            throw new NotFoundException('Buddhist with identifier not found');
+        }
+
+        return true;
+    }
+
+    private function mapToEntity(BuddhistModel $m): BuddhistEntity
+    {
+        return new BuddhistEntity(
+            id: $m->id,
+            code: $m->code,
+            user_id: $m->user_id,
+            dharma_name: $m->dharma_name,
+            full_name: $m->full_name,
+            date_of_birth: $m->date_of_birth ? Carbon::parse($m->date_of_birth) : null,
+            gender: $m->gender,
+            address: $m->address,
+            city: $m->city,
+            ward: $m->ward,
+            refuge_date: $m->refuge_date ? Carbon::parse($m->refuge_date) : null,
+            refuge_master: $m->refuge_master,
+            refuge_certificate_number: $m->refuge_certificate_number,
+            occupation: $m->occupation,
+            education_level: $m->education_level,
+            volunteer_skills: $m->volunteer_skills,
+            member_status: $m->member_status,
+            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
+            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
+            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
+            created_by: $m->created_by,
+            updated_by: $m->updated_by,
+            created_name: $m->creator?->name ?? null,
+            updated_name: $m->updater?->name ?? null
+        );
+    }
+
+    public function getTotalBuddhists(): int
+    {
+        return $this->model->query()->count();
+    }
+
+    public function getTotalDeletedData(): int
+    {
+        return $this->model->onlyTrashed()->count();
+    }
+
+    public function getTotalHiddenData(): int
+    {
+        return $this->model->query()->where('member_status', 0)->count();
+    }
+
+    public function getPaginated(array $filters): LengthAwarePaginator
+    {
+        $query = $this->model->query()->with(['creator', 'updater']);
+
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('code', 'like', "%{$search}%")
+                    ->orWhere('dharma_name', 'like', "%{$search}%")
+                    ->orWhere('full_name', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhere('refuge_master', 'like', "%{$search}%");
+            });
+        }
+
+        $sortBy = $filters['sort_by'] ?? 'id';
+        $sortDir = $filters['sort_dir'] ?? 'desc';
+
+        $allowedSorts = [
+            'id', 'code', 'full_name', 'dharma_name', 'date_of_birth',
+            'refuge_date', 'member_status', 'created_at', 'updated_at',
+        ];
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        } else {
+            $query->orderBy('id', 'desc');
+        }
+
+        $perPage = (int) ($filters['per_page'] ?? 10);
+
+        return $query->paginate($perPage)
+            ->through(fn (BuddhistModel $m) => $this->mapToEntity($m));
+    }
+}

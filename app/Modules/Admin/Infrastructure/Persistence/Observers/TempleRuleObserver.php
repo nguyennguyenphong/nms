@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
+
+use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use Illuminate\Database\Eloquent\Model;
+
+class TempleRuleObserver
+{
+    protected ActivityLogService $logger;
+
+    /**
+     * Use Laravel's standard Dependency Injection instead of calling the app() helper function.
+     */
+    public function __construct(ActivityLogService $logger)
+    {
+        $this->logger = $logger;
+    }
+
+    /**
+     * Task: Create a new record
+     */
+    public function created(Model $templeRule): void
+    {
+        // When creating a new array, old_values ​​is an empty array, and new_values ​​is the entire data being created.
+        $this->logger->log('create', $templeRule, [], $templeRule->toArray());
+    }
+
+    /**
+     * Task: Update record (Data optimized for leanness)
+     */
+    public function updated(Model $templeRule): void
+    {
+        $changes = $templeRule->getChanges();
+
+        // Remove the updated_at field from the list of changes if it updates automatically on its own.
+        unset($changes['updated_at']);
+
+        if (! empty($changes)) {
+            // Get the exact OLD values ​​of the EXACT fields that have just been changed.
+            $oldValues = array_intersect_key($templeRule->getOriginal(), $changes);
+
+            $this->logger->log('update', $templeRule, $oldValues, $changes);
+        }
+    }
+
+    /**
+     * Task: Delete record
+     */
+    public function deleted(Model $templeRule): void
+    {
+        // Pass an empty array [] to the last new_values ​​parameter to correctly structure the function.
+        $this->logger->log('delete', $templeRule, $templeRule->getOriginal(), []);
+    }
+}

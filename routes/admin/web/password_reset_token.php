@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\PasswordResetToken\PasswordResetTokenController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\PasswordResetToken\PasswordResetTokenController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('password-reset-token')->as('password-reset-token.')->group(function () {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Setting\SettingController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Setting\SettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('setting')->as('setting.')->group(function () {

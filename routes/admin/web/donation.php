@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Donation\DonationController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Donation\DonationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('donation')->as('donation.')->group(function () {

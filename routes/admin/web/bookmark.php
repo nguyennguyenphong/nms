@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Bookmark\BookmarkController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Bookmark\BookmarkController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('bookmark')->as('bookmark.')->group(function () {

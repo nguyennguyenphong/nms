@@ -1,8 +1,8 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
-use App\Admin\Domain\Entities\TempleNotificationCampaign;
-use App\Admin\Exceptions\BusinessException;
+use App\Modules\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
+use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 
 test('TempleNotificationCampaignDTO captures custom slug when provided', function () {
     $dto = TempleNotificationCampaignDTO::forCreate([

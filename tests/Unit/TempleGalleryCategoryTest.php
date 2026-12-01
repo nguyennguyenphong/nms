@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleGalleryCategory\TempleGalleryCategoryDTO;
-use App\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
+use App\Modules\Admin\Application\DTOs\TempleGalleryCategory\TempleGalleryCategoryDTO;
+use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 
 test('create temple gallery category dto instantiates and serializes correctly', function () {
     $data = [

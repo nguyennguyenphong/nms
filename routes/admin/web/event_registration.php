@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\EventRegistration\EventRegistrationController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\EventRegistration\EventRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('event-registration')->as('event-registration.')->group(function () {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\MediaFolder\MediaFolderController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\MediaFolder\MediaFolderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('media-folder')->as('media-folder.')->group(function () {

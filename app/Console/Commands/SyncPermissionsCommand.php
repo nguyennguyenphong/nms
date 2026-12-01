@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Admin\Services\Permission\PermissionGenerator;
+use App\Modules\Admin\Application\Services\Permission\PermissionGenerator;
 use Illuminate\Console\Command;
 
 class SyncPermissionsCommand extends Command

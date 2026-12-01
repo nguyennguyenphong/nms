@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleInfo\TempleInfoController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleInfo\TempleInfoController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-info')->as('temple-info.')->group(function () {

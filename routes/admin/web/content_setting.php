@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\ContentSetting\ContentSettingController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\ContentSetting\ContentSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('content-setting')->as('content-setting.')->group(function () {

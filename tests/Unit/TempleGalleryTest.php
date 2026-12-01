@@ -1,7 +1,7 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
-use App\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
+use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
+use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use Carbon\Carbon;
 
 test('create temple gallery dto instantiates and formats correctly', function () {

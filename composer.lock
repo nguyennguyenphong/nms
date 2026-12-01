@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71c3b13ce71ee0a5da8758b0f8330e11",
+    "content-hash": "ccdd37bae7d890ee1400013b3a07ca79",
     "packages": [
         {
             "name": "artesaos/seotools",

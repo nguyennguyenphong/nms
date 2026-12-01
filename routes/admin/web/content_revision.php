@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\ContentRevision\ContentRevisionController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\ContentRevision\ContentRevisionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('content-revision')->as('content-revision.')->group(function () {

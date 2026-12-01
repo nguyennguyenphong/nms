@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\ModelHasMedia\ModelHasMediaController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\ModelHasMedia\ModelHasMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('model-has-media')->as('model-has-media.')->group(function () {

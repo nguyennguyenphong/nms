@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleNotificationLog\TempleNotificationLogController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationLog\TempleNotificationLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-notification-log')->as('temple-notification-log.')->group(function () {

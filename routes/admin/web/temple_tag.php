@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleTag\TempleTagController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleTag\TempleTagController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-tag')->as('temple-tag.')->group(function () {

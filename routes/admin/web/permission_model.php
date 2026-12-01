@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\PermissionModel\PermissionModelController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionModel\PermissionModelController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('permission-model')->as('permission-model.')->group(function () {

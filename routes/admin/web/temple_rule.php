@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\TempleRule\TempleRuleController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleRule\TempleRuleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('')->as('rules.')->group(function () {

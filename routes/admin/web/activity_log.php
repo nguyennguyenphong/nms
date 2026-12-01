@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\ActivityLog\ActivityLogController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\ActivityLog\ActivityLogController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('activity-log')->as('activity-log.')->group(function () {

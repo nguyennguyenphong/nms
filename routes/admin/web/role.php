@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Role\RoleController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Role\RoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('role')->as('role.')->group(function () {

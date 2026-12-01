@@ -1,8 +1,8 @@
 <?php
 
-use App\Admin\Application\DTOs\TempleNews\TempleNewsDTO;
-use App\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
-use App\Admin\Exceptions\BusinessException;
+use App\Modules\Admin\Application\DTOs\TempleNews\TempleNewsDTO;
+use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 
 test('create temple news dto instantiates and serializes correctly', function () {
     $data = [

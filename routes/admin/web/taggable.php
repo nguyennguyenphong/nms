@@ -1,6 +1,6 @@
 <?php
 
-use App\Admin\Http\Controllers\Website\Taggable\TaggableController;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Taggable\TaggableController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('taggable')->as('taggable.')->group(function () {
