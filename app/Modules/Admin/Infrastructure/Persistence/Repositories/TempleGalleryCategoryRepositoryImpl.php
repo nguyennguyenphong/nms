@@ -309,7 +309,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             gallery_category_name: $m->gallery_category_name,
             description: $m->description,
             cover_image: $m->cover_image,
-            is_active: (int) $m->is_active,
+            is_active: $m->is_active,
             display_order: (int) $m->display_order,
             depth_level: $m->getDepthLevel(),
             version: (int) ($m->version ?? 1),

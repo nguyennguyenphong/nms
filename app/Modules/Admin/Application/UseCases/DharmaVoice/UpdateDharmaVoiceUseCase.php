@@ -78,7 +78,7 @@ class UpdateDharmaVoiceUseCase
         $duration = array_key_exists('duration', $data)
             ? (empty($data['duration']) ? null : (int) $data['duration'])
             : $existing->getDuration();
-        $isFeatured = isset($data['is_featured']) ? (int) $data['is_featured'] : $existing->getIsFeatured();
+        $isFeatured = isset($data['is_featured']) ? (bool) $data['is_featured'] : $existing->getIsFeatured();
         $status = $data['status'] ?? $existing->getStatus();
         $thumbnail = array_key_exists('thumbnail', $data) ? $data['thumbnail'] : $existing->getThumbnail();
 

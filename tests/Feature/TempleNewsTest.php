@@ -85,10 +85,10 @@ test('store action creates a new news article with a database ID and version 1',
         'priority_level' => 1,
         'content_setting' => [
             'sort_order' => 10,
-            'is_public' => 1,
-            'is_featured' => 1,
-            'allow_comment' => 1,
-            'allow_share' => 1,
+            'is_public' => true,
+            'is_featured' => true,
+            'allow_comment' => true,
+            'allow_share' => true,
             'meta_title' => 'Khóa Tu Mùa Hè',
             'meta_description' => 'Khóa tu mùa hè cho bạn trẻ',
             'meta_keywords' => 'khoa tu, mua he, chua long khanh',
@@ -345,7 +345,7 @@ test('update action handles replacing and removing thumbnail and banner', functi
         'summary' => 'Tóm tắt',
         'content' => '<p>Nội dung</p>',
         'status' => 'published',
-        'remove_thumbnail' => 1,
+        'remove_thumbnail' => true,
         'version' => 1,
     ];
 

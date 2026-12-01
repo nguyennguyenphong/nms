@@ -355,8 +355,8 @@ class TempleMediaController extends Controller
                 'title' => $originalNameWithoutExtension,
                 'caption' => null,
                 'conversions' => null,
-                'is_public' => 1,
-                'is_optimized' => 1,
+                'is_public' => true,
+                'is_optimized' => true,
             ];
 
             $entity = $this->createUseCase->execute($mediaData);

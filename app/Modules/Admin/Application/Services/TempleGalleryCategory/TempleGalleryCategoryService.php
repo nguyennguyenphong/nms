@@ -305,7 +305,7 @@ class TempleGalleryCategoryService
             || $existing->getSlug() !== $newSlug
             || (string) $existing->getDescription() !== (string) $dto->description
             || $existing->getCoverImage() !== $newCoverImage
-            || (int) $existing->getIsActive() !== (int) $dto->is_active
+            || $existing->getIsActive() !== $dto->is_active
             || (int) $existing->getDisplayOrder() !== (int) $dto->display_order;
     }
 }

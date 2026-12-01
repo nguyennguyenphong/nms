@@ -49,7 +49,7 @@ class ExportTemplateDTO
             variables: $variables,
             orientation: (string) ($data['orientation'] ?? 'portrait'),
             paper_size: (string) ($data['paper_size'] ?? 'A4'),
-            is_active: (int) ($data['is_active'] ?? true),
+            is_active: (bool) ($data['is_active'] ?? true),
             model_id: ! empty($data['model_id']) ? (int) $data['model_id'] : null,
             updated_by: $userId
         );

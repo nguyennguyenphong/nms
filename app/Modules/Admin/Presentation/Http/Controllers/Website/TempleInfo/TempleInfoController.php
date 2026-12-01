@@ -66,7 +66,7 @@ class TempleInfoController extends Controller
         $existing = $this->getTempleInfoUseCase->execute();
         $oldLogo = $existing?->getLogo();
 
-        if ($request->input('logo_removed') === '1') {
+        if ($request->boolean('logo_removed')) {
             $data['logo'] = '';
         } elseif ($request->hasFile('logo')) {
             $uploadedLogo = $request->file('logo');

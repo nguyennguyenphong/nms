@@ -24,8 +24,8 @@ beforeEach(function () {
         'role_at_temple' => 'Tri sự',
         'biography' => 'Quá trình tu học và phụng sự Tam Bảo.',
         'avatar' => UploadedFile::fake()->image('monastic.jpg'),
-        'is_current' => 1,
-        'is_published' => 1,
+        'is_current' => true,
+        'is_published' => true,
         'display_order' => 1,
     ], $overrides);
 
@@ -38,8 +38,8 @@ beforeEach(function () {
         'precept_date' => now()->subYears(5)->toDateString(),
         'role_at_temple' => 'Tri sự',
         'biography' => 'Quá trình tu học.',
-        'is_current' => 1,
-        'is_published' => 1,
+        'is_current' => true,
+        'is_published' => true,
         'display_order' => 1,
         'created_by' => $this->admin->id,
         'updated_by' => $this->admin->id,
@@ -140,7 +140,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
 
     $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => null,
-        'remove_avatar' => 1,
+        'remove_avatar' => true,
         'dharma_name' => 'Thích Minh Tâm đã cập nhật',
     ]))->assertRedirect();
 
@@ -162,9 +162,9 @@ test('update leaves an existing avatar unchanged when no replacement or removal 
 });
 
 test('public directory shows only published monastics currently residing at the temple', function () {
-    ($this->createMonastic)(['dharma_name' => 'Đang cư trú', 'is_current' => 1, 'is_published' => 1]);
-    ($this->createMonastic)(['dharma_name' => 'Đã chuyển đi', 'is_current' => 0, 'is_published' => 1]);
-    ($this->createMonastic)(['dharma_name' => 'Chưa công khai', 'is_current' => 1, 'is_published' => 0]);
+    ($this->createMonastic)(['dharma_name' => 'Đang cư trú', 'is_current' => true, 'is_published' => true]);
+    ($this->createMonastic)(['dharma_name' => 'Đã chuyển đi', 'is_current' => false, 'is_published' => true]);
+    ($this->createMonastic)(['dharma_name' => 'Chưa công khai', 'is_current' => true, 'is_published' => false]);
 
     $this->get(route('monastic.index'))->assertOk()
         ->assertSee('Đang cư trú')
@@ -228,19 +228,19 @@ test('datatable status aliases do not match unrelated gender or publication stat
         'dharma_name' => 'Thích Minh Tâm',
         'full_name' => 'Trần Minh',
         'gender' => 'male',
-        'is_published' => 1,
+        'is_published' => true,
     ]);
     ($this->createMonastic)([
         'dharma_name' => 'Thích Khánh',
         'full_name' => 'Trần Minh',
         'gender' => 'female',
-        'is_published' => 0,
+        'is_published' => false,
     ]);
     $matchingName = ($this->createMonastic)([
         'dharma_name' => 'Thích An Lạc',
         'full_name' => 'Trần Minh',
         'gender' => 'male',
-        'is_published' => 1,
+        'is_published' => true,
     ]);
 
     $this->get(route('admin.monastic.index', ['format' => 'json', 'search' => 'female']))
@@ -282,7 +282,7 @@ test('selecting a replacement avatar takes precedence over the remove flag', fun
 
     $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => $newAvatar,
-        'remove_avatar' => 1,
+        'remove_avatar' => true,
         'dharma_name' => 'Thích Minh Tâm thay ảnh',
     ]))->assertRedirect();
 

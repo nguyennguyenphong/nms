@@ -112,7 +112,7 @@ class TempleRuleService
         || trim($entity->getNote()) !== trim($dto->note)
         || trim($entity->getScheduleContent()) !== trim($dto->schedule_content)
         || trim($entity->getProhibitedItems()) !== trim($dto->prohibited_items)
-        || (int) $entity->getIsActive() !== (int) $dto->is_active
+        || $entity->getIsActive() !== $dto->is_active
         || (int) $entity->getDisplayOrder() !== (int) $dto->display_order;
     }
 }

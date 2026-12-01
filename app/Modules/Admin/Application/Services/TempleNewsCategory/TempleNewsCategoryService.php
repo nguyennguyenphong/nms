@@ -174,7 +174,7 @@ class TempleNewsCategoryService
         ?string $slug
     ): bool {
         return trim((string) $entity->getNewsCategoryName()) !== trim($dto->news_category_name)
-            || (int) $entity->getIsActive() !== (int) $dto->is_active
+            || $entity->getIsActive() !== $dto->is_active
             || (int) $entity->getDisplayOrder() !== $displayOrder
             || (string) $entity->getDescription() !== (string) $dto->description
             || (string) $entity->getSlug() !== (string) $slug;

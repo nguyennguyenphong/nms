@@ -35,7 +35,7 @@ class CreateDharmaVoiceUseCase
             type: $data['type'] ?? 'video',
             media_url: ! empty($data['media_url']) ? $data['media_url'] : null,
             duration: isset($data['duration']) && $data['duration'] !== '' ? (int) $data['duration'] : null,
-            is_featured: isset($data['is_featured']) ? (int) $data['is_featured'] : 0,
+            is_featured: (bool) ($data['is_featured'] ?? false),
             status: $data['status'] ?? 'published',
             thumbnail: $data['thumbnail'] ?? null,
             created_by: $userId ? (int) $userId : null,

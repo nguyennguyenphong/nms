@@ -14,7 +14,7 @@ beforeEach(function () {
     $this->category = RetreatCategory::create([
         'slug' => 'khoa-tu-hoc-dao',
         'retreat_category_name' => 'Khóa Tu Học Đạo',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);

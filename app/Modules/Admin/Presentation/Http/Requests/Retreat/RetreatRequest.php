@@ -22,6 +22,12 @@ class RetreatRequest extends BaseFormRequest
                 'slug' => $slug !== '' ? Str::slug($slug) : null,
             ]);
         }
+
+        foreach (['remove_thumbnail', 'remove_banner', 'remove_avatar'] as $field) {
+            if ($this->exists($field)) {
+                $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
+            }
+        }
     }
 
     public function rules(): array
@@ -86,9 +92,9 @@ class RetreatRequest extends BaseFormRequest
             'thumbnail' => 'nullable',
             'banner' => 'nullable',
             'avatar' => 'nullable',
-            'remove_thumbnail' => 'nullable',
-            'remove_banner' => 'nullable',
-            'remove_avatar' => 'nullable',
+            'remove_thumbnail' => 'nullable|boolean',
+            'remove_banner' => 'nullable|boolean',
+            'remove_avatar' => 'nullable|boolean',
             'version' => 'nullable|integer',
         ];
     }

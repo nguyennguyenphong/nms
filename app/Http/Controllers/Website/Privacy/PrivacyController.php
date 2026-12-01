@@ -26,7 +26,7 @@ class PrivacyController extends Controller
                 'meta_title' => 'Quyền riêng tư',
                 'meta_description' => 'Chính sách bảo mật và quyền riêng tư Chùa Long Khánh.',
                 'is_active' => true,
-                'is_system' => 1,
+                'is_system' => true,
                 'version' => 'LK 0.0.0',
             ]);
 

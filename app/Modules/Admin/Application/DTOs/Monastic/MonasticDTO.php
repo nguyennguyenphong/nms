@@ -38,7 +38,7 @@ class MonasticDTO
     /** Build the DTO for the create workflow. */
     public static function forCreate(array $data, ?int $userId): self
     {
-        $isDeceased = (int) ($data['is_deceased'] ?? false);
+        $isDeceased = (bool) ($data['is_deceased'] ?? false);
 
         return new self(
             user_id: ! empty($data['user_id']) ? (int) $data['user_id'] : null,
@@ -52,10 +52,10 @@ class MonasticDTO
             rank_title: self::nullableTrim($data['rank_title'] ?? null),
             avatar: $data['avatar'] ?? null,
             display_order: (int) ($data['display_order'] ?? 1),
-            is_current: (int) ($data['is_current'] ?? true),
-            is_published: (int) ($data['is_published'] ?? true),
+            is_current: (bool) ($data['is_current'] ?? true),
+            is_published: (bool) ($data['is_published'] ?? true),
             is_deceased: $isDeceased,
-            date_of_death: $isDeceased === 1 && ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
+            date_of_death: $isDeceased && ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
             ordination_date: ! empty($data['ordination_date']) ? Carbon::parse($data['ordination_date']) : null,
             precept_date: ! empty($data['precept_date']) ? Carbon::parse($data['precept_date']) : null,
             education_level: self::nullableTrim($data['education_level'] ?? null),
@@ -70,7 +70,7 @@ class MonasticDTO
     /** Build the DTO for the update workflow. */
     public static function forUpdate(int $id, array $data, ?int $userId): self
     {
-        $isDeceased = (int) ($data['is_deceased'] ?? false);
+        $isDeceased = (bool) ($data['is_deceased'] ?? false);
 
         return new self(
             id: $id,
@@ -85,10 +85,10 @@ class MonasticDTO
             rank_title: self::nullableTrim($data['rank_title'] ?? null),
             avatar: $data['avatar'] ?? null,
             display_order: (int) ($data['display_order'] ?? 1),
-            is_current: (int) ($data['is_current'] ?? true),
-            is_published: (int) ($data['is_published'] ?? true),
+            is_current: (bool) ($data['is_current'] ?? true),
+            is_published: (bool) ($data['is_published'] ?? true),
             is_deceased: $isDeceased,
-            date_of_death: $isDeceased === 1 && ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
+            date_of_death: $isDeceased && ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
             ordination_date: ! empty($data['ordination_date']) ? Carbon::parse($data['ordination_date']) : null,
             precept_date: ! empty($data['precept_date']) ? Carbon::parse($data['precept_date']) : null,
             education_level: self::nullableTrim($data['education_level'] ?? null),
@@ -96,7 +96,7 @@ class MonasticDTO
             updated_by: $userId,
             version: isset($data['version']) && $data['version'] !== '' ? (int) $data['version'] : null,
             operation: 'update',
-            remove_avatar: filter_var($data['remove_avatar'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            remove_avatar: (bool) ($data['remove_avatar'] ?? false)
         );
     }
 

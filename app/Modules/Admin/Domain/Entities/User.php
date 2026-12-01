@@ -223,7 +223,7 @@ class User
         return $this->phone;
     }
 
-    public function getUserStatus(): ?int
+    public function getUserStatus(): bool
     {
         return $this->is_active;
     }

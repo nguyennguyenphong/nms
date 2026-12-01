@@ -205,7 +205,7 @@ class TempleScriptureController extends Controller
                 $pdfFile = $request->file('pdf_url');
                 $data['pdf_file_size'] = $pdfFile->getSize();
                 $data['pdf_url'] = $pdfFile->store('temple-scripture/documents/temp', 'public');
-            } elseif ($request->input('remove_pdf_url') === '1') {
+            } elseif ($request->boolean('remove_pdf_url')) {
                 $data['pdf_url'] = '';
             } else {
                 unset($data['pdf_url']);
@@ -213,7 +213,7 @@ class TempleScriptureController extends Controller
 
             if ($request->hasFile('epub_url')) {
                 $data['epub_url'] = $request->file('epub_url')->store('temple-scripture/documents/temp', 'public');
-            } elseif ($request->input('remove_epub_url') === '1') {
+            } elseif ($request->boolean('remove_epub_url')) {
                 $data['epub_url'] = '';
             } else {
                 unset($data['epub_url']);
@@ -221,7 +221,7 @@ class TempleScriptureController extends Controller
 
             if ($request->hasFile('cover_image')) {
                 $data['cover_image'] = MediaStorage::store($request->file('cover_image'), 'temple-scripture/images/temp');
-            } elseif ($request->input('remove_cover_image') === '1') {
+            } elseif ($request->boolean('remove_cover_image')) {
                 $data['cover_image'] = '';
             } else {
                 unset($data['cover_image']);

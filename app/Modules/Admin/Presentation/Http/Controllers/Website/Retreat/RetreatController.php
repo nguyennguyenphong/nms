@@ -265,7 +265,7 @@ class RetreatController extends Controller
                 $path = MediaStorage::store($uploadedThumb, 'retreats');
                 $data['thumbnail'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_thumbnail']) && ((int) $data['remove_thumbnail'] === 1 || $data['remove_thumbnail'] === true)) {
+        } elseif ($data['remove_thumbnail'] ?? false) {
             $data['thumbnail'] = null;
         } else {
             if ($existing?->getThumbnail()) {
@@ -295,7 +295,7 @@ class RetreatController extends Controller
                 $path = MediaStorage::store($uploadedBanner, 'retreats');
                 $data['banner'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_banner']) && ((int) $data['remove_banner'] === 1 || $data['remove_banner'] === true)) {
+        } elseif ($data['remove_banner'] ?? false) {
             $data['banner'] = null;
         } else {
             if ($existing?->getBanner()) {
@@ -325,7 +325,7 @@ class RetreatController extends Controller
                 $path = MediaStorage::store($uploadedAvatar, 'retreats');
                 $data['avatar'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_avatar']) && ((int) $data['remove_avatar'] === 1 || $data['remove_avatar'] === true)) {
+        } elseif ($data['remove_avatar'] ?? false) {
             $data['avatar'] = null;
         } else {
             if ($existing?->getAvatar()) {

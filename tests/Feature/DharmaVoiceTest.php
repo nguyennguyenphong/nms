@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->category = DharmaVoiceCategory::create([
         'slug' => 'kinh-nikaya',
         'dharma_category_name' => 'Kinh Nikaya',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -36,7 +36,7 @@ test('index page lists dharma voices successfully', function () {
         'media_url' => 'https://www.youtube.com/watch?v=sample123',
         'duration' => 3600,
         'view_count' => 150,
-        'is_featured' => 1,
+        'is_featured' => true,
         'status' => 'published',
         'version' => 1,
     ]);
@@ -57,7 +57,7 @@ test('index returns json datatable response when requested via ajax or query par
         'media_url' => 'https://example.com/audio/sample.mp3',
         'duration' => 1800,
         'view_count' => 45,
-        'is_featured' => 0,
+        'is_featured' => false,
         'status' => 'published',
         'version' => 1,
     ]);
@@ -120,7 +120,7 @@ test('store action creates a new dharma voice with a database ID and slug', func
         'type' => 'video',
         'media_url' => 'https://youtube.com/watch?v=batchanhdao',
         'duration' => 5400,
-        'is_featured' => 1,
+        'is_featured' => true,
         'status' => 'published',
     ];
 
@@ -405,7 +405,7 @@ test('category select in dharma voice form excludes hidden categories', function
     $hiddenCategory = DharmaVoiceCategory::create([
         'dharma_category_name' => 'Danh Mục Pháp Âm Đã Bị Ẩn',
         'slug' => 'danh-muc-phap-am-da-bi-an',
-        'is_active' => 0,
+        'is_active' => false,
         'display_order' => 99,
         'version' => 1,
     ]);
@@ -434,7 +434,7 @@ test('category select in dharma voice form excludes hidden categories', function
 test('store action supports custom monastic speaker name when monastic has no account', function () {
     $payload = [
         'category_id' => $this->category->id,
-        'has_account' => 0,
+        'has_account' => false,
         'monastic_name' => 'Thượng tọa Thích Tuệ Hải',
         'title' => 'Bài Giảng Thuyết Pháp Khách Mời',
         'type' => 'video',
@@ -476,7 +476,7 @@ test('update action switches from account to custom speaker name', function () {
 
     $payload = [
         'category_id' => $this->category->id,
-        'has_account' => 0,
+        'has_account' => false,
         'monastic_name' => 'Hòa thượng Thích Thanh Từ',
         'title' => 'Chuyển Đổi Giảng Sư',
         'type' => 'video',
@@ -529,8 +529,8 @@ test('create page renders monastic options when monastics exist in database', fu
         'dharma_name' => 'Thích Thiện Nhã',
         'gender' => 'male',
         'rank_title' => 'Đại đức',
-        'is_current' => 1,
-        'is_published' => 1,
+        'is_current' => true,
+        'is_published' => true,
         'display_order' => 1,
     ]);
 

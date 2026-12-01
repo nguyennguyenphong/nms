@@ -6,6 +6,11 @@ use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
 class TempleMediaRequest extends BaseFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs(['is_public', 'is_optimized']);
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -31,8 +36,8 @@ class TempleMediaRequest extends BaseFormRequest
             'title' => 'nullable|string',
             'caption' => 'nullable|string',
             'conversions' => 'nullable|array',
-            'is_public' => 'nullable|integer',
-            'is_optimized' => 'nullable|integer',
+            'is_public' => 'nullable|boolean',
+            'is_optimized' => 'nullable|boolean',
         ];
     }
 
@@ -74,9 +79,9 @@ class TempleMediaRequest extends BaseFormRequest
             'conversions.required' => 'Trường Conversions không được để trống.',
             'conversions.string' => 'Trường Conversions phải là chuỗi ký tự.',
             'is_public.required' => 'Trường Is Public không được để trống.',
-            'is_public.integer' => 'Trường Is Public phải là số nguyên.',
+            'is_public.boolean' => 'Trường Is Public phải là boolean.',
             'is_optimized.required' => 'Trường Is Optimized không được để trống.',
-            'is_optimized.integer' => 'Trường Is Optimized phải là số nguyên.',
+            'is_optimized.boolean' => 'Trường Is Optimized phải là boolean.',
         ];
     }
 

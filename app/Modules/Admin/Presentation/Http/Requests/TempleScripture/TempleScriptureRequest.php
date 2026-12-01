@@ -8,6 +8,18 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class TempleScriptureRequest extends BaseFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs([
+            'is_featured',
+            'is_public',
+            'is_downloaded',
+            'remove_pdf_url',
+            'remove_epub_url',
+            'remove_cover_image',
+        ]);
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -63,6 +75,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'is_featured' => 'required|boolean',
             'is_public' => 'required|boolean',
             'is_downloaded' => 'nullable|boolean',
+            'remove_pdf_url' => 'nullable|boolean',
+            'remove_epub_url' => 'nullable|boolean',
+            'remove_cover_image' => 'nullable|boolean',
         ];
     }
 
@@ -86,6 +101,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'is_featured' => 'required|boolean',
             'is_public' => 'required|boolean',
             'is_downloaded' => 'nullable|boolean',
+            'remove_pdf_url' => 'nullable|boolean',
+            'remove_epub_url' => 'nullable|boolean',
+            'remove_cover_image' => 'nullable|boolean',
             'version' => 'required|integer|min:1',
         ];
     }
@@ -102,9 +120,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'slug.max' => 'Slug không được quá 255 ký tự.',
             'summary.required' => 'Vui lòng nhập tóm tắt kinh sách.',
             'is_featured.required' => 'Vui lòng chọn trạng thái nổi bật.',
-            'is_featured.in' => 'Trạng thái nổi bật không hợp lệ.',
+            'is_featured.boolean' => 'Trạng thái nổi bật không hợp lệ.',
             'is_public.required' => 'Vui lòng chọn trạng thái công khai.',
-            'is_public.in' => 'Trạng thái công khai không hợp lệ.',
+            'is_public.boolean' => 'Trạng thái công khai không hợp lệ.',
             'cover_image.mimes' => 'Ảnh bìa kinh sách phải có định dạng: jpeg, jpg, png, webp.',
             'cover_image.max' => 'Ảnh bìa kinh sách không vượt quá 5MB.',
             'pdf_url.mimes' => 'Tệp đính kèm PDF phải có định dạng PDF.',
@@ -126,9 +144,9 @@ class TempleScriptureRequest extends BaseFormRequest
             'slug.max' => 'Slug không được quá 255 ký tự.',
             'summary.required' => 'Vui lòng nhập tóm tắt kinh sách.',
             'is_featured.required' => 'Vui lòng chọn trạng thái nổi bật.',
-            'is_featured.in' => 'Trạng thái nổi bật không hợp lệ.',
+            'is_featured.boolean' => 'Trạng thái nổi bật không hợp lệ.',
             'is_public.required' => 'Vui lòng chọn trạng thái công khai.',
-            'is_public.in' => 'Trạng thái công khai không hợp lệ.',
+            'is_public.boolean' => 'Trạng thái công khai không hợp lệ.',
             'version.required' => 'Thiếu thông tin phiên bản dữ liệu.',
             'version.integer' => 'Phiên bản dữ liệu không hợp lệ.',
             'cover_image.mimes' => 'Ảnh bìa kinh sách phải có định dạng: jpeg, jpg, png, webp.',

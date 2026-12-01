@@ -174,7 +174,7 @@ class TempleAbbotService
             || trim((string) $entity->getTenure()) !== trim((string) $dto->tenure)
             || $entity->getTenureStartYear() !== $dto->tenure_start_year
             || $entity->getTenureEndYear() !== $dto->tenure_end_year
-            || (int) $entity->getIsCurrent() !== (int) $dto->is_current
+            || $entity->getIsCurrent() !== $dto->is_current
             || trim((string) $entity->getAchievements()) !== trim((string) $dto->achievements)
             || trim((string) $entity->getNote()) !== trim((string) $dto->note)
             || trim((string) $entity->getEducation()) !== trim((string) $dto->education)
@@ -183,7 +183,7 @@ class TempleAbbotService
             || $entity->getMonasticId() !== $dto->monastic_id
             || trim((string) $entity->getHomeTown()) !== trim((string) $dto->home_town)
             || (int) $entity->getStatus() !== (int) $dto->status
-            || (int) $entity->getIsPublished() !== (int) $dto->is_published
+            || $entity->getIsPublished() !== $dto->is_published
             || ($dto->avatar !== null && trim((string) $entity->getAvatarAbbot()) !== trim((string) $dto->avatar))
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
     }

@@ -65,7 +65,7 @@ test('store action creates a new scripture category and records audit observer',
     $payload = [
         'scripture_category_name' => 'Kinh Hoa Nghiêm',
         'description' => 'Bộ kinh Hoa Nghiêm Đại Thừa',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
     ];
 
@@ -94,7 +94,7 @@ test('store action creates a new scripture category and records audit observer',
 test('store action validates required fields', function () {
     $response = $this->post(route('admin.temple-scripture-category.store'), [
         'scripture_category_name' => '',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -112,7 +112,7 @@ test('store action auto increments display_order when left empty', function () {
 
     $payload = [
         'scripture_category_name' => 'Danh Mục Tự Tăng Thứ Tự',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => null,
     ];
 
@@ -136,7 +136,7 @@ test('store and update action allow duplicate display_order without error', func
 
     $payload = [
         'scripture_category_name' => 'Danh Mục Cùng Thứ Tự 8',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 8,
     ];
 
@@ -181,7 +181,7 @@ test('update action modifies category and records audit observer', function () {
         'scripture_category_name' => 'Kinh Trường Bộ Cập Nhật',
         'slug' => 'kinh-truong-bo-cap-nhat',
         'description' => 'Mô tả đã thay đổi',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
         'version' => 1,
     ];
@@ -221,7 +221,7 @@ test('update action returns info toast when no fields are modified', function ()
         'scripture_category_name' => 'Kinh Tương Ưng',
         'slug' => 'kinh-tuong-ung',
         'description' => 'Mô tả không đổi',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
         'version' => 1,
     ];
@@ -252,7 +252,7 @@ test('update action fails with concurrency exception when version is mismatched'
         'scripture_category_name' => 'Kinh Tăng Chi Xung Đột',
         'slug' => 'kinh-tang-chi-xung-dot',
         'description' => 'Mô tả mới',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 6,
         'version' => 1, // Mismatched version
     ];

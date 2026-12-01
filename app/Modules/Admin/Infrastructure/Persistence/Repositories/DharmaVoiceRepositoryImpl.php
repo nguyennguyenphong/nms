@@ -208,7 +208,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 
                 // 7. Featured mapping
                 if (str_contains($normalized, 'nổi bật') || str_contains($ascii, 'noi bat') || str_contains($ascii, 'featured')) {
-                    $q->orWhere('is_featured', 1);
+                    $q->orWhere('is_featured', true);
                 }
 
                 // 8. Creator & Updater
@@ -321,7 +321,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             media_url: $m->media_url,
             duration: $m->duration,
             view_count: $m->view_count,
-            is_featured: $m->is_featured ? 1 : 0,
+            is_featured: true,
             status: $m->status,
             thumbnail: $m->thumbnail,
             version: $m->version ?? 1,

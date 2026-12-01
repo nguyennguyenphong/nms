@@ -161,7 +161,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
             variables: $m->variables ?? [],
             orientation: $m->orientation,
             paper_size: $m->paper_size,
-            is_active: $m->is_active ? 1 : 0,
+            is_active: true,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,

@@ -19,7 +19,7 @@ test('index page lists donation funds successfully', function () {
         'description' => 'Mô tả quỹ xây chánh điện',
         'goal_amount' => 500000000.00,
         'raised_amount' => 100000000.00,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -44,7 +44,7 @@ test('store action creates a new donation fund and records activity log', functi
         'raised_amount' => 0,
         'start_date' => '2026-05-01',
         'end_date' => '2026-05-30',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
     ];
 
@@ -75,7 +75,7 @@ test('detail page renders successfully', function () {
         'description' => 'Mô tả quỹ đúc chuông',
         'goal_amount' => 200000000.00,
         'raised_amount' => 50000000.00,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 3,
     ]);
 
@@ -96,7 +96,7 @@ test('update action updates donation fund and records activity log', function ()
         'description' => 'Mô tả ban đầu',
         'goal_amount' => 100000000.00,
         'raised_amount' => 10000000.00,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
     ]);
 
@@ -107,7 +107,7 @@ test('update action updates donation fund and records activity log', function ()
         'raised_amount' => 20000000,
         'start_date' => '2026-06-01',
         'end_date' => '2026-06-30',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
     ];
 
@@ -135,7 +135,7 @@ test('update action returns info toast when no fields are modified', function ()
         'description' => 'Mô tả',
         'goal_amount' => 100000000.00,
         'raised_amount' => 10000000.00,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
     ]);
 
@@ -145,7 +145,7 @@ test('update action returns info toast when no fields are modified', function ()
         'description' => 'Mô tả',
         'goal_amount' => 100000000,
         'raised_amount' => 10000000,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
     ];
 
@@ -163,7 +163,7 @@ test('update action returns info toast when fund has null slug and null dates an
         'raised_amount' => 0,
         'start_date' => null,
         'end_date' => null,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 6,
     ]);
 
@@ -177,7 +177,7 @@ test('update action returns info toast when fund has null slug and null dates an
         'raised_amount' => 0,
         'start_date' => null,
         'end_date' => null,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 6,
     ];
 
@@ -191,14 +191,14 @@ test('store fails when display order conflicts with existing fund', function () 
         'fund_name' => 'Quỹ Tam Bảo',
         'description' => 'Mô tả quỹ tam bảo',
         'display_order' => 1,
-        'is_active' => 1,
+        'is_active' => true,
     ]);
 
     $payload = [
         'fund_name' => 'Quỹ Trùng Thứ Tự',
         'description' => 'Cố gắng tạo với thứ tự trùng',
         'display_order' => 1,
-        'is_active' => 1,
+        'is_active' => true,
     ];
 
     $response = $this->post(route('admin.donation-fund.store'), $payload);
@@ -212,7 +212,7 @@ test('confirm delete page renders preview of fund and related donations', functi
         'fund_name' => 'Quỹ Sắp Xóa',
         'description' => 'Quỹ chuẩn bị xóa',
         'display_order' => 5,
-        'is_active' => 1,
+        'is_active' => true,
     ]);
 
     Donation::create([
@@ -236,7 +236,7 @@ test('destroy action soft deletes donation fund and records activity log', funct
         'fund_name' => 'Quỹ Cần Xóa Mềm',
         'description' => 'Mô tả quỹ cần xóa',
         'display_order' => 6,
-        'is_active' => 1,
+        'is_active' => true,
     ]);
 
     $response = $this->delete(route('admin.donation-fund.delete', $fund->id));
@@ -260,7 +260,7 @@ test('index datatable returns structured json response when requested via ajax o
         'fund_name' => 'Quỹ Trợ Duyên',
         'description' => 'Mô tả quỹ trợ duyên',
         'display_order' => 1,
-        'is_active' => 1,
+        'is_active' => true,
     ]);
 
     $response = $this->getJson(route('admin.donation-fund.index'));
@@ -315,7 +315,7 @@ test('destroy action soft deletes fund and cascades to associated donations', fu
         'fund_name' => 'Quỹ Cần Xóa Kèm Donation',
         'description' => 'Mô tả',
         'display_order' => 20,
-        'is_active' => 1,
+        'is_active' => true,
     ]);
 
     $donation = Donation::create([

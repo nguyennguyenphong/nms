@@ -75,7 +75,7 @@ class TempleGalleryCategoryRequest extends BaseFormRequest
         }
 
         $this->merge([
-            'remove_cover_image' => $this->input('remove_cover_image') === '1' || $this->input('remove_cover_image') === 1 || $this->input('remove_cover_image') === true ? 1 : 0,
+            'remove_cover_image' => $this->normalizeBooleanInput($this->input('remove_cover_image', false)),
         ]);
     }
 
@@ -87,7 +87,7 @@ class TempleGalleryCategoryRequest extends BaseFormRequest
             'slug' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
             'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
         ];
     }
@@ -101,7 +101,7 @@ class TempleGalleryCategoryRequest extends BaseFormRequest
             'description' => 'nullable|string|max:2000',
             'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'remove_cover_image' => 'nullable|boolean',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'version' => 'required|integer',
         ];

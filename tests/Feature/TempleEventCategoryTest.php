@@ -44,7 +44,7 @@ test('store action creates a new event category and records audit observer', fun
     $payload = [
         'event_category_name' => 'Đại Lễ Phật Đản',
         'description' => 'Tổ chức các sự kiện mừng đại lễ Phật đản',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
     ];
 
@@ -73,7 +73,7 @@ test('store action creates a new event category and records audit observer', fun
 test('store action validates required fields', function () {
     $response = $this->post(route('admin.temple-event-category.store'), [
         'event_category_name' => '',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -91,7 +91,7 @@ test('store action auto increments display_order when left empty', function () {
 
     $payload = [
         'event_category_name' => 'Danh Mục Tự Tăng Thứ Tự',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => null,
     ];
 
@@ -115,7 +115,7 @@ test('store and update action allow duplicate display_order without error', func
 
     $payload = [
         'event_category_name' => 'Danh Mục Cùng Thứ Tự 8',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 8,
     ];
 
@@ -161,7 +161,7 @@ test('update action modifies category and increments optimistic locking version'
     $payload = [
         'event_category_name' => 'Đại Lễ Vu Lan Báo Hiếu 2026',
         'description' => 'Mô tả chi tiết đã cập nhật',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 3,
         'version' => 1,
     ];
@@ -188,7 +188,7 @@ test('update action fails with optimistic lock conflict when version is stale', 
     $payload = [
         'event_category_name' => 'Lễ Cầu An Đầu Năm Mới',
         'description' => 'Thử cập nhật với version cũ',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
         'version' => 1, // Stale version
     ];

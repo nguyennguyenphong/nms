@@ -26,7 +26,7 @@ class TermsController extends Controller
                 'meta_title' => 'Chính sách tài khoản',
                 'meta_description' => 'Chính sách tài khoản dành cho Phật tử Chùa Long Khánh.',
                 'is_active' => true,
-                'is_system' => 1,
+                'is_system' => true,
                 'version' => 'LK 0.0.0',
             ]);
 

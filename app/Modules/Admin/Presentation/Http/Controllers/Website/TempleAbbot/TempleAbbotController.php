@@ -68,7 +68,7 @@ class TempleAbbotController extends Controller
 
     public function create()
     {
-        $monastics = Monastic::query()->where('is_published', 1)->get();
+        $monastics = Monastic::query()->where('is_published', true)->get();
 
         return view('pages.admin.temple-abbot.create', [
             'monastics' => $monastics,
@@ -80,7 +80,7 @@ class TempleAbbotController extends Controller
         try {
             $entity = $this->getTempleAbbotDetailUseCase->execute($id);
             $viewModel = TempleAbbotViewModel::fromEntity($entity);
-            $monastics = Monastic::query()->where('is_published', 1)->get();
+            $monastics = Monastic::query()->where('is_published', true)->get();
 
             return view('pages.admin.temple-abbot.edit', [
                 'templeAbbot' => $viewModel,

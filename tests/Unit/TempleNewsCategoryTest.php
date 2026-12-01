@@ -7,7 +7,7 @@ test('create temple news category dto instantiates and serializes correctly', fu
     $data = [
         'news_category_name' => 'Tin Tức Phật Sự',
         'slug' => 'tin-tuc-phat-su',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
         'description' => 'Mô tả tin tức phật sự',
     ];
@@ -32,7 +32,7 @@ test('update temple news category dto handles version and slug correctly', funct
     $data = [
         'news_category_name' => 'Hoạt Động Từ Thiện',
         'slug' => 'hoat-dong-tu-thien',
-        'is_active' => 0,
+        'is_active' => false,
         'display_order' => 3,
         'version' => 4,
         'description' => 'Mô tả cập nhật',

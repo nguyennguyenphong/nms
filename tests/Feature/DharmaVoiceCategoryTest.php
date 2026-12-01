@@ -19,7 +19,7 @@ test('index page lists dharma voice categories successfully', function () {
         'slug' => 'kinh-trung-bo',
         'dharma_category_name' => 'Kinh Trung Bộ',
         'description' => 'Các bài giảng về kinh điển Nikaya',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -35,7 +35,7 @@ test('index returns json datatable response when requested via ajax or query par
     DharmaVoiceCategory::create([
         'slug' => 'kinh-tang-chi',
         'dharma_category_name' => 'Kinh Tăng Chi',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
         'version' => 1,
     ]);
@@ -82,7 +82,7 @@ test('store action creates a new dharma voice category', function () {
     $payload = [
         'dharma_category_name' => 'Kinh Pháp Cú Giảng Giải',
         'display_order' => 3,
-        'is_active' => 1,
+        'is_active' => true,
     ];
 
     $response = $this->post(route('admin.dharma-voice-category.store'), $payload);
@@ -110,7 +110,7 @@ test('store action auto-generates slug when left empty', function () {
     $payload = [
         'dharma_category_name' => 'Thiền Nguyên Thủy Vipassana',
         'slug' => '',
-        'is_active' => 1,
+        'is_active' => true,
     ];
 
     $response = $this->post(route('admin.dharma-voice-category.store'), $payload);
@@ -135,14 +135,14 @@ test('store action auto-increments display order when not provided', function ()
         'slug' => 'danh-muc-1',
         'dharma_category_name' => 'Danh Mục 1',
         'display_order' => 10,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ]);
 
     $payload = [
         'dharma_category_name' => 'Danh Mục 2 Tự Tăng Thứ Tự',
         'display_order' => null,
-        'is_active' => 1,
+        'is_active' => true,
     ];
 
     $response = $this->post(route('admin.dharma-voice-category.store'), $payload);
@@ -158,14 +158,14 @@ test('store action allows duplicate display order', function () {
         'slug' => 'danh-muc-a',
         'dharma_category_name' => 'Danh Mục A',
         'display_order' => 5,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ]);
 
     $payload = [
         'dharma_category_name' => 'Danh Mục B Cùng Thứ Tự',
         'display_order' => 5,
-        'is_active' => 1,
+        'is_active' => true,
     ];
 
     $response = $this->post(route('admin.dharma-voice-category.store'), $payload);
@@ -189,7 +189,7 @@ test('detail page renders successfully for existing dharma voice category', func
     $category = DharmaVoiceCategory::create([
         'slug' => 'khoa-niem-phat',
         'dharma_category_name' => 'Khóa Niệm Phật',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
         'version' => 1,
         'created_by' => $this->user->id,
@@ -208,7 +208,7 @@ test('update action detects unchanged data and returns info toast', function () 
     $category = DharmaVoiceCategory::create([
         'slug' => 'thien-quan-tam',
         'dharma_category_name' => 'Thiền Quán Tâm',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
         'version' => 1,
     ]);
@@ -216,7 +216,7 @@ test('update action detects unchanged data and returns info toast', function () 
     $payload = [
         'dharma_category_name' => 'Thiền Quán Tâm',
         'display_order' => 5,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ];
 
@@ -233,7 +233,7 @@ test('update action modifies dharma voice category and increments version', func
     $category = DharmaVoiceCategory::create([
         'slug' => 'khoa-tu-hoc-phat',
         'dharma_category_name' => 'Khóa Tu Học Phật',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 6,
         'version' => 1,
     ]);
@@ -241,7 +241,7 @@ test('update action modifies dharma voice category and increments version', func
     $payload = [
         'dharma_category_name' => 'Khóa Tu Học Phật Căn Bản',
         'display_order' => 6,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ];
 
@@ -271,7 +271,7 @@ test('update action prevents concurrent modifications when version is mismatched
     $category = DharmaVoiceCategory::create([
         'slug' => 'concurrency-category',
         'dharma_category_name' => 'Concurrency Category',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 7,
         'version' => 2,
     ]);
@@ -279,7 +279,7 @@ test('update action prevents concurrent modifications when version is mismatched
     $payload = [
         'dharma_category_name' => 'Tên Mới Gây Xung Đột',
         'display_order' => 7,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1, // Stale version
     ];
 
@@ -296,7 +296,7 @@ test('confirm delete page renders preview of child dharma voices', function () {
     $category = DharmaVoiceCategory::create([
         'slug' => 'category-with-voices',
         'dharma_category_name' => 'Danh Mục Có Bài Giảng',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 8,
         'version' => 1,
     ]);
@@ -323,7 +323,7 @@ test('delete action soft deletes category and cascades to child voices', functio
     $category = DharmaVoiceCategory::create([
         'slug' => 'category-to-delete',
         'dharma_category_name' => 'Danh Mục Cần Xóa',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 9,
         'version' => 1,
     ]);

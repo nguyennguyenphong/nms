@@ -12,6 +12,8 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
 {
     protected function prepareForValidation(): void
     {
+        $this->normalizeBooleanInputs(['is_active']);
+
         $variables = $this->input('variables');
         if (is_string($variables)) {
             $variables = preg_split('/[\r\n,]+/', $variables) ?: [];

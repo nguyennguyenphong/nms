@@ -42,7 +42,7 @@ class CreateTempleNotificationTemplateUseCase
             push_content: $pushContent,
             in_app_content: $inAppContent,
             variables: $dto->variables,
-            is_active: (int) $dto->is_active,
+            is_active: $dto->is_active,
             created_by: $dto->created_by,
             updated_by: $dto->updated_by,
             slug: $slug

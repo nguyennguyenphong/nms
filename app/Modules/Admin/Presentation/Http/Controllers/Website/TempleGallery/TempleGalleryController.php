@@ -229,7 +229,7 @@ class TempleGalleryController extends Controller
                 $path = MediaStorage::store($uploadedThumb, 'temple-gallery/thumbnail');
                 $data['thumbnail'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_thumbnail']) && (int) $data['remove_thumbnail'] === 1) {
+        } elseif ($data['remove_thumbnail'] ?? false) {
             $data['thumbnail'] = null;
         } else {
             if ($existing?->getThumbnail()) {
@@ -259,7 +259,7 @@ class TempleGalleryController extends Controller
                 $path = MediaStorage::store($uploadedBanner, 'temple-gallery/banner');
                 $data['banner'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_banner']) && (int) $data['remove_banner'] === 1) {
+        } elseif ($data['remove_banner'] ?? false) {
             $data['banner'] = null;
         } else {
             if ($existing?->getBanner()) {

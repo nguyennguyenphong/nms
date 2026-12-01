@@ -3,13 +3,13 @@
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleInfo;
 
 use App\Models\TempleInfo;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 
-class TempleInfoRequest extends FormRequest
+class TempleInfoRequest extends BaseFormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,6 +24,12 @@ class TempleInfoRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        if ($this->exists('logo_removed')) {
+            $this->merge([
+                'logo_removed' => $this->normalizeBooleanInput($this->input('logo_removed')),
+            ]);
+        }
+
         $history = $this->input('history');
         if (is_string($history)) {
             $this->merge([
@@ -207,7 +213,7 @@ class TempleInfoRequest extends FormRequest
             'email' => 'required|email|max:100',
             'contact_person' => 'required|string|min:3|max:255',
             'logo' => $this->hasFile('logo') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:2048' : 'nullable',
-            'logo_removed' => 'nullable|in:0,1',
+            'logo_removed' => 'nullable|boolean',
             'slogan' => 'required|string|min:3|max:200',
 
             // Socials

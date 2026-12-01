@@ -34,8 +34,8 @@ test('index page lists scriptures successfully', function () {
         'translator' => 'HT. Thích Minh Châu',
         'summary' => 'Tóm tắt tập kinh Trường Bộ gồm 34 bài kinh dài',
         'content' => '<p>Chi tiết nội dung kinh Trường Bộ</p>',
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -52,8 +52,8 @@ test('index returns json datatable response when requested via ajax or query for
         'title' => 'Kinh Trung Bộ',
         'slug' => 'kinh-trung-bo',
         'summary' => 'Tóm tắt kinh Trung Bộ',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -85,8 +85,8 @@ test('store action creates a new scripture with a database ID and version 1 and 
         'translator' => 'HT. Thích Minh Châu',
         'summary' => 'Bộ kinh Tương Ưng tập hợp các bài kinh liên kết theo chủ đề',
         'content' => '<p>Nội dung chi tiết kinh Tương Ưng</p>',
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
     ];
 
     $response = $this->post(route('admin.temple-scripture.store'), $payload);
@@ -117,8 +117,8 @@ test('store action uses custom slug when provided by user', function () {
         'title' => 'Kinh Tăng Chi Bộ',
         'slug' => 'kinh-tang-chi-tuy-chinh-2026',
         'summary' => 'Tóm tắt kinh Tăng Chi',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
     ];
 
     $response = $this->post(route('admin.temple-scripture.store'), $payload);
@@ -135,8 +135,8 @@ test('store action validates required fields', function () {
         'title' => '',
         'category_id' => '',
         'summary' => '',
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
     ]);
 
     $response->assertSessionHasErrors(['title', 'category_id', 'summary']);
@@ -154,8 +154,8 @@ test('store action handles file upload successfully', function () {
         'summary' => 'Tóm tắt kinh Pháp Cú',
         'cover_image' => $coverFile,
         'pdf_url' => $pdfFile,
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
     ];
 
     $response = $this->post(route('admin.temple-scripture.store'), $payload);
@@ -175,8 +175,8 @@ test('detail page renders successfully for existing scripture with audit', funct
         'slug' => 'kinh-bat-nha-ba-la-mat-da',
         'summary' => 'Tâm kinh Bát Nhã',
         'content' => '<p>Quán Tự Tại Bồ Tát hành thâm Bát nhã Ba la mật đa...</p>',
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -198,8 +198,8 @@ test('update action detects unchanged data and returns info toast', function () 
         'translator' => 'Cưu Ma La Thập',
         'summary' => 'Kinh Kim Cang',
         'content' => '<p>Như thị ngã văn...</p>',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -211,8 +211,8 @@ test('update action detects unchanged data and returns info toast', function () 
         'translator' => 'Cưu Ma La Thập',
         'summary' => 'Kinh Kim Cang',
         'content' => '<p>Như thị ngã văn...</p>',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ];
 
@@ -234,8 +234,8 @@ test('update action modifies scripture, regenerates slug on title change, and in
         'title' => 'Kinh Pháp Hoa Ban Đầu',
         'slug' => 'kinh-phap-hoa-ban-dau',
         'summary' => 'Tóm tắt kinh Pháp Hoa',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -243,8 +243,8 @@ test('update action modifies scripture, regenerates slug on title change, and in
         'category_id' => $this->category->id,
         'title' => 'Kinh Diệu Pháp Liên Hoa Đầy Đủ',
         'summary' => 'Tóm tắt kinh Diệu Pháp Liên Hoa cập nhật',
-        'is_featured' => 1,
-        'is_public' => 1,
+        'is_featured' => true,
+        'is_public' => true,
         'version' => 1,
     ];
 
@@ -274,8 +274,8 @@ test('update action prevents concurrent modifications when version is mismatched
         'title' => 'Kinh Lăng Nghiêm',
         'slug' => 'kinh-lang-nghiem',
         'summary' => 'Tóm tắt kinh Lăng Nghiêm',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 2,
     ]);
 
@@ -283,8 +283,8 @@ test('update action prevents concurrent modifications when version is mismatched
         'category_id' => $this->category->id,
         'title' => 'Kinh Lăng Nghiêm Đổi Tên',
         'summary' => 'Tóm tắt',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1, // Mismatched version
     ];
 
@@ -307,8 +307,8 @@ test('confirm delete page renders delete confirmation with DELETE PERMANENT phra
         'title' => 'Kinh Chuẩn Bị Xóa',
         'slug' => 'kinh-chuan-bi-xoa',
         'summary' => 'Tóm tắt',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ]);
 
@@ -326,8 +326,8 @@ test('delete action soft deletes scripture and records audit observer', function
         'title' => 'Kinh Sẽ Bị Xóa Mềm',
         'slug' => 'kinh-se-bi-xoa-mem',
         'summary' => 'Tóm tắt',
-        'is_featured' => 0,
-        'is_public' => 1,
+        'is_featured' => false,
+        'is_public' => true,
         'version' => 1,
     ]);
 

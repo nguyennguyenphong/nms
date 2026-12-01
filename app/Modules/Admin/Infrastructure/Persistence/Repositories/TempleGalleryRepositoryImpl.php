@@ -168,7 +168,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         }
 
         if (isset($filters['is_featured']) && $filters['is_featured'] !== '' && $filters['is_featured'] !== null) {
-            $query->where('is_featured', (int) $filters['is_featured']);
+            $query->where('is_featured', filter_var($filters['is_featured'], FILTER_VALIDATE_BOOLEAN));
         }
 
         $sortBy = $filters['sortBy'] ?? 'created_at';
@@ -211,7 +211,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 
     public function getFeaturedGalleriesCount(): int
     {
-        return $this->model->query()->where('is_featured', 1)->count();
+        return $this->model->query()->where('is_featured', true)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -263,7 +263,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             location: $m->location,
             photographer: $m->photographer,
             status: $m->status,
-            is_featured: (int) $m->is_featured,
+            is_featured: $m->is_featured,
             display_order: (int) $m->display_order,
             view_count: (int) $m->view_count,
             like_count: (int) $m->like_count,

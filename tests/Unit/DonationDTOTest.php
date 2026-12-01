@@ -9,7 +9,7 @@ test('DonationDTO correctly parses array input with charity activity and receipt
         'donor_name' => 'Lê Văn E',
         'donor_phone' => '0912345678',
         'donor_email' => 'levane@example.com',
-        'is_anonymous' => '1',
+        'is_anonymous' => true,
         'amount' => '750000',
         'currency' => 'VND',
         'payment_method' => 'bank_transfer',
@@ -18,7 +18,7 @@ test('DonationDTO correctly parses array input with charity activity and receipt
         'related_event_id' => '4',
         'charity_activity_id' => '8',
         'status' => 'confirmed',
-        'receipt_issued' => '1',
+        'receipt_issued' => true,
     ];
 
     $dto = DonationDTO::forCreate($data, 99);
@@ -57,11 +57,11 @@ test('DonationDTO defaults payment_method and status when omitted', function () 
 test('DonationDTO correctly parses array input and preserves version', function () {
     $data = [
         'donor_name' => 'Phạm Thị F',
-        'is_anonymous' => 0,
+        'is_anonymous' => false,
         'amount' => 300000,
         'version' => 4,
         'charity_activity_id' => 2,
-        'receipt_issued' => 0,
+        'receipt_issued' => false,
     ];
 
     $dto = DonationDTO::forUpdate($data, 12345, 10);

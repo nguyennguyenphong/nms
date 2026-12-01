@@ -171,7 +171,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('is_public', 0)->count('*');
+        return $this->model->query()->where('is_public', false)->count('*');
     }
 
     public function getTotalDownloads(): int

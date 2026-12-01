@@ -34,7 +34,7 @@ class TempleNotificationCategoryRequest extends BaseFormRequest
             'icon' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
         ];
     }
 
@@ -47,7 +47,7 @@ class TempleNotificationCategoryRequest extends BaseFormRequest
             'icon' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'version' => 'required|integer|min:1',
         ];
     }
@@ -67,7 +67,7 @@ class TempleNotificationCategoryRequest extends BaseFormRequest
             'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
             'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
             'is_active.required' => 'Vui lòng chọn trạng thái hoạt động.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
+            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
         ];
     }
 
@@ -86,7 +86,7 @@ class TempleNotificationCategoryRequest extends BaseFormRequest
             'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
             'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
             'is_active.required' => 'Vui lòng chọn trạng thái hoạt động.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
+            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
             'version.required' => 'Phiên bản không được để trống.',
         ];
     }

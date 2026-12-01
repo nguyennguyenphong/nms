@@ -4,13 +4,13 @@ namespace App\Modules\Admin\Presentation\Http\Requests\DharmaVoice;
 
 use App\Modules\Admin\Domain\Enums\DharmaVoiceMediaType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-class DharmaVoiceRequest extends FormRequest
+class DharmaVoiceRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
@@ -24,6 +24,12 @@ class DharmaVoiceRequest extends FormRequest
             $this->merge([
                 'slug' => $slug !== '' ? Str::slug($slug) : null,
             ]);
+        }
+
+        foreach (['has_account', 'is_featured', 'remove_media_file', 'remove_thumbnail'] as $field) {
+            if ($this->exists($field)) {
+                $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
+            }
         }
     }
 
@@ -52,7 +58,7 @@ class DharmaVoiceRequest extends FormRequest
     {
         return [
             'category_id' => 'required|integer|exists:temple_dharma_voice_categories,id',
-            'has_account' => 'nullable|in:0,1,true,false',
+            'has_account' => 'nullable|boolean',
             'monastic_id' => 'nullable|integer|exists:monastics,id',
             'monastic_name' => 'nullable|string|max:255',
             'title' => 'required|string|min:3|max:500',
@@ -64,7 +70,7 @@ class DharmaVoiceRequest extends FormRequest
             'media_url' => 'nullable|string|max:500',
             'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
             'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|integer|in:0,1',
+            'is_featured' => 'nullable|boolean',
             'status' => ['required', Rule::enum(PublicationStatus::class)],
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
         ];
@@ -74,7 +80,7 @@ class DharmaVoiceRequest extends FormRequest
     {
         return [
             'category_id' => 'required|integer|exists:temple_dharma_voice_categories,id',
-            'has_account' => 'nullable|in:0,1,true,false',
+            'has_account' => 'nullable|boolean',
             'monastic_id' => 'nullable|integer|exists:monastics,id',
             'monastic_name' => 'nullable|string|max:255',
             'title' => 'required|string|min:3|max:500',
@@ -87,7 +93,7 @@ class DharmaVoiceRequest extends FormRequest
             'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
             'remove_media_file' => 'nullable|boolean',
             'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|integer|in:0,1',
+            'is_featured' => 'nullable|boolean',
             'status' => ['required', Rule::enum(PublicationStatus::class)],
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'remove_thumbnail' => 'nullable|boolean',

@@ -46,7 +46,7 @@ test('store action creates root category and records audit observer', function (
     $payload = [
         'gallery_category_name' => 'Album Lễ Phật Đản',
         'description' => 'Hình ảnh đại lễ Phật Đản',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ];
 
@@ -89,7 +89,7 @@ test('store and update action stores cover image in temple-gallery-category/cove
     $response = $this->post(route('admin.temple-gallery-category.store'), [
         'gallery_category_name' => 'Album Có Ảnh Bìa',
         'cover_image' => $file,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -106,7 +106,7 @@ test('store and update action stores cover image in temple-gallery-category/cove
     $updateResponse = $this->put(route('admin.temple-gallery-category.update', $category->id), [
         'gallery_category_name' => 'Album Có Ảnh Bìa Sửa',
         'cover_image' => $newFile,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -123,7 +123,7 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
         'slug' => 'level-1',
         'gallery_category_name' => 'Level 1 Root',
         'parent_id' => null,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -134,7 +134,7 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
         'slug' => 'level-2',
         'gallery_category_name' => 'Level 2 Child',
         'parent_id' => $lvl1->id,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -145,7 +145,7 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
         'slug' => 'level-3',
         'gallery_category_name' => 'Level 3 Child',
         'parent_id' => $lvl2->id,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -155,7 +155,7 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
     $response = $this->post(route('admin.temple-gallery-category.store'), [
         'gallery_category_name' => 'Level 4 Attempt',
         'parent_id' => $lvl3->id,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -168,7 +168,7 @@ test('update action respects optimistic locking version', function () {
     $cat = TempleGalleryCategory::create([
         'slug' => 'album-test-lock',
         'gallery_category_name' => 'Album Test Lock',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -176,7 +176,7 @@ test('update action respects optimistic locking version', function () {
     // Submit with wrong version 99
     $response = $this->put(route('admin.temple-gallery-category.update', $cat->id), [
         'gallery_category_name' => 'Tên Mới',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
         'version' => 99,
     ]);
@@ -193,7 +193,7 @@ test('update action updates updater and reflects in detail view', function () {
     $cat = TempleGalleryCategory::create([
         'slug' => 'album-audit-test',
         'gallery_category_name' => 'Album Audit Test',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
         'created_by' => $admin1->id,
@@ -204,7 +204,7 @@ test('update action updates updater and reflects in detail view', function () {
 
     $response = $this->put(route('admin.temple-gallery-category.update', $cat->id), [
         'gallery_category_name' => 'Album Audit Test Updated',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
         'version' => 1,
     ]);
@@ -225,7 +225,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
     $parent = TempleGalleryCategory::create([
         'slug' => 'album-cha',
         'gallery_category_name' => 'Album Cha Cần Xóa',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -234,7 +234,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
         'slug' => 'album-con',
         'gallery_category_name' => 'Album Con Thuộc Cha',
         'parent_id' => $parent->id,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -244,7 +244,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
         'title' => 'Bộ Sưu Tập Thuộc Album Cha',
         'slug' => 'bo-suu-tap-thuoc-album-cha',
         'status' => 'published',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -267,7 +267,7 @@ test('destroy action soft deletes category', function () {
     $cat = TempleGalleryCategory::create([
         'slug' => 'album-to-delete',
         'gallery_category_name' => 'Album To Delete',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);

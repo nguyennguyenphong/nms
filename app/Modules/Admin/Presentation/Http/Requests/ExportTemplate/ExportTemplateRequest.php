@@ -50,7 +50,7 @@ class ExportTemplateRequest extends BaseFormRequest
             'variables' => 'nullable',
             'orientation' => ['required', Rule::enum(ExportTemplateOrientation::class)],
             'paper_size' => 'required|string|max:50',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
         ];
     }
 
@@ -69,7 +69,7 @@ class ExportTemplateRequest extends BaseFormRequest
             'variables' => 'nullable',
             'orientation' => ['required', Rule::enum(ExportTemplateOrientation::class)],
             'paper_size' => 'required|string|max:50',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
         ];
     }
 

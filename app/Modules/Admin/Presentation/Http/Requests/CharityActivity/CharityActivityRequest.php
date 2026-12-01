@@ -20,16 +20,22 @@ class CharityActivityRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->normalizeBooleanInputs(['remove_thumbnail', 'remove_banner']);
         if ($this->has('content_setting')) {
             $setting = $this->input('content_setting');
             if (is_array($setting)) {
-                $setting['is_public'] = isset($setting['is_public']) ? (int) $setting['is_public'] : 0;
-                $setting['is_featured'] = isset($setting['is_featured']) ? (int) $setting['is_featured'] : 0;
-                $setting['is_breaking'] = isset($setting['is_breaking']) ? (int) $setting['is_breaking'] : 0;
-                $setting['is_repeated'] = isset($setting['is_repeated']) ? (int) $setting['is_repeated'] : 0;
-                $setting['allow_comment'] = isset($setting['allow_comment']) ? (int) $setting['allow_comment'] : 0;
-                $setting['allow_share'] = isset($setting['allow_share']) ? (int) $setting['allow_share'] : 0;
-                $setting['allow_download'] = isset($setting['allow_download']) ? (int) $setting['allow_download'] : 0;
+                foreach ([
+                    'is_public',
+                    'is_featured',
+                    'is_breaking',
+                    'is_repeated',
+                    'allow_comment',
+                    'allow_share',
+                    'allow_download',
+                ] as $field) {
+                    $setting[$field] = $this->normalizeBooleanInput($setting[$field] ?? false);
+                }
+
                 $this->merge(['content_setting' => $setting]);
             }
         }
@@ -70,13 +76,13 @@ class CharityActivityRequest extends BaseFormRequest
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
             'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
-            'content_setting.is_public' => 'nullable|integer|in:0,1',
-            'content_setting.is_featured' => 'nullable|integer|in:0,1',
-            'content_setting.is_breaking' => 'nullable|integer|in:0,1',
-            'content_setting.is_repeated' => 'nullable|integer|in:0,1',
-            'content_setting.allow_comment' => 'nullable|integer|in:0,1',
-            'content_setting.allow_share' => 'nullable|integer|in:0,1',
-            'content_setting.allow_download' => 'nullable|integer|in:0,1',
+            'content_setting.is_public' => 'nullable|boolean',
+            'content_setting.is_featured' => 'nullable|boolean',
+            'content_setting.is_breaking' => 'nullable|boolean',
+            'content_setting.is_repeated' => 'nullable|boolean',
+            'content_setting.allow_comment' => 'nullable|boolean',
+            'content_setting.allow_share' => 'nullable|boolean',
+            'content_setting.allow_download' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
@@ -114,13 +120,13 @@ class CharityActivityRequest extends BaseFormRequest
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
             'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
-            'content_setting.is_public' => 'nullable|integer|in:0,1',
-            'content_setting.is_featured' => 'nullable|integer|in:0,1',
-            'content_setting.is_breaking' => 'nullable|integer|in:0,1',
-            'content_setting.is_repeated' => 'nullable|integer|in:0,1',
-            'content_setting.allow_comment' => 'nullable|integer|in:0,1',
-            'content_setting.allow_share' => 'nullable|integer|in:0,1',
-            'content_setting.allow_download' => 'nullable|integer|in:0,1',
+            'content_setting.is_public' => 'nullable|boolean',
+            'content_setting.is_featured' => 'nullable|boolean',
+            'content_setting.is_breaking' => 'nullable|boolean',
+            'content_setting.is_repeated' => 'nullable|boolean',
+            'content_setting.allow_comment' => 'nullable|boolean',
+            'content_setting.allow_share' => 'nullable|boolean',
+            'content_setting.allow_download' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
             'content_setting.meta_keywords' => 'nullable|string|max:255',

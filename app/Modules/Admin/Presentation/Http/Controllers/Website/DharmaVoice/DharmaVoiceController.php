@@ -211,7 +211,7 @@ class DharmaVoiceController extends Controller
                 $path = $uploadedMedia->store('dharma-voices/media', 'public');
                 $data['media_url'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_media_file']) && ((int) $data['remove_media_file'] === 1 || $data['remove_media_file'] === true)) {
+        } elseif ($data['remove_media_file'] ?? false) {
             $data['media_url'] = $data['media_url'] ?? '';
         } else {
             if (empty($data['media_url']) && $existing?->getMediaUrl()) {
@@ -239,7 +239,7 @@ class DharmaVoiceController extends Controller
                 $path = MediaStorage::store($uploadedThumb, 'dharma-voices');
                 $data['thumbnail'] = 'storage/'.$path;
             }
-        } elseif (! empty($data['remove_thumbnail']) && ((int) $data['remove_thumbnail'] === 1 || $data['remove_thumbnail'] === true)) {
+        } elseif ($data['remove_thumbnail'] ?? false) {
             $data['thumbnail'] = null;
         } else {
             if ($existing?->getThumbnail()) {

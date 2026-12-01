@@ -97,8 +97,8 @@ class TempleEventDTO
             view_count: isset($data['view_count']) ? (int) $data['view_count'] : 0,
             thumbnail: array_key_exists('thumbnail', $data) && is_string($data['thumbnail']) ? $data['thumbnail'] : null,
             banner: array_key_exists('banner', $data) && is_string($data['banner']) ? $data['banner'] : null,
-            remove_thumbnail: ! empty($data['remove_thumbnail']) && ((int) $data['remove_thumbnail'] === 1 || $data['remove_thumbnail'] === true),
-            remove_banner: ! empty($data['remove_banner']) && ((int) $data['remove_banner'] === 1 || $data['remove_banner'] === true),
+            remove_thumbnail: (bool) ($data['remove_thumbnail'] ?? false),
+            remove_banner: (bool) ($data['remove_banner'] ?? false),
             version: isset($data['version']) ? (int) $data['version'] : 1,
             updated_by: $userId,
             content_setting: $data['content_setting'] ?? null, operation: 'update');

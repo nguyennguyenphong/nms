@@ -174,7 +174,7 @@ class TempleEventCategoryService
         ?string $slug
     ): bool {
         return trim($entity->getEventCategoryName()) !== trim($dto->event_category_name)
-            || (int) $entity->getIsActive() !== (int) $dto->is_active
+            || $entity->getIsActive() !== $dto->is_active
             || (int) $entity->getDisplayOrder() !== $displayOrder
             || (string) $entity->getDescription() !== (string) $dto->description
             || (string) $entity->getSlug() !== (string) $slug;

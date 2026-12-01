@@ -18,7 +18,7 @@ class VolunteerTeamMemberRequest extends BaseFormRequest
             'buddhist_id' => 'nullable|integer',
             'joined_at' => 'nullable|string',
             'left_at' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -34,7 +34,7 @@ class VolunteerTeamMemberRequest extends BaseFormRequest
             'left_at.required' => 'Trường Left At không được để trống.',
             'left_at.string' => 'Trường Left At phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

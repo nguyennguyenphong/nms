@@ -104,7 +104,7 @@ class ModelSeeder extends Seeder
                 'model_name' => $fullModelNamespace, // e.g., "/App/Models/User"
                 'table_name' => $slug,              // e.g., "users"
                 'display_name' => $slug,              // e.g., "users"
-                'is_active' => 1,
+                'is_active' => true,
                 'created_by' => $adminId,
                 'updated_by' => $adminId,
                 'created_at' => $now,

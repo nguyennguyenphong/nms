@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->category = TempleGalleryCategory::create([
         'gallery_category_name' => 'Lễ Hội Phật Giáo',
         'slug' => 'le-hoi-phat-giao',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -31,7 +31,7 @@ test('gallery index page lists galleries correctly', function () {
         'title' => 'Đại Lễ Phật Đản PL.2570',
         'slug' => 'dai-le-phat-dan-pl2570',
         'status' => 'published',
-        'is_featured' => 1,
+        'is_featured' => true,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -60,7 +60,7 @@ test('gallery store action creates gallery with a unique slug and database ID', 
         'location' => 'Chùa Long Khánh',
         'photographer' => 'Ban Truyền Thông',
         'status' => 'published',
-        'is_featured' => 1,
+        'is_featured' => true,
         'display_order' => 2,
     ];
 
@@ -104,7 +104,7 @@ test('gallery update checks optimistic locking version', function () {
         'title' => 'Album Kiểm Tra Khóa',
         'slug' => 'album-kiem-tra-khoa',
         'status' => 'draft',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
         'created_by' => $admin1->id,
@@ -115,7 +115,7 @@ test('gallery update checks optimistic locking version', function () {
         'gallery_category_id' => $this->category->id,
         'title' => 'Tiêu Đề Mới',
         'status' => 'published',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 999, // Stale version
     ]);
@@ -152,7 +152,7 @@ test('gallery form renders preference reference modal with category details', fu
         'title' => 'Bộ Sưu Tập Tham Chiếu',
         'slug' => 'bo-suu-tap-tham-chieu',
         'status' => 'published',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -171,7 +171,7 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
         'title' => 'Bộ Sưu Tập Chờ Xóa',
         'slug' => 'bo-suu-tap-cho-xoa',
         'status' => 'draft',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
     ]);
@@ -190,7 +190,7 @@ test('gallery destroy action soft deletes the gallery', function () {
         'title' => 'Bộ Sưu Tập Cần Xóa',
         'slug' => 'bo-suu-tap-can-xoa',
         'status' => 'draft',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
     ]);

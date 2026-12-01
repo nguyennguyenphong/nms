@@ -54,7 +54,7 @@ class SettingController extends Controller
         }
 
         // 1. Process Cache Clearing action
-        if ($request->input('action_clear_cache') === '1') {
+        if ($request->boolean('action_clear_cache')) {
             try {
                 Artisan::call('cache:clear');
                 Artisan::call('view:clear');

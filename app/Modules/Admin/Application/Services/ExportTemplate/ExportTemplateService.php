@@ -108,7 +108,7 @@ class ExportTemplateService
             || json_encode($entity->getVariables()) !== json_encode($dto->variables)
             || trim($entity->getOrientation()) !== trim($dto->orientation)
             || trim($entity->getPaperSize()) !== trim($dto->paper_size)
-            || (int) $entity->getIsActive() !== (int) $dto->is_active
+            || $entity->getIsActive() !== $dto->is_active
             || $entity->getModelId() !== $dto->model_id;
     }
 }

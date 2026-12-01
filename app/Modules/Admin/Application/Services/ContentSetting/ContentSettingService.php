@@ -32,14 +32,14 @@ class ContentSettingService
             content_id: $contentId,
             status: $data['status'] ?? 0,
             sort_order: $data['sort_order'] ?? 1,
-            is_public: $data['is_public'] ?? 0,
-            is_featured: $data['is_featured'] ?? 0,
-            is_breaking: $data['is_breaking'] ?? 0,
-            is_repeated: $data['is_repeated'] ?? 0,
-            allow_comment: $data['allow_comment'] ?? 1,
-            allow_share: $data['allow_share'] ?? 1,
-            allow_download: $data['allow_download'] ?? 0,
-            allow_print: $data['allow_print'] ?? 0,
+            is_public: $data['is_public'] ?? false,
+            is_featured: $data['is_featured'] ?? false,
+            is_breaking: $data['is_breaking'] ?? false,
+            is_repeated: $data['is_repeated'] ?? false,
+            allow_comment: $data['allow_comment'] ?? true,
+            allow_share: $data['allow_share'] ?? true,
+            allow_download: $data['allow_download'] ?? false,
+            allow_print: $data['allow_print'] ?? false,
             notification_method: $data['notification_method'] ?? 'none',
             slug: $data['slug'],
             meta_title: $data['meta_title'] ?? null,
@@ -93,14 +93,14 @@ class ContentSettingService
     {
         return $setting->getStatus() !== (int) ($data['status'] ?? 0)
             || $setting->getSortOrder() !== (int) ($data['sort_order'] ?? 1)
-            || $setting->getIsPublic() !== (int) ($data['is_public'] ?? 0)
-            || $setting->getIsFeatured() !== (int) ($data['_is_featured'] ?? 0)
-            || $setting->getIsBreaking() !== (int) ($data['is_breaking'] ?? 0)
-            || $setting->getIsRepeated() !== (int) ($data['is_repeated'] ?? 0)
-            || $setting->getAllowComment() !== (int) ($data['allow_comment'] ?? 1)
-            || $setting->getAllowShare() !== (int) ($data['allow_share'] ?? 1)
-            || $setting->getAllowDownload() !== (int) ($data['allow_download'] ?? 0)
-            || $setting->getAllowPrint() !== (int) ($data['allow_print'] ?? 0)
+            || $setting->getIsPublic() !== (bool) ($data['is_public'] ?? false)
+            || $setting->getIsFeatured() !== (bool) ($data['_is_featured'] ?? false)
+            || $setting->getIsBreaking() !== (bool) ($data['is_breaking'] ?? false)
+            || $setting->getIsRepeated() !== (bool) ($data['is_repeated'] ?? false)
+            || $setting->getAllowComment() !== (bool) ($data['allow_comment'] ?? true)
+            || $setting->getAllowShare() !== (bool) ($data['allow_share'] ?? true)
+            || $setting->getAllowDownload() !== (bool) ($data['allow_download'] ?? false)
+            || $setting->getAllowPrint() !== (bool) ($data['allow_print'] ?? false)
             || trim($setting->getNotificationMethod()) !== trim($data['notification_method'] ?? 'none')
             || trim($setting->getSlug()) !== trim($data['slug'])
             || trim((string) $setting->getMetaTitle()) !== trim((string) ($data['meta_title'] ?? ''))

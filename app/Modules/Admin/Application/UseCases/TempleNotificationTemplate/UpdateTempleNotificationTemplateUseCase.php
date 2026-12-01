@@ -54,7 +54,7 @@ class UpdateTempleNotificationTemplateUseCase
             push_content: $pushContent,
             in_app_content: $inAppContent,
             variables: array_key_exists('variables', $data) ? $data['variables'] : $existing->getVariables(),
-            is_active: array_key_exists('is_active', $data) ? (int) $data['is_active'] : $existing->getIsActive(),
+            is_active: array_key_exists('is_active', $data) ? (bool) $data['is_active'] : $existing->getIsActive(),
             updated_by: $userId ? (int) $userId : null,
             slug: $slug
         );

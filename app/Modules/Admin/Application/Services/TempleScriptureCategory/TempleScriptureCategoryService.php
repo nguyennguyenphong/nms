@@ -155,7 +155,7 @@ class TempleScriptureCategoryService
             || $entity->getParentId() !== $dto->parent_id
             || trim((string) $entity->getIcon()) !== trim((string) $dto->icon)
             || trim((string) $entity->getDescription()) !== trim((string) $dto->description)
-            || (int) $entity->getIsActive() !== (int) $dto->is_active
+            || $entity->getIsActive() !== $dto->is_active
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
     }
 }

@@ -6,6 +6,11 @@ use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
 class PrayerRequestRequest extends BaseFormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs(['is_public']);
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -20,7 +25,7 @@ class PrayerRequestRequest extends BaseFormRequest
             'requester_email' => 'nullable|string',
             'request_type' => 'nullable|string',
             'content' => 'nullable|string',
-            'is_public' => 'nullable|integer',
+            'is_public' => 'nullable|boolean',
             'status' => 'nullable|string',
             'scheduled_date' => 'nullable|string',
         ];
@@ -42,7 +47,7 @@ class PrayerRequestRequest extends BaseFormRequest
             'content.required' => 'Trường Content không được để trống.',
             'content.string' => 'Trường Content phải là chuỗi ký tự.',
             'is_public.required' => 'Trường Is Public không được để trống.',
-            'is_public.integer' => 'Trường Is Public phải là số nguyên.',
+            'is_public.boolean' => 'Trường Is Public phải là boolean.',
             'status.required' => 'Trường Status không được để trống.',
             'status.string' => 'Trường Status phải là chuỗi ký tự.',
             'scheduled_date.required' => 'Trường Scheduled Date không được để trống.',

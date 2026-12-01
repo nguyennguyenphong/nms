@@ -17,7 +17,7 @@ class PermissionModelRequest extends BaseFormRequest
             'model_id' => 'nullable|integer',
             'permission_id' => 'nullable|integer',
             'record_id' => 'nullable|integer',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -31,7 +31,7 @@ class PermissionModelRequest extends BaseFormRequest
             'record_id.required' => 'Trường Record Id không được để trống.',
             'record_id.integer' => 'Trường Record Id phải là số nguyên.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

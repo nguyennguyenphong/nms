@@ -17,7 +17,7 @@ beforeEach(function () {
         'description' => 'Mô tả quỹ xây chánh điện',
         'goal_amount' => 500000000.00,
         'raised_amount' => 100000000.00,
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 });

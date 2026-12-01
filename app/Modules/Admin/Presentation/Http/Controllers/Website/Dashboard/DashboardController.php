@@ -307,7 +307,7 @@ class DashboardController extends Controller
                 $dayKey = $created->format('Y-m-d');
                 $usersByDay[$dayKey] = ($usersByDay[$dayKey] ?? 0) + 1;
             }
-            if ($user->getUserStatus() === 1) {
+            if ($user->getUserStatus()) {
                 $activeCount++;
             }
             if ($user->getEmailVerifiedAt()) {

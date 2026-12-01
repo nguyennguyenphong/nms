@@ -25,7 +25,7 @@ function validNotificationTemplatePayload(array $overrides = []): array
         'push_content' => '',
         'in_app_content' => '',
         'variables' => "member_name\nevent_title",
-        'is_active' => '1',
+        'is_active' => true,
     ], $overrides);
 }
 
@@ -120,7 +120,7 @@ test('show and update screens persist nullable content and template status', fun
             'name' => 'Mẫu mới',
             'slug' => 'mau-cu',
             'description' => '',
-            'is_active' => '0',
+            'is_active' => false,
             'email_content' => 'Nội dung mới không có biến.',
             'variables' => '',
         ])
@@ -178,7 +178,7 @@ test('index supports filtered json datatable responses', function () {
     $response = $this->getJson(route('admin.temple-notification-template.index', [
         'search' => 'Phật Đản',
         'channel' => 'email',
-        'is_active' => '1',
+        'is_active' => true,
         'per_page' => 25,
     ]));
 

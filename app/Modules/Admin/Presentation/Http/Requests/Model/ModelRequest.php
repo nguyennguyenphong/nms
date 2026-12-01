@@ -17,7 +17,7 @@ class ModelRequest extends BaseFormRequest
             'model_name' => 'nullable|string',
             'table_name' => 'nullable|string',
             'display_name' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -31,7 +31,7 @@ class ModelRequest extends BaseFormRequest
             'display_name.required' => 'Trường Display Name không được để trống.',
             'display_name.string' => 'Trường Display Name phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

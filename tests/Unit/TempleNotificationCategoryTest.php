@@ -16,7 +16,7 @@ test('TempleNotificationCategoryDTO captures custom slug, parent_id, and icon wh
         'slug' => 'thong-bao-khoa-tu',
         'parent_id' => 5,
         'icon' => 'bi bi-bell',
-        'is_active' => 1,
+        'is_active' => true,
     ], 1);
 
     expect($dto->notification_category_name)->toBe('Thông báo Khóa tu');
@@ -29,7 +29,7 @@ test('TempleNotificationCategoryDTO sets slug to null when omitted or empty', fu
     $dto = TempleNotificationCategoryDTO::forCreate([
         'notification_category_name' => 'Thông báo Lễ hội',
         'slug' => '   ',
-        'is_active' => 1,
+        'is_active' => true,
     ], 1);
 
     expect($dto->slug)->toBeNull();
@@ -43,7 +43,7 @@ test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, an
         'parent_id' => 2,
         'icon' => 'bi bi-megaphone',
         'version' => 3,
-        'is_active' => 1,
+        'is_active' => true,
     ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('thong-bao-khoa-tu-cap-nhat');
@@ -54,7 +54,7 @@ test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, an
     $dtoWithoutSlug = TempleNotificationCategoryDTO::forUpdate([
         'notification_category_name' => 'Thông báo Khóa tu Cập nhật',
         'slug' => '',
-        'is_active' => 1,
+        'is_active' => true,
     ], 1, 1);
 
     expect($dtoWithoutSlug->slug)->toBeNull();
@@ -79,7 +79,7 @@ test('notification category service rejects a parent at level three on create', 
     $validDto = TempleNotificationCategoryDTO::forCreate([
         'notification_category_name' => 'Grandchild',
         'parent_id' => $child->id,
-        'is_active' => 1,
+        'is_active' => true,
     ], null);
     $grandchild = $service->create($validDto);
 
@@ -88,7 +88,7 @@ test('notification category service rejects a parent at level three on create', 
     $invalidDto = TempleNotificationCategoryDTO::forCreate([
         'notification_category_name' => 'Invalid fourth level',
         'parent_id' => $grandchild->getId(),
-        'is_active' => 1,
+        'is_active' => true,
     ], null);
 
     expect(fn () => $service->create($invalidDto))
@@ -114,7 +114,7 @@ test('notification category service rejects self and descendant parents on updat
     $selfParentDto = TempleNotificationCategoryDTO::forUpdate([
         'notification_category_name' => $root->notification_category_name,
         'parent_id' => $root->id,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ], $root->id, null);
 
@@ -124,7 +124,7 @@ test('notification category service rejects self and descendant parents on updat
     $descendantParentDto = TempleNotificationCategoryDTO::forUpdate([
         'notification_category_name' => $root->notification_category_name,
         'parent_id' => $child->id,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ], $root->id, null);
 
@@ -161,7 +161,7 @@ test('notification category service rejects a move that would make its subtree e
     $dto = TempleNotificationCategoryDTO::forUpdate([
         'notification_category_name' => $branch->notification_category_name,
         'parent_id' => $targetChild->id,
-        'is_active' => 1,
+        'is_active' => true,
         'version' => 1,
     ], $branch->id, null);
 

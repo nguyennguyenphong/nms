@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
                 [
                     'username' => $username,
                     'password' => Hash::make($password),
-                    'is_active' => 1,
+                    'is_active' => true,
                     'email_verified_at' => now(),
                 ]
             );
@@ -56,7 +56,7 @@ class UserSeeder extends Seeder
                     'assigned_by' => $admin->id,
                     'revoked_at' => null,
                     'revoked_by' => null,
-                    'is_active' => 1,
+                    'is_active' => true,
                     'updated_by' => $admin->id,
                     'created_by' => $admin->id,
                     'created_at' => now(),

@@ -48,7 +48,7 @@ class PermissionModelSeeder extends Seeder
                     PermissionModel::create([
                         'model_id' => $model->id,
                         'permission_id' => $permissionId,
-                        'is_active' => 1,
+                        'is_active' => true,
                         'created_by' => $adminId,
                         'updated_by' => $adminId,
                     ]);

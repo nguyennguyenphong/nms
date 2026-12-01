@@ -104,7 +104,7 @@ test('uploadEditor formats storage path by table_name when active model_name is 
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -131,7 +131,7 @@ test('uploadEditor falls back when model is inactive in models table', function 
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
-        'is_active' => 0,
+        'is_active' => false,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -155,7 +155,7 @@ test('uploadEditor uses referer to resolve active temple_events model when model
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -181,7 +181,7 @@ test('uploadEditor formats storage path for TempleRetreat when model_name is App
         'model_name' => '/App/Models/TempleRetreat',
         'table_name' => 'retreats',
         'display_name' => 'Khóa tu học',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -208,7 +208,7 @@ test('uploadEditor uses referer to resolve active retreats model when model_name
         'model_name' => '/App/Models/TempleRetreat',
         'table_name' => 'retreats',
         'display_name' => 'Khóa tu học',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -234,7 +234,7 @@ test('uploadEditor formats storage path for CharityActivity when model_name is A
         'model_name' => '/App/Models/CharityActivity',
         'table_name' => 'charity_activities',
         'display_name' => 'Hoạt động thiện nguyện',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -261,7 +261,7 @@ test('uploadEditor uses referer to resolve active charity_activities model when 
         'model_name' => '/App/Models/CharityActivity',
         'table_name' => 'charity_activities',
         'display_name' => 'Hoạt động thiện nguyện',
-        'is_active' => 1,
+        'is_active' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);

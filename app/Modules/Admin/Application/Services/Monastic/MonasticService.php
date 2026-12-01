@@ -162,7 +162,7 @@ class MonasticService
             || $entity->getDisplayOrder() !== $dto->display_order
             || $entity->getIsCurrent() !== $dto->is_current
             || $entity->getIsPublished() !== $dto->is_published
-            || (int) ($entity->getIsDeceased() ?? 0) !== $dto->is_deceased
+            || ($entity->getIsDeceased() ?? false) !== $dto->is_deceased
             || $entity->getDateOfDeath() !== $dto->date_of_death
             || ($entity->getOrdinationDate()?->toDateString() !== $dto->ordination_date?->toDateString())
             || ($entity->getPreceptDate()?->toDateString() !== $dto->precept_date?->toDateString())

@@ -179,18 +179,19 @@ class UserController extends Controller
     {
         try {
             $request->validate([
+                'is_active' => 'required|boolean',
                 'locked_until' => 'nullable|date',
             ], [
+                'is_active.boolean' => 'Trạng thái tài khoản không hợp lệ.',
                 'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
             ]);
 
             $user = User::where('id', $id)->firstOrFail();
 
-            $isActive = $request->input('is_active');
             $lockedUntil = $request->input('locked_until');
 
             $updateData = [
-                'is_active' => (int) $isActive,
+                'is_active' => $request->boolean('is_active'),
             ];
 
             if (! empty($lockedUntil)) {

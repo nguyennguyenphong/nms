@@ -18,7 +18,7 @@ class TempleAchievementRequest extends BaseFormRequest
             'achievement_image' => 'nullable|string',
             'achievement_icon' => 'nullable|string',
             'achievement_icon_color' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer',
         ];
     }
@@ -35,7 +35,7 @@ class TempleAchievementRequest extends BaseFormRequest
             'achievement_icon_color.required' => 'Trường Achievement Icon Color không được để trống.',
             'achievement_icon_color.string' => 'Trường Achievement Icon Color phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
             'display_order.required' => 'Trường Display Order không được để trống.',
             'display_order.integer' => 'Trường Display Order phải là số nguyên.',
         ];

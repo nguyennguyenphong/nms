@@ -2,11 +2,11 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleRule;
 
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
-class TempleRuleRequest extends FormRequest
+class TempleRuleRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
@@ -18,7 +18,7 @@ class TempleRuleRequest extends FormRequest
         $this->merge([
             'motto' => $this->filled('motto') ? trim($this->input('motto')) : null,
             'note' => $this->filled('note') ? trim($this->input('note')) : null,
-            'is_active' => $this->has('is_active') ? (int) $this->input('is_active') : 1,
+            'is_active' => $this->normalizeBooleanInput($this->input('is_active', true)),
             'display_order' => $this->has('display_order') ? (int) $this->input('display_order') : 1,
         ]);
     }
@@ -73,7 +73,7 @@ class TempleRuleRequest extends FormRequest
             'note' => 'nullable|string|max:255',
             'schedule_content' => 'required|string',
             'prohibited_items' => 'nullable|string',
-            'is_active' => 'nullable|in:0,1',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9999',
         ];
     }
@@ -91,7 +91,7 @@ class TempleRuleRequest extends FormRequest
             'note' => 'nullable|string|max:255',
             'schedule_content' => 'required|string',
             'prohibited_items' => 'nullable|string',
-            'is_active' => 'nullable|in:0,1',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9999',
             'version' => 'required|integer|min:1',
         ];

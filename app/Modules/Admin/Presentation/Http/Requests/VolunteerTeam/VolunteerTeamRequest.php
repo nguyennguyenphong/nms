@@ -17,7 +17,7 @@ class VolunteerTeamRequest extends BaseFormRequest
             'team_name' => 'nullable|string',
             'description' => 'nullable|string',
             'leader_id' => 'nullable|integer',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -31,7 +31,7 @@ class VolunteerTeamRequest extends BaseFormRequest
             'leader_id.required' => 'Trường Leader Id không được để trống.',
             'leader_id.integer' => 'Trường Leader Id phải là số nguyên.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

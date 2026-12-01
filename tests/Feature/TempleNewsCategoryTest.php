@@ -45,7 +45,7 @@ test('store action creates a new news category and records audit observer', func
     $payload = [
         'news_category_name' => 'Thông Bạch Phật Sự',
         'description' => 'Các thông bạch chính thức từ ban trị sự',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 5,
     ];
 
@@ -74,7 +74,7 @@ test('store action creates a new news category and records audit observer', func
 test('store action validates required fields', function () {
     $response = $this->post(route('admin.temple-news-category.store'), [
         'news_category_name' => '',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 1,
     ]);
 
@@ -92,7 +92,7 @@ test('store action auto increments display_order when left empty', function () {
 
     $payload = [
         'news_category_name' => 'Danh Mục Tự Tăng Thứ Tự',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => null,
     ];
 
@@ -116,7 +116,7 @@ test('store and update action allow duplicate display_order without error', func
 
     $payload = [
         'news_category_name' => 'Danh Mục Cùng Thứ Tự 8',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 8,
     ];
 
@@ -161,7 +161,7 @@ test('update action modifies category and increments optimistic locking version'
     $payload = [
         'news_category_name' => 'Tin Tức Nổi Bật 2026',
         'description' => 'Mô tả chi tiết đã cập nhật',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 3,
         'version' => 1,
     ];
@@ -189,7 +189,7 @@ test('update action returns info toast when no fields are modified', function ()
         'news_category_name' => 'Tin Tức Không Đổi',
         'slug' => 'tin-tuc-khong-doi',
         'description' => 'Mô tả giữ nguyên',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 3,
         'version' => 1,
     ];
@@ -219,7 +219,7 @@ test('update action fails with optimistic lock conflict when version is stale', 
     $payload = [
         'news_category_name' => 'Phóng Sự Ảnh Mới',
         'description' => 'Thử cập nhật với version cũ',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 4,
         'version' => 1, // Stale version
     ];

@@ -39,7 +39,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
     public function create(TempleAbbotEntity $entity): TempleAbbotEntity
     {
         if ($entity->getIsCurrent() === true) {
-            $this->model->query()->update(['is_current' => 0]);
+            $this->model->query()->update(['is_current' => false]);
         }
 
         $model = $this->model->create([
@@ -105,7 +105,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         }
 
         if ($entity->getIsCurrent() === true) {
-            $this->model->query()->where('id', '!=', $internalId)->update(['is_current' => 0]);
+            $this->model->query()->where('id', '!=', $internalId)->update(['is_current' => false]);
         }
 
         // Perform update using the internal ID, incrementing the version atomically
@@ -174,7 +174,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             tenure: $m->tenure,
             tenure_start_year: $m->tenure_start_year,
             tenure_end_year: $m->tenure_end_year,
-            is_current: (int) ($m->is_current ?? 0),
+            is_current: $m->is_current ?? false,
             achievements: $m->achievements,
             note: $m->note,
             education: $m->education,
@@ -216,7 +216,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('is_published', 0)->count('*');
+        return $this->model->query()->where('is_published', false)->count('*');
     }
 
     public function getMaxDisplayOrder(): int

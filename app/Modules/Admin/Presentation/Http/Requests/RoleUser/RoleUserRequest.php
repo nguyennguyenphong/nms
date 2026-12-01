@@ -20,7 +20,7 @@ class RoleUserRequest extends BaseFormRequest
             'assigned_by' => 'nullable|integer',
             'revoked_at' => 'nullable|string',
             'revoked_by' => 'nullable|integer',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -40,7 +40,7 @@ class RoleUserRequest extends BaseFormRequest
             'revoked_by.required' => 'Trường Revoked By không được để trống.',
             'revoked_by.integer' => 'Trường Revoked By phải là số nguyên.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

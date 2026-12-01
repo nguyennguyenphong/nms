@@ -17,7 +17,7 @@ test('create temple gallery dto instantiates and formats correctly', function ()
         'location' => 'Chánh điện',
         'photographer' => 'Ban truyền thông',
         'status' => 'published',
-        'is_featured' => 1,
+        'is_featured' => true,
         'display_order' => 1,
     ];
 
@@ -44,11 +44,11 @@ test('update temple gallery dto parses flags and version correctly', function ()
         'description' => 'Mô tả cập nhật',
         'content' => 'Chi tiết',
         'status' => 'draft',
-        'is_featured' => 0,
+        'is_featured' => false,
         'display_order' => 5,
         'version' => 3,
-        'remove_thumbnail' => 1,
-        'remove_banner' => 0,
+        'remove_thumbnail' => true,
+        'remove_banner' => false,
     ];
 
     $dto = TempleGalleryDTO::forUpdate(2, $data, 55);

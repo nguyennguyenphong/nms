@@ -11,6 +11,20 @@ class ContentSettingRequest extends BaseFormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs([
+            'is_public',
+            'is_featured',
+            'is_breaking',
+            'is_repeated',
+            'allow_comment',
+            'allow_share',
+            'allow_download',
+            'allow_print',
+        ]);
+    }
+
     public function rules(): array
     {
         return [
@@ -18,13 +32,14 @@ class ContentSettingRequest extends BaseFormRequest
             'content_id' => 'nullable|integer',
             'status' => 'nullable|string',
             'sort_order' => 'nullable|integer',
-            'is_public' => 'nullable|integer',
-            'is_breaking' => 'nullable|integer',
-            'is_repeated' => 'nullable|integer',
-            'allow_comment' => 'nullable|integer',
-            'allow_share' => 'nullable|integer',
-            'allow_download' => 'nullable|integer',
-            'allow_print' => 'nullable|integer',
+            'is_public' => 'nullable|boolean',
+            'is_featured' => 'nullable|boolean',
+            'is_breaking' => 'nullable|boolean',
+            'is_repeated' => 'nullable|boolean',
+            'allow_comment' => 'nullable|boolean',
+            'allow_share' => 'nullable|boolean',
+            'allow_download' => 'nullable|boolean',
+            'allow_print' => 'nullable|boolean',
             'notification_method' => 'nullable|string',
             'meta_title' => 'nullable|string',
             'slug' => 'nullable|string',
@@ -44,7 +59,7 @@ class ContentSettingRequest extends BaseFormRequest
             'sort_order.required' => 'Trường Sort Order không được để trống.',
             'sort_order.integer' => 'Trường Sort Order phải là số nguyên.',
             'is_public.required' => 'Trường Is Public không được để trống.',
-            'is_public.integer' => 'Trường Is Public phải là số nguyên.',
+            'is_public.boolean' => 'Trường Is Public không hợp lệ.',
             'is_breaking.required' => 'Trường Is Breaking không được để trống.',
             'is_breaking.integer' => 'Trường Is Breaking phải là số nguyên.',
             'is_repeated.required' => 'Trường Is Repeated không được để trống.',

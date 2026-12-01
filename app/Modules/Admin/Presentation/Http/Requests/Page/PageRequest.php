@@ -19,7 +19,7 @@ class PageRequest extends BaseFormRequest
             'content' => 'nullable|string',
             'meta_title' => 'nullable|string',
             'meta_description' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
             'is_system' => 'nullable|integer',
         ];
     }
@@ -38,7 +38,7 @@ class PageRequest extends BaseFormRequest
             'meta_description.required' => 'Trường Meta Description không được để trống.',
             'meta_description.string' => 'Trường Meta Description phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
             'is_system.required' => 'Trường Is System không được để trống.',
             'is_system.integer' => 'Trường Is System phải là số nguyên.',
         ];

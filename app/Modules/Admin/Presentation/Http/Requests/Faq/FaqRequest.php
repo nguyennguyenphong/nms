@@ -17,7 +17,7 @@ class FaqRequest extends BaseFormRequest
             'category' => 'nullable|string',
             'question' => 'nullable|string',
             'answer' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
             'display_order' => 'nullable|integer',
         ];
     }
@@ -32,7 +32,7 @@ class FaqRequest extends BaseFormRequest
             'answer.required' => 'Trường Answer không được để trống.',
             'answer.string' => 'Trường Answer phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
             'display_order.required' => 'Trường Display Order không được để trống.',
             'display_order.integer' => 'Trường Display Order phải là số nguyên.',
         ];

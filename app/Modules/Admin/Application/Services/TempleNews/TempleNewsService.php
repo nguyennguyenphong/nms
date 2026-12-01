@@ -72,14 +72,14 @@ class TempleNewsService
                     [
                         'status' => $dto->status === 'published' ? 'published' : 'draft',
                         'sort_order' => $sortOrder,
-                        'is_public' => isset($settingData['is_public']) ? (int) $settingData['is_public'] : 1,
-                        'is_featured' => isset($settingData['is_featured']) ? (int) $settingData['is_featured'] : 0,
-                        'is_breaking' => isset($settingData['is_breaking']) ? (int) $settingData['is_breaking'] : 0,
-                        'is_repeated' => isset($settingData['is_repeated']) ? (int) $settingData['is_repeated'] : 0,
-                        'allow_comment' => isset($settingData['allow_comment']) ? (int) $settingData['allow_comment'] : 1,
-                        'allow_share' => isset($settingData['allow_share']) ? (int) $settingData['allow_share'] : 1,
-                        'allow_download' => isset($settingData['allow_download']) ? (int) $settingData['allow_download'] : 0,
-                        'allow_print' => isset($settingData['allow_print']) ? (int) $settingData['allow_print'] : 0,
+                        'is_public' => $settingData['is_public'] ?? true,
+                        'is_featured' => $settingData['is_featured'] ?? false,
+                        'is_breaking' => $settingData['is_breaking'] ?? false,
+                        'is_repeated' => $settingData['is_repeated'] ?? false,
+                        'allow_comment' => $settingData['allow_comment'] ?? true,
+                        'allow_share' => $settingData['allow_share'] ?? true,
+                        'allow_download' => $settingData['allow_download'] ?? false,
+                        'allow_print' => $settingData['allow_print'] ?? false,
                         'notification_method' => $settingData['notification_method'] ?? 'none',
                         'slug' => $settingSlug,
                         'meta_title' => $settingData['meta_title'] ?? null,
@@ -214,14 +214,14 @@ class TempleNewsService
                     [
                         'status' => $dto->status === 'published' ? 'published' : 'draft',
                         'sort_order' => $sortOrder,
-                        'is_public' => isset($settingData['is_public']) ? (int) $settingData['is_public'] : 0,
-                        'is_featured' => isset($settingData['is_featured']) ? (int) $settingData['is_featured'] : 0,
-                        'is_breaking' => isset($settingData['is_breaking']) ? (int) $settingData['is_breaking'] : 0,
-                        'is_repeated' => isset($settingData['is_repeated']) ? (int) $settingData['is_repeated'] : 0,
-                        'allow_comment' => isset($settingData['allow_comment']) ? (int) $settingData['allow_comment'] : 0,
-                        'allow_share' => isset($settingData['allow_share']) ? (int) $settingData['allow_share'] : 0,
-                        'allow_download' => isset($settingData['allow_download']) ? (int) $settingData['allow_download'] : 0,
-                        'allow_print' => isset($settingData['allow_print']) ? (int) $settingData['allow_print'] : 0,
+                        'is_public' => $settingData['is_public'] ?? false,
+                        'is_featured' => $settingData['is_featured'] ?? false,
+                        'is_breaking' => $settingData['is_breaking'] ?? false,
+                        'is_repeated' => $settingData['is_repeated'] ?? false,
+                        'allow_comment' => $settingData['allow_comment'] ?? false,
+                        'allow_share' => $settingData['allow_share'] ?? false,
+                        'allow_download' => $settingData['allow_download'] ?? false,
+                        'allow_print' => $settingData['allow_print'] ?? false,
                         'notification_method' => $settingData['notification_method'] ?? 'none',
                         'slug' => $settingSlug,
                         'meta_title' => $settingData['meta_title'] ?? null,
@@ -283,13 +283,13 @@ class TempleNewsService
             || ($dto->published_at && (! $entity->getPublishedAt() || ! $entity->getPublishedAt()->eq(Carbon::parse($dto->published_at))))
             || (int) ($esc['sort_order'] ?? 1) !== $sortOrder
             || ($esc['notification_method'] ?? 'none') !== ($dsc['notification_method'] ?? 'none')
-            || (int) ($esc['is_public'] ?? 1) !== (int) ($dsc['is_public'] ?? 1)
-            || (int) ($esc['is_featured'] ?? 0) !== (int) ($dsc['is_featured'] ?? 0)
-            || (int) ($esc['is_breaking'] ?? 0) !== (int) ($dsc['is_breaking'] ?? 0)
-            || (int) ($esc['is_repeated'] ?? 0) !== (int) ($dsc['is_repeated'] ?? 0)
-            || (int) ($esc['allow_comment'] ?? 1) !== (int) ($dsc['allow_comment'] ?? 1)
-            || (int) ($esc['allow_share'] ?? 1) !== (int) ($dsc['allow_share'] ?? 1)
-            || (int) ($esc['allow_download'] ?? 0) !== (int) ($dsc['allow_download'] ?? 0)
+            || (bool) ($esc['is_public'] ?? true) !== (bool) ($dsc['is_public'] ?? true)
+            || (bool) ($esc['is_featured'] ?? false) !== (bool) ($dsc['is_featured'] ?? false)
+            || (bool) ($esc['is_breaking'] ?? false) !== (bool) ($dsc['is_breaking'] ?? false)
+            || (bool) ($esc['is_repeated'] ?? false) !== (bool) ($dsc['is_repeated'] ?? false)
+            || (bool) ($esc['allow_comment'] ?? true) !== (bool) ($dsc['allow_comment'] ?? true)
+            || (bool) ($esc['allow_share'] ?? true) !== (bool) ($dsc['allow_share'] ?? true)
+            || (bool) ($esc['allow_download'] ?? false) !== (bool) ($dsc['allow_download'] ?? false)
             || ($dto->remove_thumbnail && ! empty($entity->getThumbnail()))
             || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
             || ($dto->remove_banner && ! empty($entity->getBanner()))

@@ -90,7 +90,7 @@ class TempleGalleryRequest extends BaseFormRequest
 
         if ($this->has('is_featured')) {
             $this->merge([
-                'is_featured' => $this->boolean('is_featured') ? 1 : 0,
+                'is_featured' => $this->normalizeBooleanInput($this->input('is_featured')),
             ]);
         }
     }
@@ -106,19 +106,19 @@ class TempleGalleryRequest extends BaseFormRequest
 
         if ($this->has('is_featured')) {
             $this->merge([
-                'is_featured' => $this->boolean('is_featured') ? 1 : 0,
+                'is_featured' => $this->normalizeBooleanInput($this->input('is_featured')),
             ]);
         }
 
         if ($this->has('remove_thumbnail')) {
             $this->merge([
-                'remove_thumbnail' => $this->boolean('remove_thumbnail') ? 1 : 0,
+                'remove_thumbnail' => $this->normalizeBooleanInput($this->input('remove_thumbnail')),
             ]);
         }
 
         if ($this->has('remove_banner')) {
             $this->merge([
-                'remove_banner' => $this->boolean('remove_banner') ? 1 : 0,
+                'remove_banner' => $this->normalizeBooleanInput($this->input('remove_banner')),
             ]);
         }
     }
@@ -137,7 +137,7 @@ class TempleGalleryRequest extends BaseFormRequest
             'location' => 'nullable|string|max:255',
             'photographer' => 'nullable|string|max:100',
             'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'is_featured' => 'nullable|integer|in:0,1',
+            'is_featured' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:0',
             'photos' => 'nullable|array|max:50',
             'photos.*' => 'file|image|mimes:jpeg,jpg,png,webp,gif|max:10240',
@@ -163,7 +163,7 @@ class TempleGalleryRequest extends BaseFormRequest
             'location' => 'nullable|string|max:255',
             'photographer' => 'nullable|string|max:100',
             'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'is_featured' => 'nullable|integer|in:0,1',
+            'is_featured' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:0',
             'photos' => 'nullable|array|max:50',
             'photos.*' => 'file|image|mimes:jpeg,jpg,png,webp,gif|max:10240',

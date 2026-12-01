@@ -2,16 +2,25 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\Monastic;
 
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
-class MonasticRequest extends FormRequest
+class MonasticRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        foreach (['is_deceased', 'is_current', 'is_published', 'remove_avatar'] as $field) {
+            if ($this->exists($field)) {
+                $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
+            }
+        }
     }
 
     public function rules(): array
@@ -37,15 +46,15 @@ class MonasticRequest extends FormRequest
             'education_level' => 'nullable|string|max:500',
             'ordination_date' => 'nullable|date|before_or_equal:today',
             'precept_date' => 'nullable|date|before_or_equal:today|after_or_equal:ordination_date',
-            'is_deceased' => 'nullable|integer|in:0,1',
+            'is_deceased' => 'nullable|boolean',
             'date_of_death' => 'nullable|integer|min:1|max:'.date('Y'),
             'biography' => 'nullable|string|max:65535',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_current' => 'required|integer|in:0,1',
-            'is_published' => 'required|integer|in:0,1',
+            'is_current' => 'required|boolean',
+            'is_published' => 'required|boolean',
+            'remove_avatar' => 'nullable|boolean',
             'display_order' => 'required|integer|min:1',
             'version' => 'nullable|integer|min:1',
-            'remove_avatar' => 'nullable|boolean',
         ];
     }
 
@@ -63,7 +72,7 @@ class MonasticRequest extends FormRequest
             'ordination_date.before_or_equal' => 'Ngày xuất gia không được nằm trong tương lai.',
             'precept_date.before_or_equal' => 'Ngày thọ đại giới không được nằm trong tương lai.',
             'precept_date.after_or_equal' => 'Ngày thọ đại giới phải sau hoặc trùng ngày xuất gia.',
-            'is_deceased.in' => 'Trạng thái viên tịch không hợp lệ.',
+            'is_deceased.boolean' => 'Trạng thái viên tịch không hợp lệ.',
             'date_of_death.integer' => 'Năm viên tịch phải là số nguyên.',
             'date_of_death.min' => 'Năm viên tịch không hợp lệ.',
             'date_of_death.max' => 'Năm viên tịch không được lớn hơn năm hiện tại.',

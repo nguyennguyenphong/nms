@@ -51,8 +51,8 @@ test('update temple news dto handles version and image removal flags correctly',
         'priority_level' => 1,
         'status' => 'published',
         'published_at' => '2026-11-13 12:00:00',
-        'remove_thumbnail' => 1,
-        'remove_banner' => 1,
+        'remove_thumbnail' => true,
+        'remove_banner' => true,
         'version' => 3,
     ];
 
@@ -82,7 +82,7 @@ test('domain entity getters and validation work correctly', function () {
         published_at: null,
         thumbnail: null,
         banner: null,
-        content_setting: ['is_public' => 1],
+        content_setting: ['is_public' => true],
         created_by: 1,
         updated_by: 1,
         version: 1
@@ -95,7 +95,7 @@ test('domain entity getters and validation work correctly', function () {
     expect($entity->getContent())->toBe('<p>Chi tiết lễ đặt đá</p>');
     expect($entity->getStatus())->toBe('published');
     expect($entity->getVersion())->toBe(1);
-    expect($entity->getContentSetting())->toBe(['is_public' => 1]);
+    expect($entity->getContentSetting())->toBe(['is_public' => true]);
 });
 
 test('domain entity throws BusinessException on empty title, summary, or content', function () {

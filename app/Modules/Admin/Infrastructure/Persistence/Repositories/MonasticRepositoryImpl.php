@@ -164,9 +164,9 @@ class MonasticRepositoryImpl implements MonasticRepositoryInterface
             rank_title: $m->rank_title,
             avatar: $m->avatar,
             display_order: (int) ($m->display_order ?? 1),
-            is_current: (int) $m->is_current,
-            is_published: (int) $m->is_published,
-            is_deceased: (int) $m->is_deceased,
+            is_current: $m->is_current,
+            is_published: $m->is_published,
+            is_deceased: $m->is_deceased,
             date_of_death: $m->date_of_death !== null ? (int) $m->date_of_death : null,
             ordination_date: $m->ordination_date ? Carbon::parse($m->ordination_date) : null,
             precept_date: $m->precept_date ? Carbon::parse($m->precept_date) : null,
@@ -185,7 +185,7 @@ class MonasticRepositoryImpl implements MonasticRepositoryInterface
 
     public function getTotalMonastics(): int
     {
-        return $this->model->query()->where('is_current', 1)->count();
+        return $this->model->query()->where('is_current', true)->count();
     }
 
     public function getTotalRecords(): int
@@ -200,7 +200,7 @@ class MonasticRepositoryImpl implements MonasticRepositoryInterface
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('is_published', 0)->count();
+        return $this->model->query()->where('is_published', false)->count();
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator
@@ -289,23 +289,23 @@ class MonasticRepositoryImpl implements MonasticRepositoryInterface
                     in_array($normalized, ['công khai', 'published'], true)
                     || $ascii === 'cong khai'
                 ) {
-                    $q->orWhere('is_published', 1);
+                    $q->orWhere('is_published', true);
                 } elseif (
                     in_array($normalized, ['ẩn', 'hidden', 'unpublished'], true)
                 ) {
-                    $q->orWhere('is_published', 0);
+                    $q->orWhere('is_published', false);
                 }
 
                 if (
                     in_array($normalized, ['hiện diện', 'resident'], true)
                     || $ascii === 'hien dien'
                 ) {
-                    $q->orWhere('is_current', 1);
+                    $q->orWhere('is_current', true);
                 } elseif (
                     in_array($normalized, ['đã rời đi', 'transferred'], true)
                     || $ascii === 'da roi di'
                 ) {
-                    $q->orWhere('is_current', 0);
+                    $q->orWhere('is_current', false);
                 }
 
                 if (

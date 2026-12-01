@@ -108,7 +108,7 @@ class PermissionSeeder extends Seeder
                     'description' => "Allows user to {$actionName} data within the {$displayName} module",
                     'resource' => $resource,
                     'action' => $action,
-                    'is_active' => 1,
+                    'is_active' => true,
                     'created_by' => $adminId,
                     'updated_by' => $adminId,
                     'created_at' => $now,

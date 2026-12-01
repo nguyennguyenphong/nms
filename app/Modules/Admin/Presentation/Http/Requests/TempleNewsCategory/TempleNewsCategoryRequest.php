@@ -32,7 +32,7 @@ class TempleNewsCategoryRequest extends FormRequest
             'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
             'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
             'is_active.required' => 'Trạng thái không được để trống.',
-            'is_active.integer' => 'Trạng thái hoạt động phải là một số nguyên.',
+            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
             'is_active.in' => 'Trạng thái hoạt động được chọn không hợp lệ (chỉ nhận giá trị Hiển thị hoặc Ẩn).',
             'display_order.integer' => 'Thứ tự hiển thị phải là một số nguyên hợp lệ.',
             'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
@@ -54,7 +54,7 @@ class TempleNewsCategoryRequest extends FormRequest
         return [
             'news_category_name' => 'required|string|min:3|max:255',
             'slug' => 'nullable|string|max:255',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'description' => 'nullable|string|max:2000',
         ];
@@ -65,7 +65,7 @@ class TempleNewsCategoryRequest extends FormRequest
         return [
             'news_category_name' => 'required|string|min:3|max:255',
             'slug' => 'nullable|string|max:255',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'description' => 'nullable|string|max:2000',
             'version' => 'nullable|integer',

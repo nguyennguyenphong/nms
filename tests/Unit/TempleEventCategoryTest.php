@@ -7,7 +7,7 @@ test('create temple event category dto instantiates and serializes correctly', f
     $data = [
         'event_category_name' => 'Lễ Cầu An',
         'slug' => 'le-cau-an',
-        'is_active' => 1,
+        'is_active' => true,
         'display_order' => 2,
         'description' => 'Mô tả lễ cầu an',
     ];
@@ -32,7 +32,7 @@ test('update temple event category dto handles version and slug correctly', func
     $data = [
         'event_category_name' => 'Lễ Cầu Siêu',
         'slug' => 'le-cau-sieu',
-        'is_active' => 0,
+        'is_active' => false,
         'display_order' => 3,
         'version' => 4,
         'description' => 'Mô tả cập nhật',

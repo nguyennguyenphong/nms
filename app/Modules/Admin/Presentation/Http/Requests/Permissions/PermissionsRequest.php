@@ -18,7 +18,7 @@ class PermissionsRequest extends BaseFormRequest
             'description' => 'nullable|string',
             'resource' => 'nullable|string',
             'action' => 'nullable|string',
-            'is_active' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -34,7 +34,7 @@ class PermissionsRequest extends BaseFormRequest
             'action.required' => 'Trường Action không được để trống.',
             'action.string' => 'Trường Action phải là chuỗi ký tự.',
             'is_active.required' => 'Trường Is Active không được để trống.',
-            'is_active.integer' => 'Trường Is Active phải là số nguyên.',
+            'is_active.boolean' => 'Trường Is Active phải là boolean.',
         ];
     }
 

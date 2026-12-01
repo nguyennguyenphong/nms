@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { Loader, Overlay } from '@mantine/core';
 import {
     createContext,
     useEffect,
@@ -8,6 +7,7 @@ import {
     useState,
     type ReactNode,
 } from 'react';
+import LoadingOverlay from '@/shared/ui/feedback/LoadingOverley';
 
 export const InertiaLoadingButtonContext = createContext<string | null>(null);
 
@@ -98,18 +98,7 @@ export default function InertiaLoadingProvider({
         <InertiaLoadingButtonContext.Provider value={activeButtonId}>
             {children}
             {loading && (
-                <Overlay
-                    fixed
-                    center
-                    zIndex={5000}
-                    backgroundOpacity={0.35}
-                    blur={2}
-                    data-inertia-loading-overlay
-                    role="status"
-                    aria-label="Đang tải"
-                >
-                    <Loader size="lg" data-inertia-loading-spinner />
-                </Overlay>
+                <LoadingOverlay />
             )}
         </InertiaLoadingButtonContext.Provider>
     );
