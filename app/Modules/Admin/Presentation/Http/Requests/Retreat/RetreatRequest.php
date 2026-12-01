@@ -4,8 +4,8 @@ namespace App\Modules\Admin\Presentation\Http\Requests\Retreat;
 
 use App\Modules\Admin\Domain\Enums\RetreatStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class RetreatRequest extends BaseFormRequest
 {

@@ -4,10 +4,10 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleGallery;
 
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TempleGalleryRequest extends BaseFormRequest
 {
