@@ -56,7 +56,6 @@ class TempleGalleryCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'parent_id' => $this->parent_id,
             'parent_name' => $this->parent_name ?? '— (Gốc)',
             'slug' => $this->slug,
@@ -77,9 +76,7 @@ class TempleGalleryCategoryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name ?? '-',
-            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name ?? '-',
-            'updated_by' => $this->updated_by,
             'detail_url' => $this->id ? route('admin.temple-gallery-category.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-gallery-category.delete', $this->id) : null,
         ];

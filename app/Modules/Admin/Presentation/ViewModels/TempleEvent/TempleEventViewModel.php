@@ -87,7 +87,6 @@ class TempleEventViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'event_category_id' => $this->event_category_id,
             'title' => $this->title,
             'slug' => $this->slug,

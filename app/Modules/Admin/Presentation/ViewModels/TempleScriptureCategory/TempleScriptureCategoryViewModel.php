@@ -54,7 +54,6 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'parent_id' => $this->parent_id,
             'parent_name' => $this->parent_name,
             'scripture_category_name' => $this->scripture_category_name,
@@ -69,9 +68,7 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name ?? '-',
-            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name ?? '-',
-            'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),

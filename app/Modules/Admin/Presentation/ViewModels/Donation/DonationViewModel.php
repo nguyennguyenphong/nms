@@ -91,7 +91,6 @@ class DonationViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'donor_name' => $this->donor_name,
             'donor_phone' => $this->donor_phone,
             'donor_email' => $this->donor_email,

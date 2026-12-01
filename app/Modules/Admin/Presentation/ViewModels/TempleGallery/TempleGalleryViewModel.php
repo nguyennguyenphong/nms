@@ -78,7 +78,6 @@ class TempleGalleryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'gallery_category_id' => $this->gallery_category_id,
             'category_name' => $this->category_name ?? '—',
             'category_id' => $this->category_id,
@@ -115,9 +114,7 @@ class TempleGalleryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name,
-            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name,
-            'updated_by' => $this->updated_by,
             'photos' => $this->photos,
             'videos' => $this->videos,
             'photos_count' => count($this->photos),

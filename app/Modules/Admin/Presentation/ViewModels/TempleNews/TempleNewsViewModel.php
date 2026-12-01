@@ -75,7 +75,6 @@ class TempleNewsViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'category_id' => $this->category_id,
             'title' => $this->title,
             'slug' => $this->slug,
@@ -118,7 +117,6 @@ class TempleNewsViewModel implements JsonSerializable
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
             'category_name' => $this->category_name,
-            'category_id' => $this->category_id,
             'detail_url' => $this->id ? route('admin.temple-news.detail', $this->id) : null,
             'category_url' => $this->category_id ? route('admin.temple-news-category.detail', $this->category_id) : null,
             'delete_url' => $this->id ? route('admin.temple-news.delete', $this->id) : null,
