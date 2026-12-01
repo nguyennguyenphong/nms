@@ -41,8 +41,6 @@ username="$(docker compose exec -T db printenv POSTGRES_USER)"
 database_password="$(docker compose exec -T db printenv POSTGRES_PASSWORD)"
 pgadmin_endpoint="$(docker compose port pgadmin 80)"
 pgadmin_url="http://${pgadmin_endpoint}"
-pgadmin_email="$(docker compose exec -T pgadmin printenv PGADMIN_DEFAULT_EMAIL)"
-pgadmin_password="$(docker compose exec -T pgadmin printenv PGADMIN_DEFAULT_PASSWORD)"
 
 pgadmin_ready=false
 for attempt in {1..30}; do
@@ -58,6 +56,9 @@ if [[ "$pgadmin_ready" != true ]]; then
     printf 'pgAdmin did not become ready at %s\n' "$pgadmin_url" >&2
     exit 1
 fi
+
+pgadmin_email="$(docker compose exec -T pgadmin printenv PGADMIN_DEFAULT_EMAIL)"
+pgadmin_password="$(docker compose exec -T pgadmin printenv PGADMIN_DEFAULT_PASSWORD)"
 
 printf '\n\033[1;36m+-------------------------------------------------------------+\033[0m\n'
 printf '\033[1;36m| \033[1;32m          NMS POSTGRESQL & PGADMIN READY                    \033[1;36m|\033[0m\n'
