@@ -4,8 +4,8 @@
     {
       "label": "Start System",
       "type": "shell",
-      "command": "docker compose up -d db && php artisan migrate && composer run dev",
-      "detail": "Starts PostgreSQL, runs pending migrations, then starts Laravel, queue, Reverb, logs, and Vite. Set DB_PASSWORD in .env before starting PostgreSQL.",
+      "command": "bash scripts/start-postgres.sh && php artisan migrate && composer run dev",
+      "detail": "Starts PostgreSQL and pgAdmin, prints their access details, opens pgAdmin in a browser, runs migrations, then starts Laravel, queue, Reverb, logs, and Vite. Set the database and pgAdmin credentials in .env first.",
       "icon": {
         "id": "play",
         "color": "terminal.ansiGreen"
@@ -26,8 +26,8 @@
     {
       "label": "Start PostgreSQL",
       "type": "shell",
-      "command": "docker compose up -d db",
-      "detail": "Starts the PostgreSQL 17 container. Set DB_PASSWORD in .env before starting.",
+      "command": "bash scripts/start-postgres.sh",
+      "detail": "Starts PostgreSQL 17 and pgAdmin, prints database and pgAdmin credentials, and opens pgAdmin at http://127.0.0.1:5050. Set DB_PASSWORD and PGADMIN_DEFAULT_* values in .env first.",
       "icon": {
         "id": "database",
         "color": "terminal.ansiCyan"

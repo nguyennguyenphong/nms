@@ -1,0 +1,55 @@
+{
+  "resources/js/features/admin/dashboard/components/CategorySummaryCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/MetricCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/PopularNewsCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/RecentActivityCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/RecentNewsTable.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/RegistrationSummaryCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/components/UpcomingScheduleCard.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/features/admin/dashboard/pages/DashboardPage.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/pages/admin/dashboard/index.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/layouts/admin/AdminHeader.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/layouts/admin/AdminLayout.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/layouts/admin/AdminSidebar.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/providers/AppProviders.tsx": [],
+  "resources/js/shared/ui/data-display/DataTable.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/ui/feedback/EmptyState.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/ui/feedback/FlashNotifications.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/ui/navigation/PageBreadcrumbs.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/shared/ui/navigation/PageHeader.tsx": [
+    "/build/assets/dashboard-CQHbNoIc.js"
+  ],
+  "resources/js/ssr.tsx": []
+}
