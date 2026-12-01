@@ -2,13 +2,13 @@
 
 namespace App\Modules\Admin\Application\Services\TempleGallery;
 
-use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
-use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
-use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
-use App\Modules\Admin\Domain\Exceptions\BusinessException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
 use App\Models\TempleGallery as TempleGalleryModel;
 use App\Models\TempleGalleryItem;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
+use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
+use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -189,10 +189,10 @@ class TempleGalleryService
             $newVideosCount = count($dto->videos);
 
             if (($remainingPhotosCount + $newPhotosCount) > 50) {
-                throw new BusinessException('Tổng số hình ảnh của bộ sưu tập không được vượt quá 50 (Hiện có: ' . $remainingPhotosCount . ', thêm mới: ' . $newPhotosCount . ').');
+                throw new BusinessException('Tổng số hình ảnh của bộ sưu tập không được vượt quá 50 (Hiện có: '.$remainingPhotosCount.', thêm mới: '.$newPhotosCount.').');
             }
             if (($remainingVideosCount + $newVideosCount) > 2) {
-                throw new BusinessException('Tổng số video của bộ sưu tập không được vượt quá 2 (Hiện có: ' . $remainingVideosCount . ', thêm mới: ' . $newVideosCount . ').');
+                throw new BusinessException('Tổng số video của bộ sưu tập không được vượt quá 2 (Hiện có: '.$remainingVideosCount.', thêm mới: '.$newVideosCount.').');
             }
 
             // Save new photos

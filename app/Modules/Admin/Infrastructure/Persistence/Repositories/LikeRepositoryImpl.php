@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Like as LikeModel;
+use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
-use App\Models\Like as LikeModel;
 use Carbon\Carbon;
 
 class LikeRepositoryImpl implements LikeRepositoryInterface

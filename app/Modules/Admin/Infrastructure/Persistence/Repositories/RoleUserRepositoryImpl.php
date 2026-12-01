@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\RoleUser as RoleUserModel;
+use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\RoleUser as RoleUserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInterface;
-use App\Models\RoleUser as RoleUserModel;
 use Carbon\Carbon;
 
 class RoleUserRepositoryImpl implements RoleUserRepositoryInterface

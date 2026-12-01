@@ -2,12 +2,12 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleInfo;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleInfo\CreateTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\GetTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\UpdateTempleInfoUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleInfo\TempleInfoRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleInfo\TempleInfoViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 

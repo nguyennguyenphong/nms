@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Bookmark;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Bookmark\CreateBookmarkUseCase;
 use App\Modules\Admin\Application\UseCases\Bookmark\DeleteBookmarkUseCase;
 use App\Modules\Admin\Application\UseCases\Bookmark\GetAllBookmarkUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Bookmark\GetBookmarkDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Bookmark\UpdateBookmarkUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Bookmark\BookmarkRequest;
 use App\Modules\Admin\Presentation\ViewModels\Bookmark\BookmarkViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class BookmarkController extends Controller

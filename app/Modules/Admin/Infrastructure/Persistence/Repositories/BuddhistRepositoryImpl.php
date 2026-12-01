@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Buddhist as BuddhistModel;
+use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
-use App\Models\Buddhist as BuddhistModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

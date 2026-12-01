@@ -7,9 +7,13 @@ use JsonSerializable;
 class TempleNotificationTemplateViewModel implements JsonSerializable
 {
     public readonly string $channel_label;
+
     public readonly string $status_label;
+
     public readonly string $status_badge;
+
     public readonly string $created_at_formatted;
+
     public readonly string $updated_at_formatted;
 
     public function __construct(

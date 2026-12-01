@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MemorialTablet;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\CreateMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\DeleteMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\GetAllMemorialTabletUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\MemorialTablet\GetMemorialTabletDetai
 use App\Modules\Admin\Application\UseCases\MemorialTablet\UpdateMemorialTabletUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\MemorialTablet\MemorialTabletRequest;
 use App\Modules\Admin\Presentation\ViewModels\MemorialTablet\MemorialTabletViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class MemorialTabletController extends Controller

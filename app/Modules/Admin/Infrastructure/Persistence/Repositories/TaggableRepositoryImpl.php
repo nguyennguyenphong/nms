@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Taggable as TaggableModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInterface;
-use App\Models\Taggable as TaggableModel;
 use Carbon\Carbon;
 
 class TaggableRepositoryImpl implements TaggableRepositoryInterface

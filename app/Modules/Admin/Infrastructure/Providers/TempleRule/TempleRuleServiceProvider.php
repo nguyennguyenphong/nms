@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleRule;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleRuleObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleRuleRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleRuleRepositoryImpl;
 use App\Models\TempleRule;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleRuleRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleRuleObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleRuleRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleRuleServiceProvider extends ServiceProvider

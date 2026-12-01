@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\DharmaVoice;
 
-use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 

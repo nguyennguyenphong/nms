@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\ModelHasMedia;
 
-use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\ModelHasMediaRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
 use Illuminate\Support\Facades\DB;
 
 class ModelHasMediaService

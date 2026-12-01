@@ -2,12 +2,12 @@
 
 namespace App\Modules\Admin\Application\Services\TempleRule;
 
-use App\Modules\Admin\Application\DTOs\TempleRule\TempleRuleDTO;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleRuleRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\DTOs\TempleRule\TempleRuleDTO;
 use App\Modules\Admin\Domain\Entities\TempleRule as TempleRuleEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleRuleRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
 class TempleRuleService

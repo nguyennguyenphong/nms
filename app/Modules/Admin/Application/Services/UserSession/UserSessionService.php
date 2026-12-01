@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\UserSession;
 
-use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\UserSessionRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 use Illuminate\Support\Facades\DB;
 
 class UserSessionService

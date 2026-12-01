@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\VolunteerAssignment as VolunteerAssignmentModel;
+use App\Modules\Admin\Application\Contracts\Repositories\VolunteerAssignmentRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\VolunteerAssignment as VolunteerAssignmentEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\VolunteerAssignmentRepositoryInterface;
-use App\Models\VolunteerAssignment as VolunteerAssignmentModel;
 use Carbon\Carbon;
 
 class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepositoryInterface

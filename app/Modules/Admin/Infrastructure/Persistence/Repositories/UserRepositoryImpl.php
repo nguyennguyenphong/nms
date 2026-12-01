@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\User as UserModel;
+use App\Modules\Admin\Application\Contracts\Repositories\UserRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\UserRepositoryInterface;
-use App\Models\User as UserModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

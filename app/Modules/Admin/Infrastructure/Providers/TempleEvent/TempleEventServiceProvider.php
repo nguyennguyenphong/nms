@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleEvent;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleEventObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleEventRepositoryImpl;
 use App\Models\TempleEvent;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleEventObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleEventRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleEventServiceProvider extends ServiceProvider

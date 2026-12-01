@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\SecurityLog as SecurityLogModel;
+use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryInterface;
-use App\Models\SecurityLog as SecurityLogModel;
 use Carbon\Carbon;
 
 class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface

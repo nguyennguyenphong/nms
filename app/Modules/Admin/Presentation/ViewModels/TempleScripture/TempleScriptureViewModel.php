@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\ViewModels\TempleScripture;
 
+use Carbon\CarbonInterface;
 use JsonSerializable;
 
 class TempleScriptureViewModel implements JsonSerializable
@@ -61,9 +62,9 @@ class TempleScriptureViewModel implements JsonSerializable
             is_featured: $entity->getIsFeatured(),
             is_public: $entity->getIsPublic(),
             version: $entity->getVersion(),
-            deleted_at: $entity->getDeletedAt() instanceof \Carbon\CarbonInterface ? $entity->getDeletedAt()->toDateTimeString() : (is_string($entity->getDeletedAt()) ? $entity->getDeletedAt() : null),
-            created_at: $entity->getCreatedAt() instanceof \Carbon\CarbonInterface ? $entity->getCreatedAt()->toDateTimeString() : (is_string($entity->getCreatedAt()) ? $entity->getCreatedAt() : null),
-            updated_at: $entity->getUpdatedAt() instanceof \Carbon\CarbonInterface ? $entity->getUpdatedAt()->toDateTimeString() : (is_string($entity->getUpdatedAt()) ? $entity->getUpdatedAt() : null),
+            deleted_at: $entity->getDeletedAt() instanceof CarbonInterface ? $entity->getDeletedAt()->toDateTimeString() : (is_string($entity->getDeletedAt()) ? $entity->getDeletedAt() : null),
+            created_at: $entity->getCreatedAt() instanceof CarbonInterface ? $entity->getCreatedAt()->toDateTimeString() : (is_string($entity->getCreatedAt()) ? $entity->getCreatedAt() : null),
+            updated_at: $entity->getUpdatedAt() instanceof CarbonInterface ? $entity->getUpdatedAt()->toDateTimeString() : (is_string($entity->getUpdatedAt()) ? $entity->getUpdatedAt() : null),
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),

@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\DharmaVoice;
 
-use App\Modules\Admin\Presentation\ViewModels\DharmaVoice\DharmaVoiceViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\DharmaVoice\DharmaVoiceViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class DharmaVoiceDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

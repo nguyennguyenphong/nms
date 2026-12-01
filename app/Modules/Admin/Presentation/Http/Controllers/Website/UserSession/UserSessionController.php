@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\UserSession;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\UserSession\CreateUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\DeleteUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\GetAllUserSessionUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\UserSession\GetUserSessionDetailUseCa
 use App\Modules\Admin\Application\UseCases\UserSession\UpdateUserSessionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\UserSession\UserSessionRequest;
 use App\Modules\Admin\Presentation\ViewModels\UserSession\UserSessionViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class UserSessionController extends Controller

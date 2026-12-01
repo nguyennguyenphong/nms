@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleNotificationCampaign;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationCampaignObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampaignRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationCampaignRepositoryImpl;
 use App\Models\TempleNotificationCampaign;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampaignRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationCampaignObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationCampaignRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleNotificationCampaignServiceProvider extends ServiceProvider

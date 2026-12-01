@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use App\Models\ActivityLog;
 use App\Models\Buddhist;
 use App\Models\EmailSubscriber;
@@ -10,6 +9,7 @@ use App\Models\TempleNotificationCategory;
 use App\Models\TempleNotificationLog;
 use App\Models\TempleNotificationTemplate;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 

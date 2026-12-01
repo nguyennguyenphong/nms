@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHero;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleHero\CreateTempleHeroUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHero\DeleteTempleHeroUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHero\GetAllTempleHeroUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\TempleHero\GetTempleHeroDetailUseCase
 use App\Modules\Admin\Application\UseCases\TempleHero\UpdateTempleHeroUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHero\TempleHeroRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHero\TempleHeroViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TempleHeroController extends Controller

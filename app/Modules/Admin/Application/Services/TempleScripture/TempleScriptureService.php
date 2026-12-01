@@ -2,14 +2,14 @@
 
 namespace App\Modules\Admin\Application\Services\TempleScripture;
 
-use App\Modules\Admin\Application\DTOs\TempleScripture\TempleScriptureDTO;
+use App\Models\TempleScripture as TempleScriptureModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\DTOs\TempleScripture\TempleScriptureDTO;
 use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureFile;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureImage;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
-use App\Models\TempleScripture as TempleScriptureModel;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;

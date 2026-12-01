@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\PrayerRequest;
 
-use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
 use Illuminate\Support\Facades\DB;
 
 class PrayerRequestService

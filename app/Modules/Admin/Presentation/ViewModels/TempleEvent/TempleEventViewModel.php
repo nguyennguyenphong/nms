@@ -2,7 +2,6 @@
 
 namespace App\Modules\Admin\Presentation\ViewModels\TempleEvent;
 
-use Carbon\Carbon;
 use JsonSerializable;
 
 class TempleEventViewModel implements JsonSerializable

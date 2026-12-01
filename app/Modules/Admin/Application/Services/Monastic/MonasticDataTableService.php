@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\Monastic;
 
-use App\Modules\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\MonasticRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
 use Illuminate\Http\Request;
 
 class MonasticDataTableService

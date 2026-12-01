@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\User;
 
-use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\UserRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 

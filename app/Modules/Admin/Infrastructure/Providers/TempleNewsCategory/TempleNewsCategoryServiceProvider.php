@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleNewsCategory;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNewsCategoryObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNewsCategoryRepositoryImpl;
 use App\Models\TempleNewsCategory;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNewsCategoryObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNewsCategoryRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleNewsCategoryServiceProvider extends ServiceProvider

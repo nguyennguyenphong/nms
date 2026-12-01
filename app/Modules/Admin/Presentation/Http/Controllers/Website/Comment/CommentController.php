@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Comment;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Comment\CreateCommentUseCase;
 use App\Modules\Admin\Application\UseCases\Comment\DeleteCommentUseCase;
 use App\Modules\Admin\Application\UseCases\Comment\GetAllCommentUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Comment\GetCommentDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Comment\UpdateCommentUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Comment\CommentRequest;
 use App\Modules\Admin\Presentation\ViewModels\Comment\CommentViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class CommentController extends Controller

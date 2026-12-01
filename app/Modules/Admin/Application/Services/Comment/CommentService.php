@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\Comment;
 
-use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use Illuminate\Support\Facades\DB;
 
 class CommentService

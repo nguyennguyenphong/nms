@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\PersonalAccessToken as PersonalAccessTokenModel;
+use App\Modules\Admin\Application\Contracts\Repositories\PersonalAccessTokenRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\PersonalAccessTokenRepositoryInterface;
-use App\Models\PersonalAccessToken as PersonalAccessTokenModel;
 use Carbon\Carbon;
 
 class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepositoryInterface

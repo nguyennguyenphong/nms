@@ -78,7 +78,7 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
             'updated_name' => $this->updated_name,
             'created_code' => $this->created_code,
             'updated_code' => $this->updated_code,
-            'parent_name' => $this->parent_name
+            'parent_name' => $this->parent_name,
         ];
     }
 

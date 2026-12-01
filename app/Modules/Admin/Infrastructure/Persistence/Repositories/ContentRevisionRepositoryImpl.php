@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\ContentRevision as ContentRevisionModel;
+use App\Modules\Admin\Application\Contracts\Repositories\ContentRevisionRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ContentRevision as ContentRevisionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\ContentRevisionRepositoryInterface;
-use App\Models\ContentRevision as ContentRevisionModel;
 use Carbon\Carbon;
 
 class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterface

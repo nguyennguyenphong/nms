@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\VolunteerAssignment;
 
-use App\Modules\Admin\Domain\Entities\VolunteerAssignment as VolunteerAssignmentEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerAssignmentRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\VolunteerAssignment as VolunteerAssignmentEntity;
 use Illuminate\Support\Facades\DB;
 
 class VolunteerAssignmentService

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleTag;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleTag\CreateTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\DeleteTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\GetAllTempleTagUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\TempleTag\GetTempleTagDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\UpdateTempleTagUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleTag\TempleTagRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleTag\TempleTagViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TempleTagController extends Controller

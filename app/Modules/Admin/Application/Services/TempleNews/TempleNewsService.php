@@ -2,14 +2,14 @@
 
 namespace App\Modules\Admin\Application\Services\TempleNews;
 
-use App\Modules\Admin\Application\DTOs\TempleNews\TempleNewsDTO;
+use App\Models\ContentSetting;
+use App\Models\TempleNews as TempleNewsModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\DTOs\TempleNews\TempleNewsDTO;
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInterface;
-use App\Models\ContentSetting;
-use App\Models\TempleNews as TempleNewsModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;

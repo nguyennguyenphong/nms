@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleAbbot;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleAbbotObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleAbbotRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleAbbotRepositoryImpl;
 use App\Models\TempleAbbot;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleAbbotRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleAbbotObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleAbbotRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleAbbotServiceProvider extends ServiceProvider

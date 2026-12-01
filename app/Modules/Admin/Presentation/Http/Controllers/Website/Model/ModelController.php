@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Model;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Model\CreateModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\DeleteModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\GetAllModelUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Model\GetModelDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Model\UpdateModelUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Model\ModelRequest;
 use App\Modules\Admin\Presentation\ViewModels\Model\ModelViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class ModelController extends Controller

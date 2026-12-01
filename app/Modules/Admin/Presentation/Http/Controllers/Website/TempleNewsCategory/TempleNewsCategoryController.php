@@ -2,6 +2,10 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNewsCategory;
 
+use App\Http\Controllers\Controller;
+use App\Models\TempleNews;
+use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryDataTableService;
+use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\CreateTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\DeleteTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetActiveTempleNewsCategoryUseCase;
@@ -15,10 +19,6 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNewsCategory\TempleNewsCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory\TempleNewsCategoryViewModel;
-use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryDataTableService;
-use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
-use App\Http\Controllers\Controller;
-use App\Models\TempleNews;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

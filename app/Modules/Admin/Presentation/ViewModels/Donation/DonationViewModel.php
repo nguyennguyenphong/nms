@@ -103,7 +103,7 @@ class DonationViewModel implements JsonSerializable
             'donor_email' => $this->donor_email,
             'is_anonymous' => (bool) $this->is_anonymous,
             'amount' => $this->amount,
-            'amount_formatted' => number_format((float) ($this->amount ?? 0), 0, ',', '.') . ' VNĐ',
+            'amount_formatted' => number_format((float) ($this->amount ?? 0), 0, ',', '.').' VNĐ',
             'currency' => $this->currency ?? 'VND',
             'payment_method' => $this->payment_method,
             'payment_method_label' => match ($this->payment_method) {

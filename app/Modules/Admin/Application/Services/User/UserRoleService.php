@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\User;
 
-use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInterface;
 use App\Models\Role;
+use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
 class UserRoleService

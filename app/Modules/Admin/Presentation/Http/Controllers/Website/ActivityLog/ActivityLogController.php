@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ActivityLog;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ActivityLog\CreateActivityLogUseCase;
 use App\Modules\Admin\Application\UseCases\ActivityLog\DeleteActivityLogUseCase;
 use App\Modules\Admin\Application\UseCases\ActivityLog\GetActivityLogDetailUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\ActivityLog\GetAllActivityLogUseCase;
 use App\Modules\Admin\Application\UseCases\ActivityLog\UpdateActivityLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ActivityLog\ActivityLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\ActivityLog\ActivityLogViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class ActivityLogController extends Controller

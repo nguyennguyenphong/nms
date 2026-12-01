@@ -2,11 +2,11 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Monastic as MonasticModel;
+use App\Modules\Admin\Application\Contracts\Repositories\MonasticRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Monastic as MonasticEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\MonasticRepositoryInterface;
-use App\Models\Monastic as MonasticModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;

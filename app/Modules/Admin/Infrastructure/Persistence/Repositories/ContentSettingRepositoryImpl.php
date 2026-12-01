@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\ContentSetting as ContentSettingModel;
+use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
-use App\Models\ContentSetting as ContentSettingModel;
 use Carbon\Carbon;
 
 class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface

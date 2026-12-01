@@ -2,9 +2,10 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplate;
 
-use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 abstract class TempleNotificationTemplateFormRequest extends BaseFormRequest
 {
@@ -84,7 +85,7 @@ abstract class TempleNotificationTemplateFormRequest extends BaseFormRequest
     public function after(): array
     {
         return [
-            function (\Illuminate\Validation\Validator $validator): void {
+            function (Validator $validator): void {
                 $declared = $this->input('variables', []);
                 $declared = is_array($declared) ? $declared : [];
                 $required = [];

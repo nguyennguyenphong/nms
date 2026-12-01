@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Faq as FaqModel;
+use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
-use App\Models\Faq as FaqModel;
 use Carbon\Carbon;
 
 class FaqRepositoryImpl implements FaqRepositoryInterface

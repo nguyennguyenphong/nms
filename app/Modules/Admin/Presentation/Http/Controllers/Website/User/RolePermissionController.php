@@ -2,14 +2,14 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
-use App\Modules\Admin\Presentation\Http\Requests\Permission\GantPermissionForRoleRequest;
-use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
-use App\Modules\Admin\Application\Services\PermissionRole\PermissionRoleService;
-use App\Modules\Admin\Application\Services\User\UserRoleService;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\PermissionRole\PermissionRoleService;
+use App\Modules\Admin\Application\Services\User\UserRoleService;
+use App\Modules\Admin\Presentation\Http\Requests\Permission\GantPermissionForRoleRequest;
+use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

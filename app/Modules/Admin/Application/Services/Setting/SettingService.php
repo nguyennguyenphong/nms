@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\Setting;
 
-use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
 use Illuminate\Support\Facades\DB;
 
 class SettingService

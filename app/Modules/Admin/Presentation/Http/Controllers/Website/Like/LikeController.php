@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Like;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Like\CreateLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\DeleteLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\GetAllLikeUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Like\GetLikeDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Like\UpdateLikeUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Like\LikeRequest;
 use App\Modules\Admin\Presentation\ViewModels\Like\LikeViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class LikeController extends Controller

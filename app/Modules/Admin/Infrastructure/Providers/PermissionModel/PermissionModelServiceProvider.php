@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\PermissionModel;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\PermissionModelObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\PermissionModelRepositoryImpl;
 use App\Models\PermissionModel;
+use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\PermissionModelObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\PermissionModelRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class PermissionModelServiceProvider extends ServiceProvider

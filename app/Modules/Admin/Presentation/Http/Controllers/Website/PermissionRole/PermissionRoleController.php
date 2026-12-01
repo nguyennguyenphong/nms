@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionRole;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PermissionRole\CreatePermissionRoleUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionRole\DeletePermissionRoleUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionRole\GetAllPermissionRoleUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\PermissionRole\GetPermissionRoleDetai
 use App\Modules\Admin\Application\UseCases\PermissionRole\UpdatePermissionRoleUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PermissionRole\PermissionRoleRequest;
 use App\Modules\Admin\Presentation\ViewModels\PermissionRole\PermissionRoleViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class PermissionRoleController extends Controller

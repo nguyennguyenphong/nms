@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\TempleGalleryCategory;
 
-use App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory\TempleGalleryCategoryViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory\TempleGalleryCategoryViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class TempleGalleryCategoryDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

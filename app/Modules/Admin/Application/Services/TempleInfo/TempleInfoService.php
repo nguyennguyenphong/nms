@@ -2,12 +2,12 @@
 
 namespace App\Modules\Admin\Application\Services\TempleInfo;
 
+use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleInfo\TempleInfoDTO;
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 

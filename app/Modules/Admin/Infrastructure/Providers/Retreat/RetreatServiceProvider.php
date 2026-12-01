@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\Retreat;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\RetreatObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\RetreatRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\RetreatRepositoryImpl;
 use App\Models\TempleRetreat;
+use App\Modules\Admin\Application\Contracts\Repositories\RetreatRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\RetreatObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\RetreatRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class RetreatServiceProvider extends ServiceProvider

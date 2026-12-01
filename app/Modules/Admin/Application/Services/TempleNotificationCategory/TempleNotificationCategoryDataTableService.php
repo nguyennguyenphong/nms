@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\TempleNotificationCategory;
 
-use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCategory\TempleNotificationCategoryViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCategory\TempleNotificationCategoryViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class TempleNotificationCategoryDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

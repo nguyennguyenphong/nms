@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\ContentSetting;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\ContentSettingObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\ContentSettingRepositoryImpl;
 use App\Models\ContentSetting;
+use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\ContentSettingObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\ContentSettingRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class ContentSettingServiceProvider extends ServiceProvider

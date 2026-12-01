@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleNotificationLog;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationLogObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationLogRepositoryImpl;
 use App\Models\TempleNotificationLog;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationLogObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationLogRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleNotificationLogServiceProvider extends ServiceProvider

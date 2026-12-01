@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\TempleEventCategory;
 
-use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventCategoryRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class TempleEventCategoryDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

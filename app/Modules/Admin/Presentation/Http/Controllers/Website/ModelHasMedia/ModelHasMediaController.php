@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ModelHasMedia;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\CreateModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\DeleteModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\GetAllModelHasMediaUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\ModelHasMedia\GetModelHasMediaDetailU
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\UpdateModelHasMediaUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ModelHasMedia\ModelHasMediaRequest;
 use App\Modules\Admin\Presentation\ViewModels\ModelHasMedia\ModelHasMediaViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class ModelHasMediaController extends Controller

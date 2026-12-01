@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Dashboard;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
 use App\Modules\Admin\Application\Services\Comment\CommentService;
@@ -17,7 +18,8 @@ use App\Modules\Admin\Application\Services\TempleNews\TempleNewsService;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\Services\VolunteerTeam\VolunteerTeamService;
-use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -267,7 +269,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-newspaper',
                 'color_class' => 'bg-primary-subtle text-primary',
                 'badge_label' => 'Tin tức',
-                'title' => 'Đăng tải bài viết: ' . $n->getTitle(),
+                'title' => 'Đăng tải bài viết: '.$n->getTitle(),
                 'link' => route('admin.temple-news.detail', $n->getCode()),
                 'user_name' => $n->getCreatedName() ?: 'Ban Biên Tập',
                 'time' => $n->getCreatedAt() ?: now(),
@@ -279,7 +281,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-chat-dots',
                 'color_class' => 'bg-warning-subtle text-warning-emphasis',
                 'badge_label' => 'Bình luận',
-                'title' => 'Độc giả gửi bình luận: "' . \Illuminate\Support\Str::limit($cm->getContent() ?: '', 45) . '"',
+                'title' => 'Độc giả gửi bình luận: "'.Str::limit($cm->getContent() ?: '', 45).'"',
                 'link' => route('admin.comment.list'),
                 'user_name' => $cm->getCreatedName() ?: 'Phật tử độc giả',
                 'time' => $cm->getCreatedAt() ?: now(),
@@ -292,7 +294,7 @@ class DashboardController extends Controller
                     'icon' => 'bi-calendar-event',
                     'color_class' => 'bg-success-subtle text-success',
                     'badge_label' => 'Sự kiện',
-                    'title' => 'Lên lịch sự kiện Phật sự: ' . $ev->getTitle(),
+                    'title' => 'Lên lịch sự kiện Phật sự: '.$ev->getTitle(),
                     'link' => route('admin.temple-event.detail', $ev->getCode()),
                     'user_name' => 'Ban Trị Sự',
                     'time' => $ev->getCreatedAt(),
@@ -301,13 +303,15 @@ class DashboardController extends Controller
         }
 
         usort($activities, function ($a, $b) {
-            $tA = $a['time'] instanceof \Carbon\Carbon ? $a['time']->timestamp : 0;
-            $tB = $b['time'] instanceof \Carbon\Carbon ? $b['time']->timestamp : 0;
+            $tA = $a['time'] instanceof Carbon ? $a['time']->timestamp : 0;
+            $tB = $b['time'] instanceof Carbon ? $b['time']->timestamp : 0;
+
             return $tB <=> $tA;
         });
 
         $recentActivities = array_map(function ($item) {
-            $item['time_ago'] = ($item['time'] instanceof \Carbon\Carbon) ? $item['time']->diffForHumans() : 'Vừa xong';
+            $item['time_ago'] = ($item['time'] instanceof Carbon) ? $item['time']->diffForHumans() : 'Vừa xong';
+
             return $item;
         }, array_slice($activities, 0, 15));
 
@@ -355,10 +359,6 @@ class DashboardController extends Controller
 
     /**
      * Compute user and buddhist registration analytics for multiple time intervals (7d, 30d, 90d, 1y).
-     *
-     * @param array $allUsers
-     * @param array $allBuddhists
-     * @return array
      */
     protected function computeUserRegistrationChartData(array $allUsers, array $allBuddhists): array
     {
@@ -426,7 +426,7 @@ class DashboardController extends Controller
         for ($i = 5; $i >= 0; $i--) {
             $startDate = $now->copy()->subDays(($i + 1) * 5 - 1);
             $endDate = $now->copy()->subDays($i * 5);
-            $label = $startDate->format('d/m') . ' - ' . $endDate->format('d/m');
+            $label = $startDate->format('d/m').' - '.$endDate->format('d/m');
 
             $uCount = 0;
             $bCount = 0;
@@ -453,7 +453,7 @@ class DashboardController extends Controller
         for ($i = 5; $i >= 0; $i--) {
             $startDate = $now->copy()->subDays(($i + 1) * 15 - 1);
             $endDate = $now->copy()->subDays($i * 15);
-            $label = $startDate->format('d/m') . ' - ' . $endDate->format('d/m');
+            $label = $startDate->format('d/m').' - '.$endDate->format('d/m');
 
             $uCount = 0;
             $bCount = 0;
@@ -479,7 +479,7 @@ class DashboardController extends Controller
 
         for ($i = 11; $i >= 0; $i--) {
             $monthDate = $now->copy()->subMonths($i);
-            $label = 'T' . $monthDate->format('m/y');
+            $label = 'T'.$monthDate->format('m/y');
 
             $uCount = 0;
             $bCount = 0;

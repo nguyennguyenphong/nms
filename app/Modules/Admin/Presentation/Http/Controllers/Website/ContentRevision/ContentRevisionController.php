@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentRevision;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentRevision\CreateContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\DeleteContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\GetAllContentRevisionUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\ContentRevision\GetContentRevisionDet
 use App\Modules\Admin\Application\UseCases\ContentRevision\UpdateContentRevisionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ContentRevision\ContentRevisionRequest;
 use App\Modules\Admin\Presentation\ViewModels\ContentRevision\ContentRevisionViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class ContentRevisionController extends Controller

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\MemorialTablet;
 
-use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use Illuminate\Support\Facades\DB;
 
 class MemorialTabletService

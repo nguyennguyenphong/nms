@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\Role;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\RoleObserver;
 use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\RoleObserver;
 use App\Modules\Admin\Infrastructure\Persistence\Repositories\RoleRepositoryImpl;
 // use App\Models\Role;
 use Illuminate\Support\ServiceProvider;

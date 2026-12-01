@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Page as PageModel;
+use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface;
-use App\Models\Page as PageModel;
 use Carbon\Carbon;
 
 class PageRepositoryImpl implements PageRepositoryInterface

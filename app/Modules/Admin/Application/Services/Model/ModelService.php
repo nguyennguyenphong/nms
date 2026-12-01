@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\Model;
 
-use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use Illuminate\Support\Facades\DB;
 
 class ModelService

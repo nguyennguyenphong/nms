@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\PasswordResetToken;
 
-use App\Modules\Admin\Domain\Entities\PasswordResetToken as PasswordResetTokenEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\PasswordResetTokenRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\PasswordResetToken as PasswordResetTokenEntity;
 use Illuminate\Support\Facades\DB;
 
 class PasswordResetTokenService

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerAssignment;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\CreateVolunteerAssignmentUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\DeleteVolunteerAssignmentUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\GetAllVolunteerAssignmentUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\VolunteerAssignment\GetVolunteerAssig
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\UpdateVolunteerAssignmentUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerAssignment\VolunteerAssignmentRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerAssignment\VolunteerAssignmentViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class VolunteerAssignmentController extends Controller

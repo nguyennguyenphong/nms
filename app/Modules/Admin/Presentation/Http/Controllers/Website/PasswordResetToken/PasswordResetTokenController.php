@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PasswordResetToken;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\CreatePasswordResetTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\DeletePasswordResetTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\GetAllPasswordResetTokenUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\PasswordResetToken\GetPasswordResetTo
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\UpdatePasswordResetTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PasswordResetToken\PasswordResetTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PasswordResetToken\PasswordResetTokenViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class PasswordResetTokenController extends Controller

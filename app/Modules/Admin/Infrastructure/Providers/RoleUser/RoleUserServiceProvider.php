@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\RoleUser;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\RoleUserObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\RoleUserRepositoryImpl;
 use App\Models\RoleUser;
+use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\RoleUserObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\RoleUserRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class RoleUserServiceProvider extends ServiceProvider

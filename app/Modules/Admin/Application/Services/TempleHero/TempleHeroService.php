@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\TempleHero;
 
-use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleHeroRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
 use Illuminate\Support\Facades\DB;
 
 class TempleHeroService

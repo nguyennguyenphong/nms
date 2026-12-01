@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentSetting;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentSetting\CreateContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\DeleteContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\GetAllContentSettingUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\ContentSetting\GetContentSettingDetai
 use App\Modules\Admin\Application\UseCases\ContentSetting\UpdateContentSettingUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ContentSetting\ContentSettingRequest;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class ContentSettingController extends Controller

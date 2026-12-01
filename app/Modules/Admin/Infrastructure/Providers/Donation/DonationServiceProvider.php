@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\Donation;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\DonationObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\DonationRepositoryImpl;
 use App\Models\Donation;
+use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\DonationObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\DonationRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class DonationServiceProvider extends ServiceProvider

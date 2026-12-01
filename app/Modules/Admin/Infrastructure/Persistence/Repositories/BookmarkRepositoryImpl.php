@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Bookmark as BookmarkModel;
+use App\Modules\Admin\Application\Contracts\Repositories\BookmarkRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\BookmarkRepositoryInterface;
-use App\Models\Bookmark as BookmarkModel;
 use Carbon\Carbon;
 
 class BookmarkRepositoryImpl implements BookmarkRepositoryInterface

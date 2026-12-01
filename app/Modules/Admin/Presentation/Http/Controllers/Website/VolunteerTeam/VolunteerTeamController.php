@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeam;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\CreateVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\DeleteVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\GetAllVolunteerTeamUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\VolunteerTeam\GetVolunteerTeamDetailU
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\UpdateVolunteerTeamUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeam\VolunteerTeamRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerTeam\VolunteerTeamViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class VolunteerTeamController extends Controller

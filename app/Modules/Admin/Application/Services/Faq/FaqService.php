@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\Faq;
 
-use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use Illuminate\Support\Facades\DB;
 
 class FaqService

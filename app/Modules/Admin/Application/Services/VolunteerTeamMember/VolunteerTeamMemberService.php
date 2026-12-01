@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\VolunteerTeamMember;
 
-use App\Modules\Admin\Domain\Entities\VolunteerTeamMember as VolunteerTeamMemberEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\VolunteerTeamMember as VolunteerTeamMemberEntity;
 use Illuminate\Support\Facades\DB;
 
 class VolunteerTeamMemberService

@@ -2,6 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScripture;
 
+use App\Http\Controllers\Controller;
+use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
+use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureDataTableService;
 use App\Modules\Admin\Application\UseCases\TempleScripture\CreateTempleScriptureUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\DeleteTempleScriptureUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\GetAllTempleScriptureUseCase;
@@ -13,10 +16,6 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleScripture\TempleScriptureRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleScripture\TempleScriptureViewModel;
-use App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory\TempleScriptureCategoryViewModel;
-use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureDataTableService;
-use App\Http\Controllers\Controller;
-use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -192,7 +191,6 @@ class TempleScriptureController extends Controller
                 ]);
         }
     }
-
 
     /**
      * Update the specified temple scripture in storage with optimistic locking (PUT).

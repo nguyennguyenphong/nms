@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\EventRegistration;
 
-use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use Illuminate\Support\Facades\DB;
 
 class EventRegistrationService

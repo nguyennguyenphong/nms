@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Role as RoleModel;
+use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface;
-use App\Models\Role as RoleModel;
 use Carbon\Carbon;
 
 class RoleRepositoryImpl implements RoleRepositoryInterface

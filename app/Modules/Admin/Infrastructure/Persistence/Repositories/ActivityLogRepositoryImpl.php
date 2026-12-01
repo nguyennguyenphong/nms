@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\ActivityLog as ActivityLogModel;
+use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
-use App\Models\ActivityLog as ActivityLogModel;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 

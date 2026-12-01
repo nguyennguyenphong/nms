@@ -12,4 +12,3 @@ Route::prefix('temple-scripture')->as('temple-scripture.')->group(function () {
     Route::get('{code}/delete', [TempleScriptureController::class, 'confirmDelete'])->name('confirmDelete');
     Route::delete('{code}', [TempleScriptureController::class, 'destroy'])->name('delete');
 });
-

@@ -2,12 +2,13 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\DonationFund as DonationFundModel;
+use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
-use App\Models\DonationFund as DonationFundModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 /**
  * Implementation of DonationFundRepositoryInterface using Eloquent ORM.
@@ -161,8 +162,8 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
                     ->orWhere('created_at', 'like', $search)
                     ->orWhere('updated_at', 'like', $search);
 
-                $normalized = \Illuminate\Support\Str::lower($rawSearch);
-                $ascii = \Illuminate\Support\Str::ascii($normalized);
+                $normalized = Str::lower($rawSearch);
+                $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
                     $q->orWhere('is_active', 1);

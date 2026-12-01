@@ -2,13 +2,13 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PolicyTerm;
 
+use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Modules\Admin\Application\UseCases\Page\CreatePageUseCase;
 use App\Modules\Admin\Application\UseCases\Page\GetPageDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Page\UpdatePageUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\ViewModels\Page\PageViewModel;
-use App\Http\Controllers\Controller;
-use App\Models\Page;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

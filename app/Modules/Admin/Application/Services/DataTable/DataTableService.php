@@ -2,7 +2,6 @@
 
 namespace App\Modules\Admin\Application\Services\DataTable;
 
-use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,15 +18,25 @@ use Illuminate\Support\Str;
 class DataTableService
 {
     protected ?Builder $query = null;
+
     protected ?int $totalRecords = null;
+
     protected array $searchableColumns = [];
+
     protected array $searchableRelations = [];
+
     protected array $searchableDates = [];
+
     protected array $searchableNumbers = [];
+
     protected array $searchableEnums = [];
+
     protected array $allowedSorts = ['id'];
+
     protected string $defaultSortBy = 'id';
+
     protected string $defaultSortDir = 'desc';
+
     protected ?Closure $transformer = null;
 
     /**
@@ -44,9 +53,6 @@ class DataTableService
     /**
      * Format an existing paginator into the standardized enterprise DataTable payload.
      *
-     * @param  LengthAwarePaginator  $paginator
-     * @param  int|null  $totalRecords
-     * @param  Closure|null  $transformer
      * @return array<string, mixed>
      */
     public function fromPaginator(LengthAwarePaginator $paginator, ?int $totalRecords = null, ?Closure $transformer = null): array
@@ -147,8 +153,6 @@ class DataTableService
      * Configure allowed sortable column whitelist.
      *
      * @param  array<int, string>  $columns
-     * @param  string  $defaultBy
-     * @param  string  $defaultDir
      */
     public function allowedSorts(array $columns, string $defaultBy = 'id', string $defaultDir = 'desc'): self
     {
@@ -173,7 +177,6 @@ class DataTableService
      * Normalize request parameters, apply all search, sort, and pagination filters,
      * and return standard DataTable payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

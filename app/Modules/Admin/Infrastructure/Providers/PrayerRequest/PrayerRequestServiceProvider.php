@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\PrayerRequest;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\PrayerRequestObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\PrayerRequestRepositoryImpl;
 use App\Models\PrayerRequest;
+use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\PrayerRequestObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\PrayerRequestRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class PrayerRequestServiceProvider extends ServiceProvider

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\Taggable;
 
-use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
 use Illuminate\Support\Facades\DB;
 
 class TaggableService

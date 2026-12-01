@@ -2,6 +2,14 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\CharityActivity;
 
+use App\Http\Controllers\Controller;
+use App\Models\DonationFund;
+use App\Models\ExportTemplate;
+use App\Models\Model as ModelRegistry;
+use App\Models\TempleInfo;
+use App\Models\TempleTag;
+use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityDataTableService;
+use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
 use App\Modules\Admin\Application\UseCases\CharityActivity\CreateCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\DeleteCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\GetAllCharityActivityUseCase;
@@ -16,14 +24,6 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
 use App\Modules\Admin\Presentation\ViewModels\CharityActivity\CharityActivityViewModel;
-use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityDataTableService;
-use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
-use App\Http\Controllers\Controller;
-use App\Models\DonationFund;
-use App\Models\ExportTemplate;
-use App\Models\Model as ModelRegistry;
-use App\Models\TempleInfo;
-use App\Models\TempleTag;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -434,7 +434,7 @@ class CharityActivityController extends Controller
         foreach ($funds as $fund) {
             $isInactive = (int) $fund->is_active === 0;
             $options[] = [
-                'label' => $fund->fund_name . ($isInactive ? ' (Đang ẩn)' : ''),
+                'label' => $fund->fund_name.($isInactive ? ' (Đang ẩn)' : ''),
                 'value' => $fund->id,
             ];
         }

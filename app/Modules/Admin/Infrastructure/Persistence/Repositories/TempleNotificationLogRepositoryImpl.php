@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleNotificationLog as TempleNotificationLogModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
-use App\Models\TempleNotificationLog as TempleNotificationLogModel;
 use Carbon\Carbon;
 
 class TempleNotificationLogRepositoryImpl implements TempleNotificationLogRepositoryInterface

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
-use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use App\Models\TempleInfo;
+use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use Illuminate\Support\Facades\Cache;
 
 class TempleInfoObserver

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RoleUser;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\RoleUser\CreateRoleUserUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\DeleteRoleUserUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\GetAllRoleUserUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\RoleUser\GetRoleUserDetailUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\UpdateRoleUserUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\RoleUser\RoleUserRequest;
 use App\Modules\Admin\Presentation\ViewModels\RoleUser\RoleUserViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class RoleUserController extends Controller

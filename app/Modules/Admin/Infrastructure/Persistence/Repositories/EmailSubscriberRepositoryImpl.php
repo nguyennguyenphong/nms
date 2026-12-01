@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\EmailSubscriber as EmailSubscriberModel;
+use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
-use App\Models\EmailSubscriber as EmailSubscriberModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

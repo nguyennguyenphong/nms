@@ -2,11 +2,12 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleGallery;
+use App\Models\TempleGalleryCategory as TempleGalleryCategoryModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
-use App\Models\TempleGalleryCategory as TempleGalleryCategoryModel;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryRepositoryInterface
@@ -209,7 +210,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
     public function getAssociatedGalleries(int $categoryId): array
     {
-        return \App\Models\TempleGallery::query()
+        return TempleGallery::query()
             ->where('gallery_category_id', $categoryId)
             ->get(['title', 'code'])
             ->toArray();

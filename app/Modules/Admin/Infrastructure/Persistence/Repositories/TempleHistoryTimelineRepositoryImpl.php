@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleHistoryTimeline as TempleHistoryTimelineModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleHistoryTimelineRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleHistoryTimelineRepositoryInterface;
-use App\Models\TempleHistoryTimeline as TempleHistoryTimelineModel;
 use Carbon\Carbon;
 
 class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineRepositoryInterface

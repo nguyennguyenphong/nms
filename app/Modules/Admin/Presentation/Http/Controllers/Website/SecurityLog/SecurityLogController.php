@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\SecurityLog\CreateSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\DeleteSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\GetAllSecurityLogUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\SecurityLog\GetSecurityLogDetailUseCa
 use App\Modules\Admin\Application\UseCases\SecurityLog\UpdateSecurityLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\SecurityLog\SecurityLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\SecurityLog\SecurityLogViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class SecurityLogController extends Controller

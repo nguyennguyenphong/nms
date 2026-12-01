@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
 use App\Models\Cache;
 use App\Models\CacheLock;
 use App\Models\FailedJob;
@@ -10,6 +9,7 @@ use App\Models\PasswordResetToken;
 use App\Models\PersonalAccessToken;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;

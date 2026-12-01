@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleAchievement;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleAchievementObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleAchievementRepositoryImpl;
 use App\Models\TempleAchievement;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleAchievementObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleAchievementRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleAchievementServiceProvider extends ServiceProvider

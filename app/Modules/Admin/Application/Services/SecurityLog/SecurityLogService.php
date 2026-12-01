@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\SecurityLog;
 
-use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use Illuminate\Support\Facades\DB;
 
 class SecurityLogService

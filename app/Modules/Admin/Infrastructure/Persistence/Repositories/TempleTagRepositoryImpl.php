@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleTag as TempleTagModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleTagRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleTagRepositoryInterface;
-use App\Models\TempleTag as TempleTagModel;
 use Carbon\Carbon;
 
 class TempleTagRepositoryImpl implements TempleTagRepositoryInterface

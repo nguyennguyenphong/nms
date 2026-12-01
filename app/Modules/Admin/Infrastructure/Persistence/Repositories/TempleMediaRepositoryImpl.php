@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleMedia as TempleMediaModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryInterface;
-use App\Models\TempleMedia as TempleMediaModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNews;
 
-use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Models\TempleNews;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;

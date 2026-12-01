@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Taggable;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Taggable\CreateTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\DeleteTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\GetAllTaggableUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Taggable\GetTaggableDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\UpdateTaggableUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Taggable\TaggableRequest;
 use App\Modules\Admin\Presentation\ViewModels\Taggable\TaggableViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TaggableController extends Controller

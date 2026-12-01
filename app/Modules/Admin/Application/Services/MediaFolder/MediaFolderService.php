@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\MediaFolder;
 
-use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\MediaFolderRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 

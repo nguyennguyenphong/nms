@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\Permission;
 
+use App\Modules\Admin\Application\Contracts\Repositories\PermissionRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Permission as PermissionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\PermissionRepositoryInterface;
 
 class PermissionService
 {

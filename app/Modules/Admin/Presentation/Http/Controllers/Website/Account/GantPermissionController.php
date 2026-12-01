@@ -2,12 +2,12 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Account;
 
-use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
-use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
 use App\Http\Controllers\Controller;
 use App\Models\Permissions;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
+use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;

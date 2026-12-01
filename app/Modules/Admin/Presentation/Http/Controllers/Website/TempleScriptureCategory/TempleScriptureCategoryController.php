@@ -2,6 +2,11 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScriptureCategory;
 
+use App\Http\Controllers\Controller;
+use App\Models\TempleScripture;
+use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
+use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryDataTableService;
+use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
 use App\Modules\Admin\Application\UseCases\TempleScriptureCategory\CreateTempleScriptureCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScriptureCategory\DeleteTempleScriptureCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScriptureCategory\GetAllTempleScriptureCategoryUseCase;
@@ -12,11 +17,6 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleScriptureCategory\TempleScriptureCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory\TempleScriptureCategoryViewModel;
-use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryDataTableService;
-use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
-use App\Http\Controllers\Controller;
-use App\Models\TempleScripture;
-use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -165,7 +165,6 @@ class TempleScriptureCategoryController extends Controller
                 ]);
         }
     }
-
 
     /**
      * Update the specified temple scripture category in storage with optimistic locking (PUT).

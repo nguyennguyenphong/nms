@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\TempleNotificationLog;
 
-use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
 use Illuminate\Support\Facades\DB;
 
 class TempleNotificationLogService

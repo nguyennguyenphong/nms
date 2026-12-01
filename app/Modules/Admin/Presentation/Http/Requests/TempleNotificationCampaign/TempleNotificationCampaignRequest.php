@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign;
 
-use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Models\TempleNotificationCampaign;
 use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Support\HtmlContentSanitizer;
 use Illuminate\Validation\Rule;
 

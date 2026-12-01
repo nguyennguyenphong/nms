@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleInfo;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleInfoObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleInfoRepositoryImpl;
 use App\Models\TempleInfo;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleInfoObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleInfoRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleInfoServiceProvider extends ServiceProvider

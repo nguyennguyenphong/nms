@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\EventRegistration;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\EventRegistration\CreateEventRegistrationUseCase;
 use App\Modules\Admin\Application\UseCases\EventRegistration\DeleteEventRegistrationUseCase;
 use App\Modules\Admin\Application\UseCases\EventRegistration\GetAllEventRegistrationUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\EventRegistration\GetEventRegistratio
 use App\Modules\Admin\Application\UseCases\EventRegistration\UpdateEventRegistrationUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\EventRegistration\EventRegistrationRequest;
 use App\Modules\Admin\Presentation\ViewModels\EventRegistration\EventRegistrationViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class EventRegistrationController extends Controller

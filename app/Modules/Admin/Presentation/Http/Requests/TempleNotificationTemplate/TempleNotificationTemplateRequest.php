@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplate;
 
-use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 

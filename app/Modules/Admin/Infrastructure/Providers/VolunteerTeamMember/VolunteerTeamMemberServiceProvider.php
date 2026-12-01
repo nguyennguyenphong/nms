@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\VolunteerTeamMember;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\VolunteerTeamMemberObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\VolunteerTeamMemberRepositoryImpl;
 use App\Models\VolunteerTeamMember;
+use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\VolunteerTeamMemberObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\VolunteerTeamMemberRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class VolunteerTeamMemberServiceProvider extends ServiceProvider

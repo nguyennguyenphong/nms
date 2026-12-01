@@ -2,11 +2,11 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleScripture as TempleScriptureModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
-use App\Models\TempleScripture as TempleScriptureModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

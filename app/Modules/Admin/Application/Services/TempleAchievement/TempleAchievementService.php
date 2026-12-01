@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\TempleAchievement;
 
-use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
 use Illuminate\Support\Facades\DB;
 
 class TempleAchievementService

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permission;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Permission\CreatePermissionUseCase;
 use App\Modules\Admin\Application\UseCases\Permission\DeletePermissionUseCase;
 use App\Modules\Admin\Application\UseCases\Permission\GetAllPermissionUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Permission\GetPermissionDetailUseCase
 use App\Modules\Admin\Application\UseCases\Permission\UpdatePermissionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;
 use App\Modules\Admin\Presentation\ViewModels\Permission\PermissionViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class PermissionController extends Controller

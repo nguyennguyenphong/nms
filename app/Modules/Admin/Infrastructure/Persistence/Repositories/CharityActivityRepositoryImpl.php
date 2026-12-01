@@ -2,11 +2,11 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\CharityActivity as CharityActivityModel;
+use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
-use App\Models\CharityActivity as CharityActivityModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\PermissionModel as PermissionModelModel;
+use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
-use App\Models\PermissionModel as PermissionModelModel;
 use Carbon\Carbon;
 
 class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterface

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\TempleTag;
 
-use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleTagRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
 use Illuminate\Support\Facades\DB;
 
 class TempleTagService

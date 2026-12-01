@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Comment as CommentModel;
+use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterface;
-use App\Models\Comment as CommentModel;
 use Carbon\Carbon;
 
 class CommentRepositoryImpl implements CommentRepositoryInterface

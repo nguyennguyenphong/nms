@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\Like;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\LikeObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\LikeRepositoryImpl;
 use App\Models\Like;
+use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\LikeObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\LikeRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class LikeServiceProvider extends ServiceProvider

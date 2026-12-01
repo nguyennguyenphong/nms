@@ -12,4 +12,3 @@ Route::prefix('temple-scripture-category')->as('temple-scripture-category.')->gr
     Route::get('{code}/delete', [TempleScriptureCategoryController::class, 'confirmDelete'])->name('confirmDelete');
     Route::delete('{code}', [TempleScriptureCategoryController::class, 'destroy'])->name('delete');
 });
-

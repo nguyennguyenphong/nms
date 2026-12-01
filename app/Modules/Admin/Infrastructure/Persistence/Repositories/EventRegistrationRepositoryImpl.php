@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\EventRegistration as EventRegistrationModel;
+use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationRepositoryInterface;
-use App\Models\EventRegistration as EventRegistrationModel;
 use Carbon\Carbon;
 
 class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInterface

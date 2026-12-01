@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\TempleNotificationCampaign;
 
-use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampaignRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
 use Illuminate\Http\Request;
 
 class TempleNotificationCampaignDataTableService

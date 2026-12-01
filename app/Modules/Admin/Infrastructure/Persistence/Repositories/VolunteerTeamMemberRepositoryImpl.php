@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\VolunteerTeamMember as VolunteerTeamMemberModel;
+use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\VolunteerTeamMember as VolunteerTeamMemberEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
-use App\Models\VolunteerTeamMember as VolunteerTeamMemberModel;
 use Carbon\Carbon;
 
 class VolunteerTeamMemberRepositoryImpl implements VolunteerTeamMemberRepositoryInterface

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Application\Services\ContentSetting;
 
-use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use Illuminate\Support\Str;
 
 class ContentSettingService

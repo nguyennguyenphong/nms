@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHistoryTimeline;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\CreateTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\DeleteTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\GetAllTempleHistoryTimelineUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\GetTempleHistor
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\UpdateTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHistoryTimeline\TempleHistoryTimelineRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHistoryTimeline\TempleHistoryTimelineViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TempleHistoryTimelineController extends Controller

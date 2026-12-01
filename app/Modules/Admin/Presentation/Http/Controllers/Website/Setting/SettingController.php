@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Setting;
 
-use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\MemorialTablet as MemorialTabletModel;
+use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositoryInterface;
-use App\Models\MemorialTablet as MemorialTabletModel;
 use Carbon\Carbon;
 
 class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface

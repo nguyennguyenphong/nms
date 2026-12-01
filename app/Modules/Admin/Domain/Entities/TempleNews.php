@@ -257,37 +257,168 @@ class TempleNews
     }
 
     // Getters
-    public function getId(): ?int { return $this->id; }
-    public function getCode(): ?string { return $this->code; }
-    public function getCategoryId(): int { return $this->category_id; }
-    public function getTitle(): string { return $this->title; }
-    public function getSlug(): ?string { return $this->slug; }
-    public function getSummary(): string { return $this->summary; }
-    public function getContent(): string { return $this->content; }
-    public function getVideoUrl(): ?string { return $this->video_url; }
-    public function getAuthorId(): ?int { return $this->author_id; }
-    public function getPriorityLevel(): int { return $this->priority_level; }
-    public function getViewCount(): int { return $this->view_count; }
-    public function getShareCount(): int { return $this->share_count; }
-    public function getCommentCount(): int { return $this->comment_count; }
-    public function getLikeCount(): int { return $this->like_count; }
-    public function getStatus(): string { return $this->status; }
-    public function getPublishedAt(): ?Carbon { return $this->published_at; }
-    public function getThumbnail(): ?string { return $this->thumbnail; }
-    public function getBanner(): ?string { return $this->banner; }
-    public function getContentSetting(): ?array { return $this->content_setting; }
-    public function getVersion(): int { return $this->version; }
-    public function getDeletedAt(): ?Carbon { return $this->deleted_at; }
-    public function getCreatedAt(): ?Carbon { return $this->created_at; }
-    public function getUpdatedAt(): ?Carbon { return $this->updated_at; }
-    public function getCreatedBy(): ?int { return $this->created_by; }
-    public function getUpdatedBy(): ?int { return $this->updated_by; }
-    public function getCreatedName(): ?string { return $this->created_name; }
-    public function getCreatedCode(): ?string { return $this->created_code; }
-    public function getUpdatedName(): ?string { return $this->updated_name; }
-    public function getUpdatedCode(): ?string { return $this->updated_code; }
-    public function getCategoryName(): ?string { return $this->category_name; }
-    public function getCategoryCode(): ?string { return $this->category_code; }
-    public function getAuthorName(): ?string { return $this->author_name; }
-    public function getAuthorCode(): ?string { return $this->author_code; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    public function getCategoryId(): int
+    {
+        return $this->category_id;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function getSummary(): string
+    {
+        return $this->summary;
+    }
+
+    public function getContent(): string
+    {
+        return $this->content;
+    }
+
+    public function getVideoUrl(): ?string
+    {
+        return $this->video_url;
+    }
+
+    public function getAuthorId(): ?int
+    {
+        return $this->author_id;
+    }
+
+    public function getPriorityLevel(): int
+    {
+        return $this->priority_level;
+    }
+
+    public function getViewCount(): int
+    {
+        return $this->view_count;
+    }
+
+    public function getShareCount(): int
+    {
+        return $this->share_count;
+    }
+
+    public function getCommentCount(): int
+    {
+        return $this->comment_count;
+    }
+
+    public function getLikeCount(): int
+    {
+        return $this->like_count;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function getPublishedAt(): ?Carbon
+    {
+        return $this->published_at;
+    }
+
+    public function getThumbnail(): ?string
+    {
+        return $this->thumbnail;
+    }
+
+    public function getBanner(): ?string
+    {
+        return $this->banner;
+    }
+
+    public function getContentSetting(): ?array
+    {
+        return $this->content_setting;
+    }
+
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    public function getDeletedAt(): ?Carbon
+    {
+        return $this->deleted_at;
+    }
+
+    public function getCreatedAt(): ?Carbon
+    {
+        return $this->created_at;
+    }
+
+    public function getUpdatedAt(): ?Carbon
+    {
+        return $this->updated_at;
+    }
+
+    public function getCreatedBy(): ?int
+    {
+        return $this->created_by;
+    }
+
+    public function getUpdatedBy(): ?int
+    {
+        return $this->updated_by;
+    }
+
+    public function getCreatedName(): ?string
+    {
+        return $this->created_name;
+    }
+
+    public function getCreatedCode(): ?string
+    {
+        return $this->created_code;
+    }
+
+    public function getUpdatedName(): ?string
+    {
+        return $this->updated_name;
+    }
+
+    public function getUpdatedCode(): ?string
+    {
+        return $this->updated_code;
+    }
+
+    public function getCategoryName(): ?string
+    {
+        return $this->category_name;
+    }
+
+    public function getCategoryCode(): ?string
+    {
+        return $this->category_code;
+    }
+
+    public function getAuthorName(): ?string
+    {
+        return $this->author_name;
+    }
+
+    public function getAuthorCode(): ?string
+    {
+        return $this->author_code;
+    }
 }

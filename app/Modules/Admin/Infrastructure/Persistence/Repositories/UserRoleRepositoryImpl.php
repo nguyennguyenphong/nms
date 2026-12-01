@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
-use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
-use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInterface;
 use App\Models\Role;
+use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use Illuminate\Support\Facades\DB;
 
 class UserRoleRepositoryImpl implements UserRoleRepositoryInterface

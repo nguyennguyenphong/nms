@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationLog;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\CreateTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\DeleteTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetAllTempleNotificationLogUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetTempleNotifi
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\UpdateTempleNotificationLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationLog\TempleNotificationLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationLog\TempleNotificationLogViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TempleNotificationLogController extends Controller

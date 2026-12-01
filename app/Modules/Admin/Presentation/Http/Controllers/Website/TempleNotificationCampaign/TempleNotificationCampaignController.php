@@ -2,6 +2,11 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCampaign;
 
+use App\Http\Controllers\Controller;
+use App\Models\TempleNotificationCategory;
+use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignDataTableService;
+use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\CreateTempleNotificationCampaignUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\GetAllTempleNotificationCampaignUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\GetTempleNotificationCampaignDetailUseCase;
@@ -10,11 +15,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign\TempleNotificationCampaignRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignDetailViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
-use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignDataTableService;
-use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
-use App\Http\Controllers\Controller;
-use App\Models\TempleNotificationCategory;
-use App\Models\TempleNotificationTemplate;
 use App\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -44,8 +44,6 @@ class TempleNotificationCampaignController extends Controller
 
     /**
      * Display a listing of the campaigns with pagination, filters, and statistics.
-     *
-     * @return View|JsonResponse
      */
     public function index(Request $request): View|JsonResponse
     {

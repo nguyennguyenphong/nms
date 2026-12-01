@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Setting as SettingModel;
+use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
-use App\Models\Setting as SettingModel;
 use Carbon\Carbon;
 
 class SettingRepositoryImpl implements SettingRepositoryInterface

@@ -2,11 +2,11 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleMenu;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleMenuObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleMenuRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleMenuRepositoryImpl;
-use App\Modules\Admin\Application\Services\TempleMenu\TempleMenuService;
 use App\Models\TempleMenu;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleMenuRepositoryInterface;
+use App\Modules\Admin\Application\Services\TempleMenu\TempleMenuService;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleMenuObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleMenuRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleMenuServiceProvider extends ServiceProvider

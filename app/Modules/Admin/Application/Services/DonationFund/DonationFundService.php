@@ -2,13 +2,14 @@
 
 namespace App\Modules\Admin\Application\Services\DonationFund;
 
+use App\Models\Donation;
+use App\Models\DonationFund as DonationFundModel;
+use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\DonationFund\DonationFundDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
-use App\Models\DonationFund as DonationFundModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -180,10 +181,10 @@ class DonationFundService
             }
 
             // Cascade soft delete to associated donations
-            \App\Models\Donation::query()
+            Donation::query()
                 ->where('fund_id', $entity->getId())
                 ->get()
-                ->each(fn (\App\Models\Donation $donation) => $donation->delete());
+                ->each(fn (Donation $donation) => $donation->delete());
 
             return $this->repository->delete($code);
         });

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\UserSession as UserSessionModel;
+use App\Modules\Admin\Application\Contracts\Repositories\UserSessionRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\UserSessionRepositoryInterface;
-use App\Models\UserSession as UserSessionModel;
 use Carbon\Carbon;
 
 class UserSessionRepositoryImpl implements UserSessionRepositoryInterface

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNews;
 
+use App\Http\Controllers\Controller;
+use App\Modules\Admin\Application\Services\TempleNews\TempleNewsDataTableService;
 use App\Modules\Admin\Application\UseCases\TempleNews\CreateTempleNewsUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNews\DeleteTempleNewsUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNews\GetAllTempleNewsUseCase;
@@ -17,8 +19,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNews\TempleNewsRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNews\TempleNewsViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory\TempleNewsCategoryViewModel;
-use App\Modules\Admin\Application\Services\TempleNews\TempleNewsDataTableService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

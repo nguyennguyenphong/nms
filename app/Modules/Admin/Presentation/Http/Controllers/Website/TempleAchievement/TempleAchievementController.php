@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAchievement;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\CreateTempleAchievementUseCase;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\DeleteTempleAchievementUseCase;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\GetAllTempleAchievementUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\TempleAchievement\GetTempleAchievemen
 use App\Modules\Admin\Application\UseCases\TempleAchievement\UpdateTempleAchievementUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAchievement\TempleAchievementRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAchievement\TempleAchievementViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class TempleAchievementController extends Controller

@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\RetreatCategory;
 
-use App\Modules\Admin\Presentation\ViewModels\RetreatCategory\RetreatCategoryViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\RetreatCategoryRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\RetreatCategory\RetreatCategoryViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class RetreatCategoryDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Account;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Commands\SyncPermissions;
 use App\Modules\Admin\Infrastructure\Logging\ActivityLogger;
-use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 

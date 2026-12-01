@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\TempleScripture;
 
-use App\Modules\Admin\Presentation\ViewModels\TempleScripture\TempleScriptureViewModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Presentation\ViewModels\TempleScripture\TempleScriptureViewModel;
 use Illuminate\Http\Request;
 
 /**
@@ -21,7 +21,6 @@ class TempleScriptureDataTableService
     /**
      * Handle datatable request and return structured data payload.
      *
-     * @param  Request  $request
      * @return array<string, mixed>
      */
     public function handle(Request $request): array

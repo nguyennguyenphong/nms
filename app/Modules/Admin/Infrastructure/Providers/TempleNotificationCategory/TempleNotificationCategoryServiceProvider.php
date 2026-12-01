@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\TempleNotificationCategory;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationCategoryObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationCategoryRepositoryImpl;
 use App\Models\TempleNotificationCategory;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\TempleNotificationCategoryObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\TempleNotificationCategoryRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class TempleNotificationCategoryServiceProvider extends ServiceProvider

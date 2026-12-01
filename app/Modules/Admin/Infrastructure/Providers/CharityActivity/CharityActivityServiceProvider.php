@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\CharityActivity;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\CharityActivityObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\CharityActivityRepositoryImpl;
 use App\Models\CharityActivity;
+use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\CharityActivityObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\CharityActivityRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 /**

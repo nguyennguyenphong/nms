@@ -2,7 +2,6 @@
 
 namespace App\Modules\Admin\Domain\Entities;
 
-use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Carbon\Carbon;
 
 class TempleNotificationCategory

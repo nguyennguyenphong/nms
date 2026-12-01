@@ -2,9 +2,9 @@
 
 namespace App\Modules\Admin\Application\Services\ActivityLog;
 
+use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
-use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 
 class ActivityLogService

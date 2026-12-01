@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PrayerRequest;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\CreatePrayerRequestUseCase;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\DeletePrayerRequestUseCase;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\GetAllPrayerRequestUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\PrayerRequest\GetPrayerRequestDetailU
 use App\Modules\Admin\Application\UseCases\PrayerRequest\UpdatePrayerRequestUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PrayerRequest\PrayerRequestRequest;
 use App\Modules\Admin\Presentation\ViewModels\PrayerRequest\PrayerRequestViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class PrayerRequestController extends Controller

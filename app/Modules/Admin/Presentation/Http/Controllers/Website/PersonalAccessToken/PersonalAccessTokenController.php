@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PersonalAccessToken;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\CreatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\DeletePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetAllPersonalAccessTokenUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetPersonalAccess
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\UpdatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PersonalAccessToken\PersonalAccessTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PersonalAccessToken\PersonalAccessTokenViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class PersonalAccessTokenController extends Controller

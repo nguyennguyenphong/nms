@@ -2,11 +2,12 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleGallery as TempleGalleryModel;
+use App\Models\TempleGalleryItem;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
-use App\Models\TempleGallery as TempleGalleryModel;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
@@ -208,7 +209,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 
     public function getItemsCount(int $galleryId): int
     {
-        return \App\Models\TempleGalleryItem::query()
+        return TempleGalleryItem::query()
             ->where('gallery_id', $galleryId)
             ->count();
     }

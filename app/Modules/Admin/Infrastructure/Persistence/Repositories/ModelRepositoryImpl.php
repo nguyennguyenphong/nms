@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\Model as ModelModel;
+use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterface;
-use App\Models\Model as ModelModel;
 use Carbon\Carbon;
 
 class ModelRepositoryImpl implements ModelRepositoryInterface

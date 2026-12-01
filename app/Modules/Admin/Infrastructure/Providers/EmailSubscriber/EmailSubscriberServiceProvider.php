@@ -2,10 +2,10 @@
 
 namespace App\Modules\Admin\Infrastructure\Providers\EmailSubscriber;
 
-use App\Modules\Admin\Infrastructure\Persistence\Observers\EmailSubscriberObserver;
-use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
-use App\Modules\Admin\Infrastructure\Persistence\Repositories\EmailSubscriberRepositoryImpl;
 use App\Models\EmailSubscriber;
+use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
+use App\Modules\Admin\Infrastructure\Persistence\Observers\EmailSubscriberObserver;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\EmailSubscriberRepositoryImpl;
 use Illuminate\Support\ServiceProvider;
 
 class EmailSubscriberServiceProvider extends ServiceProvider

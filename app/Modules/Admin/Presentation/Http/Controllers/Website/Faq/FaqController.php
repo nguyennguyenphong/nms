@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Faq;
 
+use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Faq\CreateFaqUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\DeleteFaqUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\GetAllFaqUseCase;
@@ -9,7 +10,6 @@ use App\Modules\Admin\Application\UseCases\Faq\GetFaqDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\UpdateFaqUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Faq\FaqRequest;
 use App\Modules\Admin\Presentation\ViewModels\Faq\FaqViewModel;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 
 class FaqController extends Controller
