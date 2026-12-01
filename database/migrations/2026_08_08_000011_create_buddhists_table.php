@@ -29,7 +29,7 @@ return new class extends Migration
                 $table->string('occupation', 255)->nullable();
                 $table->string('education_level', 100)->nullable();
                 $table->text('volunteer_skills')->nullable();
-                $table->boolean('member_status')->default(1);
+                $table->boolean('member_status')->default(true);
                 $table->string('url_qualification', 255)->nullable();
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

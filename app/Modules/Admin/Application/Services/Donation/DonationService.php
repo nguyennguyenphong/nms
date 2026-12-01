@@ -9,8 +9,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInter
 use App\Modules\Admin\Application\DTOs\Donation\DonationDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
+use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -53,8 +53,8 @@ class DonationService
             $confirmedBy = $dto->confirmed_by;
 
             // Auto-timestamp and stamp approver when recorded directly as confirmed
-            if ($dto->status === 'confirmed') {
-                $confirmedAt = $confirmedAt ?? Carbon::now();
+            if ($dto->status === DonationStatus::CONFIRMED->value) {
+                $confirmedAt = $confirmedAt ?? now();
                 $confirmedBy = $confirmedBy ?? $dto->created_by;
             }
 
@@ -85,7 +85,7 @@ class DonationService
             $created = $this->repository->create($entity);
 
             // Sync fund & activity balance if confirmed
-            if ($created->getStatus() === 'confirmed') {
+            if ($created->getStatus() === DonationStatus::CONFIRMED->value) {
                 $this->syncFundAndActivityBalance($created->getFundId(), $created->getCharityActivityId());
             }
 
@@ -121,10 +121,10 @@ class DonationService
             $confirmedBy = $dto->confirmed_by;
 
             // If transitioning to confirmed, set confirmation metadata
-            if ($dto->status === 'confirmed' && $existing->getStatus() !== 'confirmed') {
-                $confirmedAt = $confirmedAt ?? Carbon::now();
+            if ($dto->status === DonationStatus::CONFIRMED->value && $existing->getStatus() !== DonationStatus::CONFIRMED->value) {
+                $confirmedAt = $confirmedAt ?? now();
                 $confirmedBy = $confirmedBy ?? $dto->updated_by;
-            } elseif ($dto->status !== 'confirmed') {
+            } elseif ($dto->status !== DonationStatus::CONFIRMED->value) {
                 // If moving away from confirmed, clear confirmation timestamps
                 $confirmedAt = null;
                 $confirmedBy = null;
@@ -176,7 +176,7 @@ class DonationService
             $existing = $this->repository->findByCode($code);
             $deleted = $this->repository->delete($code);
 
-            if ($deleted && $existing->getStatus() === 'confirmed') {
+            if ($deleted && $existing->getStatus() === DonationStatus::CONFIRMED->value) {
                 $this->syncFundAndActivityBalance($existing->getFundId(), $existing->getCharityActivityId());
             }
 
@@ -190,7 +190,7 @@ class DonationService
     public function confirmDonation(string $code, int $userId): DonationEntity
     {
         return DB::transaction(function () use ($code, $userId) {
-            $updated = $this->repository->quickStatusUpdate($code, 'confirmed', $userId);
+            $updated = $this->repository->quickStatusUpdate($code, DonationStatus::CONFIRMED->value, $userId);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
             return $updated;
@@ -243,7 +243,7 @@ class DonationService
         // Recalculate fund raised amount
         $fundTotal = DonationModel::query()
             ->where('fund_id', $fundId)
-            ->where('status', 'confirmed')
+            ->where('status', DonationStatus::CONFIRMED->value)
             ->whereNull('deleted_at')
             ->sum('amount');
 
@@ -255,7 +255,7 @@ class DonationService
         if ($charityActivityId) {
             $activityTotal = DonationModel::query()
                 ->where('charity_activity_id', $charityActivityId)
-                ->where('status', 'confirmed')
+                ->where('status', DonationStatus::CONFIRMED->value)
                 ->whereNull('deleted_at')
                 ->sum('amount');
 

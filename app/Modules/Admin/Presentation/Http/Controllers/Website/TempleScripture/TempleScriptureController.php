@@ -16,6 +16,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleScripture\TempleScriptureRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleScripture\TempleScriptureViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -118,7 +119,7 @@ class TempleScriptureController extends Controller
         }
 
         if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $request->file('cover_image')->store('temple-scripture/images/temp', 'public');
+            $data['cover_image'] = MediaStorage::store($request->file('cover_image'), 'temple-scripture/images/temp');
         } else {
             $data['cover_image'] = (isset($data['cover_image']) && is_string($data['cover_image']) && ! str_starts_with($data['cover_image'], '{') && ! str_starts_with($data['cover_image'], 'data:')) ? $data['cover_image'] : null;
         }
@@ -219,7 +220,7 @@ class TempleScriptureController extends Controller
             }
 
             if ($request->hasFile('cover_image')) {
-                $data['cover_image'] = $request->file('cover_image')->store('temple-scripture/images/temp', 'public');
+                $data['cover_image'] = MediaStorage::store($request->file('cover_image'), 'temple-scripture/images/temp');
             } elseif ($request->input('remove_cover_image') === '1') {
                 $data['cover_image'] = '';
             } else {

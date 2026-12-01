@@ -2,7 +2,12 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign;
 
-use App\Models\TempleNotificationCampaign;
+use App\Modules\Admin\Domain\Enums\NotificationCampaignStatus;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
+use App\Modules\Admin\Domain\Enums\NotificationScheduleType;
+use App\Modules\Admin\Domain\Enums\NotificationTargetType;
+use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
+use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Support\HtmlContentSanitizer;
 use Illuminate\Validation\Rule;
@@ -77,8 +82,8 @@ abstract class TempleNotificationCampaignFormRequest extends BaseFormRequest
             'slug' => 'nullable|string|max:255',
             'description' => ['required', 'string', new CampaignDescriptionRule],
             'template_id' => $templateRules,
-            'channel' => 'required|string|in:email,sms,push,in_app,all,website',
-            'target_type' => ['required', 'string', Rule::in(TempleNotificationCampaign::TARGET_TYPES)],
+            'channel' => ['required', Rule::enum(NotificationChannel::class)],
+            'target_type' => ['required', Rule::enum(NotificationTargetType::class)],
             'segment_filter' => [
                 'nullable',
                 'array:subscription_type,frequency,buddhist_only',
@@ -96,19 +101,17 @@ abstract class TempleNotificationCampaignFormRequest extends BaseFormRequest
             ],
             'segment_filter.subscription_type' => [
                 'nullable',
-                'string',
-                'in:all,events,weekly',
+                Rule::enum(SubscriptionType::class),
             ],
             'segment_filter.frequency' => [
                 'nullable',
-                'string',
-                'in:daily,weekly,monthly',
+                Rule::enum(SubscriptionFrequency::class),
             ],
             'segment_filter.buddhist_only' => [
                 'nullable',
                 'boolean',
             ],
-            'schedule_type' => 'required|string|in:immediate,scheduled,recurring',
+            'schedule_type' => ['required', Rule::enum(NotificationScheduleType::class)],
             'scheduled_at' => [
                 'nullable',
                 'required_if:schedule_type,scheduled',
@@ -127,7 +130,7 @@ abstract class TempleNotificationCampaignFormRequest extends BaseFormRequest
                     }
                 },
             ],
-            'status' => 'required|string|in:draft,scheduled,sending,completed,cancelled',
+            'status' => ['required', Rule::enum(NotificationCampaignStatus::class)],
         ];
     }
 

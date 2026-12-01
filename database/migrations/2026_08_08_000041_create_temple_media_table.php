@@ -33,8 +33,8 @@ return new class extends Migration
                 $table->string('title', 255)->nullable();
                 $table->text('caption')->nullable();
                 $table->json('conversions')->nullable()->comment('{"thumb":"...","medium":"...","large":"..."}');
-                $table->boolean('is_public')->default(1);
-                $table->boolean('is_optimized')->default(0);
+                $table->boolean('is_public')->default(true);
+                $table->boolean('is_optimized')->default(false);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

@@ -17,8 +17,8 @@ return new class extends Migration
                 $table->string('code', 50)->unique()->comment('External code, e.g. ROLE-ADMIN');
                 $table->string('role_name', 255);
                 $table->string('description', 255)->nullable();
-                $table->boolean('is_system')->default(0)->comment('1 = protected system role, cannot be deleted');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_system')->default(false)->comment('true = protected system role, cannot be deleted');
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

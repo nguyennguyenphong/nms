@@ -26,8 +26,8 @@ return new class extends Migration
                 $table->decimal('map_longitude', 18, 2)->nullable();
                 $table->dateTime('start_date');
                 $table->dateTime('end_date');
-                $table->boolean('requires_approval')->default(0)->comment('Whether registration requires manual approval');
-                $table->boolean('requires_registration')->default(0);
+                $table->boolean('requires_approval')->default(false)->comment('Whether registration requires manual approval');
+                $table->boolean('requires_registration')->default(false);
                 $table->unsignedInteger('max_participants')->nullable()->comment('NULL = unlimited');
                 $table->unsignedInteger('current_participants')->default(0)->comment('Denormalized cache, kept in sync by application/trigger');
                 $table->string('status', 50)->default('draft');

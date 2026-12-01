@@ -21,11 +21,11 @@ return new class extends Migration
                 $table->unsignedBigInteger('user_id');
                 $table->unsignedBigInteger('parent_id')->nullable()->comment('Self-reference for threaded replies');
                 $table->text('content');
-                $table->boolean('is_approved')->default(0);
+                $table->boolean('is_approved')->default(false);
                 $table->unsignedBigInteger('approved_by')->nullable();
                 $table->timestamp('approved_at')->nullable()->default(null);
-                $table->boolean('is_pinned')->default(0);
-                $table->boolean('is_spam')->default(0);
+                $table->boolean('is_pinned')->default(false);
+                $table->boolean('is_spam')->default(false);
                 $table->string('spam_reason', 500)->nullable();
                 $table->unsignedInteger('like_count')->default(0);
                 $table->softDeletes();

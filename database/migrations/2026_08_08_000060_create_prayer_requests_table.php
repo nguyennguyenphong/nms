@@ -22,7 +22,7 @@ return new class extends Migration
                 $table->string('requester_email', 255)->nullable();
                 $table->string('request_type')->default('general')->comment('Cầu an / Cầu siêu / Cầu bình an sức khỏe / khác');
                 $table->text('content')->comment('Free-text prayer request/intention');
-                $table->boolean('is_public')->default(0)->comment('Whether it may be displayed publicly (anonymized) on the site');
+                $table->boolean('is_public')->default(false)->comment('Whether it may be displayed publicly (anonymized) on the site');
                 $table->string('status')->default('pending');
                 $table->date('scheduled_date')->nullable()->comment('Date the ceremony/chanting session is scheduled');
                 $table->softDeletes();

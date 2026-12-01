@@ -3,11 +3,14 @@
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNews;
 
 use App\Models\TempleNews;
+use App\Modules\Admin\Domain\Enums\NotificationMethod;
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TempleNewsRequest extends BaseFormRequest
 {
@@ -174,7 +177,7 @@ class TempleNewsRequest extends BaseFormRequest
             'video_url' => 'nullable|url|max:500',
             'author_id' => 'nullable|integer|exists:users,id',
             'priority_level' => 'nullable|integer|in:0,1,2',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'published_at' => 'nullable|date|after:now',
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'banner' => $this->hasFile('banner') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
@@ -187,7 +190,7 @@ class TempleNewsRequest extends BaseFormRequest
             'content_setting.allow_comment' => 'nullable|integer|in:0,1',
             'content_setting.allow_share' => 'nullable|integer|in:0,1',
             'content_setting.allow_download' => 'nullable|integer|in:0,1',
-            'content_setting.notification_method' => 'nullable|string|max:30|in:none,email,sms,push',
+            'content_setting.notification_method' => ['nullable', 'max:30', Rule::enum(NotificationMethod::class)],
             'content_setting.slug' => 'nullable|string|max:191',
             'content_setting.meta_title' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
@@ -209,7 +212,7 @@ class TempleNewsRequest extends BaseFormRequest
             'video_url' => 'nullable|url|max:500',
             'author_id' => 'nullable|integer|exists:users,id',
             'priority_level' => 'nullable|integer|in:0,1,2',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'published_at' => [
                 'nullable',
                 'date',
@@ -244,7 +247,7 @@ class TempleNewsRequest extends BaseFormRequest
             'version' => 'required|integer|min:1',
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:1',
-            'content_setting.notification_method' => 'nullable|string|in:none,email,sms,push',
+            'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
             'content_setting.is_public' => 'nullable|integer|in:0,1',
             'content_setting.is_featured' => 'nullable|integer|in:0,1',
             'content_setting.is_breaking' => 'nullable|integer|in:0,1',

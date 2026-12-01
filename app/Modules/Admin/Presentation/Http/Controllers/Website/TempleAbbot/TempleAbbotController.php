@@ -21,6 +21,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAbbot\TempleAbbotRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotDetailViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotViewModel;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,7 +100,7 @@ class TempleAbbotController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('temp', 'public');
+            $path = MediaStorage::store($request->file('avatar'), 'temp');
             $data['avatar'] = $path;
         }
 
@@ -144,7 +145,7 @@ class TempleAbbotController extends Controller
         $data = $storeTempleAbbotRequest->validated();
 
         if ($storeTempleAbbotRequest->hasFile('avatar')) {
-            $path = $storeTempleAbbotRequest->file('avatar')->store('temp', 'public');
+            $path = MediaStorage::store($storeTempleAbbotRequest->file('avatar'), 'temp');
             $data['avatar'] = $path;
         }
 

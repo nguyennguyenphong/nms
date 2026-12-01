@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Infrastructure\Jobs;
 use App\Models\TempleMedia;
 use App\Models\TempleModelHasMedia;
 use App\Models\TempleScripture;
+use App\Support\MediaStorage;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -13,7 +14,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -59,15 +59,10 @@ class ProcessTempleScriptureImage implements ShouldQueue
             $img = $manager->read($fullTempPath);
             $img->scale(width: 800);
 
-            $filename = Str::random(40).'.jpg';
             $targetDir = 'temple-scripture/images';
-            if (! $disk->exists($targetDir)) {
-                $disk->makeDirectory($targetDir);
-            }
-            $finalDiskPath = $targetDir.'/'.$filename;
+            $finalDiskPath = MediaStorage::put((string) $img->toJpeg(85), $targetDir, 'jpg');
+            $filename = basename($finalDiskPath);
             $dbPath = 'storage/'.$finalDiskPath;
-
-            $disk->put($finalDiskPath, (string) $img->toJpeg(85));
 
             $templeScripture->update([
                 'cover_image' => $dbPath,

@@ -17,6 +17,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Monastic\MonasticRequest;
 use App\Modules\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -100,7 +101,7 @@ class MonasticController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('monastics', 'public');
+            $path = MediaStorage::store($request->file('avatar'), 'monastics');
             if ($path === false) {
                 throw new \RuntimeException('Unable to store the monastic avatar.');
             }
@@ -144,7 +145,7 @@ class MonasticController extends Controller
                 if ($isSameAvatar) {
                     $data['avatar'] = $existingAvatar;
                 } else {
-                    $path = $uploadedAvatar->store('monastics', 'public');
+                    $path = MediaStorage::store($uploadedAvatar, 'monastics');
                     if ($path === false) {
                         throw new \RuntimeException('Unable to store the monastic avatar.');
                     }

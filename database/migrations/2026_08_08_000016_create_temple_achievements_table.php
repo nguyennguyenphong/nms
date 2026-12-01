@@ -20,7 +20,7 @@ return new class extends Migration
                 $table->string('achievement_image', 255)->nullable();
                 $table->text('achievement_icon')->nullable();
                 $table->string('achievement_icon_color', 10)->nullable()->default('#000000');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

@@ -25,7 +25,7 @@ return new class extends Migration
                 $table->text('push_content')->nullable();
                 $table->text('in_app_content')->nullable();
                 $table->json('variables')->nullable()->comment('Placeholder variables, e.g. {{title}}, {{author}}');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

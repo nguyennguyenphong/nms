@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('model_id')->comment('FK to models.id (the model TYPE)');
                 $table->unsignedBigInteger('permission_id');
                 $table->unsignedBigInteger('record_id')->nullable()->comment('Optional: restrict to one specific row of that model');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

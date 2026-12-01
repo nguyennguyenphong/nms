@@ -2,6 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\CharityActivity;
 
+use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
+use App\Modules\Admin\Domain\Enums\CharityActivityType;
+use App\Modules\Admin\Domain\Enums\NotificationMethod;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
 
@@ -51,7 +54,7 @@ class CharityActivityRequest extends BaseFormRequest
         return [
             'code' => 'nullable|string|max:50|unique:charity_activities,code',
             'fund_id' => 'nullable|integer|exists:donation_funds,id',
-            'type' => 'required|string|max:50',
+            'type' => ['required', Rule::enum(CharityActivityType::class)],
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:charity_activities,slug',
             'description' => 'nullable|string',
@@ -60,14 +63,14 @@ class CharityActivityRequest extends BaseFormRequest
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'target_amount' => 'nullable|numeric|min:0',
             'address' => 'nullable|string|max:255',
-            'status' => 'required|string|in:planned,ongoing,completed,cancelled',
+            'status' => ['required', Rule::enum(CharityActivityStatus::class)],
             'tags' => 'required|array|min:1',
             'tags.*' => 'required',
             'thumbnail' => 'nullable',
             'banner' => 'nullable',
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
-            'content_setting.notification_method' => 'nullable|string|in:none,email,sms,push',
+            'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
             'content_setting.is_public' => 'nullable|integer|in:0,1',
             'content_setting.is_featured' => 'nullable|integer|in:0,1',
             'content_setting.is_breaking' => 'nullable|integer|in:0,1',
@@ -88,7 +91,7 @@ class CharityActivityRequest extends BaseFormRequest
         return [
             'version' => 'required|integer|min:1',
             'fund_id' => 'nullable|integer|exists:donation_funds,id',
-            'type' => 'required|string|max:50',
+            'type' => ['required', Rule::enum(CharityActivityType::class)],
             'title' => 'required|string|max:255',
             'slug' => [
                 'nullable',
@@ -102,7 +105,7 @@ class CharityActivityRequest extends BaseFormRequest
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'target_amount' => 'nullable|numeric|min:0',
             'address' => 'nullable|string|max:255',
-            'status' => 'required|string|in:planned,ongoing,completed,cancelled',
+            'status' => ['required', Rule::enum(CharityActivityStatus::class)],
             'tags' => 'required|array|min:1',
             'tags.*' => 'required',
             'thumbnail' => 'nullable',
@@ -111,7 +114,7 @@ class CharityActivityRequest extends BaseFormRequest
             'remove_banner' => 'nullable|boolean',
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
-            'content_setting.notification_method' => 'nullable|string|in:none,email,sms,push',
+            'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
             'content_setting.is_public' => 'nullable|integer|in:0,1',
             'content_setting.is_featured' => 'nullable|integer|in:0,1',
             'content_setting.is_breaking' => 'nullable|integer|in:0,1',

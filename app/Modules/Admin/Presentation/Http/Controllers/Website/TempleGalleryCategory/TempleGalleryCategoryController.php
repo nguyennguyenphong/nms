@@ -20,6 +20,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleGalleryCategory\TempleGalleryCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory\TempleGalleryCategoryViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,7 +118,7 @@ class TempleGalleryCategoryController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('cover_image')) {
-            $path = $request->file('cover_image')->store('temple-gallery-category/cover-image', 'public');
+            $path = MediaStorage::store($request->file('cover_image'), 'temple-gallery-category/cover-image');
             $data['cover_image'] = 'storage/'.$path;
         }
 
@@ -198,7 +199,7 @@ class TempleGalleryCategoryController extends Controller
                 if ($isSame) {
                     $data['cover_image'] = $existingCover;
                 } else {
-                    $path = $uploadedCover->store('temple-gallery-category/cover-image', 'public');
+                    $path = MediaStorage::store($uploadedCover, 'temple-gallery-category/cover-image');
                     $data['cover_image'] = 'storage/'.$path;
                 }
             } elseif (! empty($data['remove_cover_image'])) {

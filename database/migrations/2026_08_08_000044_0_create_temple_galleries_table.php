@@ -26,7 +26,7 @@ return new class extends Migration
                 $table->string('location', 255)->nullable();
                 $table->string('photographer', 255)->nullable();
                 $table->string('status', 50)->default('published')->comment('draft, published, archived');
-                $table->boolean('is_featured')->default(0);
+                $table->boolean('is_featured')->default(false);
                 $table->integer('display_order')->default(1);
                 $table->unsignedInteger('view_count')->default(0);
                 $table->unsignedInteger('like_count')->default(0);

@@ -22,7 +22,7 @@ return new class extends Migration
                 $table->string('media_type')->default('image');
                 $table->string('file_path', 255)->comment('Storage path or external video URL');
                 $table->unsignedBigInteger('file_size')->nullable();
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

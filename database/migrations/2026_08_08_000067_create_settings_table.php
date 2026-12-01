@@ -19,7 +19,7 @@ return new class extends Migration
                 $table->string('type')->default('text');
                 $table->string('group_name', 100)->comment('general, email, notification, appearance, security');
                 $table->text('description')->nullable();
-                $table->boolean('is_encrypted')->default(0);
+                $table->boolean('is_encrypted')->default(false);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

@@ -20,16 +20,19 @@ use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalDeletedCharit
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityStatusUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\DonationFund\GetAllDonationFundUseCase;
+use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
 use App\Modules\Admin\Presentation\ViewModels\CharityActivity\CharityActivityViewModel;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 /**
  * Class CharityActivityController
@@ -110,14 +113,14 @@ class CharityActivityController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('thumbnail')) {
-            $path = $request->file('thumbnail')->store('charity-activities', 'public');
+            $path = MediaStorage::store($request->file('thumbnail'), 'charity-activities');
             $data['thumbnail'] = 'storage/'.$path;
         } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
             unset($data['thumbnail']);
         }
 
         if ($request->hasFile('banner')) {
-            $path = $request->file('banner')->store('charity-activities', 'public');
+            $path = MediaStorage::store($request->file('banner'), 'charity-activities');
             $data['banner'] = 'storage/'.$path;
         } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
             unset($data['banner']);
@@ -197,7 +200,7 @@ class CharityActivityController extends Controller
             if ($isSameImage) {
                 $data['thumbnail'] = $existingThumb;
             } else {
-                $path = $uploadedThumb->store('charity-activities', 'public');
+                $path = MediaStorage::store($uploadedThumb, 'charity-activities');
                 $data['thumbnail'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_thumbnail']) && (int) $data['remove_thumbnail'] === 1) {
@@ -227,7 +230,7 @@ class CharityActivityController extends Controller
             if ($isSameBanner) {
                 $data['banner'] = $existingBanner;
             } else {
-                $path = $uploadedBanner->store('charity-activities', 'public');
+                $path = MediaStorage::store($uploadedBanner, 'charity-activities');
                 $data['banner'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_banner']) && (int) $data['remove_banner'] === 1) {
@@ -282,7 +285,7 @@ class CharityActivityController extends Controller
     public function updateStatus(Request $request, string $code): RedirectResponse
     {
         $request->validate([
-            'status' => 'required|in:planned,ongoing,completed,cancelled',
+            'status' => ['required', Rule::enum(CharityActivityStatus::class)],
             'version' => 'nullable|integer|min:1',
         ]);
 

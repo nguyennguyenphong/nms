@@ -16,13 +16,12 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMedia\TempleMediaRequest;
 use App\Modules\Admin\Presentation\ViewModels\MediaFolder\MediaFolderViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleMedia\TempleMediaViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Throwable;
@@ -108,10 +107,13 @@ class TempleMediaController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('thumbnail_url')) {
-            $data['thumbnail_url'] = $request->file('thumbnail_url')->store('uploads', 'public');
+            $data['thumbnail_url'] = MediaStorage::store($request->file('thumbnail_url'), 'uploads');
         }
         if ($request->hasFile('file_name')) {
-            $data['file_name'] = $request->file('file_name')->store('uploads', 'public');
+            $file = $request->file('file_name');
+            $data['file_name'] = str_starts_with((string) $file->getMimeType(), 'image/')
+                ? MediaStorage::store($file, 'uploads')
+                : $file->store('uploads', 'public');
         }
         $this->createUseCase->execute($data);
 
@@ -147,10 +149,13 @@ class TempleMediaController extends Controller
         try {
             $data = $request->validated();
             if ($request->hasFile('thumbnail_url')) {
-                $data['thumbnail_url'] = $request->file('thumbnail_url')->store('uploads', 'public');
+                $data['thumbnail_url'] = MediaStorage::store($request->file('thumbnail_url'), 'uploads');
             }
             if ($request->hasFile('file_name')) {
-                $data['file_name'] = $request->file('file_name')->store('uploads', 'public');
+                $file = $request->file('file_name');
+                $data['file_name'] = str_starts_with((string) $file->getMimeType(), 'image/')
+                    ? MediaStorage::store($file, 'uploads')
+                    : $file->store('uploads', 'public');
             }
             $this->updateUseCase->execute($code, $data);
 
@@ -255,8 +260,6 @@ class TempleMediaController extends Controller
 
             $originalName = $file->getClientOriginalName();
             $originalNameWithoutExtension = pathinfo($originalName, PATHINFO_FILENAME);
-            $fileName = Str::random(40).'.'.$extension;
-
             $requestedModel = $request->input('model_name') ?: $request->input('model_type');
             if (empty($requestedModel)) {
                 $referer = (string) $request->header('referer');
@@ -317,12 +320,9 @@ class TempleMediaController extends Controller
                 default => $tableName,
             };
 
-            $targetDir = $folderName
-                ? "{$folderName}/".date('Y/m')
-                : 'uploads/editor/'.date('Y/m');
-
-            $storagePath = "{$targetDir}/{$fileName}";
-            Storage::disk('public')->put($storagePath, (string) $encoded);
+            $targetDir = $folderName ?: 'uploads/editor';
+            $storagePath = MediaStorage::put((string) $encoded, $targetDir, $extension);
+            $fileName = basename($storagePath);
 
             $url = asset('storage/'.$storagePath);
 

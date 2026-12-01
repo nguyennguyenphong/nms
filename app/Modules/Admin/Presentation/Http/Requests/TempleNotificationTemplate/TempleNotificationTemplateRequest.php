@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplate;
 
 use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -63,7 +64,7 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
             'description' => ['nullable', 'string', 'max:10000'],
             'channel' => [
                 'required',
-                Rule::in(['email', 'sms', 'push', 'in_app', 'website']),
+                Rule::enum(NotificationChannel::class)->except([NotificationChannel::ALL]),
                 $channelRule,
             ],
             'subject' => ['nullable', 'required_if:channel,email', 'string', 'max:500'],

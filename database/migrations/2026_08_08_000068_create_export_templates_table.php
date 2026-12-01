@@ -24,7 +24,7 @@ return new class extends Migration
                 $table->json('variables')->comment('JSON array of valid variables and metadata, e.g. [{"name":"donor_name","type":"string","label":"Tên người cúng dường"}]');
                 $table->string('orientation')->default('portrait');
                 $table->string('paper_size', 50)->default('A4');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

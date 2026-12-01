@@ -22,7 +22,7 @@ return new class extends Migration
                 $table->decimal('raised_amount', 18, 2)->default(0)->comment('Denormalized running total, kept in sync by application/trigger');
                 $table->date('start_date')->nullable();
                 $table->date('end_date')->nullable()->comment('NULL = open-ended, ongoing fund (e.g. general Tam Bảo fund)');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

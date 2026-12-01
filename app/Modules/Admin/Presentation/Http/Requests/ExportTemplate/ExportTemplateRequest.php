@@ -2,7 +2,10 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\ExportTemplate;
 
+use App\Modules\Admin\Domain\Enums\ExportTemplateOrientation;
+use App\Modules\Admin\Domain\Enums\ExportTemplateType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 
 class ExportTemplateRequest extends BaseFormRequest
 {
@@ -40,12 +43,12 @@ class ExportTemplateRequest extends BaseFormRequest
             'name' => 'required|string|max:255',
             'model_id' => 'nullable|exists:models,id',
             'slug' => 'nullable|string|max:255|unique:export_templates,slug',
-            'type' => 'required|string|in:refuge_certificate,donation_receipt,member_card,other',
+            'type' => ['required', Rule::enum(ExportTemplateType::class)],
             'description' => 'nullable|string',
             'html_content' => 'required|string',
             'css_content' => 'nullable|string',
             'variables' => 'nullable',
-            'orientation' => 'required|string|in:portrait,landscape',
+            'orientation' => ['required', Rule::enum(ExportTemplateOrientation::class)],
             'paper_size' => 'required|string|max:50',
             'is_active' => 'required|integer|in:0,1',
         ];
@@ -59,12 +62,12 @@ class ExportTemplateRequest extends BaseFormRequest
             'name' => 'required|string|max:255',
             'model_id' => 'nullable|exists:models,id',
             'slug' => 'nullable|string|max:255|unique:export_templates,slug,'.$code.',code',
-            'type' => 'required|string|in:refuge_certificate,donation_receipt,member_card,other',
+            'type' => ['required', Rule::enum(ExportTemplateType::class)],
             'description' => 'nullable|string',
             'html_content' => 'required|string',
             'css_content' => 'nullable|string',
             'variables' => 'nullable',
-            'orientation' => 'required|string|in:portrait,landscape',
+            'orientation' => ['required', Rule::enum(ExportTemplateOrientation::class)],
             'paper_size' => 'required|string|max:50',
             'is_active' => 'required|integer|in:0,1',
         ];

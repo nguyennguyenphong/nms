@@ -10,6 +10,7 @@ use App\Modules\Admin\Application\UseCases\TempleAchievement\GetTempleAchievemen
 use App\Modules\Admin\Application\UseCases\TempleAchievement\UpdateTempleAchievementUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAchievement\TempleAchievementRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAchievement\TempleAchievementViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 
 class TempleAchievementController extends Controller
@@ -52,7 +53,7 @@ class TempleAchievementController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('achievement_image')) {
-            $data['achievement_image'] = $request->file('achievement_image')->store('uploads', 'public');
+            $data['achievement_image'] = MediaStorage::store($request->file('achievement_image'), 'uploads');
         }
         $this->createUseCase->execute($data);
 
@@ -76,7 +77,7 @@ class TempleAchievementController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('achievement_image')) {
-            $data['achievement_image'] = $request->file('achievement_image')->store('uploads', 'public');
+            $data['achievement_image'] = MediaStorage::store($request->file('achievement_image'), 'uploads');
         }
         $this->updateUseCase->execute($code, $data);
 

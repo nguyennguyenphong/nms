@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->integer('history_year');
                 $table->string('history_timeline_name', 255);
                 $table->text('description');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

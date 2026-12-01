@@ -29,9 +29,9 @@ return new class extends Migration
                 $table->string('cover_image', 255)->nullable();
                 $table->unsignedInteger('download_count')->default(0);
                 $table->unsignedInteger('view_count')->default(0);
-                $table->boolean('is_featured')->default(0);
-                $table->boolean('is_public')->default(1);
-                $table->boolean('is_downloaded')->default(1);
+                $table->boolean('is_featured')->default(false);
+                $table->boolean('is_public')->default(true);
+                $table->boolean('is_downloaded')->default(true);
                 $table->unsignedInteger('version')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

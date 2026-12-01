@@ -6,6 +6,7 @@ use App\Models\CharityActivity;
 use App\Models\TempleMedia;
 use App\Models\TempleMediaFolder;
 use App\Models\TempleModelHasMedia;
+use App\Support\MediaStorage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -13,7 +14,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -59,18 +59,11 @@ class ProcessCharityActivityImage implements ShouldQueue
 
             $fullTempPath = $disk->path($cleanTempPath);
 
-            $filename = Str::random(40).'.jpg';
             $targetDir = 'charity-activities/'.($this->collection === 'banner' ? 'banners' : 'thumbnails');
-
-            if (! $disk->exists($targetDir)) {
-                $disk->makeDirectory($targetDir);
-            }
-
-            $finalDiskPath = $targetDir.'/'.$filename;
-            $dbPath = 'storage/'.$finalDiskPath;
 
             $width = null;
             $height = null;
+            $imageContents = '';
 
             try {
                 $manager = new ImageManager(new Driver);
@@ -82,13 +75,17 @@ class ProcessCharityActivityImage implements ShouldQueue
                     $img->scale(width: 800);
                 }
 
-                $disk->put($finalDiskPath, (string) $img->toJpeg(85));
+                $imageContents = (string) $img->toJpeg(85);
                 $width = $img->width();
                 $height = $img->height();
             } catch (\Throwable $imgEx) {
                 Log::warning('Intervention image processing skipped or failed, copying raw file: '.$imgEx->getMessage());
-                $disk->copy($cleanTempPath, $finalDiskPath);
+                $imageContents = $disk->get($cleanTempPath);
             }
+
+            $finalDiskPath = MediaStorage::put($imageContents, $targetDir, 'jpg');
+            $filename = basename($finalDiskPath);
+            $dbPath = 'storage/'.$finalDiskPath;
 
             // Update model column
             $activity->update([

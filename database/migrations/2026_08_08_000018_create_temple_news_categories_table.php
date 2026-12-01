@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->string('news_category_name', 255);
                 $table->string('slug', 255)->unique();
                 $table->text('description')->nullable();
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(0);
                 $table->unsignedInteger('version')->default(1);
                 $table->softDeletes();

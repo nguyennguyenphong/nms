@@ -20,7 +20,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('assigned_by')->nullable();
                 $table->timestamp('revoked_at')->nullable()->default(null);
                 $table->unsignedBigInteger('revoked_by')->nullable();
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

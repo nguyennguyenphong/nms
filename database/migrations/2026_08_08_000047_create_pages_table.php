@@ -21,8 +21,8 @@ return new class extends Migration
                 $table->longText('content');
                 $table->string('meta_title', 255)->nullable();
                 $table->string('meta_description', 500)->nullable();
-                $table->boolean('is_active')->default(1);
-                $table->boolean('is_system')->default(0)->comment('1 = required page (e.g. Privacy Policy), cannot be deleted');
+                $table->boolean('is_active')->default(true);
+                $table->boolean('is_system')->default(false)->comment('true = required page (e.g. Privacy Policy), cannot be deleted');
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

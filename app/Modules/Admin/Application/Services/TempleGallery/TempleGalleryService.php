@@ -9,6 +9,7 @@ use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +81,7 @@ class TempleGalleryService
             // Save photos
             foreach ($dto->photos as $idx => $photoFile) {
                 if ($photoFile && $photoFile->isValid()) {
-                    $path = $photoFile->store('temple-gallery/photos', 'public');
+                    $path = MediaStorage::store($photoFile, 'temple-gallery/photos');
                     TempleGalleryItem::create([
                         'gallery_id' => $savedEntity->getId(),
                         'media_type' => 'image',
@@ -201,7 +202,7 @@ class TempleGalleryService
                 ->max('display_order') ?? 0;
             foreach ($dto->photos as $idx => $photoFile) {
                 if ($photoFile && $photoFile->isValid()) {
-                    $path = $photoFile->store('temple-gallery/photos', 'public');
+                    $path = MediaStorage::store($photoFile, 'temple-gallery/photos');
                     TempleGalleryItem::create([
                         'gallery_id' => $existing->getId(),
                         'media_type' => 'image',

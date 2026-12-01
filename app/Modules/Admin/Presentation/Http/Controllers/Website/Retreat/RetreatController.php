@@ -20,6 +20,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Retreat\RetreatRequest;
 use App\Modules\Admin\Presentation\ViewModels\Retreat\RetreatViewModel;
 use App\Modules\Admin\Presentation\ViewModels\RetreatCategory\RetreatCategoryViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -184,21 +185,21 @@ class RetreatController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('thumbnail')) {
-            $path = $request->file('thumbnail')->store('retreats', 'public');
+            $path = MediaStorage::store($request->file('thumbnail'), 'retreats');
             $data['thumbnail'] = 'storage/'.$path;
         } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
             unset($data['thumbnail']);
         }
 
         if ($request->hasFile('banner')) {
-            $path = $request->file('banner')->store('retreats', 'public');
+            $path = MediaStorage::store($request->file('banner'), 'retreats');
             $data['banner'] = 'storage/'.$path;
         } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
             unset($data['banner']);
         }
 
         if ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('retreats', 'public');
+            $path = MediaStorage::store($request->file('avatar'), 'retreats');
             $data['avatar'] = 'storage/'.$path;
         } elseif (! isset($data['avatar']) || ! is_string($data['avatar']) || str_starts_with($data['avatar'], '{')) {
             unset($data['avatar']);
@@ -261,7 +262,7 @@ class RetreatController extends Controller
             if ($isSameImage) {
                 $data['thumbnail'] = $existingThumb;
             } else {
-                $path = $uploadedThumb->store('retreats', 'public');
+                $path = MediaStorage::store($uploadedThumb, 'retreats');
                 $data['thumbnail'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_thumbnail']) && ((int) $data['remove_thumbnail'] === 1 || $data['remove_thumbnail'] === true)) {
@@ -291,7 +292,7 @@ class RetreatController extends Controller
             if ($isSameBanner) {
                 $data['banner'] = $existingBanner;
             } else {
-                $path = $uploadedBanner->store('retreats', 'public');
+                $path = MediaStorage::store($uploadedBanner, 'retreats');
                 $data['banner'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_banner']) && ((int) $data['remove_banner'] === 1 || $data['remove_banner'] === true)) {
@@ -321,7 +322,7 @@ class RetreatController extends Controller
             if ($isSameAvatar) {
                 $data['avatar'] = $existingAvatar;
             } else {
-                $path = $uploadedAvatar->store('retreats', 'public');
+                $path = MediaStorage::store($uploadedAvatar, 'retreats');
                 $data['avatar'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_avatar']) && ((int) $data['remove_avatar'] === 1 || $data['remove_avatar'] === true)) {

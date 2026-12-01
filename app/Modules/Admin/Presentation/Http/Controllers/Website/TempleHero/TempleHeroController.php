@@ -10,6 +10,7 @@ use App\Modules\Admin\Application\UseCases\TempleHero\GetTempleHeroDetailUseCase
 use App\Modules\Admin\Application\UseCases\TempleHero\UpdateTempleHeroUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHero\TempleHeroRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHero\TempleHeroViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 
 class TempleHeroController extends Controller
@@ -52,7 +53,7 @@ class TempleHeroController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('background_image')) {
-            $data['background_image'] = $request->file('background_image')->store('uploads', 'public');
+            $data['background_image'] = MediaStorage::store($request->file('background_image'), 'uploads');
         }
         $this->createUseCase->execute($data);
 
@@ -76,7 +77,7 @@ class TempleHeroController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('background_image')) {
-            $data['background_image'] = $request->file('background_image')->store('uploads', 'public');
+            $data['background_image'] = MediaStorage::store($request->file('background_image'), 'uploads');
         }
         $this->updateUseCase->execute($code, $data);
 

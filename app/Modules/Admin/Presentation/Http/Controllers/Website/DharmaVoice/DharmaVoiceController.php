@@ -18,6 +18,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\DharmaVoice\DharmaVoiceRequest;
 use App\Modules\Admin\Presentation\ViewModels\DharmaVoice\DharmaVoiceViewModel;
 use App\Modules\Admin\Presentation\ViewModels\DharmaVoiceCategory\DharmaVoiceCategoryViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -147,7 +148,7 @@ class DharmaVoiceController extends Controller
         }
 
         if ($request->hasFile('thumbnail')) {
-            $path = $request->file('thumbnail')->store('dharma-voices', 'public');
+            $path = MediaStorage::store($request->file('thumbnail'), 'dharma-voices');
             $data['thumbnail'] = 'storage/'.$path;
         } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
             unset($data['thumbnail']);
@@ -235,7 +236,7 @@ class DharmaVoiceController extends Controller
             if ($isSameImage) {
                 $data['thumbnail'] = $existingThumb;
             } else {
-                $path = $uploadedThumb->store('dharma-voices', 'public');
+                $path = MediaStorage::store($uploadedThumb, 'dharma-voices');
                 $data['thumbnail'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_thumbnail']) && ((int) $data['remove_thumbnail'] === 1 || $data['remove_thumbnail'] === true)) {

@@ -40,6 +40,10 @@ Requirements: PHP 8.4+, Composer 2, Node.js 22+, npm, and a PostgreSQL server.
 
 Set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` in `.env` before running the user seeder. Do not commit `.env` or production credentials.
 
+PostgreSQL is the only supported runtime database. SQLite remains available for isolated PHPUnit tests through `phpunit.xml`; MySQL and SQL Server connections are not configured.
+
+Uploaded and processed images are stored under their collection directory followed by `YYYY/MM/DD`, using a 40-character random filename.
+
 ## Docker setup
 
 Docker Compose starts the PHP-FPM application, Nginx, and PostgreSQL. The `.env` file must contain a non-empty `DB_PASSWORD`.

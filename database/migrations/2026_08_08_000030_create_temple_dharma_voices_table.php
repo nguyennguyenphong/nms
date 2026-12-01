@@ -26,7 +26,7 @@ return new class extends Migration
                 $table->string('media_url', 500)->nullable()->comment('YouTube embed URL or Audio MP3 link');
                 $table->unsignedInteger('duration')->nullable()->comment('Duration in seconds');
                 $table->unsignedInteger('view_count')->default(0);
-                $table->boolean('is_featured')->default(0);
+                $table->boolean('is_featured')->default(false);
                 $table->string('status', 50)->default('published');
                 $table->string('thumbnail', 255)->nullable();
                 $table->unsignedInteger('version')->default(1);

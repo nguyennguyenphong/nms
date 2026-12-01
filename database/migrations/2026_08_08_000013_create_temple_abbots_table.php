@@ -25,15 +25,15 @@ return new class extends Migration
                 $table->string('tenure', 150)->comment('e.g. "1990 - 2010"');
                 $table->integer('tenure_start_year')->nullable();
                 $table->integer('tenure_end_year')->nullable();
-                $table->boolean('is_current')->default(0)->comment('1 = Trụ trì đương nhiệm');
+                $table->boolean('is_current')->default(false)->comment('true = current abbot');
                 $table->string('education', 500)->nullable();
                 $table->string('lineage_sect', 150)->nullable()->comment('Tông phong / Tông phái');
                 $table->string('teacher_name', 255)->nullable()->comment('Bổn sư / Thầy truyền thừa');
                 $table->unsignedBigInteger('monastic_id')->nullable()->comment('FK to monastics table if linked');
                 $table->string('home_town', 255)->nullable();
                 $table->text('achievements')->nullable();
-                $table->boolean('is_published')->default(1);
-                $table->boolean('status')->default(1);
+                $table->boolean('is_published')->default(true);
+                $table->boolean('status')->default(true);
                 $table->longText('note')->nullable();
                 $table->string('avatar', 255)->nullable();
                 $table->integer('display_order')->default(1);

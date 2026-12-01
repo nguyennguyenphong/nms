@@ -23,6 +23,7 @@ use App\Modules\Admin\Application\UseCases\Donation\GetTotalDonationsUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\GetTotalPendingDonationsUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\UpdateDonationStatusUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\UpdateDonationUseCase;
+use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Donation\DonationRequest;
@@ -33,6 +34,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Controller handling donation operations within the administrative portal.
@@ -224,7 +226,7 @@ class DonationController extends Controller
     public function updateStatus(Request $request, string $code): RedirectResponse
     {
         $request->validate([
-            'status' => 'required|in:pending,confirmed,failed,refunded',
+            'status' => ['required', Rule::enum(DonationStatus::class)],
             'version' => 'nullable|integer|min:1',
         ]);
 

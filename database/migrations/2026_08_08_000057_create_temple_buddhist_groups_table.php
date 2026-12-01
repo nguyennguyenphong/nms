@@ -21,7 +21,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('leader_id')->nullable()->comment('FK to buddhists.id (Lay group leader)');
                 $table->unsignedBigInteger('advisor_id')->nullable()->comment('FK to monastics.id (Resident monk sponsor/instructor)');
                 $table->string('meeting_schedule', 255)->nullable()->comment('Schedule of regular assemblies');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

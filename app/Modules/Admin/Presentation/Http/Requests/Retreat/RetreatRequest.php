@@ -2,7 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\Retreat;
 
+use App\Modules\Admin\Domain\Enums\RetreatStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class RetreatRequest extends BaseFormRequest
@@ -60,7 +62,7 @@ class RetreatRequest extends BaseFormRequest
             'max_participants' => 'nullable|integer|min:0',
             'current_participants' => 'nullable|integer|min:0',
             'fee_amount' => 'required|numeric|min:0',
-            'status' => 'required|string|in:draft,published,ongoing,completed,cancelled',
+            'status' => ['required', Rule::enum(RetreatStatus::class)],
             'thumbnail' => 'nullable',
             'banner' => 'nullable',
             'avatar' => 'nullable',
@@ -80,7 +82,7 @@ class RetreatRequest extends BaseFormRequest
             'max_participants' => 'nullable|integer|min:0',
             'current_participants' => 'nullable|integer|min:0',
             'fee_amount' => 'required|numeric|min:0',
-            'status' => 'required|string|in:draft,published,ongoing,completed,cancelled',
+            'status' => ['required', Rule::enum(RetreatStatus::class)],
             'thumbnail' => 'nullable',
             'banner' => 'nullable',
             'avatar' => 'nullable',

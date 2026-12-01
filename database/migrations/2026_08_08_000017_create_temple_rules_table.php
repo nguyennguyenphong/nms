@@ -23,7 +23,7 @@ return new class extends Migration
                 $table->longText('schedule_content')->comment('Daily/weekly practice schedule (thời khóa biểu)');
                 $table->longText('prohibited_items')->nullable();
                 $table->string('note', 255)->nullable();
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(0);
                 $table->unsignedInteger('version')->default(1);
                 $table->softDeletes();

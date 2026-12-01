@@ -28,7 +28,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('approved_by')->nullable();
                 $table->timestamp('approved_at')->nullable()->default(null);
                 $table->timestamp('checked_in_at')->nullable()->default(null);
-                $table->boolean('payment_required')->default(0);
+                $table->boolean('payment_required')->default(false);
                 $table->unsignedBigInteger('donation_id')->nullable()->comment('Link to donations table if a registration fee was paid as an offering');
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

@@ -2,7 +2,10 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleMenu;
 
+use App\Modules\Admin\Domain\Enums\TempleMenuGuard;
+use App\Modules\Admin\Domain\Enums\TempleMenuType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 
 class TempleMenuRequest extends BaseFormRequest
 {
@@ -22,9 +25,9 @@ class TempleMenuRequest extends BaseFormRequest
             'parent_id' => 'nullable|integer',
             'display_order' => 'nullable|integer',
             'depth' => 'nullable|integer',
-            'guard_name' => 'nullable|string',
+            'guard_name' => ['nullable', Rule::enum(TempleMenuGuard::class)],
             'visibility' => 'nullable|string',
-            'type' => 'nullable|string',
+            'type' => ['nullable', Rule::enum(TempleMenuType::class)],
             'reference_id' => 'nullable|integer',
             'is_active' => 'nullable|integer',
             'is_system' => 'nullable|integer',

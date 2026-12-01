@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Application\DTOs\Donation;
 
+use App\Modules\Admin\Domain\Enums\DonationStatus;
 use Carbon\Carbon;
 
 /** Data transfer object for Donation operations. */
@@ -39,7 +40,7 @@ class DonationDTO
         $isAnonymous = ! empty($data['is_anonymous']) ? 1 : 0;
         $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
         $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
-        $status = ! empty($data['status']) ? (string) $data['status'] : 'pending';
+        $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
 
         $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
         $code = ! empty($data['code']) ? trim((string) $data['code']) : null;
@@ -75,7 +76,7 @@ class DonationDTO
         $isAnonymous = ! empty($data['is_anonymous']) ? 1 : 0;
         $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
         $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
-        $status = ! empty($data['status']) ? (string) $data['status'] : 'pending';
+        $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
 
         $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
 

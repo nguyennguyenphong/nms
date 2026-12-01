@@ -2,10 +2,13 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\DharmaVoice;
 
+use App\Modules\Admin\Domain\Enums\DharmaVoiceMediaType;
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class DharmaVoiceRequest extends FormRequest
 {
@@ -56,13 +59,13 @@ class DharmaVoiceRequest extends FormRequest
             'slug' => 'nullable|string|max:500',
             'description' => 'nullable|string',
             'content' => 'nullable|string',
-            'type' => 'required|string|in:video,audio,text',
+            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
             'media_source' => 'nullable|string|in:url,upload',
             'media_url' => 'nullable|string|max:500',
             'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
             'duration' => 'nullable|integer|min:0',
             'is_featured' => 'nullable|integer|in:0,1',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
         ];
     }
@@ -78,14 +81,14 @@ class DharmaVoiceRequest extends FormRequest
             'slug' => 'nullable|string|max:500',
             'description' => 'nullable|string',
             'content' => 'nullable|string',
-            'type' => 'required|string|in:video,audio,text',
+            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
             'media_source' => 'nullable|string|in:url,upload',
             'media_url' => 'nullable|string|max:500',
             'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
             'remove_media_file' => 'nullable|boolean',
             'duration' => 'nullable|integer|min:0',
             'is_featured' => 'nullable|integer|in:0,1',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'remove_thumbnail' => 'nullable|boolean',
             'version' => 'nullable|integer',

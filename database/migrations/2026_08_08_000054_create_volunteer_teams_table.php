@@ -19,7 +19,7 @@ return new class extends Migration
                 $table->string('team_name', 255)->comment('e.g. Ban Trai Soạn, Ban Tiếp Tân, Ban Âm Thanh');
                 $table->text('description')->nullable();
                 $table->unsignedBigInteger('leader_id')->nullable()->comment('FK to buddhists.id');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

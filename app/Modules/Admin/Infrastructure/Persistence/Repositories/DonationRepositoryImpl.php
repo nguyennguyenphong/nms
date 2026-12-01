@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 use App\Models\Donation as DonationModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
+use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
@@ -236,17 +237,17 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
 
     public function getTotalPendingDonations(): int
     {
-        return $this->model->query()->where('status', 'pending')->count();
+        return $this->model->query()->where('status', DonationStatus::PENDING->value)->count();
     }
 
     public function getTotalConfirmedDonations(): int
     {
-        return $this->model->query()->where('status', 'confirmed')->count();
+        return $this->model->query()->where('status', DonationStatus::CONFIRMED->value)->count();
     }
 
     public function getTotalAmountConfirmed(): float
     {
-        return (float) $this->model->query()->where('status', 'confirmed')->sum('amount');
+        return (float) $this->model->query()->where('status', DonationStatus::CONFIRMED->value)->sum('amount');
     }
 
     public function quickStatusUpdate(string $code, string $status, ?int $userId, ?int $expectedVersion = null): DonationEntity
@@ -284,7 +285,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             'version' => $newVersion,
         ];
 
-        if ($status === 'confirmed') {
+        if ($status === DonationStatus::CONFIRMED->value) {
             $updates['confirmed_at'] = now();
             $updates['confirmed_by'] = $userId;
         }

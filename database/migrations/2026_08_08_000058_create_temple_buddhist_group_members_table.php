@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('buddhist_id')->comment('FK to buddhists');
                 $table->string('role')->default('member');
                 $table->date('joined_at');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unique(['group_id', 'buddhist_id'], 'temple_buddhist_group_members_uq');

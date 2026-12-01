@@ -27,8 +27,8 @@ return new class extends Migration
                 $table->string('visibility')->default('all');
                 $table->string('type', 50)->default('custom')->comment('category | post | page | custom');
                 $table->unsignedBigInteger('reference_id')->nullable()->comment('ID of the related record when type != custom');
-                $table->boolean('is_active')->default(1);
-                $table->boolean('is_system')->default(0)->comment('1 = system menu, cannot be deleted');
+                $table->boolean('is_active')->default(true);
+                $table->boolean('is_system')->default(false)->comment('true = system menu, cannot be deleted');
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

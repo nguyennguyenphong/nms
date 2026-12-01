@@ -8,6 +8,7 @@ use App\Modules\Admin\Application\UseCases\TempleInfo\GetTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\UpdateTempleInfoUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleInfo\TempleInfoRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleInfo\TempleInfoViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,7 +43,7 @@ class TempleInfoController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = 'storage/'.$request->file('logo')->store('temple-info', 'public');
+            $data['logo'] = 'storage/'.MediaStorage::store($request->file('logo'), 'temple-info');
         }
 
         $this->createTempleInfoUseCase->execute($data);
@@ -88,7 +89,7 @@ class TempleInfoController extends Controller
 
             $data['logo'] = $isSameLogo
                 ? $oldLogo
-                : 'storage/'.$uploadedLogo->store('temple-info', 'public');
+                : 'storage/'.MediaStorage::store($uploadedLogo, 'temple-info');
         } else {
             $data['logo'] = $oldLogo ?? '';
         }

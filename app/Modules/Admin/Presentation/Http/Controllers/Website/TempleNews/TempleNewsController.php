@@ -19,6 +19,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNews\TempleNewsRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNews\TempleNewsViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory\TempleNewsCategoryViewModel;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -145,14 +146,14 @@ class TempleNewsController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('thumbnail')) {
-            $path = $request->file('thumbnail')->store('temple-news/thumbnail', 'public');
+            $path = MediaStorage::store($request->file('thumbnail'), 'temple-news/thumbnail');
             $data['thumbnail'] = 'storage/'.$path;
         } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
             unset($data['thumbnail']);
         }
 
         if ($request->hasFile('banner')) {
-            $path = $request->file('banner')->store('temple-news/banner', 'public');
+            $path = MediaStorage::store($request->file('banner'), 'temple-news/banner');
             $data['banner'] = 'storage/'.$path;
         } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
             unset($data['banner']);
@@ -212,7 +213,7 @@ class TempleNewsController extends Controller
             if ($isSameImage) {
                 $data['thumbnail'] = $existingThumb;
             } else {
-                $path = $uploadedThumb->store('temple-news/thumbnail', 'public');
+                $path = MediaStorage::store($uploadedThumb, 'temple-news/thumbnail');
                 $data['thumbnail'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_thumbnail']) && (int) $data['remove_thumbnail'] === 1) {
@@ -242,7 +243,7 @@ class TempleNewsController extends Controller
             if ($isSameBanner) {
                 $data['banner'] = $existingBanner;
             } else {
-                $path = $uploadedBanner->store('temple-news/banner', 'public');
+                $path = MediaStorage::store($uploadedBanner, 'temple-news/banner');
                 $data['banner'] = 'storage/'.$path;
             }
         } elseif (! empty($data['remove_banner']) && (int) $data['remove_banner'] === 1) {

@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->string('slug', 255)->nullable();
                 $table->string('retreat_category_name', 255);
                 $table->integer('display_order')->default(1);
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->unsignedInteger('version')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

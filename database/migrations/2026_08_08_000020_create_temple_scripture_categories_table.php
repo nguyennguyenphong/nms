@@ -22,7 +22,7 @@ return new class extends Migration
                 $table->text('description')->nullable();
                 $table->integer('display_order')->default(1);
                 $table->unsignedInteger('version')->default(1);
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

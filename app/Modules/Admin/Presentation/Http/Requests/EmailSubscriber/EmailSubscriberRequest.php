@@ -2,7 +2,11 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\EmailSubscriber;
 
+use App\Modules\Admin\Domain\Enums\EmailSubscriberStatus;
+use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
+use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 
 class EmailSubscriberRequest extends BaseFormRequest
 {
@@ -19,9 +23,9 @@ class EmailSubscriberRequest extends BaseFormRequest
             'phone' => 'nullable|string',
             'buddhist_id' => 'nullable|integer',
             'user_id' => 'nullable|integer',
-            'subscription_type' => 'nullable|string',
-            'frequency' => 'nullable|string',
-            'status' => 'nullable|string',
+            'subscription_type' => ['nullable', Rule::enum(SubscriptionType::class)],
+            'frequency' => ['nullable', Rule::enum(SubscriptionFrequency::class)],
+            'status' => ['nullable', Rule::enum(EmailSubscriberStatus::class)],
             'verification_token' => 'nullable|string',
             'verified_at' => 'nullable|string',
             'last_sent_at' => 'nullable|string',

@@ -25,7 +25,7 @@ return new class extends Migration
                 $table->string('text_color', 10)->nullable()->default('#000000');
                 $table->string('source_type', 100)->nullable()->comment('e.g. temple_news, temple_events - for auto-populated hero sliders');
                 $table->unsignedTinyInteger('source_limit')->nullable()->default(5);
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

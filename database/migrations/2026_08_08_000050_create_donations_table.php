@@ -21,7 +21,7 @@ return new class extends Migration
                 $table->string('donor_name', 255)->comment('Snapshot of donor name at time of donation (or "Anonymous")');
                 $table->string('donor_phone', 20)->nullable();
                 $table->string('donor_email', 255)->nullable();
-                $table->boolean('is_anonymous')->default(0)->comment('Hide donor name from public donor lists');
+                $table->boolean('is_anonymous')->default(false)->comment('Hide donor name from public donor lists');
                 $table->decimal('amount', 18, 2);
                 $table->char('currency', 3)->default('VND');
                 $table->string('payment_method')->default('cash');
@@ -32,7 +32,7 @@ return new class extends Migration
                 $table->string('status')->default('pending');
                 $table->timestamp('confirmed_at')->nullable()->default(null);
                 $table->unsignedBigInteger('confirmed_by')->nullable();
-                $table->boolean('receipt_issued')->default(0);
+                $table->boolean('receipt_issued')->default(false);
                 $table->string('receipt_url', 255)->nullable();
                 $table->unsignedInteger('version')->default(1);
                 $table->softDeletes();

@@ -2,8 +2,11 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\Donation;
 
+use App\Modules\Admin\Domain\Enums\DonationStatus;
+use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 /**
  * Form request for validating donation creation input.
@@ -55,12 +58,12 @@ class DonationRequest extends BaseFormRequest
             'donor_email' => 'nullable|email|max:255',
             'is_anonymous' => 'nullable|boolean',
             'currency' => 'nullable|string|max:10',
-            'payment_method' => 'nullable|string|max:50',
+            'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
             'payment_reference' => 'nullable|string|max:100',
             'dedication_note' => 'nullable|string',
             'related_event_id' => 'nullable|integer|exists:temple_events,id',
             'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
-            'status' => 'nullable|string|in:pending,confirmed,failed,refunded,cancelled',
+            'status' => ['nullable', Rule::enum(DonationStatus::class)],
             'receipt_issued' => 'nullable|boolean',
         ];
     }
@@ -76,12 +79,12 @@ class DonationRequest extends BaseFormRequest
             'donor_email' => 'nullable|email|max:255',
             'is_anonymous' => 'nullable|boolean',
             'currency' => 'nullable|string|max:10',
-            'payment_method' => 'nullable|string|max:50',
+            'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
             'payment_reference' => 'nullable|string|max:100',
             'dedication_note' => 'nullable|string',
             'related_event_id' => 'nullable|integer|exists:temple_events,id',
             'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
-            'status' => 'nullable|string|in:pending,confirmed,failed,refunded,cancelled',
+            'status' => ['nullable', Rule::enum(DonationStatus::class)],
             'receipt_issued' => 'nullable|boolean',
             'version' => 'required|integer|min:1',
         ];

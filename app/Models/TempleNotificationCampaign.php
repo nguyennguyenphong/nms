@@ -51,15 +51,6 @@ class TempleNotificationCampaign extends Model
     /** @use HasFactory<TempleNotificationCampaignFactory> */
     use HasFactory, SoftDeletes;
 
-    public const TARGET_TYPES = [
-        'none',
-        'all_subscribers',
-        'all_buddhists',
-        'all_event_subscribers',
-        'all_admins',
-        'segment',
-    ];
-
     /**
      * The table associated with the model.
      *

@@ -2,7 +2,9 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleGallery;
 
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
@@ -135,7 +137,7 @@ class TempleGalleryRequest extends BaseFormRequest
             'event_date' => 'nullable|date',
             'location' => 'nullable|string|max:255',
             'photographer' => 'nullable|string|max:100',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'is_featured' => 'nullable|integer|in:0,1',
             'display_order' => 'nullable|integer|min:0',
             'photos' => 'nullable|array|max:50',
@@ -162,7 +164,7 @@ class TempleGalleryRequest extends BaseFormRequest
             'event_date' => 'nullable|date',
             'location' => 'nullable|string|max:255',
             'photographer' => 'nullable|string|max:100',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
             'is_featured' => 'nullable|integer|in:0,1',
             'display_order' => 'nullable|integer|min:0',
             'photos' => 'nullable|array|max:50',

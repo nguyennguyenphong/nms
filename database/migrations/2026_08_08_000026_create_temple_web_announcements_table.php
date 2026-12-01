@@ -20,7 +20,7 @@ return new class extends Migration
                 $table->text('summary')->nullable();
                 $table->longText('content');
                 $table->string('priority')->default('normal');
-                $table->boolean('is_pinned')->default(0)->comment('Pin to top of website noticeboard');
+                $table->boolean('is_pinned')->default(false)->comment('Pin to top of website noticeboard');
                 $table->unsignedInteger('view_count')->default(0);
                 $table->string('status')->default('draft');
                 $table->timestamp('publish_start')->nullable()->default(null)->comment('Start showing on site');

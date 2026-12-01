@@ -18,7 +18,7 @@ return new class extends Migration
                 $table->string('model_name', 255)->comment('Fully qualified class/table reference, e.g. App\\Models\\TempleNews');
                 $table->string('table_name', 100)->comment('Actual physical table name, e.g. temple_news');
                 $table->string('display_name', 100)->comment('Human readable label, e.g. News Article');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

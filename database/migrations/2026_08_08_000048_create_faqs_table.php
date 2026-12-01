@@ -19,7 +19,7 @@ return new class extends Migration
                 $table->string('category', 100)->nullable()->comment('e.g. visiting, donation, retreat, general');
                 $table->string('question', 500);
                 $table->text('answer');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->integer('display_order')->default(1);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

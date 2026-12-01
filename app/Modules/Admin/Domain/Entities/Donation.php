@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Carbon\Carbon;
 
@@ -174,7 +175,7 @@ class Donation
         }
 
         // Donor name is strictly required
-        if (empty($donor_name) || strlen(trim($donor_name)) < 2) {
+        if (empty($donor_name) || mb_strlen(trim((string) $donor_name)) < 2) {
             throw new BusinessException('Họ tên người cúng dường không được để trống và phải từ 2 ký tự trở lên');
         }
 
@@ -190,11 +191,10 @@ class Donation
 
         // Default to pending if status is omitted
         if (empty($status)) {
-            $status = 'pending';
+            $status = DonationStatus::PENDING->value;
         }
 
-        $validStatuses = ['pending', 'confirmed', 'failed', 'refunded', 'cancelled'];
-        if (! in_array($status, $validStatuses, true)) {
+        if (DonationStatus::tryFrom($status) === null) {
             throw new BusinessException('Trạng thái giao dịch không hợp lệ');
         }
     }
@@ -242,7 +242,7 @@ class Donation
             payment_reference: $payment_reference,
             dedication_note: $dedication_note,
             related_event_id: $related_event_id,
-            status: $status ?: 'pending',
+            status: $status ?: DonationStatus::PENDING->value,
             confirmed_at: $confirmed_at,
             confirmed_by: $confirmed_by,
             receipt_issued: $receipt_issued ?? 0,
@@ -301,7 +301,7 @@ class Donation
             payment_reference: $payment_reference,
             dedication_note: $dedication_note,
             related_event_id: $related_event_id,
-            status: $status ?: 'pending',
+            status: $status ?: DonationStatus::PENDING->value,
             confirmed_at: $confirmed_at,
             confirmed_by: $confirmed_by,
             receipt_issued: $receipt_issued ?? 0,

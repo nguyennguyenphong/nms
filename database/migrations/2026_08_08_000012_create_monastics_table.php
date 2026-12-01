@@ -27,9 +27,9 @@ return new class extends Migration
                 $table->string('avatar', 255)->nullable();
                 $table->integer('display_order')->default(1);
                 $table->unsignedBigInteger('user_id')->nullable()->unique();
-                $table->boolean('is_current')->default(1)->comment('0 = transferred/relocated to another temple');
-                $table->boolean('is_published')->default(1);
-                $table->boolean('is_deceased')->default(1)->comment('0 = alive / 1 = deceased');
+                $table->boolean('is_current')->default(true)->comment('false = transferred/relocated to another temple');
+                $table->boolean('is_published')->default(true);
+                $table->boolean('is_deceased')->default(true)->comment('false = alive / true = deceased');
                 $table->integer('date_of_death')->nullable();
                 $table->date('ordination_date')->nullable()->comment('Ngày xuất gia');
                 $table->date('precept_date')->nullable()->comment('Ngày thọ giới cụ túc');

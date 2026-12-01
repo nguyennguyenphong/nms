@@ -12,6 +12,7 @@ use App\Modules\Admin\Application\UseCases\User\UpdateUserUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,10 +85,10 @@ class UserController extends Controller
     {
         $data = $request->validated();
         if ($request->hasFile('user_avatar')) {
-            $data['user_avatar'] = $request->file('user_avatar')->store('uploads/users/avatars', 'public');
+            $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
         }
         if ($request->hasFile('image_qr')) {
-            $data['image_qr'] = $request->file('image_qr')->store('uploads/users/qrs', 'public');
+            $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
         }
 
         $this->createUseCase->execute($data);
@@ -120,10 +121,10 @@ class UserController extends Controller
         try {
             $data = $request->validated();
             if ($request->hasFile('user_avatar')) {
-                $data['user_avatar'] = $request->file('user_avatar')->store('uploads/users/avatars', 'public');
+                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
             }
             if ($request->hasFile('image_qr')) {
-                $data['image_qr'] = $request->file('image_qr')->store('uploads/users/qrs', 'public');
+                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
             }
 
             $this->updateUseCase->execute($code, $data);

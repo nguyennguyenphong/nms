@@ -2,10 +2,13 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
+use App\Modules\Admin\Domain\Enums\TempleEventType;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TempleEventRequest extends FormRequest
 {
@@ -141,8 +144,14 @@ class TempleEventRequest extends FormRequest
             'slug' => 'nullable|string|max:255',
             'description' => 'required|string',
             'content' => 'required|string',
-            'event_type' => 'required|string|in:festival,ceremony,teaching,retreat,pilgrimage,meditation,chanting,other',
-            'status' => 'required|string|in:draft,published',
+            'event_type' => ['required', Rule::enum(TempleEventType::class)],
+            'status' => [
+                'required',
+                Rule::enum(PublicationStatus::class)->only([
+                    PublicationStatus::DRAFT,
+                    PublicationStatus::PUBLISHED,
+                ]),
+            ],
             'location' => 'required|string',
             'map_latitude' => 'nullable|numeric',
             'map_longitude' => 'nullable|numeric',
@@ -181,8 +190,14 @@ class TempleEventRequest extends FormRequest
             'slug' => 'nullable|string|max:255',
             'description' => 'required|string',
             'content' => 'required|string',
-            'event_type' => 'required|string|in:festival,ceremony,teaching,retreat,pilgrimage,meditation,chanting,other',
-            'status' => 'required|string|in:draft,published',
+            'event_type' => ['required', Rule::enum(TempleEventType::class)],
+            'status' => [
+                'required',
+                Rule::enum(PublicationStatus::class)->only([
+                    PublicationStatus::DRAFT,
+                    PublicationStatus::PUBLISHED,
+                ]),
+            ],
             'location' => 'required|string',
             'map_latitude' => 'nullable|numeric',
             'map_longitude' => 'nullable|numeric',

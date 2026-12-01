@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Infrastructure\Jobs;
 
 use App\Models\TempleInfo;
+use App\Support\MediaStorage;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -11,7 +12,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -61,11 +61,8 @@ class ProcessTempleLogo implements ShouldQueue
             // Using a standard square format context for a corporate logo identity
             $img->cover(300, 300);
 
-            $filename = Str::random(40).'.jpg';
-            $finalPath = 'temple-info/logo/'.$filename;
-
-            // Stream upload optimized asset format directly onto destination disk paths
-            $disk->put($finalPath, (string) $img->toJpeg(85));
+            $finalPath = MediaStorage::put((string) $img->toJpeg(85), 'temple-info/logo', 'jpg');
+            $filename = basename($finalPath);
 
             // Update Eloquent database model reference path
             $templeInfo->update([

@@ -90,7 +90,7 @@ test('history accepts an uploaded temple info image and preserves its HTML', fun
     $media = TempleMedia::query()->where('url', $imageUrl)->firstOrFail();
 
     expect($templeInfo->history)->toContain('<img')
-        ->and($media->path)->toStartWith('temple_info/'.now()->format('Y/m').'/');
+        ->and($media->path)->toStartWith('temple_info/'.now()->format('Y/m/d').'/');
 });
 
 test('update preserves the internal slug when the form does not submit it', function () {

@@ -19,7 +19,7 @@ return new class extends Migration
                 $table->string('description', 255)->nullable();
                 $table->string('resource', 255)->comment('e.g. news, events, donations');
                 $table->string('action', 255)->comment('e.g. create, read, update, delete, approve, export');
-                $table->boolean('is_active')->default(1);
+                $table->boolean('is_active')->default(true);
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
