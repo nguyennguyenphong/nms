@@ -9,6 +9,7 @@ function AppButton({ children, type = "button", loading = false, ...props }) {
 	return /* @__PURE__ */ jsx(Button, {
 		type,
 		radius: "md",
+		size: "sm",
 		...props,
 		"data-inertia-button-id": buttonId,
 		loading: loading || activeButtonId === buttonId,
@@ -17,4 +18,4 @@ function AppButton({ children, type = "button", loading = false, ...props }) {
 }
 export { AppButton as t };
 
-//# sourceMappingURL=AppButton-D_k4FJNZ.js.map
+//# sourceMappingURL=AppButton-Daf4RrJd.js.map

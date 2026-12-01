@@ -39,10 +39,12 @@ class SessionInactivityTimeoutMiddleware
             Auth::guard('admin')->logout();
             Auth::guard('web')->logout();
 
+            $locale = app()->getLocale();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+            $request->session()->put('locale', $locale);
 
-            $message = 'Phiên làm việc đã hết hạn do không có thao tác trong một khoảng thời gian. Vui lòng đăng nhập lại.';
+            $message = __('admin.login.session_expired');
 
             if ($request->expectsJson()) {
                 return response()->json([

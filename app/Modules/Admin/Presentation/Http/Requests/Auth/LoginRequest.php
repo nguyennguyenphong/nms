@@ -23,10 +23,10 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Email không được để trống.',
-            'email.email' => 'Email không đúng định dạng.',
-            'password.required' => 'Mật khẩu không được để trống.',
-            'password.min' => 'Mật khẩu phải chứa ít nhất 6 ký tự.',
+            'email.required' => __('admin.login.validation.email_required'),
+            'email.email' => __('admin.login.validation.email_invalid'),
+            'password.required' => __('admin.login.validation.password_required'),
+            'password.min' => __('admin.login.validation.password_min'),
         ];
     }
 }

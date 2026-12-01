@@ -14,7 +14,7 @@ interface AdminSidebarProps {
 }
 
 export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage<AdminSharedProps>().props;
     const currentPath = usePage().url.split('?')[0];
 
     const isActive = (href: string) => {
@@ -25,39 +25,39 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
         <Stack h="100%" justify="space-between">
             <Stack gap="xs">
                 <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" py="xs">
-                    Không gian làm việc
+                    {translations.admin.navigation.workspace}
                 </Text>
 
                 <NavLink
                     component={Link}
                     href={admin.routes.dashboard}
                     prefetch
-                    label="Tổng quan"
+                    label={translations.admin.navigation.overview}
                     leftSection={<IconDashboard size={18} />}
                     active={isActive(admin.routes.dashboard)}
                     onClick={onNavigate}
                 />
 
                 <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" pt="lg" pb="xs">
-                    Quản lý nội dung
+                    {translations.admin.navigation.content_management}
                 </Text>
 
                 <NavLink
-                    label="Tin tức"
+                    label={translations.admin.navigation.news}
                     leftSection={<IconNews size={18} />}
-                    description="Đang chuyển đổi giao diện"
+                    description={translations.admin.navigation.converting}
                     disabled
                 />
                 <NavLink
-                    label="Sự kiện"
+                    label={translations.admin.navigation.events}
                     leftSection={<IconCalendarEvent size={18} />}
-                    description="Đang chuyển đổi giao diện"
+                    description={translations.admin.navigation.converting}
                     disabled
                 />
                 <NavLink
-                    label="Khóa tu"
+                    label={translations.admin.navigation.retreats}
                     leftSection={<IconPray size={18} />}
-                    description="Đang chuyển đổi giao diện"
+                    description={translations.admin.navigation.converting}
                     disabled
                 />
             </Stack>

@@ -73,7 +73,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->headers->has('X-Inertia')) {
                 return back()->with('toast', [
                     'type' => 'warning',
-                    'message' => 'Bạn thao tác quá nhanh. Vui lòng đợi một chút rồi thử lại.',
+                    'message' => $request->routeIs('admin.auth.login.post')
+                        ? __('admin.login.rate_limited')
+                        : 'Bạn thao tác quá nhanh. Vui lòng đợi một chút rồi thử lại.',
                 ]);
             }
 

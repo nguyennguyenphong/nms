@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Session;
 
 class SetLocale
 {
@@ -14,7 +13,19 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next)
     {
-        $locale = Session::get('locale', config('app.locale', 'vi'));
+        $locales = config('app.locales', []);
+        $defaultLocale = config('app.locale', 'vi');
+
+        if (! is_string($defaultLocale) || ! array_key_exists($defaultLocale, $locales)) {
+            $defaultLocale = 'vi';
+        }
+
+        $locale = $request->session()->get('locale', $defaultLocale);
+
+        if (! is_string($locale) || ! array_key_exists($locale, $locales)) {
+            $locale = $defaultLocale;
+        }
+
         App::setLocale($locale);
 
         return $next($request);

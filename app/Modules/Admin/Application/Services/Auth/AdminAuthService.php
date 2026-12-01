@@ -22,7 +22,7 @@ class AdminAuthService
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => 'Tài khoản email không tồn tại trong hệ thống.',
+                'email' => __('admin.login.errors.email_not_found'),
             ]);
         }
 
@@ -30,7 +30,7 @@ class AdminAuthService
         if ($user->locked_until && $user->locked_until->isFuture()) {
             $diff = $user->locked_until->diffInMinutes(now());
             throw ValidationException::withMessages([
-                'email' => "Tài khoản của bạn tạm thời bị khóa do nhập sai nhiều lần. Vui lòng thử lại sau {$diff} phút.",
+                'email' => __('admin.login.errors.account_locked', ['minutes' => $diff]),
             ]);
         }
 
@@ -43,26 +43,26 @@ class AdminAuthService
                     'locked_until' => now()->addMinutes(15),
                 ]);
                 throw ValidationException::withMessages([
-                    'email' => 'Tài khoản của bạn đã bị khóa 15 phút do nhập sai mật khẩu quá 5 lần.',
+                    'email' => __('admin.login.errors.account_locked', ['minutes' => 15]),
                 ]);
             }
 
             throw ValidationException::withMessages([
-                'password' => 'Mật khẩu đăng nhập không chính xác.',
+                'password' => __('admin.login.errors.password_incorrect'),
             ]);
         }
 
         // Check status
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => 'Tài khoản của bạn đang bị khóa hoặc ngưng hoạt động.',
+                'email' => __('admin.login.errors.account_inactive'),
             ]);
         }
 
         // Check role
         if (! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'email' => 'Bạn không có quyền truy cập vào trang quản trị.',
+                'email' => __('admin.login.errors.access_denied'),
             ]);
         }
 
@@ -72,7 +72,7 @@ class AdminAuthService
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([
-                'email' => 'Đăng nhập không thành công, vui lòng thử lại.',
+                'email' => __('admin.login.errors.login_failed'),
             ]);
         }
 

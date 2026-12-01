@@ -11,7 +11,8 @@ import AppButton from '@/shared/ui/actions/AppButton';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
 
 export default function LoginPage() {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { login } = translations.admin;
     const form = useForm({
         email: '',
         password: '',
@@ -25,16 +26,16 @@ export default function LoginPage() {
 
     return (
         <AuthPageLayout
-            title="Đăng nhập"
-            description="Đăng nhập để truy cập hệ thống quản trị."
+            title={login.title}
+            description={login.description}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label="Địa chỉ email"
+                        label={login.email}
                         type="email"
                         autoComplete="username"
-                        placeholder='Nhập địa chỉ email'
+                        placeholder={login.email_placeholder}
                         autoFocus
                         required
                         value={form.data.email}
@@ -43,8 +44,8 @@ export default function LoginPage() {
                     />
 
                     <PasswordField
-                        label="Mật khẩu"
-                        placeholder="Nhập mật khẩu"
+                        label={login.password}
+                        placeholder={login.password_placeholder}
                         autoComplete="current-password"
                         required
                         value={form.data.password}
@@ -54,7 +55,7 @@ export default function LoginPage() {
 
                     <Group justify="space-between" align="center">
                         <CheckboxField
-                            label="Ghi nhớ đăng nhập"
+                            label={login.remember}
                             checked={form.data.remember}
                             onChange={(event) => form.setData('remember', event.currentTarget.checked)}
                         />
@@ -62,7 +63,7 @@ export default function LoginPage() {
                             className="text-sm font-medium text-blue-700 underline-offset-4 hover:underline"
                             href={admin.routes.authForgotPassword}
                         >
-                            Quên mật khẩu?
+                            {login.forgot_password}
                         </Link>
                     </Group>
 
@@ -72,7 +73,7 @@ export default function LoginPage() {
                         loading={form.processing}
                         rightSection={<IconArrowRight size={18} />}
                     >
-                        Đăng nhập
+                        {login.submit}
                     </AppButton>
                 </Stack>
             </form>

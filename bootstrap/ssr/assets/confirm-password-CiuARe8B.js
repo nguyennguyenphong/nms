@@ -1,8 +1,8 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { PasswordInput, Stack } from "@mantine/core";
 import { IconArrowLeft, IconLockCheck } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
-import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-m0WEFvz3.js";
+import { t as AppButton } from "./AppButton-Daf4RrJd.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/confirm-password.tsx
 function ConfirmPasswordPage() {
@@ -52,7 +52,6 @@ function ConfirmPasswordPage() {
 					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
-						size: "md",
 						loading: form.processing,
 						rightSection: /* @__PURE__ */ jsx(IconLockCheck, { size: 18 }),
 						children: "Lưu mật khẩu mới"
@@ -64,4 +63,4 @@ function ConfirmPasswordPage() {
 }
 export { ConfirmPasswordPage as default };
 
-//# sourceMappingURL=confirm-password-BwzJzH-Z.js.map
+//# sourceMappingURL=confirm-password-CiuARe8B.js.map

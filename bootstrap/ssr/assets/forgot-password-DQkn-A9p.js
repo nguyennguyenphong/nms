@@ -1,8 +1,8 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
 import { IconArrowLeft, IconMailForward } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
-import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-m0WEFvz3.js";
+import { t as AppButton } from "./AppButton-Daf4RrJd.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/forgot-password.tsx
@@ -41,7 +41,6 @@ function ForgotPasswordPage() {
 					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
-						size: "md",
 						loading: form.processing,
 						rightSection: /* @__PURE__ */ jsx(IconMailForward, { size: 18 }),
 						children: "Gửi mã OTP"
@@ -53,4 +52,4 @@ function ForgotPasswordPage() {
 }
 export { ForgotPasswordPage as default };
 
-//# sourceMappingURL=forgot-password-D0vr7Mfr.js.map
+//# sourceMappingURL=forgot-password-DQkn-A9p.js.map

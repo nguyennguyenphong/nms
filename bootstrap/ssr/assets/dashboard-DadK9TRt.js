@@ -3,7 +3,7 @@ import { IconActivity, IconArticle, IconCalendarEvent, IconChevronDown, IconDash
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { useDisclosure } from "@mantine/hooks";
-import { t as FlashNotifications } from "./FlashNotifications-sSSN-yUh.js";
+import { n as FlashNotifications, t as LanguageSwitcher } from "./LanguageSwitcher-CIHTRlKx.js";
 // resources/js/features/admin/dashboard/components/CategorySummaryCard.tsx
 var numberFormat$3 = new Intl.NumberFormat("vi-VN");
 function CategorySummaryCard({ categories }) {
@@ -524,8 +524,9 @@ function UpcomingScheduleCard({ items }) {
 }
 // resources/js/shared/layouts/admin/AdminHeader.tsx
 function AdminHeader({ admin, title, mobileOpened, onToggleMobile }) {
-	const username = admin.user?.username ?? "Quản trị viên";
-	const initials = username.slice(0, 2).toLocaleUpperCase("vi-VN");
+	const { locale, localeOptions, translations } = usePage().props;
+	const username = admin.user?.username ?? translations.admin.common.administrator;
+	const initials = username.slice(0, 2).toLocaleUpperCase(locale);
 	return /* @__PURE__ */ jsxs(Group, {
 		h: "100%",
 		px: {
@@ -542,7 +543,7 @@ function AdminHeader({ admin, title, mobileOpened, onToggleMobile }) {
 				onClick: onToggleMobile,
 				hiddenFrom: "md",
 				size: "sm",
-				"aria-label": "Mở menu điều hướng"
+				"aria-label": translations.admin.header.open_navigation
 			}), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Text, {
 				fw: 700,
 				size: "sm",
@@ -553,10 +554,15 @@ function AdminHeader({ admin, title, mobileOpened, onToggleMobile }) {
 				visibleFrom: "sm",
 				children: title
 			})] })]
-		}), /* @__PURE__ */ jsx(Group, {
+		}), /* @__PURE__ */ jsxs(Group, {
 			gap: "xs",
 			wrap: "nowrap",
-			children: /* @__PURE__ */ jsxs(Menu, {
+			children: [/* @__PURE__ */ jsx(LanguageSwitcher, {
+				locale,
+				options: localeOptions,
+				switchUrl: admin.routes.localeSwitch,
+				label: translations.admin.header.language
+			}), /* @__PURE__ */ jsxs(Menu, {
 				position: "bottom-end",
 				shadow: "md",
 				width: 220,
@@ -582,15 +588,15 @@ function AdminHeader({ admin, title, mobileOpened, onToggleMobile }) {
 					color: "red",
 					leftSection: /* @__PURE__ */ jsx(IconLogout, { size: 16 }),
 					onClick: () => router.post(admin.routes.logout),
-					children: "Đăng xuất"
+					children: translations.admin.header.logout
 				})] })]
-			})
+			})]
 		})]
 	});
 }
 // resources/js/shared/layouts/admin/AdminSidebar.tsx
 function AdminSidebar({ onNavigate }) {
-	const { admin } = usePage().props;
+	const { admin, translations } = usePage().props;
 	const currentPath = usePage().url.split("?")[0];
 	const isActive = (href) => {
 		return currentPath === new URL(href, "http://localhost").pathname;
@@ -608,13 +614,13 @@ function AdminSidebar({ onNavigate }) {
 					tt: "uppercase",
 					px: "sm",
 					py: "xs",
-					children: "Không gian làm việc"
+					children: translations.admin.navigation.workspace
 				}),
 				/* @__PURE__ */ jsx(NavLink, {
 					component: Link,
 					href: admin.routes.dashboard,
 					prefetch: true,
-					label: "Tổng quan",
+					label: translations.admin.navigation.overview,
 					leftSection: /* @__PURE__ */ jsx(IconDashboard, { size: 18 }),
 					active: isActive(admin.routes.dashboard),
 					onClick: onNavigate
@@ -627,24 +633,24 @@ function AdminSidebar({ onNavigate }) {
 					px: "sm",
 					pt: "lg",
 					pb: "xs",
-					children: "Quản lý nội dung"
+					children: translations.admin.navigation.content_management
 				}),
 				/* @__PURE__ */ jsx(NavLink, {
-					label: "Tin tức",
+					label: translations.admin.navigation.news,
 					leftSection: /* @__PURE__ */ jsx(IconNews, { size: 18 }),
-					description: "Đang chuyển đổi giao diện",
+					description: translations.admin.navigation.converting,
 					disabled: true
 				}),
 				/* @__PURE__ */ jsx(NavLink, {
-					label: "Sự kiện",
+					label: translations.admin.navigation.events,
 					leftSection: /* @__PURE__ */ jsx(IconCalendarEvent, { size: 18 }),
-					description: "Đang chuyển đổi giao diện",
+					description: translations.admin.navigation.converting,
 					disabled: true
 				}),
 				/* @__PURE__ */ jsx(NavLink, {
-					label: "Khóa tu",
+					label: translations.admin.navigation.retreats,
 					leftSection: /* @__PURE__ */ jsx(IconPray, { size: 18 }),
-					description: "Đang chuyển đổi giao diện",
+					description: translations.admin.navigation.converting,
 					disabled: true
 				})
 			]
@@ -840,4 +846,4 @@ function Dashboard({ dashboard, recentNews, topNews, categoryStats, recentActivi
 }
 export { Dashboard as default };
 
-//# sourceMappingURL=dashboard-C2Zlh7ob.js.map
+//# sourceMappingURL=dashboard-DadK9TRt.js.map

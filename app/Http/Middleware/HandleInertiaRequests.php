@@ -39,6 +39,17 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'locale' => app()->getLocale(),
+            'localeOptions' => collect(config('app.locales', []))
+                ->map(fn (string $label, string $locale) => [
+                    'value' => $locale,
+                    'label' => $label,
+                ])
+                ->values()
+                ->all(),
+            'translations' => [
+                'admin' => trans('admin'),
+            ],
             'admin' => [
                 'user' => $adminUser ? [
                     'username' => $adminUser->username,
@@ -60,6 +71,7 @@ class HandleInertiaRequests extends Middleware
                     'authConfirmPassword' => route('admin.auth.confirmPassword'),
                     'authConfirmPasswordPost' => route('admin.auth.confirmPassword.post'),
                     'authResendOtp' => route('admin.auth.resendOtp'),
+                    'localeSwitch' => route('lang.switch'),
                 ],
             ],
             'flash' => [

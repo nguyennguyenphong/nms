@@ -13,7 +13,7 @@ const notificationColors: Record<string, string> = {
 };
 
 export default function FlashNotifications() {
-    const { flash } = usePage<AdminSharedProps>().props;
+    const { flash, translations } = usePage<AdminSharedProps>().props;
 
     useEffect(() => {
         const toast = flash.toast;
@@ -23,7 +23,9 @@ export default function FlashNotifications() {
         }
 
         notifications.show({
-            title: toast.type === 'success' ? 'Hoàn tất' : 'Thông báo',
+            title: toast.type === 'success'
+                ? translations.admin.notifications.success
+                : translations.admin.notifications.default,
             message: toast.message,
             color: notificationColors[toast.type] ?? 'blue',
         });

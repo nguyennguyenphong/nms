@@ -27,7 +27,7 @@ class AuthController extends Controller
             }
             session()->flash('toast', [
                 'type' => 'warning',
-                'message' => 'Phiên làm việc đã hết hạn do không có thao tác trong một khoảng thời gian. Vui lòng đăng nhập lại.',
+                'message' => __('admin.login.session_expired'),
             ]);
         }
 
@@ -48,7 +48,7 @@ class AuthController extends Controller
 
             return redirect()->intended($redirectUrl)->with('toast', [
                 'type' => 'success',
-                'message' => 'Đăng nhập thành công!',
+                'message' => __('admin.login.toast.success'),
             ]);
         } catch (Exception $e) {
             if ($e instanceof ValidationException) {
@@ -60,7 +60,7 @@ class AuthController extends Controller
 
             return back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => 'Lỗi. Vui lòng thử lại',
+                'message' => __('admin.login.errors.generic'),
             ]);
         }
     }
@@ -69,12 +69,14 @@ class AuthController extends Controller
     {
         $this->authService->logout();
 
+        $locale = app()->getLocale();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
         return redirect()->route('admin.auth.login')->with('toast', [
             'type' => 'success',
-            'message' => 'Đăng xuất thành công!',
+            'message' => __('admin.header.logout_success'),
         ]);
     }
 

@@ -14,6 +14,7 @@ use App\Http\Controllers\Website\Privacy\PrivacyController;
 use App\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
 use App\Http\Controllers\Website\Search\SearchController;
 use App\Http\Controllers\Website\Terms\TermsController;
+use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -95,16 +96,7 @@ Route::middleware('web')->group(function () {
     Route::get('/chinh-sach-bao-mat', [PrivacyController::class, 'index'])->name('privacy.index');
     Route::get('/dieu-khoan-su-dung', [TermsController::class, 'index'])->name('terms.index');
 
-    /**
-     * Language switch route
-     */
-    Route::get('/lang/{locale}', function ($locale) {
-        if (in_array($locale, ['en', 'vi'])) {
-            session(['locale' => $locale]);
-        }
-
-        return redirect()->back();
-    })->name('lang.switch');
+    Route::post('/lang', [LocaleController::class, 'update'])->name('lang.switch');
 
     /**
      * Frontend Monastics Resident Directory

@@ -1,8 +1,8 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Group, Stack } from "@mantine/core";
 import { IconArrowLeft, IconRefresh, IconShieldCheck } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
-import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-m0WEFvz3.js";
+import { t as AppButton } from "./AppButton-Daf4RrJd.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/verify-otp.tsx
@@ -48,7 +48,6 @@ function VerifyOtpPage({ email }) {
 						}), /* @__PURE__ */ jsx(AppButton, {
 							type: "button",
 							variant: "subtle",
-							size: "compact-sm",
 							loading: resendForm.processing,
 							leftSection: /* @__PURE__ */ jsx(IconRefresh, { size: 15 }),
 							onClick: resendOtp,
@@ -58,7 +57,6 @@ function VerifyOtpPage({ email }) {
 					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
-						size: "md",
 						loading: form.processing,
 						rightSection: /* @__PURE__ */ jsx(IconShieldCheck, { size: 18 }),
 						children: "Xác nhận OTP"
@@ -70,4 +68,4 @@ function VerifyOtpPage({ email }) {
 }
 export { VerifyOtpPage as default };
 
-//# sourceMappingURL=verify-otp-g58S-n-D.js.map
+//# sourceMappingURL=verify-otp-BMO5Iap4.js.map

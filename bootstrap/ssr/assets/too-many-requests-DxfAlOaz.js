@@ -2,7 +2,7 @@ import { Head } from "@inertiajs/react";
 import { Container, Paper, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { IconArrowLeft, IconClockExclamation } from "@tabler/icons-react";
 import { useState } from "react";
-import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+import { t as AppButton } from "./AppButton-Daf4RrJd.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/errors/too-many-requests.tsx
 function TooManyRequestsPage({ retryAfter }) {
@@ -62,4 +62,4 @@ function TooManyRequestsPage({ retryAfter }) {
 }
 export { TooManyRequestsPage as default };
 
-//# sourceMappingURL=too-many-requests-DRW1rn8B.js.map
+//# sourceMappingURL=too-many-requests-DxfAlOaz.js.map

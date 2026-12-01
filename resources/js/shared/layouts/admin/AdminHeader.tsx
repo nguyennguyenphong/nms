@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Avatar,
     Burger,
@@ -10,6 +10,7 @@ import {
 import { IconChevronDown, IconLogout } from '@tabler/icons-react';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
+import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
 
 interface AdminHeaderProps {
     admin: AdminSharedProps['admin'];
@@ -24,8 +25,9 @@ export default function AdminHeader({
     mobileOpened,
     onToggleMobile,
 }: AdminHeaderProps) {
-    const username = admin.user?.username ?? 'Quản trị viên';
-    const initials = username.slice(0, 2).toLocaleUpperCase('vi-VN');
+    const { locale, localeOptions, translations } = usePage<AdminSharedProps>().props;
+    const username = admin.user?.username ?? translations.admin.common.administrator;
+    const initials = username.slice(0, 2).toLocaleUpperCase(locale);
 
     return (
         <Group h="100%" px={{ base: 'sm', md: 'lg' }} justify="space-between" wrap="nowrap">
@@ -35,7 +37,7 @@ export default function AdminHeader({
                     onClick={onToggleMobile}
                     hiddenFrom="md"
                     size="sm"
-                    aria-label="Mở menu điều hướng"
+                    aria-label={translations.admin.header.open_navigation}
                 />
                 <div>
                     <Text fw={700} size="sm">NMS</Text>
@@ -44,6 +46,13 @@ export default function AdminHeader({
             </Group>
 
             <Group gap="xs" wrap="nowrap">
+                <LanguageSwitcher
+                    locale={locale}
+                    options={localeOptions}
+                    switchUrl={admin.routes.localeSwitch}
+                    label={translations.admin.header.language}
+                />
+
                 <Menu position="bottom-end" shadow="md" width={220}>
                     <Menu.Target>
                         <UnstyledButton>
@@ -68,7 +77,7 @@ export default function AdminHeader({
                             leftSection={<IconLogout size={16} />}
                             onClick={() => router.post(admin.routes.logout)}
                         >
-                            Đăng xuất
+                            {translations.admin.header.logout}
                         </Menu.Item>
                     </Menu.Dropdown>
                 </Menu>
