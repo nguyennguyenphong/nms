@@ -7,14 +7,13 @@ use Carbon\Carbon;
 
 class TempleNews
 {
-    private ?int $id;
-
+    private int $id;
 
     private int $category_id;
 
     private string $title;
 
-    private ?string $slug;
+    private string $slug;
 
     private string $summary;
 
@@ -22,7 +21,7 @@ class TempleNews
 
     private ?string $video_url;
 
-    private ?int $author_id;
+    private int $author_id;
 
     private int $priority_level;
 
@@ -58,25 +57,21 @@ class TempleNews
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private ?string $category_name;
 
-
     private ?string $author_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         int $category_id,
         string $title,
-        ?string $slug,
+        string $slug,
         string $summary,
         string $content,
+        int $author_id,
         ?string $video_url = null,
-        ?int $author_id = null,
         int $priority_level = 1,
         int $view_count = 0,
         int $share_count = 0,
@@ -161,8 +156,12 @@ class TempleNews
     ): self {
         self::validateBusinessLogic($title, $summary, $content);
 
+        if ($author_id === null || $author_id < 1) {
+            throw new BusinessException('Tác giả bài viết không hợp lệ');
+        }
+
         return new self(
-            id: null,
+            id: 0,
             category_id: $category_id,
             title: $title,
             slug: $slug,
@@ -190,7 +189,7 @@ class TempleNews
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         int $category_id,
         string $title,
         ?string $slug,
@@ -212,6 +211,10 @@ class TempleNews
         int $version = 1
     ): self {
         self::validateBusinessLogic($title, $summary, $content);
+
+        if ($author_id === null || $author_id < 1) {
+            throw new BusinessException('Tác giả bài viết không hợp lệ');
+        }
 
         return new self(
             id: $id,
@@ -238,7 +241,7 @@ class TempleNews
     }
 
     // Getters
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -253,7 +256,7 @@ class TempleNews
         return $this->title;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
@@ -273,7 +276,7 @@ class TempleNews
         return $this->video_url;
     }
 
-    public function getAuthorId(): ?int
+    public function getAuthorId(): int
     {
         return $this->author_id;
     }
@@ -377,5 +380,4 @@ class TempleNews
     {
         return $this->author_name;
     }
-
 }

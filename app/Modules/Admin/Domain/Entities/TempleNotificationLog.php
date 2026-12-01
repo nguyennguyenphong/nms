@@ -6,24 +6,23 @@ use Carbon\Carbon;
 
 class TempleNotificationLog
 {
-    private ?int $id;
+    private int $id;
 
+    private int $campaign_id;
 
-    private ?int $campaign_id;
-
-    private ?int $subscriber_id;
+    private int $subscriber_id;
 
     private ?string $recipient_email;
 
     private ?string $recipient_phone;
 
-    private ?string $channel;
+    private string $channel;
 
     private ?string $subject;
 
     private ?string $content;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $error_message;
 
@@ -44,15 +43,15 @@ class TempleNotificationLog
     private ?Carbon $updated_at;
 
     public function __construct(
-        ?int $id,
-        ?int $campaign_id,
-        ?int $subscriber_id,
+        int $id,
+        int $campaign_id,
+        int $subscriber_id,
         ?string $recipient_email,
         ?string $recipient_phone,
-        ?string $channel,
+        string $channel,
         ?string $subject,
         ?string $content,
-        ?string $status,
+        string $status,
         ?string $error_message,
         ?string $provider,
         ?string $provider_message_id,
@@ -123,7 +122,7 @@ class TempleNotificationLog
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $campaign_id,
         ?int $subscriber_id,
         ?string $recipient_email,
@@ -162,17 +161,17 @@ class TempleNotificationLog
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getCampaignId(): ?int
+    public function getCampaignId(): int
     {
         return $this->campaign_id;
     }
 
-    public function getSubscriberId(): ?int
+    public function getSubscriberId(): int
     {
         return $this->subscriber_id;
     }
@@ -187,7 +186,7 @@ class TempleNotificationLog
         return $this->recipient_phone;
     }
 
-    public function getChannel(): ?string
+    public function getChannel(): string
     {
         return $this->channel;
     }
@@ -202,7 +201,7 @@ class TempleNotificationLog
         return $this->content;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }

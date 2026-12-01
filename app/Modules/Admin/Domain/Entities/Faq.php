@@ -6,18 +6,17 @@ use Carbon\Carbon;
 
 class Faq
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?string $category;
 
-    private ?string $question;
+    private string $question;
 
-    private ?string $answer;
+    private string $answer;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private ?Carbon $deleted_at;
 
@@ -31,17 +30,15 @@ class Faq
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?string $category,
-        ?string $question,
-        ?string $answer,
-        ?int $is_active,
-        ?int $display_order,
+        string $question,
+        string $answer,
+        int $is_active,
+        int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -90,7 +87,7 @@ class Faq
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $category,
         ?string $question,
         ?string $answer,
@@ -113,7 +110,7 @@ class Faq
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -123,22 +120,22 @@ class Faq
         return $this->category;
     }
 
-    public function getQuestion(): ?string
+    public function getQuestion(): string
     {
         return $this->question;
     }
 
-    public function getAnswer(): ?string
+    public function getAnswer(): string
     {
         return $this->answer;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -177,5 +174,4 @@ class Faq
     {
         return $this->updated_name;
     }
-
 }

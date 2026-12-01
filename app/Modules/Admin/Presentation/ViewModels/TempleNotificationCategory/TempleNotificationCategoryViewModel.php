@@ -8,18 +8,18 @@ use JsonSerializable;
 class TempleNotificationCategoryViewModel implements JsonSerializable
 {
     public function __construct(
-        public readonly ?int $id,
+        public readonly int $id,
         public readonly ?int $parent_id,
         public readonly string $notification_category_name,
         public readonly ?string $slug,
         public readonly ?string $icon,
         public readonly ?string $description,
-        public readonly ?int $display_order,
+        public readonly int $display_order,
         public readonly int $version,
-        public readonly ?int $is_active,
+        public readonly int $is_active,
         public readonly ?string $deleted_at,
-        public readonly ?string $created_at,
-        public readonly ?string $updated_at,
+        public readonly string $created_at,
+        public readonly string $updated_at,
         public readonly ?string $created_by,
         public readonly ?string $updated_by,
         public readonly ?string $created_name,

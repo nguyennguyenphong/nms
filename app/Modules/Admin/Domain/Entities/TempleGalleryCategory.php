@@ -9,24 +9,23 @@ use Carbon\Carbon;
  */
 class TempleGalleryCategory
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $parent_id;
 
     private ?string $parent_name;
 
-    private ?string $slug;
+    private string $slug;
 
-    private ?string $gallery_category_name;
+    private string $gallery_category_name;
 
     private ?string $description;
 
     private ?string $cover_image;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private int $depth_level;
 
@@ -44,19 +43,17 @@ class TempleGalleryCategory
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $parent_id,
-        ?string $slug,
-        ?string $gallery_category_name,
+        string $slug,
+        string $gallery_category_name,
         ?string $description = null,
         ?string $cover_image = null,
-        ?int $is_active = 1,
-        ?int $display_order = 1,
+        int $is_active = 1,
+        int $display_order = 1,
         int $depth_level = 1,
         int $version = 1,
         ?Carbon $deleted_at = null,
@@ -101,7 +98,7 @@ class TempleGalleryCategory
         ?int $updated_by = null
     ): self {
         return new self(
-            id: null,
+            id: 0,
             parent_id: $parent_id,
             slug: $slug,
             gallery_category_name: $gallery_category_name,
@@ -119,7 +116,7 @@ class TempleGalleryCategory
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -134,12 +131,12 @@ class TempleGalleryCategory
         return $this->parent_name;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
 
-    public function getGalleryCategoryName(): ?string
+    public function getGalleryCategoryName(): string
     {
         return $this->gallery_category_name;
     }
@@ -154,12 +151,12 @@ class TempleGalleryCategory
         return $this->cover_image;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -208,5 +205,4 @@ class TempleGalleryCategory
     {
         return $this->updated_name;
     }
-
 }

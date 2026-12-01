@@ -11,26 +11,25 @@ use Carbon\Carbon;
  */
 class Donation
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?int $fund_id;
+    private int $fund_id;
 
     private ?int $buddhist_id;
 
-    private ?string $donor_name;
+    private string $donor_name;
 
     private ?string $donor_phone;
 
     private ?string $donor_email;
 
-    private ?int $is_anonymous;
+    private int $is_anonymous;
 
-    private ?int $amount;
+    private int $amount;
 
-    private ?string $currency;
+    private string $currency;
 
-    private ?string $payment_method;
+    private string $payment_method;
 
     private ?string $payment_reference;
 
@@ -40,13 +39,13 @@ class Donation
 
     private ?int $charity_activity_id;
 
-    private ?string $status;
+    private string $status;
 
     private ?Carbon $confirmed_at;
 
     private ?int $confirmed_by;
 
-    private ?int $receipt_issued;
+    private int $receipt_issued;
 
     private ?string $receipt_url;
 
@@ -64,9 +63,7 @@ class Donation
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private ?string $fund_name;
 
@@ -79,23 +76,23 @@ class Donation
     private ?string $charity_activity_title;
 
     public function __construct(
-        ?int $id,
-        ?int $fund_id,
+        int $id,
+        int $fund_id,
         ?int $buddhist_id,
-        ?string $donor_name,
+        string $donor_name,
         ?string $donor_phone,
         ?string $donor_email,
-        ?int $is_anonymous,
-        ?int $amount,
-        ?string $currency,
-        ?string $payment_method,
+        int $is_anonymous,
+        int $amount,
+        string $currency,
+        string $payment_method,
         ?string $payment_reference,
         ?string $dedication_note,
         ?int $related_event_id,
-        ?string $status,
+        string $status,
         ?Carbon $confirmed_at,
         ?int $confirmed_by,
-        ?int $receipt_issued,
+        int $receipt_issued,
         ?string $receipt_url,
         int $version = 1,
         ?Carbon $deleted_at = null,
@@ -250,7 +247,7 @@ class Donation
      * Factory method for updating an existing Donation entity instance.
      */
     public static function update(
-        ?int $id,
+        int $id,
         ?int $fund_id,
         ?int $buddhist_id,
         ?string $donor_name,
@@ -303,12 +300,12 @@ class Donation
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getFundId(): ?int
+    public function getFundId(): int
     {
         return $this->fund_id;
     }
@@ -318,7 +315,7 @@ class Donation
         return $this->buddhist_id;
     }
 
-    public function getDonorName(): ?string
+    public function getDonorName(): string
     {
         return $this->donor_name;
     }
@@ -333,22 +330,22 @@ class Donation
         return $this->donor_email;
     }
 
-    public function getIsAnonymous(): ?int
+    public function getIsAnonymous(): int
     {
         return $this->is_anonymous;
     }
 
-    public function getAmount(): ?int
+    public function getAmount(): int
     {
         return $this->amount;
     }
 
-    public function getCurrency(): ?string
+    public function getCurrency(): string
     {
         return $this->currency;
     }
 
-    public function getPaymentMethod(): ?string
+    public function getPaymentMethod(): string
     {
         return $this->payment_method;
     }
@@ -373,7 +370,7 @@ class Donation
         return $this->charity_activity_id;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -388,7 +385,7 @@ class Donation
         return $this->confirmed_by;
     }
 
-    public function getReceiptIssued(): ?int
+    public function getReceiptIssued(): int
     {
         return $this->receipt_issued;
     }

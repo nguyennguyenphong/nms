@@ -6,11 +6,11 @@ use Carbon\Carbon;
 
 class SecurityLog
 {
-    private ?int $id;
+    private int $id;
 
     private ?int $user_id;
 
-    private ?string $event_type;
+    private string $event_type;
 
     private ?string $description;
 
@@ -20,25 +20,25 @@ class SecurityLog
 
     private ?string $user_agent;
 
-    private ?string $device;
+    private string $device;
 
-    private ?string $status;
+    private string $status;
 
-    private ?string $severity;
+    private string $severity;
 
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $user_id,
-        ?string $event_type,
+        string $event_type,
         ?string $description,
         ?string $location,
         ?string $ip_address,
         ?string $user_agent,
-        ?string $device,
-        ?string $status,
-        ?string $severity,
+        string $device,
+        string $status,
+        string $severity,
         ?Carbon $created_at
     ) {
         $this->id = $id;
@@ -81,7 +81,7 @@ class SecurityLog
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $user_id,
         ?string $event_type,
         ?string $description,
@@ -107,7 +107,7 @@ class SecurityLog
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -117,7 +117,7 @@ class SecurityLog
         return $this->user_id;
     }
 
-    public function getEventType(): ?string
+    public function getEventType(): string
     {
         return $this->event_type;
     }
@@ -142,17 +142,17 @@ class SecurityLog
         return $this->user_agent;
     }
 
-    public function getDevice(): ?string
+    public function getDevice(): string
     {
         return $this->device;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function getSeverity(): ?string
+    public function getSeverity(): string
     {
         return $this->severity;
     }

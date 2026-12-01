@@ -6,20 +6,19 @@ use Carbon\Carbon;
 
 class TempleInfo
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $slug;
+    private string $slug;
 
     private ?string $logo;
 
-    private ?string $slogan;
+    private string $slogan;
 
     private ?string $contact_person;
 
-    private ?string $name;
+    private string $name;
 
-    private ?string $address;
+    private string $address;
 
     private ?int $founding_year;
 
@@ -63,7 +62,7 @@ class TempleInfo
 
     private ?string $tax_code;
 
-    private ?int $version;
+    private int $version;
 
     private ?Carbon $deleted_at;
 
@@ -77,15 +76,13 @@ class TempleInfo
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $slug,
-        ?string $name,
-        ?string $address,
+        int $id,
+        string $slug,
+        string $name,
+        string $address,
         ?int $founding_year,
         ?string $description,
         ?string $history,
@@ -94,7 +91,7 @@ class TempleInfo
         ?string $phone,
         ?string $email,
         ?string $logo,
-        ?string $slogan,
+        string $slogan,
         ?string $contact_person,
         ?string $facebook_url,
         ?string $youtube_url,
@@ -110,7 +107,7 @@ class TempleInfo
         ?string $bank_account_number,
         ?string $bank_name,
         ?string $tax_code,
-        ?int $version,
+        int $version,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -228,7 +225,7 @@ class TempleInfo
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $slug,
         ?string $name,
         ?string $address,
@@ -297,17 +294,17 @@ class TempleInfo
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getVersion(): ?int
+    public function getVersion(): int
     {
         return $this->version;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
@@ -317,7 +314,7 @@ class TempleInfo
         return $this->logo;
     }
 
-    public function getSlogan(): ?string
+    public function getSlogan(): string
     {
         return $this->slogan;
     }
@@ -327,12 +324,12 @@ class TempleInfo
         return $this->contact_person;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function getAddress(): ?string
+    public function getAddress(): string
     {
         return $this->address;
     }
@@ -476,5 +473,4 @@ class TempleInfo
     {
         return $this->updated_name;
     }
-
 }

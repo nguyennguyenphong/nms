@@ -6,18 +6,17 @@ use Carbon\Carbon;
 
 class Permission
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $permission_name;
+    private string $permission_name;
 
     private ?string $description;
 
-    private ?string $resource;
+    private string $resource;
 
-    private ?string $action;
+    private string $action;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -31,17 +30,15 @@ class Permission
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $permission_name,
+        int $id,
+        string $permission_name,
         ?string $description,
-        ?string $resource,
-        ?string $action,
-        ?int $is_active,
+        string $resource,
+        string $action,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -90,7 +87,7 @@ class Permission
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $permission_name,
         ?string $description,
         ?string $resource,
@@ -113,12 +110,12 @@ class Permission
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getPermissionName(): ?string
+    public function getPermissionName(): string
     {
         return $this->permission_name;
     }
@@ -128,17 +125,17 @@ class Permission
         return $this->description;
     }
 
-    public function getResource(): ?string
+    public function getResource(): string
     {
         return $this->resource;
     }
 
-    public function getAction(): ?string
+    public function getAction(): string
     {
         return $this->action;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -177,5 +174,4 @@ class Permission
     {
         return $this->updated_name;
     }
-
 }

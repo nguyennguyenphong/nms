@@ -6,26 +6,25 @@ use Carbon\Carbon;
 
 class EventRegistration
 {
-    private ?int $id;
+    private int $id;
 
+    private string $registrable_type;
 
-    private ?string $registrable_type;
-
-    private ?int $registrable_id;
+    private int $registrable_id;
 
     private ?int $buddhist_id;
 
-    private ?string $full_name;
+    private string $full_name;
 
-    private ?string $phone;
+    private string $phone;
 
     private ?string $email;
 
-    private ?int $number_of_guests;
+    private int $number_of_guests;
 
     private ?string $special_request;
 
-    private ?string $status;
+    private string $status;
 
     private ?int $approved_by;
 
@@ -33,7 +32,7 @@ class EventRegistration
 
     private ?Carbon $checked_in_at;
 
-    private ?int $payment_required;
+    private int $payment_required;
 
     private ?int $donation_id;
 
@@ -49,25 +48,23 @@ class EventRegistration
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $registrable_type,
-        ?int $registrable_id,
+        int $id,
+        string $registrable_type,
+        int $registrable_id,
         ?int $buddhist_id,
-        ?string $full_name,
-        ?string $phone,
+        string $full_name,
+        string $phone,
         ?string $email,
-        ?int $number_of_guests,
+        int $number_of_guests,
         ?string $special_request,
-        ?string $status,
+        string $status,
         ?int $approved_by,
         ?Carbon $approved_at,
         ?Carbon $checked_in_at,
-        ?int $payment_required,
+        int $payment_required,
         ?int $donation_id,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -144,7 +141,7 @@ class EventRegistration
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $registrable_type,
         ?int $registrable_id,
         ?int $buddhist_id,
@@ -185,17 +182,17 @@ class EventRegistration
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRegistrableType(): ?string
+    public function getRegistrableType(): string
     {
         return $this->registrable_type;
     }
 
-    public function getRegistrableId(): ?int
+    public function getRegistrableId(): int
     {
         return $this->registrable_id;
     }
@@ -205,12 +202,12 @@ class EventRegistration
         return $this->buddhist_id;
     }
 
-    public function getFullName(): ?string
+    public function getFullName(): string
     {
         return $this->full_name;
     }
 
-    public function getPhone(): ?string
+    public function getPhone(): string
     {
         return $this->phone;
     }
@@ -220,7 +217,7 @@ class EventRegistration
         return $this->email;
     }
 
-    public function getNumberOfGuests(): ?int
+    public function getNumberOfGuests(): int
     {
         return $this->number_of_guests;
     }
@@ -230,7 +227,7 @@ class EventRegistration
         return $this->special_request;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -250,7 +247,7 @@ class EventRegistration
         return $this->checked_in_at;
     }
 
-    public function getPaymentRequired(): ?int
+    public function getPaymentRequired(): int
     {
         return $this->payment_required;
     }
@@ -294,5 +291,4 @@ class EventRegistration
     {
         return $this->updated_name;
     }
-
 }

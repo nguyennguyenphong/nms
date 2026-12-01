@@ -6,10 +6,9 @@ use Carbon\Carbon;
 
 class TempleMenu
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $title;
+    private string $title;
 
     private ?string $slug;
 
@@ -17,25 +16,25 @@ class TempleMenu
 
     private ?string $icon;
 
-    private ?string $target;
+    private string $target;
 
     private ?int $parent_id;
 
-    private ?int $display_order;
+    private int $display_order;
 
-    private ?int $depth;
+    private int $depth;
 
-    private ?string $guard_name;
+    private string $guard_name;
 
-    private ?string $visibility;
+    private string $visibility;
 
-    private ?string $type;
+    private string $type;
 
     private ?int $reference_id;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $is_system;
+    private int $is_system;
 
     private ?Carbon $deleted_at;
 
@@ -49,26 +48,24 @@ class TempleMenu
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $title,
+        int $id,
+        string $title,
         ?string $slug,
         ?string $link,
         ?string $icon,
-        ?string $target,
+        string $target,
         ?int $parent_id,
-        ?int $display_order,
-        ?int $depth,
-        ?string $guard_name,
-        ?string $visibility,
-        ?string $type,
+        int $display_order,
+        int $depth,
+        string $guard_name,
+        string $visibility,
+        string $type,
         ?int $reference_id,
-        ?int $is_active,
-        ?int $is_system,
+        int $is_active,
+        int $is_system,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -144,7 +141,7 @@ class TempleMenu
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $title,
         ?string $slug,
         ?string $link,
@@ -185,12 +182,12 @@ class TempleMenu
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTitle(): ?string
+    public function getTitle(): string
     {
         return $this->title;
     }
@@ -210,7 +207,7 @@ class TempleMenu
         return $this->icon;
     }
 
-    public function getTarget(): ?string
+    public function getTarget(): string
     {
         return $this->target;
     }
@@ -220,27 +217,27 @@ class TempleMenu
         return $this->parent_id;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
 
-    public function getDepth(): ?int
+    public function getDepth(): int
     {
         return $this->depth;
     }
 
-    public function getGuardName(): ?string
+    public function getGuardName(): string
     {
         return $this->guard_name;
     }
 
-    public function getVisibility(): ?string
+    public function getVisibility(): string
     {
         return $this->visibility;
     }
 
-    public function getType(): ?string
+    public function getType(): string
     {
         return $this->type;
     }
@@ -250,12 +247,12 @@ class TempleMenu
         return $this->reference_id;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getIsSystem(): ?int
+    public function getIsSystem(): int
     {
         return $this->is_system;
     }
@@ -294,5 +291,4 @@ class TempleMenu
     {
         return $this->updated_name;
     }
-
 }

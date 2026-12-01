@@ -6,7 +6,7 @@ use Carbon\Carbon;
 
 class UserSession
 {
-    private ?int $id;
+    private int $id;
 
     private ?string $session_token;
 
@@ -16,7 +16,7 @@ class UserSession
 
     private ?string $user_agent;
 
-    private ?string $device;
+    private string $device;
 
     private ?Carbon $last_activity_at;
 
@@ -27,12 +27,12 @@ class UserSession
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
+        int $id,
         ?string $session_token,
         ?int $user_id,
         ?string $ip_address,
         ?string $user_agent,
-        ?string $device,
+        string $device,
         ?Carbon $last_activity_at,
         ?Carbon $expires_at,
         ?Carbon $revoked_at,
@@ -75,7 +75,7 @@ class UserSession
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $session_token,
         ?int $user_id,
         ?string $ip_address,
@@ -99,7 +99,7 @@ class UserSession
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -124,7 +124,7 @@ class UserSession
         return $this->user_agent;
     }
 
-    public function getDevice(): ?string
+    public function getDevice(): string
     {
         return $this->device;
     }

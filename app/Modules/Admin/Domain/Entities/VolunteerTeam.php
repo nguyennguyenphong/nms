@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class VolunteerTeam
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $team_name;
+    private string $team_name;
 
     private ?string $description;
 
     private ?int $leader_id;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -29,16 +28,14 @@ class VolunteerTeam
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $team_name,
+        int $id,
+        string $team_name,
         ?string $description,
         ?int $leader_id,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -84,7 +81,7 @@ class VolunteerTeam
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $team_name,
         ?string $description,
         ?int $leader_id,
@@ -105,12 +102,12 @@ class VolunteerTeam
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTeamName(): ?string
+    public function getTeamName(): string
     {
         return $this->team_name;
     }
@@ -125,7 +122,7 @@ class VolunteerTeam
         return $this->leader_id;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -164,5 +161,4 @@ class VolunteerTeam
     {
         return $this->updated_name;
     }
-
 }

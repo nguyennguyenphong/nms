@@ -6,14 +6,13 @@ use Carbon\Carbon;
 
 class MemorialTablet
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $tablet_type;
+    private string $tablet_type;
 
     private ?int $registrant_buddhist_id;
 
-    private ?string $subject_name;
+    private string $subject_name;
 
     private ?string $dharma_name;
 
@@ -25,13 +24,13 @@ class MemorialTablet
 
     private ?string $location_in_hall;
 
-    private ?Carbon $start_date;
+    private Carbon $start_date;
 
     private ?Carbon $end_date;
 
     private ?int $fee_donation_id;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $note;
 
@@ -47,24 +46,22 @@ class MemorialTablet
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $tablet_type,
+        int $id,
+        string $tablet_type,
         ?int $registrant_buddhist_id,
-        ?string $subject_name,
+        string $subject_name,
         ?string $dharma_name,
         ?Carbon $date_of_birth,
         ?Carbon $date_of_death,
         ?string $relationship,
         ?string $location_in_hall,
-        ?Carbon $start_date,
+        Carbon $start_date,
         ?Carbon $end_date,
         ?int $fee_donation_id,
-        ?string $status,
+        string $status,
         ?string $note,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -138,7 +135,7 @@ class MemorialTablet
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $tablet_type,
         ?int $registrant_buddhist_id,
         ?string $subject_name,
@@ -177,12 +174,12 @@ class MemorialTablet
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTabletType(): ?string
+    public function getTabletType(): string
     {
         return $this->tablet_type;
     }
@@ -192,7 +189,7 @@ class MemorialTablet
         return $this->registrant_buddhist_id;
     }
 
-    public function getSubjectName(): ?string
+    public function getSubjectName(): string
     {
         return $this->subject_name;
     }
@@ -222,7 +219,7 @@ class MemorialTablet
         return $this->location_in_hall;
     }
 
-    public function getStartDate(): ?Carbon
+    public function getStartDate(): Carbon
     {
         return $this->start_date;
     }
@@ -237,7 +234,7 @@ class MemorialTablet
         return $this->fee_donation_id;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -281,5 +278,4 @@ class MemorialTablet
     {
         return $this->updated_name;
     }
-
 }

@@ -9,18 +9,17 @@ use Carbon\Carbon;
  */
 class TempleNewsCategory
 {
-    private ?int $id;
+    private int $id;
 
+    private string $slug;
 
-    private ?string $slug;
-
-    private ?string $news_category_name;
+    private string $news_category_name;
 
     private ?string $description;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private int $version;
 
@@ -36,17 +35,15 @@ class TempleNewsCategory
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $slug,
-        ?string $news_category_name,
+        int $id,
+        string $slug,
+        string $news_category_name,
         ?string $description,
-        ?int $is_active,
-        ?int $display_order,
+        int $is_active,
+        int $display_order,
         int $version = 1,
         ?Carbon $deleted_at = null,
         ?Carbon $created_at = null,
@@ -86,7 +83,7 @@ class TempleNewsCategory
         int $version = 1
     ): self {
         return new self(
-            id: null,
+            id: 0,
             slug: $slug,
             news_category_name: $news_category_name,
             description: $description,
@@ -105,7 +102,7 @@ class TempleNewsCategory
      * Create an updated entity instance.
      */
     public static function update(
-        ?int $id,
+        int $id,
         ?string $news_category_name,
         ?string $description,
         ?int $is_active,
@@ -130,17 +127,17 @@ class TempleNewsCategory
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
 
-    public function getNewsCategoryName(): ?string
+    public function getNewsCategoryName(): string
     {
         return $this->news_category_name;
     }
@@ -150,12 +147,12 @@ class TempleNewsCategory
         return $this->description;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -199,5 +196,4 @@ class TempleNewsCategory
     {
         return $this->updated_name;
     }
-
 }

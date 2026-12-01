@@ -6,17 +6,17 @@ use Carbon\Carbon;
 
 class VolunteerTeamMember
 {
-    private ?int $id;
+    private int $id;
 
-    private ?int $team_id;
+    private int $team_id;
 
-    private ?int $buddhist_id;
+    private int $buddhist_id;
 
-    private ?Carbon $joined_at;
+    private Carbon $joined_at;
 
     private ?Carbon $left_at;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $created_at;
 
@@ -28,17 +28,15 @@ class VolunteerTeamMember
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $team_id,
-        ?int $buddhist_id,
-        ?Carbon $joined_at,
+        int $id,
+        int $team_id,
+        int $buddhist_id,
+        Carbon $joined_at,
         ?Carbon $left_at,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $created_at,
         ?Carbon $updated_at,
         ?int $created_by,
@@ -84,7 +82,7 @@ class VolunteerTeamMember
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $team_id,
         ?int $buddhist_id,
         ?Carbon $joined_at,
@@ -106,22 +104,22 @@ class VolunteerTeamMember
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTeamId(): ?int
+    public function getTeamId(): int
     {
         return $this->team_id;
     }
 
-    public function getBuddhistId(): ?int
+    public function getBuddhistId(): int
     {
         return $this->buddhist_id;
     }
 
-    public function getJoinedAt(): ?Carbon
+    public function getJoinedAt(): Carbon
     {
         return $this->joined_at;
     }
@@ -131,7 +129,7 @@ class VolunteerTeamMember
         return $this->left_at;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -165,5 +163,4 @@ class VolunteerTeamMember
     {
         return $this->updated_name;
     }
-
 }

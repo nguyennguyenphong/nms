@@ -9,18 +9,17 @@ use Carbon\Carbon;
  */
 class TempleEventCategory
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?string $slug;
 
-    private ?string $event_category_name;
+    private string $event_category_name;
 
     private ?string $description;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private int $version;
 
@@ -36,17 +35,15 @@ class TempleEventCategory
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?string $slug,
-        ?string $event_category_name,
+        string $event_category_name,
         ?string $description,
-        ?int $is_active,
-        ?int $display_order,
+        int $is_active,
+        int $display_order,
         int $version = 1,
         ?Carbon $deleted_at = null,
         ?Carbon $created_at = null,
@@ -86,7 +83,7 @@ class TempleEventCategory
         int $version = 1
     ): self {
         return new self(
-            id: null,
+            id: 0,
             slug: $slug,
             event_category_name: $event_category_name,
             description: $description,
@@ -105,7 +102,7 @@ class TempleEventCategory
      * Create an updated entity instance.
      */
     public static function update(
-        ?int $id,
+        int $id,
         ?string $event_category_name,
         ?string $description,
         ?int $is_active,
@@ -130,7 +127,7 @@ class TempleEventCategory
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -140,7 +137,7 @@ class TempleEventCategory
         return $this->slug;
     }
 
-    public function getEventCategoryName(): ?string
+    public function getEventCategoryName(): string
     {
         return $this->event_category_name;
     }
@@ -150,12 +147,12 @@ class TempleEventCategory
         return $this->description;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -199,5 +196,4 @@ class TempleEventCategory
     {
         return $this->updated_name;
     }
-
 }

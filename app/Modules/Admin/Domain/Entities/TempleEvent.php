@@ -6,40 +6,39 @@ use Carbon\Carbon;
 
 class TempleEvent
 {
-    private ?int $id;
+    private int $id;
 
+    private int $event_category_id;
 
-    private ?int $event_category_id;
+    private string $title;
 
-    private ?string $title;
+    private string $slug;
 
-    private ?string $slug;
+    private string $description;
 
-    private ?string $description;
+    private string $content;
 
-    private ?string $content;
+    private string $event_type;
 
-    private ?string $event_type;
-
-    private ?string $location;
+    private string $location;
 
     private ?float $map_latitude;
 
     private ?float $map_longitude;
 
-    private ?Carbon $start_date;
+    private Carbon $start_date;
 
-    private ?Carbon $end_date;
+    private Carbon $end_date;
 
-    private ?int $requires_approval;
+    private int $requires_approval;
 
-    private ?int $requires_registration;
+    private int $requires_registration;
 
     private ?int $max_participants;
 
-    private ?int $current_participants;
+    private int $current_participants;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $contact_person;
 
@@ -47,7 +46,7 @@ class TempleEvent
 
     private ?string $contact_email;
 
-    private ?int $view_count;
+    private int $view_count;
 
     private ?string $thumbnail;
 
@@ -69,35 +68,32 @@ class TempleEvent
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private ?string $category_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $event_category_id,
-        ?string $title,
-        ?string $slug,
-        ?string $description,
-        ?string $content,
-        ?string $event_type,
-        ?string $location,
+        int $id,
+        int $event_category_id,
+        string $title,
+        string $slug,
+        string $description,
+        string $content,
+        string $event_type,
+        string $location,
         ?float $map_latitude,
         ?float $map_longitude,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        ?int $requires_approval,
-        ?int $requires_registration,
+        Carbon $start_date,
+        Carbon $end_date,
+        int $requires_approval,
+        int $requires_registration,
         ?int $max_participants,
-        ?int $current_participants,
-        ?string $status,
+        int $current_participants,
+        string $status,
         ?string $contact_person,
         ?string $contact_phone,
         ?string $contact_email,
-        ?int $view_count,
+        int $view_count,
         ?string $thumbnail,
         ?string $banner,
         ?array $content_setting,
@@ -209,7 +205,7 @@ class TempleEvent
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $event_category_id,
         ?string $title,
         ?string $slug,
@@ -270,42 +266,42 @@ class TempleEvent
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getEventCategoryId(): ?int
+    public function getEventCategoryId(): int
     {
         return $this->event_category_id;
     }
 
-    public function getTitle(): ?string
+    public function getTitle(): string
     {
         return $this->title;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
 
-    public function getDescription(): ?string
+    public function getDescription(): string
     {
         return $this->description;
     }
 
-    public function getContent(): ?string
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    public function getEventType(): ?string
+    public function getEventType(): string
     {
         return $this->event_type;
     }
 
-    public function getLocation(): ?string
+    public function getLocation(): string
     {
         return $this->location;
     }
@@ -320,22 +316,22 @@ class TempleEvent
         return $this->map_longitude;
     }
 
-    public function getStartDate(): ?Carbon
+    public function getStartDate(): Carbon
     {
         return $this->start_date;
     }
 
-    public function getEndDate(): ?Carbon
+    public function getEndDate(): Carbon
     {
         return $this->end_date;
     }
 
-    public function getRequiresApproval(): ?int
+    public function getRequiresApproval(): int
     {
         return $this->requires_approval;
     }
 
-    public function getRequiresRegistration(): ?int
+    public function getRequiresRegistration(): int
     {
         return $this->requires_registration;
     }
@@ -345,12 +341,12 @@ class TempleEvent
         return $this->max_participants;
     }
 
-    public function getCurrentParticipants(): ?int
+    public function getCurrentParticipants(): int
     {
         return $this->current_participants;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -370,7 +366,7 @@ class TempleEvent
         return $this->contact_email;
     }
 
-    public function getViewCount(): ?int
+    public function getViewCount(): int
     {
         return $this->view_count;
     }
@@ -434,5 +430,4 @@ class TempleEvent
     {
         return $this->category_name;
     }
-
 }

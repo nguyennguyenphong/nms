@@ -6,19 +6,19 @@ use Carbon\Carbon;
 
 class ModelHasMedia
 {
-    private ?int $id;
+    private int $id;
 
-    private ?int $media_id;
+    private int $media_id;
 
-    private ?string $model_type;
+    private string $model_type;
 
-    private ?int $model_id;
+    private int $model_id;
 
-    private ?string $collection_name;
+    private string $collection_name;
 
     private ?string $name;
 
-    private ?int $order_column;
+    private int $order_column;
 
     private ?Carbon $created_at;
 
@@ -30,18 +30,16 @@ class ModelHasMedia
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $media_id,
-        ?string $model_type,
-        ?int $model_id,
-        ?string $collection_name,
+        int $id,
+        int $media_id,
+        string $model_type,
+        int $model_id,
+        string $collection_name,
         ?string $name,
-        ?int $order_column,
+        int $order_column,
         ?Carbon $created_at,
         ?Carbon $updated_at,
         ?int $created_by,
@@ -90,7 +88,7 @@ class ModelHasMedia
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $media_id,
         ?string $model_type,
         ?int $model_id,
@@ -114,27 +112,27 @@ class ModelHasMedia
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getMediaId(): ?int
+    public function getMediaId(): int
     {
         return $this->media_id;
     }
 
-    public function getModelType(): ?string
+    public function getModelType(): string
     {
         return $this->model_type;
     }
 
-    public function getModelId(): ?int
+    public function getModelId(): int
     {
         return $this->model_id;
     }
 
-    public function getCollectionName(): ?string
+    public function getCollectionName(): string
     {
         return $this->collection_name;
     }
@@ -144,7 +142,7 @@ class ModelHasMedia
         return $this->name;
     }
 
-    public function getOrderColumn(): ?int
+    public function getOrderColumn(): int
     {
         return $this->order_column;
     }
@@ -178,5 +176,4 @@ class ModelHasMedia
     {
         return $this->updated_name;
     }
-
 }

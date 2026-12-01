@@ -9,20 +9,19 @@ class TempleAbbot
 {
     private int $id;
 
-
     private string $dharma_name;
 
     private ?string $han_nom_name;
 
     private string $full_name;
 
-    private int $date_of_birth;
+    private ?int $date_of_birth;
 
     private ?int $date_of_death;
 
     private ?int $ordination_year;
 
-    private ?string $tenure;
+    private string $tenure;
 
     private ?int $tenure_start_year;
 
@@ -68,17 +67,15 @@ class TempleAbbot
 
     private ?string $updated_name;
 
-
-
     public function __construct(
         int $id,
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
-        int $date_of_birth,
+        ?int $date_of_birth,
         ?int $date_of_death,
         ?int $ordination_year,
-        ?string $tenure,
+        string $tenure,
         ?int $tenure_start_year,
         ?int $tenure_end_year,
         int $is_current,
@@ -137,7 +134,7 @@ class TempleAbbot
     private static function validateBusinessLogic(
         string $dharma_name,
         string $full_name,
-        int $date_of_birth,
+        ?int $date_of_birth,
         ?int $date_of_death,
         ?int $ordination_year,
         ?int $tenure_start_year,
@@ -185,7 +182,7 @@ class TempleAbbot
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
-        int $date_of_birth,
+        ?int $date_of_birth,
         ?int $date_of_death,
         ?int $ordination_year,
         ?string $tenure,
@@ -251,7 +248,7 @@ class TempleAbbot
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
-        int $date_of_birth,
+        ?int $date_of_birth,
         ?int $date_of_death,
         ?int $ordination_year,
         ?string $tenure,
@@ -337,7 +334,7 @@ class TempleAbbot
         return $this->full_name;
     }
 
-    public function getDateOfBirth(): int
+    public function getDateOfBirth(): ?int
     {
         return $this->date_of_birth;
     }
@@ -352,7 +349,7 @@ class TempleAbbot
         return $this->ordination_year;
     }
 
-    public function getTenure(): ?string
+    public function getTenure(): string
     {
         return $this->tenure;
     }

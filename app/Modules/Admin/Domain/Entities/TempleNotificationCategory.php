@@ -6,8 +6,7 @@ use Carbon\Carbon;
 
 class TempleNotificationCategory
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $parent_id;
 
@@ -19,11 +18,11 @@ class TempleNotificationCategory
 
     private ?string $description;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private int $version;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -39,20 +38,18 @@ class TempleNotificationCategory
 
     private ?string $updated_name;
 
-
-
     private ?string $parent_name;
 
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $parent_id,
-        ?string $notification_category_name,
+        string $notification_category_name,
         ?string $slug,
         ?string $icon,
         ?string $description,
-        ?int $display_order,
+        int $display_order,
         int $version,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -97,7 +94,7 @@ class TempleNotificationCategory
         int $version = 1,
     ): self {
         return new self(
-            id: null,
+            id: 0,
             parent_id: $parent_id,
             notification_category_name: $notification_category_name,
             slug: $slug,
@@ -118,7 +115,7 @@ class TempleNotificationCategory
      * Create an updated entity instance.
      */
     public static function update(
-        ?int $id,
+        int $id,
         ?int $parent_id,
         ?string $notification_category_name,
         ?string $slug,
@@ -147,7 +144,7 @@ class TempleNotificationCategory
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -162,7 +159,7 @@ class TempleNotificationCategory
         return $this->parent_id;
     }
 
-    public function getNotificationCategoryName(): ?string
+    public function getNotificationCategoryName(): string
     {
         return $this->notification_category_name;
     }
@@ -182,12 +179,12 @@ class TempleNotificationCategory
         return $this->description;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }

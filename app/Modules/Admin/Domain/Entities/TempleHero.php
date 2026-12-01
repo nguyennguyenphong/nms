@@ -6,14 +6,13 @@ use Carbon\Carbon;
 
 class TempleHero
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $menu_id;
 
-    private ?int $display_type;
+    private int $display_type;
 
-    private ?string $title;
+    private string $title;
 
     private ?string $description;
 
@@ -27,7 +26,7 @@ class TempleHero
 
     private ?int $source_limit;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -41,22 +40,20 @@ class TempleHero
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $menu_id,
-        ?int $display_type,
-        ?string $title,
+        int $display_type,
+        string $title,
         ?string $description,
         ?string $background_image,
         ?string $background_color,
         ?string $text_color,
         ?string $source_type,
         ?int $source_limit,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -120,7 +117,7 @@ class TempleHero
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $menu_id,
         ?int $display_type,
         ?string $title,
@@ -153,7 +150,7 @@ class TempleHero
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -163,12 +160,12 @@ class TempleHero
         return $this->menu_id;
     }
 
-    public function getDisplayType(): ?int
+    public function getDisplayType(): int
     {
         return $this->display_type;
     }
 
-    public function getTitle(): ?string
+    public function getTitle(): string
     {
         return $this->title;
     }
@@ -203,7 +200,7 @@ class TempleHero
         return $this->source_limit;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -242,5 +239,4 @@ class TempleHero
     {
         return $this->updated_name;
     }
-
 }

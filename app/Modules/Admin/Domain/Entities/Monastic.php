@@ -7,8 +7,7 @@ use Carbon\Carbon;
 
 class Monastic
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $user_id;
 
@@ -30,13 +29,13 @@ class Monastic
 
     private ?string $avatar;
 
-    private ?int $display_order;
+    private int $display_order;
 
-    private ?int $is_current;
+    private int $is_current;
 
-    private ?int $is_published;
+    private int $is_published;
 
-    private ?int $is_deceased;
+    private int $is_deceased;
 
     private ?int $date_of_death;
 
@@ -62,12 +61,10 @@ class Monastic
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $user_id,
         string $dharma_name,
         ?string $full_name,
@@ -78,10 +75,10 @@ class Monastic
         ?string $role_at_temple,
         ?string $rank_title,
         ?string $avatar,
-        ?int $display_order,
-        ?int $is_current,
-        ?int $is_published,
-        ?int $is_deceased,
+        int $display_order,
+        int $is_current,
+        int $is_published,
+        int $is_deceased,
         ?int $date_of_death,
         ?Carbon $ordination_date,
         ?Carbon $precept_date,
@@ -207,7 +204,7 @@ class Monastic
      * Update an existing monastic entity.
      */
     public static function update(
-        ?int $id,
+        int $id,
         ?int $user_id,
         string $dharma_name,
         ?string $full_name,
@@ -266,7 +263,7 @@ class Monastic
      | GETTERS
      |=======================================================*/
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -321,22 +318,22 @@ class Monastic
         return $this->avatar;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
 
-    public function getIsCurrent(): ?int
+    public function getIsCurrent(): int
     {
         return $this->is_current;
     }
 
-    public function getIsPublished(): ?int
+    public function getIsPublished(): int
     {
         return $this->is_published;
     }
 
-    public function getIsDeceased(): ?int
+    public function getIsDeceased(): int
     {
         return $this->is_deceased;
     }

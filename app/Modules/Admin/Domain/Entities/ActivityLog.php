@@ -6,18 +6,17 @@ use Carbon\Carbon;
 
 class ActivityLog
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $user_id;
 
-    private ?string $action;
+    private string $action;
 
-    private ?string $model_type;
+    private string $model_type;
 
     private ?string $model_name;
 
-    private ?int $record_id;
+    private int $record_id;
 
     private ?string $description;
 
@@ -29,25 +28,25 @@ class ActivityLog
 
     private ?string $user_agent;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $error_message;
 
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $user_id,
-        ?string $action,
-        ?string $model_type,
+        string $action,
+        string $model_type,
         ?string $model_name,
-        ?int $record_id,
+        int $record_id,
         ?string $description,
         ?array $old_values,
         ?array $new_values,
         ?string $ip_address,
         ?string $user_agent,
-        ?string $status,
+        string $status,
         ?string $error_message,
         ?Carbon $created_at
     ) {
@@ -100,7 +99,7 @@ class ActivityLog
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $user_id,
         ?string $action,
         ?string $model_type,
@@ -132,7 +131,7 @@ class ActivityLog
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -142,12 +141,12 @@ class ActivityLog
         return $this->user_id;
     }
 
-    public function getAction(): ?string
+    public function getAction(): string
     {
         return $this->action;
     }
 
-    public function getModelType(): ?string
+    public function getModelType(): string
     {
         return $this->model_type;
     }
@@ -157,7 +156,7 @@ class ActivityLog
         return $this->model_name;
     }
 
-    public function getRecordId(): ?int
+    public function getRecordId(): int
     {
         return $this->record_id;
     }
@@ -187,7 +186,7 @@ class ActivityLog
         return $this->user_agent;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }

@@ -6,11 +6,11 @@ use Carbon\Carbon;
 
 class PasswordResetToken
 {
-    private ?int $id;
+    private int $id;
 
-    private ?string $email;
+    private string $email;
 
-    private ?string $token;
+    private string $token;
 
     private ?Carbon $expires_at;
 
@@ -19,9 +19,9 @@ class PasswordResetToken
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
-        ?string $email,
-        ?string $token,
+        int $id,
+        string $email,
+        string $token,
         ?Carbon $expires_at,
         ?Carbon $used_at,
         ?Carbon $created_at
@@ -51,7 +51,7 @@ class PasswordResetToken
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $email,
         ?string $token,
         ?Carbon $expires_at,
@@ -67,17 +67,17 @@ class PasswordResetToken
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
 
-    public function getToken(): ?string
+    public function getToken(): string
     {
         return $this->token;
     }

@@ -5,15 +5,15 @@ namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationLog;
 class TempleNotificationLogViewModel
 {
     public function __construct(
-        public readonly ?int $id,
-        public readonly ?int $campaign_id,
-        public readonly ?int $subscriber_id,
+        public readonly int $id,
+        public readonly int $campaign_id,
+        public readonly int $subscriber_id,
         public readonly ?string $recipient_email,
         public readonly ?string $recipient_phone,
-        public readonly ?string $channel,
+        public readonly string $channel,
         public readonly ?string $subject,
         public readonly ?string $content,
-        public readonly ?string $status,
+        public readonly string $status,
         public readonly ?string $error_message,
         public readonly ?string $provider,
         public readonly ?string $provider_message_id,
@@ -21,8 +21,8 @@ class TempleNotificationLogViewModel
         public readonly ?string $delivered_at,
         public readonly ?string $opened_at,
         public readonly ?string $clicked_at,
-        public readonly ?string $created_at,
-        public readonly ?string $updated_at
+        public readonly string $created_at,
+        public readonly string $updated_at
     ) {}
 
     public static function fromEntity($entity): self
@@ -44,8 +44,8 @@ class TempleNotificationLogViewModel
             delivered_at: $entity->getDeliveredAt()?->toDateTimeString(),
             opened_at: $entity->getOpenedAt()?->toDateTimeString(),
             clicked_at: $entity->getClickedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()?->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()?->toDateTimeString()
+            created_at: $entity->getCreatedAt()->toDateTimeString(),
+            updated_at: $entity->getUpdatedAt()->toDateTimeString()
         );
     }
 }

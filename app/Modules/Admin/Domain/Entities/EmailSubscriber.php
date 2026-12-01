@@ -6,10 +6,9 @@ use Carbon\Carbon;
 
 class EmailSubscriber
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $email;
+    private string $email;
 
     private ?string $name;
 
@@ -19,11 +18,11 @@ class EmailSubscriber
 
     private ?int $user_id;
 
-    private ?string $subscription_type;
+    private string $subscription_type;
 
-    private ?string $frequency;
+    private string $frequency;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $verification_token;
 
@@ -31,7 +30,7 @@ class EmailSubscriber
 
     private ?Carbon $last_sent_at;
 
-    private ?Carbon $subscribed_at;
+    private Carbon $subscribed_at;
 
     private ?Carbon $unsubscribed_at;
 
@@ -50,19 +49,19 @@ class EmailSubscriber
     private ?string $updated_name;
 
     public function __construct(
-        ?int $id,
-        ?string $email,
+        int $id,
+        string $email,
         ?string $name,
         ?string $phone,
         ?int $buddhist_id,
         ?int $user_id,
-        ?string $subscription_type,
-        ?string $frequency,
-        ?string $status,
+        string $subscription_type,
+        string $frequency,
+        string $status,
         ?string $verification_token,
         ?Carbon $verified_at,
         ?Carbon $last_sent_at,
-        ?Carbon $subscribed_at,
+        Carbon $subscribed_at,
         ?Carbon $unsubscribed_at,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -136,7 +135,7 @@ class EmailSubscriber
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $email,
         ?string $name,
         ?string $phone,
@@ -175,12 +174,12 @@ class EmailSubscriber
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
@@ -205,17 +204,17 @@ class EmailSubscriber
         return $this->user_id;
     }
 
-    public function getSubscriptionType(): ?string
+    public function getSubscriptionType(): string
     {
         return $this->subscription_type;
     }
 
-    public function getFrequency(): ?string
+    public function getFrequency(): string
     {
         return $this->frequency;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -235,7 +234,7 @@ class EmailSubscriber
         return $this->last_sent_at;
     }
 
-    public function getSubscribedAt(): ?Carbon
+    public function getSubscribedAt(): Carbon
     {
         return $this->subscribed_at;
     }

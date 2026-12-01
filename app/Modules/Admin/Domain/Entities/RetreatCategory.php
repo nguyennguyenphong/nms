@@ -6,14 +6,13 @@ use Carbon\Carbon;
 
 class RetreatCategory
 {
-    private ?int $id;
+    private int $id;
 
+    private string $retreat_category_name;
 
-    private ?string $retreat_category_name;
+    private int $display_order;
 
-    private ?int $display_order;
-
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -27,19 +26,17 @@ class RetreatCategory
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private ?string $slug;
 
     private int $version;
 
     public function __construct(
-        ?int $id,
-        ?string $retreat_category_name,
-        ?int $display_order,
-        ?int $is_active,
+        int $id,
+        string $retreat_category_name,
+        int $display_order,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -93,7 +90,7 @@ class RetreatCategory
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $retreat_category_name,
         ?int $display_order,
         ?int $is_active,
@@ -120,22 +117,22 @@ class RetreatCategory
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRetreatCategoryName(): ?string
+    public function getRetreatCategoryName(): string
     {
         return $this->retreat_category_name;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }

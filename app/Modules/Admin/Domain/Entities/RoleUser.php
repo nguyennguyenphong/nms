@@ -6,13 +6,13 @@ use Carbon\Carbon;
 
 class RoleUser
 {
-    private ?int $id;
+    private int $id;
 
-    private ?int $user_id;
+    private int $user_id;
 
-    private ?int $role_id;
+    private int $role_id;
 
-    private ?Carbon $assigned_at;
+    private Carbon $assigned_at;
 
     private ?int $assigned_by;
 
@@ -20,7 +20,7 @@ class RoleUser
 
     private ?int $revoked_by;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -34,19 +34,17 @@ class RoleUser
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $user_id,
-        ?int $role_id,
-        ?Carbon $assigned_at,
+        int $id,
+        int $user_id,
+        int $role_id,
+        Carbon $assigned_at,
         ?int $assigned_by,
         ?Carbon $revoked_at,
         ?int $revoked_by,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -101,7 +99,7 @@ class RoleUser
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $user_id,
         ?int $role_id,
         ?Carbon $assigned_at,
@@ -128,22 +126,22 @@ class RoleUser
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getUserId(): ?int
+    public function getUserId(): int
     {
         return $this->user_id;
     }
 
-    public function getRoleId(): ?int
+    public function getRoleId(): int
     {
         return $this->role_id;
     }
 
-    public function getAssignedAt(): ?Carbon
+    public function getAssignedAt(): Carbon
     {
         return $this->assigned_at;
     }
@@ -163,7 +161,7 @@ class RoleUser
         return $this->revoked_by;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -202,5 +200,4 @@ class RoleUser
     {
         return $this->updated_name;
     }
-
 }

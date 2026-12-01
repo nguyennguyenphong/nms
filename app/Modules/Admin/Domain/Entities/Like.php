@@ -6,24 +6,24 @@ use Carbon\Carbon;
 
 class Like
 {
-    private ?int $id;
+    private int $id;
 
-    private ?string $likeable_type;
+    private string $likeable_type;
 
-    private ?int $likeable_id;
+    private int $likeable_id;
 
-    private ?int $user_id;
+    private int $user_id;
 
-    private ?string $reaction_type;
+    private string $reaction_type;
 
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
-        ?string $likeable_type,
-        ?int $likeable_id,
-        ?int $user_id,
-        ?string $reaction_type,
+        int $id,
+        string $likeable_type,
+        int $likeable_id,
+        int $user_id,
+        string $reaction_type,
         ?Carbon $created_at
     ) {
         $this->id = $id;
@@ -51,7 +51,7 @@ class Like
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $likeable_type,
         ?int $likeable_id,
         ?int $user_id,
@@ -67,27 +67,27 @@ class Like
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getLikeableType(): ?string
+    public function getLikeableType(): string
     {
         return $this->likeable_type;
     }
 
-    public function getLikeableId(): ?int
+    public function getLikeableId(): int
     {
         return $this->likeable_id;
     }
 
-    public function getUserId(): ?int
+    public function getUserId(): int
     {
         return $this->user_id;
     }
 
-    public function getReactionType(): ?string
+    public function getReactionType(): string
     {
         return $this->reaction_type;
     }

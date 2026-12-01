@@ -6,24 +6,23 @@ use Carbon\Carbon;
 
 class PrayerRequest
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $requester_buddhist_id;
 
-    private ?string $requester_name;
+    private string $requester_name;
 
     private ?string $requester_phone;
 
     private ?string $requester_email;
 
-    private ?string $request_type;
+    private string $request_type;
 
-    private ?string $content;
+    private string $content;
 
-    private ?int $is_public;
+    private int $is_public;
 
-    private ?string $status;
+    private string $status;
 
     private ?Carbon $scheduled_date;
 
@@ -39,20 +38,18 @@ class PrayerRequest
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $requester_buddhist_id,
-        ?string $requester_name,
+        string $requester_name,
         ?string $requester_phone,
         ?string $requester_email,
-        ?string $request_type,
-        ?string $content,
-        ?int $is_public,
-        ?string $status,
+        string $request_type,
+        string $content,
+        int $is_public,
+        string $status,
         ?Carbon $scheduled_date,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -114,7 +111,7 @@ class PrayerRequest
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $requester_buddhist_id,
         ?string $requester_name,
         ?string $requester_phone,
@@ -145,7 +142,7 @@ class PrayerRequest
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -155,7 +152,7 @@ class PrayerRequest
         return $this->requester_buddhist_id;
     }
 
-    public function getRequesterName(): ?string
+    public function getRequesterName(): string
     {
         return $this->requester_name;
     }
@@ -170,22 +167,22 @@ class PrayerRequest
         return $this->requester_email;
     }
 
-    public function getRequestType(): ?string
+    public function getRequestType(): string
     {
         return $this->request_type;
     }
 
-    public function getContent(): ?string
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    public function getIsPublic(): ?int
+    public function getIsPublic(): int
     {
         return $this->is_public;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -229,5 +226,4 @@ class PrayerRequest
     {
         return $this->updated_name;
     }
-
 }

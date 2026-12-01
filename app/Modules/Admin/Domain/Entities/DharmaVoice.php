@@ -7,8 +7,7 @@ use Carbon\Carbon;
 
 class DharmaVoice
 {
-    private ?int $id;
-
+    private int $id;
 
     private int $category_id;
 
@@ -50,17 +49,14 @@ class DharmaVoice
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     private ?string $category_name;
-
 
     private ?string $monastic_name;
 
     public function __construct(
-        ?int $id,
+        int $id,
         int $category_id,
         ?int $monastic_id,
         string $title,
@@ -139,7 +135,7 @@ class DharmaVoice
         self::validateBusinessLogic($title, $media_url);
 
         return new self(
-            id: null,
+            id: 0,
             category_id: $category_id,
             monastic_id: $monastic_id,
             title: $title,
@@ -167,7 +163,7 @@ class DharmaVoice
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         int $category_id,
         ?int $monastic_id,
         string $title,
@@ -214,7 +210,7 @@ class DharmaVoice
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }

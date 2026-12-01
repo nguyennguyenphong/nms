@@ -6,14 +6,13 @@ use Carbon\Carbon;
 
 class TempleNotificationTemplate
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $name;
+    private string $name;
 
     private ?string $description;
 
-    private ?string $channel;
+    private string $channel;
 
     private ?string $subject;
 
@@ -27,7 +26,7 @@ class TempleNotificationTemplate
 
     private ?array $variables;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -41,24 +40,22 @@ class TempleNotificationTemplate
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private ?string $slug;
 
     public function __construct(
-        ?int $id,
-        ?string $name,
+        int $id,
+        string $name,
         ?string $description,
-        ?string $channel,
+        string $channel,
         ?string $subject,
         ?string $email_content,
         ?string $sms_content,
         ?string $push_content,
         ?string $in_app_content,
         ?array $variables,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -126,7 +123,7 @@ class TempleNotificationTemplate
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $name,
         ?string $description,
         ?string $channel,
@@ -161,7 +158,7 @@ class TempleNotificationTemplate
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -171,7 +168,7 @@ class TempleNotificationTemplate
         return $this->slug;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -181,7 +178,7 @@ class TempleNotificationTemplate
         return $this->description;
     }
 
-    public function getChannel(): ?string
+    public function getChannel(): string
     {
         return $this->channel;
     }
@@ -216,7 +213,7 @@ class TempleNotificationTemplate
         return $this->variables;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -255,5 +252,4 @@ class TempleNotificationTemplate
     {
         return $this->updated_name;
     }
-
 }

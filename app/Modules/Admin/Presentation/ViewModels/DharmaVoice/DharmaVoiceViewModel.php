@@ -7,7 +7,7 @@ use JsonSerializable;
 class DharmaVoiceViewModel implements JsonSerializable
 {
     public function __construct(
-        public readonly ?int $id,
+        public readonly int $id,
         public readonly int $category_id,
         public readonly ?int $monastic_id,
         public readonly string $title,
@@ -20,10 +20,10 @@ class DharmaVoiceViewModel implements JsonSerializable
         public readonly int $is_featured,
         public readonly string $status,
         public readonly ?string $thumbnail,
+        public readonly string $created_at,
+        public readonly string $updated_at,
         public readonly int $version = 1,
         public readonly ?string $deleted_at = null,
-        public readonly ?string $created_at = null,
-        public readonly ?string $updated_at = null,
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
@@ -52,8 +52,8 @@ class DharmaVoiceViewModel implements JsonSerializable
             thumbnail: $entity->getThumbnail(),
             version: method_exists($entity, 'getVersion') ? $entity->getVersion() : 1,
             deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()?->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()?->toDateTimeString(),
+            created_at: $entity->getCreatedAt()->toDateTimeString(),
+            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),

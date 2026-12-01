@@ -7,6 +7,7 @@ use App\Modules\Admin\Domain\Exceptions\BusinessException;
 test('TempleNotificationCampaignDTO captures custom slug when provided', function () {
     $dto = TempleNotificationCampaignDTO::forCreate([
         'notification_category_id' => 1,
+        'template_id' => 7,
         'title' => 'Vu Lan Campaign 2026',
         'slug' => 'custom-vulan-slug',
         'channel' => 'email',
@@ -25,6 +26,7 @@ test('TempleNotificationCampaignDTO captures custom slug when provided', functio
 test('TempleNotificationCampaignDTO sets slug to null when empty or omitted', function () {
     $dto = TempleNotificationCampaignDTO::forCreate([
         'notification_category_id' => 1,
+        'template_id' => 7,
         'title' => 'Phật Đản 2026',
         'slug' => '   ',
         'channel' => 'sms',
@@ -39,6 +41,7 @@ test('TempleNotificationCampaignDTO sets slug to null when empty or omitted', fu
 test('TempleNotificationCampaignDTO captures version and fields correctly', function () {
     $dto = TempleNotificationCampaignDTO::forUpdate([
         'notification_category_id' => 2,
+        'template_id' => 7,
         'title' => 'Updated Campaign Title',
         'slug' => 'updated-campaign-slug',
         'channel' => 'push',
@@ -81,7 +84,7 @@ test('TempleNotificationCampaign Domain Entity getters and setters work correctl
     $entity = new TempleNotificationCampaign(
         id: 10,
         notification_category_id: 1,
-        template_id: null,
+        template_id: 7,
         title: 'Domain Entity Test',
         slug: 'domain-entity-test',
         description: 'Test description',
@@ -116,7 +119,7 @@ test('TempleNotificationCampaign Domain Entity getters and setters work correctl
 test('TempleNotificationCampaign Domain Entity throws BusinessException for short title', function () {
     expect(fn () => TempleNotificationCampaign::create(
         notification_category_id: 1,
-        template_id: null,
+        template_id: 7,
         title: 'AB', // < 3 characters
         slug: null,
         description: null,
@@ -135,7 +138,7 @@ test('TempleNotificationCampaign Domain Entity throws BusinessException for shor
 test('TempleNotificationCampaign Domain Entity throws BusinessException for invalid category ID', function () {
     expect(fn () => TempleNotificationCampaign::create(
         notification_category_id: 0, // invalid ID
-        template_id: null,
+        template_id: 7,
         title: 'Valid Campaign Title',
         slug: null,
         description: null,

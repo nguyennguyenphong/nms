@@ -6,38 +6,37 @@ use Carbon\Carbon;
 
 class ContentSetting
 {
-    private ?int $id;
+    private int $id;
 
+    private string $content_type;
 
-    private ?string $content_type;
+    private int $content_id;
 
-    private ?int $content_id;
+    private string $status;
 
-    private ?string $status;
+    private int $sort_order;
 
-    private ?int $sort_order;
+    private int $is_featured;
 
-    private ?int $is_featured;
+    private int $is_public;
 
-    private ?int $is_public;
+    private int $is_breaking;
 
-    private ?int $is_breaking;
+    private int $is_repeated;
 
-    private ?int $is_repeated;
+    private int $allow_comment;
 
-    private ?int $allow_comment;
+    private int $allow_share;
 
-    private ?int $allow_share;
+    private int $allow_download;
 
-    private ?int $allow_download;
+    private int $allow_print;
 
-    private ?int $allow_print;
-
-    private ?string $notification_method;
+    private string $notification_method;
 
     private ?string $meta_title;
 
-    private ?string $slug;
+    private string $slug;
 
     private ?string $meta_description;
 
@@ -59,27 +58,25 @@ class ContentSetting
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $content_type,
-        ?int $content_id,
-        ?string $status,
-        ?int $sort_order,
-        ?int $is_featured,
-        ?int $is_public,
-        ?int $is_breaking,
-        ?int $is_repeated,
-        ?int $allow_comment,
-        ?int $allow_share,
-        ?int $allow_download,
-        ?int $allow_print,
-        ?string $notification_method,
+        int $id,
+        string $content_type,
+        int $content_id,
+        string $status,
+        int $sort_order,
+        int $is_featured,
+        int $is_public,
+        int $is_breaking,
+        int $is_repeated,
+        int $allow_comment,
+        int $allow_share,
+        int $allow_download,
+        int $allow_print,
+        string $notification_method,
         ?string $meta_title,
-        ?string $slug,
+        string $slug,
         ?string $meta_description,
         ?string $meta_keywords,
         ?string $og_image,
@@ -174,7 +171,7 @@ class ContentSetting
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $content_type,
         ?int $content_id,
         ?string $status,
@@ -225,72 +222,72 @@ class ContentSetting
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getContentType(): ?string
+    public function getContentType(): string
     {
         return $this->content_type;
     }
 
-    public function getContentId(): ?int
+    public function getContentId(): int
     {
         return $this->content_id;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function getSortOrder(): ?int
+    public function getSortOrder(): int
     {
         return $this->sort_order;
     }
 
-    public function getIsFeatured(): ?int
+    public function getIsFeatured(): int
     {
         return $this->is_featured;
     }
 
-    public function getIsPublic(): ?int
+    public function getIsPublic(): int
     {
         return $this->is_public;
     }
 
-    public function getIsBreaking(): ?int
+    public function getIsBreaking(): int
     {
         return $this->is_breaking;
     }
 
-    public function getIsRepeated(): ?int
+    public function getIsRepeated(): int
     {
         return $this->is_repeated;
     }
 
-    public function getAllowComment(): ?int
+    public function getAllowComment(): int
     {
         return $this->allow_comment;
     }
 
-    public function getAllowShare(): ?int
+    public function getAllowShare(): int
     {
         return $this->allow_share;
     }
 
-    public function getAllowDownload(): ?int
+    public function getAllowDownload(): int
     {
         return $this->allow_download;
     }
 
-    public function getAllowPrint(): ?int
+    public function getAllowPrint(): int
     {
         return $this->allow_print;
     }
 
-    public function getNotificationMethod(): ?string
+    public function getNotificationMethod(): string
     {
         return $this->notification_method;
     }
@@ -300,7 +297,7 @@ class ContentSetting
         return $this->meta_title;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
@@ -359,5 +356,4 @@ class ContentSetting
     {
         return $this->updated_name;
     }
-
 }

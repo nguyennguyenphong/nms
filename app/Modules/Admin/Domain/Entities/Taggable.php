@@ -6,13 +6,13 @@ use Carbon\Carbon;
 
 class Taggable
 {
-    private ?int $id;
+    private int $id;
 
-    private ?int $tag_id;
+    private int $tag_id;
 
-    private ?string $taggable_type;
+    private string $taggable_type;
 
-    private ?int $taggable_id;
+    private int $taggable_id;
 
     private ?Carbon $deleted_at;
 
@@ -21,10 +21,10 @@ class Taggable
     private ?Carbon $updated_at;
 
     public function __construct(
-        ?int $id,
-        ?int $tag_id,
-        ?string $taggable_type,
-        ?int $taggable_id,
+        int $id,
+        int $tag_id,
+        string $taggable_type,
+        int $taggable_id,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at
@@ -55,7 +55,7 @@ class Taggable
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $tag_id,
         ?string $taggable_type,
         ?int $taggable_id
@@ -71,22 +71,22 @@ class Taggable
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTagId(): ?int
+    public function getTagId(): int
     {
         return $this->tag_id;
     }
 
-    public function getTaggableType(): ?string
+    public function getTaggableType(): string
     {
         return $this->taggable_type;
     }
 
-    public function getTaggableId(): ?int
+    public function getTaggableId(): int
     {
         return $this->taggable_id;
     }

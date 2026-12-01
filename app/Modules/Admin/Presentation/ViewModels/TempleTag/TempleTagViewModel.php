@@ -5,12 +5,12 @@ namespace App\Modules\Admin\Presentation\ViewModels\TempleTag;
 class TempleTagViewModel
 {
     public function __construct(
-        public readonly ?int $id,
-        public readonly ?string $name,
-        public readonly ?string $slug,
+        public readonly int $id,
+        public readonly string $name,
+        public readonly string $slug,
         public readonly ?string $deleted_at,
-        public readonly ?string $created_at,
-        public readonly ?string $updated_at,
+        public readonly string $created_at,
+        public readonly string $updated_at,
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
@@ -24,8 +24,8 @@ class TempleTagViewModel
             name: $entity->getName(),
             slug: $entity->getSlug(),
             deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()?->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()?->toDateTimeString(),
+            created_at: $entity->getCreatedAt()->toDateTimeString(),
+            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),

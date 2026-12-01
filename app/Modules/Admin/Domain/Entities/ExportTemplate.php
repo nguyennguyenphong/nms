@@ -11,10 +11,9 @@ class ExportTemplate
 
     private ?int $model_id;
 
-
     private string $name;
 
-    private ?string $slug;
+    private string $slug;
 
     private string $type;
 
@@ -53,7 +52,7 @@ class ExportTemplate
     public function __construct(
         int $id,
         string $name,
-        ?string $slug,
+        string $slug,
         string $type,
         ?string $description,
         string $html_content,
@@ -189,7 +188,7 @@ class ExportTemplate
         return $this->name;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }

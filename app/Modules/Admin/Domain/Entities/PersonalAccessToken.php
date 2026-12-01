@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class PersonalAccessToken
 {
-    private ?int $id;
+    private int $id;
 
+    private string $tokenable_type;
 
-    private ?string $tokenable_type;
+    private int $tokenable_id;
 
-    private ?int $tokenable_id;
+    private string $name;
 
-    private ?string $name;
-
-    private ?string $token_hash;
+    private string $token_hash;
 
     private ?array $abilities;
 
@@ -30,11 +29,11 @@ class PersonalAccessToken
     private ?Carbon $updated_at;
 
     public function __construct(
-        ?int $id,
-        ?string $tokenable_type,
-        ?int $tokenable_id,
-        ?string $name,
-        ?string $token_hash,
+        int $id,
+        string $tokenable_type,
+        int $tokenable_id,
+        string $name,
+        string $token_hash,
         ?array $abilities,
         ?Carbon $last_used_at,
         ?Carbon $expires_at,
@@ -81,7 +80,7 @@ class PersonalAccessToken
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $tokenable_type,
         ?int $tokenable_id,
         ?string $name,
@@ -106,27 +105,27 @@ class PersonalAccessToken
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTokenableType(): ?string
+    public function getTokenableType(): string
     {
         return $this->tokenable_type;
     }
 
-    public function getTokenableId(): ?int
+    public function getTokenableId(): int
     {
         return $this->tokenable_id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function getTokenHash(): ?string
+    public function getTokenHash(): string
     {
         return $this->token_hash;
     }

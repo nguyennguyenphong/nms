@@ -14,14 +14,13 @@ class CharityActivity
 {
     private int $id;
 
-
     private ?int $fund_id;
 
     private string $type;
 
     private string $title;
 
-    private string $slug;
+    private ?string $slug;
 
     private ?string $description;
 
@@ -65,12 +64,11 @@ class CharityActivity
 
     private ?string $fund_name;
 
-
     public function __construct(
         int $id,
         ?int $fund_id,
         string $title,
-        string $slug,
+        ?string $slug,
         ?string $description,
         string $content,
         ?string $start_date,
@@ -132,7 +130,7 @@ class CharityActivity
     public static function create(
         ?int $fund_id,
         string $title,
-        string $slug,
+        ?string $slug,
         ?string $description,
         string $content,
         ?string $start_date,
@@ -182,7 +180,7 @@ class CharityActivity
         int $id,
         ?int $fund_id,
         string $title,
-        string $slug,
+        ?string $slug,
         ?string $description,
         string $content,
         ?string $start_date,
@@ -242,7 +240,7 @@ class CharityActivity
         return $this->title;
     }
 
-    public function getSlug(): string
+    public function getSlug(): ?string
     {
         return $this->slug;
     }

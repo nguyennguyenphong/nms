@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class Role
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $role_name;
+    private string $role_name;
 
     private ?string $description;
 
-    private ?int $is_system;
+    private int $is_system;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -29,16 +28,14 @@ class Role
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $role_name,
+        int $id,
+        string $role_name,
         ?string $description,
-        ?int $is_system,
-        ?int $is_active,
+        int $is_system,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -84,7 +81,7 @@ class Role
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $role_name,
         ?string $description,
         ?int $is_system,
@@ -105,12 +102,12 @@ class Role
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRoleName(): ?string
+    public function getRoleName(): string
     {
         return $this->role_name;
     }
@@ -120,12 +117,12 @@ class Role
         return $this->description;
     }
 
-    public function getIsSystem(): ?int
+    public function getIsSystem(): int
     {
         return $this->is_system;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -164,5 +161,4 @@ class Role
     {
         return $this->updated_name;
     }
-
 }

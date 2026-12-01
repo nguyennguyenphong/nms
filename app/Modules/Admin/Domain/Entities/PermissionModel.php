@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class PermissionModel
 {
-    private ?int $id;
+    private int $id;
 
+    private int $model_id;
 
-    private ?int $model_id;
-
-    private ?int $permission_id;
+    private int $permission_id;
 
     private ?int $record_id;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -29,16 +28,14 @@ class PermissionModel
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $model_id,
-        ?int $permission_id,
+        int $id,
+        int $model_id,
+        int $permission_id,
         ?int $record_id,
-        ?int $is_active,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -84,7 +81,7 @@ class PermissionModel
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
@@ -105,17 +102,17 @@ class PermissionModel
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getModelId(): ?int
+    public function getModelId(): int
     {
         return $this->model_id;
     }
 
-    public function getPermissionId(): ?int
+    public function getPermissionId(): int
     {
         return $this->permission_id;
     }
@@ -125,7 +122,7 @@ class PermissionModel
         return $this->record_id;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -164,5 +161,4 @@ class PermissionModel
     {
         return $this->updated_name;
     }
-
 }

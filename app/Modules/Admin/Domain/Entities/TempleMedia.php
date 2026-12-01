@@ -6,28 +6,27 @@ use Carbon\Carbon;
 
 class TempleMedia
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $folder_id;
 
-    private ?string $disk;
+    private string $disk;
 
-    private ?string $path;
+    private string $path;
 
-    private ?string $url;
+    private string $url;
 
     private ?string $thumbnail_url;
 
-    private ?string $file_name;
+    private string $file_name;
 
-    private ?string $original_name;
+    private string $original_name;
 
-    private ?string $mime_type;
+    private string $mime_type;
 
-    private ?string $extension;
+    private string $extension;
 
-    private ?int $size;
+    private int $size;
 
     private ?int $width;
 
@@ -43,9 +42,9 @@ class TempleMedia
 
     private ?array $conversions;
 
-    private ?int $is_public;
+    private int $is_public;
 
-    private ?int $is_optimized;
+    private int $is_optimized;
 
     private ?Carbon $deleted_at;
 
@@ -59,22 +58,20 @@ class TempleMedia
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $folder_id,
-        ?string $disk,
-        ?string $path,
-        ?string $url,
+        string $disk,
+        string $path,
+        string $url,
         ?string $thumbnail_url,
-        ?string $file_name,
-        ?string $original_name,
-        ?string $mime_type,
-        ?string $extension,
-        ?int $size,
+        string $file_name,
+        string $original_name,
+        string $mime_type,
+        string $extension,
+        int $size,
         ?int $width,
         ?int $height,
         ?int $duration,
@@ -82,8 +79,8 @@ class TempleMedia
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        ?int $is_public,
-        ?int $is_optimized,
+        int $is_public,
+        int $is_optimized,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -174,7 +171,7 @@ class TempleMedia
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $folder_id,
         ?string $disk,
         ?string $path,
@@ -225,7 +222,7 @@ class TempleMedia
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -235,17 +232,17 @@ class TempleMedia
         return $this->folder_id;
     }
 
-    public function getDisk(): ?string
+    public function getDisk(): string
     {
         return $this->disk;
     }
 
-    public function getPath(): ?string
+    public function getPath(): string
     {
         return $this->path;
     }
 
-    public function getUrl(): ?string
+    public function getUrl(): string
     {
         return $this->url;
     }
@@ -255,27 +252,27 @@ class TempleMedia
         return $this->thumbnail_url;
     }
 
-    public function getFileName(): ?string
+    public function getFileName(): string
     {
         return $this->file_name;
     }
 
-    public function getOriginalName(): ?string
+    public function getOriginalName(): string
     {
         return $this->original_name;
     }
 
-    public function getMimeType(): ?string
+    public function getMimeType(): string
     {
         return $this->mime_type;
     }
 
-    public function getExtension(): ?string
+    public function getExtension(): string
     {
         return $this->extension;
     }
 
-    public function getSize(): ?int
+    public function getSize(): int
     {
         return $this->size;
     }
@@ -315,12 +312,12 @@ class TempleMedia
         return $this->conversions;
     }
 
-    public function getIsPublic(): ?int
+    public function getIsPublic(): int
     {
         return $this->is_public;
     }
 
-    public function getIsOptimized(): ?int
+    public function getIsOptimized(): int
     {
         return $this->is_optimized;
     }
@@ -359,5 +356,4 @@ class TempleMedia
     {
         return $this->updated_name;
     }
-
 }

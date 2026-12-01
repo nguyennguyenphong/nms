@@ -6,21 +6,21 @@ use Carbon\Carbon;
 
 class Bookmark
 {
-    private ?int $id;
+    private int $id;
 
-    private ?int $user_id;
+    private int $user_id;
 
-    private ?string $bookmarkable_type;
+    private string $bookmarkable_type;
 
-    private ?int $bookmarkable_id;
+    private int $bookmarkable_id;
 
     private ?Carbon $created_at;
 
     public function __construct(
-        ?int $id,
-        ?int $user_id,
-        ?string $bookmarkable_type,
-        ?int $bookmarkable_id,
+        int $id,
+        int $user_id,
+        string $bookmarkable_type,
+        int $bookmarkable_id,
         ?Carbon $created_at
     ) {
         $this->id = $id;
@@ -45,7 +45,7 @@ class Bookmark
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $user_id,
         ?string $bookmarkable_type,
         ?int $bookmarkable_id
@@ -59,22 +59,22 @@ class Bookmark
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getUserId(): ?int
+    public function getUserId(): int
     {
         return $this->user_id;
     }
 
-    public function getBookmarkableType(): ?string
+    public function getBookmarkableType(): string
     {
         return $this->bookmarkable_type;
     }
 
-    public function getBookmarkableId(): ?int
+    public function getBookmarkableId(): int
     {
         return $this->bookmarkable_id;
     }

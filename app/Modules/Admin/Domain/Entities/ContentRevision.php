@@ -6,15 +6,15 @@ use Carbon\Carbon;
 
 class ContentRevision
 {
-    private ?int $id;
+    private int $id;
 
-    private ?string $revisionable_type;
+    private string $revisionable_type;
 
-    private ?int $revisionable_id;
+    private int $revisionable_id;
 
-    private ?int $version_number;
+    private int $version_number;
 
-    private ?array $snapshot;
+    private array $snapshot;
 
     private ?string $change_summary;
 
@@ -24,13 +24,12 @@ class ContentRevision
 
     private ?string $created_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $revisionable_type,
-        ?int $revisionable_id,
-        ?int $version_number,
-        ?array $snapshot,
+        int $id,
+        string $revisionable_type,
+        int $revisionable_id,
+        int $version_number,
+        array $snapshot,
         ?string $change_summary,
         ?Carbon $created_at,
         ?int $created_by,
@@ -68,7 +67,7 @@ class ContentRevision
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $revisionable_type,
         ?int $revisionable_id,
         ?int $version_number,
@@ -87,27 +86,27 @@ class ContentRevision
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRevisionableType(): ?string
+    public function getRevisionableType(): string
     {
         return $this->revisionable_type;
     }
 
-    public function getRevisionableId(): ?int
+    public function getRevisionableId(): int
     {
         return $this->revisionable_id;
     }
 
-    public function getVersionNumber(): ?int
+    public function getVersionNumber(): int
     {
         return $this->version_number;
     }
 
-    public function getSnapshot(): ?array
+    public function getSnapshot(): array
     {
         return $this->snapshot;
     }
@@ -131,5 +130,4 @@ class ContentRevision
     {
         return $this->created_name;
     }
-
 }

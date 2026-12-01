@@ -6,10 +6,9 @@ use Carbon\Carbon;
 
 class TempleAchievement
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $achievement_name;
+    private string $achievement_name;
 
     private ?string $achievement_image;
 
@@ -17,9 +16,9 @@ class TempleAchievement
 
     private ?string $achievement_icon_color;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private ?Carbon $deleted_at;
 
@@ -33,18 +32,16 @@ class TempleAchievement
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $achievement_name,
+        int $id,
+        string $achievement_name,
         ?string $achievement_image,
         ?string $achievement_icon,
         ?string $achievement_icon_color,
-        ?int $is_active,
-        ?int $display_order,
+        int $is_active,
+        int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -96,7 +93,7 @@ class TempleAchievement
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $achievement_name,
         ?string $achievement_image,
         ?string $achievement_icon,
@@ -121,12 +118,12 @@ class TempleAchievement
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getAchievementName(): ?string
+    public function getAchievementName(): string
     {
         return $this->achievement_name;
     }
@@ -146,12 +143,12 @@ class TempleAchievement
         return $this->achievement_icon_color;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -190,5 +187,4 @@ class TempleAchievement
     {
         return $this->updated_name;
     }
-
 }

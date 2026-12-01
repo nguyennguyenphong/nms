@@ -9,7 +9,7 @@ class TempleNotificationCampaignDTO
 {
     public function __construct(
         public readonly int $notification_category_id,
-        public readonly ?int $template_id,
+        public readonly int $template_id,
         public readonly string $title,
         public readonly ?string $slug,
         public readonly ?string $description,
@@ -34,7 +34,7 @@ class TempleNotificationCampaignDTO
 
         return new self(
             notification_category_id: (int) $data['notification_category_id'],
-            template_id: ! empty($data['template_id']) ? (int) $data['template_id'] : null,
+            template_id: (int) $data['template_id'],
             title: (string) $data['title'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             description: $data['description'] ?? null,
@@ -58,7 +58,7 @@ class TempleNotificationCampaignDTO
         return new self(
             id: $id,
             notification_category_id: (int) $data['notification_category_id'],
-            template_id: ! empty($data['template_id']) ? (int) $data['template_id'] : null,
+            template_id: (int) $data['template_id'],
             title: (string) $data['title'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             description: $data['description'] ?? null,

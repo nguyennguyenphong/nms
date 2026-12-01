@@ -6,26 +6,25 @@ use Carbon\Carbon;
 
 class DonationFund
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?string $slug;
 
-    private ?string $fund_name;
+    private string $fund_name;
 
     private ?string $description;
 
     private ?int $goal_amount;
 
-    private ?int $raised_amount;
+    private int $raised_amount;
 
     private ?Carbon $start_date;
 
     private ?Carbon $end_date;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
     private ?Carbon $deleted_at;
 
@@ -39,21 +38,19 @@ class DonationFund
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?string $slug,
-        ?string $fund_name,
+        string $fund_name,
         ?string $description,
         ?int $goal_amount,
-        ?int $raised_amount,
+        int $raised_amount,
         ?Carbon $start_date,
         ?Carbon $end_date,
-        ?int $is_active,
-        ?int $display_order,
+        int $is_active,
+        int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -114,7 +111,7 @@ class DonationFund
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $slug,
         ?string $fund_name,
         ?string $description,
@@ -145,7 +142,7 @@ class DonationFund
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -155,7 +152,7 @@ class DonationFund
         return $this->slug;
     }
 
-    public function getFundName(): ?string
+    public function getFundName(): string
     {
         return $this->fund_name;
     }
@@ -170,7 +167,7 @@ class DonationFund
         return $this->goal_amount;
     }
 
-    public function getRaisedAmount(): ?int
+    public function getRaisedAmount(): int
     {
         return $this->raised_amount;
     }
@@ -185,12 +182,12 @@ class DonationFund
         return $this->end_date;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -229,5 +226,4 @@ class DonationFund
     {
         return $this->updated_name;
     }
-
 }

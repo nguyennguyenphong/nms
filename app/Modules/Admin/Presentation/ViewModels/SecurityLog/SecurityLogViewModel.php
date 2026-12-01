@@ -5,17 +5,17 @@ namespace App\Modules\Admin\Presentation\ViewModels\SecurityLog;
 class SecurityLogViewModel
 {
     public function __construct(
-        public readonly ?int $id,
+        public readonly int $id,
         public readonly ?int $user_id,
-        public readonly ?string $event_type,
+        public readonly string $event_type,
         public readonly ?string $description,
         public readonly ?string $location,
         public readonly ?string $ip_address,
         public readonly ?string $user_agent,
-        public readonly ?string $device,
-        public readonly ?string $status,
-        public readonly ?string $severity,
-        public readonly ?string $created_at
+        public readonly string $device,
+        public readonly string $status,
+        public readonly string $severity,
+        public readonly string $created_at
     ) {}
 
     public static function fromEntity($entity): self
@@ -31,7 +31,7 @@ class SecurityLogViewModel
             device: $entity->getDevice(),
             status: $entity->getStatus(),
             severity: $entity->getSeverity(),
-            created_at: $entity->getCreatedAt()?->toDateTimeString()
+            created_at: $entity->getCreatedAt()->toDateTimeString()
         );
     }
 }

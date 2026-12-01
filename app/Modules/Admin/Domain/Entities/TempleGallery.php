@@ -9,17 +9,15 @@ use Carbon\Carbon;
  */
 class TempleGallery
 {
-    private ?int $id;
-
+    private int $id;
 
     private int $gallery_category_id;
 
     private ?string $category_name;
 
-
     private string $title;
 
-    private ?string $slug;
+    private string $slug;
 
     private ?string $description;
 
@@ -61,19 +59,17 @@ class TempleGallery
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private array $photos = [];
 
     private array $videos = [];
 
     public function __construct(
-        ?int $id,
+        int $id,
         int $gallery_category_id,
         string $title,
-        ?string $slug,
+        string $slug,
         ?string $description = null,
         ?string $content = null,
         ?string $thumbnail = null,
@@ -148,7 +144,7 @@ class TempleGallery
         int $version = 1
     ): self {
         return new self(
-            id: null,
+            id: 0,
             gallery_category_id: $gallery_category_id,
             title: $title,
             slug: $slug,
@@ -175,7 +171,7 @@ class TempleGallery
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         int $gallery_category_id,
         string $title,
         ?string $slug,
@@ -222,7 +218,7 @@ class TempleGallery
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -242,7 +238,7 @@ class TempleGallery
         return $this->title;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }

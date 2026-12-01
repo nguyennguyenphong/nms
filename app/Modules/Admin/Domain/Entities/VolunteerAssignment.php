@@ -6,22 +6,21 @@ use Carbon\Carbon;
 
 class VolunteerAssignment
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?int $team_id;
+    private int $team_id;
 
     private ?int $event_id;
 
-    private ?int $buddhist_id;
+    private int $buddhist_id;
 
-    private ?string $task_description;
+    private string $task_description;
 
-    private ?Carbon $shift_start;
+    private Carbon $shift_start;
 
-    private ?Carbon $shift_end;
+    private Carbon $shift_end;
 
-    private ?string $status;
+    private string $status;
 
     private ?Carbon $deleted_at;
 
@@ -35,19 +34,17 @@ class VolunteerAssignment
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $team_id,
+        int $id,
+        int $team_id,
         ?int $event_id,
-        ?int $buddhist_id,
-        ?string $task_description,
-        ?Carbon $shift_start,
-        ?Carbon $shift_end,
-        ?string $status,
+        int $buddhist_id,
+        string $task_description,
+        Carbon $shift_start,
+        Carbon $shift_end,
+        string $status,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -102,7 +99,7 @@ class VolunteerAssignment
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $team_id,
         ?int $event_id,
         ?int $buddhist_id,
@@ -129,12 +126,12 @@ class VolunteerAssignment
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTeamId(): ?int
+    public function getTeamId(): int
     {
         return $this->team_id;
     }
@@ -144,27 +141,27 @@ class VolunteerAssignment
         return $this->event_id;
     }
 
-    public function getBuddhistId(): ?int
+    public function getBuddhistId(): int
     {
         return $this->buddhist_id;
     }
 
-    public function getTaskDescription(): ?string
+    public function getTaskDescription(): string
     {
         return $this->task_description;
     }
 
-    public function getShiftStart(): ?Carbon
+    public function getShiftStart(): Carbon
     {
         return $this->shift_start;
     }
 
-    public function getShiftEnd(): ?Carbon
+    public function getShiftEnd(): Carbon
     {
         return $this->shift_end;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -203,5 +200,4 @@ class VolunteerAssignment
     {
         return $this->updated_name;
     }
-
 }

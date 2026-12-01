@@ -6,22 +6,21 @@ use Carbon\Carbon;
 
 class Page
 {
-    private ?int $id;
+    private int $id;
 
+    private string $title;
 
-    private ?string $title;
+    private string $slug;
 
-    private ?string $slug;
-
-    private ?string $content;
+    private string $content;
 
     private ?string $meta_title;
 
     private ?string $meta_description;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $is_system;
+    private int $is_system;
 
     private ?string $version;
 
@@ -37,19 +36,17 @@ class Page
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $title,
-        ?string $slug,
-        ?string $content,
+        int $id,
+        string $title,
+        string $slug,
+        string $content,
         ?string $meta_title,
         ?string $meta_description,
-        ?int $is_active,
-        ?int $is_system,
+        int $is_active,
+        int $is_system,
         ?string $version,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -108,7 +105,7 @@ class Page
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $title,
         ?string $slug,
         ?string $content,
@@ -137,22 +134,22 @@ class Page
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTitle(): ?string
+    public function getTitle(): string
     {
         return $this->title;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
 
-    public function getContent(): ?string
+    public function getContent(): string
     {
         return $this->content;
     }
@@ -167,12 +164,12 @@ class Page
         return $this->meta_description;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getIsSystem(): ?int
+    public function getIsSystem(): int
     {
         return $this->is_system;
     }
@@ -216,5 +213,4 @@ class Page
     {
         return $this->updated_name;
     }
-
 }

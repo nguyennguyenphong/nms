@@ -6,18 +6,17 @@ use Carbon\Carbon;
 
 class TempleHistoryTimeline
 {
-    private ?int $id;
+    private int $id;
 
+    private int $history_year;
 
-    private ?int $history_year;
+    private string $history_timeline_name;
 
-    private ?string $history_timeline_name;
+    private string $description;
 
-    private ?string $description;
+    private int $is_active;
 
-    private ?int $is_active;
-
-    private ?int $display_order;
+    private int $display_order;
 
     private ?Carbon $deleted_at;
 
@@ -31,17 +30,15 @@ class TempleHistoryTimeline
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $history_year,
-        ?string $history_timeline_name,
-        ?string $description,
-        ?int $is_active,
-        ?int $display_order,
+        int $id,
+        int $history_year,
+        string $history_timeline_name,
+        string $description,
+        int $is_active,
+        int $display_order,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -90,7 +87,7 @@ class TempleHistoryTimeline
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $history_year,
         ?string $history_timeline_name,
         ?string $description,
@@ -113,32 +110,32 @@ class TempleHistoryTimeline
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getHistoryYear(): ?int
+    public function getHistoryYear(): int
     {
         return $this->history_year;
     }
 
-    public function getHistoryTimelineName(): ?string
+    public function getHistoryTimelineName(): string
     {
         return $this->history_timeline_name;
     }
 
-    public function getDescription(): ?string
+    public function getDescription(): string
     {
         return $this->description;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
@@ -177,5 +174,4 @@ class TempleHistoryTimeline
     {
         return $this->updated_name;
     }
-
 }

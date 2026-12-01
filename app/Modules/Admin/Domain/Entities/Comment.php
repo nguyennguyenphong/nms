@@ -6,32 +6,31 @@ use Carbon\Carbon;
 
 class Comment
 {
-    private ?int $id;
+    private int $id;
 
+    private string $commentable_type;
 
-    private ?string $commentable_type;
+    private int $commentable_id;
 
-    private ?int $commentable_id;
-
-    private ?int $user_id;
+    private int $user_id;
 
     private ?int $parent_id;
 
-    private ?string $content;
+    private string $content;
 
-    private ?int $is_approved;
+    private int $is_approved;
 
     private ?int $approved_by;
 
     private ?Carbon $approved_at;
 
-    private ?int $is_pinned;
+    private int $is_pinned;
 
-    private ?int $is_spam;
+    private int $is_spam;
 
     private ?string $spam_reason;
 
-    private ?int $like_count;
+    private int $like_count;
 
     private ?Carbon $deleted_at;
 
@@ -45,24 +44,22 @@ class Comment
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $commentable_type,
-        ?int $commentable_id,
-        ?int $user_id,
+        int $id,
+        string $commentable_type,
+        int $commentable_id,
+        int $user_id,
         ?int $parent_id,
-        ?string $content,
-        ?int $is_approved,
+        string $content,
+        int $is_approved,
         ?int $approved_by,
         ?Carbon $approved_at,
-        ?int $is_pinned,
-        ?int $is_spam,
+        int $is_pinned,
+        int $is_spam,
         ?string $spam_reason,
-        ?int $like_count,
+        int $like_count,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -132,7 +129,7 @@ class Comment
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $commentable_type,
         ?int $commentable_id,
         ?int $user_id,
@@ -169,22 +166,22 @@ class Comment
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getCommentableType(): ?string
+    public function getCommentableType(): string
     {
         return $this->commentable_type;
     }
 
-    public function getCommentableId(): ?int
+    public function getCommentableId(): int
     {
         return $this->commentable_id;
     }
 
-    public function getUserId(): ?int
+    public function getUserId(): int
     {
         return $this->user_id;
     }
@@ -194,12 +191,12 @@ class Comment
         return $this->parent_id;
     }
 
-    public function getContent(): ?string
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    public function getIsApproved(): ?int
+    public function getIsApproved(): int
     {
         return $this->is_approved;
     }
@@ -214,12 +211,12 @@ class Comment
         return $this->approved_at;
     }
 
-    public function getIsPinned(): ?int
+    public function getIsPinned(): int
     {
         return $this->is_pinned;
     }
 
-    public function getIsSpam(): ?int
+    public function getIsSpam(): int
     {
         return $this->is_spam;
     }
@@ -229,7 +226,7 @@ class Comment
         return $this->spam_reason;
     }
 
-    public function getLikeCount(): ?int
+    public function getLikeCount(): int
     {
         return $this->like_count;
     }
@@ -268,5 +265,4 @@ class Comment
     {
         return $this->updated_name;
     }
-
 }

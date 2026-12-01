@@ -6,12 +6,11 @@ use Carbon\Carbon;
 
 class TempleTag
 {
-    private ?int $id;
+    private int $id;
 
+    private string $name;
 
-    private ?string $name;
-
-    private ?string $slug;
+    private string $slug;
 
     private ?Carbon $deleted_at;
 
@@ -25,14 +24,12 @@ class TempleTag
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $name,
-        ?string $slug,
+        int $id,
+        string $name,
+        string $slug,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -72,7 +69,7 @@ class TempleTag
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $name,
         ?string $slug,
         ?int $updated_by
@@ -89,17 +86,17 @@ class TempleTag
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
@@ -138,5 +135,4 @@ class TempleTag
     {
         return $this->updated_name;
     }
-
 }

@@ -9,10 +9,9 @@ class TempleNotificationCampaign
 {
     private int $id;
 
-
     private int $notification_category_id;
 
-    private ?int $template_id;
+    private int $template_id;
 
     private string $title;
 
@@ -64,8 +63,6 @@ class TempleNotificationCampaign
 
     private ?string $updated_name;
 
-
-
     private ?string $category_name;
 
     private ?string $template_title;
@@ -73,7 +70,7 @@ class TempleNotificationCampaign
     public function __construct(
         int $id,
         int $notification_category_id,
-        ?int $template_id,
+        int $template_id,
         string $title,
         ?string $slug,
         ?string $description,
@@ -153,7 +150,7 @@ class TempleNotificationCampaign
 
     public static function create(
         int $notification_category_id,
-        ?int $template_id,
+        int $template_id,
         string $title,
         ?string $slug,
         ?string $description,
@@ -202,7 +199,7 @@ class TempleNotificationCampaign
     public static function update(
         int $id,
         int $notification_category_id,
-        ?int $template_id,
+        int $template_id,
         string $title,
         ?string $slug,
         ?string $description,
@@ -263,7 +260,7 @@ class TempleNotificationCampaign
         return $this->notification_category_id;
     }
 
-    public function getTemplateId(): ?int
+    public function getTemplateId(): int
     {
         return $this->template_id;
     }

@@ -6,19 +6,19 @@ use Carbon\Carbon;
 
 class Setting
 {
-    private ?int $id;
+    private int $id;
 
-    private ?string $key_name;
+    private string $key_name;
 
     private ?string $value;
 
-    private ?string $type;
+    private string $type;
 
-    private ?string $group_name;
+    private string $group_name;
 
     private ?string $description;
 
-    private ?int $is_encrypted;
+    private int $is_encrypted;
 
     private ?Carbon $deleted_at;
 
@@ -32,18 +32,16 @@ class Setting
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $key_name,
+        int $id,
+        string $key_name,
         ?string $value,
-        ?string $type,
-        ?string $group_name,
+        string $type,
+        string $group_name,
         ?string $description,
-        ?int $is_encrypted,
+        int $is_encrypted,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -95,7 +93,7 @@ class Setting
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $key_name,
         ?string $value,
         ?string $type,
@@ -120,12 +118,12 @@ class Setting
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getKeyName(): ?string
+    public function getKeyName(): string
     {
         return $this->key_name;
     }
@@ -135,12 +133,12 @@ class Setting
         return $this->value;
     }
 
-    public function getType(): ?string
+    public function getType(): string
     {
         return $this->type;
     }
 
-    public function getGroupName(): ?string
+    public function getGroupName(): string
     {
         return $this->group_name;
     }
@@ -150,7 +148,7 @@ class Setting
         return $this->description;
     }
 
-    public function getIsEncrypted(): ?int
+    public function getIsEncrypted(): int
     {
         return $this->is_encrypted;
     }
@@ -189,5 +187,4 @@ class Setting
     {
         return $this->updated_name;
     }
-
 }

@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class MediaFolder
 {
-    private ?int $id;
-
+    private int $id;
 
     private ?int $parent_id;
 
-    private ?string $name;
+    private string $name;
 
     private ?string $slug;
 
-    private ?string $path;
+    private string $path;
 
     private ?string $description;
 
@@ -31,16 +30,14 @@ class MediaFolder
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
+        int $id,
         ?int $parent_id,
-        ?string $name,
+        string $name,
         ?string $slug,
-        ?string $path,
+        string $path,
         ?string $description,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -90,7 +87,7 @@ class MediaFolder
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $parent_id,
         ?string $name,
         ?string $slug,
@@ -113,7 +110,7 @@ class MediaFolder
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -123,7 +120,7 @@ class MediaFolder
         return $this->parent_id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -133,7 +130,7 @@ class MediaFolder
         return $this->slug;
     }
 
-    public function getPath(): ?string
+    public function getPath(): string
     {
         return $this->path;
     }
@@ -177,5 +174,4 @@ class MediaFolder
     {
         return $this->updated_name;
     }
-
 }

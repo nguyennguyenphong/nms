@@ -6,30 +6,29 @@ use Carbon\Carbon;
 
 class Retreat
 {
-    private ?int $id;
+    private int $id;
 
+    private int $retreat_category_id;
 
-    private ?int $retreat_category_id;
+    private string $retreat_name;
 
-    private ?string $retreat_name;
-
-    private ?string $slug;
+    private string $slug;
 
     private ?string $description;
 
-    private ?string $content;
+    private string $content;
 
-    private ?Carbon $start_time;
+    private Carbon $start_time;
 
-    private ?Carbon $end_time;
+    private Carbon $end_time;
 
     private ?int $max_participants;
 
-    private ?int $current_participants;
+    private int $current_participants;
 
-    private ?int $fee_amount;
+    private int $fee_amount;
 
-    private ?string $status;
+    private string $status;
 
     private ?string $thumbnail;
 
@@ -49,28 +48,25 @@ class Retreat
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
-
 
     private int $version;
 
     private ?string $category_name;
 
-
     public function __construct(
-        ?int $id,
-        ?int $retreat_category_id,
-        ?string $retreat_name,
-        ?string $slug,
+        int $id,
+        int $retreat_category_id,
+        string $retreat_name,
+        string $slug,
         ?string $description,
-        ?string $content,
-        ?Carbon $start_time,
-        ?Carbon $end_time,
+        string $content,
+        Carbon $start_time,
+        Carbon $end_time,
         ?int $max_participants,
-        ?int $current_participants,
-        ?int $fee_amount,
-        ?string $status,
+        int $current_participants,
+        int $fee_amount,
+        string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
@@ -153,7 +149,7 @@ class Retreat
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?int $retreat_category_id,
         ?string $retreat_name,
         ?string $slug,
@@ -200,22 +196,22 @@ class Retreat
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRetreatCategoryId(): ?int
+    public function getRetreatCategoryId(): int
     {
         return $this->retreat_category_id;
     }
 
-    public function getRetreatName(): ?string
+    public function getRetreatName(): string
     {
         return $this->retreat_name;
     }
 
-    public function getSlug(): ?string
+    public function getSlug(): string
     {
         return $this->slug;
     }
@@ -225,17 +221,17 @@ class Retreat
         return $this->description;
     }
 
-    public function getContent(): ?string
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    public function getStartTime(): ?Carbon
+    public function getStartTime(): Carbon
     {
         return $this->start_time;
     }
 
-    public function getEndTime(): ?Carbon
+    public function getEndTime(): Carbon
     {
         return $this->end_time;
     }
@@ -245,17 +241,17 @@ class Retreat
         return $this->max_participants;
     }
 
-    public function getCurrentParticipants(): ?int
+    public function getCurrentParticipants(): int
     {
         return $this->current_participants;
     }
 
-    public function getFeeAmount(): ?int
+    public function getFeeAmount(): int
     {
         return $this->fee_amount;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -319,5 +315,4 @@ class Retreat
     {
         return $this->category_name;
     }
-
 }

@@ -17,7 +17,7 @@ class CharityActivityViewModel implements JsonSerializable
         public readonly int $id,
         public readonly ?int $fund_id,
         public readonly string $title,
-        public readonly string $slug,
+        public readonly ?string $slug,
         public readonly ?string $description,
         public readonly string $content,
         public readonly ?string $start_date,
@@ -29,8 +29,8 @@ class CharityActivityViewModel implements JsonSerializable
         public readonly ?string $banner,
         public readonly int $version,
         public readonly ?string $deleted_at,
-        public readonly ?string $created_at,
-        public readonly ?string $updated_at,
+        public readonly string $created_at,
+        public readonly string $updated_at,
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
@@ -49,12 +49,14 @@ class CharityActivityViewModel implements JsonSerializable
         if ($entity->getContentSetting()) {
             $cs = $entity->getContentSetting();
             $contentSettingVM = new ContentSettingViewModel(
-                id: $cs['id'] ?? null,
-                content_type: $cs['content_type'] ?? null,
-                content_id: $cs['content_id'] ?? null,
+                id: (int) $cs['id'],
+                content_type: (string) $cs['content_type'],
+                content_id: (int) $cs['content_id'],
                 status: (string) ($cs['status'] ?? 'published'),
                 sort_order: $cs['sort_order'] ?? 1,
                 is_public: $cs['is_public'] ?? 0,
+                created_at: (string) $cs['created_at'],
+                updated_at: (string) $cs['updated_at'],
                 is_featured: $cs['is_featured'] ?? 0,
                 is_breaking: $cs['is_breaking'] ?? 0,
                 is_repeated: $cs['is_repeated'] ?? 0,
@@ -70,14 +72,10 @@ class CharityActivityViewModel implements JsonSerializable
                 og_image: $cs['og_image'] ?? null,
                 canonical_url: $cs['canonical_url'] ?? null,
                 deleted_at: null,
-                created_at: null,
-                updated_at: null,
                 created_by: null,
                 updated_by: null,
                 created_name: null,
-                created_by: null,
                 updated_name: null,
-                updated_by: null
             );
         }
 
@@ -107,8 +105,8 @@ class CharityActivityViewModel implements JsonSerializable
             banner: $entity->getBanner(),
             version: $entity->getVersion(),
             deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()?->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()?->toDateTimeString(),
+            created_at: $entity->getCreatedAt()->toDateTimeString(),
+            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),

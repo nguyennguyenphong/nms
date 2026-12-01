@@ -6,16 +6,15 @@ use Carbon\Carbon;
 
 class Model
 {
-    private ?int $id;
+    private int $id;
 
+    private string $model_name;
 
-    private ?string $model_name;
+    private string $table_name;
 
-    private ?string $table_name;
+    private string $display_name;
 
-    private ?string $display_name;
-
-    private ?int $is_active;
+    private int $is_active;
 
     private ?Carbon $deleted_at;
 
@@ -29,16 +28,14 @@ class Model
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $model_name,
-        ?string $table_name,
-        ?string $display_name,
-        ?int $is_active,
+        int $id,
+        string $model_name,
+        string $table_name,
+        string $display_name,
+        int $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -84,7 +81,7 @@ class Model
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $model_name,
         ?string $table_name,
         ?string $display_name,
@@ -105,27 +102,27 @@ class Model
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getModelName(): ?string
+    public function getModelName(): string
     {
         return $this->model_name;
     }
 
-    public function getTableName(): ?string
+    public function getTableName(): string
     {
         return $this->table_name;
     }
 
-    public function getDisplayName(): ?string
+    public function getDisplayName(): string
     {
         return $this->display_name;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
@@ -164,5 +161,4 @@ class Model
     {
         return $this->updated_name;
     }
-
 }

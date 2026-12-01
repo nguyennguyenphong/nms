@@ -6,18 +6,17 @@ use Carbon\Carbon;
 
 class User
 {
-    private ?int $id;
+    private int $id;
 
+    private string $username;
 
-    private ?string $username;
+    private string $email;
 
-    private ?string $email;
-
-    private ?string $password;
+    private string $password;
 
     private ?string $phone;
 
-    private ?int $is_active;
+    private int $is_active;
 
     private ?string $user_avatar;
 
@@ -25,7 +24,7 @@ class User
 
     private ?string $last_login_ip;
 
-    private ?int $login_attempts;
+    private int $login_attempts;
 
     private ?Carbon $locked_until;
 
@@ -33,7 +32,7 @@ class User
 
     private ?Carbon $phone_verified_at;
 
-    private ?int $two_factor_enabled;
+    private int $two_factor_enabled;
 
     private ?string $two_factor_secret;
 
@@ -53,25 +52,23 @@ class User
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $username,
-        ?string $email,
-        ?string $password,
+        int $id,
+        string $username,
+        string $email,
+        string $password,
         ?string $phone,
-        ?int $is_active,
+        int $is_active,
         ?string $user_avatar,
         ?Carbon $last_login_at,
         ?string $last_login_ip,
-        ?int $login_attempts,
+        int $login_attempts,
         ?Carbon $locked_until,
         ?Carbon $email_verified_at,
         ?Carbon $phone_verified_at,
-        ?int $two_factor_enabled,
+        int $two_factor_enabled,
         ?string $two_factor_secret,
         ?string $remember_token,
         ?string $image_qr,
@@ -156,7 +153,7 @@ class User
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $username,
         ?string $email,
         ?string $password,
@@ -201,22 +198,22 @@ class User
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getUsername(): ?string
+    public function getUsername(): string
     {
         return $this->username;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
 
-    public function getPassword(): ?string
+    public function getPassword(): string
     {
         return $this->password;
     }
@@ -246,7 +243,7 @@ class User
         return $this->last_login_ip;
     }
 
-    public function getLoginAttempts(): ?int
+    public function getLoginAttempts(): int
     {
         return $this->login_attempts;
     }
@@ -266,7 +263,7 @@ class User
         return $this->phone_verified_at;
     }
 
-    public function getTwoFactorEnabled(): ?int
+    public function getTwoFactorEnabled(): int
     {
         return $this->two_factor_enabled;
     }
@@ -320,5 +317,4 @@ class User
     {
         return $this->updated_name;
     }
-
 }

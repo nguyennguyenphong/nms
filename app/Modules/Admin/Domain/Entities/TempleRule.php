@@ -6,30 +6,29 @@ use Carbon\Carbon;
 
 class TempleRule
 {
-    private ?int $id;
+    private int $id;
 
-
-    private ?string $motto;
+    private string $motto;
 
     private ?string $description;
 
-    private ?string $preamble;
+    private string $preamble;
 
-    private ?string $general_regulations;
+    private string $general_regulations;
 
     private ?string $retreatant_rules;
 
-    private ?string $schedule_content;
+    private string $schedule_content;
 
     private ?string $prohibited_items;
 
     private ?string $note;
 
-    private ?int $is_active;
+    private int $is_active;
 
-    private ?int $display_order;
+    private int $display_order;
 
-    private ?int $version;
+    private int $version;
 
     private ?Carbon $deleted_at;
 
@@ -43,23 +42,21 @@ class TempleRule
 
     private ?string $created_name;
 
-
     private ?string $updated_name;
 
-
     public function __construct(
-        ?int $id,
-        ?string $motto,
+        int $id,
+        string $motto,
         ?string $description,
-        ?string $preamble,
-        ?string $general_regulations,
+        string $preamble,
+        string $general_regulations,
         ?string $retreatant_rules,
-        ?string $schedule_content,
+        string $schedule_content,
         ?string $prohibited_items,
         ?string $note,
-        ?int $is_active,
-        ?int $display_order,
-        ?int $version,
+        int $is_active,
+        int $display_order,
+        int $version,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
         ?Carbon $updated_at,
@@ -126,7 +123,7 @@ class TempleRule
     }
 
     public static function update(
-        ?int $id,
+        int $id,
         ?string $motto,
         ?string $description,
         ?string $preamble,
@@ -161,12 +158,12 @@ class TempleRule
         );
     }
 
-    public function getId(): ?int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getMotto(): ?string
+    public function getMotto(): string
     {
         return $this->motto;
     }
@@ -176,12 +173,12 @@ class TempleRule
         return $this->description;
     }
 
-    public function getPreamble(): ?string
+    public function getPreamble(): string
     {
         return $this->preamble;
     }
 
-    public function getGeneralRegulations(): ?string
+    public function getGeneralRegulations(): string
     {
         return $this->general_regulations;
     }
@@ -191,7 +188,7 @@ class TempleRule
         return $this->retreatant_rules;
     }
 
-    public function getScheduleContent(): ?string
+    public function getScheduleContent(): string
     {
         return $this->schedule_content;
     }
@@ -206,17 +203,17 @@ class TempleRule
         return $this->note;
     }
 
-    public function getIsActive(): ?int
+    public function getIsActive(): int
     {
         return $this->is_active;
     }
 
-    public function getDisplayOrder(): ?int
+    public function getDisplayOrder(): int
     {
         return $this->display_order;
     }
 
-    public function getVersion(): ?int
+    public function getVersion(): int
     {
         return $this->version;
     }
@@ -255,5 +252,4 @@ class TempleRule
     {
         return $this->updated_name;
     }
-
 }

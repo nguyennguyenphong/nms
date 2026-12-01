@@ -15,9 +15,11 @@ class CreateTempleNewsUseCase
 
     public function execute(array $data): TempleNewsEntity
     {
+        $userId = Auth::guard('admin')->id() ?? Auth::id();
+
         $dto = TempleNewsDTO::forCreate(
             data: $data,
-            userId: Auth::id() ? (int) Auth::id() : null
+            userId: $userId ? (int) $userId : null
         );
 
         return $this->service->create($dto);
