@@ -82,8 +82,6 @@ class RetreatCategory
             $updated_by,
             null,
             null,
-            null,
-            null,
             $slug,
             1
         );
@@ -108,8 +106,6 @@ class RetreatCategory
             null,
             null,
             $updated_by,
-            null,
-            null,
             null,
             null,
             $slug,

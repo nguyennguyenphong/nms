@@ -5,7 +5,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -365,7 +364,7 @@ test('datatable search and public view support extended monastic fields and fact
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $monastic->id)
         ->assertJsonPath('data.0.han_nom_name', '釋智淨')
-        ->assertJsonPath('data.0.is_deceased', 1)
+        ->assertJsonPath('data.0.is_deceased', true)
         ->assertJsonPath('data.0.date_of_death', 2014);
 
     $this->get(route('monastic.index'))

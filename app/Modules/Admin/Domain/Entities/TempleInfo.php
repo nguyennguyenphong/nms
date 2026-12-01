@@ -187,7 +187,6 @@ class TempleInfo
     ): self {
         return new self(
             0,
-            null,
             $slug,
             $name,
             $address,

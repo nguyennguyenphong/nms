@@ -70,7 +70,7 @@ test('temple gallery category domain entity getters return expected state', func
     );
 
     expect($entity->getId())->toBe(10);
-    expect($entity->getId())->toBe(0);
+    expect($entity->getDisplayOrder())->toBe(1);
     expect($entity->getParentId())->toBe(2);
     expect($entity->getSlug())->toBe('album-xuan');
     expect($entity->getGalleryCategoryName())->toBe('Album Xuân');

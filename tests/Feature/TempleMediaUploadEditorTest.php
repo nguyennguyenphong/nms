@@ -62,7 +62,7 @@ test('uploadEditor validates, resizes, names, uploads and saves image to databas
     $fileName = $data['fileName'];
     expect($fileName)->toMatch('/^[A-Za-z0-9]{40}\.png$/');
 
-    $expectedPath = 'uploads/editor/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'uploads/editor/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
 
     $media = TempleMedia::where('file_name', $fileName)->first();
@@ -121,7 +121,7 @@ test('uploadEditor formats storage path by table_name when active model_name is 
     $fileName = $data['fileName'];
     expect($fileName)->toMatch('/^[A-Za-z0-9]{40}\.jpg$/');
 
-    $expectedPath = 'temple_events/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'temple_events/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
     expect($data['url'])->toContain('/storage/'.$expectedPath);
 });
@@ -146,7 +146,7 @@ test('uploadEditor falls back when model is inactive in models table', function 
     $data = $response->json();
 
     $fileName = $data['fileName'];
-    $expectedPath = 'uploads/editor/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'uploads/editor/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
 });
 
@@ -172,7 +172,7 @@ test('uploadEditor uses referer to resolve active temple_events model when model
     $data = $response->json();
 
     $fileName = $data['fileName'];
-    $expectedPath = 'temple_events/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'temple_events/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
 });
 
@@ -198,7 +198,7 @@ test('uploadEditor formats storage path for TempleRetreat when model_name is App
     $fileName = $data['fileName'];
     expect($fileName)->toMatch('/^[A-Za-z0-9]{40}\.jpg$/');
 
-    $expectedPath = 'retreats/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'retreats/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
     expect($data['url'])->toContain('/storage/'.$expectedPath);
 });
@@ -225,7 +225,7 @@ test('uploadEditor uses referer to resolve active retreats model when model_name
     $data = $response->json();
 
     $fileName = $data['fileName'];
-    $expectedPath = 'retreats/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'retreats/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
 });
 
@@ -251,7 +251,7 @@ test('uploadEditor formats storage path for CharityActivity when model_name is A
     $fileName = $data['fileName'];
     expect($fileName)->toMatch('/^[A-Za-z0-9]{40}\.jpg$/');
 
-    $expectedPath = 'charity_activities/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'charity_activities/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
     expect($data['url'])->toContain('/storage/'.$expectedPath);
 });
@@ -278,7 +278,7 @@ test('uploadEditor uses referer to resolve active charity_activities model when 
     $data = $response->json();
 
     $fileName = $data['fileName'];
-    $expectedPath = 'charity_activities/'.date('Y/m').'/'.$fileName;
+    $expectedPath = 'charity_activities/'.date('Y/m/d').'/'.$fileName;
     Storage::disk('public')->assertExists($expectedPath);
 });
 

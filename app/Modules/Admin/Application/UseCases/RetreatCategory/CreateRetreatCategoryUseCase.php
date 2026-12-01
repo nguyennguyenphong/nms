@@ -31,7 +31,7 @@ class CreateRetreatCategoryUseCase
         $entity = RetreatCategoryEntity::create(
             retreat_category_name: isset($data['retreat_category_name']) ? $data['retreat_category_name'] : null,
             display_order: $displayOrder,
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
             created_by: $userId ? (int) $userId : null,
             updated_by: $userId ? (int) $userId : null,
             slug: $slug

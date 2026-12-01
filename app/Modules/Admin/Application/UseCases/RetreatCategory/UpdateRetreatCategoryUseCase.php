@@ -34,12 +34,12 @@ class UpdateRetreatCategoryUseCase
         $newOrder = isset($data['display_order']) && $data['display_order'] !== '' && (int) $data['display_order'] > 0
             ? (int) $data['display_order']
             : $existing->getDisplayOrder();
-        $newActive = isset($data['is_active']) ? (int) $data['is_active'] : $existing->getIsActive();
+        $newActive = filter_var($data['is_active'] ?? $existing->getIsActive(), FILTER_VALIDATE_BOOLEAN);
         $newSlug = ! empty($data['slug']) ? Str::slug($data['slug']) : ($existing->getSlug() ?: Str::slug($newName));
 
         $isDirty = trim($existing->getRetreatCategoryName()) !== $newName
             || (int) $existing->getDisplayOrder() !== $newOrder
-            || (int) $existing->getIsActive() !== $newActive
+            || $existing->getIsActive() !== $newActive
             || (string) $existing->getSlug() !== (string) $newSlug;
 
         if (! $isDirty) {

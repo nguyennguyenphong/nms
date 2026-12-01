@@ -74,10 +74,9 @@ class SessionInactivityTimeoutMiddleware
             return false;
         }
 
-        // Retrieve user roles by name and code
+        // Role identifiers are numeric primary keys; authorization uses stable role names.
         $roles = $user->roles()
             ->pluck('role_name')
-            ->merge($user->roles()->pluck('id'))
             ->map(fn ($r) => strtolower(trim((string) $r)))
             ->filter()
             ->unique();

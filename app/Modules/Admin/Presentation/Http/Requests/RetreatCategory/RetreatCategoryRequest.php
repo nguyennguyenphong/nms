@@ -30,7 +30,7 @@ class RetreatCategoryRequest extends BaseFormRequest
             'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
             'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
             'is_active.required' => 'Trạng thái hoạt động không được để trống.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
+            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
             'description.max' => 'Mô tả chi tiết không được vượt quá 2000 ký tự.',
         ];
     }
@@ -41,7 +41,7 @@ class RetreatCategoryRequest extends BaseFormRequest
             'retreat_category_name' => 'required|string|min:2|max:255',
             'slug' => 'nullable|string|max:255',
             'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'description' => 'nullable|string|max:2000',
         ];
     }
@@ -52,7 +52,7 @@ class RetreatCategoryRequest extends BaseFormRequest
             'retreat_category_name' => 'required|string|min:2|max:255',
             'slug' => 'nullable|string|max:255',
             'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|integer|in:0,1',
+            'is_active' => 'required|boolean',
             'description' => 'nullable|string|max:2000',
             'version' => 'nullable|integer',
         ];

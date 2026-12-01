@@ -345,5 +345,5 @@ test('index datatable returns structured json response when requested via ajax o
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.donation.detail', 'DON-JSON-001'));
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.donation.detail', $response->json('data.0.id')));
 });

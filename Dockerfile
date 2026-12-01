@@ -12,7 +12,9 @@ FROM php:8.4-fpm-alpine
 
 WORKDIR /var/www
 
-RUN apk add --no-cache \
+RUN apk update \
+    && apk upgrade --no-cache \
+    && apk add --no-cache \
         ffmpeg \
         freetype \
         libjpeg-turbo \
@@ -29,10 +31,13 @@ RUN apk add --no-cache \
         postgresql-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" exif gd pcntl pdo_pgsql zip \
-    && apk del .build-deps
+    && apk del .build-deps \
+    && rm -rf /var/cache/apk/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 COPY composer.json composer.lock ./
+
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -42,7 +47,9 @@ RUN composer install \
     --optimize-autoloader
 
 COPY . .
+
 COPY --from=asset-builder /app/public/build /var/www/public/build
+
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 

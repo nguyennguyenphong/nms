@@ -62,7 +62,7 @@ test('domain entity getters return expected state', function () {
     );
 
     expect($entity->getId())->toBe(10);
-    expect($entity->getId())->toBe(0);
+    expect($entity->getDisplayOrder())->toBe(1);
     expect($entity->getSlug())->toBe('thong-bach');
     expect($entity->getNewsCategoryName())->toBe('Thông Bạch');
     expect($entity->getVersion())->toBe(2);

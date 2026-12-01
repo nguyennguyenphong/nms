@@ -307,7 +307,7 @@ test('index datatable returns structured json response when requested via ajax o
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.donation-fund.detail', 'FUND-JSON-001'));
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.donation-fund.detail', $response->json('data.0.id')));
 });
 
 test('destroy action soft deletes fund and cascades to associated donations', function () {

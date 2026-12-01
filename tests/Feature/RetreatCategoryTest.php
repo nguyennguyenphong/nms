@@ -92,7 +92,7 @@ test('store action creates a new retreat category', function () {
     expect($category->id)->not->toBeNull();
     expect(Str::isUuid($category->id))->toBeFalse();
     expect($category->display_order)->toBe(3);
-    expect($category->is_active)->toBe(1);
+    expect($category->is_active)->toBeTrue();
 
     $response->assertRedirect(route('admin.retreat-category.detail', $category->id));
 });

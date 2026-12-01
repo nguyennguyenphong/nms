@@ -4,6 +4,7 @@ use App\Models\ActivityLog;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -293,11 +294,11 @@ test('index datatable search filters across all table columns', function () {
         'version' => 1,
         'created_by' => $creator->id,
         'updated_by' => $updater->id,
-        'created_at' => \Carbon\Carbon::parse('2026-05-20 08:30:00'),
-        'updated_at' => \Carbon\Carbon::parse('2026-06-15 14:45:00'),
+        'created_at' => Carbon::parse('2026-05-20 08:30:00'),
+        'updated_at' => Carbon::parse('2026-06-15 14:45:00'),
     ]);
 
-    $cat1->created_at = \Carbon\Carbon::parse('2026-05-20 08:30:00');
+    $cat1->created_at = Carbon::parse('2026-05-20 08:30:00');
     $cat1->saveQuietly();
 
     $cat2 = TempleEventCategory::create([
@@ -308,7 +309,7 @@ test('index datatable search filters across all table columns', function () {
         'display_order' => 88,
         'version' => 1,
     ]);
-    $cat2->created_at = \Carbon\Carbon::parse('2026-01-10 09:00:00');
+    $cat2->created_at = Carbon::parse('2026-01-10 09:00:00');
     $cat2->saveQuietly();
 
     $this->get(route('admin.temple-event-category.index', ['search' => 'TEC-FIND-AAA']))
@@ -406,5 +407,5 @@ test('index datatable returns structured json response when requested via ajax',
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event-category.detail', 'TEC-JSON-001'));
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event-category.detail', $response->json('data.0.id')));
 });

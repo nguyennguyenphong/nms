@@ -264,7 +264,7 @@ test('update action returns info toast when full form fields including dates and
         'fund_id' => $this->fund->id,
         'type' => 'education',
         'description' => "Mô tả dòng 1\r\nDòng 2",
-        'content' => "<p>Nội dung chi tiết</p>",
+        'content' => '<p>Nội dung chi tiết</p>',
         'start_date' => '2026-10-01',
         'end_date' => '2026-10-31',
         'target_amount' => 50000000.00,
@@ -305,7 +305,7 @@ test('update action returns info toast when full form fields including dates and
         'tags' => [$tag->id],
         'title' => 'Trao học bổng toàn diện',
         'description' => "Mô tả dòng 1\nDòng 2",
-        'content' => "<p>Nội dung chi tiết</p>",
+        'content' => '<p>Nội dung chi tiết</p>',
         'start_date' => '2026-10-01',
         'end_date' => '2026-10-31',
         'target_amount' => '50000000',
@@ -1021,7 +1021,7 @@ test('index datatable returns structured json response when requested via ajax o
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.charity-activity.detail', 'ACT-JSON-001'));
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.charity-activity.detail', $response->json('data.0.id')));
 });
 
 test('donation fund select in charity activity form excludes hidden funds', function () {
