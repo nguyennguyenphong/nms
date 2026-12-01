@@ -1,0 +1,278 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start System",
+      "type": "shell",
+      "command": "docker compose up -d db && php artisan migrate && composer run dev",
+      "detail": "Starts PostgreSQL, runs pending migrations, then starts Laravel, queue, Reverb, logs, and Vite. Set DB_PASSWORD in .env before starting PostgreSQL.",
+      "icon": {
+        "id": "play",
+        "color": "terminal.ansiGreen"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Start PostgreSQL",
+      "type": "shell",
+      "command": "docker compose up -d db",
+      "detail": "Starts the PostgreSQL 17 container. Set DB_PASSWORD in .env before starting.",
+      "icon": {
+        "id": "database",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Run PostgreSQL migrations",
+      "type": "shell",
+      "command": "php artisan migrate",
+      "detail": "Applies pending Laravel migrations using the configured PostgreSQL connection.",
+      "icon": {
+        "id": "database",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Seed PostgreSQL database",
+      "type": "shell",
+      "command": "php artisan db:seed",
+      "detail": "Runs the configured Laravel database seeder against PostgreSQL.",
+      "icon": {
+        "id": "sparkle",
+        "color": "terminal.ansiGreen"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": false
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Check migration status",
+      "type": "shell",
+      "command": "php artisan migrate:status",
+      "detail": "Shows which database migrations have run on the configured PostgreSQL database.",
+      "icon": {
+        "id": "database",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Reset PostgreSQL database (destructive)",
+      "type": "shell",
+      "command": "php artisan migrate:fresh --seed",
+      "detail": "DESTRUCTIVE: drops every table in the configured database, reruns migrations, and seeds it. Use only for a disposable local database.",
+      "icon": {
+        "id": "refresh",
+        "color": "terminal.ansiRed"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Laravel dev processes",
+      "type": "shell",
+      "command": "composer run dev",
+      "detail": "Runs Laravel's configured development processes: server, queue, Reverb, logs, and Vite.",
+      "icon": {
+        "id": "rocket",
+        "color": "terminal.ansiCyan"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Start Inertia SSR server",
+      "type": "shell",
+      "command": "npm run build:ssr && php artisan inertia:start-ssr",
+      "detail": "Builds the Inertia SSR bundle and starts its server. Keep this task running while using SSR.",
+      "icon": {
+        "id": "rocket",
+        "color": "terminal.ansiCyan"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Check TypeScript",
+      "type": "shell",
+      "command": "npx tsc --noEmit",
+      "detail": "Type-checks the React and TypeScript frontend.",
+      "icon": {
+        "id": "check",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Build frontend",
+      "type": "shell",
+      "command": "npm run build",
+      "detail": "Builds client and SSR assets and verifies configured gzip bundle budgets.",
+      "icon": {
+        "id": "package",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Run Laravel tests",
+      "type": "shell",
+      "command": "php artisan test",
+      "detail": "Runs the Laravel Pest test suite.",
+      "icon": {
+        "id": "beaker",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Run quality checks",
+      "type": "shell",
+      "command": "vendor/bin/pint --test && composer audit && npx tsc --noEmit && npm run build && php artisan test",
+      "detail": "Runs PHP formatting checks, Composer security audit, TypeScript validation, frontend build and bundle budgets, and Laravel tests.",
+      "icon": {
+        "id": "pass",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Format PHP with Pint",
+      "type": "shell",
+      "command": "vendor/bin/pint",
+      "detail": "Formats PHP files using Laravel Pint.",
+      "icon": {
+        "id": "wand",
+        "color": "terminal.ansiGreen"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      }
+    },
+    {
+      "label": "Stop Docker services",
+      "type": "shell",
+      "command": "docker compose down",
+      "detail": "Stops and removes the NMS app, web server, and PostgreSQL containers without deleting named volumes.",
+      "icon": {
+        "id": "debug-stop",
+        "color": "terminal.ansiRed"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": true,
+        "clear": true
+      }
+    }
+  ]
+}
