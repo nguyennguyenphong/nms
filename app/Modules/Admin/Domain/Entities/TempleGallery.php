@@ -11,13 +11,11 @@ class TempleGallery
 {
     private ?int $id;
 
-    private ?string $code;
 
     private int $gallery_category_id;
 
     private ?string $category_name;
 
-    private ?string $category_code;
 
     private string $title;
 
@@ -63,11 +61,9 @@ class TempleGallery
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private array $photos = [];
 
@@ -75,7 +71,6 @@ class TempleGallery
 
     public function __construct(
         ?int $id,
-        ?string $code,
         int $gallery_category_id,
         string $title,
         ?string $slug,
@@ -99,16 +94,12 @@ class TempleGallery
         ?int $created_by = null,
         ?int $updated_by = null,
         ?string $category_name = null,
-        ?string $category_code = null,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         array $photos = [],
         array $videos = []
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->gallery_category_id = $gallery_category_id;
         $this->title = $title;
         $this->slug = $slug;
@@ -132,17 +123,13 @@ class TempleGallery
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->category_name = $category_name;
-        $this->category_code = $category_code;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->photos = $photos;
         $this->videos = $videos;
     }
 
     public static function create(
-        ?string $code,
         int $gallery_category_id,
         string $title,
         ?string $slug,
@@ -162,7 +149,6 @@ class TempleGallery
     ): self {
         return new self(
             id: null,
-            code: $code,
             gallery_category_id: $gallery_category_id,
             title: $title,
             slug: $slug,
@@ -190,7 +176,6 @@ class TempleGallery
 
     public static function update(
         ?int $id,
-        string $code,
         int $gallery_category_id,
         string $title,
         ?string $slug,
@@ -212,7 +197,6 @@ class TempleGallery
     ): self {
         return new self(
             id: $id,
-            code: $code,
             gallery_category_id: $gallery_category_id,
             title: $title,
             slug: $slug,
@@ -243,11 +227,6 @@ class TempleGallery
         return $this->id;
     }
 
-    public function getCode(): ?string
-    {
-        return $this->code;
-    }
-
     public function getGalleryCategoryId(): int
     {
         return $this->gallery_category_id;
@@ -256,11 +235,6 @@ class TempleGallery
     public function getCategoryName(): ?string
     {
         return $this->category_name;
-    }
-
-    public function getCategoryCode(): ?string
-    {
-        return $this->category_code;
     }
 
     public function getTitle(): string
@@ -373,19 +347,9 @@ class TempleGallery
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getPhotos(): array

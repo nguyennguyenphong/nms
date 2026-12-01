@@ -19,7 +19,6 @@ class CreatePageUseCase
     public function execute(array $data): PageEntity
     {
         $entity = PageEntity::create(
-            code: (string) Str::uuid7(),
             title: isset($data['title']) ? $data['title'] : null,
             slug: isset($data['slug']) ? $data['slug'] : null,
             content: isset($data['content']) ? $data['content'] : null,

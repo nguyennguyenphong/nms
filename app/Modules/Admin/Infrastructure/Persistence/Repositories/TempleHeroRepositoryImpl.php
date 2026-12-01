@@ -30,7 +30,6 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
     public function create(TempleHeroEntity $entity): TempleHeroEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'menu_id' => $entity->getMenuId(),
             'display_type' => $entity->getDisplayType(),
             'title' => $entity->getTitle(),
@@ -48,11 +47,11 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleHeroEntity
+    public function findById(int $id): TempleHeroEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleHero not found by code: '.$code);
+            throw new NotFoundException('TempleHero not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -60,7 +59,7 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
 
     public function update(TempleHeroEntity $entity): TempleHeroEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'menu_id' => $entity->getMenuId(),
             'display_type' => $entity->getDisplayType(),
@@ -79,9 +78,9 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleHero with identifier not found');
         }
@@ -93,7 +92,6 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
     {
         return new TempleHeroEntity(
             id: $m->id,
-            code: $m->code,
             menu_id: $m->menu_id,
             display_type: $m->display_type,
             title: $m->title,

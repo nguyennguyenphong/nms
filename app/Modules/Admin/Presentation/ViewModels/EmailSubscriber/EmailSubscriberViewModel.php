@@ -6,7 +6,6 @@ class EmailSubscriberViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $email,
         public readonly ?string $name,
         public readonly ?string $phone,
@@ -31,7 +30,6 @@ class EmailSubscriberViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             email: $entity->getEmail(),
             name: $entity->getName(),
             phone: $entity->getPhone(),

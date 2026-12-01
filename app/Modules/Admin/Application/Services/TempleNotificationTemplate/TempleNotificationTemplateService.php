@@ -48,15 +48,15 @@ class TempleNotificationTemplateService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findByCode(string $code): TempleNotificationTemplateEntity
+    public function findById(int $id): TempleNotificationTemplateEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
-    public function update(string $code, TempleNotificationTemplateEntity $entity): UpdateResult
+    public function update(int $id, TempleNotificationTemplateEntity $entity): UpdateResult
     {
-        return DB::transaction(function () use ($code, $entity) {
-            $existing = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id, $entity) {
+            $existing = $this->repository->findById($id);
 
             if (! $this->hasChanges($existing, $entity)) {
                 return new UpdateResult($existing, false);
@@ -66,9 +66,9 @@ class TempleNotificationTemplateService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     private function hasChanges(

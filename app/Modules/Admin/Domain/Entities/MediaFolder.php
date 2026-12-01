@@ -8,7 +8,6 @@ class MediaFolder
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $parent_id;
 
@@ -32,15 +31,12 @@ class MediaFolder
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $parent_id,
         ?string $name,
         ?string $slug,
@@ -52,12 +48,9 @@ class MediaFolder
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->parent_id = $parent_id;
         $this->name = $name;
         $this->slug = $slug;
@@ -69,13 +62,10 @@ class MediaFolder
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?int $parent_id,
         ?string $name,
         ?string $slug,
@@ -86,7 +76,6 @@ class MediaFolder
     ): self {
         return new self(
             0,
-            $code,
             $parent_id,
             $name,
             $slug,
@@ -102,7 +91,6 @@ class MediaFolder
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $parent_id,
         ?string $name,
         ?string $slug,
@@ -112,7 +100,6 @@ class MediaFolder
     ): self {
         return new self(
             $id,
-            $code,
             $parent_id,
             $name,
             $slug,
@@ -129,11 +116,6 @@ class MediaFolder
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getParentId(): ?int
@@ -191,18 +173,9 @@ class MediaFolder
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

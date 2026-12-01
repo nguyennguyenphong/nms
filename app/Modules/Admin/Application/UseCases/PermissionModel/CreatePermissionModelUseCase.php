@@ -19,7 +19,6 @@ class CreatePermissionModelUseCase
     public function execute(array $data): PermissionModelEntity
     {
         $entity = PermissionModelEntity::create(
-            code: (string) Str::uuid7(),
             model_id: isset($data['model_id']) ? $data['model_id'] : null,
             permission_id: isset($data['permission_id']) ? $data['permission_id'] : null,
             record_id: isset($data['record_id']) ? $data['record_id'] : null,

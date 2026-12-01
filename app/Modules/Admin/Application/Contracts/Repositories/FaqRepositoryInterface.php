@@ -11,9 +11,9 @@ interface FaqRepositoryInterface
 
     public function create(FaqEntity $entity): FaqEntity;
 
-    public function findByCode(string $code): FaqEntity;
+    public function findById(int $id): FaqEntity;
 
     public function update(FaqEntity $entity): FaqEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

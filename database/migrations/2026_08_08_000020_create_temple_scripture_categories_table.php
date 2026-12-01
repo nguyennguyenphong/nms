@@ -15,7 +15,6 @@ return new class extends Migration
             Schema::create('temple_scripture_categories', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('parent_id')->nullable();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('scripture_category_name', 255);
                 $table->string('icon', 255)->nullable();
@@ -28,7 +27,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'temple_scripture_categories_idx');
+                $table->index(['is_active'], 'temple_scripture_categories_idx');
                 $table->foreign('parent_id', 'fk_temple_scripture_categories_parent')->references('id')->on('temple_scripture_categories')->onDelete('set null');
             });
         }

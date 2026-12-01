@@ -101,7 +101,6 @@ test('uploadEditor links to model polymorphic relation when model_type and model
 
 test('uploadEditor formats storage path by table_name when active model_name is configured', function () {
     DB::table('models')->insert([
-        'code' => 'temple_events',
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
@@ -129,7 +128,6 @@ test('uploadEditor formats storage path by table_name when active model_name is 
 
 test('uploadEditor falls back when model is inactive in models table', function () {
     DB::table('models')->insert([
-        'code' => 'temple_events',
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
@@ -154,7 +152,6 @@ test('uploadEditor falls back when model is inactive in models table', function 
 
 test('uploadEditor uses referer to resolve active temple_events model when model_name query is absent', function () {
     DB::table('models')->insert([
-        'code' => 'temple_events',
         'model_name' => '/App/Models/TempleEvent',
         'table_name' => 'temple_events',
         'display_name' => 'Sự kiện chùa',
@@ -181,7 +178,6 @@ test('uploadEditor uses referer to resolve active temple_events model when model
 
 test('uploadEditor formats storage path for TempleRetreat when model_name is App\Models\TempleRetreat', function () {
     DB::table('models')->insert([
-        'code' => 'retreats',
         'model_name' => '/App/Models/TempleRetreat',
         'table_name' => 'retreats',
         'display_name' => 'Khóa tu học',
@@ -209,7 +205,6 @@ test('uploadEditor formats storage path for TempleRetreat when model_name is App
 
 test('uploadEditor uses referer to resolve active retreats model when model_name query is absent', function () {
     DB::table('models')->insert([
-        'code' => 'retreats',
         'model_name' => '/App/Models/TempleRetreat',
         'table_name' => 'retreats',
         'display_name' => 'Khóa tu học',
@@ -236,7 +231,6 @@ test('uploadEditor uses referer to resolve active retreats model when model_name
 
 test('uploadEditor formats storage path for CharityActivity when model_name is App\Models\CharityActivity', function () {
     DB::table('models')->insert([
-        'code' => 'charity_activities',
         'model_name' => '/App/Models/CharityActivity',
         'table_name' => 'charity_activities',
         'display_name' => 'Hoạt động thiện nguyện',
@@ -264,7 +258,6 @@ test('uploadEditor formats storage path for CharityActivity when model_name is A
 
 test('uploadEditor uses referer to resolve active charity_activities model when model_name query is absent', function () {
     DB::table('models')->insert([
-        'code' => 'charity_activities',
         'model_name' => '/App/Models/CharityActivity',
         'table_name' => 'charity_activities',
         'display_name' => 'Hoạt động thiện nguyện',

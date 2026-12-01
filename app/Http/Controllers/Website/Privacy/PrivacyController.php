@@ -15,10 +15,10 @@ class PrivacyController extends Controller
      */
     public function index()
     {
-        $page = Page::where('code', 'privacy-policy')
+        $page = Page::where('id', 'privacy-policy')
             ->where('is_active', 1)
             ->firstOrCreate([
-                'code' => 'privacy-policy',
+                'id' => 'privacy-policy',
             ], [
                 'title' => 'Quyền riêng tư',
                 'slug' => 'quyen-rieng-tu',

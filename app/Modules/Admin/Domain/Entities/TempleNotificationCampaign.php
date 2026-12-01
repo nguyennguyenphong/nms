@@ -9,7 +9,6 @@ class TempleNotificationCampaign
 {
     private int $id;
 
-    private ?string $code;
 
     private int $notification_category_id;
 
@@ -65,9 +64,7 @@ class TempleNotificationCampaign
 
     private ?string $updated_name;
 
-    private ?string $created_code;
 
-    private ?string $updated_code;
 
     private ?string $category_name;
 
@@ -75,7 +72,6 @@ class TempleNotificationCampaign
 
     public function __construct(
         int $id,
-        ?string $code,
         int $notification_category_id,
         ?int $template_id,
         string $title,
@@ -103,13 +99,10 @@ class TempleNotificationCampaign
         ?string $updated_by,
         ?string $created_name = null,
         ?string $updated_name = null,
-        ?string $created_code = null,
-        ?string $updated_code = null,
         ?string $category_name = null,
         ?string $template_title = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->notification_category_id = $notification_category_id;
         $this->template_id = $template_id;
         $this->title = $title;
@@ -137,8 +130,6 @@ class TempleNotificationCampaign
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
-        $this->created_code = $created_code;
-        $this->updated_code = $updated_code;
         $this->category_name = $category_name;
         $this->template_title = $template_title;
     }
@@ -161,7 +152,6 @@ class TempleNotificationCampaign
     }
 
     public static function create(
-        ?string $code,
         int $notification_category_id,
         ?int $template_id,
         string $title,
@@ -181,7 +171,6 @@ class TempleNotificationCampaign
 
         return new self(
             id: 0,
-            code: $code,
             notification_category_id: $notification_category_id,
             template_id: $template_id,
             title: $title,
@@ -212,7 +201,6 @@ class TempleNotificationCampaign
 
     public static function update(
         int $id,
-        string $code,
         int $notification_category_id,
         ?int $template_id,
         string $title,
@@ -232,7 +220,6 @@ class TempleNotificationCampaign
 
         return new self(
             id: $id,
-            code: $code,
             notification_category_id: $notification_category_id,
             template_id: $template_id,
             title: $title,
@@ -269,11 +256,6 @@ class TempleNotificationCampaign
     public function getVersion(): int
     {
         return $this->version;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getNotificationCategoryId(): int
@@ -409,16 +391,6 @@ class TempleNotificationCampaign
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getCategoryName(): ?string

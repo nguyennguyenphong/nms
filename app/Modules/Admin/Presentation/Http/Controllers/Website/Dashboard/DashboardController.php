@@ -164,12 +164,12 @@ class DashboardController extends Controller
         foreach ($rawEvents as $event) {
             if ($event->getStartDate()) {
                 $calendarEvents[] = [
-                    'id' => 'event-'.$event->getCode(),
+                    'id' => 'event-'.$event->getId(),
                     'title' => '🌸 [Sự kiện] '.$event->getTitle(),
                     'start' => $event->getStartDate()->toIso8601String(),
                     'end' => $event->getEndDate() ? $event->getEndDate()->toIso8601String() : null,
                     'color' => '#206bc4',
-                    'url' => route('admin.temple-event.detail', $event->getCode()),
+                    'url' => route('admin.temple-event.detail', $event->getId()),
                 ];
             }
         }
@@ -177,12 +177,12 @@ class DashboardController extends Controller
         foreach ($rawRetreats as $retreat) {
             if ($retreat->getStartTime()) {
                 $calendarEvents[] = [
-                    'id' => 'retreat-'.$retreat->getCode(),
+                    'id' => 'retreat-'.$retreat->getId(),
                     'title' => '☸️ [Khóa tu] '.$retreat->getRetreatName(),
                     'start' => $retreat->getStartTime()->toIso8601String(),
                     'end' => $retreat->getEndTime() ? $retreat->getEndTime()->toIso8601String() : null,
                     'color' => '#2fb344',
-                    'url' => route('admin.retreat.edit', $retreat->getCode()),
+                    'url' => route('admin.retreat.edit', $retreat->getId()),
                 ];
             }
         }
@@ -270,7 +270,7 @@ class DashboardController extends Controller
                 'color_class' => 'bg-primary-subtle text-primary',
                 'badge_label' => 'Tin tức',
                 'title' => 'Đăng tải bài viết: '.$n->getTitle(),
-                'link' => route('admin.temple-news.detail', $n->getCode()),
+                'link' => route('admin.temple-news.detail', $n->getId()),
                 'user_name' => $n->getCreatedName() ?: 'Ban Biên Tập',
                 'time' => $n->getCreatedAt() ?: now(),
             ];
@@ -295,7 +295,7 @@ class DashboardController extends Controller
                     'color_class' => 'bg-success-subtle text-success',
                     'badge_label' => 'Sự kiện',
                     'title' => 'Lên lịch sự kiện Phật sự: '.$ev->getTitle(),
-                    'link' => route('admin.temple-event.detail', $ev->getCode()),
+                    'link' => route('admin.temple-event.detail', $ev->getId()),
                     'user_name' => 'Ban Trị Sự',
                     'time' => $ev->getCreatedAt(),
                 ];

@@ -9,7 +9,6 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly ?int $parent_id,
         public readonly string $scripture_category_name,
         public readonly ?string $slug,
@@ -25,8 +24,6 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
         public readonly ?string $updated_by,
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
-        public readonly ?string $created_code,
-        public readonly ?string $updated_code,
         public readonly ?string $parent_name
     ) {}
 
@@ -34,7 +31,6 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             parent_id: $entity->getParentId(),
             scripture_category_name: $entity->getScriptureCategoryName(),
             slug: $entity->getSlug(),
@@ -50,8 +46,6 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
-            created_code: $entity->getCreatedCode(),
-            updated_code: $entity->getUpdatedCode(),
             parent_name: $entity->getParentName()
         );
     }
@@ -60,7 +54,7 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'parent_id' => $this->parent_id,
             'parent_name' => $this->parent_name,
             'scripture_category_name' => $this->scripture_category_name,
@@ -75,15 +69,15 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name ?? '-',
-            'created_code' => $this->created_code,
+            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name ?? '-',
-            'updated_code' => $this->updated_code,
+            'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.temple-scripture-category.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.temple-scripture-category.delete', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.temple-scripture-category.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.temple-scripture-category.delete', $this->id) : null,
         ];
     }
 

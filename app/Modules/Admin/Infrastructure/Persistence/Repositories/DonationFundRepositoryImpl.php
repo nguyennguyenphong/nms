@@ -64,8 +64,8 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $payload['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $payload['id'] = $entity->getId();
         }
 
         if (! empty($entity->getSlug())) {
@@ -80,15 +80,15 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     /**
      * Find a donation fund by its unique business code.
      *
-     * @param  string  $code  Unique fund identifier.
+     * @param  string  $id  Unique fund identifier.
      *
      * @throws NotFoundException If fund does not exist.
      */
-    public function findByCode(string $code): DonationFundEntity
+    public function findById(int $id): DonationFundEntity
     {
-        $model = $this->model->query()->with(['creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('DonationFund not found by code: '.$code);
+            throw new NotFoundException('DonationFund not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -102,7 +102,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
      */
     public function update(DonationFundEntity $entity): DonationFundEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'slug' => $entity->getSlug(),
             'fund_name' => $entity->getFundName(),
@@ -117,21 +117,21 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         ]);
         $model->save();
 
-        return $this->findByCode($model->code);
+        return $this->findById($model->id);
     }
 
     /**
      * Soft delete a donation fund by code.
      * Executes via Eloquent model to fire observer events for activity logging.
      *
-     * @param  string  $code  Unique fund identifier.
+     * @param  string  $id  Unique fund identifier.
      * @return bool True if deleted successfully.
      *
      * @throws NotFoundException If fund does not exist.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
             throw new NotFoundException('DonationFund with identifier not found');
         }
@@ -154,7 +154,12 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             $search = '%'.$escapedSearch.'%';
 
             $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('fund_name', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -175,14 +180,24 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 try {
@@ -212,7 +227,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         $sortBy = $filters['sort_by'] ?? 'display_order';
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
-        $allowedSorts = ['id', 'code', 'slug', 'fund_name', 'description', 'goal_amount', 'raised_amount', 'start_date', 'end_date', 'is_active', 'display_order', 'created_by', 'updated_by', 'created_at', 'updated_at'];
+        $allowedSorts = ['id', 'id', 'slug', 'fund_name', 'description', 'goal_amount', 'raised_amount', 'start_date', 'end_date', 'is_active', 'display_order', 'created_by', 'updated_by', 'created_at', 'updated_at'];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -287,7 +302,6 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     {
         return new DonationFundEntity(
             id: $m->id,
-            code: $m->code,
             slug: $m->slug,
             fund_name: $m->fund_name,
             description: $m->description,
@@ -303,9 +317,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            created_code: $m->creator?->code ?? null,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            updated_code: $m->updater?->code ?? null
         );
     }
 }

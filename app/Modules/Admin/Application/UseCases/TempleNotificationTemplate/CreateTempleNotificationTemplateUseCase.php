@@ -33,7 +33,6 @@ class CreateTempleNotificationTemplateUseCase
         $inAppContent = $channel === 'in_app' ? $dto->in_app_content : null;
 
         $entity = TempleNotificationTemplateEntity::create(
-            code: ! empty($data['code']) ? (string) $data['code'] : null,
             name: $dto->name,
             description: $dto->description,
             channel: $dto->channel,

@@ -1,25 +1,7 @@
 <?php
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-
-if (! function_exists('generate_external_code')) {
-    function generate_external_code(Model $model, string $column = 'code'): string
-    {
-        $length = config('external_id.timestamp.random_digits', 3);
-        $max = (int) str_repeat('9', $length);
-        $modelClass = get_class($model);
-
-        do {
-            $timestamp = Carbon::now()->format('YmdHisv');
-            $random = str_pad((string) random_int(0, $max), $length, '0', STR_PAD_LEFT);
-            $code = $timestamp.$random;
-        } while ($modelClass::query()->where($column, $code)->exists());
-
-        return $code;
-    }
-}
 
 if (! function_exists('generate_unique_slug')) {
     /**

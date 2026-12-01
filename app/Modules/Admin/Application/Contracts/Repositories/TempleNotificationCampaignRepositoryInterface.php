@@ -14,11 +14,11 @@ interface TempleNotificationCampaignRepositoryInterface
 
     public function create(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity;
 
-    public function findByCode(string $code): TempleNotificationCampaignEntity;
+    public function findById(int $id): TempleNotificationCampaignEntity;
 
     public function update(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getTotalCampaigns(): int;
 

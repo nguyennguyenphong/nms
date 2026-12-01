@@ -15,10 +15,10 @@ class TermsController extends Controller
      */
     public function index()
     {
-        $page = Page::where('code', 'account-policy')
+        $page = Page::where('id', 'account-policy')
             ->where('is_active', 1)
             ->firstOrCreate([
-                'code' => 'account-policy',
+                'id' => 'account-policy',
             ], [
                 'title' => 'Chính sách tài khoản',
                 'slug' => 'chinh-sach-tai-khoan',

@@ -14,8 +14,8 @@ class GetVolunteerAssignmentDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): VolunteerAssignmentEntity
+    public function execute(int $id): VolunteerAssignmentEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

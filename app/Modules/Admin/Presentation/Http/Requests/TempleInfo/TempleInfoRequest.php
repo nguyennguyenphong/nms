@@ -104,7 +104,7 @@ class TempleInfoRequest extends FormRequest
         // Preserve the internal slug when the form does not expose it.
         if ($this->has('name') && ! $this->filled('slug')) {
             $slug = TempleInfo::query()
-                ->where('code', $this->route('code'))
+                ->where('id', $this->route('id'))
                 ->value('slug');
 
             $this->merge(['slug' => $slug ?: Str::slug($this->input('name'))]);
@@ -183,10 +183,10 @@ class TempleInfoRequest extends FormRequest
     private function updateRules(): array
     {
         // Fetch current single record ID safely by unique code parameter to bypass unique validation constraints
-        $code = $this->route('code');
+        $id = $this->route('id');
         $recordId = null;
-        if ($code) {
-            $recordId = TempleInfo::where('code', $code)->value('id');
+        if ($id) {
+            $recordId = TempleInfo::where('id', $id)->value('id');
         }
 
         return [
@@ -196,7 +196,7 @@ class TempleInfoRequest extends FormRequest
             'address' => 'required|string|min:5|max:500',
             'founding_year' => 'required|integer|min:1|max:'.now()->year,
             'description' => 'nullable|string|max:2000',
-            'history' => ['required', 'string', 'min:5', new TempleInfoHistoryRule($this->route('code'))],
+            'history' => ['required', 'string', 'min:5', new TempleInfoHistoryRule($this->route('id'))],
 
             // Operational Hours
             'open_hours' => 'required|date_format:H:i:s',

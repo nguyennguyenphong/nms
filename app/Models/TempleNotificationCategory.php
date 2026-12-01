@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  *
  * @property int $id
  * @property int|null $parent_id
- * @property string $code Unique code for the notification category, used for internal reference
+ * @property int $id Unique code for the notification category, used for internal reference
  * @property string $notification_category_name
  * @property string|null $slug
  * @property string|null $icon
@@ -55,7 +55,6 @@ class TempleNotificationCategory extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'parent_id',
         'notification_category_name',
         'slug',
@@ -165,9 +164,6 @@ class TempleNotificationCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->notification_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->notification_category_name);

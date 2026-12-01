@@ -30,7 +30,6 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
     public function create(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'team_name' => $entity->getTeamName(),
             'description' => $entity->getDescription(),
             'leader_id' => $entity->getLeaderId(),
@@ -42,11 +41,11 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): VolunteerTeamEntity
+    public function findById(int $id): VolunteerTeamEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('VolunteerTeam not found by code: '.$code);
+            throw new NotFoundException('VolunteerTeam not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -54,7 +53,7 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
 
     public function update(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'team_name' => $entity->getTeamName(),
             'description' => $entity->getDescription(),
@@ -67,9 +66,9 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('VolunteerTeam with identifier not found');
         }
@@ -81,7 +80,6 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
     {
         return new VolunteerTeamEntity(
             id: $m->id,
-            code: $m->code,
             team_name: $m->team_name,
             description: $m->description,
             leader_id: $m->leader_id,

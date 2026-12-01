@@ -27,7 +27,7 @@ class ContentSettingDTO
         public readonly ?string $canonical_url,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         private readonly string $operation = 'create'
     ) {}
 
@@ -59,10 +59,10 @@ class ContentSettingDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, string $slug, ?int $userId): self
+    public static function forUpdate(array $data, int $id, string $slug, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             slug: $slug,
             content_type: (string) $data['content_type'],
             content_id: (int) $data['content_id'],

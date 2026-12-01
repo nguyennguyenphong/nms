@@ -6,7 +6,6 @@ use Carbon\Carbon;
 
 test('Donation entity can be created with valid attributes', function () {
     $entity = Donation::create(
-        code: 'DON-TEST001',
         fund_id: 1,
         buddhist_id: 2,
         donor_name: 'Nguyễn Văn A',
@@ -29,7 +28,7 @@ test('Donation entity can be created with valid attributes', function () {
         charity_activity_id: 3
     );
 
-    expect($entity->getCode())->toBe('DON-TEST001')
+    expect($entity->getId())->toBe(0)
         ->and($entity->getFundId())->toBe(1)
         ->and($entity->getBuddhistId())->toBe(2)
         ->and($entity->getDonorName())->toBe('Nguyễn Văn A')
@@ -43,7 +42,6 @@ test('Donation entity can be created with valid attributes', function () {
 
 test('Donation entity succeeds with optional fund_id, payment_method, and status omitted', function () {
     $entity = Donation::create(
-        code: 'DON-TEST004',
         fund_id: null,
         buddhist_id: null,
         donor_name: 'Trần Văn Thiện',
@@ -74,7 +72,6 @@ test('Donation entity succeeds with optional fund_id, payment_method, and status
 test('Donation entity fails when donor_name is omitted', function () {
     expect(function () {
         Donation::create(
-            code: 'DON-TEST002',
             fund_id: 1,
             buddhist_id: null,
             donor_name: '',
@@ -101,7 +98,6 @@ test('Donation entity fails when donor_name is omitted', function () {
 test('Donation entity fails when amount is less than 1000 VND', function () {
     expect(function () {
         Donation::create(
-            code: 'DON-TEST003',
             fund_id: 1,
             buddhist_id: null,
             donor_name: 'Nguyễn Văn C',
@@ -128,7 +124,6 @@ test('Donation entity fails when amount is less than 1000 VND', function () {
 test('Donation entity supports update with versioning and charity activity', function () {
     $entity = Donation::update(
         id: 10,
-        code: 'DON-TEST006',
         fund_id: 2,
         buddhist_id: 5,
         donor_name: 'Trần Thị D',

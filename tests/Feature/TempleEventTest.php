@@ -17,7 +17,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-001',
         'slug' => 'khoa-tu-phat-giao',
         'event_category_name' => 'Khóa Tu Phật Giáo',
         'description' => 'Mô tả khóa tu',
@@ -60,7 +59,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
 });
 
-test('store action creates a new event with auto-generated external code and version 1', function () {
+test('store action creates a new event with a database ID and version 1', function () {
     $payload = [
         'event_category_id' => $this->category->id,
         'title' => 'Đại Lễ Phật Đản PL.2568',
@@ -97,8 +96,8 @@ test('store action creates a new event with auto-generated external code and ver
     $event = TempleEvent::where('title', 'Đại Lễ Phật Đản PL.2568')->first();
 
     expect($event)->not->toBeNull();
-    expect($event->code)->not->toBeNull();
-    expect(Str::isUuid($event->code))->toBeFalse();
+    expect($event->id)->not->toBeNull();
+    expect(Str::isUuid($event->id))->toBeFalse();
     expect($event->version)->toBe(1);
     expect($event->requires_registration)->toBe(true);
     expect($event->max_participants)->toBe(200);
@@ -120,7 +119,7 @@ test('store action creates a new event with auto-generated external code and ver
 
     expect($logExists)->toBeTrue();
 
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 });
 
 test('store action uses custom slug when provided by user', function () {
@@ -146,7 +145,7 @@ test('store action uses custom slug when provided by user', function () {
 
     expect($event)->not->toBeNull();
     expect($event->slug)->toBe('le-vu-lan-tuy-chinh-2026');
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 });
 
 test('update action automatically regenerates slug when title changes without custom slug', function () {
@@ -185,13 +184,13 @@ test('update action automatically regenerates slug when title changes without cu
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+    $response = $this->put(route('admin.temple-event.update', $event->id), $updatePayload);
 
     $event->refresh();
 
     expect($event->title)->toBe('Khóa Tu Tuổi Trẻ 2026');
     expect($event->slug)->toBe('khoa-tu-tuoi-tre-2026');
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 });
 
 test('update action regenerates slug when title changes even if old slug is passed in form', function () {
@@ -230,13 +229,13 @@ test('update action regenerates slug when title changes even if old slug is pass
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+    $response = $this->put(route('admin.temple-event.update', $event->id), $updatePayload);
 
     $event->refresh();
 
     expect($event->title)->toBe('Đại Lễ Phật Đản Phật Lịch 2570');
     expect($event->slug)->toBe('dai-le-phat-dan-phat-lich-2570');
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 });
 
 test('store action auto increments sort_order when left empty', function () {
@@ -331,12 +330,12 @@ test('detail page renders event details and displays audit storage information',
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-event.detail', $event->code));
+    $response = $this->get(route('admin.temple-event.detail', $event->id));
 
     $response->assertStatus(200);
     $response->assertSee('Lễ Vu Lan Báo Hiếu');
     $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee($event->code);
+    $response->assertSee($event->id);
 });
 
 test('update action increments version and persists modifications', function () {
@@ -374,7 +373,7 @@ test('update action increments version and persists modifications', function () 
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+    $response = $this->put(route('admin.temple-event.update', $event->id), $updatePayload);
 
     $event->refresh();
 
@@ -382,7 +381,7 @@ test('update action increments version and persists modifications', function () 
     expect($event->status)->toBe('published');
     expect($event->version)->toBe(2);
 
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 });
 
 test('update action updates content_setting switches and attributes properly', function () {
@@ -448,9 +447,9 @@ test('update action updates content_setting switches and attributes properly', f
         ],
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+    $response = $this->put(route('admin.temple-event.update', $event->id), $updatePayload);
 
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 
     $setting = ContentSetting::where('content_type', TempleEvent::class)
         ->where('content_id', $event->id)
@@ -503,10 +502,10 @@ test('update action aborts when version mismatch occurs (optimistic locking)', f
         'version' => 2, // Outdated version
     ];
 
-    $response = $this->from(route('admin.temple-event.detail', $event->code))
-        ->put(route('admin.temple-event.update', $event->code), $stalePayload);
+    $response = $this->from(route('admin.temple-event.detail', $event->id))
+        ->put(route('admin.temple-event.update', $event->id), $stalePayload);
 
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
     $response->assertSessionHas('toast', function ($toast) {
         return $toast['type'] === 'danger' && str_contains($toast['message'], 'phiên khác');
     });
@@ -534,7 +533,7 @@ test('confirmDelete page renders delete confirmation view', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-event.confirmDelete', $event->code));
+    $response = $this->get(route('admin.temple-event.confirmDelete', $event->id));
 
     $response->assertStatus(200);
     $response->assertSee('Xác nhận xóa sự kiện');
@@ -560,7 +559,7 @@ test('destroy action soft deletes the event successfully', function () {
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.temple-event.delete', $event->code));
+    $response = $this->delete(route('admin.temple-event.delete', $event->id));
 
     $response->assertRedirect(route('admin.temple-event.index'));
 
@@ -593,7 +592,7 @@ test('store action handles thumbnail and banner upload successfully', function (
     $event = TempleEvent::where('title', 'Sự kiện có hình ảnh đại diện và banner')->first();
 
     expect($event)->not->toBeNull();
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
     expect($event->thumbnail)->not->toBeNull();
     expect($event->banner)->not->toBeNull();
     expect($event->thumbnail)->toStartWith('storage/temple-events/');
@@ -650,8 +649,8 @@ test('update action handles replacing and removing thumbnail and banner', functi
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response = $this->put(route('admin.temple-event.update', $event->id), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 
     $event->refresh();
     expect($disk->exists('temple-events/initial_thumb.jpg'))->toBeFalse();
@@ -676,8 +675,8 @@ test('update action handles replacing and removing thumbnail and banner', functi
         'version' => 2,
     ];
 
-    $response2 = $this->put(route('admin.temple-event.update', $event->code), $removePayload);
-    $response2->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response2 = $this->put(route('admin.temple-event.update', $event->id), $removePayload);
+    $response2->assertRedirect(route('admin.temple-event.detail', $event->id));
 
     $event->refresh();
     expect($event->thumbnail)->toBeNull();
@@ -725,8 +724,8 @@ test('update action preserves existing thumbnail and banner when modifying unrel
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response = $this->put(route('admin.temple-event.update', $event->id), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 
     $event->refresh();
     expect($event->title)->toBe('Tiêu đề đã được cập nhật mới');
@@ -778,8 +777,8 @@ test('update action compares with existing image and keeps same image without de
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
-    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response = $this->put(route('admin.temple-event.update', $event->id), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->id));
 
     $event->refresh();
     expect($event->thumbnail)->toBe('storage/temple-events/same_thumb.jpg');
@@ -804,7 +803,7 @@ test('event form renders preference reference modal with category details', func
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-event.detail', $event->code));
+    $response = $this->get(route('admin.temple-event.detail', $event->id));
 
     $response->assertStatus(200);
     $response->assertSee('Dữ liệu tham chiếu');
@@ -815,7 +814,6 @@ test('event form renders preference reference modal with category details', func
 
 test('category select in event form excludes hidden categories', function () {
     $hiddenCategory = TempleEventCategory::create([
-        'code' => 'TEC-HIDDEN-001',
         'event_category_name' => 'Danh Mục Đã Bị Ẩn',
         'slug' => 'danh-muc-da-bi-an',
         'is_active' => 0,
@@ -845,7 +843,7 @@ test('category select in event form excludes hidden categories', function () {
         'version' => 1,
     ]);
 
-    $responseEdit = $this->get(route('admin.temple-event.detail', $event->code));
+    $responseEdit = $this->get(route('admin.temple-event.detail', $event->id));
     $responseEdit->assertStatus(200);
     $responseEdit->assertSee('Khóa Tu Phật Giáo');
     $responseEdit->assertDontSee('Danh Mục Đã Bị Ẩn');
@@ -853,19 +851,16 @@ test('category select in event form excludes hidden categories', function () {
 
 test('index datatable search filters across all table columns', function () {
     $creator = User::factory()->create([
-        'code' => 'USR-EVENT-CREATOR',
         'username' => 'eventcreator',
         'email' => 'eventcreator@example.com',
     ]);
 
     $updater = User::factory()->create([
-        'code' => 'USR-EVENT-UPDATER',
         'username' => 'eventupdater',
         'email' => 'eventupdater@example.com',
     ]);
 
     $catSpecial = TempleEventCategory::create([
-        'code' => 'CAT-SPECIAL-99',
         'event_category_name' => 'Chuyên Đề Đặc Biệt',
         'slug' => 'chuyen-de-dac-biet',
         'is_active' => true,
@@ -874,7 +869,6 @@ test('index datatable search filters across all table columns', function () {
     ]);
 
     $event1 = TempleEvent::create([
-        'code' => 'EVT-FIND-AAA',
         'event_category_id' => $catSpecial->id,
         'title' => 'Đại Lễ Phật Đản Đặc Biệt',
         'slug' => 'dai-le-phat-dan-dac-biet',
@@ -895,7 +889,6 @@ test('index datatable search filters across all table columns', function () {
     $event1->saveQuietly();
 
     $event2 = TempleEvent::create([
-        'code' => 'EVT-FIND-BBB',
         'event_category_id' => $this->category->id,
         'title' => 'Khóa Tu Tuổi Trẻ An Lạc',
         'slug' => 'khoa-tu-tuoi-tre-an-lac',
@@ -911,8 +904,8 @@ test('index datatable search filters across all table columns', function () {
         'version' => 1,
     ]);
 
-    // 1. Search by code
-    $this->get(route('admin.temple-event.index', ['search' => 'EVT-FIND-AAA']))
+    // 1. Search by primary ID
+    $this->get(route('admin.temple-event.index', ['search' => (string) $event1->id]))
         ->assertOk()
         ->assertSee('Đại Lễ Phật Đản Đặc Biệt')
         ->assertDontSee('Khóa Tu Tuổi Trẻ An Lạc');
@@ -920,65 +913,64 @@ test('index datatable search filters across all table columns', function () {
     // 2. Search by title
     $this->get(route('admin.temple-event.index', ['search' => 'Phật Đản Đặc Biệt']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
-    // 3. Search by category code / category name
-    $this->get(route('admin.temple-event.index', ['search' => 'CAT-SPECIAL-99']))
+    // 3. Search by category ID / category name
+    $this->get(route('admin.temple-event.index', ['search' => (string) $catSpecial->id]))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     $this->get(route('admin.temple-event.index', ['search' => 'Chuyên Đề Đặc Biệt']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     // 4. Search by location
     $this->get(route('admin.temple-event.index', ['search' => 'Quảng Trường Bồ Đề']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     // 5. Search by status (Vietnamese display label & raw status)
     $this->get(route('admin.temple-event.index', ['search' => 'Công khai']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     $this->get(route('admin.temple-event.index', ['search' => 'Lưu nháp']))
         ->assertOk()
-        ->assertSee('EVT-FIND-BBB')
-        ->assertDontSee('EVT-FIND-AAA');
+        ->assertSee((string) $event2->id)
+        ->assertDontSee((string) $event1->id);
 
     // 6. Search by creator username
     $this->get(route('admin.temple-event.index', ['search' => 'eventcreator']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     // 7. Search by updater username
     $this->get(route('admin.temple-event.index', ['search' => 'eventupdater']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     // 8. Search by date (15/05/2026 for start_date)
     $this->get(route('admin.temple-event.index', ['search' => '15/05/2026']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 
     // 9. Search by view_count
     $this->get(route('admin.temple-event.index', ['search' => '777']))
         ->assertOk()
-        ->assertSee('EVT-FIND-AAA')
-        ->assertDontSee('EVT-FIND-BBB');
+        ->assertSee((string) $event1->id)
+        ->assertDontSee((string) $event2->id);
 });
 
 test('index datatable returns structured json response when requested via ajax or json', function () {
-    TempleEvent::create([
-        'code' => 'EVT-DATATABLE-01',
+    $event = TempleEvent::create([
         'event_category_id' => $this->category->id,
         'title' => 'Đại Lễ Phật Đản JSON',
         'slug' => 'dai-le-phat-dan-json',
@@ -1003,7 +995,6 @@ test('index datatable returns structured json response when requested via ajax o
             'data' => [
                 '*' => [
                     'id',
-                    'code',
                     'title',
                     'slug',
                     'location',
@@ -1020,7 +1011,7 @@ test('index datatable returns structured json response when requested via ajax o
                     'created_name',
                     'updated_name',
                     'category_name',
-                    'category_code',
+                    'category_id',
                     'detail_url',
                     'delete_url',
                 ],
@@ -1037,14 +1028,14 @@ test('index datatable returns structured json response when requested via ajax o
             'recordsFiltered',
         ]);
 
-    expect($response->json('data.0.code'))->toBe('EVT-DATATABLE-01');
+    expect($response->json('data.0.id'))->toBe($event->id);
     expect($response->json('data.0.status_label'))->toBe('Công khai');
     expect($response->json('data.0.status_badge'))->toBe('success');
     expect($response->json('data.0.event_type_label'))->toBe('Lễ hội');
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event.detail', 'EVT-DATATABLE-01'));
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event.detail', $event->id));
 
     // Test search via JSON
-    $searchResponse = $this->getJson(route('admin.temple-event.index', ['search' => 'EVT-DATATABLE-01']));
+    $searchResponse = $this->getJson(route('admin.temple-event.index', ['search' => (string) $event->id]));
     $searchResponse->assertOk();
     expect($searchResponse->json('recordsFiltered'))->toBe(1);
 

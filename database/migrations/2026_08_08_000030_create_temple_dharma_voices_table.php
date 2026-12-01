@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_dharma_voices')) {
             Schema::create('temple_dharma_voices', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('category_id');
                 $table->unsignedBigInteger('monastic_id')->nullable()->comment('Giảng sư (Monastic speaker)');
                 $table->string('monastic_name', 255)->nullable()->comment('Tên giảng sư khi chưa có tài khoản hoặc giảng sư khách');
@@ -35,7 +34,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['category_id', 'monastic_id', 'slug', 'code'], 'temple_dharma_voices_idx');
+                $table->index(['category_id', 'monastic_id', 'slug'], 'temple_dharma_voices_idx');
                 $table->foreign('category_id', 'fk_dharma_voices_category')->references('id')->on('temple_dharma_voice_categories')->onUpdate('cascade')->onDelete('restrict');
                 $table->foreign('monastic_id', 'fk_dharma_voices_monastic')->references('id')->on('monastics')->onUpdate('cascade')->onDelete('set null');
             });

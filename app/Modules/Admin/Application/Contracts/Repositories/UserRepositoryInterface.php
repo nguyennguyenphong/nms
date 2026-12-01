@@ -14,11 +14,11 @@ interface UserRepositoryInterface
 
     public function create(UserEntity $entity): UserEntity;
 
-    public function findByCode(string $code): UserEntity;
+    public function findById(int $id): UserEntity;
 
     public function update(UserEntity $entity): UserEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getForCombobox(): array;
 }

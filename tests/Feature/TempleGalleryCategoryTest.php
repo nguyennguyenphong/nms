@@ -18,7 +18,6 @@ beforeEach(function () {
 
 test('index page lists gallery categories successfully', function () {
     TempleGalleryCategory::create([
-        'code' => 'TGC-TEST-001',
         'slug' => 'hinh-anh-khoa-tu',
         'gallery_category_name' => 'Hình Ảnh Khóa Tu',
         'description' => 'Mô tả album khóa tu',
@@ -56,17 +55,17 @@ test('store action creates root category and records audit observer', function (
     $category = TempleGalleryCategory::where('gallery_category_name', 'Album Lễ Phật Đản')->first();
 
     expect($category)->not->toBeNull();
-    expect($category->code)->not->toBeNull();
-    expect(Str::isUuid($category->code))->toBeFalse();
+    expect($category->id)->not->toBeNull();
+    expect(Str::isUuid($category->id))->toBeFalse();
     expect($category->slug)->toBe('album-le-phat-dan');
     expect($category->parent_id)->toBeNull();
     expect($category->version)->toBe(1);
     expect($category->created_by)->toBe($this->user->id);
     expect($category->updated_by)->toBe($this->user->id);
 
-    $response->assertRedirect(route('admin.temple-gallery-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-gallery-category.detail', $category->id));
 
-    $detailResponse = $this->get(route('admin.temple-gallery-category.detail', $category->code));
+    $detailResponse = $this->get(route('admin.temple-gallery-category.detail', $category->id));
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee($this->user->username);
 
@@ -104,8 +103,7 @@ test('store and update action stores cover image in temple-gallery-category/cove
 
     // Update with new cover image
     $newFile = UploadedFile::fake()->image('new_cover.png');
-    $updateResponse = $this->put(route('admin.temple-gallery-category.update', $category->code), [
-        'code' => $category->code,
+    $updateResponse = $this->put(route('admin.temple-gallery-category.update', $category->id), [
         'gallery_category_name' => 'Album Có Ảnh Bìa Sửa',
         'cover_image' => $newFile,
         'is_active' => 1,
@@ -122,7 +120,6 @@ test('store and update action stores cover image in temple-gallery-category/cove
 test('hierarchy depth restriction enforces max 3 levels', function () {
     // Level 1: Root
     $lvl1 = TempleGalleryCategory::create([
-        'code' => 'TGC-LVL1',
         'slug' => 'level-1',
         'gallery_category_name' => 'Level 1 Root',
         'parent_id' => null,
@@ -134,7 +131,6 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
 
     // Level 2: Child of Level 1
     $lvl2 = TempleGalleryCategory::create([
-        'code' => 'TGC-LVL2',
         'slug' => 'level-2',
         'gallery_category_name' => 'Level 2 Child',
         'parent_id' => $lvl1->id,
@@ -146,7 +142,6 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
 
     // Level 3: Child of Level 2
     $lvl3 = TempleGalleryCategory::create([
-        'code' => 'TGC-LVL3',
         'slug' => 'level-3',
         'gallery_category_name' => 'Level 3 Child',
         'parent_id' => $lvl2->id,
@@ -171,7 +166,6 @@ test('hierarchy depth restriction enforces max 3 levels', function () {
 
 test('update action respects optimistic locking version', function () {
     $cat = TempleGalleryCategory::create([
-        'code' => 'TGC-LOCK-001',
         'slug' => 'album-test-lock',
         'gallery_category_name' => 'Album Test Lock',
         'is_active' => 1,
@@ -180,8 +174,7 @@ test('update action respects optimistic locking version', function () {
     ]);
 
     // Submit with wrong version 99
-    $response = $this->put(route('admin.temple-gallery-category.update', $cat->code), [
-        'code' => $cat->code,
+    $response = $this->put(route('admin.temple-gallery-category.update', $cat->id), [
         'gallery_category_name' => 'Tên Mới',
         'is_active' => 1,
         'display_order' => 2,
@@ -198,7 +191,6 @@ test('update action updates updater and reflects in detail view', function () {
     $admin2 = User::factory()->create(['username' => 'admin_updater']);
 
     $cat = TempleGalleryCategory::create([
-        'code' => 'TGC-AUDIT-001',
         'slug' => 'album-audit-test',
         'gallery_category_name' => 'Album Audit Test',
         'is_active' => 1,
@@ -210,21 +202,20 @@ test('update action updates updater and reflects in detail view', function () {
 
     $this->actingAs($admin2, 'admin');
 
-    $response = $this->put(route('admin.temple-gallery-category.update', $cat->code), [
-        'code' => $cat->code,
+    $response = $this->put(route('admin.temple-gallery-category.update', $cat->id), [
         'gallery_category_name' => 'Album Audit Test Updated',
         'is_active' => 1,
         'display_order' => 2,
         'version' => 1,
     ]);
 
-    $response->assertRedirect(route('admin.temple-gallery-category.detail', $cat->code));
+    $response->assertRedirect(route('admin.temple-gallery-category.detail', $cat->id));
 
     $cat->refresh();
     expect($cat->created_by)->toBe($admin1->id);
     expect($cat->updated_by)->toBe($admin2->id);
 
-    $detailResponse = $this->get(route('admin.temple-gallery-category.detail', $cat->code));
+    $detailResponse = $this->get(route('admin.temple-gallery-category.detail', $cat->id));
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee('admin_creator');
     $detailResponse->assertSee('admin_updater');
@@ -232,7 +223,6 @@ test('update action updates updater and reflects in detail view', function () {
 
 test('confirmDelete page renders delete confirmation view with DELETE PERMANENT and warning alerts', function () {
     $parent = TempleGalleryCategory::create([
-        'code' => 'TGC-CONF-001',
         'slug' => 'album-cha',
         'gallery_category_name' => 'Album Cha Cần Xóa',
         'is_active' => 1,
@@ -241,7 +231,6 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
     ]);
 
     $child = TempleGalleryCategory::create([
-        'code' => 'TGC-CONF-002',
         'slug' => 'album-con',
         'gallery_category_name' => 'Album Con Thuộc Cha',
         'parent_id' => $parent->id,
@@ -251,7 +240,6 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
     ]);
 
     $gallery = TempleGallery::create([
-        'code' => 'TGL-CONF-001',
         'gallery_category_id' => $parent->id,
         'title' => 'Bộ Sưu Tập Thuộc Album Cha',
         'slug' => 'bo-suu-tap-thuoc-album-cha',
@@ -261,7 +249,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-gallery-category.confirmDelete', $parent->code));
+    $response = $this->get(route('admin.temple-gallery-category.confirmDelete', $parent->id));
 
     $response->assertStatus(200);
     $response->assertSee('Yêu cầu xác nhận xóa');
@@ -277,7 +265,6 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
 
 test('destroy action soft deletes category', function () {
     $cat = TempleGalleryCategory::create([
-        'code' => 'TGC-DEL-001',
         'slug' => 'album-to-delete',
         'gallery_category_name' => 'Album To Delete',
         'is_active' => 1,
@@ -285,7 +272,7 @@ test('destroy action soft deletes category', function () {
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.temple-gallery-category.delete', $cat->code));
+    $response = $this->delete(route('admin.temple-gallery-category.delete', $cat->id));
 
     $response->assertRedirect(route('admin.temple-gallery-category.index'));
     expect(TempleGalleryCategory::find($cat->id))->toBeNull();

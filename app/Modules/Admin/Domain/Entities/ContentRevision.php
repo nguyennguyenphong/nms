@@ -24,7 +24,6 @@ class ContentRevision
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     public function __construct(
         ?int $id,
@@ -36,7 +35,6 @@ class ContentRevision
         ?Carbon $created_at,
         ?int $created_by,
         ?string $created_name = null,
-        ?string $created_code = null
     ) {
         $this->id = $id;
         $this->revisionable_type = $revisionable_type;
@@ -47,7 +45,6 @@ class ContentRevision
         $this->created_at = $created_at;
         $this->created_by = $created_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
     }
 
     public static function create(
@@ -135,8 +132,4 @@ class ContentRevision
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
 }

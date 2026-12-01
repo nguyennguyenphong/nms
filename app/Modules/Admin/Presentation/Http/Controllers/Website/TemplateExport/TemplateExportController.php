@@ -63,7 +63,7 @@ class TemplateExportController extends Controller
 
     public function create()
     {
-        $models = Model::active()->orderBy('code')->get();
+        $models = Model::active()->orderBy('id')->get();
 
         return view('pages.admin.template-export.create', [
             'models' => $models,
@@ -81,12 +81,12 @@ class TemplateExportController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = ExportTemplateViewModel::fromEntity($entity);
-            $models = Model::active()->orderBy('code')->get();
+            $models = Model::active()->orderBy('id')->get();
 
             return view('pages.admin.template-export.show', [
                 'exportTemplate' => $viewModel,
@@ -100,11 +100,11 @@ class TemplateExportController extends Controller
         }
     }
 
-    public function update(ExportTemplateRequest $request, string $code): RedirectResponse
+    public function update(ExportTemplateRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()->back()->with('toast', [
@@ -125,10 +125,10 @@ class TemplateExportController extends Controller
         }
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = ExportTemplateViewModel::fromEntity($entity);
 
             return view('pages.admin.template-export.delete', [
@@ -142,10 +142,10 @@ class TemplateExportController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.template-export.list')->with('toast', [
                 'type' => 'success',

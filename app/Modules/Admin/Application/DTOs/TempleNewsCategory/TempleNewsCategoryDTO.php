@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Application\DTOs\TempleNewsCategory;
 class TempleNewsCategoryDTO
 {
     public function __construct(
-        public readonly ?string $code,
+        public readonly ?int $id,
         public readonly string $news_category_name,
         public readonly ?string $slug,
         public readonly int $is_active,
@@ -22,7 +22,7 @@ class TempleNewsCategoryDTO
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            code: ! empty($data['code']) ? (string) $data['code'] : null,
+            id: null,
             news_category_name: (string) ($data['news_category_name'] ?? ''),
             slug: ! empty($data['slug']) ? (string) $data['slug'] : null,
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
@@ -33,10 +33,10 @@ class TempleNewsCategoryDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId): self
+    public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             news_category_name: (string) ($data['news_category_name'] ?? ''),
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
@@ -58,7 +58,7 @@ class TempleNewsCategoryDTO
     private function toCreateArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'news_category_name' => $this->news_category_name,
             'slug' => $this->slug,
             'is_active' => $this->is_active,
@@ -72,7 +72,7 @@ class TempleNewsCategoryDTO
     private function toUpdateArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'news_category_name' => $this->news_category_name,
             'slug' => $this->slug,
             'is_active' => $this->is_active,

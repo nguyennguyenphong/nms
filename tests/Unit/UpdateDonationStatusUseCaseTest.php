@@ -8,7 +8,6 @@ use Carbon\Carbon;
 test('UpdateDonationStatusUseCase delegates to DonationService with current auth or default user', function () {
     $mockService = Mockery::mock(DonationService::class);
     $dummyEntity = Donation::create(
-        code: 'DON-STATUS01',
         fund_id: 1,
         buddhist_id: null,
         donor_name: 'Phật tử Thiện Tâm',
@@ -32,12 +31,12 @@ test('UpdateDonationStatusUseCase delegates to DonationService with current auth
 
     $mockService->shouldReceive('updateStatus')
         ->once()
-        ->with('DON-STATUS01', 'confirmed', Mockery::type('int'))
+        ->with(1, 'confirmed', Mockery::type('int'))
         ->andReturn($dummyEntity);
 
     $useCase = new UpdateDonationStatusUseCase($mockService);
-    $result = $useCase->execute('DON-STATUS01', 'confirmed');
+    $result = $useCase->execute(1, 'confirmed');
 
-    expect($result->getCode())->toBe('DON-STATUS01')
+    expect($result->getId())->toBe(0)
         ->and($result->getStatus())->toBe('confirmed');
 });

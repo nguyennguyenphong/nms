@@ -30,11 +30,10 @@ class TempleScriptureService
     public function create(TempleScriptureDTO $dto): TempleScriptureEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = ! empty($dto->code) ? $dto->code : '';
+            $id = ! empty($dto->id) ? $dto->id : '';
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $entity = TempleScriptureEntity::create(
-                code: $code,
                 category_id: $dto->category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -83,24 +82,24 @@ class TempleScriptureService
         });
     }
 
-    public function findByCode(string $code): TempleScriptureEntity
+    public function findById(int $id): TempleScriptureEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleScriptureDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findByCode($dto->code);
+            $existingEntity = $this->repository->findById($dto->id);
 
             if (! $existingEntity) {
-                throw new NotFoundException('Not found temple scripture by '.$dto->code);
+                throw new NotFoundException('Not found temple scripture by '.$dto->id);
             }
 
             if (! empty($dto->slug)) {
                 $slug = Str::slug($dto->slug);
             } else {
-                $modelInstance = TempleScriptureModel::where('code', $dto->code)->first();
+                $modelInstance = TempleScriptureModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->title);
                 } else {
@@ -145,7 +144,6 @@ class TempleScriptureService
 
             $entity = TempleScriptureEntity::update(
                 id: $existingEntity->getId(),
-                code: $dto->code,
                 category_id: $dto->category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -197,9 +195,9 @@ class TempleScriptureService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

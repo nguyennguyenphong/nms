@@ -19,7 +19,6 @@ class RetreatCategory extends Model
     protected $table = 'retreat_categories';
 
     protected $fillable = [
-        'code',
         'slug',
         'retreat_category_name',
         'display_order',
@@ -72,9 +71,6 @@ class RetreatCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->retreat_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->retreat_category_name);

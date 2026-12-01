@@ -31,7 +31,6 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
     public function create(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'history_year' => $entity->getHistoryYear(),
             'history_timeline_name' => $entity->getHistoryTimelineName(),
             'description' => $entity->getDescription(),
@@ -44,11 +43,11 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleHistoryTimelineEntity
+    public function findById(int $id): TempleHistoryTimelineEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleHistoryTimeline not found by code: '.$code);
+            throw new NotFoundException('TempleHistoryTimeline not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -56,7 +55,7 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
 
     public function update(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'history_year' => $entity->getHistoryYear(),
             'history_timeline_name' => $entity->getHistoryTimelineName(),
@@ -70,9 +69,9 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleHistoryTimeline with identifier not found');
         }
@@ -84,7 +83,6 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
     {
         return new TempleHistoryTimelineEntity(
             id: $m->id,
-            code: $m->code,
             history_year: $m->history_year,
             history_timeline_name: $m->history_timeline_name,
             description: $m->description,

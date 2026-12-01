@@ -14,8 +14,8 @@ class GetFaqDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): FaqEntity
+    public function execute(int $id): FaqEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

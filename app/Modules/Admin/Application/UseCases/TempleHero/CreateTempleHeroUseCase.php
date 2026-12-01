@@ -19,7 +19,6 @@ class CreateTempleHeroUseCase
     public function execute(array $data): TempleHeroEntity
     {
         $entity = TempleHeroEntity::create(
-            code: (string) Str::uuid7(),
             menu_id: isset($data['menu_id']) ? $data['menu_id'] : null,
             display_type: isset($data['display_type']) ? $data['display_type'] : null,
             title: isset($data['title']) ? $data['title'] : null,

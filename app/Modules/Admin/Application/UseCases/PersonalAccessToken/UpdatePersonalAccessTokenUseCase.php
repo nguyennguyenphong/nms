@@ -14,12 +14,11 @@ class UpdatePersonalAccessTokenUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): PersonalAccessTokenEntity
+    public function execute(int $id, array $data): PersonalAccessTokenEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = PersonalAccessTokenEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             tokenable_type: isset($data['tokenable_type']) ? $data['tokenable_type'] : $existing->getTokenableType(),
             tokenable_id: isset($data['tokenable_id']) ? $data['tokenable_id'] : $existing->getTokenableId(),
             name: isset($data['name']) ? $data['name'] : $existing->getName(),

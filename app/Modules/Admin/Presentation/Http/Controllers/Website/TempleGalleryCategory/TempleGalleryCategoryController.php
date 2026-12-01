@@ -127,7 +127,7 @@ class TempleGalleryCategoryController extends Controller
             $entity = $this->createUseCase->execute($data, $userId ? (int) $userId : null);
 
             return redirect()
-                ->route('admin.temple-gallery-category.detail', $entity->getCode())
+                ->route('admin.temple-gallery-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo danh mục bộ sưu tập thành công.',
@@ -145,10 +145,10 @@ class TempleGalleryCategoryController extends Controller
         }
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleGalleryCategoryViewModel::fromEntity($entity);
 
             // Potential parents exclude self and descendants
@@ -176,12 +176,12 @@ class TempleGalleryCategoryController extends Controller
         }
     }
 
-    public function update(string $code, TempleGalleryCategoryRequest $request): RedirectResponse
+    public function update(int $id, TempleGalleryCategoryRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
         try {
-            $existing = $this->getDetailUseCase->execute($code);
+            $existing = $this->getDetailUseCase->execute($id);
 
             if ($request->hasFile('cover_image')) {
                 $uploadedCover = $request->file('cover_image');
@@ -209,11 +209,11 @@ class TempleGalleryCategoryController extends Controller
             }
 
             $userId = Auth::guard('admin')->id() ?? Auth::id();
-            $result = $this->updateUseCase->execute($code, $data, $userId ? (int) $userId : null);
+            $result = $this->updateUseCase->execute($id, $data, $userId ? (int) $userId : null);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-gallery-category.detail', $code)
+                    ->route('admin.temple-gallery-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -221,13 +221,13 @@ class TempleGalleryCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-gallery-category.detail', $code)
+                ->route('admin.temple-gallery-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục bộ sưu tập thành công.',
                 ]);
         } catch (ConcurrencyException $e) {
-            return redirect()->route('admin.temple-gallery-category.detail', $code)->with('toast', [
+            return redirect()->route('admin.temple-gallery-category.detail', $id)->with('toast', [
                 'type' => 'danger',
                 'message' => $e->getMessage(),
             ]);
@@ -244,10 +244,10 @@ class TempleGalleryCategoryController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleGalleryCategoryViewModel::fromEntity($entity);
 
             $associatedGalleries = $this->service->getAssociatedGalleries($entity->getId());
@@ -271,10 +271,10 @@ class TempleGalleryCategoryController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.temple-gallery-category.index')->with('toast', [
                 'type' => 'success',

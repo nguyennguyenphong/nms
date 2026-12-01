@@ -74,7 +74,7 @@ class TempleNotificationTemplateController extends Controller
             $entity = $this->createUseCase->execute($request->validated());
 
             return redirect()
-                ->route('admin.temple-notification-template.detail', $entity->getCode())
+                ->route('admin.temple-notification-template.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mẫu thông báo thành công.',
@@ -91,13 +91,13 @@ class TempleNotificationTemplateController extends Controller
         }
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($code));
+            $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($id));
 
             $usedChannels = TempleNotificationTemplateModel::query()
-                ->where('code', '!=', $code)
+                ->where('id', '!=', $id)
                 ->pluck('channel')
                 ->unique()
                 ->values()
@@ -124,14 +124,14 @@ class TempleNotificationTemplateController extends Controller
         }
     }
 
-    public function update(TempleNotificationTemplateRequest $request, string $code): RedirectResponse
+    public function update(TempleNotificationTemplateRequest $request, int $id): RedirectResponse
     {
         try {
-            $result = $this->updateUseCase->execute($code, $request->validated());
+            $result = $this->updateUseCase->execute($id, $request->validated());
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-notification-template.detail', $code)
+                    ->route('admin.temple-notification-template.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -139,7 +139,7 @@ class TempleNotificationTemplateController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-notification-template.detail', $code)
+                ->route('admin.temple-notification-template.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật mẫu thông báo thành công.',
@@ -164,10 +164,10 @@ class TempleNotificationTemplateController extends Controller
     /**
      * Show deletion confirmation screen for the specified template.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($code));
+            $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($id));
             $campaignCount = TempleNotificationCampaign::withTrashed()
                 ->where('template_id', $item->id)
                 ->count();
@@ -175,7 +175,7 @@ class TempleNotificationTemplateController extends Controller
                 ->where('template_id', $item->id)
                 ->orderByDesc('id')
                 ->limit(10)
-                ->get(['id', 'code', 'title']);
+                ->get(['id', 'id', 'title']);
 
             return view('pages.admin.temple-notification-template.delete', [
                 'item' => $item,
@@ -199,10 +199,10 @@ class TempleNotificationTemplateController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.temple-notification-template.index')->with('toast', [
                 'type' => 'success',

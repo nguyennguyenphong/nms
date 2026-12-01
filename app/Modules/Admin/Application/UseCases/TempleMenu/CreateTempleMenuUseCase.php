@@ -19,7 +19,6 @@ class CreateTempleMenuUseCase
     public function execute(array $data): TempleMenuEntity
     {
         $entity = TempleMenuEntity::create(
-            code: (string) Str::uuid7(),
             title: isset($data['title']) ? $data['title'] : null,
             slug: isset($data['slug']) ? $data['slug'] : null,
             link: isset($data['link']) ? $data['link'] : null,

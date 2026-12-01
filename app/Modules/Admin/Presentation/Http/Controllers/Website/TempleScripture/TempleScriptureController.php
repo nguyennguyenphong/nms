@@ -128,7 +128,7 @@ class TempleScriptureController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-scripture.detail', $entity->getCode())
+                ->route('admin.temple-scripture.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới kinh sách thành công.',
@@ -153,10 +153,10 @@ class TempleScriptureController extends Controller
     /**
      * Display the specified temple scripture detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleScriptureViewModel::fromEntity($entity);
 
             $categories = TempleScriptureCategoryModel::query()
@@ -196,7 +196,7 @@ class TempleScriptureController extends Controller
     /**
      * Update the specified temple scripture in storage with optimistic locking (PUT).
      */
-    public function update(TempleScriptureRequest $request, string $code): RedirectResponse
+    public function update(TempleScriptureRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
@@ -227,11 +227,11 @@ class TempleScriptureController extends Controller
                 unset($data['cover_image']);
             }
 
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-scripture.detail', $code)
+                    ->route('admin.temple-scripture.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -239,7 +239,7 @@ class TempleScriptureController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-scripture.detail', $code)
+                ->route('admin.temple-scripture.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật kinh sách thành công.',
@@ -281,10 +281,10 @@ class TempleScriptureController extends Controller
     /**
      * Display confirmation screen before deleting the scripture.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleScriptureViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-scripture.delete', [
@@ -312,10 +312,10 @@ class TempleScriptureController extends Controller
     /**
      * Soft delete the specified scripture (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-scripture.index')

@@ -8,7 +8,6 @@ class TempleTag
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $name;
 
@@ -26,15 +25,12 @@ class TempleTag
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $name,
         ?string $slug,
         ?Carbon $deleted_at,
@@ -43,12 +39,9 @@ class TempleTag
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->name = $name;
         $this->slug = $slug;
         $this->deleted_at = $deleted_at;
@@ -57,13 +50,10 @@ class TempleTag
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?string $name,
         ?string $slug,
         ?int $created_by,
@@ -71,7 +61,6 @@ class TempleTag
     ): self {
         return new self(
             0,
-            $code,
             $name,
             $slug,
             null,
@@ -84,14 +73,12 @@ class TempleTag
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $name,
         ?string $slug,
         ?int $updated_by
     ): self {
         return new self(
             $id,
-            $code,
             $name,
             $slug,
             null,
@@ -105,11 +92,6 @@ class TempleTag
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getName(): ?string
@@ -152,18 +134,9 @@ class TempleTag
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

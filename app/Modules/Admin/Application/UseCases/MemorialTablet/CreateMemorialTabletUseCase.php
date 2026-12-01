@@ -19,7 +19,6 @@ class CreateMemorialTabletUseCase
     public function execute(array $data): MemorialTabletEntity
     {
         $entity = MemorialTabletEntity::create(
-            code: (string) Str::uuid7(),
             tablet_type: isset($data['tablet_type']) ? $data['tablet_type'] : null,
             registrant_buddhist_id: isset($data['registrant_buddhist_id']) ? $data['registrant_buddhist_id'] : null,
             subject_name: isset($data['subject_name']) ? $data['subject_name'] : null,

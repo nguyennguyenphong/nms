@@ -16,14 +16,14 @@ class UpdateDonationStatusUseCase
     /**
      * Execute status update on a donation by its code.
      */
-    public function execute(string $code, string $status, ?int $userId = null, ?int $version = null): DonationEntity
+    public function execute(int $id, string $status, ?int $userId = null, ?int $version = null): DonationEntity
     {
         $userId ??= (app()->bound('auth') && Auth::id()) ? (int) Auth::id() : 1;
 
         if ($version !== null) {
-            return $this->service->updateStatus($code, $status, $userId, $version);
+            return $this->service->updateStatus($id, $status, $userId, $version);
         }
 
-        return $this->service->updateStatus($code, $status, $userId);
+        return $this->service->updateStatus($id, $status, $userId);
     }
 }

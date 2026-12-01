@@ -32,9 +32,9 @@ class MediaFolderService
         return $this->repository->findBySlug($slug);
     }
 
-    public function findByCode(string $code): MediaFolderEntity
+    public function findById(int $id): MediaFolderEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(MediaFolderEntity $entity): MediaFolderEntity
@@ -42,9 +42,9 @@ class MediaFolderService
         return DB::transaction(fn () => $this->repository->update($entity));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

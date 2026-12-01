@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('monastics')) {
             Schema::create('monastics', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedInteger('version')->default(1);
                 $table->string('dharma_name', 100);
                 $table->string('full_name', 255)->nullable()->comment('Secular name, optional for privacy');
@@ -40,7 +39,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_current', 'is_published', 'is_deceased'], 'monastics_idx');
+                $table->index(['is_current', 'is_published', 'is_deceased'], 'monastics_idx');
                 $table->foreign('user_id', 'fk_monastics_user')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');
             });
         }

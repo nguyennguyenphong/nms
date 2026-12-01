@@ -11,9 +11,9 @@ interface PageRepositoryInterface
 
     public function create(PageEntity $entity): PageEntity;
 
-    public function findByCode(string $code): PageEntity;
+    public function findById(int $id): PageEntity;
 
     public function update(PageEntity $entity): PageEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

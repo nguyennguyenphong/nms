@@ -19,7 +19,6 @@ class CreatePrayerRequestUseCase
     public function execute(array $data): PrayerRequestEntity
     {
         $entity = PrayerRequestEntity::create(
-            code: (string) Str::uuid7(),
             requester_buddhist_id: isset($data['requester_buddhist_id']) ? $data['requester_buddhist_id'] : null,
             requester_name: isset($data['requester_name']) ? $data['requester_name'] : null,
             requester_phone: isset($data['requester_phone']) ? $data['requester_phone'] : null,

@@ -12,11 +12,11 @@ interface DharmaVoiceRepositoryInterface
 
     public function create(DharmaVoice $entity): DharmaVoice;
 
-    public function findByCode(string $code): DharmaVoice;
+    public function findById(int $id): DharmaVoice;
 
     public function update(DharmaVoice $entity): DharmaVoice;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

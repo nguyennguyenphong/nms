@@ -15,12 +15,11 @@ class UpdateMediaFolderUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): MediaFolderEntity
+    public function execute(int $id, array $data): MediaFolderEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = MediaFolderEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             parent_id: isset($data['parent_id']) ? $data['parent_id'] : $existing->getParentId(),
             name: isset($data['name']) ? $data['name'] : $existing->getName(),
             slug: isset($data['slug']) ? $data['slug'] : $existing->getSlug(),

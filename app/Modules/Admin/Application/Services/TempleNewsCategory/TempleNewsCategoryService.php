@@ -43,17 +43,17 @@ class TempleNewsCategoryService
     /**
      * Find category by unique public code.
      */
-    public function findByCode(string $code): TempleNewsCategoryEntity
+    public function findById(int $id): TempleNewsCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
-     * Alias for findByCode for backwards compatibility.
+     * Alias for findById for backwards compatibility.
      */
-    public function getByCode(string $code): ?TempleNewsCategoryEntity
+    public function getByCode(int $id): ?TempleNewsCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -67,7 +67,7 @@ class TempleNewsCategoryService
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
 
             $modelInstance = new TempleNewsCategoryModel;
             $slug = ! empty($dto->slug)
@@ -75,7 +75,6 @@ class TempleNewsCategoryService
                 : generate_unique_slug($modelInstance, $dto->news_category_name);
 
             $entity = TempleNewsCategoryEntity::create(
-                code: $code,
                 news_category_name: $dto->news_category_name,
                 description: $dto->description,
                 is_active: $dto->is_active,
@@ -96,7 +95,7 @@ class TempleNewsCategoryService
     public function update(TempleNewsCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findByCode($dto->code);
+            $existingEntity = $this->repository->findById($dto->id);
 
             if (! $existingEntity) {
                 throw new NotFoundException('Temple news category record not found.');
@@ -112,7 +111,7 @@ class TempleNewsCategoryService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNewsCategoryModel::where('code', $dto->code)->first();
+                $modelInstance = TempleNewsCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->news_category_name);
                 } else {
@@ -128,7 +127,6 @@ class TempleNewsCategoryService
 
             $entity = TempleNewsCategoryEntity::update(
                 id: $existingEntity->getId(),
-                code: $dto->code,
                 news_category_name: $dto->news_category_name,
                 description: $dto->description,
                 is_active: $dto->is_active,
@@ -147,10 +145,10 @@ class TempleNewsCategoryService
     /**
      * Delete a news category and cascade soft delete to associated news safely.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
 
             if (! $entity) {
                 throw new NotFoundException('Temple news category not found.');
@@ -162,7 +160,7 @@ class TempleNewsCategoryService
                 ->get()
                 ->each(fn (TempleNews $news) => $news->delete());
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

@@ -53,8 +53,8 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -63,15 +63,15 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleGalleryEntity
+    public function findById(int $id): TempleGalleryEntity
     {
         $model = $this->model->query()
             ->with(['category', 'creator', 'updater', 'photos', 'videos'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$code);
+            throw new NotFoundException('TempleGallery not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -81,11 +81,11 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
     {
         $model = $this->model->query()
             ->with(['category', 'creator', 'updater', 'photos', 'videos'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleGallery not found by code: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -120,11 +120,11 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$code);
+            throw new NotFoundException('TempleGallery not found by code: '.$id);
         }
 
         return (bool) $model->delete();
@@ -138,7 +138,12 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             $search = '%'.trim($filters['search']).'%';
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', $search)
-                    ->orWhere('code', 'like', $search)
+                    ->orWhere(function ($idQuery) use ($search): void {
+                        $searchId = trim((string) $search, '%');
+                        if (is_numeric($searchId)) {
+                            $idQuery->where('id', (int) $searchId);
+                        }
+                    })
                     ->orWhere('location', 'like', $search)
                     ->orWhere('photographer', 'like', $search)
                     ->orWhereHas('category', function ($cq) use ($search) {
@@ -161,7 +166,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 
         $sortBy = $filters['sortBy'] ?? 'created_at';
         $sortDirection = $filters['sortDirection'] ?? 'desc';
-        $allowedSorts = ['id', 'code', 'title', 'gallery_category_id', 'status', 'is_featured', 'display_order', 'view_count', 'event_date', 'created_at'];
+        $allowedSorts = ['id', 'id', 'title', 'gallery_category_id', 'status', 'is_featured', 'display_order', 'view_count', 'event_date', 'created_at'];
 
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDirection === 'desc' ? 'desc' : 'asc');
@@ -219,7 +224,6 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         $photos = $m->relationLoaded('photos')
             ? $m->photos->map(fn ($p) => [
                 'id' => $p->id,
-                'code' => $p->code,
                 'file_path' => $p->file_path,
                 'url' => str_starts_with($p->file_path, 'http') ? $p->file_path : asset($p->file_path),
                 'title' => $p->title,
@@ -231,7 +235,6 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         $videos = $m->relationLoaded('videos')
             ? $m->videos->map(fn ($v) => [
                 'id' => $v->id,
-                'code' => $v->code,
                 'file_path' => $v->file_path,
                 'url' => str_starts_with($v->file_path, 'http') ? $v->file_path : asset($v->file_path),
                 'title' => $v->title,
@@ -242,7 +245,6 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 
         return new TempleGalleryEntity(
             id: $m->id,
-            code: $m->code,
             gallery_category_id: $m->gallery_category_id,
             title: $m->title,
             slug: $m->slug,
@@ -266,11 +268,8 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             category_name: $m->category?->gallery_category_name,
-            category_code: $m->category?->code,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code,
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
             photos: $photos,
             videos: $videos
         );

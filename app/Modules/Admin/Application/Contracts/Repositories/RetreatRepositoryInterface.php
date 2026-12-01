@@ -12,11 +12,11 @@ interface RetreatRepositoryInterface
 
     public function create(RetreatEntity $entity): RetreatEntity;
 
-    public function findByCode(string $code): RetreatEntity;
+    public function findById(int $id): RetreatEntity;
 
     public function update(RetreatEntity $entity): RetreatEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

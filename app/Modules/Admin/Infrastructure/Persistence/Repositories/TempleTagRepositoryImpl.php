@@ -30,7 +30,6 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
     public function create(TempleTagEntity $entity): TempleTagEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
             'created_by' => $entity->getCreatedBy(),
@@ -40,11 +39,11 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleTagEntity
+    public function findById(int $id): TempleTagEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleTag not found by code: '.$code);
+            throw new NotFoundException('TempleTag not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -52,7 +51,7 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
 
     public function update(TempleTagEntity $entity): TempleTagEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
@@ -63,9 +62,9 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleTag with identifier not found');
         }
@@ -77,7 +76,6 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
     {
         return new TempleTagEntity(
             id: $m->id,
-            code: $m->code,
             name: $m->name,
             slug: $m->slug,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,

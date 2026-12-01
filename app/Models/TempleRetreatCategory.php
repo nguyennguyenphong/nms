@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Class TempleRetreatCategory
  *
  * @property int $id
- * @property string $code
  * @property string $retreat_category_name
  * @property int $display_order
  * @property bool $is_active
@@ -44,7 +43,6 @@ class TempleRetreatCategory extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'slug',
         'retreat_category_name',
         'display_order',
@@ -131,9 +129,6 @@ class TempleRetreatCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

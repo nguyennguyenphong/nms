@@ -82,7 +82,6 @@ class TempleGalleryCategoryRequest extends BaseFormRequest
     private function storeRules(): array
     {
         return [
-            'code' => 'nullable|string|max:50',
             'parent_id' => 'nullable|integer|exists:temple_gallery_categories,id',
             'gallery_category_name' => 'required|string|min:3|max:255',
             'slug' => 'nullable|string|max:255',

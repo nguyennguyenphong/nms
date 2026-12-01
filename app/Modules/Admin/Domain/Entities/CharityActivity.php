@@ -14,7 +14,6 @@ class CharityActivity
 {
     private int $id;
 
-    private string $code;
 
     private ?int $fund_id;
 
@@ -66,11 +65,9 @@ class CharityActivity
 
     private ?string $fund_name;
 
-    private ?string $fund_code;
 
     public function __construct(
         int $id,
-        string $code,
         ?int $fund_id,
         string $title,
         string $slug,
@@ -93,13 +90,11 @@ class CharityActivity
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $fund_name = null,
-        ?string $fund_code = null,
         string $type = 'difficult_circumstances',
         ?string $address = null,
         ?array $tags = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->fund_id = $fund_id;
         $this->title = $title;
         $this->slug = $slug;
@@ -122,7 +117,6 @@ class CharityActivity
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
         $this->fund_name = $fund_name;
-        $this->fund_code = $fund_code;
         $this->type = $type;
         $this->address = $address;
         $this->tags = $tags;
@@ -136,7 +130,6 @@ class CharityActivity
     }
 
     public static function create(
-        string $code,
         ?int $fund_id,
         string $title,
         string $slug,
@@ -160,7 +153,6 @@ class CharityActivity
 
         return new self(
             id: 0,
-            code: $code,
             fund_id: $fund_id,
             title: $title,
             slug: $slug,
@@ -188,7 +180,6 @@ class CharityActivity
 
     public static function update(
         int $id,
-        string $code,
         ?int $fund_id,
         string $title,
         string $slug,
@@ -211,7 +202,6 @@ class CharityActivity
 
         return new self(
             id: $id,
-            code: $code,
             fund_id: $fund_id,
             title: $title,
             slug: $slug,
@@ -240,11 +230,6 @@ class CharityActivity
     public function getId(): int
     {
         return $this->id;
-    }
-
-    public function getCode(): string
-    {
-        return $this->code;
     }
 
     public function getFundId(): ?int
@@ -350,11 +335,6 @@ class CharityActivity
     public function getFundName(): ?string
     {
         return $this->fund_name;
-    }
-
-    public function getFundCode(): ?string
-    {
-        return $this->fund_code;
     }
 
     public function getContentSetting(): ?array

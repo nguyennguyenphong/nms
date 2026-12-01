@@ -64,11 +64,11 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleAbbotEntity
+    public function findById(int $id): TempleAbbotEntity
     {
-        $model = $this->model->query()->with(['creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleAbbot not found by code: '.$code);
+            throw new NotFoundException('TempleAbbot not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -79,11 +79,11 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         // Query the database to find the internal ID and version based on the external code
         $record = $this->model->query()
             ->select(['id', 'version'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($record === null) {
-            throw new NotFoundException('TempleAbbot not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleAbbot not found by code: '.$entity->getId());
         }
 
         $internalId = $record->id;
@@ -144,9 +144,9 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         return $this->mapToEntity($updatedModel);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleAbbot with identifier not found');
         }
@@ -158,7 +158,6 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
     {
         return new TempleAbbotEntity(
             id: $m->id,
-            code: $m->code,
             dharma_name: $m->dharma_name,
             han_nom_name: $m->han_nom_name,
             full_name: $m->full_name,
@@ -188,8 +187,6 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            created_code: $m->creator?->code ?? null,
-            updated_code: $m->updater?->code ?? null
         );
     }
 
@@ -227,7 +224,12 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('dharma_name', 'like', "%{$search}%")
                     ->orWhere('full_name', 'like', "%{$search}%")
                     ->orWhere('han_nom_name', 'like', "%{$search}%")
@@ -239,7 +241,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'code', 'dharma_name', 'full_name', 'date_of_birth',
+            'id', 'id', 'dharma_name', 'full_name', 'date_of_birth',
             'tenure', 'tenure_start_year', 'is_current', 'is_published', 'display_order', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {

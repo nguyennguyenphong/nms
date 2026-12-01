@@ -63,7 +63,6 @@ class RoleSeeder extends Seeder
                 Role::firstOrCreate(
                     ['role_name' => $roleData['role_name']],
                     array_merge($roleData, [
-                        'code' => generate_external_code($roleInstance, 'code'),
                         'created_by' => $adminId,
                         'updated_by' => $adminId,
                     ])

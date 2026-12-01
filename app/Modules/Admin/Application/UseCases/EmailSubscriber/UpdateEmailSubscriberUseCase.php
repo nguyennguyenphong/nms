@@ -14,12 +14,11 @@ class UpdateEmailSubscriberUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): EmailSubscriberEntity
+    public function execute(int $id, array $data): EmailSubscriberEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = EmailSubscriberEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             email: isset($data['email']) ? $data['email'] : $existing->getEmail(),
             name: isset($data['name']) ? $data['name'] : $existing->getName(),
             phone: isset($data['phone']) ? $data['phone'] : $existing->getPhone(),

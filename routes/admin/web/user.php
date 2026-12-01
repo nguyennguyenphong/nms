@@ -9,12 +9,12 @@ Route::prefix('user')->as('user.')->group(function () {
     Route::get('', [UserController::class, 'index'])->name('list');
     Route::get('create', [UserController::class, 'create'])->name('create');
     Route::post('', [UserController::class, 'store'])->name('store');
-    Route::get('/edit/{code}', [UserController::class, 'show'])->name('show');
-    Route::get('{code}/delete', [UserController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::put('/update/{code}', [UserController::class, 'update'])->name('update');
-    Route::delete('/delete/{code}', [UserController::class, 'destroy'])->name('delete');
+    Route::get('/edit/{id}', [UserController::class, 'show'])->name('show');
+    Route::get('{id}/delete', [UserController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::put('/update/{id}', [UserController::class, 'update'])->name('update');
+    Route::delete('/delete/{id}', [UserController::class, 'destroy'])->name('delete');
 
-    Route::post('/lock/{code}', [UserController::class, 'lockUser'])->name('lock');
+    Route::post('/lock/{id}', [UserController::class, 'lockUser'])->name('lock');
 
     // Role & Permission Management Flow
     Route::get('gant/permission', [RolePermissionController::class, 'gant'])->name('gant');

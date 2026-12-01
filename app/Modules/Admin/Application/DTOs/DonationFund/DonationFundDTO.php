@@ -17,7 +17,7 @@ class DonationFundDTO
         public readonly ?int $display_order,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -41,10 +41,10 @@ class DonationFundDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             fund_name: (string) $data['fund_name'],
             slug: ! empty($data['slug']) ? (string) $data['slug'] : null,
             description: $data['description'] ?? null,

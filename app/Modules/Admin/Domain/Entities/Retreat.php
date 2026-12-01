@@ -8,7 +8,6 @@ class Retreat
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $retreat_category_id;
 
@@ -50,21 +49,17 @@ class Retreat
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private int $version;
 
     private ?string $category_name;
 
-    private ?string $category_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $retreat_category_id,
         ?string $retreat_name,
         ?string $slug,
@@ -85,15 +80,11 @@ class Retreat
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         int $version = 1,
         ?string $category_name = null,
-        ?string $category_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->retreat_category_id = $retreat_category_id;
         $this->retreat_name = $retreat_name;
         $this->slug = $slug;
@@ -114,16 +105,12 @@ class Retreat
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->version = $version;
         $this->category_name = $category_name;
-        $this->category_code = $category_code;
     }
 
     public static function create(
-        ?string $code,
         ?int $retreat_category_id,
         ?string $retreat_name,
         ?string $slug,
@@ -143,7 +130,6 @@ class Retreat
     ): self {
         return new self(
             0,
-            $code,
             $retreat_category_id,
             $retreat_name,
             $slug,
@@ -168,7 +154,6 @@ class Retreat
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $retreat_category_id,
         ?string $retreat_name,
         ?string $slug,
@@ -188,7 +173,6 @@ class Retreat
     ): self {
         return new self(
             $id,
-            $code,
             $retreat_category_id,
             $retreat_name,
             $slug,
@@ -219,11 +203,6 @@ class Retreat
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getRetreatCategoryId(): ?int
@@ -326,19 +305,9 @@ class Retreat
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getVersion(): int
@@ -351,8 +320,4 @@ class Retreat
         return $this->category_name;
     }
 
-    public function getCategoryCode(): ?string
-    {
-        return $this->category_code;
-    }
 }

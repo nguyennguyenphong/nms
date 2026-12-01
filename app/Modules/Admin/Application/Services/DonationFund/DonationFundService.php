@@ -52,7 +52,7 @@ class DonationFundService
     public function create(DonationFundDTO $dto): DonationFundEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = '';
+            $id = '';
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $displayOrder = $dto->display_order;
@@ -69,7 +69,6 @@ class DonationFundService
             $endDate = ! empty($dto->end_date) ? Carbon::parse($dto->end_date) : null;
 
             $entity = DonationFundEntity::create(
-                code: $code,
                 slug: $slug,
                 fund_name: $dto->fund_name,
                 description: $dto->description,
@@ -90,11 +89,11 @@ class DonationFundService
     /**
      * Find a donation fund by code.
      *
-     * @param  string  $code  Unique business code.
+     * @param  string  $id  Unique business code.
      */
-    public function findByCode(string $code): DonationFundEntity
+    public function findById(int $id): DonationFundEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -108,10 +107,10 @@ class DonationFundService
     public function update(DonationFundDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findByCode($dto->code);
+            $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('Not found donation fund by '.$dto->code);
+                throw new NotFoundException('Not found donation fund by '.$dto->id);
             }
 
             $displayOrder = $dto->display_order;
@@ -119,7 +118,7 @@ class DonationFundService
                 $displayOrder = $existingModel->getDisplayOrder();
             } else {
                 $conflicting = $this->repository->findByDisplayOrder($displayOrder);
-                if ($conflicting && $conflicting->getCode() !== $dto->code) {
+                if ($conflicting && $conflicting->getId() !== $dto->id) {
                     throw new BusinessException("Thứ tự hiển thị {$displayOrder} đã trùng với quỹ '{$conflicting->getFundName()}'. Vui lòng chọn số khác.");
                 }
             }
@@ -130,7 +129,7 @@ class DonationFundService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($existingModel->getSlug()) || empty($dto->slug)) {
-                $modelInstance = DonationFundModel::where('code', $dto->code)->first();
+                $modelInstance = DonationFundModel::where('id', $dto->id)->first();
                 $slug = $modelInstance ? generate_unique_slug($modelInstance, $dto->fund_name) : Str::slug($dto->fund_name);
             } else {
                 $slug = $existingModel->getSlug();
@@ -145,7 +144,6 @@ class DonationFundService
 
             $entity = DonationFundEntity::update(
                 id: $existingModel->getId(),
-                code: $dto->code,
                 slug: $slug,
                 fund_name: $dto->fund_name,
                 description: $dto->description,
@@ -168,13 +166,13 @@ class DonationFundService
      * Delete a donation fund by code within a database transaction.
      * Cascades soft delete to associated donations, matching event category behavior.
      *
-     * @param  string  $code  Unique business code.
+     * @param  string  $id  Unique business code.
      * @return bool True if deleted.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
 
             if (! $entity) {
                 throw new NotFoundException('Donation fund not found.');
@@ -186,7 +184,7 @@ class DonationFundService
                 ->get()
                 ->each(fn (Donation $donation) => $donation->delete());
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

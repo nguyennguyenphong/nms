@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Application\DTOs\TempleNotificationCategory;
 class TempleNotificationCategoryDTO
 {
     public function __construct(
-        public readonly ?string $code,
+        public readonly ?int $id,
         public readonly string $notification_category_name,
         public readonly ?string $slug,
         public readonly ?int $parent_id,
@@ -24,7 +24,7 @@ class TempleNotificationCategoryDTO
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            code: ! empty($data['code']) ? (string) $data['code'] : null,
+            id: null,
             notification_category_name: (string) $data['notification_category_name'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
@@ -38,10 +38,10 @@ class TempleNotificationCategoryDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             notification_category_name: (string) $data['notification_category_name'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
@@ -57,7 +57,7 @@ class TempleNotificationCategoryDTO
     public function toArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'notification_category_name' => $this->notification_category_name,
             'slug' => $this->slug,
             'parent_id' => $this->parent_id,

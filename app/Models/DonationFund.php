@@ -19,7 +19,6 @@ class DonationFund extends Model
     protected $table = 'donation_funds';
 
     protected $fillable = [
-        'code',
         'slug',
         'fund_name',
         'description',
@@ -104,9 +103,6 @@ class DonationFund extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->fund_name)) {
                 $model->slug = generate_unique_slug($model, $model->fund_name);

@@ -16,7 +16,6 @@ use Illuminate\Support\Carbon;
  * Class Role
  *
  * @property int $id
- * @property string $code
  * @property string $role_name
  * @property string|null $display_name
  * @property string|null $description
@@ -49,7 +48,6 @@ class Role extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'role_name',
         'display_name',
         'description',
@@ -157,9 +155,6 @@ class Role extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

@@ -95,7 +95,7 @@ class DharmaVoiceCategoryController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.dharma-voice-category.detail', $entity->getCode())
+                ->route('admin.dharma-voice-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục pháp âm thành công.',
@@ -120,10 +120,10 @@ class DharmaVoiceCategoryController extends Controller
     /**
      * Display the specified dharma voice category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = DharmaVoiceCategoryViewModel::fromEntity($entity);
 
             return view('pages.admin.dharma-voice-category.show', [
@@ -151,23 +151,23 @@ class DharmaVoiceCategoryController extends Controller
     /**
      * Backward-compatible alias for detail.
      */
-    public function show(string $code): View|RedirectResponse
+    public function show(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     /**
      * Update the specified dharma voice category in storage with optimistic locking (PUT).
      */
-    public function update(DharmaVoiceCategoryRequest $request, string $code): RedirectResponse
+    public function update(DharmaVoiceCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.dharma-voice-category.detail', $code)
+                    ->route('admin.dharma-voice-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -175,7 +175,7 @@ class DharmaVoiceCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.dharma-voice-category.detail', $code)
+                ->route('admin.dharma-voice-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục pháp âm thành công.',
@@ -217,15 +217,15 @@ class DharmaVoiceCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the dharma voice category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = DharmaVoiceCategoryViewModel::fromEntity($entity);
 
             $voices = DharmaVoice::query()
                 ->where('category_id', $entity->getId())
-                ->get(['title', 'code']);
+                ->get(['title', 'id']);
 
             return view('pages.admin.dharma-voice-category.delete', [
                 'item' => $viewModel,
@@ -253,10 +253,10 @@ class DharmaVoiceCategoryController extends Controller
     /**
      * Soft delete the specified dharma voice category and cascade child voices (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.dharma-voice-category.index')

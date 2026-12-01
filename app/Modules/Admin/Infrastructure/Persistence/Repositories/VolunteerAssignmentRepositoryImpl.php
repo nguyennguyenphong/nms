@@ -30,7 +30,6 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
     public function create(VolunteerAssignmentEntity $entity): VolunteerAssignmentEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'team_id' => $entity->getTeamId(),
             'event_id' => $entity->getEventId(),
             'buddhist_id' => $entity->getBuddhistId(),
@@ -45,11 +44,11 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): VolunteerAssignmentEntity
+    public function findById(int $id): VolunteerAssignmentEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('VolunteerAssignment not found by code: '.$code);
+            throw new NotFoundException('VolunteerAssignment not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -57,7 +56,7 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
 
     public function update(VolunteerAssignmentEntity $entity): VolunteerAssignmentEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'team_id' => $entity->getTeamId(),
             'event_id' => $entity->getEventId(),
@@ -73,9 +72,9 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('VolunteerAssignment with identifier not found');
         }
@@ -87,7 +86,6 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
     {
         return new VolunteerAssignmentEntity(
             id: $m->id,
-            code: $m->code,
             team_id: $m->team_id,
             event_id: $m->event_id,
             buddhist_id: $m->buddhist_id,

@@ -52,7 +52,6 @@ class CharityActivityRequest extends BaseFormRequest
     private function storeRules(): array
     {
         return [
-            'code' => 'nullable|string|max:50|unique:charity_activities,code',
             'fund_id' => 'nullable|integer|exists:donation_funds,id',
             'type' => ['required', Rule::enum(CharityActivityType::class)],
             'title' => 'required|string|max:255',
@@ -86,7 +85,7 @@ class CharityActivityRequest extends BaseFormRequest
 
     private function updateRules(): array
     {
-        $code = $this->route('code');
+        $id = $this->route('id');
 
         return [
             'version' => 'required|integer|min:1',
@@ -97,7 +96,7 @@ class CharityActivityRequest extends BaseFormRequest
                 'nullable',
                 'string',
                 'max:255',
-                Rule::unique('charity_activities', 'slug')->ignore($code, 'code'),
+                Rule::unique('charity_activities', 'slug')->ignore($id, 'id'),
             ],
             'description' => 'nullable|string',
             'content' => 'required|string',
@@ -131,9 +130,6 @@ class CharityActivityRequest extends BaseFormRequest
     private function storeMessages(): array
     {
         return [
-            'code.string' => 'Mã định danh phải là chuỗi ký tự.',
-            'code.max' => 'Mã định danh không được vượt quá 50 ký tự.',
-            'code.unique' => 'Mã định danh đã tồn tại trên hệ thống.',
             'fund_id.integer' => 'Quỹ cúng dường phải là một số nguyên hợp lệ.',
             'fund_id.exists' => 'Quỹ cúng dường không tồn tại.',
             'type.required' => 'Chủ đề cho hoạt động không được để trống.',

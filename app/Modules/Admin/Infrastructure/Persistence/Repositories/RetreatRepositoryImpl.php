@@ -58,8 +58,8 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -69,11 +69,11 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): RetreatEntity
+    public function findById(int $id): RetreatEntity
     {
-        $model = $this->model->query()->with(self::RELATIONS)->where('code', $code)->first();
+        $model = $this->model->query()->with(self::RELATIONS)->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Retreat not found by code: '.$code);
+            throw new NotFoundException('Retreat not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -81,9 +81,9 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
 
     public function update(RetreatEntity $entity): RetreatEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->first();
+        $model = $this->model->query()->where('id', $entity->getId())->first();
         if ($model === null) {
-            throw new NotFoundException('Retreat with identifier not found: '.$entity->getCode());
+            throw new NotFoundException('Retreat with identifier not found: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -119,11 +119,11 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Retreat with identifier not found: '.$code);
+            throw new NotFoundException('Retreat with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -140,7 +140,12 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
 
             $query->where(function ($q) use ($search, $rawSearch) {
                 // 1. Direct text columns
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('retreat_name', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -157,7 +162,12 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
                 // 3. Category relationship
                 $q->orWhereHas('category', function ($catQuery) use ($search) {
                     $catQuery->where('retreat_category_name', 'like', $search)
-                        ->orWhere('code', 'like', $search)
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                         ->orWhere('slug', 'like', $search);
                 });
 
@@ -183,7 +193,12 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
                         ->orWhere('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
@@ -191,7 +206,12 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
                         ->orWhere('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 // 6. Date format variations (d-m-Y, d-m-Y, d/m, m/Y, d-m-Y H:i)
@@ -243,7 +263,7 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'retreat_name', 'start_time', 'end_time', 'max_participants', 'fee_amount', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id', 'id', 'retreat_name', 'start_time', 'end_time', 'max_participants', 'fee_amount', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -287,7 +307,6 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
     {
         return new RetreatEntity(
             id: $m->id,
-            code: $m->code,
             retreat_category_id: $m->retreat_category_id,
             retreat_name: $m->retreat_name,
             slug: $m->slug,
@@ -307,13 +326,10 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
             created_by: $m->created_by,
             updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code,
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
             version: $m->version ?? 1,
             category_name: $m->category?->retreat_category_name,
-            category_code: $m->category?->code
         );
     }
 }

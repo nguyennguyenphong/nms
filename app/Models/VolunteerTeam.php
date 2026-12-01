@@ -13,7 +13,6 @@ class VolunteerTeam extends Model
     protected $table = 'volunteer_teams';
 
     protected $fillable = [
-        'code',
         'team_name',
         'description',
         'leader_id',

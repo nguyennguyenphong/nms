@@ -15,7 +15,6 @@ class CharityActivityViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly ?int $fund_id,
         public readonly string $title,
         public readonly string $slug,
@@ -37,7 +36,6 @@ class CharityActivityViewModel implements JsonSerializable
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
         public readonly ?string $fund_name,
-        public readonly ?string $fund_code,
         public readonly ?ContentSettingViewModel $contentSetting = null,
         public readonly string $type = 'difficult_circumstances',
         public readonly ?string $address = null,
@@ -77,9 +75,9 @@ class CharityActivityViewModel implements JsonSerializable
                 created_by: null,
                 updated_by: null,
                 created_name: null,
-                created_code: null,
+                created_by: null,
                 updated_name: null,
-                updated_code: null
+                updated_by: null
             );
         }
 
@@ -95,7 +93,6 @@ class CharityActivityViewModel implements JsonSerializable
 
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             fund_id: $entity->getFundId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
@@ -117,7 +114,6 @@ class CharityActivityViewModel implements JsonSerializable
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             fund_name: $entity->getFundName(),
-            fund_code: $entity->getFundCode(),
             contentSetting: $contentSettingVM,
             type: $entity->getType(),
             address: $entity->getAddress(),
@@ -135,7 +131,7 @@ class CharityActivityViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
@@ -176,17 +172,17 @@ class CharityActivityViewModel implements JsonSerializable
             'banner' => $this->banner,
             'fund_id' => $this->fund_id,
             'fund_name' => $this->fund_name,
-            'fund_code' => $this->fund_code,
-            'fund_url' => $this->fund_code ? route('admin.donation-fund.detail', $this->fund_code) : null,
+            'fund_id' => $this->fund_id,
+            'fund_url' => $this->fund_id ? route('admin.donation-fund.detail', $this->fund_id) : null,
             'created_name' => $this->created_name ?? '-',
             'updated_name' => $this->updated_name ?? '-',
             'created_at' => $this->created_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at' => $this->updated_at,
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.charity-activity.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.charity-activity.delete', $this->code) : null,
-            'export_pdf_url' => $this->code ? route('admin.charity-activity.export-pdf', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.charity-activity.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.charity-activity.delete', $this->id) : null,
+            'export_pdf_url' => $this->id ? route('admin.charity-activity.export-pdf', $this->id) : null,
         ];
     }
 

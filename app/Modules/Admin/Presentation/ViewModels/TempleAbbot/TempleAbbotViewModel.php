@@ -6,7 +6,6 @@ class TempleAbbotViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly string $dharma_name,
         public readonly ?string $han_nom_name,
         public readonly string $full_name,
@@ -36,15 +35,13 @@ class TempleAbbotViewModel
         public readonly ?string $updated_by,
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
-        public readonly ?string $created_code,
-        public readonly ?string $updated_code
+        public readonly ?int $version = null,
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             dharma_name: $entity->getDharmaName(),
             han_nom_name: $entity->getHanNomName(),
             full_name: $entity->getFullName(),
@@ -74,8 +71,7 @@ class TempleAbbotViewModel
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
-            created_code: $entity->getCreatedCode(),
-            updated_code: $entity->getUpdatedCode()
+            version: $entity->getVersion(),
         );
     }
 }

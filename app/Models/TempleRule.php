@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleRule
  *
  * @property int $id
- * @property string $code Unique code for the temple rules
+ * @property int $id Unique code for the temple rules
  * @property string $motto
  * @property string|null $description
  * @property string $preamble
@@ -52,7 +52,6 @@ class TempleRule extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'motto',
         'description',
         'preamble',
@@ -135,9 +134,6 @@ class TempleRule extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

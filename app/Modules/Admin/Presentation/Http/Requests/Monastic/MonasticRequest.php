@@ -19,7 +19,7 @@ class MonasticRequest extends FormRequest
         $userIdRules = ['nullable', 'integer', 'exists:users,id'];
         if ($this->route()?->getActionMethod() === 'update') {
             $userIdRules[] = Rule::unique('monastics', 'user_id')
-                ->ignore((string) $this->route('code'), 'code');
+                ->ignore((string) $this->route('id'), 'id');
         } else {
             $userIdRules[] = Rule::unique('monastics', 'user_id');
         }

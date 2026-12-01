@@ -130,10 +130,10 @@ class RetreatController extends Controller
     /**
      * Display the specified retreat detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $retreat = RetreatViewModel::fromEntity($entity);
 
             $categories = $this->getAllCategoryUseCase->execute([], false);
@@ -167,14 +167,14 @@ class RetreatController extends Controller
     /**
      * Backward-compatible aliases for detail/edit/review.
      */
-    public function showViewEditRetreat(string $code): View|RedirectResponse
+    public function showViewEditRetreat(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
-    public function showViewReviewRetreat(string $code): View|RedirectResponse
+    public function showViewReviewRetreat(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     /**
@@ -234,13 +234,13 @@ class RetreatController extends Controller
     /**
      * Update the specified retreat in storage with optimistic locking (PUT).
      */
-    public function update(RetreatRequest $request, string $code): RedirectResponse
+    public function update(RetreatRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getDetailUseCase->execute($code);
+            $existing = $this->getDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -336,11 +336,11 @@ class RetreatController extends Controller
         }
 
         try {
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.retreat.detail', $code)
+                    ->route('admin.retreat.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -348,7 +348,7 @@ class RetreatController extends Controller
             }
 
             return redirect()
-                ->route('admin.retreat.detail', $code)
+                ->route('admin.retreat.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật khóa tu thành công.',
@@ -387,10 +387,10 @@ class RetreatController extends Controller
     /**
      * Display confirmation screen before deleting the retreat.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $retreat = RetreatViewModel::fromEntity($entity);
 
             return view('pages.admin.retreat.delete', [
@@ -417,10 +417,10 @@ class RetreatController extends Controller
     /**
      * Soft delete the specified retreat (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.retreat.index')

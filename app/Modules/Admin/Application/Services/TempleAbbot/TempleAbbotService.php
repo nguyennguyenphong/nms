@@ -31,7 +31,7 @@ class TempleAbbotService
     public function create(TempleAbbotDTO $dto): TempleAbbotEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = (string) Str::uuid7();
+            $id = (string) Str::uuid7();
 
             $displayOrder = $dto->display_order;
             if (empty($displayOrder) || $displayOrder <= 0) {
@@ -39,7 +39,6 @@ class TempleAbbotService
             }
 
             $entity = TempleAbbotEntity::create(
-                code: $code,
                 dharma_name: $dto->dharma_name,
                 han_nom_name: $dto->han_nom_name,
                 full_name: $dto->full_name,
@@ -78,18 +77,18 @@ class TempleAbbotService
         });
     }
 
-    public function findByCode(string $code): TempleAbbotEntity
+    public function findById(int $id): TempleAbbotEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleAbbotDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findByCode($dto->code);
+            $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('Not found temple abbot by '.$dto->code);
+                throw new NotFoundException('Not found temple abbot by '.$dto->id);
             }
 
             $displayOrder = $dto->display_order;
@@ -105,7 +104,6 @@ class TempleAbbotService
 
             $entity = TempleAbbotEntity::update(
                 id: $existingModel->getId(),
-                code: $dto->code,
                 dharma_name: $dto->dharma_name,
                 han_nom_name: $dto->han_nom_name,
                 full_name: $dto->full_name,
@@ -145,9 +143,9 @@ class TempleAbbotService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return $this->repository->delete($code);
+        return $this->repository->delete($id);
     }
 
     public function getTotalBiographies(): int

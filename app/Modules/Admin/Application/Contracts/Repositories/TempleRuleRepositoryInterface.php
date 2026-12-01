@@ -12,11 +12,11 @@ interface TempleRuleRepositoryInterface
 
     public function create(TempleRuleEntity $entity): TempleRuleEntity;
 
-    public function findByCode(string $code): TempleRuleEntity;
+    public function findById(int $id): TempleRuleEntity;
 
     public function update(TempleRuleEntity $entity): TempleRuleEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function get(): ?TempleRule;
 

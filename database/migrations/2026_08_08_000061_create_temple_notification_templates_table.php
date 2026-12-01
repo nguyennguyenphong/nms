@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_notification_templates')) {
             Schema::create('temple_notification_templates', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 100)->unique();
                 $table->string('name', 255);
                 $table->string('slug', 255)->nullable();
                 $table->text('description')->nullable();
@@ -31,7 +30,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'temple_notification_templates_idx');
+                $table->index(['is_active'], 'temple_notification_templates_idx');
             });
         }
     }

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_heroes')) {
             Schema::create('temple_heroes', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('menu_id')->nullable();
                 $table->tinyInteger('display_type')->default(1);
@@ -31,7 +30,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['menu_id', 'is_active', 'code'], 'temple_heroes_idx');
+                $table->index(['menu_id', 'is_active'], 'temple_heroes_idx');
                 $table->foreign('menu_id', 'fk_temple_heroes_menu')->references('id')->on('temple_menus')->onUpdate('cascade')->onDelete('set null');
             });
         }

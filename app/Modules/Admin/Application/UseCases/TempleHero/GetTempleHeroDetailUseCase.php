@@ -14,8 +14,8 @@ class GetTempleHeroDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleHeroEntity
+    public function execute(int $id): TempleHeroEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

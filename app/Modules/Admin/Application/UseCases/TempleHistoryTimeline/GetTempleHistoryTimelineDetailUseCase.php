@@ -14,8 +14,8 @@ class GetTempleHistoryTimelineDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleHistoryTimelineEntity
+    public function execute(int $id): TempleHistoryTimelineEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

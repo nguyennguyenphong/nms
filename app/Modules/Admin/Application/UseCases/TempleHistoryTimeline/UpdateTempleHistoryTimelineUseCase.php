@@ -15,12 +15,11 @@ class UpdateTempleHistoryTimelineUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleHistoryTimelineEntity
+    public function execute(int $id, array $data): TempleHistoryTimelineEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleHistoryTimelineEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             history_year: isset($data['history_year']) ? $data['history_year'] : $existing->getHistoryYear(),
             history_timeline_name: isset($data['history_timeline_name']) ? $data['history_timeline_name'] : $existing->getHistoryTimelineName(),
             description: isset($data['description']) ? $data['description'] : $existing->getDescription(),

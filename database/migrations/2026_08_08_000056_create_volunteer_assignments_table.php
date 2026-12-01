@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('volunteer_assignments')) {
             Schema::create('volunteer_assignments', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('team_id');
                 $table->unsignedBigInteger('event_id')->nullable()->comment('FK to temple_events.id, nullable for recurring/non-event duties');

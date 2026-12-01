@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('activity_logs')) {
             Schema::create('activity_logs', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('user_id')->nullable()->comment('NULL for system/automated actions');
                 $table->string('action', 100)->comment('create, read, update, delete, approve...');
                 $table->string('model_type', 100)->comment('e.g. temple_news, temple_events, users');

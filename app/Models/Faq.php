@@ -13,7 +13,6 @@ class Faq extends Model
     protected $table = 'faqs';
 
     protected $fillable = [
-        'code',
         'category',
         'question',
         'answer',

@@ -19,7 +19,6 @@ class CreateRoleUseCase
     public function execute(array $data): RoleEntity
     {
         $entity = RoleEntity::create(
-            code: (string) Str::uuid7(),
             role_name: isset($data['role_name']) ? $data['role_name'] : null,
             description: isset($data['description']) ? $data['description'] : null,
             is_system: isset($data['is_system']) ? $data['is_system'] : null,

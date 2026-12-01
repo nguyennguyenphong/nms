@@ -15,12 +15,11 @@ class UpdateVolunteerTeamUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): VolunteerTeamEntity
+    public function execute(int $id, array $data): VolunteerTeamEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = VolunteerTeamEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             team_name: isset($data['team_name']) ? $data['team_name'] : $existing->getTeamName(),
             description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
             leader_id: isset($data['leader_id']) ? $data['leader_id'] : $existing->getLeaderId(),

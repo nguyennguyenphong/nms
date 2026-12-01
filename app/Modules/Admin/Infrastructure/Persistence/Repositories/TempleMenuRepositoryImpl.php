@@ -33,7 +33,6 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
     public function create(TempleMenuEntity $entity): TempleMenuEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'title' => $entity->getTitle(),
             'slug' => $entity->getSlug(),
             'link' => $entity->getLink(),
@@ -55,11 +54,11 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleMenuEntity
+    public function findById(int $id): TempleMenuEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleMenu not found by code: '.$code);
+            throw new NotFoundException('TempleMenu not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -67,7 +66,7 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
 
     public function update(TempleMenuEntity $entity): TempleMenuEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'title' => $entity->getTitle(),
             'slug' => $entity->getSlug(),
@@ -90,9 +89,9 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleMenu with identifier not found');
         }
@@ -106,7 +105,6 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
 
         return new TempleMenuEntity(
             id: $m->id,
-            code: $m->code,
             title: $title, // Dùng biến đã xử lý thành string
             slug: $m->slug,
             link: $m->link,
@@ -127,9 +125,7 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator->username ?? null,
-            created_code: $m->creator->code ?? null,
             updated_name: $m->updater->username ?? null,
-            updated_code: $m->updater->code ?? null
         );
     }
 
@@ -141,7 +137,12 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%")
                     ->orWhere('link', 'like', "%{$search}%");
@@ -153,7 +154,7 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'code', 'title', 'slug', 'link', 'display_order',
+            'id', 'id', 'title', 'slug', 'link', 'display_order',
             'depth', 'guard_name', 'visibility', 'type', 'is_active',
             'is_system', 'created_at', 'updated_at',
         ];

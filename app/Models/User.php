@@ -18,7 +18,6 @@ use Illuminate\Support\Carbon;
  * Class User
  *
  * @property int $id
- * @property string $code
  * @property string $username
  * @property string $email
  * @property string $phone
@@ -60,7 +59,6 @@ class User extends Authenticatable implements QrCodeable
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'username',
         'email',
         'phone',
@@ -163,7 +161,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function hasRole(string $role): bool
     {
-        return $this->roles->contains('code', $role) || $this->roles->contains('role_name', $role);
+        return $this->roles->contains('id', $role) || $this->roles->contains('role_name', $role);
     }
 
     /**
@@ -171,7 +169,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function hasAnyRole(array $roles): bool
     {
-        return $this->roles->pluck('code')
+        return $this->roles->pluck('id')
             ->merge($this->roles->pluck('role_name'))
             ->intersect($roles)
             ->isNotEmpty();
@@ -186,9 +184,17 @@ class User extends Authenticatable implements QrCodeable
             return true;
         }
 
+        $parts = explode('.', $permission, 2);
+        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+            return false;
+        }
+
+        [$resource, $action] = $parts;
+
         return $this->roles()->where('role.is_active', true)
-            ->whereHas('permissions', function ($query) use ($permission) {
-                $query->where('permissions.code', $permission)
+            ->whereHas('permissions', function ($query) use ($resource, $action) {
+                $query->where('permissions.resource', $resource)
+                    ->where('permissions.action', $action)
                     ->where('permissions.is_active', true);
             })->exists();
     }
@@ -237,7 +243,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function qrCodeIdentifier(): string
     {
-        return $this->code;
+        return $this->id;
     }
 
     /**
@@ -247,7 +253,7 @@ class User extends Authenticatable implements QrCodeable
     public function qrCodePayload(): string
     {
         return route('profile.index', [
-            'code' => $this->code,
+            'id' => $this->id,
         ]);
     }
 
@@ -264,9 +270,6 @@ class User extends Authenticatable implements QrCodeable
         parent::boot();
 
         static::creating(function ($model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

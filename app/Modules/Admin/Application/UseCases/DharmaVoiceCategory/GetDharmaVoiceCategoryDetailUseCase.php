@@ -14,8 +14,8 @@ class GetDharmaVoiceCategoryDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): DharmaVoiceCategoryEntity
+    public function execute(int $id): DharmaVoiceCategoryEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

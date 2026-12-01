@@ -13,8 +13,8 @@ class DeleteTempleNewsUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): bool
+    public function execute(int $id): bool
     {
-        return $this->service->delete($code);
+        return $this->service->delete($id);
     }
 }

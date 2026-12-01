@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Eloquent model representing the personal_access_tokens table (API tokens).
  *
  * @property int $id
- * @property string $code
  * @property string $tokenable_type
  * @property int $tokenable_id
  * @property string $name
@@ -47,7 +46,6 @@ class PersonalAccessToken extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'tokenable_type',
         'tokenable_id',
         'name',
@@ -64,9 +62,6 @@ class PersonalAccessToken extends Model
     protected static function booted(): void
     {
         static::creating(function (self $model): void {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 

@@ -18,7 +18,6 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
 
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $name,
         public readonly ?string $description,
         public readonly ?string $channel,
@@ -35,9 +34,7 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code,
         public readonly ?string $slug = null
     ) {
         $this->channel_label = match ($this->channel) {
@@ -58,7 +55,6 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             name: $entity->getName(),
             description: $entity->getDescription(),
             channel: $entity->getChannel(),
@@ -75,9 +71,7 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode(),
             slug: $entity->getSlug()
         );
     }
@@ -88,8 +82,8 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'detail_url' => $this->code ? route('admin.temple-notification-template.detail', $this->code) : '',
-            'delete_url' => $this->code ? route('admin.temple-notification-template.delete', $this->code) : '',
+            'detail_url' => $this->id ? route('admin.temple-notification-template.detail', $this->id) : '',
+            'delete_url' => $this->id ? route('admin.temple-notification-template.delete', $this->id) : '',
             default => null,
         };
     }
@@ -110,8 +104,8 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
     public function toArray(): array
     {
         return array_merge(get_object_vars($this), [
-            'detail_url' => $this->code ? route('admin.temple-notification-template.detail', $this->code) : '',
-            'delete_url' => $this->code ? route('admin.temple-notification-template.delete', $this->code) : '',
+            'detail_url' => $this->id ? route('admin.temple-notification-template.detail', $this->id) : '',
+            'delete_url' => $this->id ? route('admin.temple-notification-template.delete', $this->id) : '',
         ]);
     }
 

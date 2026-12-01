@@ -31,7 +31,6 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
     {
         $model = $this->model->create([
             'model_id' => $entity->getModelId(),
-            'code' => $entity->getCode(),
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
             'type' => $entity->getType(),
@@ -49,11 +48,11 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         return $this->mapToEntity($model->load('model'));
     }
 
-    public function findByCode(string $code): ExportTemplateEntity
+    public function findById(int $id): ExportTemplateEntity
     {
-        $model = $this->model->query()->with(['model', 'creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['model', 'creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('ExportTemplate not found by code: '.$code);
+            throw new NotFoundException('ExportTemplate not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -61,7 +60,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
 
     public function update(ExportTemplateEntity $entity): ExportTemplateEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'model_id' => $entity->getModelId(),
             'name' => $entity->getName(),
@@ -81,9 +80,9 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         return $this->mapToEntity($model->load('model'));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('ExportTemplate identifier not found');
         }
@@ -146,7 +145,6 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
     {
         return new ExportTemplateEntity(
             id: $m->id,
-            code: $m->code,
             name: $m->name,
             slug: $m->slug,
             type: $m->type,
@@ -166,7 +164,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
             updated_name: $m->updater?->username ?? $m->updater?->name,
             model_id: $m->model_id,
             model_name: $m->model?->model_name,
-            model_display_name: $m->model?->display_name ?? $m->model?->code
+            model_display_name: $m->model?->display_name ?? $m->model?->id
         );
     }
 }

@@ -14,8 +14,8 @@ class GetEventRegistrationDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): EventRegistrationEntity
+    public function execute(int $id): EventRegistrationEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

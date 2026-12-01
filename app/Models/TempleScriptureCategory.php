@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * Class TempleScriptureCategory
  *
  * @property int $id
- * @property string $code Unique code for the scripture category, used for internal reference
+ * @property int $id Unique code for the scripture category, used for internal reference
  * @property string $scripture_category_name
  * @property string $slug
  * @property string|null $description
@@ -48,7 +48,6 @@ class TempleScriptureCategory extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'parent_id',
         'scripture_category_name',
         'slug',
@@ -155,9 +154,6 @@ class TempleScriptureCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->scripture_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->scripture_category_name);

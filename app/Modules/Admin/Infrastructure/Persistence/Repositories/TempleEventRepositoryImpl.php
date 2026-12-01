@@ -35,7 +35,6 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     public function create(TempleEventEntity $entity): TempleEventEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode() ?: null,
             'event_category_id' => $entity->getEventCategoryId(),
             'title' => $entity->getTitle(),
             'slug' => $entity->getSlug(),
@@ -68,15 +67,15 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleEventEntity
+    public function findById(int $id): TempleEventEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleEvent not found by code: '.$code);
+            throw new NotFoundException('TempleEvent not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -86,11 +85,11 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleEvent not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleEvent not found by code: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -146,11 +145,11 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleEvent with identifier not found: '.$code);
+            throw new NotFoundException('TempleEvent with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -167,7 +166,12 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
             $query->where(function ($q) use ($search, $rawSearch) {
                 // 1. Direct text columns
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -190,7 +194,12 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
                 // 3. Category relationship (Mã danh mục, Tên danh mục)
                 $q->orWhereHas('category', function ($categoryQuery) use ($search) {
-                    $categoryQuery->where('code', 'like', $search)
+                    $categoryQuery->where(function ($idQuery) use ($search): void {
+                        $searchId = trim((string) $search, '%');
+                        if (is_numeric($searchId)) {
+                            $idQuery->where('id', (int) $searchId);
+                        }
+                    })
                         ->orWhere('event_category_name', 'like', $search)
                         ->orWhere('slug', 'like', $search);
                 });
@@ -233,14 +242,24 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 // 7. Date format variations (d-m-Y, d-m-Y, d/m, m/Y, d-m-Y H:i)
@@ -284,7 +303,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'title', 'location', 'event_type', 'start_date', 'end_date', 'status', 'view_count', 'created_by', 'updated_by', 'created_at', 'updated_at',
+            'id', 'id', 'title', 'location', 'event_type', 'start_date', 'end_date', 'status', 'view_count', 'created_by', 'updated_by', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -307,7 +326,6 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
         return new TempleEventEntity(
             id: $m->id,
-            code: $m->code,
             event_category_id: $m->event_category_id,
             title: $m->title,
             slug: $m->slug,
@@ -340,7 +358,6 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             created_name: $m->creator?->username ?? $m->creator?->name,
             updated_name: $m->updater?->username ?? $m->updater?->name,
             category_name: $m->category?->event_category_name,
-            category_code: $m->category?->code
         );
     }
 

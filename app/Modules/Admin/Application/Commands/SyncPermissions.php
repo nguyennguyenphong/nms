@@ -3,7 +3,6 @@
 namespace App\Modules\Admin\Application\Commands;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class SyncPermissions
 {
@@ -23,30 +22,29 @@ class SyncPermissions
     public function execute(): int
     {
         return DB::transaction(function () {
-            $existing = DB::table('permissions')->pluck('name')->toArray();
             $inserted = 0;
 
             foreach ($this->tables as $resource => $resourceName) {
                 foreach ($this->actions as $action => $actionName) {
 
-                    $name = "{$resource}.{$action}";
+                    $exists = DB::table('permissions')
+                        ->where('resource', $resource)
+                        ->where('action', $action)
+                        ->exists();
 
-                    if (in_array($name, $existing)) {
-                        continue;
-                    }
-
-                    DB::table('permissions')->insert([
-                        'permission_code' => Str::uuid7(),
-                        'name' => $name,
-                        'display_name' => "{$actionName} {$resourceName}",
-                        'description' => "{$actionName} {$resourceName}",
+                    DB::table('permissions')->updateOrInsert([
                         'resource' => $resource,
                         'action' => $action,
+                    ], [
+                        'permission_name' => "{$resource}.{$action}",
+                        'description' => "{$actionName} {$resourceName}",
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
 
-                    $inserted++;
+                    if (! $exists) {
+                        $inserted++;
+                    }
                 }
             }
 

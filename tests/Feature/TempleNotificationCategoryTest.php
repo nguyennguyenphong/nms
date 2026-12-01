@@ -15,7 +15,6 @@ beforeEach(function () {
 
 test('confirm delete page previews campaigns and child categories', function () {
     $category = TempleNotificationCategory::create([
-        'code' => 'TNC-PARENT-001',
         'notification_category_name' => 'Danh mục cha',
         'display_order' => 1,
         'is_active' => true,
@@ -23,7 +22,6 @@ test('confirm delete page previews campaigns and child categories', function () 
     ]);
 
     $childCategory = TempleNotificationCategory::create([
-        'code' => 'TNC-CHILD-001',
         'parent_id' => $category->id,
         'notification_category_name' => 'Danh mục con',
         'display_order' => 2,
@@ -32,7 +30,6 @@ test('confirm delete page previews campaigns and child categories', function () 
     ]);
 
     $template = TempleNotificationTemplate::create([
-        'code' => 'TMPL-CATEGORY-001',
         'name' => 'Template',
         'subject' => 'Tiêu đề',
         'channel' => 'email',
@@ -41,7 +38,6 @@ test('confirm delete page previews campaigns and child categories', function () 
     ]);
 
     TempleNotificationCampaign::create([
-        'code' => 'TNC-CAMPAIGN-001',
         'notification_category_id' => $category->id,
         'template_id' => $template->id,
         'title' => 'Chiến dịch trong danh mục',
@@ -51,7 +47,7 @@ test('confirm delete page previews campaigns and child categories', function () 
         'status' => 'draft',
     ]);
 
-    $response = $this->get(route('admin.temple-notification-category.confirmDelete', $category->code));
+    $response = $this->get(route('admin.temple-notification-category.confirmDelete', $category->id));
 
     $response->assertOk()
         ->assertSee('Chiến dịch trong danh mục')
@@ -62,7 +58,6 @@ test('confirm delete page previews campaigns and child categories', function () 
 
 test('create and edit forms offer only eligible parent categories', function () {
     $root = TempleNotificationCategory::create([
-        'code' => 'TNC-PARENT-003',
         'notification_category_name' => 'Danh mục gốc',
         'display_order' => 1,
         'is_active' => true,
@@ -70,7 +65,6 @@ test('create and edit forms offer only eligible parent categories', function () 
     ]);
 
     $child = TempleNotificationCategory::create([
-        'code' => 'TNC-CHILD-003',
         'parent_id' => $root->id,
         'notification_category_name' => 'Danh mục cấp hai',
         'display_order' => 2,
@@ -79,7 +73,6 @@ test('create and edit forms offer only eligible parent categories', function () 
     ]);
 
     TempleNotificationCategory::create([
-        'code' => 'TNC-GRANDCHILD-003',
         'parent_id' => $child->id,
         'notification_category_name' => 'Danh mục cấp ba',
         'display_order' => 3,
@@ -88,7 +81,6 @@ test('create and edit forms offer only eligible parent categories', function () 
     ]);
 
     $otherRoot = TempleNotificationCategory::create([
-        'code' => 'TNC-PARENT-004',
         'notification_category_name' => 'Danh mục gốc khác',
         'display_order' => 4,
         'is_active' => true,
@@ -96,7 +88,6 @@ test('create and edit forms offer only eligible parent categories', function () 
     ]);
 
     TempleNotificationCategory::create([
-        'code' => 'TNC-HIDDEN-003',
         'notification_category_name' => 'Danh mục đang ẩn',
         'display_order' => 5,
         'is_active' => false,
@@ -109,7 +100,7 @@ test('create and edit forms offer only eligible parent categories', function () 
             return collect($categories)->pluck('id')->all() === [$root->id, $child->id, $otherRoot->id];
         });
 
-    $this->get(route('admin.temple-notification-category.detail', $root->code))
+    $this->get(route('admin.temple-notification-category.detail', $root->id))
         ->assertOk()
         ->assertViewHas('parentCategories', function ($categories) use ($otherRoot) {
             return collect($categories)->pluck('id')->all() === [$otherRoot->id];
@@ -131,7 +122,6 @@ test('category forms render the shared Bootstrap icon picker with common icons',
 
 test('delete soft deletes category campaigns and detaches child categories', function () {
     $category = TempleNotificationCategory::create([
-        'code' => 'TNC-PARENT-002',
         'notification_category_name' => 'Danh mục cần xóa',
         'display_order' => 1,
         'is_active' => true,
@@ -139,7 +129,6 @@ test('delete soft deletes category campaigns and detaches child categories', fun
     ]);
 
     $childCategory = TempleNotificationCategory::create([
-        'code' => 'TNC-CHILD-002',
         'parent_id' => $category->id,
         'notification_category_name' => 'Danh mục giữ lại',
         'display_order' => 2,
@@ -148,7 +137,6 @@ test('delete soft deletes category campaigns and detaches child categories', fun
     ]);
 
     $template = TempleNotificationTemplate::create([
-        'code' => 'TMPL-CATEGORY-002',
         'name' => 'Template',
         'subject' => 'Tiêu đề',
         'channel' => 'email',
@@ -157,7 +145,6 @@ test('delete soft deletes category campaigns and detaches child categories', fun
     ]);
 
     $campaign = TempleNotificationCampaign::create([
-        'code' => 'TNC-CAMPAIGN-002',
         'notification_category_id' => $category->id,
         'template_id' => $template->id,
         'title' => 'Chiến dịch cần xóa mềm',
@@ -167,7 +154,7 @@ test('delete soft deletes category campaigns and detaches child categories', fun
         'status' => 'draft',
     ]);
 
-    $response = $this->delete(route('admin.temple-notification-category.delete', $category->code));
+    $response = $this->delete(route('admin.temple-notification-category.delete', $category->id));
 
     $response->assertRedirect(route('admin.temple-notification-category.index'));
     $this->assertSoftDeleted('temple_notification_categories', ['id' => $category->id]);

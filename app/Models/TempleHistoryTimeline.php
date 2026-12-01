@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $history_year
- * @property string $code Unique code for the history timeline
+ * @property int $id Unique code for the history timeline
  * @property string $history_timeline_name
  * @property string $description
  * @property bool $is_active
@@ -48,7 +48,6 @@ class TempleHistoryTimeline extends Model
      */
     protected $fillable = [
         'history_year',
-        'code',
         'history_timeline_name',
         'description',
         'is_active',

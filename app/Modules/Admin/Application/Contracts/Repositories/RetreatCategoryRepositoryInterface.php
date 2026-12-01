@@ -12,11 +12,11 @@ interface RetreatCategoryRepositoryInterface
 
     public function create(RetreatCategoryEntity $entity): RetreatCategoryEntity;
 
-    public function findByCode(string $code): RetreatCategoryEntity;
+    public function findById(int $id): RetreatCategoryEntity;
 
     public function update(RetreatCategoryEntity $entity): RetreatCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

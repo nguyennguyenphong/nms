@@ -12,11 +12,11 @@ interface MonasticRepositoryInterface
 
     public function create(MonasticEntity $entity): MonasticEntity;
 
-    public function findByCode(string $code): MonasticEntity;
+    public function findById(int $id): MonasticEntity;
 
     public function update(MonasticEntity $entity): MonasticEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

@@ -44,9 +44,8 @@ class PermissionModelSeeder extends Seeder
 
                     $permissionModelInstance = new PermissionModel;
 
-                    // Dùng Eloquent create() để tự động kích hoạt hàm boot() và generate_external_code() trong Model
+                    // Resolve the permission through its resource and action.
                     PermissionModel::create([
-                        'code' => generate_external_code($permissionModelInstance, 'code'),
                         'model_id' => $model->id,
                         'permission_id' => $permissionId,
                         'is_active' => 1,

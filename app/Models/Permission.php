@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Class Permission
  *
  * @property int $id
- * @property string $code
  * @property string $permission_name
  * @property string $display_name
  * @property string|null $description
@@ -47,7 +46,6 @@ class Permission extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'permission_name',
         'display_name',
         'description',
@@ -139,9 +137,6 @@ class Permission extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

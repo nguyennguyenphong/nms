@@ -70,7 +70,7 @@ abstract class SocialAuthService
 
         // 3. Create completely new user account if nothing found
         return $this->userRepository->create([
-            'code' => Str::uuid7(),
+            'id' => Str::uuid7(),
             'username' => $socialUser->getName() ?? explode('@', $email)[0],
             'email' => $email,
             $providerIdField => $socialUser->getId(),

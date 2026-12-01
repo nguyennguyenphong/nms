@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Class Monastic
  *
  * @property int $id
- * @property string $code
  * @property int $version
  * @property string $dharma_name
  * @property string|null $full_name
@@ -63,7 +62,6 @@ class Monastic extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'version',
         'dharma_name',
         'full_name',
@@ -222,9 +220,6 @@ class Monastic extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

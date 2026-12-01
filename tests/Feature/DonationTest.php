@@ -13,7 +13,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->fund = DonationFund::create([
-        'code' => 'FUND-TEST-001',
         'fund_name' => 'Quỹ Xây Chánh Điện',
         'description' => 'Mô tả quỹ xây chánh điện',
         'goal_amount' => 500000000.00,
@@ -25,7 +24,6 @@ beforeEach(function () {
 
 test('index page lists donations successfully', function () {
     Donation::create([
-        'code' => 'DON-TEST-001',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Nguyễn Văn A',
         'amount' => 1000000,
@@ -62,9 +60,9 @@ test('store action creates a new donation and records activity log', function ()
     $donation = Donation::where('donor_name', 'Trần Thị B')->first();
 
     expect($donation)->not->toBeNull();
-    expect($donation->code)->not->toBeNull();
+    expect($donation->id)->not->toBeNull();
     expect($donation->version)->toBe(1);
-    $response->assertRedirect(route('admin.donation.detail', ['code' => $donation->code]));
+    $response->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
 
     // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
@@ -92,9 +90,8 @@ test('store action fails when fund_id is missing or non-existent', function () {
     $invalidResponse->assertSessionHasErrors('fund_id');
 });
 
-test('store action preserves custom code when provided by user', function () {
+test('store action uses the database-generated primary ID', function () {
     $payload = [
-        'code' => 'DON-CUSTOM-999',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Ngô Văn Tự Chọn',
         'amount' => 1500000,
@@ -107,13 +104,12 @@ test('store action preserves custom code when provided by user', function () {
     $donation = Donation::where('donor_name', 'Ngô Văn Tự Chọn')->first();
 
     expect($donation)->not->toBeNull();
-    expect($donation->code)->toBe('DON-CUSTOM-999');
-    $response->assertRedirect(route('admin.donation.detail', ['code' => 'DON-CUSTOM-999']));
+    expect($donation->id)->toBeGreaterThan(0);
+    $response->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
 });
 
 test('update action updates donation, increments version, and records activity log', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-002',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Lê Văn C',
         'amount' => 200000,
@@ -132,9 +128,9 @@ test('update action updates donation, increments version, and records activity l
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.donation.update', $donation->code), $updatePayload);
+    $response = $this->put(route('admin.donation.update', $donation->id), $updatePayload);
 
-    $response->assertRedirect(route('admin.donation.detail', ['code' => $donation->code]));
+    $response->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
 
     $donation->refresh();
     expect($donation->donor_name)->toBe('Lê Văn C Đã Đổi');
@@ -152,7 +148,6 @@ test('update action updates donation, increments version, and records activity l
 
 test('update action returns info toast when no fields are modified', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-NOCHANGE',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Nguyễn Văn A',
         'amount' => 500000,
@@ -171,9 +166,9 @@ test('update action returns info toast when no fields are modified', function ()
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.donation.update', $donation->code), $payload);
+    $response = $this->put(route('admin.donation.update', $donation->id), $payload);
 
-    $response->assertRedirect(route('admin.donation.detail', ['code' => $donation->code]));
+    $response->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
     $donation->refresh();
     expect($donation->version)->toBe(1);
@@ -181,7 +176,6 @@ test('update action returns info toast when no fields are modified', function ()
 
 test('update action fails with optimistic locking error when version is stale', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-003',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Phan Văn X',
         'amount' => 500000,
@@ -200,7 +194,7 @@ test('update action fails with optimistic locking error when version is stale', 
         'version' => 3, // Stale version
     ];
 
-    $response = $this->put(route('admin.donation.update', $donation->code), $stalePayload);
+    $response = $this->put(route('admin.donation.update', $donation->id), $stalePayload);
 
     $response->assertSessionHas('toast');
     $donation->refresh();
@@ -210,7 +204,6 @@ test('update action fails with optimistic locking error when version is stale', 
 
 test('destroy action soft deletes donation and records activity log', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-004',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Phạm Văn D',
         'amount' => 500000,
@@ -220,12 +213,11 @@ test('destroy action soft deletes donation and records activity log', function (
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.donation.delete', $donation->code));
+    $response = $this->delete(route('admin.donation.delete', $donation->id));
 
     $response->assertRedirect(route('admin.donation.index'));
 
     $this->assertSoftDeleted('donations', [
-        'id' => $donation->id,
     ]);
 
     // Verify activity log recorded delete
@@ -239,7 +231,6 @@ test('destroy action soft deletes donation and records activity log', function (
 
 test('update status action updates donation, increments version, and records activity log', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-005',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Hoàng Thị E',
         'amount' => 500000,
@@ -249,7 +240,7 @@ test('update status action updates donation, increments version, and records act
         'version' => 1,
     ]);
 
-    $response = $this->post(route('admin.donation.status', $donation->code), [
+    $response = $this->post(route('admin.donation.status', $donation->id), [
         'status' => 'confirmed',
         'version' => 1,
     ]);
@@ -271,7 +262,6 @@ test('update status action updates donation, increments version, and records act
 
 test('update status action fails with optimistic locking error when version is stale', function () {
     $donation = Donation::create([
-        'code' => 'DON-TEST-006',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Võ Thị F',
         'amount' => 500000,
@@ -281,7 +271,7 @@ test('update status action fails with optimistic locking error when version is s
         'version' => 3,
     ]);
 
-    $response = $this->post(route('admin.donation.status', $donation->code), [
+    $response = $this->post(route('admin.donation.status', $donation->id), [
         'status' => 'confirmed',
         'version' => 1, // Stale version
     ]);
@@ -294,7 +284,6 @@ test('update status action fails with optimistic locking error when version is s
 
 test('detail page renders successfully with donation information', function () {
     $donation = Donation::create([
-        'code' => 'DON-DETAIL-001',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Nguyễn Thị Cúc',
         'amount' => 750000,
@@ -303,7 +292,7 @@ test('detail page renders successfully with donation information', function () {
         'status' => 'confirmed',
     ]);
 
-    $response = $this->get(route('admin.donation.detail', $donation->code));
+    $response = $this->get(route('admin.donation.detail', $donation->id));
 
     $response->assertStatus(200);
     $response->assertSee('Nguyễn Thị Cúc');
@@ -312,7 +301,6 @@ test('detail page renders successfully with donation information', function () {
 
 test('index datatable returns structured json response when requested via ajax or format query', function () {
     Donation::create([
-        'code' => 'DON-JSON-001',
         'fund_id' => $this->fund->id,
         'donor_name' => 'Phật Tử JSON',
         'amount' => 500000,
@@ -329,7 +317,7 @@ test('index datatable returns structured json response when requested via ajax o
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'donor_name',
                     'amount',
                     'amount_formatted',

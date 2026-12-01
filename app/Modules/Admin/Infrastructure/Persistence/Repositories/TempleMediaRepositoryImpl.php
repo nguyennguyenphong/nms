@@ -31,7 +31,6 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
     public function create(TempleMediaEntity $entity): TempleMediaEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'folder_id' => $entity->getFolderId(),
             'disk' => $entity->getDisk(),
             'path' => $entity->getPath(),
@@ -58,11 +57,11 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleMediaEntity
+    public function findById(int $id): TempleMediaEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleMedia not found by code: '.$code);
+            throw new NotFoundException('TempleMedia not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -70,7 +69,7 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
 
     public function update(TempleMediaEntity $entity): TempleMediaEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'folder_id' => $entity->getFolderId(),
             'disk' => $entity->getDisk(),
@@ -98,9 +97,9 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleMedia with identifier not found');
         }
@@ -115,7 +114,12 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', "%{$search}%")
                     ->orWhere('original_name', 'like', "%{$search}%");
             });
@@ -129,7 +133,7 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'title', 'size', 'created_at', 'updated_at',
+            'id', 'id', 'title', 'size', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -147,7 +151,6 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
     {
         return new TempleMediaEntity(
             id: $m->id,
-            code: $m->code,
             folder_id: $m->folder_id,
             disk: $m->disk,
             path: $m->path,

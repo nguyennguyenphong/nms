@@ -99,7 +99,7 @@ class TempleNewsCategoryController extends Controller
             $entity = $this->createTempleNewsCategoryUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-news-category.detail', $entity->getCode())
+                ->route('admin.temple-news-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục tin tức thành công.',
@@ -124,10 +124,10 @@ class TempleNewsCategoryController extends Controller
     /**
      * Display the specified temple news category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($id);
             $viewModel = TempleNewsCategoryViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-news-category.show', [
@@ -155,15 +155,15 @@ class TempleNewsCategoryController extends Controller
     /**
      * Update the specified temple news category in storage with optimistic locking (PUT).
      */
-    public function update(TempleNewsCategoryRequest $request, string $code): RedirectResponse
+    public function update(TempleNewsCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateTempleNewsCategoryUseCase->execute($code, $data);
+            $result = $this->updateTempleNewsCategoryUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-news-category.detail', $code)
+                    ->route('admin.temple-news-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -171,7 +171,7 @@ class TempleNewsCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-news-category.detail', $code)
+                ->route('admin.temple-news-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục tin tức thành công.',
@@ -213,15 +213,15 @@ class TempleNewsCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the news category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($id);
             $viewModel = TempleNewsCategoryViewModel::fromEntity($entity);
 
             $news = TempleNews::query()
                 ->where('category_id', $entity->getId())
-                ->get(['title', 'code']);
+                ->get(['title', 'id']);
 
             return view('pages.admin.temple-news-category.delete', [
                 'item' => $viewModel,
@@ -248,10 +248,10 @@ class TempleNewsCategoryController extends Controller
     /**
      * Soft delete the specified news category (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleNewsCategoryUseCase->execute($code);
+            $this->deleteTempleNewsCategoryUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-news-category.index')

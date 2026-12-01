@@ -56,7 +56,6 @@ class EmailSubscriber extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'email',
         'name',
         'phone',

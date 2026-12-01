@@ -19,7 +19,6 @@ class CreateVolunteerAssignmentUseCase
     public function execute(array $data): VolunteerAssignmentEntity
     {
         $entity = VolunteerAssignmentEntity::create(
-            code: (string) Str::uuid7(),
             team_id: isset($data['team_id']) ? $data['team_id'] : null,
             event_id: isset($data['event_id']) ? $data['event_id'] : null,
             buddhist_id: isset($data['buddhist_id']) ? $data['buddhist_id'] : null,

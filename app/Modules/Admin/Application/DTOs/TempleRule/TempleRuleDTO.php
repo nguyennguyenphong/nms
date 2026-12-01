@@ -6,7 +6,6 @@ namespace App\Modules\Admin\Application\DTOs\TempleRule;
 class TempleRuleDTO
 {
     public function __construct(
-        public readonly string $code,
         public readonly string $motto,
         public readonly ?string $description,
         public readonly string $preamble,
@@ -28,7 +27,6 @@ class TempleRuleDTO
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            code: (string) ($data['code'] ?? ''),
             motto: (string) ($data['motto'] ?? ''),
             description: isset($data['description']) ? (string) $data['description'] : null,
             preamble: (string) ($data['preamble'] ?? ''),
@@ -40,7 +38,9 @@ class TempleRuleDTO
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1, // Mặc định kích hoạt nếu không truyền
             display_order: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             created_by: $userId,
-            updated_by: $userId, operation: 'create');
+            updated_by: $userId,
+            operation: 'create'
+        );
     }
 
     /** Build the DTO for the update workflow. */
@@ -48,7 +48,6 @@ class TempleRuleDTO
     {
         return new self(
             id: $id,
-            code: (string) ($data['code'] ?? ''),
             motto: (string) ($data['motto'] ?? ''),
             description: isset($data['description']) ? (string) $data['description'] : null,
             preamble: (string) ($data['preamble'] ?? ''),
@@ -60,7 +59,9 @@ class TempleRuleDTO
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
             display_order: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId, operation: 'update');
+            updated_by: $userId,
+            operation: 'update'
+        );
     }
 
     public function toArray(): array
@@ -75,7 +76,6 @@ class TempleRuleDTO
     private function toCreateArray(): array
     {
         return [
-            'code' => $this->code,
             'motto' => $this->motto,
             'description' => $this->description,
             'preamble' => $this->preamble,
@@ -95,7 +95,6 @@ class TempleRuleDTO
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
             'motto' => $this->motto,
             'description' => $this->description,
             'preamble' => $this->preamble,

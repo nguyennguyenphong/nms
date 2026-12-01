@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Class TempleInfo
  *
  * @property int $id
- * @property string $code
  * @property string $slug
  * @property string $name
  * @property string $slogan
@@ -68,7 +67,6 @@ class TempleInfo extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'slug',
         'name',
         'slogan',
@@ -172,9 +170,6 @@ class TempleInfo extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->name)) {
                 $model->slug = generate_unique_slug($model, $model->name);

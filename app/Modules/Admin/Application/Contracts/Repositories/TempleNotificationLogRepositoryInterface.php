@@ -11,9 +11,9 @@ interface TempleNotificationLogRepositoryInterface
 
     public function create(TempleNotificationLogEntity $entity): TempleNotificationLogEntity;
 
-    public function findByCode(string $code): TempleNotificationLogEntity;
+    public function findById(int $id): TempleNotificationLogEntity;
 
     public function update(TempleNotificationLogEntity $entity): TempleNotificationLogEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

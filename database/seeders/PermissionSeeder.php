@@ -101,10 +101,9 @@ class PermissionSeeder extends Seeder
         // 3. Loop through resources and actions to compile the final dataset
         foreach ($this->tables as $resource => $displayName) {
             foreach ($this->actions as $action => $actionName) {
-                $permissionName = "{$resource}:{$action}";
+                $permissionName = "{$resource}.{$action}";
 
                 $permissions[] = [
-                    'code' => $permissionName, // Assigned to satisfy the required 'code' column
                     'permission_name' => $permissionName,
                     'description' => "Allows user to {$actionName} data within the {$displayName} module",
                     'resource' => $resource,

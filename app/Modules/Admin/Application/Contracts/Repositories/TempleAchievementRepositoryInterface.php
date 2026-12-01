@@ -11,9 +11,9 @@ interface TempleAchievementRepositoryInterface
 
     public function create(TempleAchievementEntity $entity): TempleAchievementEntity;
 
-    public function findByCode(string $code): TempleAchievementEntity;
+    public function findById(int $id): TempleAchievementEntity;
 
     public function update(TempleAchievementEntity $entity): TempleAchievementEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

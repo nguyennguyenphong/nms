@@ -8,7 +8,6 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly int $notification_category_id,
         public readonly ?int $template_id,
         public readonly string $title,
@@ -36,8 +35,6 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
         public readonly ?string $updated_by,
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
-        public readonly ?string $created_code,
-        public readonly ?string $updated_code,
         public readonly ?string $category_name,
         public readonly ?string $template_title
     ) {}
@@ -46,7 +43,6 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             notification_category_id: $entity->getNotificationCategoryId(),
             template_id: $entity->getTemplateId(),
             title: $entity->getTitle(),
@@ -74,8 +70,6 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
-            created_code: $entity->getCreatedCode(),
-            updated_code: $entity->getUpdatedCode(),
             category_name: $entity->getCategoryName(),
             template_title: $entity->getTemplateTitle()
         );
@@ -101,7 +95,7 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
             'scheduled_at_formatted' => format_datetime($this->scheduled_at),
-            'detail_url' => route('admin.temple-notification-campaign.detail', $this->code),
+            'detail_url' => route('admin.temple-notification-campaign.detail', $this->id),
         ]);
     }
 

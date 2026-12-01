@@ -86,10 +86,10 @@ class MediaFolderController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = MediaFolderViewModel::fromEntity($entity);
 
             $folders = $this->getAllUseCase->getAll();
@@ -107,11 +107,11 @@ class MediaFolderController extends Controller
         }
     }
 
-    public function update(MediaFolderRequest $request, string $code): RedirectResponse
+    public function update(MediaFolderRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $this->updateUseCase->execute($code, $data);
+            $this->updateUseCase->execute($id, $data);
 
             return redirect()->back()->with('toast', [
                 'type' => 'success',
@@ -125,10 +125,10 @@ class MediaFolderController extends Controller
         }
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = MediaFolderViewModel::fromEntity($entity);
 
             return view('pages.admin.media-folder.delete', [
@@ -142,10 +142,10 @@ class MediaFolderController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.media-folder.list')->with('toast', [
                 'type' => 'success',

@@ -6,7 +6,6 @@ use App\Modules\Admin\Domain\Exceptions\BusinessException;
 
 test('create temple news dto instantiates and serializes correctly', function () {
     $data = [
-        'code' => 'TNEWS-UNIT-001',
         'category_id' => 10,
         'title' => 'Phật Sự Tháng 11 Tại Chùa Long Khánh',
         'slug' => 'phat-su-thang-11',
@@ -21,7 +20,7 @@ test('create temple news dto instantiates and serializes correctly', function ()
 
     $dto = TempleNewsDTO::forCreate($data, 99);
 
-    expect($dto->code)->toBe('TNEWS-UNIT-001');
+    expect($dto->id)->toBeNull();
     expect($dto->category_id)->toBe(10);
     expect($dto->title)->toBe('Phật Sự Tháng 11 Tại Chùa Long Khánh');
     expect($dto->slug)->toBe('phat-su-thang-11');
@@ -57,9 +56,9 @@ test('update temple news dto handles version and image removal flags correctly',
         'version' => 3,
     ];
 
-    $dto = TempleNewsDTO::forUpdate($data, 'TNEWS-UNIT-002', 105);
+    $dto = TempleNewsDTO::forUpdate($data, 2, 105);
 
-    expect($dto->code)->toBe('TNEWS-UNIT-002');
+    expect($dto->id)->toBe(2);
     expect($dto->category_id)->toBe(15);
     expect($dto->title)->toBe('Thông Bạch Phật Đản PL.2568');
     expect($dto->slug)->toBe('thong-bach-phat-dan-pl2568');
@@ -71,7 +70,6 @@ test('update temple news dto handles version and image removal flags correctly',
 
 test('domain entity getters and validation work correctly', function () {
     $entity = TempleNewsEntity::create(
-        code: 'TNEWS-UNIT-003',
         category_id: 1,
         title: 'Lễ Đặt Đá Trùng Tu Chùa',
         slug: 'le-dat-da-trung-tu-chua',
@@ -90,7 +88,7 @@ test('domain entity getters and validation work correctly', function () {
         version: 1
     );
 
-    expect($entity->getCode())->toBe('TNEWS-UNIT-003');
+    expect($entity->getId())->toBe(0);
     expect($entity->getTitle())->toBe('Lễ Đặt Đá Trùng Tu Chùa');
     expect($entity->getSlug())->toBe('le-dat-da-trung-tu-chua');
     expect($entity->getSummary())->toBe('Tóm tắt lễ đặt đá');
@@ -102,7 +100,6 @@ test('domain entity getters and validation work correctly', function () {
 
 test('domain entity throws BusinessException on empty title, summary, or content', function () {
     expect(fn () => TempleNewsEntity::create(
-        code: 'TNEWS-ERR',
         category_id: 1,
         title: '',
         slug: 'test',
@@ -111,7 +108,6 @@ test('domain entity throws BusinessException on empty title, summary, or content
     ))->toThrow(BusinessException::class, 'Tiêu đề tin tức không được để trống');
 
     expect(fn () => TempleNewsEntity::create(
-        code: 'TNEWS-ERR',
         category_id: 1,
         title: 'Title',
         slug: 'test',
@@ -120,7 +116,6 @@ test('domain entity throws BusinessException on empty title, summary, or content
     ))->toThrow(BusinessException::class, 'Tóm tắt tin tức không được để trống');
 
     expect(fn () => TempleNewsEntity::create(
-        code: 'TNEWS-ERR',
         category_id: 1,
         title: 'Title',
         slug: 'test',

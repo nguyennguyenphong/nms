@@ -21,7 +21,6 @@ class TempleEventCategoryFactory extends Factory
         $name = fake()->unique()->words(3, true);
 
         return [
-            'code' => 'TEC-'.fake()->unique()->numerify('#####'),
             'slug' => Str::slug($name),
             'event_category_name' => ucfirst($name),
             'description' => fake()->sentence(),

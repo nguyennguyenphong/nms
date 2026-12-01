@@ -15,12 +15,11 @@ class UpdateTempleMenuUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleMenuEntity
+    public function execute(int $id, array $data): TempleMenuEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleMenuEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             title: isset($data['title']) ? $data['title'] : $existing->getTitle(),
             slug: isset($data['slug']) ? $data['slug'] : $existing->getSlug(),
             link: isset($data['link']) ? $data['link'] : $existing->getLink(),

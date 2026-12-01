@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('export_templates')) {
             Schema::create('export_templates', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('name', 255);
                 $table->string('slug', 255)->unique();
                 $table->string('type')->default('other');
@@ -30,7 +29,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active', 'type'], 'export_templates_idx');
+                $table->index(['is_active', 'type'], 'export_templates_idx');
             });
         }
     }

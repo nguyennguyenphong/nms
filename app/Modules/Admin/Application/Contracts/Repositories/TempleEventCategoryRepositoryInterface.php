@@ -13,11 +13,11 @@ interface TempleEventCategoryRepositoryInterface
 
     public function create(TempleEventCategoryEntity $entity): TempleEventCategoryEntity;
 
-    public function findByCode(string $code): TempleEventCategoryEntity;
+    public function findById(int $id): TempleEventCategoryEntity;
 
     public function update(TempleEventCategoryEntity $entity): TempleEventCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

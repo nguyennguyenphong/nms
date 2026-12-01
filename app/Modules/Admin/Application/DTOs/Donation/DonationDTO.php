@@ -29,7 +29,7 @@ class DonationDTO
         public readonly ?string $receipt_url,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -43,7 +43,7 @@ class DonationDTO
         $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
 
         $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
-        $code = ! empty($data['code']) ? trim((string) $data['code']) : null;
+        $id = ! empty($data['id']) ? trim((string) $data['id']) : null;
 
         return new self(
             fund_id: $fundId,
@@ -66,12 +66,12 @@ class DonationDTO
             receipt_url: ! empty($data['receipt_url']) ? trim((string) $data['receipt_url']) : null,
             created_by: $userId,
             updated_by: $userId,
-            code: $code,
+            id: $id,
             operation: 'create');
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         $isAnonymous = ! empty($data['is_anonymous']) ? 1 : 0;
         $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
@@ -81,7 +81,7 @@ class DonationDTO
         $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
 
         return new self(
-            code: $code,
+            id: $id,
             fund_id: $fundId,
             buddhist_id: ! empty($data['buddhist_id']) ? (int) $data['buddhist_id'] : null,
             donor_name: $donorName,
@@ -128,7 +128,7 @@ class DonationDTO
             'receipt_url' => $this->receipt_url,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
-            'code' => $this->code,
+            'id' => $this->id,
         ];
     }
 }

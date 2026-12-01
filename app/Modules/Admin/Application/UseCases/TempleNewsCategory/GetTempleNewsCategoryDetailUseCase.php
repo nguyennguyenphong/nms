@@ -11,8 +11,8 @@ class GetTempleNewsCategoryDetailUseCase
         protected TempleNewsCategoryService $service
     ) {}
 
-    public function execute(string $code): TempleNewsCategoryEntity
+    public function execute(int $id): TempleNewsCategoryEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

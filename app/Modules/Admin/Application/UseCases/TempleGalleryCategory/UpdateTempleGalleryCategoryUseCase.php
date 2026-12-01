@@ -13,10 +13,10 @@ class UpdateTempleGalleryCategoryUseCase
         protected TempleGalleryCategoryService $service
     ) {}
 
-    public function execute(string $code, array $data, ?int $userId = null): UpdateResult
+    public function execute(int $id, array $data, ?int $userId = null): UpdateResult
     {
         $userId ??= Auth::guard('admin')->id() ?? Auth::id();
-        $dto = TempleGalleryCategoryDTO::forUpdate($code, $data, $userId ? (int) $userId : null);
+        $dto = TempleGalleryCategoryDTO::forUpdate($id, $data, $userId ? (int) $userId : null);
 
         return $this->service->update($dto);
     }

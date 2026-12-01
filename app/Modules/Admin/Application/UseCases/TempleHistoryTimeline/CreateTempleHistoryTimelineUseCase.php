@@ -19,7 +19,6 @@ class CreateTempleHistoryTimelineUseCase
     public function execute(array $data): TempleHistoryTimelineEntity
     {
         $entity = TempleHistoryTimelineEntity::create(
-            code: (string) Str::uuid7(),
             history_year: isset($data['history_year']) ? $data['history_year'] : null,
             history_timeline_name: isset($data['history_timeline_name']) ? $data['history_timeline_name'] : null,
             description: isset($data['description']) ? $data['description'] : null,

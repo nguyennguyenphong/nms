@@ -44,7 +44,7 @@ test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, an
         'icon' => 'bi bi-megaphone',
         'version' => 3,
         'is_active' => 1,
-    ], 'test-code', 1);
+    ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('thong-bao-khoa-tu-cap-nhat');
     expect($dtoWithSlug->parent_id)->toBe(2);
@@ -55,7 +55,7 @@ test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, an
         'notification_category_name' => 'Thông báo Khóa tu Cập nhật',
         'slug' => '',
         'is_active' => 1,
-    ], 'test-code', 1);
+    ], 1, 1);
 
     expect($dtoWithoutSlug->slug)->toBeNull();
     expect($dtoWithoutSlug->version)->toBe(1);
@@ -63,13 +63,11 @@ test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, an
 
 test('notification category service rejects a parent at level three on create', function () {
     $root = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-ROOT-001',
         'notification_category_name' => 'Root',
         'is_active' => true,
         'display_order' => 1,
     ]);
     $child = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-CHILD-001',
         'parent_id' => $root->id,
         'notification_category_name' => 'Child',
         'is_active' => true,
@@ -99,13 +97,11 @@ test('notification category service rejects a parent at level three on create', 
 
 test('notification category service rejects self and descendant parents on update', function () {
     $root = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-ROOT-002',
         'notification_category_name' => 'Root',
         'is_active' => true,
         'display_order' => 1,
     ]);
     $child = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-CHILD-002',
         'parent_id' => $root->id,
         'notification_category_name' => 'Child',
         'is_active' => true,
@@ -120,7 +116,7 @@ test('notification category service rejects self and descendant parents on updat
         'parent_id' => $root->id,
         'is_active' => 1,
         'version' => 1,
-    ], $root->code, null);
+    ], $root->id, null);
 
     expect(fn () => $service->update($selfParentDto))
         ->toThrow(BusinessException::class, 'Không thể chọn chính danh mục này làm danh mục cha.');
@@ -130,7 +126,7 @@ test('notification category service rejects self and descendant parents on updat
         'parent_id' => $child->id,
         'is_active' => 1,
         'version' => 1,
-    ], $root->code, null);
+    ], $root->id, null);
 
     expect(fn () => $service->update($descendantParentDto))
         ->toThrow(BusinessException::class, 'Không thể chọn danh mục con làm danh mục cha.');
@@ -138,26 +134,22 @@ test('notification category service rejects self and descendant parents on updat
 
 test('notification category service rejects a move that would make its subtree exceed three levels', function () {
     $branch = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-BRANCH-001',
         'notification_category_name' => 'Branch',
         'is_active' => true,
         'display_order' => 1,
     ]);
     $branchChild = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-BRANCH-CHILD-001',
         'parent_id' => $branch->id,
         'notification_category_name' => 'Branch child',
         'is_active' => true,
         'display_order' => 2,
     ]);
     $targetRoot = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-TARGET-001',
         'notification_category_name' => 'Target root',
         'is_active' => true,
         'display_order' => 3,
     ]);
     $targetChild = TempleNotificationCategory::create([
-        'code' => 'TNC-UNIT-TARGET-CHILD-001',
         'parent_id' => $targetRoot->id,
         'notification_category_name' => 'Target child',
         'is_active' => true,
@@ -171,7 +163,7 @@ test('notification category service rejects a move that would make its subtree e
         'parent_id' => $targetChild->id,
         'is_active' => 1,
         'version' => 1,
-    ], $branch->code, null);
+    ], $branch->id, null);
 
     expect(fn () => $service->update($dto))
         ->toThrow(BusinessException::class, 'Cấu trúc phân cấp vượt quá giới hạn tối đa 3 cấp.');

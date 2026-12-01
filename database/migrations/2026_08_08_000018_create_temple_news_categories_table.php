@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_news_categories')) {
             Schema::create('temple_news_categories', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('news_category_name', 255);
                 $table->string('slug', 255)->unique();
                 $table->text('description')->nullable();
@@ -26,7 +25,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'temple_news_categories_idx');
+                $table->index(['is_active'], 'temple_news_categories_idx');
             });
         }
     }

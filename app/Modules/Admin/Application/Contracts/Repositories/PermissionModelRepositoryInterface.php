@@ -11,9 +11,9 @@ interface PermissionModelRepositoryInterface
 
     public function create(PermissionModelEntity $entity): PermissionModelEntity;
 
-    public function findByCode(string $code): PermissionModelEntity;
+    public function findById(int $id): PermissionModelEntity;
 
     public function update(PermissionModelEntity $entity): PermissionModelEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

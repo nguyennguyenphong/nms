@@ -34,13 +34,12 @@ class TempleNewsService
                 ? (int) $dto->content_setting['sort_order']
                 : ((int) ContentSetting::where('content_type', TempleNewsModel::class)->max('sort_order') + 1);
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
             $slug = ! empty($dto->slug)
                 ? generate_unique_slug(new TempleNewsModel, $dto->slug)
                 : generate_unique_slug(new TempleNewsModel, $dto->title);
 
             $entity = TempleNewsEntity::create(
-                code: $code,
                 category_id: $dto->category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -92,7 +91,7 @@ class TempleNewsService
                 );
             }
 
-            return $this->repository->findByCode($created->getCode());
+            return $this->repository->findById($created->getId());
         });
     }
 
@@ -101,18 +100,18 @@ class TempleNewsService
         return $this->repository->getPaginated($filters);
     }
 
-    public function findByCode(string $code): TempleNewsEntity
+    public function findById(int $id): TempleNewsEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleNewsDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
+            $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Temple news not found by code '.$dto->code);
+                throw new NotFoundException('Temple news not found by code '.$dto->id);
             }
 
             if ($existing->getVersion() !== $dto->version) {
@@ -129,7 +128,7 @@ class TempleNewsService
             $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
             $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
 
-            $modelInstance = TempleNewsModel::where('code', $dto->code)->first() ?? new TempleNewsModel;
+            $modelInstance = TempleNewsModel::where('id', $dto->id)->first() ?? new TempleNewsModel;
 
             if ($slugManuallyChanged) {
                 $slug = generate_unique_slug($modelInstance, $dto->slug);
@@ -180,7 +179,6 @@ class TempleNewsService
 
             $entity = TempleNewsEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 category_id: $dto->category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -234,14 +232,14 @@ class TempleNewsService
                 );
             }
 
-            return new UpdateResult($this->repository->findByCode($dto->code), true);
+            return new UpdateResult($this->repository->findById($dto->id), true);
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $news = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $news = $this->repository->findById($id);
 
             if ($news->getContentSetting()) {
                 ContentSetting::where('content_type', TempleNewsModel::class)
@@ -249,7 +247,7 @@ class TempleNewsService
                     ->delete();
             }
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

@@ -9,7 +9,6 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $parent_id,
         public readonly string $notification_category_name,
         public readonly ?string $slug,
@@ -25,8 +24,6 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
         public readonly ?string $updated_by,
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
-        public readonly ?string $created_code,
-        public readonly ?string $updated_code,
         public readonly ?string $parent_name
     ) {}
 
@@ -34,7 +31,6 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             parent_id: $entity->getParentId(),
             notification_category_name: $entity->getNotificationCategoryName(),
             slug: $entity->getSlug(),
@@ -50,8 +46,6 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
-            created_code: $entity->getCreatedCode(),
-            updated_code: $entity->getUpdatedCode(),
             parent_name: $entity->getParentName()
         );
     }
@@ -60,7 +54,7 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'parent_id' => $this->parent_id,
             'notification_category_name' => $this->notification_category_name,
             'slug' => $this->slug,
@@ -76,8 +70,8 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name,
             'updated_name' => $this->updated_name,
-            'created_code' => $this->created_code,
-            'updated_code' => $this->updated_code,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'parent_name' => $this->parent_name,
         ];
     }

@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * Class TempleMenu
  *
  * @property int $id
- * @property string $code Unique code for the menu item
+ * @property int $id Unique code for the menu item
  * @property array $title JSON object containing localized titles
  * @property string|null $slug
  * @property string|null $link
@@ -59,7 +59,6 @@ class TempleMenu extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'title',
         'slug',
         'link',
@@ -207,9 +206,6 @@ class TempleMenu extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

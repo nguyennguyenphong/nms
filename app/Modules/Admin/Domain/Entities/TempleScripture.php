@@ -9,7 +9,6 @@ class TempleScripture
 {
     private int $id;
 
-    private string $code;
 
     private int $category_id;
 
@@ -59,17 +58,13 @@ class TempleScripture
 
     private ?string $updated_name;
 
-    private ?string $created_code;
 
-    private ?string $updated_code;
 
     private ?string $category_name;
 
-    private ?string $category_code;
 
     public function __construct(
         int $id,
-        string $code,
         int $category_id,
         string $title,
         string $slug,
@@ -95,12 +90,8 @@ class TempleScripture
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $category_name = null,
-        ?string $category_code = null,
-        ?string $created_code = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->category_id = $category_id;
         $this->title = $title;
         $this->slug = $slug;
@@ -126,9 +117,6 @@ class TempleScripture
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
         $this->category_name = $category_name;
-        $this->category_code = $category_code;
-        $this->created_code = $created_code;
-        $this->updated_code = $updated_code;
     }
 
     private static function validateBusinessLogic(string $title): void
@@ -139,7 +127,6 @@ class TempleScripture
     }
 
     public static function create(
-        string $code,
         int $category_id,
         string $title,
         ?string $slug,
@@ -162,7 +149,6 @@ class TempleScripture
 
         return new self(
             id: 0,
-            code: $code,
             category_id: $category_id,
             title: $title,
             slug: (string) $slug,
@@ -188,13 +174,11 @@ class TempleScripture
             created_name: null,
             updated_name: null,
             category_name: $category_name,
-            category_code: null
         );
     }
 
     public static function update(
         int $id,
-        string $code,
         int $category_id,
         string $title,
         ?string $slug,
@@ -217,7 +201,6 @@ class TempleScripture
 
         return new self(
             id: $id,
-            code: $code,
             category_id: $category_id,
             title: $title,
             slug: (string) $slug,
@@ -243,7 +226,6 @@ class TempleScripture
             created_name: null,
             updated_name: null,
             category_name: $category_name,
-            category_code: null
         );
     }
 
@@ -255,11 +237,6 @@ class TempleScripture
     public function getVersion(): int
     {
         return $this->version;
-    }
-
-    public function getCode(): string
-    {
-        return $this->code;
     }
 
     public function getCategoryId(): int
@@ -382,18 +359,4 @@ class TempleScripture
         return $this->category_name;
     }
 
-    public function getCategoryCode(): ?string
-    {
-        return $this->category_code;
-    }
-
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

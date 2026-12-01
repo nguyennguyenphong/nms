@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Eloquent model representing a public charity or temple project expenditure / disbursement ledger record.
  *
  * @property int $id
- * @property string $code
  * @property int $fund_id
  * @property int|null $charity_activity_id
  * @property string $recipient_name
@@ -40,7 +39,6 @@ class TempleDisbursement extends Model
     protected $table = 'temple_disbursements';
 
     protected $fillable = [
-        'code',
         'fund_id',
         'charity_activity_id',
         'recipient_name',
@@ -124,9 +122,6 @@ class TempleDisbursement extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

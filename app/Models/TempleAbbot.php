@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * Class TempleAbbot
  *
  * @property int $id
- * @property string $code Unique code for the abbot
+ * @property int $id Unique code for the abbot
  * @property string $dharma_name
  * @property string $full_name
  * @property int $date_of_birth
@@ -40,7 +40,6 @@ class TempleAbbot extends Model
     protected $table = 'temple_abbots';
 
     protected $fillable = [
-        'code',
         'dharma_name',
         'han_nom_name',
         'full_name',
@@ -118,9 +117,6 @@ class TempleAbbot extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->dharma_name)) {
                 $model->slug = generate_unique_slug($model, $model->dharma_name);

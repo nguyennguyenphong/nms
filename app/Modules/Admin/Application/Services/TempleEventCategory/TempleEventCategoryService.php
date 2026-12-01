@@ -43,17 +43,17 @@ class TempleEventCategoryService
     /**
      * Find category by unique public code.
      */
-    public function findByCode(string $code): TempleEventCategoryEntity
+    public function findById(int $id): TempleEventCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
-     * Alias for findByCode for backwards compatibility.
+     * Alias for findById for backwards compatibility.
      */
-    public function getByCode(string $code): ?TempleEventCategoryEntity
+    public function getByCode(int $id): ?TempleEventCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -67,7 +67,7 @@ class TempleEventCategoryService
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
 
             $modelInstance = new TempleEventCategoryModel;
             $slug = ! empty($dto->slug)
@@ -75,7 +75,6 @@ class TempleEventCategoryService
                 : generate_unique_slug($modelInstance, $dto->event_category_name);
 
             $entity = TempleEventCategoryEntity::create(
-                code: $code,
                 event_category_name: $dto->event_category_name,
                 description: $dto->description,
                 is_active: $dto->is_active,
@@ -96,7 +95,7 @@ class TempleEventCategoryService
     public function update(TempleEventCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findByCode($dto->code);
+            $existingEntity = $this->repository->findById($dto->id);
 
             if (! $existingEntity) {
                 throw new NotFoundException('Temple event category record not found.');
@@ -112,7 +111,7 @@ class TempleEventCategoryService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleEventCategoryModel::where('code', $dto->code)->first();
+                $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->event_category_name);
                 } else {
@@ -128,7 +127,6 @@ class TempleEventCategoryService
 
             $entity = TempleEventCategoryEntity::update(
                 id: $existingEntity->getId(),
-                code: $dto->code,
                 event_category_name: $dto->event_category_name,
                 description: $dto->description,
                 is_active: $dto->is_active,
@@ -147,10 +145,10 @@ class TempleEventCategoryService
     /**
      * Delete an event category and cascade soft delete to associated events safely.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
 
             if (! $entity) {
                 throw new NotFoundException('Temple event category not found.');
@@ -162,7 +160,7 @@ class TempleEventCategoryService
                 ->get()
                 ->each(fn (TempleEvent $event) => $event->delete());
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

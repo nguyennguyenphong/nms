@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * Class Comment
  *
  * @property int $id
- * @property string $code Unique code for the comment, e.g., UUID or custom identifier
+ * @property int $id Unique code for the comment, e.g., UUID or custom identifier
  * @property string $commentable_type Type of the model that can have comments
  * @property int $commentable_id ID of the model that can have comments
  * @property int $user_id
@@ -61,7 +61,6 @@ class Comment extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'commentable_type',
         'commentable_id',
         'user_id',

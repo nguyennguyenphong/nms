@@ -14,9 +14,9 @@ interface TempleMediaRepositoryInterface
 
     public function create(TempleMediaEntity $entity): TempleMediaEntity;
 
-    public function findByCode(string $code): TempleMediaEntity;
+    public function findById(int $id): TempleMediaEntity;
 
     public function update(TempleMediaEntity $entity): TempleMediaEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

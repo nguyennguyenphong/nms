@@ -54,8 +54,8 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -64,15 +64,15 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): DharmaVoiceEntity
+    public function findById(int $id): DharmaVoiceEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('DharmaVoice not found by code: '.$code);
+            throw new NotFoundException('DharmaVoice not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -80,9 +80,9 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 
     public function update(DharmaVoiceEntity $entity): DharmaVoiceEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->first();
+        $model = $this->model->query()->where('id', $entity->getId())->first();
         if ($model === null) {
-            throw new NotFoundException('DharmaVoice with identifier not found: '.$entity->getCode());
+            throw new NotFoundException('DharmaVoice with identifier not found: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -116,11 +116,11 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('DharmaVoice with identifier not found: '.$code);
+            throw new NotFoundException('DharmaVoice with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -137,7 +137,12 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 
             $query->where(function ($q) use ($search, $rawSearch) {
                 // 1. Direct text columns
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -153,7 +158,12 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
                 // 3. Category relationship
                 $q->orWhereHas('category', function ($catQuery) use ($search) {
                     $catQuery->where('dharma_category_name', 'like', $search)
-                        ->orWhere('code', 'like', $search)
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                         ->orWhere('slug', 'like', $search);
                 });
 
@@ -161,7 +171,12 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
                 $q->orWhereHas('monastic', function ($monasticQuery) use ($search) {
                     $monasticQuery->where('name', 'like', $search)
                         ->orWhere('buddhist_name', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 // 5. Status mapping
@@ -195,14 +210,24 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 // 9. Dates
@@ -247,7 +272,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         $sortBy = $filters['sort_by'] ?? 'id';
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
-        $allowedSorts = ['id', 'code', 'title', 'type', 'view_count', 'is_featured', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+        $allowedSorts = ['id', 'id', 'title', 'type', 'view_count', 'is_featured', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by'];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -280,7 +305,6 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
     {
         return new DharmaVoiceEntity(
             id: $m->id,
-            code: $m->code,
             category_id: $m->category_id,
             monastic_id: $m->monastic_id,
             title: $m->title,
@@ -300,12 +324,9 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
             created_by: $m->created_by,
             updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code,
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
             category_name: $m->category?->dharma_category_name,
-            category_code: $m->category?->code,
             monastic_name: $m->monastic_name ?: ($m->monastic?->dharma_name ?? $m->monastic?->full_name)
         );
     }

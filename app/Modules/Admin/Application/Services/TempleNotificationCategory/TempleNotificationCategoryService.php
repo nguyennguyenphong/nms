@@ -53,14 +53,13 @@ class TempleNotificationCategoryService
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
             $modelInstance = new TempleNotificationCategoryModel;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
                 : generate_unique_slug($modelInstance, $dto->notification_category_name);
 
             $entity = TempleNotificationCategoryEntity::create(
-                code: $code,
                 parent_id: $dto->parent_id,
                 notification_category_name: $dto->notification_category_name,
                 slug: $slug,
@@ -76,15 +75,15 @@ class TempleNotificationCategoryService
         });
     }
 
-    public function findByCode(string $code): TempleNotificationCategoryEntity
+    public function findById(int $id): TempleNotificationCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleNotificationCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findByCode($dto->code);
+            $existingEntity = $this->repository->findById($dto->id);
 
             if (! $existingEntity) {
                 throw new NotFoundException('Temple notification category record not found.');
@@ -113,7 +112,7 @@ class TempleNotificationCategoryService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNotificationCategoryModel::where('code', $dto->code)->first();
+                $modelInstance = TempleNotificationCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->notification_category_name);
                 } else {
@@ -129,7 +128,6 @@ class TempleNotificationCategoryService
 
             $entity = TempleNotificationCategoryEntity::update(
                 id: $existingEntity->getId(),
-                code: $dto->code,
                 parent_id: $dto->parent_id,
                 notification_category_name: $dto->notification_category_name,
                 slug: $slug,
@@ -150,10 +148,10 @@ class TempleNotificationCategoryService
     /**
      * Soft delete a category's campaigns and detach its child categories before deletion.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
 
             if (! $entity) {
                 throw new NotFoundException('Temple notification category not found.');
@@ -174,7 +172,7 @@ class TempleNotificationCategoryService
                     $child->save();
                 });
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

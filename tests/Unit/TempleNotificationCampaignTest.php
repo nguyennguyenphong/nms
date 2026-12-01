@@ -46,9 +46,9 @@ test('TempleNotificationCampaignDTO captures version and fields correctly', func
         'schedule_type' => 'recurring',
         'status' => 'sending',
         'version' => 3,
-    ], 'CAMP-2026-0001', 5);
+    ], 1, 5);
 
-    expect($dto->code)->toBe('CAMP-2026-0001');
+    expect($dto->id)->toBe(1);
     expect($dto->version)->toBe(3);
     expect($dto->updated_by)->toBe(5);
     expect($dto->slug)->toBe('updated-campaign-slug');
@@ -70,7 +70,7 @@ test('TempleNotificationCampaignDTO captures schedule and audience fields', func
         'recurrence_pattern' => '1,15',
         'status' => 'scheduled',
         'version' => 4,
-    ], 'CAMP-2026-0002', 5);
+    ], 2, 5);
 
     expect($dto->segment_filter)->toBe($segmentFilter)
         ->and($dto->scheduled_at?->toDateTimeString())->toBe($scheduledAt)
@@ -80,7 +80,6 @@ test('TempleNotificationCampaignDTO captures schedule and audience fields', func
 test('TempleNotificationCampaign Domain Entity getters and setters work correctly', function () {
     $entity = new TempleNotificationCampaign(
         id: 10,
-        code: 'CAMP-TEST-100',
         notification_category_id: 1,
         template_id: null,
         title: 'Domain Entity Test',
@@ -109,7 +108,6 @@ test('TempleNotificationCampaign Domain Entity getters and setters work correctl
     );
 
     expect($entity->getId())->toBe(10);
-    expect($entity->getCode())->toBe('CAMP-TEST-100');
     expect($entity->getTitle())->toBe('Domain Entity Test');
     expect($entity->getVersion())->toBe(1);
     expect($entity->getStatus())->toBe('completed');
@@ -117,7 +115,6 @@ test('TempleNotificationCampaign Domain Entity getters and setters work correctl
 
 test('TempleNotificationCampaign Domain Entity throws BusinessException for short title', function () {
     expect(fn () => TempleNotificationCampaign::create(
-        code: 'CAMP-TEST-ERR',
         notification_category_id: 1,
         template_id: null,
         title: 'AB', // < 3 characters
@@ -137,7 +134,6 @@ test('TempleNotificationCampaign Domain Entity throws BusinessException for shor
 
 test('TempleNotificationCampaign Domain Entity throws BusinessException for invalid category ID', function () {
     expect(fn () => TempleNotificationCampaign::create(
-        code: 'CAMP-TEST-ERR',
         notification_category_id: 0, // invalid ID
         template_id: null,
         title: 'Valid Campaign Title',

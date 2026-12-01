@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('email_subscribers')) {
             Schema::create('email_subscribers', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('email', 255)->unique();
                 $table->string('name', 255)->nullable();
                 $table->string('phone', 20)->nullable();

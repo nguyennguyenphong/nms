@@ -18,7 +18,6 @@ class CreateActivityLogUseCase
     public function execute(array $data): ActivityLogEntity
     {
         $entity = ActivityLogEntity::create(
-            code: (string) Str::uuid7(),
             user_id: isset($data['user_id']) ? $data['user_id'] : null,
             action: isset($data['action']) ? $data['action'] : null,
             model_type: isset($data['model_type']) ? $data['model_type'] : null,

@@ -9,8 +9,8 @@ class GetTempleAbbotDetailUseCase
 {
     public function __construct(private readonly TempleAbbotService $service) {}
 
-    public function execute(string $code): TempleAbbotEntity
+    public function execute(int $id): TempleAbbotEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

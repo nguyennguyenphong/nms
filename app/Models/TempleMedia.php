@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int|null $folder_id
- * @property string $code Unique code for the media item
+ * @property int $id Unique code for the media item
  * @property string $disk Storage disk (e.g., s3, local)
  * @property string $path Path to the media file
  * @property string $url Public URL to access the media file
@@ -63,7 +63,6 @@ class TempleMedia extends Model
      */
     protected $fillable = [
         'folder_id',
-        'code',
         'disk',
         'path',
         'url',
@@ -215,9 +214,6 @@ class TempleMedia extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

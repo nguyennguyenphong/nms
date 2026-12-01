@@ -54,7 +54,7 @@ class TempleInfoHistoryRule implements ValidationRule
 
         $existingUrls = [];
         if ($this->recordCode !== null) {
-            $existingHistory = TempleInfo::query()->where('code', $this->recordCode)->value('history');
+            $existingHistory = TempleInfo::query()->where('id', $this->recordCode)->value('history');
             preg_match_all('/<img\b[^>]*\bsrc=(["\'])(.*?)\1/i', $existingHistory ?? '', $existingMatches);
             $existingUrls = array_map('html_entity_decode', $existingMatches[2] ?? []);
         }

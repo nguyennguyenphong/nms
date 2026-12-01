@@ -30,7 +30,6 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
     public function create(EventRegistrationEntity $entity): EventRegistrationEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'registrable_type' => $entity->getRegistrableType(),
             'registrable_id' => $entity->getRegistrableId(),
             'buddhist_id' => $entity->getBuddhistId(),
@@ -52,11 +51,11 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): EventRegistrationEntity
+    public function findById(int $id): EventRegistrationEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('EventRegistration not found by code: '.$code);
+            throw new NotFoundException('EventRegistration not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -64,7 +63,7 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
 
     public function update(EventRegistrationEntity $entity): EventRegistrationEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'registrable_type' => $entity->getRegistrableType(),
             'registrable_id' => $entity->getRegistrableId(),
@@ -87,9 +86,9 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('EventRegistration with identifier not found');
         }
@@ -101,7 +100,6 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
     {
         return new EventRegistrationEntity(
             id: $m->id,
-            code: $m->code,
             registrable_type: $m->registrable_type,
             registrable_id: $m->registrable_id,
             buddhist_id: $m->buddhist_id,

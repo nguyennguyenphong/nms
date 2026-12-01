@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  *
  * @property int $id
  * @property int|null $category_id
- * @property string $code Unique code for the scripture, used for permission checks
+ * @property int $id Unique code for the scripture, used for permission checks
  * @property string $title
  * @property string $slug
  * @property string $author
@@ -61,7 +61,6 @@ class TempleScripture extends Model
      */
     protected $fillable = [
         'category_id',
-        'code',
         'title',
         'slug',
         'author',
@@ -200,9 +199,6 @@ class TempleScripture extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->title)) {
                 $model->slug = generate_unique_slug($model, $model->title);

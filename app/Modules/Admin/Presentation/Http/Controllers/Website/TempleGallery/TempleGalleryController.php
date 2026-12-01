@@ -110,10 +110,10 @@ class TempleGalleryController extends Controller
         ]);
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleGalleryDetailUseCase->execute($code);
+            $entity = $this->getTempleGalleryDetailUseCase->execute($id);
             $gallery = TempleGalleryViewModel::fromEntity($entity);
 
             $categories = $this->getAllCategoryUseCase->getAll();
@@ -144,9 +144,9 @@ class TempleGalleryController extends Controller
         }
     }
 
-    public function show(string $code): View|RedirectResponse
+    public function show(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     public function store(TempleGalleryRequest $request): RedirectResponse
@@ -176,7 +176,7 @@ class TempleGalleryController extends Controller
             $entity = $this->createTempleGalleryUseCase->execute($dto);
 
             return redirect()
-                ->route('admin.temple-gallery.detail', $entity->getCode())
+                ->route('admin.temple-gallery.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo bộ sưu tập thành công.',
@@ -198,13 +198,13 @@ class TempleGalleryController extends Controller
         }
     }
 
-    public function update(TempleGalleryRequest $request, string $code): RedirectResponse
+    public function update(TempleGalleryRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getTempleGalleryDetailUseCase->execute($code);
+            $existing = $this->getTempleGalleryDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -275,12 +275,12 @@ class TempleGalleryController extends Controller
 
         try {
             $userId = Auth::guard('admin')->id() ?? Auth::id();
-            $dto = TempleGalleryDTO::forUpdate($code, $data, $userId ? (int) $userId : null);
-            $result = $this->updateTempleGalleryUseCase->execute($code, $dto);
+            $dto = TempleGalleryDTO::forUpdate($id, $data, $userId ? (int) $userId : null);
+            $result = $this->updateTempleGalleryUseCase->execute($id, $dto);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-gallery.detail', $code)
+                    ->route('admin.temple-gallery.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -288,7 +288,7 @@ class TempleGalleryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-gallery.detail', $code)
+                ->route('admin.temple-gallery.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật bộ sưu tập thành công.',
@@ -324,10 +324,10 @@ class TempleGalleryController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleGalleryDetailUseCase->execute($code);
+            $entity = $this->getTempleGalleryDetailUseCase->execute($id);
             $gallery = TempleGalleryViewModel::fromEntity($entity);
             $itemsCount = $this->service->getItemsCount($entity->getId());
 
@@ -354,10 +354,10 @@ class TempleGalleryController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleGalleryUseCase->execute($code);
+            $this->deleteTempleGalleryUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-gallery.index')

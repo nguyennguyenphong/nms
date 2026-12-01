@@ -8,10 +8,10 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     // Ensure roles exist
-    Role::firstOrCreate(['role_name' => 'admin', 'code' => 'admin', 'is_active' => 1]);
-    Role::firstOrCreate(['role_name' => 'superadmin', 'code' => 'superadmin', 'is_active' => 1]);
-    Role::firstOrCreate(['role_name' => 'buddhist', 'code' => 'buddhist', 'is_active' => 1]);
-    Role::firstOrCreate(['role_name' => 'client', 'code' => 'client', 'is_active' => 1]);
+    Role::firstOrCreate(['role_name' => 'admin', 'id' => 'admin', 'is_active' => 1]);
+    Role::firstOrCreate(['role_name' => 'superadmin', 'id' => 'superadmin', 'is_active' => 1]);
+    Role::firstOrCreate(['role_name' => 'buddhist', 'id' => 'buddhist', 'is_active' => 1]);
+    Role::firstOrCreate(['role_name' => 'client', 'id' => 'client', 'is_active' => 1]);
 });
 
 test('admin user with recent activity can access protected admin dashboard', function () {

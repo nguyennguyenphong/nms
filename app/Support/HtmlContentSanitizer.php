@@ -15,7 +15,7 @@ class HtmlContentSanitizer
      * @var array<int, string>
      */
     private const BASIC_ELEMENTS = [
-        'a', 'b', 'blockquote', 'br', 'caption', 'code', 'del', 'div', 'em',
+        'a', 'b', 'blockquote', 'br', 'caption', 'id', 'del', 'div', 'em',
         'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'input', 'label',
         'li', 'ol', 'p', 'pre', 's', 'span', 'strong', 'sub', 'sup', 'table',
         'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul',

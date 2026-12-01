@@ -12,11 +12,11 @@ interface DonationFundRepositoryInterface
 
     public function create(DonationFundEntity $entity): DonationFundEntity;
 
-    public function findByCode(string $code): DonationFundEntity;
+    public function findById(int $id): DonationFundEntity;
 
     public function update(DonationFundEntity $entity): DonationFundEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

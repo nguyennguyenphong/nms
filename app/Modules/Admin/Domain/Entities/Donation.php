@@ -13,7 +13,6 @@ class Donation
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $fund_id;
 
@@ -65,11 +64,9 @@ class Donation
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private ?string $fund_name;
 
@@ -83,7 +80,6 @@ class Donation
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $fund_id,
         ?int $buddhist_id,
         ?string $donor_name,
@@ -108,9 +104,7 @@ class Donation
         ?int $created_by = null,
         ?int $updated_by = null,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         ?string $fund_name = null,
         ?string $buddhist_name = null,
         ?int $charity_activity_id = null,
@@ -119,7 +113,6 @@ class Donation
         ?string $charity_activity_title = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->fund_id = $fund_id;
         $this->buddhist_id = $buddhist_id;
         $this->donor_name = $donor_name;
@@ -145,9 +138,7 @@ class Donation
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->fund_name = $fund_name;
         $this->buddhist_name = $buddhist_name;
         $this->buddhist_phap_danh = $buddhist_phap_danh;
@@ -203,7 +194,6 @@ class Donation
      * Factory method for creating a brand new Donation entity instance.
      */
     public static function create(
-        ?string $code,
         ?int $fund_id,
         ?int $buddhist_id,
         ?string $donor_name,
@@ -229,7 +219,6 @@ class Donation
 
         return new self(
             id: 0,
-            code: $code,
             fund_id: $fund_id,
             buddhist_id: $buddhist_id,
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
@@ -262,7 +251,6 @@ class Donation
      */
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $fund_id,
         ?int $buddhist_id,
         ?string $donor_name,
@@ -288,7 +276,6 @@ class Donation
 
         return new self(
             id: $id,
-            code: $code,
             fund_id: $fund_id,
             buddhist_id: $buddhist_id,
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
@@ -319,11 +306,6 @@ class Donation
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getFundId(): ?int
@@ -451,19 +433,9 @@ class Donation
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getFundName(): ?string

@@ -39,7 +39,6 @@ class DharmaVoiceCategoryService
             }
 
             $entityToSave = DharmaVoiceCategoryEntity::create(
-                code: $entity->getCode(),
                 dharma_category_name: $entity->getDharmaCategoryName(),
                 slug: $entity->getSlug(),
                 description: $entity->getDescription(),
@@ -54,9 +53,9 @@ class DharmaVoiceCategoryService
         });
     }
 
-    public function findByCode(string $code): DharmaVoiceCategoryEntity
+    public function findById(int $id): DharmaVoiceCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity
@@ -64,13 +63,12 @@ class DharmaVoiceCategoryService
         return DB::transaction(function () use ($entity) {
             $displayOrder = $entity->getDisplayOrder();
             if (empty($displayOrder) || $displayOrder <= 0) {
-                $existing = $this->repository->findByCode($entity->getCode());
+                $existing = $this->repository->findById($entity->getId());
                 $displayOrder = $existing->getDisplayOrder();
             }
 
             $entityToSave = DharmaVoiceCategoryEntity::update(
                 id: $entity->getId(),
-                code: $entity->getCode(),
                 dharma_category_name: $entity->getDharmaCategoryName(),
                 slug: $entity->getSlug(),
                 description: $entity->getDescription(),
@@ -92,10 +90,10 @@ class DharmaVoiceCategoryService
     /**
      * Delete a category and cascade soft delete to associated voices safely.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
             if (! $entity) {
                 throw new NotFoundException('Dharma voice category not found.');
             }
@@ -103,7 +101,7 @@ class DharmaVoiceCategoryService
             // Cascade soft delete to child dharma voices
             DharmaVoiceModel::where('category_id', $entity->getId())->delete();
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

@@ -45,7 +45,7 @@ test('PasswordResetToken model creates, updates without updated_at error, and pr
     expect(PasswordResetToken::valid()->count())->toBe(0);
 });
 
-test('PersonalAccessToken model generates external code, morphs to owner, and provides ability checks', function () {
+test('PersonalAccessToken model uses its database ID, morphs to owner, and provides ability checks', function () {
     $user = User::factory()->create();
 
     $token = PersonalAccessToken::create([
@@ -58,7 +58,7 @@ test('PersonalAccessToken model generates external code, morphs to owner, and pr
     ]);
 
     expect($token->id)->toBeGreaterThan(0);
-    expect($token->code)->not->toBeEmpty();
+    expect($token->id)->not->toBeEmpty();
     expect($token->isRevoked())->toBeFalse();
     expect($token->isExpired())->toBeFalse();
     expect($token->can('news:read'))->toBeTrue();
@@ -153,7 +153,6 @@ test('JobBatch model can be created and provides status helper methods', functio
     $batchId = (string) Str::uuid();
 
     $batch = JobBatch::create([
-        'id' => $batchId,
         'name' => 'Import Batch',
         'total_jobs' => 10,
         'pending_jobs' => 10,

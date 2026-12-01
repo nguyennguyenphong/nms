@@ -14,8 +14,8 @@ class GetCommentDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): CommentEntity
+    public function execute(int $id): CommentEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

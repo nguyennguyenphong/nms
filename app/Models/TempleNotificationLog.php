@@ -51,7 +51,6 @@ class TempleNotificationLog extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'campaign_id',
         'subscriber_id',
         'recipient_email',

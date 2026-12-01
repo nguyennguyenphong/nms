@@ -15,12 +15,11 @@ class UpdateModelUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): ModelEntity
+    public function execute(int $id, array $data): ModelEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = ModelEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             model_name: isset($data['model_name']) ? $data['model_name'] : $existing->getModelName(),
             table_name: isset($data['table_name']) ? $data['table_name'] : $existing->getTableName(),
             display_name: isset($data['display_name']) ? $data['display_name'] : $existing->getDisplayName(),

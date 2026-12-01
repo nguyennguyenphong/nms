@@ -6,7 +6,6 @@ class TempleMediaViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $folder_id,
         public readonly ?string $disk,
         public readonly ?string $path,
@@ -32,16 +31,13 @@ class TempleMediaViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             folder_id: $entity->getFolderId(),
             disk: $entity->getDisk(),
             path: $entity->getPath(),
@@ -67,9 +63,7 @@ class TempleMediaViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 }

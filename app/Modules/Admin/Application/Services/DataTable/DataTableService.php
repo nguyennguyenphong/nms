@@ -101,7 +101,7 @@ class DataTableService
 
     /**
      * Configure searchable columns on relationships:
-     * Example: ['category' => ['code', 'event_category_name']]
+     * Example: ['category' => ['id', 'event_category_name']]
      *
      * @param  array<string, array<int, string>>  $relations
      */

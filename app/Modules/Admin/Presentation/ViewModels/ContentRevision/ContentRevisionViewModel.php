@@ -14,7 +14,6 @@ class ContentRevisionViewModel
         public readonly ?string $created_at,
         public readonly ?int $created_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code
     ) {}
 
     public static function fromEntity($entity): self
@@ -29,7 +28,6 @@ class ContentRevisionViewModel
             created_at: $entity->getCreatedAt()?->toDateTimeString(),
             created_by: $entity->getCreatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode()
         );
     }
 }

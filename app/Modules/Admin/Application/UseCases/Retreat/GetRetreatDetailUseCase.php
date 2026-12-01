@@ -14,8 +14,8 @@ class GetRetreatDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): RetreatEntity
+    public function execute(int $id): RetreatEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

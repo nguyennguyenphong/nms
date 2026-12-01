@@ -72,10 +72,10 @@ class MonasticController extends Controller
         return view('pages.admin.monastic.create', compact('users'));
     }
 
-    public function edit(string $code): View|RedirectResponse
+    public function edit(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getMonasticDetailUseCase->execute($code);
+            $entity = $this->getMonasticDetailUseCase->execute($id);
             $viewModel = MonasticViewModel::fromEntity($entity);
             $users = $this->userService->getAll();
 
@@ -118,11 +118,11 @@ class MonasticController extends Controller
             ]);
     }
 
-    public function update(MonasticRequest $request, string $code): RedirectResponse
+    public function update(MonasticRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $existing = $this->getMonasticDetailUseCase->execute($code);
+            $existing = $this->getMonasticDetailUseCase->execute($id);
 
             if ($request->hasFile('avatar')) {
                 $uploadedAvatar = $request->file('avatar');
@@ -155,7 +155,7 @@ class MonasticController extends Controller
                 $data['avatar'] = null;
             }
 
-            $result = $this->updateMonasticUseCase->execute($code, $data);
+            $result = $this->updateMonasticUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
@@ -185,10 +185,10 @@ class MonasticController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getMonasticDetailUseCase->execute($code);
+            $entity = $this->getMonasticDetailUseCase->execute($id);
             $viewModel = MonasticViewModel::fromEntity($entity);
 
             return view('pages.admin.monastic.delete', [
@@ -207,7 +207,7 @@ class MonasticController extends Controller
         }
     }
 
-    public function destroy(Request $request, string $code): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
         $request->validate([
             'confirmation' => ['required', 'in:ARCHIVE MONASTIC'],
@@ -217,7 +217,7 @@ class MonasticController extends Controller
         ]);
 
         try {
-            $this->deleteMonasticUseCase->execute($code);
+            $this->deleteMonasticUseCase->execute($id);
 
             return redirect()
                 ->route('admin.monastic.index')

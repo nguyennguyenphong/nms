@@ -24,7 +24,6 @@ class CreateExportTemplateUseCase
         }
 
         $entity = ExportTemplateEntity::create(
-            code: null,
             name: $data['name'] ?? '',
             slug: $data['slug'] ?? null,
             type: $data['type'] ?? 'other',

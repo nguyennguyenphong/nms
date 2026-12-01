@@ -6,7 +6,6 @@ class TempleInfoViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $name,
         public readonly ?string $address,
         public readonly ?int $founding_year,
@@ -40,16 +39,13 @@ class TempleInfoViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             name: $entity->getName(),
             address: $entity->getAddress(),
             founding_year: $entity->getFoundingYear(),
@@ -83,9 +79,7 @@ class TempleInfoViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 }

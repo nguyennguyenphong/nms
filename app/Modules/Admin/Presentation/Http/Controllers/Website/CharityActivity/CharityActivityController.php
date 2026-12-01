@@ -129,7 +129,7 @@ class CharityActivityController extends Controller
         $activity = $this->createUseCase->execute($data);
 
         return redirect()
-            ->route('admin.charity-activity.detail', ['code' => $activity->getCode()])
+            ->route('admin.charity-activity.detail', ['id' => $activity->getId()])
             ->with('toast', [
                 'type' => 'success',
                 'message' => 'Tạo hoạt động thiện nguyện thành công.',
@@ -139,10 +139,10 @@ class CharityActivityController extends Controller
     /**
      * Show the detail form for the specified charity activity.
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = CharityActivityViewModel::fromEntity($entity);
             $donationFunds = $this->getFundSelectOptions($entity->getFundId());
             $tagsOptions = $this->getTagSelectOptions();
@@ -164,21 +164,21 @@ class CharityActivityController extends Controller
     /**
      * Compatibility alias for detail view.
      */
-    public function edit(string $code): View|RedirectResponse
+    public function edit(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     /**
      * Update the specified charity activity with optimistic locking.
      */
-    public function update(CharityActivityRequest $request, string $code): RedirectResponse
+    public function update(CharityActivityRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getDetailUseCase->execute($code);
+            $existing = $this->getDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -244,11 +244,11 @@ class CharityActivityController extends Controller
         }
 
         try {
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.charity-activity.detail', ['code' => $code])
+                    ->route('admin.charity-activity.detail', ['id' => $id])
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -256,7 +256,7 @@ class CharityActivityController extends Controller
             }
 
             return redirect()
-                ->route('admin.charity-activity.detail', ['code' => $code])
+                ->route('admin.charity-activity.detail', ['id' => $id])
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật hoạt động thiện nguyện thành công.',
@@ -282,7 +282,7 @@ class CharityActivityController extends Controller
     /**
      * Update charity activity status via modal with optimistic locking.
      */
-    public function updateStatus(Request $request, string $code): RedirectResponse
+    public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $request->validate([
             'status' => ['required', Rule::enum(CharityActivityStatus::class)],
@@ -291,7 +291,7 @@ class CharityActivityController extends Controller
 
         try {
             $version = $request->filled('version') ? (int) $request->input('version') : null;
-            $this->updateStatusUseCase->execute($code, $request->input('status'), null, $version);
+            $this->updateStatusUseCase->execute($id, $request->input('status'), null, $version);
 
             return redirect()
                 ->back()
@@ -317,10 +317,10 @@ class CharityActivityController extends Controller
     /**
      * Show the delete confirmation page.
      */
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = CharityActivityViewModel::fromEntity($entity);
 
             return view('pages.admin.charity-activity.delete', [
@@ -337,10 +337,10 @@ class CharityActivityController extends Controller
     /**
      * Soft delete the specified charity activity.
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.charity-activity.index')
@@ -361,15 +361,15 @@ class CharityActivityController extends Controller
     /**
      * Export the specified charity activity to PDF.
      */
-    public function exportPdf(string $code)
+    public function exportPdf(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = CharityActivityViewModel::fromEntity($entity);
             $templeInfo = TempleInfo::query()->first();
 
             $dateTime = Carbon::now()->format('dmYHis');
-            $filename = sprintf('%s_%s.pdf', $viewModel->code, $dateTime);
+            $filename = sprintf('%s_%s.pdf', $viewModel->id, $dateTime);
 
             return $this->dynamicPdfExportService->renderAndDownload(
                 modelCode: 'charity_activities',
@@ -394,7 +394,7 @@ class CharityActivityController extends Controller
     public function editTemplate(): RedirectResponse
     {
         $model = ModelRegistry::query()
-            ->where('code', 'charity_activities')
+            ->where('id', 'charity_activities')
             ->orWhere('table_name', 'charity_activities')
             ->first();
 
@@ -405,7 +405,7 @@ class CharityActivityController extends Controller
                 ->first();
 
             if ($template) {
-                return redirect()->route('admin.template-export.show', $template->code);
+                return redirect()->route('admin.template-export.show', $template->id);
             }
 
             return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with('toast', [

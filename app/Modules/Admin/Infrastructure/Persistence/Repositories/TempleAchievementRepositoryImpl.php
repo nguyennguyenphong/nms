@@ -31,7 +31,6 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
     public function create(TempleAchievementEntity $entity): TempleAchievementEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'achievement_name' => $entity->getAchievementName(),
             'achievement_image' => $entity->getAchievementImage(),
             'achievement_icon' => $entity->getAchievementIcon(),
@@ -45,11 +44,11 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleAchievementEntity
+    public function findById(int $id): TempleAchievementEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleAchievement not found by code: '.$code);
+            throw new NotFoundException('TempleAchievement not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -57,7 +56,7 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
 
     public function update(TempleAchievementEntity $entity): TempleAchievementEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'achievement_name' => $entity->getAchievementName(),
             'achievement_image' => $entity->getAchievementImage(),
@@ -72,9 +71,9 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleAchievement with identifier not found');
         }
@@ -86,7 +85,6 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
     {
         return new TempleAchievementEntity(
             id: $m->id,
-            code: $m->code,
             achievement_name: $m->achievement_name,
             achievement_image: $m->achievement_image,
             achievement_icon: $m->achievement_icon,

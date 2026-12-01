@@ -5,7 +5,6 @@ use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEn
 
 test('create temple news category dto instantiates and serializes correctly', function () {
     $data = [
-        'code' => 'TNC-UNIT-001',
         'news_category_name' => 'Tin Tức Phật Sự',
         'slug' => 'tin-tuc-phat-su',
         'is_active' => 1,
@@ -15,7 +14,7 @@ test('create temple news category dto instantiates and serializes correctly', fu
 
     $dto = TempleNewsCategoryDTO::forCreate($data, 99);
 
-    expect($dto->code)->toBe('TNC-UNIT-001');
+    expect($dto->id)->toBeNull();
     expect($dto->news_category_name)->toBe('Tin Tức Phật Sự');
     expect($dto->slug)->toBe('tin-tuc-phat-su');
     expect($dto->is_active)->toBe(1);
@@ -39,9 +38,9 @@ test('update temple news category dto handles version and slug correctly', funct
         'description' => 'Mô tả cập nhật',
     ];
 
-    $dto = TempleNewsCategoryDTO::forUpdate('TNC-UNIT-002', $data, 101);
+    $dto = TempleNewsCategoryDTO::forUpdate(2, $data, 101);
 
-    expect($dto->code)->toBe('TNC-UNIT-002');
+    expect($dto->id)->toBe(2);
     expect($dto->news_category_name)->toBe('Hoạt Động Từ Thiện');
     expect($dto->slug)->toBe('hoat-dong-tu-thien');
     expect($dto->is_active)->toBe(0);
@@ -54,7 +53,6 @@ test('update temple news category dto handles version and slug correctly', funct
 test('domain entity getters return expected state', function () {
     $entity = new TempleNewsCategoryEntity(
         id: 10,
-        code: 'TNC-UNIT-003',
         slug: 'thong-bach',
         news_category_name: 'Thông Bạch',
         description: 'Mô tả',
@@ -64,7 +62,7 @@ test('domain entity getters return expected state', function () {
     );
 
     expect($entity->getId())->toBe(10);
-    expect($entity->getCode())->toBe('TNC-UNIT-003');
+    expect($entity->getId())->toBe(0);
     expect($entity->getSlug())->toBe('thong-bach');
     expect($entity->getNewsCategoryName())->toBe('Thông Bạch');
     expect($entity->getVersion())->toBe(2);

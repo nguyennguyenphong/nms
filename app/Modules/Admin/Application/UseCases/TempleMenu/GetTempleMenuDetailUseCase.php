@@ -14,8 +14,8 @@ class GetTempleMenuDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleMenuEntity
+    public function execute(int $id): TempleMenuEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

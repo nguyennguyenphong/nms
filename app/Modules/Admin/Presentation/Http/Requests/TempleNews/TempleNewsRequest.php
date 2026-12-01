@@ -168,7 +168,6 @@ class TempleNewsRequest extends BaseFormRequest
     private function storeRules(): array
     {
         return [
-            'code' => 'nullable|string|max:50',
             'category_id' => 'required|integer|exists:temple_news_categories,id',
             'title' => 'required|string|min:5|max:255',
             'slug' => 'nullable|string|max:255',
@@ -200,8 +199,8 @@ class TempleNewsRequest extends BaseFormRequest
 
     private function updateRules(): array
     {
-        $code = $this->route('code');
-        $currentNews = $code ? TempleNews::where('code', $code)->first() : null;
+        $id = $this->route('id');
+        $currentNews = $id ? TempleNews::where('id', $id)->first() : null;
 
         return [
             'category_id' => 'required|integer|exists:temple_news_categories,id',
@@ -265,8 +264,6 @@ class TempleNewsRequest extends BaseFormRequest
     private function storeMessages(): array
     {
         return [
-            'code.string' => 'Mã định danh tin tức phải là chuỗi ký tự.',
-            'code.max' => 'Mã định danh tin tức không được vượt quá 50 ký tự.',
             'category_id.required' => 'Vui lòng chọn danh mục tin tức.',
             'category_id.integer' => 'Danh mục tin tức không hợp lệ.',
             'category_id.exists' => 'Danh mục tin tức được chọn không tồn tại.',

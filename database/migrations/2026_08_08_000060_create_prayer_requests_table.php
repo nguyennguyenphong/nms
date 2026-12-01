@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('prayer_requests')) {
             Schema::create('prayer_requests', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('requester_buddhist_id')->nullable();
                 $table->string('requester_name', 255);

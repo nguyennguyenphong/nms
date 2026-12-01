@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleNewsCategory
  *
  * @property int $id
- * @property string $code Unique code for the news category, used for internal reference
+ * @property int $id Unique code for the news category, used for internal reference
  * @property string $news_category_name
  * @property string|null $description
  * @property bool $is_active
@@ -46,7 +46,6 @@ class TempleNewsCategory extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'news_category_name',
         'slug',
         'description',
@@ -126,9 +125,6 @@ class TempleNewsCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
             if (empty($model->slug) && ! empty($model->news_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->news_category_name);
             }

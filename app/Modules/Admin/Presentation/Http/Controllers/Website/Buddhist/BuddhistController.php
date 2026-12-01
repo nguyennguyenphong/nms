@@ -66,10 +66,10 @@ class BuddhistController extends Controller
         return view('pages.admin.buddhist.create', compact('users'));
     }
 
-    public function edit(string $code)
+    public function edit(int $id)
     {
         try {
-            $entity = $this->getBuddhistDetailUseCase->execute($code);
+            $entity = $this->getBuddhistDetailUseCase->execute($id);
             $viewModel = BuddhistViewModel::fromEntity($entity);
             $users = $this->userService->getAll();
 
@@ -98,11 +98,11 @@ class BuddhistController extends Controller
             ]);
     }
 
-    public function update(BuddhistRequest $request, string $code): RedirectResponse
+    public function update(BuddhistRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateBuddhistUseCase->execute($code, $data);
+            $result = $this->updateBuddhistUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
@@ -127,10 +127,10 @@ class BuddhistController extends Controller
         }
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getBuddhistDetailUseCase->execute($code);
+            $entity = $this->getBuddhistDetailUseCase->execute($id);
             $viewModel = BuddhistViewModel::fromEntity($entity);
 
             return view('pages.admin.buddhist.delete', [
@@ -144,10 +144,10 @@ class BuddhistController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteBuddhistUseCase->execute($code);
+            $this->deleteBuddhistUseCase->execute($id);
 
             return redirect()
                 ->route('admin.buddhist.index')

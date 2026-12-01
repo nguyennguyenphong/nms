@@ -8,7 +8,6 @@ class TempleNotificationCategory
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $parent_id;
 
@@ -40,15 +39,12 @@ class TempleNotificationCategory
 
     private ?string $updated_name;
 
-    private ?string $created_code;
 
-    private ?string $updated_code;
 
     private ?string $parent_name;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $parent_id,
         ?string $notification_category_name,
         ?string $slug,
@@ -64,12 +60,9 @@ class TempleNotificationCategory
         ?string $updated_by,
         ?string $created_name = null,
         ?string $updated_name = null,
-        ?string $created_code = null,
-        ?string $updated_code = null,
         ?string $parent_name = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->parent_id = $parent_id;
         $this->notification_category_name = $notification_category_name;
         $this->slug = $slug;
@@ -85,8 +78,6 @@ class TempleNotificationCategory
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
-        $this->created_code = $created_code;
-        $this->updated_code = $updated_code;
         $this->parent_name = $parent_name;
     }
 
@@ -94,7 +85,6 @@ class TempleNotificationCategory
      * Create a new entity instance for creation.
      */
     public static function create(
-        ?string $code,
         ?int $parent_id,
         ?string $notification_category_name,
         ?string $slug,
@@ -108,7 +98,6 @@ class TempleNotificationCategory
     ): self {
         return new self(
             id: null,
-            code: $code,
             parent_id: $parent_id,
             notification_category_name: $notification_category_name,
             slug: $slug,
@@ -130,7 +119,6 @@ class TempleNotificationCategory
      */
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $parent_id,
         ?string $notification_category_name,
         ?string $slug,
@@ -143,7 +131,6 @@ class TempleNotificationCategory
     ): self {
         return new self(
             id: $id,
-            code: $code,
             parent_id: $parent_id,
             notification_category_name: $notification_category_name,
             slug: $slug,
@@ -168,11 +155,6 @@ class TempleNotificationCategory
     public function getVersion(): int
     {
         return $this->version;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getParentId(): ?int
@@ -243,16 +225,6 @@ class TempleNotificationCategory
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getParentName(): ?string

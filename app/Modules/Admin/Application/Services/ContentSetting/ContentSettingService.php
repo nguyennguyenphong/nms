@@ -23,12 +23,11 @@ class ContentSettingService
     /**
      * Create a new content configuration.
      */
-    public function createSetting(array $data, string $contentType, int $contentId, string $code): ContentSettingEntity
+    public function createSetting(array $data, string $contentType, int $contentId, int $id): ContentSettingEntity
     {
-        $code = (string) Str::uuid7();
+        $id = (string) Str::uuid7();
 
         $settingEntity = ContentSettingEntity::create(
-            code: $code,
             content_type: $contentType,
             content_id: $contentId,
             status: $data['status'] ?? 0,
@@ -62,7 +61,6 @@ class ContentSettingService
     {
         $updatedSettingEntity = ContentSettingEntity::update(
             id: $existingSetting->getId(),
-            code: $existingSetting->getCode(),
             content_type: $existingSetting->getContentType(),
             content_id: $existingSetting->getContentId(),
             status: $data['status'] ?? 0,

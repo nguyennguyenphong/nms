@@ -16,7 +16,6 @@ use Illuminate\Support\Carbon;
  * Class CharityActivity
  *
  * @property int $id
- * @property string $code
  * @property int|null $fund_id
  * @property string $type
  * @property string $title
@@ -53,7 +52,6 @@ class CharityActivity extends Model
     protected $table = 'charity_activities';
 
     protected $fillable = [
-        'code',
         'fund_id',
         'type',
         'title',
@@ -162,9 +160,6 @@ class CharityActivity extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->title)) {
                 $model->slug = generate_unique_slug($model, $model->title);

@@ -12,11 +12,11 @@ interface BuddhistRepositoryInterface
 
     public function create(BuddhistEntity $entity): BuddhistEntity;
 
-    public function findByCode(string $code): BuddhistEntity;
+    public function findById(int $id): BuddhistEntity;
 
     public function update(BuddhistEntity $entity): BuddhistEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getTotalBuddhists(): int;
 

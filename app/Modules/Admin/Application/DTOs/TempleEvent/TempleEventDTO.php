@@ -31,7 +31,7 @@ class TempleEventDTO
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?array $content_setting = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?bool $remove_thumbnail = null,
         public readonly ?bool $remove_banner = null,
         public readonly ?int $version = null,
@@ -67,14 +67,14 @@ class TempleEventDTO
             created_by: $userId,
             updated_by: $userId,
             content_setting: $data['content_setting'] ?? null,
-            code: ! empty($data['code']) ? (string) $data['code'] : null, operation: 'create');
+            id: null, operation: 'create');
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             event_category_id: (int) $data['event_category_id'],
             title: (string) $data['title'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
@@ -116,7 +116,7 @@ class TempleEventDTO
     private function toCreateArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'event_category_id' => $this->event_category_id,
             'title' => $this->title,
             'slug' => $this->slug,
@@ -148,7 +148,7 @@ class TempleEventDTO
     private function toUpdateArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'event_category_id' => $this->event_category_id,
             'title' => $this->title,
             'slug' => $this->slug,

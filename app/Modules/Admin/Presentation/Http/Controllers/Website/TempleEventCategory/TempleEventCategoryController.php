@@ -93,7 +93,7 @@ class TempleEventCategoryController extends Controller
             $entity = $this->createTempleEventCategoryUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-event-category.detail', $entity->getCode())
+                ->route('admin.temple-event-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục sự kiện thành công.',
@@ -118,10 +118,10 @@ class TempleEventCategoryController extends Controller
     /**
      * Display the specified temple event category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleEventCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
             $viewModel = TempleEventCategoryViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-event-category.show', [
@@ -148,15 +148,15 @@ class TempleEventCategoryController extends Controller
     /**
      * Update the specified temple event category in storage with optimistic locking (PUT).
      */
-    public function update(TempleEventCategoryRequest $request, string $code): RedirectResponse
+    public function update(TempleEventCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateTempleEventCategoryUseCase->execute($code, $data);
+            $result = $this->updateTempleEventCategoryUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-event-category.detail', $code)
+                    ->route('admin.temple-event-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -164,7 +164,7 @@ class TempleEventCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-event-category.detail', $code)
+                ->route('admin.temple-event-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục sự kiện thành công.',
@@ -206,15 +206,15 @@ class TempleEventCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the event category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleEventCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
             $viewModel = TempleEventCategoryViewModel::fromEntity($entity);
 
             $events = TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
-                ->get(['title', 'code']);
+                ->get(['title', 'id']);
 
             return view('pages.admin.temple-event-category.delete', [
                 'item' => $viewModel,
@@ -241,10 +241,10 @@ class TempleEventCategoryController extends Controller
     /**
      * Soft delete the specified event category (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleEventCategoryUseCase->execute($code);
+            $this->deleteTempleEventCategoryUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-event-category.index')

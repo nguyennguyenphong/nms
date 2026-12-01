@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('charity_activities')) {
             Schema::create('charity_activities', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable()->unique();
                 $table->unsignedBigInteger('fund_id')->nullable()->comment('Optional link to donation_funds');
                 $table->string('type', 50)->default('difficult_circumstances')->comment('Activity topic / theme');
@@ -35,7 +34,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'status', 'fund_id', 'type'], 'charity_activities_idx');
+                $table->index(['status', 'fund_id', 'type'], 'charity_activities_idx');
                 $table->foreign('fund_id', 'fk_charity_activities_fund')->references('id')->on('donation_funds')->onUpdate('cascade')->onDelete('set null');
             });
         }

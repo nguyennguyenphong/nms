@@ -31,7 +31,6 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
     public function create(FaqEntity $entity): FaqEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'category' => $entity->getCategory(),
             'question' => $entity->getQuestion(),
             'answer' => $entity->getAnswer(),
@@ -44,11 +43,11 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): FaqEntity
+    public function findById(int $id): FaqEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Faq not found by code: '.$code);
+            throw new NotFoundException('Faq not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -56,7 +55,7 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
 
     public function update(FaqEntity $entity): FaqEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'category' => $entity->getCategory(),
             'question' => $entity->getQuestion(),
@@ -70,9 +69,9 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Faq with identifier not found');
         }
@@ -84,7 +83,6 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
     {
         return new FaqEntity(
             id: $m->id,
-            code: $m->code,
             category: $m->category,
             question: $m->question,
             answer: $m->answer,

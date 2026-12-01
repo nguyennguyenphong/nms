@@ -5,7 +5,6 @@ use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategory
 
 test('create temple event category dto instantiates and serializes correctly', function () {
     $data = [
-        'code' => 'TEC-UNIT-001',
         'event_category_name' => 'Lễ Cầu An',
         'slug' => 'le-cau-an',
         'is_active' => 1,
@@ -15,7 +14,7 @@ test('create temple event category dto instantiates and serializes correctly', f
 
     $dto = TempleEventCategoryDTO::forCreate($data, 99);
 
-    expect($dto->code)->toBe('TEC-UNIT-001');
+    expect($dto->id)->toBeNull();
     expect($dto->event_category_name)->toBe('Lễ Cầu An');
     expect($dto->slug)->toBe('le-cau-an');
     expect($dto->is_active)->toBe(1);
@@ -39,9 +38,9 @@ test('update temple event category dto handles version and slug correctly', func
         'description' => 'Mô tả cập nhật',
     ];
 
-    $dto = TempleEventCategoryDTO::forUpdate('TEC-UNIT-002', $data, 101);
+    $dto = TempleEventCategoryDTO::forUpdate(2, $data, 101);
 
-    expect($dto->code)->toBe('TEC-UNIT-002');
+    expect($dto->id)->toBe(2);
     expect($dto->event_category_name)->toBe('Lễ Cầu Siêu');
     expect($dto->slug)->toBe('le-cau-sieu');
     expect($dto->is_active)->toBe(0);
@@ -54,7 +53,6 @@ test('update temple event category dto handles version and slug correctly', func
 test('domain entity getters return expected state', function () {
     $entity = new TempleEventCategoryEntity(
         id: 10,
-        code: 'TEC-UNIT-003',
         slug: 'le-phat-dan',
         event_category_name: 'Lễ Phật Đản',
         description: 'Mô tả',
@@ -64,7 +62,7 @@ test('domain entity getters return expected state', function () {
     );
 
     expect($entity->getId())->toBe(10);
-    expect($entity->getCode())->toBe('TEC-UNIT-003');
+    expect($entity->getId())->toBe(0);
     expect($entity->getSlug())->toBe('le-phat-dan');
     expect($entity->getEventCategoryName())->toBe('Lễ Phật Đản');
     expect($entity->getVersion())->toBe(2);

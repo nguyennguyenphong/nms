@@ -15,18 +15,18 @@ Route::prefix('temple-abbots')->as('temple-abbot.')->group(function () {
     Route::post('/store', [TempleAbbotController::class, 'store'])->name('store');
 
     // EDIT UI
-    Route::get('{code}/update', [TempleAbbotController::class, 'edit'])->name('edit');
+    Route::get('{id}/update', [TempleAbbotController::class, 'edit'])->name('edit');
 
     // UPDATE LOGIC
-    Route::put('{code}/update', [TempleAbbotController::class, 'update'])->name('update');
+    Route::put('{id}/update', [TempleAbbotController::class, 'update'])->name('update');
 
     // CONFIRM DELETE UI
-    Route::get('{code}/delete', [TempleAbbotController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::get('{id}/delete', [TempleAbbotController::class, 'confirmDelete'])->name('confirmDelete');
 
     // DELETE LOGIC
-    Route::delete('{code}/detail', [TempleAbbotController::class, 'destroy'])->name('delete');
+    Route::delete('{id}/detail', [TempleAbbotController::class, 'destroy'])->name('delete');
 
     // EXPORT PDF LOGIC
-    Route::get('{code}/export-pdf', [TempleAbbotController::class, 'exportPdf'])->name('export-pdf');
+    Route::get('{id}/export-pdf', [TempleAbbotController::class, 'exportPdf'])->name('export-pdf');
     Route::get('/template-export/edit', [TempleAbbotController::class, 'editTemplate'])->name('edit-template');
 });

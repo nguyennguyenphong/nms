@@ -40,11 +40,11 @@ class UserRequest extends BaseFormRequest
 
     private function updateRules(): array
     {
-        $code = $this->route('code');
+        $id = $this->route('id');
 
         return [
-            'username' => 'required|string|min:6|unique:users,username,'.$code.',code',
-            'email' => 'required|string|email|unique:users,email,'.$code.',code',
+            'username' => 'required|string|min:6|unique:users,username,'.$id.',code',
+            'email' => 'required|string|email|unique:users,email,'.$id.',code',
             'password' => 'nullable|string|min:6',
             'phone' => 'nullable|string|regex:/^[0-9]{10}$/',
             'is_active' => 'required|integer|in:0,1,2,3',

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('comments')) {
             Schema::create('comments', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('commentable_type', 100);
                 $table->unsignedBigInteger('commentable_id');
@@ -33,7 +32,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'commentable_type', 'commentable_id', 'user_id', 'parent_id'], 'comments_idx');
+                $table->index(['commentable_type', 'commentable_id', 'user_id', 'parent_id'], 'comments_idx');
                 $table->foreign('user_id', 'fk_comments_user')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
                 $table->foreign('parent_id', 'fk_comments_parent')->references('id')->on('comments')->onUpdate('cascade')->onDelete('cascade');
                 $table->foreign('approved_by', 'fk_comments_approved_by')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');

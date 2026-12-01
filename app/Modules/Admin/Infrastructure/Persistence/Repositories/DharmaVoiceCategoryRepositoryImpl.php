@@ -63,8 +63,8 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -73,15 +73,15 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): DharmaVoiceCategoryEntity
+    public function findById(int $id): DharmaVoiceCategoryEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('DharmaVoiceCategory not found by code: '.$code);
+            throw new NotFoundException('DharmaVoiceCategory not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -103,11 +103,11 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('DharmaVoiceCategory not found by code: '.$entity->getCode());
+            throw new NotFoundException('DharmaVoiceCategory not found by code: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -134,11 +134,11 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('DharmaVoiceCategory with identifier not found: '.$code);
+            throw new NotFoundException('DharmaVoiceCategory with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -154,7 +154,12 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             $search = '%'.$escapedSearch.'%';
 
             $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('dharma_category_name', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -175,14 +180,24 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 try {
@@ -219,7 +234,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'code', 'dharma_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id', 'id', 'dharma_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -268,7 +283,6 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
     {
         return new DharmaVoiceCategoryEntity(
             id: $m->id,
-            code: $m->code,
             dharma_category_name: $m->dharma_category_name,
             slug: $m->slug,
             description: $m->description,
@@ -280,10 +294,8 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
             created_by: $m->created_by,
             updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
         );
     }
 }

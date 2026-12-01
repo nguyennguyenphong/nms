@@ -29,7 +29,6 @@ class CreateRetreatCategoryUseCase
         $userId = Auth::guard('admin')->id() ?? Auth::id();
 
         $entity = RetreatCategoryEntity::create(
-            code: ! empty($data['code']) ? $data['code'] : null,
             retreat_category_name: isset($data['retreat_category_name']) ? $data['retreat_category_name'] : null,
             display_order: $displayOrder,
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,

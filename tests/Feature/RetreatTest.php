@@ -12,7 +12,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->category = RetreatCategory::create([
-        'code' => 'RC-PARENT-001',
         'slug' => 'khoa-tu-hoc-dao',
         'retreat_category_name' => 'Khóa Tu Học Đạo',
         'is_active' => 1,
@@ -22,8 +21,7 @@ beforeEach(function () {
 });
 
 test('index page lists retreats successfully', function () {
-    TempleRetreat::create([
-        'code' => 'RET-LIST-001',
+    $retreat = TempleRetreat::create([
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu An Lạc Tháng 10',
         'slug' => 'khoa-tu-an-lac-thang-10',
@@ -42,12 +40,11 @@ test('index page lists retreats successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu An Lạc Tháng 10');
-    $response->assertSee('RET-LIST-001');
+    $response->assertSee((string) $retreat->id);
 });
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     TempleRetreat::create([
-        'code' => 'RET-JSON-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu JSON DataTable',
         'slug' => 'khoa-tu-json-datatable',
@@ -80,7 +77,7 @@ test('index returns json datatable response when requested via ajax or query par
     $data = $response->json('data');
     expect(count($data))->toBeGreaterThanOrEqual(1);
     expect($data[0])->toHaveKeys([
-        'code',
+        'id',
         'retreat_name',
         'start_time',
         'end_time',
@@ -95,7 +92,7 @@ test('index returns json datatable response when requested via ajax or query par
         'status_label',
         'status_badge',
         'category_name',
-        'category_code',
+        'category_id',
         'detail_url',
         'category_url',
     ]);
@@ -129,8 +126,8 @@ test('store action creates a new retreat', function () {
     $retreat = TempleRetreat::where('retreat_name', 'Khóa Tu Tuổi Trẻ Hướng Phật')->first();
 
     expect($retreat)->not->toBeNull();
-    expect($retreat->code)->not->toBeNull();
-    expect(Str::isUuid($retreat->code))->toBeFalse();
+    expect($retreat->id)->not->toBeNull();
+    expect(Str::isUuid($retreat->id))->toBeFalse();
     expect($retreat->slug)->toBe('khoa-tu-tuoi-tre-huong-phat');
     expect($retreat->version)->toBe(1);
 
@@ -169,7 +166,6 @@ test('store action automatically generates slug when slug is omitted', function 
 
 test('update action automatically regenerates slug when title changes without custom slug', function () {
     $retreat = TempleRetreat::create([
-        'code' => 'RET-SLUG-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Tên Cũ',
         'slug' => 'khoa-tu-ten-cu',
@@ -193,7 +189,7 @@ test('update action automatically regenerates slug when title changes without cu
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.retreat.update', $retreat->code), $payload);
+    $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
     $retreat->refresh();
     expect($retreat->slug)->toBe('khoa-tu-ten-moi-2026');
@@ -201,7 +197,6 @@ test('update action automatically regenerates slug when title changes without cu
 
 test('detail page renders successfully for existing retreat', function () {
     $retreat = TempleRetreat::create([
-        'code' => 'RET-DETAIL-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Chi Tiết',
         'slug' => 'khoa-tu-chi-tiet',
@@ -215,7 +210,7 @@ test('detail page renders successfully for existing retreat', function () {
         'updated_by' => $this->user->id,
     ]);
 
-    $response = $this->get(route('admin.retreat.detail', $retreat->code));
+    $response = $this->get(route('admin.retreat.detail', $retreat->id));
 
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu Chi Tiết');
@@ -228,7 +223,6 @@ test('update action detects unchanged data and returns info toast', function () 
     $end = now()->addDays(5)->setSecond(0);
 
     $retreat = TempleRetreat::create([
-        'code' => 'RET-DIRTY-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Không Thay Đổi',
         'slug' => 'khoa-tu-khong-thay-doi',
@@ -258,9 +252,9 @@ test('update action detects unchanged data and returns info toast', function () 
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.retreat.update', $retreat->code), $payload);
+    $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
-    $response->assertRedirect(route('admin.retreat.detail', $retreat->code));
+    $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
     $response->assertSessionHas('toast', [
         'type' => 'info',
         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -272,7 +266,6 @@ test('update action modifies retreat and increments version', function () {
     $end = now()->addDays(5)->setSecond(0);
 
     $retreat = TempleRetreat::create([
-        'code' => 'RET-UPD-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Cần Cập Nhật',
         'slug' => 'khoa-tu-can-cap-nhat',
@@ -296,7 +289,7 @@ test('update action modifies retreat and increments version', function () {
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.retreat.update', $retreat->code), $payload);
+    $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
     $retreat->refresh();
 
@@ -305,7 +298,7 @@ test('update action modifies retreat and increments version', function () {
     expect((float) $retreat->fee_amount)->toBe((float) 100000);
     expect($retreat->version)->toBe(2);
 
-    $response->assertRedirect(route('admin.retreat.detail', $retreat->code));
+    $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
     $response->assertSessionHas('toast', [
         'type' => 'success',
         'message' => 'Cập nhật khóa tu thành công.',
@@ -317,7 +310,6 @@ test('update action prevents concurrent modifications when version is mismatched
     $end = now()->addDays(5)->setSecond(0);
 
     $retreat = TempleRetreat::create([
-        'code' => 'RET-LOCK-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Version Lock',
         'slug' => 'khoa-tu-version-lock',
@@ -341,7 +333,7 @@ test('update action prevents concurrent modifications when version is mismatched
         'version' => 1, // Stale version
     ];
 
-    $response = $this->put(route('admin.retreat.update', $retreat->code), $payload);
+    $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
     $response->assertRedirect();
     $response->assertSessionHas('toast', [
@@ -356,7 +348,6 @@ test('update action prevents concurrent modifications when version is mismatched
 
 test('confirmDelete page renders successfully', function () {
     $retreat = TempleRetreat::create([
-        'code' => 'RET-DEL-CONF-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Xác Nhận Xóa',
         'slug' => 'khoa-tu-xac-nhan-xoa',
@@ -368,7 +359,7 @@ test('confirmDelete page renders successfully', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.retreat.confirmDelete', $retreat->code));
+    $response = $this->get(route('admin.retreat.confirmDelete', $retreat->id));
 
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu Xác Nhận Xóa');
@@ -377,7 +368,6 @@ test('confirmDelete page renders successfully', function () {
 
 test('destroy action soft-deletes retreat safely', function () {
     $retreat = TempleRetreat::create([
-        'code' => 'RET-DELETE-001',
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Khóa Tu Sẽ Bị Xóa',
         'slug' => 'khoa-tu-se-bi-xoa',
@@ -389,7 +379,7 @@ test('destroy action soft-deletes retreat safely', function () {
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.retreat.delete', $retreat->code));
+    $response = $this->delete(route('admin.retreat.delete', $retreat->id));
 
     $response->assertRedirect(route('admin.retreat.index'));
     $response->assertSessionHas('toast', [
@@ -402,8 +392,7 @@ test('destroy action soft-deletes retreat safely', function () {
 });
 
 test('datatable search works across text, category, numeric, and status', function () {
-    TempleRetreat::create([
-        'code' => 'RET-SRCH-AAA',
+    $retreat = TempleRetreat::create([
         'retreat_category_id' => $this->category->id,
         'retreat_name' => 'Thiền Định Sâu',
         'slug' => 'thien-dinh-sau',
@@ -420,7 +409,14 @@ test('datatable search works across text, category, numeric, and status', functi
     $response = $this->getJson(route('admin.retreat.index', ['format' => 'json', 'search' => 'Thiền Định']));
     $response->assertStatus(200);
     expect(count($response->json('data')))->toBe(1);
-    expect($response->json('data.0.code'))->toBe('RET-SRCH-AAA');
+    expect($response->json('data.0.id'))->toBe($retreat->id);
+
+    $idSearchResponse = $this->getJson(route('admin.retreat.index', [
+        'format' => 'json',
+        'search' => (string) $retreat->id,
+    ]));
+    $idSearchResponse->assertOk();
+    expect($idSearchResponse->json('recordsFiltered'))->toBe(1);
 
     // Search by numeric fee
     $response2 = $this->getJson(route('admin.retreat.index', ['format' => 'json', 'search' => '150000']));

@@ -59,7 +59,7 @@ class TempleInfoController extends Controller
     /**
      * Handling updates (Subsequent submit clicks - Use PUT)
      */
-    public function update(TempleInfoRequest $request, string $code): RedirectResponse
+    public function update(TempleInfoRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
@@ -94,7 +94,7 @@ class TempleInfoController extends Controller
             $data['logo'] = $oldLogo ?? '';
         }
 
-        $result = $this->updateTempleInfoUseCase->execute($code, $data);
+        $result = $this->updateTempleInfoUseCase->execute($id, $data);
 
         if (! $result->isDirty) {
             return redirect()

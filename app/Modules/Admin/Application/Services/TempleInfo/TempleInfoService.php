@@ -97,7 +97,6 @@ class TempleInfoService
 
             $entity = TempleInfoEntity::update(
                 id: $existingEntity->getId(),
-                code: $dto->code,
                 slug: $dto->slug,
                 name: $dto->name,
                 address: $dto->address,

@@ -90,10 +90,10 @@ class TempleEventController extends Controller
         ]);
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleEventDetailUseCase->execute($code);
+            $entity = $this->getTempleEventDetailUseCase->execute($id);
             $event = TempleEventViewModel::fromEntity($entity);
             $categories = $this->getTempleEventCategoryUseCase->execute();
             $categoriesViewModel = array_map(
@@ -146,7 +146,7 @@ class TempleEventController extends Controller
             $entity = $this->createTempleEventUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-event.detail', $entity->getCode())
+                ->route('admin.temple-event.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo sự kiện thành công.',
@@ -168,13 +168,13 @@ class TempleEventController extends Controller
         }
     }
 
-    public function update(TempleEventRequest $request, string $code): RedirectResponse
+    public function update(TempleEventRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getTempleEventDetailUseCase->execute($code);
+            $existing = $this->getTempleEventDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -240,11 +240,11 @@ class TempleEventController extends Controller
         }
 
         try {
-            $result = $this->updateTempleEventUseCase->execute($code, $data);
+            $result = $this->updateTempleEventUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-event.detail', $code)
+                    ->route('admin.temple-event.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -252,7 +252,7 @@ class TempleEventController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-event.detail', $code)
+                ->route('admin.temple-event.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật sự kiện thành công.',
@@ -288,10 +288,10 @@ class TempleEventController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleEventDetailUseCase->execute($code);
+            $entity = $this->getTempleEventDetailUseCase->execute($id);
             $event = TempleEventViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-event.delete', [
@@ -316,10 +316,10 @@ class TempleEventController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleEventUseCase->execute($code);
+            $this->deleteTempleEventUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-event.index')

@@ -45,10 +45,10 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
      */
     public function rules(): array
     {
-        $code = $this->route('code');
+        $id = $this->route('id');
         $templateId = null;
-        if ($code) {
-            $templateId = TempleNotificationTemplate::where('code', $code)->value('id');
+        if ($id) {
+            $templateId = TempleNotificationTemplate::where('id', $id)->value('id');
         }
 
         $channelRule = Rule::unique('temple_notification_templates', 'channel')

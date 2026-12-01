@@ -19,7 +19,6 @@ class CreateTempleMediaUseCase
     public function execute(array $data): TempleMediaEntity
     {
         $entity = TempleMediaEntity::create(
-            code: (string) Str::uuid7(),
             folder_id: isset($data['folder_id']) ? $data['folder_id'] : null,
             disk: isset($data['disk']) ? $data['disk'] : null,
             path: isset($data['path']) ? $data['path'] : null,

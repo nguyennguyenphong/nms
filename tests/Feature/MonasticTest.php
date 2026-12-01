@@ -30,7 +30,6 @@ beforeEach(function () {
     ], $overrides);
 
     $this->createMonastic = fn (array $overrides = []) => Monastic::query()->create(array_merge([
-        'code' => (string) Str::uuid(),
         'dharma_name' => 'Thích Minh Tâm',
         'full_name' => 'Nguyễn Văn A',
         'gender' => 'male',
@@ -55,7 +54,7 @@ test('admin monastic index and create screens render and edit route resolves its
         ->assertSee('Thêm mới tăng ni');
 
     $monastic = ($this->createMonastic)();
-    $this->get(route('admin.monastic.detail', $monastic->code))->assertOk()
+    $this->get(route('admin.monastic.detail', $monastic->id))->assertOk()
         ->assertSee('Cập nhật thông tin tăng ni');
 });
 
@@ -88,7 +87,7 @@ test('update may retain the user already linked to the same monastic', function 
     $user = User::factory()->create();
     $monastic = ($this->createMonastic)(['user_id' => $user->id]);
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'user_id' => $user->id,
         'dharma_name' => 'Thích Minh Tâm cập nhật',
     ]))->assertRedirect();
@@ -118,7 +117,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
     $sameUpload = UploadedFile::fake()->image('same.jpg');
     $disk->put($oldPath, file_get_contents($sameUpload->getRealPath()));
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => $sameUpload,
         'dharma_name' => 'Thích Minh Tâm mới',
     ]))->assertRedirect();
@@ -127,7 +126,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
         ->and($disk->exists($oldPath))->toBeTrue();
 
     $replacement = UploadedFile::fake()->image('replacement.webp');
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => $replacement,
         'dharma_name' => 'Thích Minh Tâm thay đổi',
     ]))->assertRedirect();
@@ -139,7 +138,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
         ->and($disk->exists($replacementPath))->toBeTrue()
         ->and($disk->exists($oldPath))->toBeFalse();
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => null,
         'remove_avatar' => 1,
         'dharma_name' => 'Thích Minh Tâm đã cập nhật',
@@ -153,7 +152,7 @@ test('update leaves an existing avatar unchanged when no replacement or removal 
     $path = UploadedFile::fake()->image('kept.jpg')->store('monastics', 'public');
     $monastic = ($this->createMonastic)(['avatar' => $path]);
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => null,
         'dharma_name' => 'Thích Minh Tâm được sửa',
     ]))->assertRedirect();
@@ -208,7 +207,7 @@ test('admin monastic datatable returns the shared JSON payload with filtered tot
         ->assertJsonPath('recordsTotal', 2)
         ->assertJsonPath('recordsFiltered', 1)
         ->assertJsonPath('meta.per_page', 1)
-        ->assertJsonPath('data.0.code', $matched->code)
+        ->assertJsonPath('data.0.id', $matched->id)
         ->assertJsonPath('data.0.dharma_name', 'Thích Tịnh Không');
 
     $this->get(route('admin.monastic.index', [
@@ -221,7 +220,7 @@ test('admin monastic datatable returns the shared JSON payload with filtered tot
     ]))->assertOk()
         ->assertJsonPath('meta.current_page', 2)
         ->assertJsonPath('recordsFiltered', 2)
-        ->assertJsonPath('data.0.code', $matched->code);
+        ->assertJsonPath('data.0.id', $matched->id);
 });
 
 test('datatable status aliases do not match unrelated gender or publication statuses', function () {
@@ -252,22 +251,22 @@ test('datatable status aliases do not match unrelated gender or publication stat
     $this->get(route('admin.monastic.index', ['format' => 'json', 'search' => 'Thích An Lạc']))
         ->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.code', $matchingName->code);
+        ->assertJsonPath('data.0.id', $matchingName->id);
 });
 
 test('delete confirmation requires the explicit archive phrase and deletion soft archives the profile', function () {
     $monastic = ($this->createMonastic)();
 
-    $this->get(route('admin.monastic.confirmDelete', $monastic->code))
+    $this->get(route('admin.monastic.confirmDelete', $monastic->id))
         ->assertOk()
         ->assertSee('ARCHIVE MONASTIC');
 
-    $this->delete(route('admin.monastic.delete', $monastic->code))
+    $this->delete(route('admin.monastic.delete', $monastic->id))
         ->assertSessionHasErrors(['confirmation']);
 
     expect(Monastic::query()->find($monastic->id))->not->toBeNull();
 
-    $this->delete(route('admin.monastic.delete', $monastic->code), [
+    $this->delete(route('admin.monastic.delete', $monastic->id), [
         'confirmation' => 'ARCHIVE MONASTIC',
     ])
         ->assertRedirect(route('admin.monastic.index'));
@@ -281,7 +280,7 @@ test('selecting a replacement avatar takes precedence over the remove flag', fun
     $monastic = ($this->createMonastic)(['avatar' => $oldPath]);
     $newAvatar = UploadedFile::fake()->image('replacement.jpg', 320, 180);
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'avatar' => $newAvatar,
         'remove_avatar' => 1,
         'dharma_name' => 'Thích Minh Tâm thay ảnh',
@@ -314,7 +313,7 @@ test('store and update persist all monastic model columns and increment version'
         ->and($monastic->date_of_death)->toBe(2020)
         ->and($monastic->education_level)->toBe('Tiến sĩ Phật học');
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'version' => 1,
         'han_nom_name' => '釋明心 (Cập nhật)',
         'lineage_sect' => 'Tào Động',
@@ -338,7 +337,7 @@ test('store and update persist all monastic model columns and increment version'
 test('update rejects stale version for optimistic locking', function () {
     $monastic = ($this->createMonastic)(['version' => 2]);
 
-    $this->put(route('admin.monastic.update', $monastic->code), ($this->validPayload)([
+    $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
         'version' => 1,
         'dharma_name' => 'Thích Minh Tâm bị ghi đè',
     ]))->assertRedirect()
@@ -364,7 +363,7 @@ test('datatable search and public view support extended monastic fields and fact
     $this->get(route('admin.monastic.index', ['format' => 'json', 'search' => 'Liên Tông']))
         ->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.code', $monastic->code)
+        ->assertJsonPath('data.0.id', $monastic->id)
         ->assertJsonPath('data.0.han_nom_name', '釋智淨')
         ->assertJsonPath('data.0.is_deceased', 1)
         ->assertJsonPath('data.0.date_of_death', 2014);

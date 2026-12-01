@@ -19,7 +19,6 @@ class TempleNotificationTemplateFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => (string) Str::uuid7(),
             'name' => fake()->sentence(3),
             'slug' => fake()->unique()->slug(),
             'description' => fake()->sentence(),

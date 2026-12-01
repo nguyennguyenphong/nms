@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_menus')) {
             Schema::create('temple_menus', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->text('title')->comment('Multilingual title (usually JSON format, e.g. {"vi":"..."})');
                 $table->string('slug', 255)->nullable()->comment('Static URL segment for SEO');
                 $table->string('link', 255)->nullable()->comment('Absolute or relative URL');
@@ -34,7 +33,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'slug', 'parent_id', 'reference_id'], 'temple_menus_idx');
+                $table->index(['slug', 'parent_id', 'reference_id'], 'temple_menus_idx');
                 $table->foreign('parent_id', 'fk_temple_menus_parent')->references('id')->on('temple_menus')->onUpdate('cascade')->onDelete('cascade');
             });
         }

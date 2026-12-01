@@ -15,7 +15,7 @@ class TempleScriptureCategoryDTO
         public readonly int $is_active,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -33,15 +33,14 @@ class TempleScriptureCategoryDTO
             is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
             created_by: $userId,
             updated_by: $userId,
-            code: isset($data['code']) && trim((string) $data['code']) !== '' ? (string) $data['code'] : null,
-            operation: 'create');
+            id: null, operation: 'create');
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             scripture_category_name: (string) $data['scripture_category_name'],
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
@@ -57,7 +56,7 @@ class TempleScriptureCategoryDTO
     public function toArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'scripture_category_name' => $this->scripture_category_name,
             'slug' => $this->slug,
             'parent_id' => $this->parent_id,

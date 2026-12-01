@@ -20,9 +20,9 @@ interface TempleNotificationTemplateRepositoryInterface
 
     public function create(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity;
 
-    public function findByCode(string $code): TempleNotificationTemplateEntity;
+    public function findById(int $id): TempleNotificationTemplateEntity;
 
     public function update(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

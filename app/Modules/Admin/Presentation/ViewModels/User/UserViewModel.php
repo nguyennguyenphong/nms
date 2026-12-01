@@ -6,7 +6,6 @@ class UserViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $username,
         public readonly ?string $email,
         public readonly ?string $password,
@@ -29,9 +28,7 @@ class UserViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public ?array $roles = [];
@@ -40,7 +37,6 @@ class UserViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             username: $entity->getUsername(),
             email: $entity->getEmail(),
             password: $entity->getPassword(),
@@ -63,9 +59,7 @@ class UserViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 }

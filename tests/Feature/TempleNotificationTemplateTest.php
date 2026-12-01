@@ -31,7 +31,6 @@ function validNotificationTemplatePayload(array $overrides = []): array
 
 test('template index and create screens render with responsive controls', function () {
     $template = TempleNotificationTemplate::factory()->create([
-        'code' => 'TMPL-ACTIVE-001',
         'name' => 'Mẫu đang hoạt động',
         'channel' => 'email',
         'is_active' => true,
@@ -42,7 +41,7 @@ test('template index and create screens render with responsive controls', functi
         ->assertSee('Quản lý mẫu thông báo')
         ->assertSee('Tạo mẫu thông báo')
         ->assertSee('Danh sách mẫu thông báo')
-        ->assertSee($template->code)
+        ->assertSee($template->id)
         ->assertSee('Mẫu đang hoạt động')
         ->assertSee('Email')
         ->assertSee('Đang hoạt động');
@@ -63,12 +62,12 @@ test('store creates a template, normalizes variables, generates slug, and logs a
     $template = TempleNotificationTemplate::query()->where('name', 'Thông báo lịch khóa tu')->first();
 
     expect($template)->not->toBeNull()
-        ->and($template->code)->not->toBeEmpty()
+        ->and($template->id)->not->toBeEmpty()
         ->and($template->slug)->toBe('thong-bao-lich-khoa-tu')
         ->and($template->variables)->toBe(['member_name', 'event_title'])
         ->and($template->created_by)->toBe($this->user->id);
 
-    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->code))
+    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
         ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
     expect(ActivityLog::query()
         ->where('action', 'create')
@@ -100,7 +99,6 @@ test('store requires every content placeholder to be declared', function () {
 
 test('show and update screens persist nullable content and template status', function () {
     $template = TempleNotificationTemplate::factory()->create([
-        'code' => 'TEMPLATE-UPDATE-001',
         'name' => 'Mẫu cũ',
         'slug' => 'mau-cu',
         'description' => 'Mô tả cũ',
@@ -111,13 +109,13 @@ test('show and update screens persist nullable content and template status', fun
         'is_active' => true,
     ]);
 
-    $this->get(route('admin.temple-notification-template.detail', $template->code))
+    $this->get(route('admin.temple-notification-template.detail', $template->id))
         ->assertOk()
         ->assertSee('Cập nhật mẫu thông báo')
         ->assertSee('Mô tả cũ');
 
     $response = $this->put(
-        route('admin.temple-notification-template.update', $template->code),
+        route('admin.temple-notification-template.update', $template->id),
         validNotificationTemplatePayload([
             'name' => 'Mẫu mới',
             'slug' => 'mau-cu',
@@ -128,7 +126,7 @@ test('show and update screens persist nullable content and template status', fun
         ])
     );
 
-    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->code))
+    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
         ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
     $template->refresh();
 
@@ -154,11 +152,11 @@ test('updating an unchanged template reports that no data changed', function () 
     ]);
 
     $response = $this->put(
-        route('admin.temple-notification-template.update', $template->code),
+        route('admin.temple-notification-template.update', $template->id),
         array_merge($payload, ['slug' => $template->slug])
     );
 
-    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->code))
+    $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
         ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info'
             && $toast['message'] === 'Không có dữ liệu nào thay đổi.');
 });
@@ -187,7 +185,7 @@ test('index supports filtered json datatable responses', function () {
     $response->assertOk()
         ->assertJsonStructure([
             'success',
-            'data' => [['id', 'code', 'name', 'channel', 'channel_label', 'status_label', 'detail_url']],
+            'data' => [['id', 'id', 'name', 'channel', 'channel_label', 'status_label', 'detail_url']],
             'meta' => ['current_page', 'per_page', 'total', 'last_page'],
             'recordsTotal',
             'recordsFiltered',
@@ -198,16 +196,15 @@ test('index supports filtered json datatable responses', function () {
 
 test('delete confirmation shows campaign references and soft deletes the template', function () {
     $template = TempleNotificationTemplate::factory()->create([
-        'code' => 'TEMPLATE-DELETE-001',
         'name' => 'Mẫu cần xóa',
     ]);
 
-    $this->get(route('admin.temple-notification-template.confirmDelete', $template->code))
+    $this->get(route('admin.temple-notification-template.confirmDelete', $template->id))
         ->assertOk()
-        ->assertSee($template->code)
+        ->assertSee($template->id)
         ->assertSee('Chuyển mẫu vào thùng rác?');
 
-    $response = $this->delete(route('admin.temple-notification-template.delete', $template->code));
+    $response = $this->delete(route('admin.temple-notification-template.delete', $template->id));
 
     $response->assertRedirect(route('admin.temple-notification-template.index'));
     $this->assertSoftDeleted('temple_notification_templates', ['id' => $template->id]);

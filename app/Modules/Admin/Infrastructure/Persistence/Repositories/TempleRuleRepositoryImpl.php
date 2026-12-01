@@ -34,7 +34,6 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
     public function create(TempleRuleEntity $entity): TempleRuleEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'motto' => $entity->getMotto(),
             'description' => $entity->getDescription(),
             'preamble' => $entity->getPreamble(),
@@ -54,11 +53,11 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleRuleEntity
+    public function findById(int $id): TempleRuleEntity
     {
-        $model = $this->model->query()->with(['creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleRule not found by code: '.$code);
+            throw new NotFoundException('TempleRule not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -69,11 +68,11 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         // Query the database to find the internal ID and version based on the external code
         $record = $this->model->query()
             ->select(['id', 'version'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($record === null) {
-            throw new NotFoundException('TempleInfo not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleInfo not found by code: '.$entity->getId());
         }
 
         $internalId = $record->id;
@@ -116,9 +115,9 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         return $this->mapToEntity($updatedModel);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleRule with identifier not found');
         }
@@ -130,7 +129,6 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
     {
         return new TempleRuleEntity(
             id: $m->id,
-            code: $m->code,
             motto: $m->motto,
             description: $m->description,
             preamble: $m->preamble,
@@ -148,9 +146,7 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator->username ?? null,
-            created_code: $m->creator->code ?? null,
             updated_name: $m->updater->username ?? null,
-            updated_code: $m->updater->code ?? null
         );
     }
 

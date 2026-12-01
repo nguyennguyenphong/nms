@@ -11,7 +11,7 @@ class ActivityLogger
     public static function log(array $data): void
     {
         ActivityLog::create([
-            'code' => (string) Str::uuid7(),
+            'id' => (string) Str::uuid7(),
             'user_id' => Auth::user()?->id ?? null,
             'action' => $data['action'],
             'model_type' => $data['model_type'] ?? null,

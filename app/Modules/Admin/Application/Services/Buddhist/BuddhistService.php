@@ -31,10 +31,9 @@ class BuddhistService
     public function create(BuddhistDTO $dto): BuddhistEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = (string) Str::uuid7();
+            $id = (string) Str::uuid7();
 
             $entity = BuddhistEntity::create(
-                code: $code,
                 user_id: $dto->user_id,
                 dharma_name: $dto->dharma_name,
                 full_name: $dto->full_name,
@@ -58,18 +57,18 @@ class BuddhistService
         });
     }
 
-    public function findByCode(string $code): BuddhistEntity
+    public function findById(int $id): BuddhistEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(BuddhistDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
+            $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Not found Buddhist profile by code: '.$dto->code);
+                throw new NotFoundException('Not found Buddhist profile by code: '.$dto->id);
             }
 
             if (! $this->hasChanges($existing, $dto)) {
@@ -78,7 +77,6 @@ class BuddhistService
 
             $entity = BuddhistEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 user_id: $dto->user_id,
                 dharma_name: $dto->dharma_name,
                 full_name: $dto->full_name,
@@ -103,9 +101,9 @@ class BuddhistService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return $this->repository->delete($code);
+        return $this->repository->delete($id);
     }
 
     public function getTotalBuddhists(): int

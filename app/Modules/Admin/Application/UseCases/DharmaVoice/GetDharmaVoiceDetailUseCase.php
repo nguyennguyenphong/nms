@@ -14,8 +14,8 @@ class GetDharmaVoiceDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): DharmaVoiceEntity
+    public function execute(int $id): DharmaVoiceEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

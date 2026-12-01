@@ -6,7 +6,6 @@ class ModelViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $model_name,
         public readonly ?string $table_name,
         public readonly ?string $display_name,
@@ -17,16 +16,13 @@ class ModelViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             model_name: $entity->getModelName(),
             table_name: $entity->getTableName(),
             display_name: $entity->getDisplayName(),
@@ -37,9 +33,7 @@ class ModelViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 }

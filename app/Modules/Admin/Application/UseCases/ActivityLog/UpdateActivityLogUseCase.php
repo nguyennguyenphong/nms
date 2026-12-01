@@ -14,12 +14,11 @@ class UpdateActivityLogUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): ActivityLogEntity
+    public function execute(int $id, array $data): ActivityLogEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = ActivityLogEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             user_id: isset($data['user_id']) ? $data['user_id'] : $existing->getUserId(),
             action: isset($data['action']) ? $data['action'] : $existing->getAction(),
             model_type: isset($data['model_type']) ? $data['model_type'] : $existing->getModelType(),

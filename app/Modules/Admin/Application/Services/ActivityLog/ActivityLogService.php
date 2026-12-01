@@ -18,9 +18,9 @@ class ActivityLogService
         return $this->repository->getAll();
     }
 
-    public function findByCode(string $code): ActivityLogEntity
+    public function findById(int $id): ActivityLogEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function create(ActivityLogEntity $entity): ActivityLogEntity
@@ -33,9 +33,9 @@ class ActivityLogService
         return $this->repository->update($entity);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return $this->repository->delete($code);
+        return $this->repository->delete($id);
     }
 
     /**

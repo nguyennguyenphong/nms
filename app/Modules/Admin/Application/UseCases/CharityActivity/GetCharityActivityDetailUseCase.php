@@ -14,8 +14,8 @@ class GetCharityActivityDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): CharityActivityEntity
+    public function execute(int $id): CharityActivityEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_achievements')) {
             Schema::create('temple_achievements', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('achievement_name', 255);
                 $table->string('achievement_image', 255)->nullable();
@@ -27,7 +26,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'temple_achievements_idx');
+                $table->index(['is_active'], 'temple_achievements_idx');
             });
         }
     }

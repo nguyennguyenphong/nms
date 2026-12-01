@@ -79,7 +79,7 @@ class PolicyTermController extends Controller
     /**
      * Update the specified policy/term.
      */
-    public function update(Request $request, string $code): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -89,7 +89,7 @@ class PolicyTermController extends Controller
             'meta_description' => 'nullable|string|max:500',
         ]);
 
-        $existing = $this->getDetailUseCase->execute($code);
+        $existing = $this->getDetailUseCase->execute($id);
         $slug = $validated['slug'] ?: Str::slug($validated['title']);
 
         $hasChanges = $existing->getTitle() !== $validated['title']
@@ -105,7 +105,7 @@ class PolicyTermController extends Controller
             ]);
         }
 
-        $this->updateUseCase->execute($code, $validated);
+        $this->updateUseCase->execute($id, $validated);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',
@@ -116,19 +116,19 @@ class PolicyTermController extends Controller
     /**
      * Helper to get or create a page.
      */
-    private function getOrCreatePage(string $code, array $defaultData)
+    private function getOrCreatePage(int $id, array $defaultData)
     {
         try {
-            return $this->getDetailUseCase->execute($code);
+            return $this->getDetailUseCase->execute($id);
         } catch (NotFoundException $e) {
             // Manually insert or run through create use case.
             // Note: CreatePageUseCase generates a new UUID for code, but we want to force the specific code.
             // So we can temporarily insert it directly via Eloquent, then get it.
             Page::create(array_merge($defaultData, [
-                'code' => $code,
+                'id' => $id,
             ]));
 
-            return $this->getDetailUseCase->execute($code);
+            return $this->getDetailUseCase->execute($id);
         }
     }
 }

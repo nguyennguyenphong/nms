@@ -13,11 +13,11 @@ interface TempleNewsCategoryRepositoryInterface
 
     public function create(TempleNewsCategoryEntity $entity): TempleNewsCategoryEntity;
 
-    public function findByCode(string $code): TempleNewsCategoryEntity;
+    public function findById(int $id): TempleNewsCategoryEntity;
 
     public function update(TempleNewsCategoryEntity $entity): TempleNewsCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

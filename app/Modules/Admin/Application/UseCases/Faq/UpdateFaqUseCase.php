@@ -15,12 +15,11 @@ class UpdateFaqUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): FaqEntity
+    public function execute(int $id, array $data): FaqEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = FaqEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             category: isset($data['category']) ? $data['category'] : $existing->getCategory(),
             question: isset($data['question']) ? $data['question'] : $existing->getQuestion(),
             answer: isset($data['answer']) ? $data['answer'] : $existing->getAnswer(),

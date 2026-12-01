@@ -26,9 +26,9 @@ class PageService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findByCode(string $code): PageEntity
+    public function findById(int $id): PageEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(PageEntity $entity): PageEntity
@@ -36,8 +36,8 @@ class PageService
         return DB::transaction(fn () => $this->repository->update($entity));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 }

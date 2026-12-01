@@ -17,7 +17,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->category = TempleGalleryCategory::create([
-        'code' => 'TGC-SEED-01',
         'gallery_category_name' => 'Lễ Hội Phật Giáo',
         'slug' => 'le-hoi-phat-giao',
         'is_active' => 1,
@@ -28,7 +27,6 @@ beforeEach(function () {
 
 test('gallery index page lists galleries correctly', function () {
     TempleGallery::create([
-        'code' => 'TGL-INDEX-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Đại Lễ Phật Đản PL.2570',
         'slug' => 'dai-le-phat-dan-pl2570',
@@ -53,7 +51,7 @@ test('gallery create page loads active categories', function () {
     $response->assertSee('Lễ Hội Phật Giáo');
 });
 
-test('gallery store action creates gallery with unique slug and auto code', function () {
+test('gallery store action creates gallery with a unique slug and database ID', function () {
     $payload = [
         'gallery_category_id' => $this->category->id,
         'title' => 'Khóa Tu Một Ngày An Lạc',
@@ -71,8 +69,8 @@ test('gallery store action creates gallery with unique slug and auto code', func
     $gallery = TempleGallery::where('title', 'Khóa Tu Một Ngày An Lạc')->first();
 
     expect($gallery)->not->toBeNull();
-    expect($gallery->code)->not->toBeNull();
-    expect(Str::isUuid($gallery->code))->toBeFalse();
+    expect($gallery->id)->not->toBeNull();
+    expect(Str::isUuid($gallery->id))->toBeFalse();
     expect($gallery->slug)->toBe('khoa-tu-mot-ngay-an-lac');
     expect($gallery->location)->toBe('Chùa Long Khánh');
     expect($gallery->photographer)->toBe('Ban Truyền Thông');
@@ -82,9 +80,9 @@ test('gallery store action creates gallery with unique slug and auto code', func
     expect($gallery->created_by)->toBe($this->user->id);
     expect($gallery->updated_by)->toBe($this->user->id);
 
-    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->code));
+    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->id));
 
-    $detailResponse = $this->get(route('admin.temple-gallery.detail', $gallery->code));
+    $detailResponse = $this->get(route('admin.temple-gallery.detail', $gallery->id));
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee($this->user->username);
 
@@ -102,7 +100,6 @@ test('gallery update checks optimistic locking version', function () {
     $admin2 = User::factory()->create(['username' => 'editor_updater']);
 
     $gallery = TempleGallery::create([
-        'code' => 'TGL-LOCK-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Kiểm Tra Khóa',
         'slug' => 'album-kiem-tra-khoa',
@@ -114,8 +111,7 @@ test('gallery update checks optimistic locking version', function () {
         'updated_by' => $admin1->id,
     ]);
 
-    $response = $this->put(route('admin.temple-gallery.update', $gallery->code), [
-        'code' => $gallery->code,
+    $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Tiêu Đề Mới',
         'status' => 'published',
@@ -130,8 +126,7 @@ test('gallery update checks optimistic locking version', function () {
 
     // Submit with correct version by admin2
     $this->actingAs($admin2, 'admin');
-    $successResponse = $this->put(route('admin.temple-gallery.update', $gallery->code), [
-        'code' => $gallery->code,
+    $successResponse = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Đã Sửa',
         'status' => 'published',
@@ -139,13 +134,13 @@ test('gallery update checks optimistic locking version', function () {
         'version' => 1,
     ]);
 
-    $successResponse->assertRedirect(route('admin.temple-gallery.detail', $gallery->code));
+    $successResponse->assertRedirect(route('admin.temple-gallery.detail', $gallery->id));
     $gallery->refresh();
     expect($gallery->title)->toBe('Album Đã Sửa');
     expect($gallery->created_by)->toBe($admin1->id);
     expect($gallery->updated_by)->toBe($admin2->id);
 
-    $detailResponse = $this->get(route('admin.temple-gallery.detail', $gallery->code));
+    $detailResponse = $this->get(route('admin.temple-gallery.detail', $gallery->id));
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee('photographer_creator');
     $detailResponse->assertSee('editor_updater');
@@ -153,7 +148,6 @@ test('gallery update checks optimistic locking version', function () {
 
 test('gallery form renders preference reference modal with category details', function () {
     $gallery = TempleGallery::create([
-        'code' => 'TGL-PREF-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Tham Chiếu',
         'slug' => 'bo-suu-tap-tham-chieu',
@@ -163,7 +157,7 @@ test('gallery form renders preference reference modal with category details', fu
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-gallery.detail', $gallery->code));
+    $response = $this->get(route('admin.temple-gallery.detail', $gallery->id));
 
     $response->assertStatus(200);
     $response->assertSee('Dữ liệu tham chiếu');
@@ -173,7 +167,6 @@ test('gallery form renders preference reference modal with category details', fu
 
 test('gallery confirmDelete page renders delete confirmation view', function () {
     $gallery = TempleGallery::create([
-        'code' => 'TGL-CONF-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Chờ Xóa',
         'slug' => 'bo-suu-tap-cho-xoa',
@@ -183,7 +176,7 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-gallery.confirmDelete', $gallery->code));
+    $response = $this->get(route('admin.temple-gallery.confirmDelete', $gallery->id));
 
     $response->assertStatus(200);
     $response->assertSee('Xác nhận xóa bộ sưu tập');
@@ -193,7 +186,6 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
 
 test('gallery destroy action soft deletes the gallery', function () {
     $gallery = TempleGallery::create([
-        'code' => 'TGL-DEL-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Cần Xóa',
         'slug' => 'bo-suu-tap-can-xoa',
@@ -203,7 +195,7 @@ test('gallery destroy action soft deletes the gallery', function () {
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.temple-gallery.delete', $gallery->code));
+    $response = $this->delete(route('admin.temple-gallery.delete', $gallery->id));
 
     $response->assertRedirect(route('admin.temple-gallery.index'));
     expect(TempleGallery::find($gallery->id))->toBeNull();
@@ -255,7 +247,7 @@ test('gallery store action uploads photos and videos within limits', function ()
         Storage::disk('public')->assertExists($path);
     }
 
-    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->code));
+    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->id));
 });
 
 test('gallery store fails validation when photos exceed 50', function () {
@@ -303,7 +295,6 @@ test('gallery update can remove existing items and upload new ones', function ()
     Storage::fake('public');
 
     $gallery = TempleGallery::create([
-        'code' => 'TGL-MEDIA-001',
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Trước Khi Cập Nhật',
         'slug' => 'album-truoc-khi-cap-nhat',
@@ -335,8 +326,7 @@ test('gallery update can remove existing items and upload new ones', function ()
     $newPhoto = UploadedFile::fake()->image('new_photo.jpg');
     $newVideo = UploadedFile::fake()->create('new_video.mp4', 4000, 'video/mp4');
 
-    $response = $this->put(route('admin.temple-gallery.update', $gallery->code), [
-        'code' => $gallery->code,
+    $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Sau Khi Cập Nhật',
         'status' => 'published',
@@ -346,7 +336,7 @@ test('gallery update can remove existing items and upload new ones', function ()
         'videos' => [$newVideo],
     ]);
 
-    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->code));
+    $response->assertRedirect(route('admin.temple-gallery.detail', $gallery->id));
 
     expect(TempleGalleryItem::find($existingItem1->id))->toBeNull();
     expect(TempleGalleryItem::find($existingItem2->id))->not->toBeNull();

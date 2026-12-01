@@ -52,8 +52,8 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -62,15 +62,15 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleGalleryCategoryEntity
+    public function findById(int $id): TempleGalleryCategoryEntity
     {
         $model = $this->model->query()
             ->with(['parent', 'creator', 'updater'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$code);
+            throw new NotFoundException('TempleGalleryCategory not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -80,11 +80,11 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     {
         $model = $this->model->query()
             ->with(['parent', 'creator', 'updater'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleGalleryCategory not found by code: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -113,11 +113,11 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$code);
+            throw new NotFoundException('TempleGalleryCategory not found by code: '.$id);
         }
 
         return (bool) $model->delete();
@@ -131,7 +131,12 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             $search = '%'.trim($filters['search']).'%';
             $query->where(function ($q) use ($search) {
                 $q->where('gallery_category_name', 'like', $search)
-                    ->orWhere('code', 'like', $search)
+                    ->orWhere(function ($idQuery) use ($search): void {
+                        $searchId = trim((string) $search, '%');
+                        if (is_numeric($searchId)) {
+                            $idQuery->where('id', (int) $searchId);
+                        }
+                    })
                     ->orWhere('description', 'like', $search)
                     ->orWhereHas('parent', function ($pq) use ($search) {
                         $pq->where('gallery_category_name', 'like', $search);
@@ -153,7 +158,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
         $sortBy = $filters['sortBy'] ?? 'display_order';
         $sortDirection = $filters['sortDirection'] ?? 'asc';
-        $allowedSorts = ['id', 'code', 'gallery_category_name', 'parent_id', 'display_order', 'is_active', 'created_at', 'updated_at'];
+        $allowedSorts = ['id', 'id', 'gallery_category_name', 'parent_id', 'display_order', 'is_active', 'created_at', 'updated_at'];
 
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDirection === 'desc' ? 'desc' : 'asc');
@@ -212,7 +217,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     {
         return TempleGallery::query()
             ->where('gallery_category_id', $categoryId)
-            ->get(['title', 'code'])
+            ->get(['title', 'id'])
             ->toArray();
     }
 
@@ -239,7 +244,6 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     {
         return new TempleGalleryCategoryEntity(
             id: $m->id,
-            code: $m->code,
             parent_id: $m->parent_id,
             slug: $m->slug,
             gallery_category_name: $m->gallery_category_name,
@@ -255,10 +259,8 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             parent_name: $m->parent?->gallery_category_name,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
         );
     }
 }

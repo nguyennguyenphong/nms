@@ -59,9 +59,9 @@ class MemorialTabletController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
-        $entity = $this->getDetailUseCase->execute($code);
+        $entity = $this->getDetailUseCase->execute($id);
         $viewModel = MemorialTabletViewModel::fromEntity($entity);
 
         return view('pages.admin.memorial-tablet.show', [
@@ -69,10 +69,10 @@ class MemorialTabletController extends Controller
         ]);
     }
 
-    public function update(MemorialTabletRequest $request, string $code): RedirectResponse
+    public function update(MemorialTabletRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
-        $this->updateUseCase->execute($code, $data);
+        $this->updateUseCase->execute($id, $data);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',
@@ -80,9 +80,9 @@ class MemorialTabletController extends Controller
         ]);
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        $this->deleteUseCase->execute($code);
+        $this->deleteUseCase->execute($id);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',

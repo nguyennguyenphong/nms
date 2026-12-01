@@ -14,11 +14,11 @@ interface TempleNewsRepositoryInterface
 
     public function create(TempleNewsEntity $entity): TempleNewsEntity;
 
-    public function findByCode(string $code): TempleNewsEntity;
+    public function findById(int $id): TempleNewsEntity;
 
     public function update(TempleNewsEntity $entity): TempleNewsEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getTotalNews(): int;
 

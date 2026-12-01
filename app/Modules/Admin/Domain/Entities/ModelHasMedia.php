@@ -30,11 +30,9 @@ class ModelHasMedia
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
@@ -49,9 +47,7 @@ class ModelHasMedia
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
         $this->media_id = $media_id;
@@ -65,9 +61,7 @@ class ModelHasMedia
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
@@ -180,18 +174,9 @@ class ModelHasMedia
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

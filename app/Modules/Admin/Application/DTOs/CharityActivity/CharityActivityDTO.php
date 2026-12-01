@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Application\DTOs\CharityActivity;
 class CharityActivityDTO
 {
     public function __construct(
-        public readonly ?string $code,
+        public readonly ?int $id,
         public readonly ?string $slug,
         public readonly ?int $fund_id,
         public readonly string $title,
@@ -34,7 +34,7 @@ class CharityActivityDTO
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            code: ! empty($data['code']) ? trim((string) $data['code']) : null,
+            id: null,
             slug: ! empty($data['slug']) ? trim((string) $data['slug']) : null,
             fund_id: ! empty($data['fund_id']) ? (int) $data['fund_id'] : null,
             title: (string) ($data['title'] ?? ''),
@@ -56,10 +56,10 @@ class CharityActivityDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             slug: array_key_exists('slug', $data) && $data['slug'] !== null && trim((string) $data['slug']) !== ''
                 ? trim((string) $data['slug'])
                 : null,

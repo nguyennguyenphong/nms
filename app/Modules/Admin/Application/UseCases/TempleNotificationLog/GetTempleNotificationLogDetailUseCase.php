@@ -14,8 +14,8 @@ class GetTempleNotificationLogDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleNotificationLogEntity
+    public function execute(int $id): TempleNotificationLogEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

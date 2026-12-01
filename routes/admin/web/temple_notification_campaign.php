@@ -7,5 +7,5 @@ Route::prefix('temple-notification-campaign')->as('temple-notification-campaign.
     Route::get('', [TempleNotificationCampaignController::class, 'index'])->name('index');
     Route::get('create', [TempleNotificationCampaignController::class, 'create'])->name('create');
     Route::post('', [TempleNotificationCampaignController::class, 'store'])->name('store');
-    Route::get('{code}', [TempleNotificationCampaignController::class, 'detail'])->name('detail');
+    Route::get('{id}', [TempleNotificationCampaignController::class, 'detail'])->name('detail');
 });

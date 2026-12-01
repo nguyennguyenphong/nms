@@ -9,8 +9,8 @@ class GetBuddhistDetailUseCase
 {
     public function __construct(private readonly BuddhistService $service) {}
 
-    public function execute(string $code): Buddhist
+    public function execute(int $id): Buddhist
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

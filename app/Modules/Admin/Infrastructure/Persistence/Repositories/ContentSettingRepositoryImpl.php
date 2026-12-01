@@ -124,7 +124,6 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
     {
         return new ContentSettingEntity(
             id: $m->id,
-            code: $m->code ?? null,
             content_type: $m->content_type,
             content_id: $m->content_id,
             status: $m->status,
@@ -150,9 +149,7 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->created_name ?? null,
-            created_code: $m->created_code ?? null,
             updated_name: $m->updated_name ?? null,
-            updated_code: $m->updated_code ?? null
         );
     }
 }

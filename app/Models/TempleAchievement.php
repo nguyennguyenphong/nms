@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleAchievement
  *
  * @property int $id
- * @property string $code Unique code for the achievement
+ * @property int $id Unique code for the achievement
  * @property string $achievement_name
  * @property string|null $achievement_image
  * @property string|null $achievement_icon
@@ -48,7 +48,6 @@ class TempleAchievement extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'achievement_name',
         'achievement_image',
         'achievement_icon',

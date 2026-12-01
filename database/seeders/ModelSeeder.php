@@ -101,7 +101,6 @@ class ModelSeeder extends Seeder
             $fullModelNamespace = "/App/Models/{$className}";
 
             $modelRecords[] = [
-                'code' => $slug,              // Assigned to satisfy the required 'code' column
                 'model_name' => $fullModelNamespace, // e.g., "/App/Models/User"
                 'table_name' => $slug,              // e.g., "users"
                 'display_name' => $slug,              // e.g., "users"

@@ -55,12 +55,11 @@ class TempleNotificationCampaignService
     public function create(TempleNotificationCampaignDTO $dto): TempleNotificationCampaignEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
 
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $entity = TempleNotificationCampaignEntity::create(
-                code: $code,
                 notification_category_id: $dto->notification_category_id,
                 template_id: $dto->template_id,
                 title: $dto->title,
@@ -84,9 +83,9 @@ class TempleNotificationCampaignService
     /**
      * Find a campaign domain entity by unique code identifier.
      */
-    public function findByCode(string $code): TempleNotificationCampaignEntity
+    public function findById(int $id): TempleNotificationCampaignEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -97,10 +96,10 @@ class TempleNotificationCampaignService
     public function update(TempleNotificationCampaignDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findByCode($dto->code);
+            $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('Not found temple notification campaign by '.$dto->code);
+                throw new NotFoundException('Not found temple notification campaign by '.$dto->id);
             }
 
             $nameChanged = trim($existingModel->getTitle()) !== trim($dto->title);
@@ -109,7 +108,7 @@ class TempleNotificationCampaignService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNotificationCampaignModel::where('code', $dto->code)->first();
+                $modelInstance = TempleNotificationCampaignModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->title);
                 } else {
@@ -125,7 +124,6 @@ class TempleNotificationCampaignService
 
             $entity = TempleNotificationCampaignEntity::update(
                 id: $existingModel->getId(),
-                code: $dto->code,
                 notification_category_id: $dto->notification_category_id,
                 template_id: $dto->template_id,
                 title: $dto->title,
@@ -151,16 +149,16 @@ class TempleNotificationCampaignService
     /**
      * Delete a campaign by code inside a database transaction.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $campaign = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $campaign = $this->repository->findById($id);
 
             TempleNotificationLog::query()
                 ->where('campaign_id', $campaign->getId())
                 ->delete();
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 
@@ -258,12 +256,12 @@ class TempleNotificationCampaignService
      *
      * @throws NotFoundException
      */
-    public function dispatchCampaignByCode(string $code): int
+    public function dispatchCampaignByCode(int $id): int
     {
-        $campaign = TempleNotificationCampaignModel::query()->where('code', $code)->first();
+        $campaign = TempleNotificationCampaignModel::query()->where('id', $id)->first();
 
         if ($campaign === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$code);
+            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$id);
         }
 
         return $this->executeCampaignDispatch($campaign, now(), false) ?? 0;
@@ -308,7 +306,6 @@ class TempleNotificationCampaignService
             ): void {
                 foreach ($subscribers as $subscriber) {
                     TempleNotificationLog::create([
-                        'code' => generate_external_code(new TempleNotificationLog, 'code'),
                         'campaign_id' => $lockedCampaign->id,
                         'subscriber_id' => $subscriber->id,
                         'recipient_email' => $subscriber->email,

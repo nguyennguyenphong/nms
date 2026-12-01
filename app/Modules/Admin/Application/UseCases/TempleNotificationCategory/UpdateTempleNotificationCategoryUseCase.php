@@ -13,10 +13,10 @@ class UpdateTempleNotificationCategoryUseCase
         protected TempleNotificationCategoryService $service
     ) {}
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
         $userId = Auth::id() ? (int) Auth::id() : null;
-        $dto = TempleNotificationCategoryDTO::forUpdate($data, $code, $userId);
+        $dto = TempleNotificationCategoryDTO::forUpdate($data, $id, $userId);
 
         return $this->service->update($dto);
     }

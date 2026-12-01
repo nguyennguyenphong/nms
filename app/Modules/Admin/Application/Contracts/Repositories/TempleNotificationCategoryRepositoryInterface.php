@@ -14,11 +14,11 @@ interface TempleNotificationCategoryRepositoryInterface
 
     public function create(TempleNotificationCategoryEntity $entity): TempleNotificationCategoryEntity;
 
-    public function findByCode(string $code): TempleNotificationCategoryEntity;
+    public function findById(int $id): TempleNotificationCategoryEntity;
 
     public function update(TempleNotificationCategoryEntity $entity): TempleNotificationCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

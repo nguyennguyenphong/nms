@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('permissions')) {
             Schema::create('permissions', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External code, e.g. PERM-NEWS-CREATE');
                 $table->string('permission_name', 255);
                 $table->string('description', 255)->nullable();
                 $table->string('resource', 255)->comment('e.g. news, events, donations');
@@ -26,7 +25,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->unique(['resource', 'action'], 'permissions_uq_resource_action');
-                $table->index(['code', 'action', 'is_active'], 'permissions_idx_lookup');
+                $table->index(['action', 'is_active'], 'permissions_idx_lookup');
             });
         }
     }

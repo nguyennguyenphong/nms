@@ -6,7 +6,6 @@ class ExportTemplateViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly string $name,
         public readonly string $slug,
         public readonly string $type,
@@ -33,7 +32,6 @@ class ExportTemplateViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             name: $entity->getName(),
             slug: $entity->getSlug(),
             type: $entity->getType(),

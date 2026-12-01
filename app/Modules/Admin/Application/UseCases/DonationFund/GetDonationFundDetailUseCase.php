@@ -14,8 +14,8 @@ class GetDonationFundDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): DonationFundEntity
+    public function execute(int $id): DonationFundEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

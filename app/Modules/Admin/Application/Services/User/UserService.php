@@ -28,9 +28,9 @@ class UserService
         return DB::transaction(fn () => $this->users->create($entity));
     }
 
-    public function findByCode(string $code): UserEntity
+    public function findById(int $id): UserEntity
     {
-        return $this->users->findByCode($code);
+        return $this->users->findById($id);
     }
 
     public function update(UserEntity $entity): UserEntity
@@ -38,9 +38,9 @@ class UserService
         return DB::transaction(fn () => $this->users->update($entity));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->users->delete($code));
+        return DB::transaction(fn () => $this->users->delete($id));
     }
 
     public function getUsersForCombobox(): array

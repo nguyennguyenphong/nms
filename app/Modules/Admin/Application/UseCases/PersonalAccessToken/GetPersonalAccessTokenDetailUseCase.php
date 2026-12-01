@@ -14,8 +14,8 @@ class GetPersonalAccessTokenDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): PersonalAccessTokenEntity
+    public function execute(int $id): PersonalAccessTokenEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

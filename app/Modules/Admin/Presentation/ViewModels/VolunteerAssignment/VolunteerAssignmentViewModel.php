@@ -6,7 +6,6 @@ class VolunteerAssignmentViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $team_id,
         public readonly ?int $event_id,
         public readonly ?int $buddhist_id,
@@ -20,16 +19,13 @@ class VolunteerAssignmentViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             team_id: $entity->getTeamId(),
             event_id: $entity->getEventId(),
             buddhist_id: $entity->getBuddhistId(),
@@ -43,9 +39,7 @@ class VolunteerAssignmentViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 }

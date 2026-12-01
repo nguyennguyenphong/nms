@@ -30,7 +30,6 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
     public function create(PermissionModelEntity $entity): PermissionModelEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'model_id' => $entity->getModelId(),
             'permission_id' => $entity->getPermissionId(),
             'record_id' => $entity->getRecordId(),
@@ -42,11 +41,11 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): PermissionModelEntity
+    public function findById(int $id): PermissionModelEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('PermissionModel not found by code: '.$code);
+            throw new NotFoundException('PermissionModel not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -54,7 +53,7 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
 
     public function update(PermissionModelEntity $entity): PermissionModelEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'model_id' => $entity->getModelId(),
             'permission_id' => $entity->getPermissionId(),
@@ -67,9 +66,9 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('PermissionModel with identifier not found');
         }
@@ -81,7 +80,6 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
     {
         return new PermissionModelEntity(
             id: $m->id,
-            code: $m->code,
             model_id: $m->model_id,
             permission_id: $m->permission_id,
             record_id: $m->record_id,

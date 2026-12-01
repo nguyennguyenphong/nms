@@ -37,7 +37,7 @@ test('TempleScriptureDTO captures custom slug or null when empty', function () {
         'summary' => 'Tóm tắt kinh kim cang mới',
         'is_featured' => 0,
         'is_public' => 1,
-    ], 'test-code-123', 1);
+    ], 123, 1);
 
     expect($dtoWithSlug->slug)->toBe('kinh-kim-cang-updated');
 
@@ -48,7 +48,7 @@ test('TempleScriptureDTO captures custom slug or null when empty', function () {
         'summary' => 'Tóm tắt kinh kim cang mới',
         'is_featured' => 0,
         'is_public' => 1,
-    ], 'test-code-123', 1);
+    ], 123, 1);
 
     expect($dtoWithoutSlug->slug)->toBeNull();
 });

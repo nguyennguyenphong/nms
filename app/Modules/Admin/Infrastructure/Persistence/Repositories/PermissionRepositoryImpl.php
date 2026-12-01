@@ -37,7 +37,6 @@ class PermissionRepositoryImpl implements PermissionRepositoryInterface
     public function create(PermissionEntity $entity): PermissionEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'permission_name' => $entity->getPermissionName(),
             'description' => $entity->getDescription(),
             'resource' => $entity->getResource(),
@@ -77,9 +76,9 @@ class PermissionRepositoryImpl implements PermissionRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Permission with identifier not found');
         }
@@ -91,7 +90,6 @@ class PermissionRepositoryImpl implements PermissionRepositoryInterface
     {
         return new PermissionEntity(
             id: $m->id,
-            code: $m->code,
             permission_name: $m->permission_name,
             description: $m->description,
             resource: $m->resource,

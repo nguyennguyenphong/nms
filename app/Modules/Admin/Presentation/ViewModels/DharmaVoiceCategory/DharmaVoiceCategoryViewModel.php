@@ -8,7 +8,6 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly string $dharma_category_name,
         public readonly ?string $slug,
         public readonly ?string $description,
@@ -21,16 +20,13 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
-        public readonly ?string $created_code = null,
         public readonly ?string $updated_name = null,
-        public readonly ?string $updated_code = null
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             dharma_category_name: $entity->getDharmaCategoryName(),
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
@@ -43,9 +39,7 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: method_exists($entity, 'getCreatedCode') ? $entity->getCreatedCode() : null,
             updated_name: $entity->getUpdatedName(),
-            updated_code: method_exists($entity, 'getUpdatedCode') ? $entity->getUpdatedCode() : null
         );
     }
 
@@ -53,7 +47,7 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'dharma_category_name' => $this->dharma_category_name,
             'slug' => $this->slug,
             'description' => $this->description,
@@ -68,8 +62,8 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.dharma-voice-category.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.dharma-voice-category.delete', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.dharma-voice-category.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.dharma-voice-category.delete', $this->id) : null,
         ];
     }
 

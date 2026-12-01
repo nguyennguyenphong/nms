@@ -15,7 +15,7 @@ interface RoleRepositoryInterface
 
     public function update(RoleEntity $entity): RoleEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function paginate(): int;
 

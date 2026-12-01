@@ -15,12 +15,11 @@ class UpdateMemorialTabletUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): MemorialTabletEntity
+    public function execute(int $id, array $data): MemorialTabletEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = MemorialTabletEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             tablet_type: isset($data['tablet_type']) ? $data['tablet_type'] : $existing->getTabletType(),
             registrant_buddhist_id: isset($data['registrant_buddhist_id']) ? $data['registrant_buddhist_id'] : $existing->getRegistrantBuddhistId(),
             subject_name: isset($data['subject_name']) ? $data['subject_name'] : $existing->getSubjectName(),

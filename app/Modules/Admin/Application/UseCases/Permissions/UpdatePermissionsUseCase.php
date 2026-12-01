@@ -15,12 +15,11 @@ class UpdatePermissionsUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): PermissionsEntity
+    public function execute(int $id, array $data): PermissionsEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = PermissionsEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             permission_name: isset($data['permission_name']) ? $data['permission_name'] : $existing->getPermissionName(),
             description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
             resource: isset($data['resource']) ? $data['resource'] : $existing->getResource(),

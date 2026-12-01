@@ -12,8 +12,8 @@ class UpdateTempleGalleryUseCase
         protected TempleGalleryService $service
     ) {}
 
-    public function execute(string $code, TempleGalleryDTO $dto): UpdateResult
+    public function execute(int $id, TempleGalleryDTO $dto): UpdateResult
     {
-        return $this->service->update($code, $dto);
+        return $this->service->update($id, $dto);
     }
 }

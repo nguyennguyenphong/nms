@@ -43,7 +43,7 @@ class DynamicPdfExportService
                 Log::warning(sprintf(
                     'DynamicPdfExportService failed rendering DB template for model [%s], template code [%s]. Error: %s. Falling back to view [%s].',
                     $modelCode,
-                    $template->code ?? 'N/A',
+                    $template->id ?? 'N/A',
                     $e->getMessage(),
                     $fallbackView
                 ));
@@ -133,7 +133,7 @@ class DynamicPdfExportService
     public function findActiveTemplate(string $modelCode): ?ExportTemplate
     {
         $model = Model::query()
-            ->where('code', $modelCode)
+            ->where('id', $modelCode)
             ->orWhere('table_name', $modelCode)
             ->first();
 

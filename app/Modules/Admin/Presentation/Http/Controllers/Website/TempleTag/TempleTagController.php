@@ -59,9 +59,9 @@ class TempleTagController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
-        $entity = $this->getDetailUseCase->execute($code);
+        $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleTagViewModel::fromEntity($entity);
 
         return view('pages.admin.temple-tag.show', [
@@ -69,10 +69,10 @@ class TempleTagController extends Controller
         ]);
     }
 
-    public function update(TempleTagRequest $request, string $code): RedirectResponse
+    public function update(TempleTagRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
-        $this->updateUseCase->execute($code, $data);
+        $this->updateUseCase->execute($id, $data);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',
@@ -80,9 +80,9 @@ class TempleTagController extends Controller
         ]);
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        $this->deleteUseCase->execute($code);
+        $this->deleteUseCase->execute($id);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',

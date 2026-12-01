@@ -9,7 +9,6 @@ class DharmaVoice
 {
     private ?int $id;
 
-    private ?string $code;
 
     private int $category_id;
 
@@ -51,21 +50,17 @@ class DharmaVoice
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private ?string $category_name;
 
-    private ?string $category_code;
 
     private ?string $monastic_name;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         int $category_id,
         ?int $monastic_id,
         string $title,
@@ -85,16 +80,12 @@ class DharmaVoice
         ?int $created_by = null,
         ?int $updated_by = null,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         ?string $category_name = null,
-        ?string $category_code = null,
         ?string $monastic_name = null,
         ?string $media_url = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->category_id = $category_id;
         $this->monastic_id = $monastic_id;
         $this->title = $title;
@@ -115,11 +106,8 @@ class DharmaVoice
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->category_name = $category_name;
-        $this->category_code = $category_code;
         $this->monastic_name = $monastic_name;
     }
 
@@ -131,7 +119,6 @@ class DharmaVoice
     }
 
     public static function create(
-        ?string $code,
         int $category_id,
         ?int $monastic_id,
         string $title,
@@ -153,7 +140,6 @@ class DharmaVoice
 
         return new self(
             id: null,
-            code: $code,
             category_id: $category_id,
             monastic_id: $monastic_id,
             title: $title,
@@ -174,18 +160,14 @@ class DharmaVoice
             created_by: $created_by,
             updated_by: $updated_by,
             created_name: null,
-            created_code: null,
             updated_name: null,
-            updated_code: null,
             category_name: null,
-            category_code: null,
             monastic_name: $monastic_name
         );
     }
 
     public static function update(
         ?int $id,
-        ?string $code,
         int $category_id,
         ?int $monastic_id,
         string $title,
@@ -206,7 +188,6 @@ class DharmaVoice
 
         return new self(
             id: $id,
-            code: $code,
             category_id: $category_id,
             monastic_id: $monastic_id,
             title: $title,
@@ -227,11 +208,8 @@ class DharmaVoice
             created_by: null,
             updated_by: $updated_by,
             created_name: null,
-            created_code: null,
             updated_name: null,
-            updated_code: null,
             category_name: null,
-            category_code: null,
             monastic_name: $monastic_name
         );
     }
@@ -239,11 +217,6 @@ class DharmaVoice
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getCategoryId(): int
@@ -346,29 +319,14 @@ class DharmaVoice
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
-
     public function getCategoryName(): ?string
     {
         return $this->category_name;
-    }
-
-    public function getCategoryCode(): ?string
-    {
-        return $this->category_code;
     }
 
     public function getMonasticName(): ?string

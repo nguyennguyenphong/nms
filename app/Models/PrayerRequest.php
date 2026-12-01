@@ -13,7 +13,6 @@ class PrayerRequest extends Model
     protected $table = 'prayer_requests';
 
     protected $fillable = [
-        'code',
         'requester_buddhist_id',
         'requester_name',
         'requester_phone',

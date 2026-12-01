@@ -37,7 +37,6 @@ class UserSeeder extends Seeder
             $admin = User::firstOrCreate(
                 ['email' => $email],
                 [
-                    'code' => generate_external_code($user, 'code'),
                     'username' => $username,
                     'password' => Hash::make($password),
                     'is_active' => 1,

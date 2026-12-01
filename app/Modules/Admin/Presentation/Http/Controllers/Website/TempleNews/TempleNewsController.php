@@ -101,10 +101,10 @@ class TempleNewsController extends Controller
         ]);
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNewsDetailUseCase->execute($code);
+            $entity = $this->getTempleNewsDetailUseCase->execute($id);
             $news = TempleNewsViewModel::fromEntity($entity);
 
             $categories = $this->getAllCategoryUseCase->getAll();
@@ -136,9 +136,9 @@ class TempleNewsController extends Controller
         }
     }
 
-    public function show(string $code): View|RedirectResponse
+    public function show(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     public function store(TempleNewsRequest $request): RedirectResponse
@@ -163,7 +163,7 @@ class TempleNewsController extends Controller
             $entity = $this->createTempleNewsUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-news.detail', $entity->getCode())
+                ->route('admin.temple-news.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo bài viết tin tức thành công.',
@@ -185,13 +185,13 @@ class TempleNewsController extends Controller
         }
     }
 
-    public function update(TempleNewsRequest $request, string $code): RedirectResponse
+    public function update(TempleNewsRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getTempleNewsDetailUseCase->execute($code);
+            $existing = $this->getTempleNewsDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -257,11 +257,11 @@ class TempleNewsController extends Controller
         }
 
         try {
-            $result = $this->updateTempleNewsUseCase->execute($code, $data);
+            $result = $this->updateTempleNewsUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-news.detail', $code)
+                    ->route('admin.temple-news.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -269,7 +269,7 @@ class TempleNewsController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-news.detail', $code)
+                ->route('admin.temple-news.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật bài viết tin tức thành công.',
@@ -305,10 +305,10 @@ class TempleNewsController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNewsDetailUseCase->execute($code);
+            $entity = $this->getTempleNewsDetailUseCase->execute($id);
             $news = TempleNewsViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-news.delete', [
@@ -333,10 +333,10 @@ class TempleNewsController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleNewsUseCase->execute($code);
+            $this->deleteTempleNewsUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-news.index')

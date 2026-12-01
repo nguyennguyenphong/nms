@@ -16,7 +16,6 @@ use Illuminate\Support\Str;
  * Class DharmaVoiceCategory
  *
  * @property int $id
- * @property string $code
  * @property string $dharma_category_name
  * @property string|null $slug
  * @property string|null $description
@@ -39,7 +38,6 @@ class DharmaVoiceCategory extends Model
     protected $table = 'temple_dharma_voice_categories';
 
     protected $fillable = [
-        'code',
         'dharma_category_name',
         'slug',
         'description',
@@ -93,9 +91,6 @@ class DharmaVoiceCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->dharma_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->dharma_category_name);

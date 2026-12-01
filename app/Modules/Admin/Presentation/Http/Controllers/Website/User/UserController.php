@@ -56,7 +56,7 @@ class UserController extends Controller
         $paginator = $this->getAllUseCase->execute($filters);
         $paginator->through(function ($entity) {
             $viewModel = UserViewModel::fromEntity($entity);
-            $userModel = User::with('roles')->where('code', $entity->getCode())->first();
+            $userModel = User::with('roles')->where('id', $entity->getId())->first();
             $viewModel->roles = $userModel ? $userModel->roles->pluck('name')->toArray() : [];
 
             return $viewModel;
@@ -99,10 +99,10 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = UserViewModel::fromEntity($entity);
 
             return view('pages.admin.user.show', [
@@ -116,7 +116,7 @@ class UserController extends Controller
         }
     }
 
-    public function update(UserRequest $request, string $code): RedirectResponse
+    public function update(UserRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
@@ -127,7 +127,7 @@ class UserController extends Controller
                 $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
             }
 
-            $this->updateUseCase->execute($code, $data);
+            $this->updateUseCase->execute($id, $data);
 
             return redirect()->back()->with('toast', [
                 'type' => 'success',
@@ -141,10 +141,10 @@ class UserController extends Controller
         }
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = UserViewModel::fromEntity($entity);
 
             return view('pages.admin.user.delete', [
@@ -158,10 +158,10 @@ class UserController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'success',
@@ -175,7 +175,7 @@ class UserController extends Controller
         }
     }
 
-    public function lockUser(Request $request, string $code): RedirectResponse
+    public function lockUser(Request $request, int $id): RedirectResponse
     {
         try {
             $request->validate([
@@ -184,7 +184,7 @@ class UserController extends Controller
                 'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
             ]);
 
-            $user = User::where('code', $code)->firstOrFail();
+            $user = User::where('id', $id)->firstOrFail();
 
             $isActive = $request->input('is_active');
             $lockedUntil = $request->input('locked_until');

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_gallery_categories')) {
             Schema::create('temple_gallery_categories', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('parent_id')->nullable()->comment('Self-referencing for hierarchy up to 3 levels');
                 $table->string('gallery_category_name', 255)->comment('e.g. Khóa Tu Mùa Hè 2026, Đại Lễ Vu Lan');
                 $table->string('slug', 255)->unique();
@@ -28,8 +27,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-
-                $table->index(['code', 'is_active'], 'temple_gallery_categories_idx');
+                $table->index(['is_active'], 'temple_gallery_categories_idx');
                 $table->index(['parent_id', 'display_order'], 'tgc_parent_order_idx');
                 $table->foreign('parent_id', 'fk_tgc_parent')
                     ->references('id')

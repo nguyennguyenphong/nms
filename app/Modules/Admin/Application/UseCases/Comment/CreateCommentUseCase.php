@@ -19,7 +19,6 @@ class CreateCommentUseCase
     public function execute(array $data): CommentEntity
     {
         $entity = CommentEntity::create(
-            code: (string) Str::uuid7(),
             commentable_type: isset($data['commentable_type']) ? $data['commentable_type'] : null,
             commentable_id: isset($data['commentable_id']) ? $data['commentable_id'] : null,
             user_id: isset($data['user_id']) ? $data['user_id'] : null,

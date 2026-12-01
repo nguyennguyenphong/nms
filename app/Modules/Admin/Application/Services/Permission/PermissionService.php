@@ -32,7 +32,6 @@ class PermissionService
 
         $updatedEntity = PermissionEntity::update(
             id: $id,
-            code: $data['code'] ?? $permission->getCode(),
             permission_name: $data['permission_name'] ?? $permission->getPermissionName(),
             description: $data['description'] ?? $permission->getDescription(),
             resource: $data['resource'] ?? $permission->getResource(),

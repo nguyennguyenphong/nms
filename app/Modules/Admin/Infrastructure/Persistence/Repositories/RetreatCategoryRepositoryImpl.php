@@ -47,8 +47,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -57,15 +57,15 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): RetreatCategoryEntity
+    public function findById(int $id): RetreatCategoryEntity
     {
         $model = $this->model->query()
             ->with(['creator', 'updater'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('RetreatCategory not found by code: '.$code);
+            throw new NotFoundException('RetreatCategory not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -75,11 +75,11 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
     {
         $model = $this->model->query()
             ->with(['creator', 'updater'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('RetreatCategory with identifier not found: '.$entity->getCode());
+            throw new NotFoundException('RetreatCategory with identifier not found: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -104,11 +104,11 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('RetreatCategory with identifier not found: '.$code);
+            throw new NotFoundException('RetreatCategory with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -124,7 +124,12 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             $search = '%'.$escapedSearch.'%';
 
             $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('retreat_category_name', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('display_order', 'like', $search)
@@ -144,14 +149,24 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 try {
@@ -191,7 +206,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         $sortBy = $filters['sort_by'] ?? 'display_order';
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
-        $allowedSorts = ['id', 'code', 'retreat_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+        $allowedSorts = ['id', 'id', 'retreat_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by'];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -246,7 +261,6 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
     {
         return new RetreatCategoryEntity(
             id: $m->id,
-            code: $m->code,
             retreat_category_name: $m->retreat_category_name,
             display_order: $m->display_order,
             is_active: $m->is_active,
@@ -255,10 +269,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
             created_by: $m->created_by,
             updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
-            updated_code: $m->updater?->code,
+            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
+            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
             slug: $m->slug,
             version: (int) ($m->version ?? 1)
         );

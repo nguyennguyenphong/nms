@@ -16,10 +16,10 @@ class ConfirmDonationUseCase
     /**
      * Execute quick confirmation on a donation by its code.
      */
-    public function execute(string $code, ?int $userId = null): DonationEntity
+    public function execute(int $id, ?int $userId = null): DonationEntity
     {
         $userId ??= (app()->bound('auth') && Auth::id()) ? (int) Auth::id() : 1;
 
-        return $this->service->confirmDonation($code, $userId);
+        return $this->service->confirmDonation($id, $userId);
     }
 }

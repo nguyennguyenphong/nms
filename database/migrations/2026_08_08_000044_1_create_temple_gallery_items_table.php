@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_gallery_items')) {
             Schema::create('temple_gallery_items', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('gallery_id')->comment('FK to temple_galleries.id');
                 $table->string('slug', 255)->nullable();
                 $table->string('title', 255)->nullable();
@@ -29,7 +28,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['gallery_id', 'code', 'is_active'], 'temple_gallery_items_idx');
+                $table->index(['gallery_id', 'is_active'], 'temple_gallery_items_idx');
                 $table->foreign('gallery_id', 'fk_gallery_items_gallery')->references('id')->on('temple_galleries')->onUpdate('cascade')->onDelete('cascade');
             });
         }

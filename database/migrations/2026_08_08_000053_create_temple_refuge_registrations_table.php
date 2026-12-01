@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_refuge_registrations')) {
             Schema::create('temple_refuge_registrations', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('buddhist_id')->nullable()->comment('Link if registrant already has a lay account');
                 $table->string('full_name', 255);
@@ -35,7 +34,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'phone', 'ceremony_date', 'status'], 'temple_refuge_registrations_idx');
+                $table->index(['phone', 'ceremony_date', 'status'], 'temple_refuge_registrations_idx');
                 $table->foreign('buddhist_id', 'fk_refuge_registrations_buddhist')->references('id')->on('buddhists')->onUpdate('cascade')->onDelete('set null');
             });
         }

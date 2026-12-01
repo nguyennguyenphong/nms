@@ -33,7 +33,6 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
     public function create(TempleInfoEntity $entity): TempleInfoEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'slug' => $entity->getSlug(),
             'name' => $entity->getName(),
             'address' => $entity->getAddress(),
@@ -70,11 +69,11 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleInfoEntity
+    public function findById(int $id): TempleInfoEntity
     {
-        $model = $this->model->query()->with(['creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleInfo not found by code: '.$code);
+            throw new NotFoundException('TempleInfo not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -85,11 +84,11 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
         // Query the database to find the internal ID and version based on the external code
         $record = $this->model->query()
             ->select(['id', 'version'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->firstOrFail();
 
         if ($record === null) {
-            throw new NotFoundException('TempleInfo not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleInfo not found by code: '.$entity->getId());
         }
 
         $internalId = $record->id;
@@ -152,9 +151,9 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
         return $this->mapToEntity($updatedModel);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleInfo with identifier not found');
         }
@@ -166,7 +165,6 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
     {
         return new TempleInfoEntity(
             id: $m->id,
-            code: $m->code,
             slug: $m->slug,
             name: $m->name,
             address: $m->address,
@@ -201,9 +199,7 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator->username ?? null,
-            created_code: $m->creator->code ?? null,
             updated_name: $m->updater->username ?? null,
-            updated_code: $m->updater->code ?? null
         );
     }
 

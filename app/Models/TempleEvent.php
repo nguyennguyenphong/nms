@@ -17,7 +17,6 @@ use Illuminate\Support\Str;
  *
  * @property int $id
  * @property int $event_category_id
- * @property string $code
  * @property string $title
  * @property string $slug
  * @property string $description
@@ -60,7 +59,6 @@ class TempleEvent extends Model
      */
     protected $fillable = [
         'event_category_id',
-        'code',
         'title',
         'slug',
         'description',
@@ -229,9 +227,6 @@ class TempleEvent extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->title)) {
                 $model->slug = generate_unique_slug($model, $model->title);

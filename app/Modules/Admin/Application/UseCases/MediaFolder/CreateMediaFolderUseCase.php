@@ -19,7 +19,6 @@ class CreateMediaFolderUseCase
     public function execute(array $data): MediaFolderEntity
     {
         $entity = MediaFolderEntity::create(
-            code: (string) Str::uuid7(),
             parent_id: isset($data['parent_id']) ? $data['parent_id'] : null,
             name: isset($data['name']) ? $data['name'] : null,
             slug: isset($data['slug']) ? $data['slug'] : null,

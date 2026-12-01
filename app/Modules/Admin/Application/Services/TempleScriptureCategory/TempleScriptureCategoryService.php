@@ -37,7 +37,7 @@ class TempleScriptureCategoryService
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
 
             $modelInstance = new TempleScriptureCategory;
             $slug = ! empty($dto->slug)
@@ -45,7 +45,6 @@ class TempleScriptureCategoryService
                 : generate_unique_slug($modelInstance, $dto->scripture_category_name);
 
             $entity = TempleScriptureCategoryEntity::create(
-                code: $code,
                 parent_id: $dto->parent_id,
                 scripture_category_name: $dto->scripture_category_name,
                 slug: $slug,
@@ -61,18 +60,18 @@ class TempleScriptureCategoryService
         });
     }
 
-    public function findByCode(string $code): TempleScriptureCategoryEntity
+    public function findById(int $id): TempleScriptureCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleScriptureCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findByCode($dto->code);
+            $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('Not found temple scripture category by '.$dto->code);
+                throw new NotFoundException('Not found temple scripture category by '.$dto->id);
             }
 
             $displayOrder = $dto->display_order;
@@ -86,7 +85,7 @@ class TempleScriptureCategoryService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleScriptureCategory::where('code', $dto->code)->first();
+                $modelInstance = TempleScriptureCategory::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->scripture_category_name);
                 } else {
@@ -102,7 +101,6 @@ class TempleScriptureCategoryService
 
             $entity = TempleScriptureCategoryEntity::update(
                 id: $existingModel->getId(),
-                code: $dto->code,
                 parent_id: $dto->parent_id,
                 scripture_category_name: $dto->scripture_category_name,
                 slug: $slug,
@@ -120,9 +118,9 @@ class TempleScriptureCategoryService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     public function getTotalCategories(): int

@@ -14,8 +14,8 @@ class GetTempleTagDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleTagEntity
+    public function execute(int $id): TempleTagEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

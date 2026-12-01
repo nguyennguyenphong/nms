@@ -31,7 +31,6 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
     public function create(BuddhistEntity $entity): BuddhistEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'user_id' => $entity->getUserId(),
             'dharma_name' => $entity->getDharmaName(),
             'full_name' => $entity->getFullName(),
@@ -54,11 +53,11 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): BuddhistEntity
+    public function findById(int $id): BuddhistEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Buddhist not found by code: '.$code);
+            throw new NotFoundException('Buddhist not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -66,7 +65,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
 
     public function update(BuddhistEntity $entity): BuddhistEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'user_id' => $entity->getUserId(),
             'dharma_name' => $entity->getDharmaName(),
@@ -90,9 +89,9 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Buddhist with identifier not found');
         }
@@ -104,7 +103,6 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
     {
         return new BuddhistEntity(
             id: $m->id,
-            code: $m->code,
             user_id: $m->user_id,
             dharma_name: $m->dharma_name,
             full_name: $m->full_name,
@@ -152,7 +150,12 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('dharma_name', 'like', "%{$search}%")
                     ->orWhere('full_name', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%")
@@ -164,7 +167,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'full_name', 'dharma_name', 'date_of_birth',
+            'id', 'id', 'full_name', 'dharma_name', 'date_of_birth',
             'refuge_date', 'member_status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {

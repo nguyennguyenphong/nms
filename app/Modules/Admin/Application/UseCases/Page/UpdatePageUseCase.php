@@ -15,12 +15,11 @@ class UpdatePageUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): PageEntity
+    public function execute(int $id, array $data): PageEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = PageEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             title: isset($data['title']) ? $data['title'] : $existing->getTitle(),
             slug: isset($data['slug']) ? $data['slug'] : $existing->getSlug(),
             content: isset($data['content']) ? $data['content'] : $existing->getContent(),

@@ -14,8 +14,8 @@ class GetEmailSubscriberDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): EmailSubscriberEntity
+    public function execute(int $id): EmailSubscriberEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

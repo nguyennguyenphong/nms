@@ -15,12 +15,11 @@ class UpdateTempleMediaUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleMediaEntity
+    public function execute(int $id, array $data): TempleMediaEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleMediaEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             folder_id: isset($data['folder_id']) ? $data['folder_id'] : $existing->getFolderId(),
             disk: isset($data['disk']) ? $data['disk'] : $existing->getDisk(),
             path: isset($data['path']) ? $data['path'] : $existing->getPath(),

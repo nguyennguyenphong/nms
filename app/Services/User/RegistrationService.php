@@ -61,7 +61,7 @@ class RegistrationService
             }
 
             $newUser = $this->userRepository->create([
-                'code' => Str::uuid7(),
+                'id' => Str::uuid7(),
                 'username' => $data['username'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),

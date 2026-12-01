@@ -14,12 +14,11 @@ class UpdateTempleNotificationLogUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleNotificationLogEntity
+    public function execute(int $id, array $data): TempleNotificationLogEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleNotificationLogEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             campaign_id: isset($data['campaign_id']) ? $data['campaign_id'] : $existing->getCampaignId(),
             subscriber_id: isset($data['subscriber_id']) ? $data['subscriber_id'] : $existing->getSubscriberId(),
             recipient_email: isset($data['recipient_email']) ? $data['recipient_email'] : $existing->getRecipientEmail(),

@@ -34,13 +34,12 @@ class TempleEventService
                 ? (int) $dto->content_setting['sort_order']
                 : ((int) ContentSetting::where('content_type', TempleEventModel::class)->max('sort_order') + 1);
 
-            $code = ! empty($dto->code) ? $dto->code : null;
+            $id = ! empty($dto->id) ? $dto->id : null;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
                 : generate_unique_slug(new TempleEventModel, $dto->title);
 
             $entity = TempleEventEntity::create(
-                code: $code,
                 event_category_id: $dto->event_category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -102,7 +101,7 @@ class TempleEventService
                 );
             }
 
-            return $this->repository->findByCode($created->getCode());
+            return $this->repository->findById($created->getId());
         });
     }
 
@@ -111,18 +110,18 @@ class TempleEventService
         return $this->repository->getPaginated($filters);
     }
 
-    public function findByCode(string $code): TempleEventEntity
+    public function findById(int $id): TempleEventEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleEventDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
+            $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Temple event not found by code '.$dto->code);
+                throw new NotFoundException('Temple event not found by code '.$dto->id);
             }
 
             if ($existing->getVersion() !== $dto->version) {
@@ -142,7 +141,7 @@ class TempleEventService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($titleChanged || empty($dto->slug)) {
-                $modelInstance = TempleEventModel::where('code', $dto->code)->first();
+                $modelInstance = TempleEventModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->title);
                 } else {
@@ -188,7 +187,6 @@ class TempleEventService
 
             $entity = TempleEventEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 event_category_id: $dto->event_category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -248,14 +246,14 @@ class TempleEventService
                 );
             }
 
-            return new UpdateResult($this->repository->findByCode($dto->code), true);
+            return new UpdateResult($this->repository->findById($dto->id), true);
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $event = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $event = $this->repository->findById($id);
 
             if ($event->getContentSetting()) {
                 ContentSetting::where('content_type', TempleEventModel::class)
@@ -263,7 +261,7 @@ class TempleEventService
                     ->delete();
             }
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

@@ -13,7 +13,6 @@ class MemorialTablet extends Model
     protected $table = 'memorial_tablets';
 
     protected $fillable = [
-        'code',
         'tablet_type',
         'registrant_buddhist_id',
         'subject_name',

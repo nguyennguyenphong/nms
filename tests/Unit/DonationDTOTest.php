@@ -64,9 +64,9 @@ test('DonationDTO correctly parses array input and preserves version', function 
         'receipt_issued' => 0,
     ];
 
-    $dto = DonationDTO::forUpdate($data, 'DON-ABC12345', 10);
+    $dto = DonationDTO::forUpdate($data, 12345, 10);
 
-    expect($dto->code)->toBe('DON-ABC12345')
+    expect($dto->id)->toBe(12345)
         ->and($dto->donor_name)->toBe('Phạm Thị F')
         ->and($dto->payment_method)->toBe('cash')
         ->and($dto->status)->toBe('pending')

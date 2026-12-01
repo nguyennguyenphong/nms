@@ -44,8 +44,8 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $data['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $data['id'] = $entity->getId();
         }
 
         $model = $this->model->create($data);
@@ -53,15 +53,15 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleScriptureCategoryEntity
+    public function findById(int $id): TempleScriptureCategoryEntity
     {
         $model = $this->model->query()
             ->with(['creator', 'updater', 'parent'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScriptureCategory not found by code: '.$code);
+            throw new NotFoundException('TempleScriptureCategory not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -70,11 +70,11 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
     public function update(TempleScriptureCategoryEntity $entity): TempleScriptureCategoryEntity
     {
         $model = $this->model->query()
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScriptureCategory not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleScriptureCategory not found by code: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;
@@ -103,11 +103,11 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleScriptureCategory with identifier not found: '.$code);
+            throw new NotFoundException('TempleScriptureCategory with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -120,7 +120,12 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('scripture_category_name', 'like', "%{$search}%");
             });
         }
@@ -129,7 +134,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'code', 'scripture_category_name', 'display_order', 'is_active', 'created_at', 'updated_at',
+            'id', 'id', 'scripture_category_name', 'display_order', 'is_active', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -179,7 +184,6 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
     {
         return new TempleScriptureCategoryEntity(
             id: $m->id,
-            code: $m->code,
             parent_id: $m->parent_id,
             scripture_category_name: $m->scripture_category_name,
             slug: $m->slug,
@@ -195,8 +199,6 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            created_code: $m->creator?->code ?? null,
-            updated_code: $m->updater?->code ?? null,
             parent_name: $m->parent?->scripture_category_name ?? null
         );
     }

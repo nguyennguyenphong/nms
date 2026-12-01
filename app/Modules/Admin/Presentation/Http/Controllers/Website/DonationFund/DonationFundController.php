@@ -110,7 +110,7 @@ class DonationFundController extends Controller
             $created = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.donation-fund.detail', $created->getCode())
+                ->route('admin.donation-fund.detail', $created->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục quỹ cúng dường thành công.',
@@ -135,13 +135,13 @@ class DonationFundController extends Controller
     /**
      * Display detailed information and edit form for a donation fund.
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $item = DonationFundViewModel::fromEntity($entity);
 
-            $model = DonationFundModel::where('code', $code)->first();
+            $model = DonationFundModel::where('id', $id)->first();
             $donations = $model
                 ? Donation::where('fund_id', $model->id)->orderBy('id', 'desc')->paginate(10)
                 : collect();
@@ -168,15 +168,15 @@ class DonationFundController extends Controller
     /**
      * Update the specified donation fund in storage with optimistic locking.
      */
-    public function update(DonationFundRequest $request, string $code): RedirectResponse
+    public function update(DonationFundRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.donation-fund.detail', $code)
+                    ->route('admin.donation-fund.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -184,7 +184,7 @@ class DonationFundController extends Controller
             }
 
             return redirect()
-                ->route('admin.donation-fund.detail', $code)
+                ->route('admin.donation-fund.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục quỹ cúng dường thành công.',
@@ -226,13 +226,13 @@ class DonationFundController extends Controller
     /**
      * Display confirm delete page displaying fund details and associated donations.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $item = DonationFundViewModel::fromEntity($entity);
 
-            $model = DonationFundModel::where('code', $code)->with('donations')->first();
+            $model = DonationFundModel::where('id', $id)->with('donations')->first();
             $donations = $model ? $model->donations : collect();
 
             return view('pages.admin.donation-fund.delete', [
@@ -257,10 +257,10 @@ class DonationFundController extends Controller
     /**
      * Remove the specified donation fund from storage.
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.donation-fund.index')

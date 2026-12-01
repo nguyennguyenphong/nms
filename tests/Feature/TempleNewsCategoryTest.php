@@ -16,7 +16,6 @@ beforeEach(function () {
 
 test('index page lists news categories successfully', function () {
     TempleNewsCategory::create([
-        'code' => 'TNC-TEST-001',
         'slug' => 'tin-phat-su',
         'news_category_name' => 'Tin Phật Sự',
         'description' => 'Mô tả các tin tức Phật sự tại chùa',
@@ -54,13 +53,13 @@ test('store action creates a new news category and records audit observer', func
     $category = TempleNewsCategory::where('news_category_name', 'Thông Bạch Phật Sự')->first();
 
     expect($category)->not->toBeNull();
-    expect($category->code)->not->toBeNull();
-    expect(Str::isUuid($category->code))->toBeFalse();
+    expect($category->id)->not->toBeNull();
+    expect(Str::isUuid($category->id))->toBeFalse();
     expect($category->slug)->toBe('thong-bach-phat-su');
     expect($category->display_order)->toBe(5);
     expect($category->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.temple-news-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-news-category.detail', $category->id));
 
     // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
@@ -83,7 +82,6 @@ test('store action validates required fields', function () {
 
 test('store action auto increments display_order when left empty', function () {
     TempleNewsCategory::create([
-        'code' => 'TNC-EXIST-001',
         'slug' => 'danh-muc-co-san',
         'news_category_name' => 'Danh Mục Có Sẵn',
         'display_order' => 10,
@@ -103,12 +101,11 @@ test('store action auto increments display_order when left empty', function () {
 
     expect($category)->not->toBeNull();
     expect($category->display_order)->toBe(11);
-    $response->assertRedirect(route('admin.temple-news-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-news-category.detail', $category->id));
 });
 
 test('store and update action allow duplicate display_order without error', function () {
     TempleNewsCategory::create([
-        'code' => 'TNC-EXIST-002',
         'slug' => 'danh-muc-trung-thu-tu',
         'news_category_name' => 'Danh Mục Trùng Thứ Tự',
         'display_order' => 8,
@@ -128,12 +125,11 @@ test('store and update action allow duplicate display_order without error', func
 
     expect($newCategory)->not->toBeNull();
     expect($newCategory->display_order)->toBe(8);
-    $response->assertRedirect(route('admin.temple-news-category.detail', $newCategory->code));
+    $response->assertRedirect(route('admin.temple-news-category.detail', $newCategory->id));
 });
 
 test('detail page renders successfully via get request', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-002',
         'slug' => 'tin-tu-thien',
         'news_category_name' => 'Tin Từ Thiện',
         'description' => 'Mô tả tin từ thiện',
@@ -142,18 +138,17 @@ test('detail page renders successfully via get request', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-news-category.detail', $category->code));
+    $response = $this->get(route('admin.temple-news-category.detail', $category->id));
     $response->assertStatus(200);
     $response->assertSee('Tin Từ Thiện');
     $response->assertSee('TNC-TEST-002');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
-    $response->assertSee(route('admin.temple-news-category.confirmDelete', $category->code));
+    $response->assertSee(route('admin.temple-news-category.confirmDelete', $category->id));
 });
 
 test('update action modifies category and increments optimistic locking version', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-003',
         'slug' => 'tin-tuc-noi-bat',
         'news_category_name' => 'Tin Tức Nổi Bật',
         'description' => 'Mô tả tin tức nổi bật',
@@ -170,9 +165,9 @@ test('update action modifies category and increments optimistic locking version'
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-news-category.update', $category->id), $payload);
 
-    $response->assertRedirect(route('admin.temple-news-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-news-category.detail', $category->id));
 
     $category->refresh();
     expect($category->news_category_name)->toBe('Tin Tức Nổi Bật 2026');
@@ -181,7 +176,6 @@ test('update action modifies category and increments optimistic locking version'
 
 test('update action returns info toast when no fields are modified', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-003B',
         'slug' => 'tin-tuc-khong-doi',
         'news_category_name' => 'Tin Tức Không Đổi',
         'description' => 'Mô tả giữ nguyên',
@@ -199,9 +193,9 @@ test('update action returns info toast when no fields are modified', function ()
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-news-category.update', $category->id), $payload);
 
-    $response->assertRedirect(route('admin.temple-news-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-news-category.detail', $category->id));
     $response->assertSessionHas('toast');
     $toast = session('toast');
     expect($toast['type'])->toBe('info');
@@ -213,7 +207,6 @@ test('update action returns info toast when no fields are modified', function ()
 
 test('update action fails with optimistic lock conflict when version is stale', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-004',
         'slug' => 'phong-su-anh',
         'news_category_name' => 'Phóng Sự Ảnh',
         'description' => 'Mô tả phóng sự ảnh',
@@ -230,7 +223,7 @@ test('update action fails with optimistic lock conflict when version is stale', 
         'version' => 1, // Stale version
     ];
 
-    $response = $this->put(route('admin.temple-news-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-news-category.update', $category->id), $payload);
 
     $response->assertSessionHas('toast');
     $toast = session('toast');
@@ -243,7 +236,6 @@ test('update action fails with optimistic lock conflict when version is stale', 
 
 test('confirm delete page displays associated news before deletion', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-005',
         'slug' => 'tin-dac-biet',
         'news_category_name' => 'Tin Đặc Biệt',
         'description' => 'Danh mục tin đặc biệt',
@@ -253,7 +245,6 @@ test('confirm delete page displays associated news before deletion', function ()
     ]);
 
     $news = TempleNews::create([
-        'code' => 'NEWS-TEST-001',
         'category_id' => $category->id,
         'author_id' => $this->user->id,
         'title' => 'Bài viết tin tức phật sự đầu xuân',
@@ -263,7 +254,7 @@ test('confirm delete page displays associated news before deletion', function ()
         'status' => 'published',
     ]);
 
-    $response = $this->get(route('admin.temple-news-category.confirmDelete', $category->code));
+    $response = $this->get(route('admin.temple-news-category.confirmDelete', $category->id));
 
     $response->assertStatus(200);
     $response->assertSee('Bài viết tin tức phật sự đầu xuân');
@@ -273,7 +264,6 @@ test('confirm delete page displays associated news before deletion', function ()
 
 test('delete action soft deletes category and cascades to associated news', function () {
     $category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-006',
         'slug' => 'danh-muc-sap-xoa',
         'news_category_name' => 'Danh Mục Sắp Xóa',
         'description' => 'Mô tả danh mục sắp xóa',
@@ -283,7 +273,6 @@ test('delete action soft deletes category and cascades to associated news', func
     ]);
 
     $news = TempleNews::create([
-        'code' => 'NEWS-TEST-002',
         'category_id' => $category->id,
         'author_id' => $this->user->id,
         'title' => 'Tin Bài Đi Kèm Sắp Xóa',
@@ -293,15 +282,15 @@ test('delete action soft deletes category and cascades to associated news', func
         'status' => 'draft',
     ]);
 
-    $response = $this->delete(route('admin.temple-news-category.delete', $category->code));
+    $response = $this->delete(route('admin.temple-news-category.delete', $category->id));
 
     $response->assertRedirect(route('admin.temple-news-category.index'));
 
-    expect(TempleNewsCategory::where('code', $category->code)->exists())->toBeFalse();
-    expect(TempleNewsCategory::withTrashed()->where('code', $category->code)->first()->deleted_at)->not->toBeNull();
+    expect(TempleNewsCategory::where('id', $category->id)->exists())->toBeFalse();
+    expect(TempleNewsCategory::withTrashed()->where('id', $category->id)->first()->deleted_at)->not->toBeNull();
 
-    expect(TempleNews::where('code', $news->code)->exists())->toBeFalse();
-    expect(TempleNews::withTrashed()->where('code', $news->code)->first()->deleted_at)->not->toBeNull();
+    expect(TempleNews::where('id', $news->id)->exists())->toBeFalse();
+    expect(TempleNews::withTrashed()->where('id', $news->id)->first()->deleted_at)->not->toBeNull();
 
     // Verify activity log recorded soft delete
     $logExists = ActivityLog::where('action', 'delete')
@@ -313,19 +302,16 @@ test('delete action soft deletes category and cascades to associated news', func
 
 test('index datatable search filters across all table columns', function () {
     $creator = User::factory()->create([
-        'code' => 'USR-CREATOR-02',
         'username' => 'newscreator',
         'email' => 'newscreator@example.com',
     ]);
 
     $updater = User::factory()->create([
-        'code' => 'USR-UPDATER-02',
         'username' => 'newsupdater',
         'email' => 'newsupdater@example.com',
     ]);
 
     $cat1 = TempleNewsCategory::create([
-        'code' => 'TNC-FIND-AAA',
         'slug' => 'phat-su-mua-xuan',
         'news_category_name' => 'Phật Sự Mùa Xuân',
         'description' => 'Chương trình tu học xuân đặc biệt',
@@ -342,7 +328,6 @@ test('index datatable search filters across all table columns', function () {
     $cat1->saveQuietly();
 
     $cat2 = TempleNewsCategory::create([
-        'code' => 'TNC-FIND-BBB',
         'slug' => 'thong-bao-khan-cap',
         'news_category_name' => 'Thông Báo Khẩn Cấp',
         'description' => 'Nội dung thông báo khẩn',
@@ -399,7 +384,6 @@ test('index datatable search filters across all table columns', function () {
 
 test('index datatable returns structured json response when requested via ajax', function () {
     TempleNewsCategory::create([
-        'code' => 'TNC-JSON-001',
         'slug' => 'danh-muc-tin-json',
         'news_category_name' => 'Danh Mục Tin JSON',
         'description' => 'Mô tả danh mục JSON',
@@ -416,7 +400,7 @@ test('index datatable returns structured json response when requested via ajax',
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'slug',
                     'news_category_name',
                     'description',

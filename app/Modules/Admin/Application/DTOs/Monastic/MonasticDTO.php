@@ -29,7 +29,7 @@ class MonasticDTO
         public readonly ?string $biography,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create',
         public readonly bool $remove_avatar = false
@@ -68,12 +68,12 @@ class MonasticDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId): self
+    public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         $isDeceased = (int) ($data['is_deceased'] ?? 0);
 
         return new self(
-            code: $code,
+            id: $id,
             user_id: ! empty($data['user_id']) ? (int) $data['user_id'] : null,
             dharma_name: trim((string) $data['dharma_name']),
             full_name: self::nullableTrim($data['full_name'] ?? null),

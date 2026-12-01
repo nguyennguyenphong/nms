@@ -27,7 +27,6 @@ use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Donation\DonationRequest;
-use App\Modules\Admin\Presentation\ViewModels\Donation\DonationDetailViewModel;
 use App\Modules\Admin\Presentation\ViewModels\Donation\DonationViewModel;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -139,7 +138,7 @@ class DonationController extends Controller
         $donation = $this->createUseCase->execute($data);
 
         return redirect()
-            ->route('admin.donation.detail', ['code' => $donation->getCode()])
+            ->route('admin.donation.detail', ['id' => $donation->getId()])
             ->with('toast', [
                 'type' => 'success',
                 'message' => 'Ghi nhận cúng dường thành công.',
@@ -149,11 +148,11 @@ class DonationController extends Controller
     /**
      * Show the detail form for inspecting and modifying donation details.
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
-            $item = DonationDetailViewModel::fromEntity($entity);
+            $entity = $this->getDetailUseCase->execute($id);
+            $item = DonationViewModel::fromEntity($entity);
 
             $funds = DonationFund::query()->where('is_active', 1)->orderBy('display_order', 'asc')->get();
             $buddhists = Buddhist::query()->orderBy('full_name', 'asc')->get();
@@ -180,16 +179,16 @@ class DonationController extends Controller
      * Update an existing donation record with optimistic concurrency protection.
      * Redirects back to detail view upon completion.
      */
-    public function update(DonationRequest $request, string $code): RedirectResponse
+    public function update(DonationRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         try {
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.donation.detail', ['code' => $code])
+                    ->route('admin.donation.detail', ['id' => $id])
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -197,7 +196,7 @@ class DonationController extends Controller
             }
 
             return redirect()
-                ->route('admin.donation.detail', ['code' => $code])
+                ->route('admin.donation.detail', ['id' => $id])
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật thông tin cúng dường thành công.',
@@ -223,7 +222,7 @@ class DonationController extends Controller
     /**
      * Update donation transaction status via Tabler modal (without browser alert).
      */
-    public function updateStatus(Request $request, string $code): RedirectResponse
+    public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $request->validate([
             'status' => ['required', Rule::enum(DonationStatus::class)],
@@ -232,7 +231,7 @@ class DonationController extends Controller
 
         try {
             $version = $request->filled('version') ? (int) $request->input('version') : null;
-            $this->updateStatusUseCase->execute($code, $request->input('status'), null, $version);
+            $this->updateStatusUseCase->execute($id, $request->input('status'), null, $version);
 
             return redirect()
                 ->back()
@@ -258,11 +257,11 @@ class DonationController extends Controller
     /**
      * Display the confirmation screen for deleting a donation record.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
-            $item = DonationDetailViewModel::fromEntity($entity);
+            $entity = $this->getDetailUseCase->execute($id);
+            $item = DonationViewModel::fromEntity($entity);
 
             return view('pages.admin.donation.delete', [
                 'item' => $item,
@@ -278,10 +277,10 @@ class DonationController extends Controller
     /**
      * Soft-delete a donation record.
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.donation.index')
@@ -300,15 +299,15 @@ class DonationController extends Controller
     /**
      * Export a donation transaction receipt to PDF.
      */
-    public function exportPdf(string $code)
+    public function exportPdf(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
-            $item = DonationDetailViewModel::fromEntity($entity);
+            $entity = $this->getDetailUseCase->execute($id);
+            $item = DonationViewModel::fromEntity($entity);
             $templeInfo = TempleInfo::query()->first();
 
             $dateTime = Carbon::now()->format('dmYHis');
-            $filename = sprintf('%s_%s.pdf', $item->code, $dateTime);
+            $filename = sprintf('%s_%s.pdf', $item->id, $dateTime);
 
             return $this->dynamicPdfExportService->renderAndDownload(
                 modelCode: 'donations',
@@ -333,7 +332,7 @@ class DonationController extends Controller
     public function editTemplate(): RedirectResponse
     {
         $model = Model::query()
-            ->where('code', 'donations')
+            ->where('id', 'donations')
             ->orWhere('table_name', 'donations')
             ->first();
 
@@ -344,7 +343,7 @@ class DonationController extends Controller
                 ->first();
 
             if ($template) {
-                return redirect()->route('admin.template-export.show', $template->code);
+                return redirect()->route('admin.template-export.show', $template->id);
             }
 
             return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with('toast', [
@@ -363,7 +362,7 @@ class DonationController extends Controller
     {
         if (DonationFund::query()->count() === 0) {
             DonationFund::create([
-                'code' => 'FUND-TAMBAO',
+                'id' => 'FUND-TAMBAO',
                 'fund_name' => 'Quỹ Tam Bảo',
                 'description' => 'Quỹ Tam Bảo chung của Chùa Long Khánh',
                 'goal_amount' => 0,

@@ -14,8 +14,8 @@ class GetTempleNotificationCategoryDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleNotificationCategoryEntity
+    public function execute(int $id): TempleNotificationCategoryEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

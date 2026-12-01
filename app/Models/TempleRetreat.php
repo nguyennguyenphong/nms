@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $retreat_category_id
- * @property string $code Unique code for the retreat
+ * @property int $id Unique code for the retreat
  * @property string $retreat_name
  * @property string $slug
  * @property string|null $description
@@ -56,7 +56,6 @@ class TempleRetreat extends Model
      */
     protected $fillable = [
         'retreat_category_id',
-        'code',
         'retreat_name',
         'slug',
         'description',
@@ -222,9 +221,6 @@ class TempleRetreat extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->retreat_name)) {
                 $model->slug = generate_unique_slug($model, $model->retreat_name);

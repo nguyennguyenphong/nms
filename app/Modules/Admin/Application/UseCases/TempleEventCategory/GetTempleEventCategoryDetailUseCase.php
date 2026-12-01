@@ -14,8 +14,8 @@ class GetTempleEventCategoryDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleEventCategoryEntity
+    public function execute(int $id): TempleEventCategoryEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

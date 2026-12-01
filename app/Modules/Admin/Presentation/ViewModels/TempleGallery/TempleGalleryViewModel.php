@@ -9,7 +9,6 @@ class TempleGalleryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly int $gallery_category_id,
         public readonly string $title,
         public readonly ?string $slug,
@@ -33,11 +32,9 @@ class TempleGalleryViewModel implements JsonSerializable
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
-        public readonly ?string $created_code = null,
         public readonly ?string $updated_name = null,
-        public readonly ?string $updated_code = null,
         public readonly ?string $category_name = null,
-        public readonly ?string $category_code = null,
+        public readonly ?string $category_id = null,
         public readonly array $photos = [],
         public readonly array $videos = []
     ) {}
@@ -46,7 +43,6 @@ class TempleGalleryViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             gallery_category_id: $entity->getGalleryCategoryId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
@@ -70,11 +66,9 @@ class TempleGalleryViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode(),
             category_name: $entity->getCategoryName(),
-            category_code: $entity->getCategoryCode(),
+            category_id: $entity->getCategoryId(),
             photos: $entity->getPhotos(),
             videos: $entity->getVideos()
         );
@@ -84,10 +78,10 @@ class TempleGalleryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'gallery_category_id' => $this->gallery_category_id,
             'category_name' => $this->category_name ?? '—',
-            'category_code' => $this->category_code,
+            'category_id' => $this->category_id,
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
@@ -121,9 +115,9 @@ class TempleGalleryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name,
-            'created_code' => $this->created_code,
+            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name,
-            'updated_code' => $this->updated_code,
+            'updated_by' => $this->updated_by,
             'photos' => $this->photos,
             'videos' => $this->videos,
             'photos_count' => count($this->photos),

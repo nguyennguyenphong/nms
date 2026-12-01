@@ -29,7 +29,7 @@ test('TempleScriptureCategoryDTO captures custom slug or null when empty', funct
         'slug' => 'custom-slug-updated',
         'version' => 1,
         'is_active' => 1,
-    ], 'test-code', 1);
+    ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('custom-slug-updated');
 
@@ -38,7 +38,7 @@ test('TempleScriptureCategoryDTO captures custom slug or null when empty', funct
         'slug' => '',
         'version' => 1,
         'is_active' => 1,
-    ], 'test-code', 1);
+    ], 1, 1);
 
     expect($dtoWithoutSlug->slug)->toBeNull();
 });

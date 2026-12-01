@@ -6,7 +6,6 @@ class TempleNotificationLogViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $campaign_id,
         public readonly ?int $subscriber_id,
         public readonly ?string $recipient_email,
@@ -30,7 +29,6 @@ class TempleNotificationLogViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             campaign_id: $entity->getCampaignId(),
             subscriber_id: $entity->getSubscriberId(),
             recipient_email: $entity->getRecipientEmail(),

@@ -34,9 +34,9 @@ class TempleGalleryCategoryService
         return $this->repository->getPaginated($filters);
     }
 
-    public function findByCode(string $code): TempleGalleryCategoryEntity
+    public function findById(int $id): TempleGalleryCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function create(TempleGalleryCategoryDTO $dto): TempleGalleryCategoryEntity
@@ -57,7 +57,6 @@ class TempleGalleryCategoryService
             $depthLevel = $this->calculateDepthLevel($dto->parent_id);
 
             $entity = TempleGalleryCategoryEntity::create(
-                code: ! empty($dto->code) ? $dto->code : null,
                 parent_id: $dto->parent_id,
                 slug: $slug,
                 gallery_category_name: $dto->gallery_category_name,
@@ -77,8 +76,8 @@ class TempleGalleryCategoryService
     public function update(TempleGalleryCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
-            $modelInstance = TempleGalleryCategoryModel::where('code', $dto->code)->first() ?? new TempleGalleryCategoryModel;
+            $existing = $this->repository->findById($dto->id);
+            $modelInstance = TempleGalleryCategoryModel::where('id', $dto->id)->first() ?? new TempleGalleryCategoryModel;
 
             if ($dto->parent_id !== null) {
                 // Prevent circular referencing to itself
@@ -129,7 +128,6 @@ class TempleGalleryCategoryService
 
             $updatedEntity = new TempleGalleryCategoryEntity(
                 id: $existing->getId(),
-                code: $existing->getCode(),
                 parent_id: $dto->parent_id,
                 slug: $slug,
                 gallery_category_name: $dto->gallery_category_name,
@@ -152,17 +150,17 @@ class TempleGalleryCategoryService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
             if ($entity->getId()) {
                 // Unlink direct children to avoid orphaned hierarchy issues
                 TempleGalleryCategoryModel::where('parent_id', $entity->getId())
                     ->update(['parent_id' => null]);
             }
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

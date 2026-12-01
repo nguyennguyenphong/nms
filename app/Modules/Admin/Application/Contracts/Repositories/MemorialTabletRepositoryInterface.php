@@ -11,9 +11,9 @@ interface MemorialTabletRepositoryInterface
 
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity;
 
-    public function findByCode(string $code): MemorialTabletEntity;
+    public function findById(int $id): MemorialTabletEntity;
 
     public function update(MemorialTabletEntity $entity): MemorialTabletEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

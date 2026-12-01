@@ -35,7 +35,7 @@ class TempleInfoDTO
         public readonly string $orientation_slogan,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -76,10 +76,10 @@ class TempleInfoDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId): self
+    public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             name: (string) ($data['name'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
             address: (string) ($data['address'] ?? ''),

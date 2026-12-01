@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * Class ModelRegistry
  *
  * @property int $id
- * @property string $code
  * @property string $model_name
  * @property string $display_name
  * @property bool $is_active
@@ -46,7 +45,6 @@ class Model extends EloquentModel
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'model_name',
         'display_name',
         'is_active',
@@ -124,9 +122,6 @@ class Model extends EloquentModel
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

@@ -5,7 +5,7 @@ namespace App\Modules\Admin\Application\DTOs\ExportTemplate;
 class ExportTemplateDTO
 {
     public function __construct(
-        public readonly string $code,
+        public readonly int $id,
         public readonly string $name,
         public readonly ?string $slug,
         public readonly string $type,
@@ -20,7 +20,7 @@ class ExportTemplateDTO
         public readonly ?int $updated_by
     ) {}
 
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         $variables = $data['variables'] ?? [];
         if (is_string($variables)) {
@@ -39,7 +39,7 @@ class ExportTemplateDTO
         $htmlContent = str_replace("\r\n", "\n", (string) ($data['html_content'] ?? ''));
 
         return new self(
-            code: $code,
+            id: $id,
             name: trim((string) ($data['name'] ?? '')),
             slug: isset($data['slug']) ? $normalizeText((string) $data['slug']) : null,
             type: (string) ($data['type'] ?? 'other'),

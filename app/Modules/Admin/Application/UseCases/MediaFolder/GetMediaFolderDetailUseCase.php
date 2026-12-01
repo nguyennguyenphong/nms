@@ -14,8 +14,8 @@ class GetMediaFolderDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): MediaFolderEntity
+    public function execute(int $id): MediaFolderEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

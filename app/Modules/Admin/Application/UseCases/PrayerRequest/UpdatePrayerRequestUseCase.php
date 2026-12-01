@@ -15,12 +15,11 @@ class UpdatePrayerRequestUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): PrayerRequestEntity
+    public function execute(int $id, array $data): PrayerRequestEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = PrayerRequestEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             requester_buddhist_id: isset($data['requester_buddhist_id']) ? $data['requester_buddhist_id'] : $existing->getRequesterBuddhistId(),
             requester_name: isset($data['requester_name']) ? $data['requester_name'] : $existing->getRequesterName(),
             requester_phone: isset($data['requester_phone']) ? $data['requester_phone'] : $existing->getRequesterPhone(),

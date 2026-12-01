@@ -15,7 +15,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->category = TempleNewsCategory::create([
-        'code' => 'TNC-TEST-001',
         'slug' => 'tin-tuc-phat-su',
         'news_category_name' => 'Tin Tức Phật Sự',
         'description' => 'Chuyên mục tin tức',
@@ -76,7 +75,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
 });
 
-test('store action creates a new news article with auto-generated external code and version 1', function () {
+test('store action creates a new news article with a database ID and version 1', function () {
     $payload = [
         'category_id' => $this->category->id,
         'title' => 'Khóa Tu Mùa Hè Dành Cho Tuổi Trẻ',
@@ -101,7 +100,7 @@ test('store action creates a new news article with auto-generated external code 
     $news = TempleNews::where('title', 'Khóa Tu Mùa Hè Dành Cho Tuổi Trẻ')->first();
 
     expect($news)->not->toBeNull();
-    expect($news->code)->not->toBeNull();
+    expect($news->id)->not->toBeNull();
     expect($news->slug)->toBe('khoa-tu-mua-he-danh-cho-tuoi-tre');
     expect($news->version)->toBe(1);
 
@@ -112,12 +111,11 @@ test('store action creates a new news article with auto-generated external code 
     expect((bool) $setting->is_featured)->toBeTrue();
     expect($setting->meta_title)->toBe('Khóa Tu Mùa Hè');
 
-    $response->assertRedirect(route('admin.temple-news.detail', $news->code));
+    $response->assertRedirect(route('admin.temple-news.detail', $news->id));
 });
 
-test('store action respects custom user slug and custom code', function () {
+test('store action respects a custom user slug', function () {
     $payload = [
-        'code' => 'TNEWS-CUSTOM-001',
         'category_id' => $this->category->id,
         'title' => 'Phật Giáo Và Đời Sống Tâm Linh',
         'slug' => 'custom-phat-giao-doi-song',
@@ -128,10 +126,11 @@ test('store action respects custom user slug and custom code', function () {
 
     $response = $this->post(route('admin.temple-news.store'), $payload);
 
-    $news = TempleNews::where('code', 'TNEWS-CUSTOM-001')->first();
+    $news = TempleNews::where('title', 'Phật Giáo Và Đời Sống Tâm Linh')->first();
     expect($news)->not->toBeNull();
+    expect($news->id)->toBeGreaterThan(0);
     expect($news->slug)->toBe('custom-phat-giao-doi-song');
-    $response->assertRedirect(route('admin.temple-news.detail', 'TNEWS-CUSTOM-001'));
+    $response->assertRedirect(route('admin.temple-news.detail', $news->id));
 });
 
 test('store action validates required fields', function () {
@@ -212,7 +211,7 @@ test('detail page renders successfully for existing news article with audit', fu
         'updated_by' => $this->user->id,
     ]);
 
-    $response = $this->get(route('admin.temple-news.detail', $news->code));
+    $response = $this->get(route('admin.temple-news.detail', $news->id));
 
     $response->assertStatus(200);
     $response->assertSee('Ý Nghĩa Ngày Rằm Tháng Giêng');
@@ -245,9 +244,9 @@ test('update action detects unchanged data and returns info toast', function () 
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), $payload);
+    $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
-    $response->assertRedirect(route('admin.temple-news.detail', $news->code));
+    $response->assertRedirect(route('admin.temple-news.detail', $news->id));
     $response->assertSessionHas('toast', [
         'type' => 'info',
         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -275,14 +274,14 @@ test('update action updates news article, regenerates slug on title change, and 
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), $payload);
+    $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $news->refresh();
     expect($news->title)->toBe('Tiêu Đề Mới Hoàn Toàn');
     expect($news->slug)->toBe('tieu-de-moi-hoan-toan');
     expect($news->version)->toBe(2);
 
-    $response->assertRedirect(route('admin.temple-news.detail', $news->code));
+    $response->assertRedirect(route('admin.temple-news.detail', $news->id));
     $response->assertSessionHas('toast', [
         'type' => 'success',
         'message' => 'Cập nhật bài viết tin tức thành công.',
@@ -310,7 +309,7 @@ test('update action fails with optimistic locking error when version is stale', 
         'version' => 1, // Stale version!
     ];
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), $payload);
+    $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $response->assertSessionHas('toast', [
         'type' => 'danger',
@@ -350,7 +349,7 @@ test('update action handles replacing and removing thumbnail and banner', functi
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), $payload);
+    $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $news->refresh();
     expect($news->thumbnail)->toBeNull();
@@ -386,7 +385,7 @@ test('update action compares with existing image and keeps same image without du
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), $payload);
+    $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $news->refresh();
     expect($news->thumbnail)->toBe('storage/' . $savedPath);
@@ -410,7 +409,7 @@ test('update action uploads new thumbnail and banner into dedicated subfolders',
     $newThumb = UploadedFile::fake()->image('new-thumb.jpg', 500, 300);
     $newBanner = UploadedFile::fake()->image('new-banner.jpg', 1000, 400);
 
-    $response = $this->put(route('admin.temple-news.update', $news->code), [
+    $response = $this->put(route('admin.temple-news.update', $news->id), [
         'category_id' => $this->category->id,
         'title' => 'Bài Viết Cần Đổi Ảnh',
         'summary' => 'Tóm tắt bài viết',
@@ -438,7 +437,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT'
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-news.confirmDelete', $news->code));
+    $response = $this->get(route('admin.temple-news.confirmDelete', $news->id));
 
     $response->assertStatus(200);
     $response->assertSee('DELETE PERMANENT');
@@ -457,7 +456,7 @@ test('destroy action soft deletes the news article successfully', function () {
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.temple-news.delete', $news->code));
+    $response = $this->delete(route('admin.temple-news.delete', $news->id));
 
     $response->assertRedirect(route('admin.temple-news.index'));
     expect(TempleNews::find($news->id))->toBeNull();
@@ -466,7 +465,6 @@ test('destroy action soft deletes the news article successfully', function () {
 
 test('category select in news form excludes hidden categories', function () {
     TempleNewsCategory::create([
-        'code' => 'TNC-HIDDEN-001',
         'slug' => 'danh-muc-an',
         'news_category_name' => 'Danh Mục Đã Ẩn',
         'is_active' => false,
@@ -572,7 +570,7 @@ test('update action validates video_url and published_at changes', function () {
     ]);
 
     // Test invalid video_url update
-    $response = $this->put(route('admin.temple-news.update', $news->code), [
+    $response = $this->put(route('admin.temple-news.update', $news->id), [
         'category_id' => $this->category->id,
         'title' => 'Tin Tức Đã Đăng Trước Đây',
         'summary' => 'Tóm tắt bài viết',
@@ -585,7 +583,7 @@ test('update action validates video_url and published_at changes', function () {
     $response->assertSessionHasErrors(['video_url']);
 
     // Test modifying published_at to another past date
-    $responsePast = $this->put(route('admin.temple-news.update', $news->code), [
+    $responsePast = $this->put(route('admin.temple-news.update', $news->id), [
         'category_id' => $this->category->id,
         'title' => 'Tin Tức Đã Đăng Trước Đây',
         'summary' => 'Tóm tắt bài viết',
@@ -598,7 +596,7 @@ test('update action validates video_url and published_at changes', function () {
     $responsePast->assertSessionHasErrors(['published_at']);
 
     // Test keeping existing published_at date succeeds
-    $responseKeep = $this->put(route('admin.temple-news.update', $news->code), [
+    $responseKeep = $this->put(route('admin.temple-news.update', $news->id), [
         'category_id' => $this->category->id,
         'title' => 'Tin Tức Đã Đăng Cập Nhật Tiêu Đề',
         'summary' => 'Tóm tắt bài viết mới',

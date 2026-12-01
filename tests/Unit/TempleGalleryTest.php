@@ -6,7 +6,6 @@ use Carbon\Carbon;
 
 test('create temple gallery dto instantiates and formats correctly', function () {
     $data = [
-        'code' => 'TGL-UNIT-001',
         'gallery_category_id' => 1,
         'title' => 'Lễ Phật Đản 2026',
         'slug' => 'le-phat-dan-2026',
@@ -24,7 +23,7 @@ test('create temple gallery dto instantiates and formats correctly', function ()
 
     $dto = TempleGalleryDTO::forCreate($data, 42);
 
-    expect($dto->code)->toBe('TGL-UNIT-001');
+    expect($dto->id)->toBeNull();
     expect($dto->gallery_category_id)->toBe(1);
     expect($dto->title)->toBe('Lễ Phật Đản 2026');
     expect($dto->slug)->toBe('le-phat-dan-2026');
@@ -52,9 +51,9 @@ test('update temple gallery dto parses flags and version correctly', function ()
         'remove_banner' => 0,
     ];
 
-    $dto = TempleGalleryDTO::forUpdate('TGL-UNIT-002', $data, 55);
+    $dto = TempleGalleryDTO::forUpdate(2, $data, 55);
 
-    expect($dto->code)->toBe('TGL-UNIT-002');
+    expect($dto->id)->toBe(2);
     expect($dto->gallery_category_id)->toBe(2);
     expect($dto->title)->toBe('Đại Lễ Vu Lan');
     expect($dto->status)->toBe('draft');
@@ -69,7 +68,6 @@ test('update temple gallery dto parses flags and version correctly', function ()
 test('temple gallery domain entity methods return valid properties', function () {
     $entity = new TempleGalleryEntity(
         id: 7,
-        code: 'TGL-UNIT-003',
         gallery_category_id: 3,
         title: 'Khóa Tu Mùa Hè',
         slug: 'khoa-tu-mua-he',
@@ -91,7 +89,6 @@ test('temple gallery domain entity methods return valid properties', function ()
     );
 
     expect($entity->getId())->toBe(7);
-    expect($entity->getCode())->toBe('TGL-UNIT-003');
     expect($entity->getTitle())->toBe('Khóa Tu Mùa Hè');
     expect($entity->getGalleryCategoryId())->toBe(3);
     expect($entity->getCategoryName())->toBe('Khóa Tu');

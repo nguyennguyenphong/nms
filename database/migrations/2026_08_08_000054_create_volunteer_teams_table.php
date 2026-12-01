@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('volunteer_teams')) {
             Schema::create('volunteer_teams', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('team_name', 255)->comment('e.g. Ban Trai Soạn, Ban Tiếp Tân, Ban Âm Thanh');
                 $table->text('description')->nullable();
@@ -25,7 +24,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'volunteer_teams_idx');
+                $table->index(['is_active'], 'volunteer_teams_idx');
                 $table->foreign('leader_id', 'fk_volunteer_teams_leader')->references('id')->on('buddhists')->onUpdate('cascade')->onDelete('set null');
             });
         }

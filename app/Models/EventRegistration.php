@@ -13,7 +13,6 @@ class EventRegistration extends Model
     protected $table = 'event_registrations';
 
     protected $fillable = [
-        'code',
         'registrable_type',
         'registrable_id',
         'buddhist_id',

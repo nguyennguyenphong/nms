@@ -26,9 +26,9 @@ class TempleGalleryService
         return $this->repository->getAll($onlyPublished);
     }
 
-    public function getByCode(string $code): TempleGalleryEntity
+    public function getByCode(int $id): TempleGalleryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator
@@ -57,7 +57,6 @@ class TempleGalleryService
             $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
 
             $entity = TempleGalleryEntity::create(
-                code: $dto->code,
                 gallery_category_id: $dto->gallery_category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -114,14 +113,14 @@ class TempleGalleryService
                 }
             }
 
-            return $this->repository->findByCode($savedEntity->getCode());
+            return $this->repository->findById($savedEntity->getId());
         });
     }
 
-    public function update(string $code, TempleGalleryDTO $dto): UpdateResult
+    public function update(int $id, TempleGalleryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($code, $dto) {
-            $existing = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id, $dto) {
+            $existing = $this->repository->findById($id);
 
             $slug = $existing->getSlug();
             if (! empty($dto->slug) && $dto->slug !== $existing->getSlug()) {
@@ -242,7 +241,6 @@ class TempleGalleryService
 
             $entity = TempleGalleryEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 gallery_category_id: $dto->gallery_category_id,
                 title: $dto->title,
                 slug: $slug,
@@ -264,16 +262,16 @@ class TempleGalleryService
             );
 
             $this->repository->update($entity);
-            $reloaded = $this->repository->findByCode($code);
+            $reloaded = $this->repository->findById($id);
 
             return new UpdateResult($reloaded, true);
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            return $this->repository->delete($code);
+        return DB::transaction(function () use ($id) {
+            return $this->repository->delete($id);
         });
     }
 

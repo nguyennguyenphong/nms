@@ -30,7 +30,6 @@ class PageRepositoryImpl implements PageRepositoryInterface
     public function create(PageEntity $entity): PageEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'title' => $entity->getTitle(),
             'slug' => $entity->getSlug(),
             'content' => $entity->getContent(),
@@ -46,11 +45,11 @@ class PageRepositoryImpl implements PageRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): PageEntity
+    public function findById(int $id): PageEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Page not found by code: '.$code);
+            throw new NotFoundException('Page not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -58,7 +57,7 @@ class PageRepositoryImpl implements PageRepositoryInterface
 
     public function update(PageEntity $entity): PageEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
 
         // Version auto-increment logic
         $currentVersion = $model->version ?? 'LK 0.0.0';
@@ -88,9 +87,9 @@ class PageRepositoryImpl implements PageRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Page with identifier not found');
         }
@@ -102,7 +101,6 @@ class PageRepositoryImpl implements PageRepositoryInterface
     {
         return new PageEntity(
             id: $m->id,
-            code: $m->code,
             title: $m->title,
             slug: $m->slug,
             content: $m->content,

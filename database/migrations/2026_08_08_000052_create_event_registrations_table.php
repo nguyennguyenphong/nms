@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('event_registrations')) {
             Schema::create('event_registrations', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External registration/ticket code');
                 $table->string('slug', 255)->nullable();
                 $table->string('registrable_type', 50)->comment('temple_events | retreats');
                 $table->unsignedBigInteger('registrable_id');

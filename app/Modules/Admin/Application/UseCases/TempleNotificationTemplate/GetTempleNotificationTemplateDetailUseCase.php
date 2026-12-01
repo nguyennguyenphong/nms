@@ -14,8 +14,8 @@ class GetTempleNotificationTemplateDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleNotificationTemplateEntity
+    public function execute(int $id): TempleNotificationTemplateEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

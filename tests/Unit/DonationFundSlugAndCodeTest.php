@@ -30,19 +30,19 @@ test('DonationFundDTO preserves custom slug or null when empty', function () {
     $dtoWithSlug = DonationFundDTO::forUpdate([
         'fund_name' => 'Quỹ Trùng Tu',
         'slug' => 'quy-trung-tu-2026',
-    ], 'FUND-CODE-001', 1);
+    ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('quy-trung-tu-2026');
 
     $dtoWithoutSlug = DonationFundDTO::forUpdate([
         'fund_name' => 'Quỹ Trùng Tu',
         'slug' => '',
-    ], 'FUND-CODE-001', 1);
+    ], 1, 1);
 
     expect($dtoWithoutSlug->slug)->toBeNull();
 });
 
-test('DonationFundService create delegates code and slug generation to model boot instead of generating UUID', function () {
+test('DonationFundService does not generate an external ID or slug', function () {
     DB::shouldReceive('transaction')
         ->once()
         ->andReturnUsing(function ($callback) {
@@ -71,8 +71,7 @@ test('DonationFundService create delegates code and slug generation to model boo
 
     $result = $service->create($dto);
 
-    // Code must NOT be a UUID (it must be empty so Model boot creates it via generate_external_code)
-    expect($capturedEntity->getCode())->toBe('');
+    expect($capturedEntity->getId())->toBe(0);
     expect($capturedEntity->getSlug())->toBeNull();
     expect($capturedEntity->getFundName())->toBe('Quỹ Cúng Dường Trai Tăng');
     expect($capturedEntity->getDisplayOrder())->toBe(6);

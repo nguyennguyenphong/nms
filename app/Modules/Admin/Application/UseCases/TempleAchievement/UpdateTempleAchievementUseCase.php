@@ -15,12 +15,11 @@ class UpdateTempleAchievementUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleAchievementEntity
+    public function execute(int $id, array $data): TempleAchievementEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleAchievementEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             achievement_name: isset($data['achievement_name']) ? $data['achievement_name'] : $existing->getAchievementName(),
             achievement_image: isset($data['achievement_image']) ? $data['achievement_image'] : $existing->getAchievementImage(),
             achievement_icon: isset($data['achievement_icon']) ? $data['achievement_icon'] : $existing->getAchievementIcon(),

@@ -20,9 +20,9 @@ class UpdateDharmaVoiceCategoryUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         if (! $existing) {
             throw new NotFoundException('Dharma voice category not found.');
         }
@@ -47,7 +47,7 @@ class UpdateDharmaVoiceCategoryUseCase
         if ($slugManuallyChanged) {
             $newSlug = Str::slug($data['slug']);
         } elseif ($nameChanged) {
-            $modelInstance = DharmaVoiceCategory::where('code', $existing->getCode())->first();
+            $modelInstance = DharmaVoiceCategory::where('id', $existing->getId())->first();
             if ($modelInstance) {
                 $newSlug = generate_unique_slug($modelInstance, $newName);
             } else {
@@ -71,7 +71,6 @@ class UpdateDharmaVoiceCategoryUseCase
 
         $entity = DharmaVoiceCategoryEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             dharma_category_name: $newName,
             slug: $newSlug,
             description: $newDescription,

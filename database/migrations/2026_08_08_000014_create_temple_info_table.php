@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_info')) {
             Schema::create('temple_info', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->default('TEMPLE-MAIN')->unique();
                 $table->string('slug', 255)->default('chua-long-khanh')->unique();
                 $table->string('name', 255);
                 $table->string('slogan', 255);

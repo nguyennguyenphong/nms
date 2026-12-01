@@ -7,8 +7,8 @@ Route::prefix('temple-news-category')->as('temple-news-category.')->group(functi
     Route::get('', [TempleNewsCategoryController::class, 'index'])->name('index');
     Route::get('create', [TempleNewsCategoryController::class, 'create'])->name('create');
     Route::post('', [TempleNewsCategoryController::class, 'store'])->name('store');
-    Route::get('{code}', [TempleNewsCategoryController::class, 'detail'])->name('detail');
-    Route::put('{code}', [TempleNewsCategoryController::class, 'update'])->name('update');
-    Route::get('{code}/delete', [TempleNewsCategoryController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::delete('{code}', [TempleNewsCategoryController::class, 'destroy'])->name('delete');
+    Route::get('{id}', [TempleNewsCategoryController::class, 'detail'])->name('detail');
+    Route::put('{id}', [TempleNewsCategoryController::class, 'update'])->name('update');
+    Route::get('{id}/delete', [TempleNewsCategoryController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::delete('{id}', [TempleNewsCategoryController::class, 'destroy'])->name('delete');
 });

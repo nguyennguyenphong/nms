@@ -16,9 +16,9 @@ class UpdateRetreatCategoryUseCase
         protected readonly RetreatCategoryService $service
     ) {}
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         if (! $existing) {
             throw new NotFoundException('Retreat category not found.');
         }
@@ -50,7 +50,6 @@ class UpdateRetreatCategoryUseCase
 
         $entity = RetreatCategoryEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             retreat_category_name: $newName,
             display_order: $newOrder,
             is_active: $newActive,

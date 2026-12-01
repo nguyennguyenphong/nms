@@ -14,8 +14,8 @@ class GetMemorialTabletDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): MemorialTabletEntity
+    public function execute(int $id): MemorialTabletEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

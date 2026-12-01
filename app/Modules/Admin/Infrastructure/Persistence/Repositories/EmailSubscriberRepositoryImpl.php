@@ -31,7 +31,6 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
     public function create(EmailSubscriberEntity $entity): EmailSubscriberEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'email' => $entity->getEmail(),
             'name' => $entity->getName(),
             'phone' => $entity->getPhone(),
@@ -50,11 +49,11 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): EmailSubscriberEntity
+    public function findById(int $id): EmailSubscriberEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('EmailSubscriber not found by code: '.$code);
+            throw new NotFoundException('EmailSubscriber not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -62,7 +61,7 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
 
     public function update(EmailSubscriberEntity $entity): EmailSubscriberEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'email' => $entity->getEmail(),
             'name' => $entity->getName(),
@@ -83,9 +82,9 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('EmailSubscriber with identifier not found');
         }
@@ -97,7 +96,6 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
     {
         return new EmailSubscriberEntity(
             id: $m->id,
-            code: $m->code,
             email: $m->email,
             name: $m->name,
             phone: $m->phone,
@@ -128,7 +126,12 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
@@ -143,7 +146,7 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'email', 'name', 'phone', 'subscription_type', 'frequency', 'status', 'created_at', 'updated_at',
+            'id', 'id', 'email', 'name', 'phone', 'subscription_type', 'frequency', 'status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');

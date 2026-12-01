@@ -11,7 +11,6 @@ class RetreatCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $slug,
         public readonly ?string $retreat_category_name,
         public readonly ?int $display_order,
@@ -23,16 +22,13 @@ class RetreatCategoryViewModel implements JsonSerializable
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
-        public readonly ?string $created_code = null,
         public readonly ?string $updated_name = null,
-        public readonly ?string $updated_code = null
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             slug: method_exists($entity, 'getSlug') ? $entity->getSlug() : null,
             retreat_category_name: $entity->getRetreatCategoryName(),
             display_order: $entity->getDisplayOrder(),
@@ -44,9 +40,7 @@ class RetreatCategoryViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 
@@ -54,7 +48,7 @@ class RetreatCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'slug' => $this->slug,
             'retreat_category_name' => $this->retreat_category_name,
             'display_order' => $this->display_order,
@@ -68,8 +62,8 @@ class RetreatCategoryViewModel implements JsonSerializable
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.retreat-category.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.retreat-category.delete', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.retreat-category.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.retreat-category.delete', $this->id) : null,
         ];
     }
 

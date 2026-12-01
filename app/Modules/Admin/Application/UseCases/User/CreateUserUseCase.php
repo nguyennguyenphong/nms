@@ -20,7 +20,6 @@ class CreateUserUseCase
     public function execute(array $data): UserEntity
     {
         $entity = UserEntity::create(
-            code: (string) Str::uuid7(),
             username: isset($data['username']) ? $data['username'] : null,
             email: isset($data['email']) ? $data['email'] : null,
             password: isset($data['password']) ? $data['password'] : null,

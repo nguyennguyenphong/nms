@@ -9,7 +9,6 @@ class TempleNewsCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $slug,
         public readonly ?string $news_category_name,
         public readonly ?string $description,
@@ -22,16 +21,13 @@ class TempleNewsCategoryViewModel implements JsonSerializable
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity(TempleNewsCategoryEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             slug: $entity->getSlug(),
             news_category_name: $entity->getNewsCategoryName(),
             description: $entity->getDescription(),
@@ -44,9 +40,7 @@ class TempleNewsCategoryViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 
@@ -54,7 +48,7 @@ class TempleNewsCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'slug' => $this->slug,
             'news_category_name' => $this->news_category_name,
             'description' => $this->description,
@@ -66,15 +60,15 @@ class TempleNewsCategoryViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name ?? '-',
-            'created_code' => $this->created_code,
+            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name ?? '-',
-            'updated_code' => $this->updated_code,
+            'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.temple-news-category.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.temple-news-category.delete', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.temple-news-category.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.temple-news-category.delete', $this->id) : null,
         ];
     }
 

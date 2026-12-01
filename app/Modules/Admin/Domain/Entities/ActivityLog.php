@@ -8,7 +8,6 @@ class ActivityLog
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $user_id;
 
@@ -38,7 +37,6 @@ class ActivityLog
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $user_id,
         ?string $action,
         ?string $model_type,
@@ -54,7 +52,6 @@ class ActivityLog
         ?Carbon $created_at
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->user_id = $user_id;
         $this->action = $action;
         $this->model_type = $model_type;
@@ -71,7 +68,6 @@ class ActivityLog
     }
 
     public static function create(
-        ?string $code,
         ?int $user_id,
         ?string $action,
         ?string $model_type,
@@ -87,7 +83,6 @@ class ActivityLog
     ): self {
         return new self(
             0,
-            $code,
             $user_id,
             $action,
             $model_type,
@@ -106,7 +101,6 @@ class ActivityLog
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $user_id,
         ?string $action,
         ?string $model_type,
@@ -122,7 +116,6 @@ class ActivityLog
     ): self {
         return new self(
             $id,
-            $code,
             $user_id,
             $action,
             $model_type,
@@ -142,11 +135,6 @@ class ActivityLog
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getUserId(): ?int

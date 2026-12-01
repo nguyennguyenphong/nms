@@ -13,11 +13,11 @@ interface TempleGalleryCategoryRepositoryInterface
 
     public function create(TempleGalleryCategoryEntity $entity): TempleGalleryCategoryEntity;
 
-    public function findByCode(string $code): TempleGalleryCategoryEntity;
+    public function findById(int $id): TempleGalleryCategoryEntity;
 
     public function update(TempleGalleryCategoryEntity $entity): TempleGalleryCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

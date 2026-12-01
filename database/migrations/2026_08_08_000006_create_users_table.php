@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('users')) {
             Schema::create('users', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External code / public user id');
                 $table->string('username', 255)->unique();
                 $table->string('email', 255)->unique();
                 $table->string('password', 255);
@@ -36,7 +35,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'email', 'phone', 'is_active'], 'users_idx_lookup');
+                $table->index(['email', 'phone', 'is_active'], 'users_idx_lookup');
             });
         }
     }

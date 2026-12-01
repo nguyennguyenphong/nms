@@ -37,7 +37,6 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
     public function create(RoleEntity $entity): RoleEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'role_name' => $entity->getRoleName(),
             'description' => $entity->getDescription(),
             'is_system' => $entity->getIsSystem(),
@@ -61,7 +60,7 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
 
     public function update(RoleEntity $entity): RoleEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'role_name' => $entity->getRoleName(),
             'description' => $entity->getDescription(),
@@ -74,9 +73,9 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Role with identifier not found');
         }
@@ -88,7 +87,6 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
     {
         return new RoleEntity(
             id: $m->id,
-            code: $m->code,
             role_name: $m->role_name,
             description: $m->description,
             is_system: $m->is_system,

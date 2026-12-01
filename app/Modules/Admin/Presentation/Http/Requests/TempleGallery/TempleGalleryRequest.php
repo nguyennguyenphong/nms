@@ -126,7 +126,6 @@ class TempleGalleryRequest extends BaseFormRequest
     private function storeRules(): array
     {
         return [
-            'code' => 'nullable|string|max:50',
             'gallery_category_id' => 'required|integer|exists:temple_gallery_categories,id',
             'title' => 'required|string|min:3|max:255',
             'slug' => 'nullable|string|max:255',
@@ -150,7 +149,6 @@ class TempleGalleryRequest extends BaseFormRequest
     private function updateRules(): array
     {
         return [
-            'code' => 'required|string|max:50',
             'version' => 'required|integer|min:1',
             'gallery_category_id' => 'required|integer|exists:temple_gallery_categories,id',
             'title' => 'required|string|min:3|max:255',
@@ -212,7 +210,6 @@ class TempleGalleryRequest extends BaseFormRequest
     private function updateMessages(): array
     {
         return [
-            'code.required' => 'Mã định danh bộ sưu tập là bắt buộc.',
             'version.required' => 'Phiên bản bản ghi là bắt buộc để kiểm tra đồng thời.',
             'gallery_category_id.required' => 'Vui lòng chọn danh mục bộ sưu tập.',
             'gallery_category_id.exists' => 'Danh mục bộ sưu tập đã chọn không tồn tại.',

@@ -6,7 +6,6 @@ class BuddhistViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly ?int $user_id,
         public readonly ?string $dharma_name,
         public readonly string $full_name,
@@ -35,7 +34,6 @@ class BuddhistViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             user_id: $entity->getUserId(),
             dharma_name: $entity->getDharmaName(),
             full_name: $entity->getFullName(),

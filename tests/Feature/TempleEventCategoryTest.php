@@ -14,8 +14,7 @@ beforeEach(function () {
 });
 
 test('index page lists event categories successfully', function () {
-    TempleEventCategory::create([
-        'code' => 'TEC-TEST-001',
+    $category = TempleEventCategory::create([
         'slug' => 'le-hoi-phat-giao',
         'event_category_name' => 'Lễ Hội Phật Giáo',
         'description' => 'Mô tả các lễ hội Phật giáo tại chùa',
@@ -28,7 +27,7 @@ test('index page lists event categories successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Lễ Hội Phật Giáo');
-    $response->assertSee('TEC-TEST-001');
+    $response->assertSee((string) $category->id);
 });
 
 test('create page renders successfully', function () {
@@ -53,13 +52,13 @@ test('store action creates a new event category and records audit observer', fun
     $category = TempleEventCategory::where('event_category_name', 'Đại Lễ Phật Đản')->first();
 
     expect($category)->not->toBeNull();
-    expect($category->code)->not->toBeNull();
-    expect(Str::isUuid($category->code))->toBeFalse();
+    expect($category->id)->not->toBeNull();
+    expect(Str::isUuid($category->id))->toBeFalse();
     expect($category->slug)->toBe('dai-le-phat-dan');
     expect($category->display_order)->toBe(5);
     expect($category->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.temple-event-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-event-category.detail', $category->id));
 
     // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
@@ -82,7 +81,6 @@ test('store action validates required fields', function () {
 
 test('store action auto increments display_order when left empty', function () {
     TempleEventCategory::create([
-        'code' => 'TEC-EXIST-001',
         'slug' => 'danh-muc-co-san',
         'event_category_name' => 'Danh Mục Có Sẵn',
         'display_order' => 10,
@@ -102,12 +100,11 @@ test('store action auto increments display_order when left empty', function () {
 
     expect($category)->not->toBeNull();
     expect($category->display_order)->toBe(11);
-    $response->assertRedirect(route('admin.temple-event-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-event-category.detail', $category->id));
 });
 
 test('store and update action allow duplicate display_order without error', function () {
     TempleEventCategory::create([
-        'code' => 'TEC-EXIST-002',
         'slug' => 'danh-muc-trung-thu-tu',
         'event_category_name' => 'Danh Mục Trùng Thứ Tự',
         'display_order' => 8,
@@ -127,12 +124,11 @@ test('store and update action allow duplicate display_order without error', func
 
     expect($newCategory)->not->toBeNull();
     expect($newCategory->display_order)->toBe(8);
-    $response->assertRedirect(route('admin.temple-event-category.detail', $newCategory->code));
+    $response->assertRedirect(route('admin.temple-event-category.detail', $newCategory->id));
 });
 
 test('detail page renders successfully via get request', function () {
     $category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-002',
         'slug' => 'khoa-tu-mua-he',
         'event_category_name' => 'Khóa Tu Mùa Hè',
         'description' => 'Mô tả khóa tu mùa hè',
@@ -142,18 +138,17 @@ test('detail page renders successfully via get request', function () {
     ]);
 
     // Test GET detail route
-    $response = $this->get(route('admin.temple-event-category.detail', $category->code));
+    $response = $this->get(route('admin.temple-event-category.detail', $category->id));
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu Mùa Hè');
     $response->assertSee('TEC-TEST-002');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
-    $response->assertSee(route('admin.temple-event-category.confirmDelete', $category->code));
+    $response->assertSee(route('admin.temple-event-category.confirmDelete', $category->id));
 });
 
 test('update action modifies category and increments optimistic locking version', function () {
     $category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-003',
         'slug' => 'le-vu-lan',
         'event_category_name' => 'Đại Lễ Vu Lan Báo Hiếu',
         'description' => 'Mô tả đại lễ Vu Lan',
@@ -170,9 +165,9 @@ test('update action modifies category and increments optimistic locking version'
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-event-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-event-category.update', $category->id), $payload);
 
-    $response->assertRedirect(route('admin.temple-event-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-event-category.detail', $category->id));
 
     $category->refresh();
     expect($category->event_category_name)->toBe('Đại Lễ Vu Lan Báo Hiếu 2026');
@@ -181,7 +176,6 @@ test('update action modifies category and increments optimistic locking version'
 
 test('update action fails with optimistic lock conflict when version is stale', function () {
     $category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-004',
         'slug' => 'le-cau-an',
         'event_category_name' => 'Lễ Cầu An Đầu Năm',
         'description' => 'Mô tả lễ cầu an',
@@ -198,7 +192,7 @@ test('update action fails with optimistic lock conflict when version is stale', 
         'version' => 1, // Stale version
     ];
 
-    $response = $this->put(route('admin.temple-event-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-event-category.update', $category->id), $payload);
 
     $response->assertSessionHas('toast');
     $toast = session('toast');
@@ -211,7 +205,6 @@ test('update action fails with optimistic lock conflict when version is stale', 
 
 test('confirm delete page displays associated events before deletion', function () {
     $category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-005',
         'slug' => 'su-kien-dac-biet',
         'event_category_name' => 'Sự Kiện Đặc Biệt',
         'description' => 'Danh mục sự kiện đặc biệt',
@@ -221,7 +214,6 @@ test('confirm delete page displays associated events before deletion', function 
     ]);
 
     $event = TempleEvent::create([
-        'code' => 'EVT-TEST-001',
         'event_category_id' => $category->id,
         'title' => 'Lễ Đặt Đá Xây Dựng Bảo Tháp',
         'slug' => 'le-dat-da-xay-dung-bao-thap',
@@ -233,7 +225,7 @@ test('confirm delete page displays associated events before deletion', function 
         'status' => 'published',
     ]);
 
-    $response = $this->get(route('admin.temple-event-category.confirmDelete', $category->code));
+    $response = $this->get(route('admin.temple-event-category.confirmDelete', $category->id));
 
     $response->assertStatus(200);
     $response->assertSee('Lễ Đặt Đá Xây Dựng Bảo Tháp');
@@ -243,7 +235,6 @@ test('confirm delete page displays associated events before deletion', function 
 
 test('delete action soft deletes category and cascades to associated events', function () {
     $category = TempleEventCategory::create([
-        'code' => 'TEC-TEST-006',
         'slug' => 'danh-muc-sap-xoa',
         'event_category_name' => 'Danh Mục Sắp Xóa',
         'description' => 'Mô tả danh mục sắp xóa',
@@ -253,7 +244,6 @@ test('delete action soft deletes category and cascades to associated events', fu
     ]);
 
     $event = TempleEvent::create([
-        'code' => 'EVT-TEST-002',
         'event_category_id' => $category->id,
         'title' => 'Sự Kiện Kèm Theo',
         'slug' => 'su-kien-kem-theo',
@@ -265,15 +255,15 @@ test('delete action soft deletes category and cascades to associated events', fu
         'status' => 'draft',
     ]);
 
-    $response = $this->delete(route('admin.temple-event-category.delete', $category->code));
+    $response = $this->delete(route('admin.temple-event-category.delete', $category->id));
 
     $response->assertRedirect(route('admin.temple-event-category.index'));
 
-    expect(TempleEventCategory::where('code', $category->code)->exists())->toBeFalse();
-    expect(TempleEventCategory::withTrashed()->where('code', $category->code)->first()->deleted_at)->not->toBeNull();
+    expect(TempleEventCategory::where('id', $category->id)->exists())->toBeFalse();
+    expect(TempleEventCategory::withTrashed()->where('id', $category->id)->first()->deleted_at)->not->toBeNull();
 
-    expect(TempleEvent::where('code', $event->code)->exists())->toBeFalse();
-    expect(TempleEvent::withTrashed()->where('code', $event->code)->first()->deleted_at)->not->toBeNull();
+    expect(TempleEvent::where('id', $event->id)->exists())->toBeFalse();
+    expect(TempleEvent::withTrashed()->where('id', $event->id)->first()->deleted_at)->not->toBeNull();
 
     // Verify activity log recorded soft delete
     $logExists = ActivityLog::where('action', 'delete')
@@ -285,19 +275,16 @@ test('delete action soft deletes category and cascades to associated events', fu
 
 test('index datatable search filters across all table columns', function () {
     $creator = User::factory()->create([
-        'code' => 'USR-CREATOR-01',
         'username' => 'creatoruser',
         'email' => 'creator@example.com',
     ]);
 
     $updater = User::factory()->create([
-        'code' => 'USR-UPDATER-01',
         'username' => 'updateruser',
         'email' => 'updater@example.com',
     ]);
 
     $cat1 = TempleEventCategory::create([
-        'code' => 'TEC-FIND-AAA',
         'slug' => 'khoa-tu-mua-he',
         'event_category_name' => 'Khóa Tu Mùa Hè',
         'description' => 'Chương trình tu học hè đặc biệt',
@@ -314,7 +301,6 @@ test('index datatable search filters across all table columns', function () {
     $cat1->saveQuietly();
 
     $cat2 = TempleEventCategory::create([
-        'code' => 'TEC-FIND-BBB',
         'slug' => 'le-cau-an-dau-nam',
         'event_category_name' => 'Lễ Cầu An Đầu Năm',
         'description' => 'Nghi lễ tâm linh đầu năm mới',
@@ -371,7 +357,6 @@ test('index datatable search filters across all table columns', function () {
 
 test('index datatable returns structured json response when requested via ajax', function () {
     TempleEventCategory::create([
-        'code' => 'TEC-JSON-001',
         'slug' => 'danh-muc-json',
         'event_category_name' => 'Danh Mục JSON',
         'description' => 'Mô tả danh mục JSON',
@@ -388,7 +373,7 @@ test('index datatable returns structured json response when requested via ajax',
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'slug',
                     'event_category_name',
                     'description',

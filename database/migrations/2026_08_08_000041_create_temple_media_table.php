@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_media')) {
             Schema::create('temple_media', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('UUID, used to build unguessable public URLs');
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('folder_id')->nullable();
                 $table->string('disk', 50)->default('s3')->comment('local | s3 | r2 | minio');
@@ -40,7 +39,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['folder_id', 'code'], 'temple_media_idx');
+                $table->index(['folder_id'], 'temple_media_idx');
                 $table->foreign('folder_id', 'fk_temple_media_folder')->references('id')->on('media_folders')->onUpdate('cascade')->onDelete('set null');
             });
         }

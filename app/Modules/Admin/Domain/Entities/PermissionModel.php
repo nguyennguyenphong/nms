@@ -8,7 +8,6 @@ class PermissionModel
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $model_id;
 
@@ -30,15 +29,12 @@ class PermissionModel
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
@@ -49,12 +45,9 @@ class PermissionModel
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->model_id = $model_id;
         $this->permission_id = $permission_id;
         $this->record_id = $record_id;
@@ -65,13 +58,10 @@ class PermissionModel
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
@@ -81,7 +71,6 @@ class PermissionModel
     ): self {
         return new self(
             0,
-            $code,
             $model_id,
             $permission_id,
             $record_id,
@@ -96,7 +85,6 @@ class PermissionModel
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $model_id,
         ?int $permission_id,
         ?int $record_id,
@@ -105,7 +93,6 @@ class PermissionModel
     ): self {
         return new self(
             $id,
-            $code,
             $model_id,
             $permission_id,
             $record_id,
@@ -121,11 +108,6 @@ class PermissionModel
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getModelId(): ?int
@@ -178,18 +160,9 @@ class PermissionModel
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

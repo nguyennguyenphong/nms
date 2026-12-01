@@ -19,7 +19,6 @@ class MonasticFactory extends Factory
         $preceptDate = $this->faker->dateTimeBetween($ordinationDate, '-1 year');
 
         return [
-            'code' => (string) Str::uuid7(),
             'version' => 1,
             'dharma_name' => 'Thích '.$this->faker->firstName(),
             'full_name' => $this->faker->name(),

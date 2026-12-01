@@ -18,11 +18,11 @@ class UpdateTempleNotificationTemplateUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $name = array_key_exists('name', $data) ? $data['name'] : $existing->getName();
-        $model = TempleNotificationTemplateModel::query()->where('code', $code)->firstOrFail();
+        $model = TempleNotificationTemplateModel::query()->where('id', $id)->firstOrFail();
         $nameChanged = trim($existing->getName() ?? '') !== trim($name ?? '');
         $slugManuallyChanged = filled($data['slug'] ?? null)
             && Str::slug($data['slug']) !== $existing->getSlug();
@@ -45,7 +45,6 @@ class UpdateTempleNotificationTemplateUseCase
 
         $entity = TempleNotificationTemplateEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             name: $name,
             description: array_key_exists('description', $data) ? $data['description'] : $existing->getDescription(),
             channel: $channel,
@@ -60,6 +59,6 @@ class UpdateTempleNotificationTemplateUseCase
             slug: $slug
         );
 
-        return $this->service->update($code, $entity);
+        return $this->service->update($id, $entity);
     }
 }

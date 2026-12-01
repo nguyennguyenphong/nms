@@ -110,7 +110,7 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
     private function updateRules(): array
     {
         $currentTemplateId = TempleNotificationCampaign::query()
-            ->where('code', $this->route('code'))
+            ->where('id', $this->route('id'))
             ->value('template_id');
 
         return [

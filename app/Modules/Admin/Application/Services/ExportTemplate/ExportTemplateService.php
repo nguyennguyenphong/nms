@@ -30,18 +30,18 @@ class ExportTemplateService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findByCode(string $code): ExportTemplateEntity
+    public function findById(int $id): ExportTemplateEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(ExportTemplateDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findByCode($dto->code);
+            $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('ExportTemplate not found by code: '.$dto->code);
+                throw new NotFoundException('ExportTemplate not found by code: '.$dto->id);
             }
 
             if (! $this->hasChanges($existingModel, $dto)) {
@@ -50,7 +50,6 @@ class ExportTemplateService
 
             $entity = ExportTemplateEntity::update(
                 id: $existingModel->getId(),
-                code: $dto->code,
                 name: $dto->name,
                 slug: $dto->slug,
                 type: $dto->type,
@@ -71,9 +70,9 @@ class ExportTemplateService
         });
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

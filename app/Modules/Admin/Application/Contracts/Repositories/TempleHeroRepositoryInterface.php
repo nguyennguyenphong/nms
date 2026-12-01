@@ -11,9 +11,9 @@ interface TempleHeroRepositoryInterface
 
     public function create(TempleHeroEntity $entity): TempleHeroEntity;
 
-    public function findByCode(string $code): TempleHeroEntity;
+    public function findById(int $id): TempleHeroEntity;
 
     public function update(TempleHeroEntity $entity): TempleHeroEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

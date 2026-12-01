@@ -11,8 +11,8 @@ class GetTempleGalleryDetailUseCase
         protected TempleGalleryService $service
     ) {}
 
-    public function execute(string $code): TempleGalleryEntity
+    public function execute(int $id): TempleGalleryEntity
     {
-        return $this->service->getByCode($code);
+        return $this->service->getByCode($id);
     }
 }

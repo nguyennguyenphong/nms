@@ -12,11 +12,11 @@ interface TempleScriptureRepositoryInterface
 
     public function create(TempleScriptureEntity $entity): TempleScriptureEntity;
 
-    public function findByCode(string $code): TempleScriptureEntity;
+    public function findById(int $id): TempleScriptureEntity;
 
     public function update(TempleScriptureEntity $entity): TempleScriptureEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

@@ -25,7 +25,7 @@ interface DonationRepositoryInterface
     /**
      * Find a single Donation entity by its unique business code.
      */
-    public function findByCode(string $code): DonationEntity;
+    public function findById(int $id): DonationEntity;
 
     /**
      * Update an existing Donation entity with optimistic concurrency checking.
@@ -35,7 +35,7 @@ interface DonationRepositoryInterface
     /**
      * Soft-delete a donation record by its unique code.
      */
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     /**
      * Retrieve paginated donation records based on filter criteria.
@@ -70,5 +70,5 @@ interface DonationRepositoryInterface
     /**
      * Perform an immediate status transition (e.g., quick confirmation).
      */
-    public function quickStatusUpdate(string $code, string $status, ?int $userId, ?int $expectedVersion = null): DonationEntity;
+    public function quickStatusUpdate(int $id, string $status, ?int $userId, ?int $expectedVersion = null): DonationEntity;
 }

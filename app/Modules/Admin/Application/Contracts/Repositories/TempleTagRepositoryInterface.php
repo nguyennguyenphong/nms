@@ -11,9 +11,9 @@ interface TempleTagRepositoryInterface
 
     public function create(TempleTagEntity $entity): TempleTagEntity;
 
-    public function findByCode(string $code): TempleTagEntity;
+    public function findById(int $id): TempleTagEntity;
 
     public function update(TempleTagEntity $entity): TempleTagEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

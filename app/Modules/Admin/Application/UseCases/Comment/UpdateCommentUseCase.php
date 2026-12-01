@@ -15,12 +15,11 @@ class UpdateCommentUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): CommentEntity
+    public function execute(int $id, array $data): CommentEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = CommentEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             commentable_type: isset($data['commentable_type']) ? $data['commentable_type'] : $existing->getCommentableType(),
             commentable_id: isset($data['commentable_id']) ? $data['commentable_id'] : $existing->getCommentableId(),
             user_id: isset($data['user_id']) ? $data['user_id'] : $existing->getUserId(),

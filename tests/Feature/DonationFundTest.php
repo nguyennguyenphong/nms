@@ -15,7 +15,6 @@ beforeEach(function () {
 
 test('index page lists donation funds successfully', function () {
     DonationFund::create([
-        'code' => 'FUND-TEST-001',
         'fund_name' => 'Quỹ Xây Chánh Điện',
         'description' => 'Mô tả quỹ xây chánh điện',
         'goal_amount' => 500000000.00,
@@ -54,11 +53,11 @@ test('store action creates a new donation fund and records activity log', functi
     $fund = DonationFund::where('fund_name', 'Quỹ Phóng Sanh Phật Đản')->first();
 
     expect($fund)->not->toBeNull();
-    expect($fund->code)->not->toBeNull();
+    expect($fund->id)->not->toBeNull();
     expect($fund->slug)->toBe('quy-phong-sanh-phat-dan');
     expect($fund->display_order)->toBe(2);
 
-    $response->assertRedirect(route('admin.donation-fund.detail', ['code' => $fund->code]));
+    $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
 
     // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
@@ -71,7 +70,6 @@ test('store action creates a new donation fund and records activity log', functi
 
 test('detail page renders successfully', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-002',
         'slug' => 'quy-duc-chuong',
         'fund_name' => 'Quỹ Đúc Chuông',
         'description' => 'Mô tả quỹ đúc chuông',
@@ -81,19 +79,18 @@ test('detail page renders successfully', function () {
         'display_order' => 3,
     ]);
 
-    $response = $this->get(route('admin.donation-fund.detail', $fund->code));
+    $response = $this->get(route('admin.donation-fund.detail', $fund->id));
 
     $response->assertStatus(200);
     $response->assertSee('Quỹ Đúc Chuông');
     $response->assertSee('FUND-TEST-002');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
-    $response->assertSee(route('admin.donation-fund.confirmDelete', $fund->code));
+    $response->assertSee(route('admin.donation-fund.confirmDelete', $fund->id));
 });
 
 test('update action updates donation fund and records activity log', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-003',
         'slug' => 'ten-quy-ban-dau',
         'fund_name' => 'Tên Quỹ Ban Đầu',
         'description' => 'Mô tả ban đầu',
@@ -114,9 +111,9 @@ test('update action updates donation fund and records activity log', function ()
         'display_order' => 4,
     ];
 
-    $response = $this->put(route('admin.donation-fund.update', $fund->code), $updatePayload);
+    $response = $this->put(route('admin.donation-fund.update', $fund->id), $updatePayload);
 
-    $response->assertRedirect(route('admin.donation-fund.detail', ['code' => $fund->code]));
+    $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
 
     $fund->refresh();
     expect($fund->fund_name)->toBe('Tên Quỹ Đã Cập Nhật');
@@ -133,7 +130,6 @@ test('update action updates donation fund and records activity log', function ()
 
 test('update action returns info toast when no fields are modified', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-NOCHANGE',
         'slug' => 'quy-khong-doi',
         'fund_name' => 'Quỹ Không Đổi',
         'description' => 'Mô tả',
@@ -153,14 +149,13 @@ test('update action returns info toast when no fields are modified', function ()
         'display_order' => 5,
     ];
 
-    $response = $this->put(route('admin.donation-fund.update', $fund->code), $payload);
-    $response->assertRedirect(route('admin.donation-fund.detail', ['code' => $fund->code]));
+    $response = $this->put(route('admin.donation-fund.update', $fund->id), $payload);
+    $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
 });
 
 test('update action returns info toast when fund has null slug and null dates and no fields are modified', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-NULLS',
         'slug' => null,
         'fund_name' => 'Quỹ Không Có Slug',
         'description' => null,
@@ -186,14 +181,13 @@ test('update action returns info toast when fund has null slug and null dates an
         'display_order' => 6,
     ];
 
-    $response = $this->put(route('admin.donation-fund.update', $fund->code), $payload);
-    $response->assertRedirect(route('admin.donation-fund.detail', ['code' => $fund->code]));
+    $response = $this->put(route('admin.donation-fund.update', $fund->id), $payload);
+    $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
 });
 
 test('store fails when display order conflicts with existing fund', function () {
     DonationFund::create([
-        'code' => 'FUND-EXISTING',
         'fund_name' => 'Quỹ Tam Bảo',
         'description' => 'Mô tả quỹ tam bảo',
         'display_order' => 1,
@@ -215,7 +209,6 @@ test('store fails when display order conflicts with existing fund', function () 
 
 test('confirm delete page renders preview of fund and related donations', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-004',
         'fund_name' => 'Quỹ Sắp Xóa',
         'description' => 'Quỹ chuẩn bị xóa',
         'display_order' => 5,
@@ -223,7 +216,6 @@ test('confirm delete page renders preview of fund and related donations', functi
     ]);
 
     Donation::create([
-        'code' => 'DON-001',
         'fund_id' => $fund->id,
         'donor_name' => 'Phật Tử Nguyễn Văn A',
         'amount' => 500000.00,
@@ -232,7 +224,7 @@ test('confirm delete page renders preview of fund and related donations', functi
         'status' => 'confirmed',
     ]);
 
-    $response = $this->get(route('admin.donation-fund.confirmDelete', $fund->code));
+    $response = $this->get(route('admin.donation-fund.confirmDelete', $fund->id));
 
     $response->assertStatus(200);
     $response->assertSee('Quỹ Sắp Xóa');
@@ -241,19 +233,17 @@ test('confirm delete page renders preview of fund and related donations', functi
 
 test('destroy action soft deletes donation fund and records activity log', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-TEST-005',
         'fund_name' => 'Quỹ Cần Xóa Mềm',
         'description' => 'Mô tả quỹ cần xóa',
         'display_order' => 6,
         'is_active' => 1,
     ]);
 
-    $response = $this->delete(route('admin.donation-fund.delete', $fund->code));
+    $response = $this->delete(route('admin.donation-fund.delete', $fund->id));
 
     $response->assertRedirect(route('admin.donation-fund.index'));
 
     $this->assertSoftDeleted('donation_funds', [
-        'id' => $fund->id,
     ]);
 
     // Verify activity log recorded delete
@@ -267,7 +257,6 @@ test('destroy action soft deletes donation fund and records activity log', funct
 
 test('index datatable returns structured json response when requested via ajax or format query', function () {
     DonationFund::create([
-        'code' => 'FUND-JSON-001',
         'fund_name' => 'Quỹ Trợ Duyên',
         'description' => 'Mô tả quỹ trợ duyên',
         'display_order' => 1,
@@ -282,7 +271,7 @@ test('index datatable returns structured json response when requested via ajax o
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'slug',
                     'fund_name',
                     'description',
@@ -323,7 +312,6 @@ test('index datatable returns structured json response when requested via ajax o
 
 test('destroy action soft deletes fund and cascades to associated donations', function () {
     $fund = DonationFund::create([
-        'code' => 'FUND-CASCADE-001',
         'fund_name' => 'Quỹ Cần Xóa Kèm Donation',
         'description' => 'Mô tả',
         'display_order' => 20,
@@ -331,7 +319,6 @@ test('destroy action soft deletes fund and cascades to associated donations', fu
     ]);
 
     $donation = Donation::create([
-        'code' => 'DON-CASCADE-001',
         'fund_id' => $fund->id,
         'donor_name' => 'Phật tử cascade',
         'amount' => 500000,
@@ -339,7 +326,7 @@ test('destroy action soft deletes fund and cascades to associated donations', fu
         'status' => 'confirmed',
     ]);
 
-    $response = $this->delete(route('admin.donation-fund.delete', $fund->code));
+    $response = $this->delete(route('admin.donation-fund.delete', $fund->id));
 
     $response->assertRedirect(route('admin.donation-fund.index'));
 

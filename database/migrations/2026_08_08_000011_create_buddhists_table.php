@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('buddhists')) {
             Schema::create('buddhists', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External member code, printed on membership card');
                 $table->unsignedBigInteger('user_id')->nullable()->unique()->comment('Nullable: a buddhist record may exist before a login account is created');
                 $table->string('dharma_name', 100)->nullable()->comment('Pháp danh');
                 $table->string('full_name', 255);
@@ -36,7 +35,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['user_id', 'code', 'member_status'], 'buddhists_idx');
+                $table->index(['user_id', 'member_status'], 'buddhists_idx');
                 $table->foreign('user_id', 'fk_buddhists_user')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');
             });
         }

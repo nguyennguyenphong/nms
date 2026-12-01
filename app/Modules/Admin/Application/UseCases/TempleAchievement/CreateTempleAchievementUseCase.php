@@ -19,7 +19,6 @@ class CreateTempleAchievementUseCase
     public function execute(array $data): TempleAchievementEntity
     {
         $entity = TempleAchievementEntity::create(
-            code: (string) Str::uuid7(),
             achievement_name: isset($data['achievement_name']) ? $data['achievement_name'] : null,
             achievement_image: isset($data['achievement_image']) ? $data['achievement_image'] : null,
             achievement_icon: isset($data['achievement_icon']) ? $data['achievement_icon'] : null,

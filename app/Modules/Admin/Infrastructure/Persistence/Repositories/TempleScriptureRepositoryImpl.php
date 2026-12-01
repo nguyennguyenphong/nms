@@ -52,8 +52,8 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $data['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $data['id'] = $entity->getId();
         }
 
         $model = $this->model->create($data);
@@ -61,15 +61,15 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         return $this->mapToEntity($model->load(['category', 'creator', 'updater']));
     }
 
-    public function findByCode(string $code): TempleScriptureEntity
+    public function findById(int $id): TempleScriptureEntity
     {
         $model = $this->model->query()
             ->with(['category', 'creator', 'updater'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScripture not found by code: '.$code);
+            throw new NotFoundException('TempleScripture not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -78,11 +78,11 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
     public function update(TempleScriptureEntity $entity): TempleScriptureEntity
     {
         $model = $this->model->query()
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScripture not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleScripture not found by code: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;
@@ -118,11 +118,11 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleScripture with identifier not found: '.$code);
+            throw new NotFoundException('TempleScripture with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -186,7 +186,6 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
     {
         return new TempleScriptureEntity(
             id: $m->id,
-            code: $m->code,
             category_id: $m->category_id,
             title: $m->title,
             slug: $m->slug,
@@ -212,9 +211,6 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             created_name: $m->creator?->username ?? $m->creator?->name,
             updated_name: $m->updater?->username ?? $m->updater?->name,
             category_name: $m->category?->scripture_category_name,
-            category_code: $m->category?->code,
-            created_code: $m->creator?->code ?? null,
-            updated_code: $m->updater?->code ?? null
         );
     }
 }

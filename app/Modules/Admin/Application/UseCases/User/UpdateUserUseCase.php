@@ -16,13 +16,12 @@ class UpdateUserUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): UserEntity
+    public function execute(int $id, array $data): UserEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
 
         $entity = UserEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             username: array_key_exists('username', $data) ? $data['username'] : $existing->getUsername(),
             email: array_key_exists('email', $data) ? $data['email'] : $existing->getEmail(),
             password: (array_key_exists('password', $data) && ! empty($data['password'])) ? $data['password'] : $existing->getPassword(),

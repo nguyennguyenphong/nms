@@ -31,7 +31,7 @@ class TempleAbbotDTO
         public readonly ?int $created_by = null,
         public readonly ?string $created_at = null,
         public readonly ?string $updated_at = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -90,10 +90,10 @@ class TempleAbbotDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             dharma_name: (string) $data['dharma_name'],
             han_nom_name: $data['han_nom_name'] ?? null,
             full_name: (string) $data['full_name'],

@@ -11,11 +11,11 @@ interface TempleGalleryRepositoryInterface
 
     public function create(TempleGalleryEntity $entity): TempleGalleryEntity;
 
-    public function findByCode(string $code): TempleGalleryEntity;
+    public function findById(int $id): TempleGalleryEntity;
 
     public function update(TempleGalleryEntity $entity): TempleGalleryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

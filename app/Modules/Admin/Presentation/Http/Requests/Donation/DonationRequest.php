@@ -49,7 +49,6 @@ class DonationRequest extends BaseFormRequest
     private function storeRules(): array
     {
         return [
-            'code' => 'nullable|string|max:50|unique:donations,code',
             'donor_name' => 'required|string|min:2|max:255',
             'amount' => 'required|numeric|min:1000',
             'fund_id' => 'required|integer|exists:donation_funds,id',

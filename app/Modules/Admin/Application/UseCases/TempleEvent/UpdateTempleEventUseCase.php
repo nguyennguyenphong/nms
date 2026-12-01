@@ -16,9 +16,9 @@ class UpdateTempleEventUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $dto = TempleEventDTO::forUpdate($data, $code, Auth::id() ? (int) Auth::id() : null);
+        $dto = TempleEventDTO::forUpdate($data, $id, Auth::id() ? (int) Auth::id() : null);
 
         return $this->service->update($dto);
     }

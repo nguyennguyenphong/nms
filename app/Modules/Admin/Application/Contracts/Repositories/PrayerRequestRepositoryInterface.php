@@ -11,9 +11,9 @@ interface PrayerRequestRepositoryInterface
 
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity;
 
-    public function findByCode(string $code): PrayerRequestEntity;
+    public function findById(int $id): PrayerRequestEntity;
 
     public function update(PrayerRequestEntity $entity): PrayerRequestEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

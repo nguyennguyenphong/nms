@@ -13,10 +13,9 @@ class UpdateTempleEventCategoryUseCase
         protected readonly TempleEventCategoryService $service
     ) {}
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
         $dto = TempleEventCategoryDTO::forUpdate(
-            code: $code,
             data: $data,
             userId: Auth::id() ? (int) Auth::id() : null,
         );

@@ -18,7 +18,6 @@ class CreateEmailSubscriberUseCase
     public function execute(array $data): EmailSubscriberEntity
     {
         $entity = EmailSubscriberEntity::create(
-            code: (string) Str::uuid7(),
             email: isset($data['email']) ? $data['email'] : null,
             name: isset($data['name']) ? $data['name'] : null,
             phone: isset($data['phone']) ? $data['phone'] : null,

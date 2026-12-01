@@ -25,7 +25,7 @@ interface CharityActivityRepositoryInterface
     /**
      * Find a charity activity by external code.
      */
-    public function findByCode(string $code): CharityActivityEntity;
+    public function findById(int $id): CharityActivityEntity;
 
     /**
      * Update an existing charity activity with optimistic locking.
@@ -35,7 +35,7 @@ interface CharityActivityRepositoryInterface
     /**
      * Delete a charity activity record by code.
      */
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     /**
      * Get paginated charity activities according to filters.
@@ -60,5 +60,5 @@ interface CharityActivityRepositoryInterface
     /**
      * Update the charity activity status with optimistic concurrency control.
      */
-    public function quickStatusUpdate(string $code, string $status, ?int $userId, ?int $expectedVersion = null): CharityActivityEntity;
+    public function quickStatusUpdate(int $id, string $status, ?int $userId, ?int $expectedVersion = null): CharityActivityEntity;
 }

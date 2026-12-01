@@ -17,7 +17,7 @@ use Stringable;
  *
  * @property int $id
  * @property string $name
- * @property string $code Unique code for the notification template
+ * @property int $id Unique code for the notification template
  * @property string $subject
  * @property string $channel
  * @property string|null $email_content
@@ -55,7 +55,6 @@ class TempleNotificationTemplate extends Model
     protected $fillable = [
         'description',
         'name',
-        'code',
         'slug',
         'subject',
         'channel',
@@ -77,9 +76,6 @@ class TempleNotificationTemplate extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->name)) {
                 $model->slug = generate_unique_slug($model, $model->name);

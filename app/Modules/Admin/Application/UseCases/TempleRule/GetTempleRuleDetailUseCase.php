@@ -14,8 +14,8 @@ class GetTempleRuleDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleRuleEntity
+    public function execute(int $id): TempleRuleEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

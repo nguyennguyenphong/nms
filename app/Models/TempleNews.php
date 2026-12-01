@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property int|null $category_id
  * @property int $author_id
- * @property string $code Unique code for the news item
+ * @property int $id Unique code for the news item
  * @property string $title
  * @property string $slug
  * @property string $summary
@@ -62,7 +62,6 @@ class TempleNews extends Model
     protected $fillable = [
         'category_id',
         'author_id',
-        'code',
         'title',
         'slug',
         'summary',
@@ -224,9 +223,6 @@ class TempleNews extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->title)) {
                 $model->slug = generate_unique_slug($model, $model->title);

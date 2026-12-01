@@ -15,7 +15,7 @@ interface DharmaVoiceCategoryRepositoryInterface
 
     public function create(DharmaVoiceCategory $entity): DharmaVoiceCategory;
 
-    public function findByCode(string $code): DharmaVoiceCategory;
+    public function findById(int $id): DharmaVoiceCategory;
 
     public function findByDisplayOrder(int $displayOrder): ?DharmaVoiceCategory;
 
@@ -23,7 +23,7 @@ interface DharmaVoiceCategoryRepositoryInterface
 
     public function update(DharmaVoiceCategory $entity): DharmaVoiceCategory;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

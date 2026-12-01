@@ -13,7 +13,6 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\GetTempleN
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign\TempleNotificationCampaignRequest;
-use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignDetailViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
 use App\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\View\Factory;
@@ -116,7 +115,7 @@ class TempleNotificationCampaignController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-notification-campaign.detail', $entity->getCode())
+                ->route('admin.temple-notification-campaign.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo chiến dịch thông báo thành công!',
@@ -141,11 +140,11 @@ class TempleNotificationCampaignController extends Controller
      *
      * @return View|Factory|RedirectResponse
      */
-    public function detail(string $code)
+    public function detail(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
-            $viewModel = TempleNotificationCampaignDetailViewModel::fromEntity($entity);
+            $entity = $this->getDetailUseCase->execute($id);
+            $viewModel = TempleNotificationCampaignViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-notification-campaign.show', [
                 'item' => $viewModel,

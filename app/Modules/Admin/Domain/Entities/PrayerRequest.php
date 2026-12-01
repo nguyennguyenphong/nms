@@ -8,7 +8,6 @@ class PrayerRequest
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $requester_buddhist_id;
 
@@ -40,15 +39,12 @@ class PrayerRequest
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $requester_buddhist_id,
         ?string $requester_name,
         ?string $requester_phone,
@@ -64,12 +60,9 @@ class PrayerRequest
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->requester_buddhist_id = $requester_buddhist_id;
         $this->requester_name = $requester_name;
         $this->requester_phone = $requester_phone;
@@ -85,13 +78,10 @@ class PrayerRequest
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?int $requester_buddhist_id,
         ?string $requester_name,
         ?string $requester_phone,
@@ -106,7 +96,6 @@ class PrayerRequest
     ): self {
         return new self(
             0,
-            $code,
             $requester_buddhist_id,
             $requester_name,
             $requester_phone,
@@ -126,7 +115,6 @@ class PrayerRequest
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $requester_buddhist_id,
         ?string $requester_name,
         ?string $requester_phone,
@@ -140,7 +128,6 @@ class PrayerRequest
     ): self {
         return new self(
             $id,
-            $code,
             $requester_buddhist_id,
             $requester_name,
             $requester_phone,
@@ -161,11 +148,6 @@ class PrayerRequest
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getRequesterBuddhistId(): ?int
@@ -243,18 +225,9 @@ class PrayerRequest
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

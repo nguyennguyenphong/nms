@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('role')) {
             Schema::create('role', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External code, e.g. ROLE-ADMIN');
                 $table->string('role_name', 255);
                 $table->string('description', 255)->nullable();
                 $table->boolean('is_system')->default(false)->comment('true = protected system role, cannot be deleted');
@@ -24,7 +23,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'role_idx_lookup');
+                $table->index(['is_active'], 'role_idx_lookup');
             });
         }
     }

@@ -11,9 +11,9 @@ interface PermissionsRepositoryInterface
 
     public function create(PermissionsEntity $entity): PermissionsEntity;
 
-    public function findByCode(string $code): PermissionsEntity;
+    public function findById(int $id): PermissionsEntity;
 
     public function update(PermissionsEntity $entity): PermissionsEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

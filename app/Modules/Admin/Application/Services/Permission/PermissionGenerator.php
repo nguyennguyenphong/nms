@@ -3,7 +3,6 @@
 namespace App\Modules\Admin\Application\Services\Permission;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class PermissionGenerator
 {
@@ -28,9 +27,7 @@ class PermissionGenerator
         foreach ($this->tables as $resource => $displayName) {
             foreach ($this->actions as $action => $actionName) {
                 $permissions[] = [
-                    'permission_code' => (string) Str::uuid7(),
-                    'name' => "{$resource}.{$action}",
-                    'display_name' => "{$actionName} {$displayName}",
+                    'permission_name' => "{$resource}.{$action}",
                     'description' => "{$actionName} {$displayName}",
                     'resource' => $resource,
                     'action' => $action,
@@ -43,7 +40,7 @@ class PermissionGenerator
         DB::table('permissions')->upsert(
             $permissions,
             ['resource', 'action'],
-            ['display_name', 'description', 'updated_at']
+            ['permission_name', 'description', 'updated_at']
         );
 
         return count($permissions);

@@ -75,8 +75,8 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $data['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $data['id'] = $entity->getId();
         }
 
         $model = $this->model->create($data);
@@ -86,15 +86,15 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): DonationEntity
+    public function findById(int $id): DonationEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$code);
+            throw new NotFoundException('Donation not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -103,11 +103,11 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     public function update(DonationEntity $entity): DonationEntity
     {
         $model = $this->model->query()
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$entity->getCode());
+            throw new NotFoundException('Donation not found by code: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -168,9 +168,9 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         return $this->mapToEntity($updatedModel);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
             throw new NotFoundException('Donation with identifier not found');
         }
@@ -188,7 +188,12 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
                 $q->where('donor_name', 'like', $search)
                     ->orWhere('donor_phone', 'like', $search)
                     ->orWhere('donor_email', 'like', $search)
-                    ->orWhere('code', 'like', $search)
+                    ->orWhere(function ($idQuery) use ($search): void {
+                        $searchId = trim((string) $search, '%');
+                        if (is_numeric($searchId)) {
+                            $idQuery->where('id', (int) $searchId);
+                        }
+                    })
                     ->orWhere('payment_reference', 'like', $search);
             });
         }
@@ -212,7 +217,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $sortBy = $filters['sort_by'] ?? 'id';
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
-        $allowedSorts = ['id', 'code', 'donor_name', 'amount', 'status', 'created_at', 'confirmed_at'];
+        $allowedSorts = ['id', 'id', 'donor_name', 'amount', 'status', 'created_at', 'confirmed_at'];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -250,11 +255,11 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         return (float) $this->model->query()->where('status', DonationStatus::CONFIRMED->value)->sum('amount');
     }
 
-    public function quickStatusUpdate(string $code, string $status, ?int $userId, ?int $expectedVersion = null): DonationEntity
+    public function quickStatusUpdate(int $id, string $status, ?int $userId, ?int $expectedVersion = null): DonationEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$code);
+            throw new NotFoundException('Donation not found by code: '.$id);
         }
 
         $dbVersion = (int) ($model->version ?? 1);
@@ -304,7 +309,6 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     {
         return new DonationEntity(
             id: $m->id,
-            code: $m->code,
             fund_id: $m->fund_id,
             buddhist_id: $m->buddhist_id,
             donor_name: $m->donor_name,
@@ -329,9 +333,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            created_code: $m->creator?->code ?? null,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            updated_code: $m->updater?->code ?? null,
             fund_name: $m->fund?->fund_name ?? null,
             buddhist_name: $m->buddhist?->full_name ?? null,
             charity_activity_id: $m->charity_activity_id,

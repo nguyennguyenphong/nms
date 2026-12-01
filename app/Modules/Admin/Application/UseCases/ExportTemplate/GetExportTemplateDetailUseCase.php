@@ -14,8 +14,8 @@ class GetExportTemplateDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): ExportTemplateEntity
+    public function execute(int $id): ExportTemplateEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

@@ -11,9 +11,9 @@ interface TempleHistoryTimelineRepositoryInterface
 
     public function create(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity;
 
-    public function findByCode(string $code): TempleHistoryTimelineEntity;
+    public function findById(int $id): TempleHistoryTimelineEntity;
 
     public function update(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

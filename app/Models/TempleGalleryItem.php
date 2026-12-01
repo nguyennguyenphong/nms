@@ -13,7 +13,6 @@ use Illuminate\Support\Carbon;
  * Class TempleGalleryItem
  *
  * @property int $id
- * @property string $code
  * @property int $gallery_id
  * @property string|null $slug
  * @property string|null $title
@@ -39,7 +38,6 @@ class TempleGalleryItem extends Model
     protected $table = 'temple_gallery_items';
 
     protected $fillable = [
-        'code',
         'gallery_id',
         'slug',
         'title',
@@ -119,9 +117,6 @@ class TempleGalleryItem extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
         });
     }
 }

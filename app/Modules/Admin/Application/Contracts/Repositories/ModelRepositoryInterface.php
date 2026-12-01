@@ -11,9 +11,9 @@ interface ModelRepositoryInterface
 
     public function create(ModelEntity $entity): ModelEntity;
 
-    public function findByCode(string $code): ModelEntity;
+    public function findById(int $id): ModelEntity;
 
     public function update(ModelEntity $entity): ModelEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

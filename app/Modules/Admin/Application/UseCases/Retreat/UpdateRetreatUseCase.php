@@ -18,9 +18,9 @@ class UpdateRetreatUseCase
         protected readonly RetreatService $service
     ) {}
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         if (! $existing) {
             throw new NotFoundException('Retreat not found.');
         }
@@ -40,7 +40,7 @@ class UpdateRetreatUseCase
         if ($slugManuallyChanged) {
             $slug = Str::slug($data['slug']);
         } elseif ($nameChanged || empty($data['slug'])) {
-            $modelInstance = TempleRetreat::where('code', $existing->getCode())->first();
+            $modelInstance = TempleRetreat::where('id', $existing->getId())->first();
             if ($modelInstance) {
                 $slug = generate_unique_slug($modelInstance, $retreatName);
             } else {
@@ -84,7 +84,6 @@ class UpdateRetreatUseCase
 
         $entity = RetreatEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             retreat_category_id: $retreatCategoryId,
             retreat_name: $retreatName,
             slug: $slug,

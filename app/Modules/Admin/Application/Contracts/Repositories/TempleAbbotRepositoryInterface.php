@@ -12,11 +12,11 @@ interface TempleAbbotRepositoryInterface
 
     public function create(TempleAbbotEntity $entity): TempleAbbotEntity;
 
-    public function findByCode(string $code): TempleAbbotEntity;
+    public function findById(int $id): TempleAbbotEntity;
 
     public function update(TempleAbbotEntity $entity): TempleAbbotEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function findByDisplayOrder(int $displayOrder): ?TempleAbbotEntity;
 

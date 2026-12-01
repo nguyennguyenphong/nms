@@ -8,8 +8,8 @@ class DeleteTempleAbbotUseCase
 {
     public function __construct(private readonly TempleAbbotService $service) {}
 
-    public function execute(string $code): bool
+    public function execute(int $id): bool
     {
-        return $this->service->delete($code);
+        return $this->service->delete($id);
     }
 }

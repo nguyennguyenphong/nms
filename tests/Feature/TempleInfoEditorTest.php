@@ -96,7 +96,6 @@ test('history accepts an uploaded temple info image and preserves its HTML', fun
 test('update preserves the internal slug when the form does not submit it', function () {
     $legacyHistory = '<p>Lịch sử cũ.</p><img src="https://legacy.example/temple.jpg">';
     $templeInfo = TempleInfo::query()->create([
-        'code' => 'TEMPLE-INFO-TEST',
         'slug' => 'kept-internal-slug',
         'name' => 'Tên chùa cũ',
         'slogan' => 'Khẩu hiệu',
@@ -106,7 +105,7 @@ test('update preserves the internal slug when the form does not submit it', func
         'close_hours' => '17:00:00',
     ]);
 
-    $this->put(route('admin.temple-info.update', $templeInfo->code), ($this->validPayload)([
+    $this->put(route('admin.temple-info.update', $templeInfo->id), ($this->validPayload)([
         'name' => 'Tên chùa mới',
         'history' => $legacyHistory,
         'logo' => null,
@@ -125,7 +124,6 @@ test('update replaces, preserves identical, and removes logo using TempleEvent-s
     $disk->put($oldLogoPath, file_get_contents($oldLogoFile->getRealPath()));
 
     $templeInfo = TempleInfo::query()->create([
-        'code' => 'TEMPLE-INFO-LOGO-TEST',
         'slug' => 'temple-info-logo-test',
         'name' => 'Tên chùa',
         'slogan' => 'Khẩu hiệu',
@@ -143,7 +141,7 @@ test('update replaces, preserves identical, and removes logo using TempleEvent-s
         'version' => 1,
     ]);
 
-    $this->put(route('admin.temple-info.update', $templeInfo->code), $replacementPayload)
+    $this->put(route('admin.temple-info.update', $templeInfo->id), $replacementPayload)
         ->assertRedirect(route('admin.temple-info.index'));
 
     $templeInfo->refresh();
@@ -153,7 +151,7 @@ test('update replaces, preserves identical, and removes logo using TempleEvent-s
         ->and($disk->exists($replacementPath))->toBeTrue()
         ->and($disk->exists($oldLogoPath))->toBeFalse();
 
-    $this->put(route('admin.temple-info.update', $templeInfo->code), ($this->validPayload)([
+    $this->put(route('admin.temple-info.update', $templeInfo->id), ($this->validPayload)([
         'logo' => $replacementLogo,
         'version' => $templeInfo->version,
     ]))->assertRedirect(route('admin.temple-info.index'));
@@ -161,7 +159,7 @@ test('update replaces, preserves identical, and removes logo using TempleEvent-s
     expect($templeInfo->fresh()->logo)->toBe('storage/'.$replacementPath)
         ->and($disk->exists($replacementPath))->toBeTrue();
 
-    $this->put(route('admin.temple-info.update', $templeInfo->code), ($this->validPayload)([
+    $this->put(route('admin.temple-info.update', $templeInfo->id), ($this->validPayload)([
         'logo' => null,
         'logo_removed' => '1',
         'version' => $templeInfo->fresh()->version,

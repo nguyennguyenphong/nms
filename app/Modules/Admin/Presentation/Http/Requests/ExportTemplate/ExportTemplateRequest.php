@@ -56,12 +56,12 @@ class ExportTemplateRequest extends BaseFormRequest
 
     private function updateRules(): array
     {
-        $code = $this->route('code');
+        $id = $this->route('id');
 
         return [
             'name' => 'required|string|max:255',
             'model_id' => 'nullable|exists:models,id',
-            'slug' => 'nullable|string|max:255|unique:export_templates,slug,'.$code.',code',
+            'slug' => 'nullable|string|max:255|unique:export_templates,slug,'.$id.',code',
             'type' => ['required', Rule::enum(ExportTemplateType::class)],
             'description' => 'nullable|string',
             'html_content' => 'required|string',

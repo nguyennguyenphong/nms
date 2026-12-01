@@ -101,7 +101,7 @@ class TempleScriptureCategoryController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-scripture-category.detail', $entity->getCode())
+                ->route('admin.temple-scripture-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục kinh sách thành công.',
@@ -126,10 +126,10 @@ class TempleScriptureCategoryController extends Controller
     /**
      * Display the specified temple scripture category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleScriptureCategoryViewModel::fromEntity($entity);
 
             $childIds = TempleScriptureCategoryModel::query()
@@ -169,15 +169,15 @@ class TempleScriptureCategoryController extends Controller
     /**
      * Update the specified temple scripture category in storage with optimistic locking (PUT).
      */
-    public function update(TempleScriptureCategoryRequest $request, string $code): RedirectResponse
+    public function update(TempleScriptureCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-scripture-category.detail', $code)
+                    ->route('admin.temple-scripture-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -185,7 +185,7 @@ class TempleScriptureCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-scripture-category.detail', $code)
+                ->route('admin.temple-scripture-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục kinh sách thành công.',
@@ -227,19 +227,19 @@ class TempleScriptureCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the scripture category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleScriptureCategoryViewModel::fromEntity($entity);
 
             $childCategories = TempleScriptureCategoryModel::query()
                 ->where('parent_id', $entity->getId())
-                ->get(['scripture_category_name', 'code']);
+                ->get(['scripture_category_name', 'id']);
 
             $scriptures = TempleScripture::query()
                 ->where('category_id', $entity->getId())
-                ->get(['title', 'code']);
+                ->get(['title', 'id']);
 
             return view('pages.admin.temple-scripture-category.delete', [
                 'item' => $viewModel,
@@ -267,11 +267,11 @@ class TempleScriptureCategoryController extends Controller
     /**
      * Soft delete the specified scripture category (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            DB::transaction(function () use ($code) {
-                $entity = $this->getDetailUseCase->execute($code);
+            DB::transaction(function () use ($id) {
+                $entity = $this->getDetailUseCase->execute($id);
 
                 TempleScriptureCategoryModel::query()
                     ->where('parent_id', $entity->getId())
@@ -281,7 +281,7 @@ class TempleScriptureCategoryController extends Controller
                     ->where('category_id', $entity->getId())
                     ->delete();
 
-                $this->deleteUseCase->execute($code);
+                $this->deleteUseCase->execute($id);
             });
 
             return redirect()

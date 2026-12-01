@@ -11,9 +11,9 @@ interface VolunteerAssignmentRepositoryInterface
 
     public function create(VolunteerAssignmentEntity $entity): VolunteerAssignmentEntity;
 
-    public function findByCode(string $code): VolunteerAssignmentEntity;
+    public function findById(int $id): VolunteerAssignmentEntity;
 
     public function update(VolunteerAssignmentEntity $entity): VolunteerAssignmentEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

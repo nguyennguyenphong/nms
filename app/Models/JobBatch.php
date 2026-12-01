@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Eloquent model representing Laravel's job batches table.
  *
- * @property string $id
+ * @property int $id
  * @property string $name
  * @property int $total_jobs
  * @property int $pending_jobs

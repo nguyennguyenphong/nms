@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('pages')) {
             Schema::create('pages', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('title', 255);
                 $table->string('slug', 255)->unique();
                 $table->string('version', 100)->nullable();
@@ -28,7 +27,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'slug', 'is_active'], 'pages_idx');
+                $table->index(['slug', 'is_active'], 'pages_idx');
             });
         }
     }

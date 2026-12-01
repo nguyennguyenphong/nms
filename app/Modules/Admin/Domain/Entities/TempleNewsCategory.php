@@ -11,7 +11,6 @@ class TempleNewsCategory
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $slug;
 
@@ -37,15 +36,12 @@ class TempleNewsCategory
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $slug,
         ?string $news_category_name,
         ?string $description,
@@ -58,12 +54,9 @@ class TempleNewsCategory
         ?int $created_by = null,
         ?int $updated_by = null,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->slug = $slug;
         $this->news_category_name = $news_category_name;
         $this->description = $description;
@@ -76,16 +69,13 @@ class TempleNewsCategory
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     /**
      * Create a new entity instance for creation.
      */
     public static function create(
-        ?string $code,
         ?string $news_category_name,
         ?string $description,
         ?int $is_active,
@@ -97,7 +87,6 @@ class TempleNewsCategory
     ): self {
         return new self(
             id: null,
-            code: $code,
             slug: $slug,
             news_category_name: $news_category_name,
             description: $description,
@@ -117,7 +106,6 @@ class TempleNewsCategory
      */
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $news_category_name,
         ?string $description,
         ?int $is_active,
@@ -128,7 +116,6 @@ class TempleNewsCategory
     ): self {
         return new self(
             id: $id,
-            code: $code,
             slug: $slug,
             news_category_name: $news_category_name,
             description: $description,
@@ -146,11 +133,6 @@ class TempleNewsCategory
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getSlug(): ?string
@@ -213,18 +195,9 @@ class TempleNewsCategory
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

@@ -19,7 +19,6 @@ class CreateEventRegistrationUseCase
     public function execute(array $data): EventRegistrationEntity
     {
         $entity = EventRegistrationEntity::create(
-            code: (string) Str::uuid7(),
             registrable_type: isset($data['registrable_type']) ? $data['registrable_type'] : null,
             registrable_id: isset($data['registrable_id']) ? $data['registrable_id'] : null,
             buddhist_id: isset($data['buddhist_id']) ? $data['buddhist_id'] : null,

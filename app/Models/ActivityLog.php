@@ -54,7 +54,6 @@ class ActivityLog extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'user_id',
         'action',
         'model_type',

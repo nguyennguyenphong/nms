@@ -47,7 +47,7 @@ class DonationService
     public function create(DonationDTO $dto): DonationEntity
     {
         return DB::transaction(function () use ($dto) {
-            $code = ! empty($dto->code) ? $dto->code : '';
+            $id = ! empty($dto->id) ? $dto->id : '';
 
             $confirmedAt = $dto->confirmed_at;
             $confirmedBy = $dto->confirmed_by;
@@ -59,7 +59,6 @@ class DonationService
             }
 
             $entity = DonationEntity::create(
-                code: $code,
                 fund_id: $dto->fund_id,
                 buddhist_id: $dto->buddhist_id,
                 donor_name: $dto->donor_name,
@@ -96,9 +95,9 @@ class DonationService
     /**
      * Find a donation by its unique external code.
      */
-    public function findByCode(string $code): DonationEntity
+    public function findById(int $id): DonationEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -107,10 +106,10 @@ class DonationService
     public function update(DonationDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
+            $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Not found donation by code: '.$dto->code);
+                throw new NotFoundException('Not found donation by code: '.$dto->id);
             }
 
             if (! $this->hasChanges($existing, $dto)) {
@@ -132,7 +131,6 @@ class DonationService
 
             $entity = DonationEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 fund_id: $dto->fund_id,
                 buddhist_id: $dto->buddhist_id,
                 donor_name: $dto->donor_name,
@@ -170,11 +168,11 @@ class DonationService
     /**
      * Delete a donation by its code and recalculate balances.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $existing = $this->repository->findByCode($code);
-            $deleted = $this->repository->delete($code);
+        return DB::transaction(function () use ($id) {
+            $existing = $this->repository->findById($id);
+            $deleted = $this->repository->delete($id);
 
             if ($deleted && $existing->getStatus() === DonationStatus::CONFIRMED->value) {
                 $this->syncFundAndActivityBalance($existing->getFundId(), $existing->getCharityActivityId());
@@ -187,10 +185,10 @@ class DonationService
     /**
      * Quick confirm a pending donation.
      */
-    public function confirmDonation(string $code, int $userId): DonationEntity
+    public function confirmDonation(int $id, int $userId): DonationEntity
     {
-        return DB::transaction(function () use ($code, $userId) {
-            $updated = $this->repository->quickStatusUpdate($code, DonationStatus::CONFIRMED->value, $userId);
+        return DB::transaction(function () use ($id, $userId) {
+            $updated = $this->repository->quickStatusUpdate($id, DonationStatus::CONFIRMED->value, $userId);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
             return $updated;
@@ -200,10 +198,10 @@ class DonationService
     /**
      * Update donation status and recalculate running balances.
      */
-    public function updateStatus(string $code, string $status, int $userId, ?int $version = null): DonationEntity
+    public function updateStatus(int $id, string $status, int $userId, ?int $version = null): DonationEntity
     {
-        return DB::transaction(function () use ($code, $status, $userId, $version) {
-            $updated = $this->repository->quickStatusUpdate($code, $status, $userId, $version);
+        return DB::transaction(function () use ($id, $status, $userId, $version) {
+            $updated = $this->repository->quickStatusUpdate($id, $status, $userId, $version);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
             return $updated;

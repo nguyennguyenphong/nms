@@ -9,7 +9,6 @@ class Buddhist
 {
     private int $id;
 
-    private string $code;
 
     private ?int $user_id;
 
@@ -57,7 +56,6 @@ class Buddhist
 
     public function __construct(
         int $id,
-        string $code,
         ?int $user_id,
         ?string $dharma_name,
         string $full_name,
@@ -82,7 +80,6 @@ class Buddhist
         ?string $updated_name = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->user_id = $user_id;
         $this->dharma_name = $dharma_name;
         $this->full_name = $full_name;
@@ -115,7 +112,6 @@ class Buddhist
     }
 
     public static function create(
-        string $code,
         ?int $user_id,
         ?string $dharma_name,
         string $full_name,
@@ -138,7 +134,6 @@ class Buddhist
 
         return new self(
             id: 0,
-            code: $code,
             user_id: $user_id,
             dharma_name: $dharma_name,
             full_name: $full_name,
@@ -164,7 +159,6 @@ class Buddhist
 
     public static function update(
         int $id,
-        string $code,
         ?int $user_id,
         ?string $dharma_name,
         string $full_name,
@@ -186,7 +180,6 @@ class Buddhist
 
         return new self(
             id: $id,
-            code: $code,
             user_id: $user_id,
             dharma_name: $dharma_name,
             full_name: $full_name,
@@ -213,11 +206,6 @@ class Buddhist
     public function getId(): int
     {
         return $this->id;
-    }
-
-    public function getCode(): string
-    {
-        return $this->code;
     }
 
     public function getUserId(): ?int

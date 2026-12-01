@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('donations')) {
             Schema::create('donations', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('External receipt number shown to the donor');
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('fund_id');
                 $table->unsignedBigInteger('buddhist_id')->nullable()->comment('NULL when donor is not a registered member');

@@ -30,7 +30,6 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'requester_buddhist_id' => $entity->getRequesterBuddhistId(),
             'requester_name' => $entity->getRequesterName(),
             'requester_phone' => $entity->getRequesterPhone(),
@@ -47,11 +46,11 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): PrayerRequestEntity
+    public function findById(int $id): PrayerRequestEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('PrayerRequest not found by code: '.$code);
+            throw new NotFoundException('PrayerRequest not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -59,7 +58,7 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
 
     public function update(PrayerRequestEntity $entity): PrayerRequestEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'requester_buddhist_id' => $entity->getRequesterBuddhistId(),
             'requester_name' => $entity->getRequesterName(),
@@ -77,9 +76,9 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('PrayerRequest with identifier not found');
         }
@@ -91,7 +90,6 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
     {
         return new PrayerRequestEntity(
             id: $m->id,
-            code: $m->code,
             requester_buddhist_id: $m->requester_buddhist_id,
             requester_name: $m->requester_name,
             requester_phone: $m->requester_phone,

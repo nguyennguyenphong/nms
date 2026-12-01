@@ -12,11 +12,11 @@ interface TempleMenuRepositoryInterface
 
     public function create(TempleMenuEntity $entity): TempleMenuEntity;
 
-    public function findByCode(string $code): TempleMenuEntity;
+    public function findById(int $id): TempleMenuEntity;
 
     public function update(TempleMenuEntity $entity): TempleMenuEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 }

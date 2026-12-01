@@ -11,7 +11,6 @@ class DonationViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $fund_id,
         public readonly ?int $buddhist_id,
         public readonly ?string $donor_name,
@@ -37,9 +36,7 @@ class DonationViewModel implements JsonSerializable
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code,
         public readonly ?string $fund_name,
         public readonly ?string $buddhist_name,
         public readonly ?string $buddhist_phap_danh = null,
@@ -51,7 +48,6 @@ class DonationViewModel implements JsonSerializable
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             fund_id: $entity->getFundId(),
             buddhist_id: $entity->getBuddhistId(),
             donor_name: $entity->getDonorName(),
@@ -77,9 +73,7 @@ class DonationViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode(),
             fund_name: $entity->getFundName(),
             buddhist_name: $entity->getBuddhistName(),
             buddhist_phap_danh: $entity->getBuddhistPhapDanh(),
@@ -97,7 +91,7 @@ class DonationViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'donor_name' => $this->donor_name,
             'donor_phone' => $this->donor_phone,
             'donor_email' => $this->donor_email,
@@ -143,9 +137,9 @@ class DonationViewModel implements JsonSerializable
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'confirmed_at' => $this->confirmed_at,
-            'detail_url' => $this->code ? route('admin.donation.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.donation.delete', $this->code) : null,
-            'export_pdf_url' => $this->code ? route('admin.donation.export-pdf', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.donation.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.donation.delete', $this->id) : null,
+            'export_pdf_url' => $this->id ? route('admin.donation.export-pdf', $this->id) : null,
         ];
     }
 

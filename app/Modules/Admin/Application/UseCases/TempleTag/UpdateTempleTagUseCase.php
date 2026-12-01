@@ -15,12 +15,11 @@ class UpdateTempleTagUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleTagEntity
+    public function execute(int $id, array $data): TempleTagEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleTagEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             name: isset($data['name']) ? $data['name'] : $existing->getName(),
             slug: isset($data['slug']) ? $data['slug'] : $existing->getSlug(),
             updated_by: Auth::id() ? (int) Auth::id() : null

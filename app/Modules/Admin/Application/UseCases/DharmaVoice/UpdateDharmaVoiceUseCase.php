@@ -20,9 +20,9 @@ class UpdateDharmaVoiceUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         if (! $existing) {
             throw new NotFoundException('Dharma voice not found.');
         }
@@ -61,7 +61,7 @@ class UpdateDharmaVoiceUseCase
         if ($slugManuallyChanged) {
             $slug = Str::slug($data['slug']);
         } elseif ($titleChanged) {
-            $modelInstance = DharmaVoice::where('code', $existing->getCode())->first();
+            $modelInstance = DharmaVoice::where('id', $existing->getId())->first();
             if ($modelInstance) {
                 $slug = generate_unique_slug($modelInstance, $title);
             } else {
@@ -104,7 +104,6 @@ class UpdateDharmaVoiceUseCase
 
         $entity = DharmaVoiceEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             category_id: $categoryId,
             monastic_id: $monasticId,
             title: $title,

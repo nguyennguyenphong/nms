@@ -30,7 +30,6 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
     public function create(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'tokenable_type' => $entity->getTokenableType(),
             'tokenable_id' => $entity->getTokenableId(),
             'name' => $entity->getName(),
@@ -44,11 +43,11 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): PersonalAccessTokenEntity
+    public function findById(int $id): PersonalAccessTokenEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('PersonalAccessToken not found by code: '.$code);
+            throw new NotFoundException('PersonalAccessToken not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -56,7 +55,7 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
 
     public function update(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'tokenable_type' => $entity->getTokenableType(),
             'tokenable_id' => $entity->getTokenableId(),
@@ -72,9 +71,9 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('PersonalAccessToken with identifier not found');
         }
@@ -86,7 +85,6 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
     {
         return new PersonalAccessTokenEntity(
             id: $m->id,
-            code: $m->code,
             tokenable_type: $m->tokenable_type,
             tokenable_id: $m->tokenable_id,
             name: $m->name,

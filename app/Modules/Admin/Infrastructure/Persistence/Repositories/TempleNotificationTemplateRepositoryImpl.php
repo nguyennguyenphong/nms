@@ -38,7 +38,12 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
             $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
             $like = '%'.$escapedSearch.'%';
             $query->where(function ($searchQuery) use ($like) {
-                $searchQuery->where('code', 'like', $like)
+                $searchQuery->where(function ($idQuery) use ($like): void {
+                    $searchId = trim((string) $like, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('name', 'like', $like)
                     ->orWhere('slug', 'like', $like)
                     ->orWhere('description', 'like', $like)
@@ -60,7 +65,7 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
             $query->where('is_active', (bool) $filters['is_active']);
         }
 
-        $allowedSorts = ['id', 'code', 'name', 'channel', 'is_active', 'created_at', 'updated_at'];
+        $allowedSorts = ['id', 'id', 'name', 'channel', 'is_active', 'created_at', 'updated_at'];
         $sortBy = in_array($filters['sort_by'] ?? '', $allowedSorts, true)
             ? $filters['sort_by']
             : 'id';
@@ -92,7 +97,6 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
     public function create(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode() ?: null,
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
             'description' => $entity->getDescription(),
@@ -112,11 +116,11 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleNotificationTemplateEntity
+    public function findById(int $id): TempleNotificationTemplateEntity
     {
-        $model = $this->model->query()->with(['creator', 'updater'])->where('code', $code)->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationTemplate not found by code: '.$code);
+            throw new NotFoundException('TempleNotificationTemplate not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -124,7 +128,7 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
 
     public function update(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
@@ -145,9 +149,9 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
             throw new NotFoundException('TempleNotificationTemplate with identifier not found');
         }
@@ -159,7 +163,6 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
     {
         return new TempleNotificationTemplateEntity(
             id: $m->id,
-            code: $m->code,
             slug: $m->slug,
             name: $m->name,
             description: $m->description,
@@ -177,9 +180,7 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username,
-            created_code: $m->creator?->code,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username,
-            updated_code: $m->updater?->code
         );
     }
 }

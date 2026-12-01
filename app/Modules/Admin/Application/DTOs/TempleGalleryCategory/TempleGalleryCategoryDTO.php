@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Application\DTOs\TempleGalleryCategory;
 class TempleGalleryCategoryDTO
 {
     public function __construct(
-        public readonly ?string $code,
+        public readonly ?int $id,
         public readonly ?int $parent_id,
         public readonly string $gallery_category_name,
         public readonly ?string $slug,
@@ -25,7 +25,7 @@ class TempleGalleryCategoryDTO
     public static function forCreate(array $data, ?int $userId = null): self
     {
         return new self(
-            code: $data['code'] ?? null,
+            id: null,
             parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
             gallery_category_name: $data['gallery_category_name'],
             slug: $data['slug'] ?? null,
@@ -38,10 +38,10 @@ class TempleGalleryCategoryDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId = null): self
+    public static function forUpdate(int $id, array $data, ?int $userId = null): self
     {
         return new self(
-            code: $code,
+            id: $id,
             parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
             gallery_category_name: $data['gallery_category_name'],
             slug: $data['slug'] ?? null,
@@ -57,7 +57,7 @@ class TempleGalleryCategoryDTO
     public function toArray(): array
     {
         return [
-            'code' => $this->code,
+            'id' => $this->id,
             'parent_id' => $this->parent_id,
             'gallery_category_name' => $this->gallery_category_name,
             'slug' => $this->slug,

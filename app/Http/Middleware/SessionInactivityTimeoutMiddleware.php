@@ -77,7 +77,7 @@ class SessionInactivityTimeoutMiddleware
         // Retrieve user roles by name and code
         $roles = $user->roles()
             ->pluck('role_name')
-            ->merge($user->roles()->pluck('code'))
+            ->merge($user->roles()->pluck('id'))
             ->map(fn ($r) => strtolower(trim((string) $r)))
             ->filter()
             ->unique();

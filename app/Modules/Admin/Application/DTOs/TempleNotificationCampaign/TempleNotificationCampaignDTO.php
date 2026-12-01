@@ -22,7 +22,7 @@ class TempleNotificationCampaignDTO
         public readonly string $status,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
@@ -51,12 +51,12 @@ class TempleNotificationCampaignDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(array $data, string $code, ?int $userId): self
+    public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         $scheduledAt = ! empty($data['scheduled_at']) ? Carbon::parse($data['scheduled_at']) : null;
 
         return new self(
-            code: $code,
+            id: $id,
             notification_category_id: (int) $data['notification_category_id'],
             template_id: ! empty($data['template_id']) ? (int) $data['template_id'] : null,
             title: (string) $data['title'],

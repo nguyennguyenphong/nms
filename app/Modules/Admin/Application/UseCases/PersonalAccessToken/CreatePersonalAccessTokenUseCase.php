@@ -18,7 +18,6 @@ class CreatePersonalAccessTokenUseCase
     public function execute(array $data): PersonalAccessTokenEntity
     {
         $entity = PersonalAccessTokenEntity::create(
-            code: (string) Str::uuid7(),
             tokenable_type: isset($data['tokenable_type']) ? $data['tokenable_type'] : null,
             tokenable_id: isset($data['tokenable_id']) ? $data['tokenable_id'] : null,
             name: isset($data['name']) ? $data['name'] : null,

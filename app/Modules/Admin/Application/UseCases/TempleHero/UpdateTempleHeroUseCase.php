@@ -15,12 +15,11 @@ class UpdateTempleHeroUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): TempleHeroEntity
+    public function execute(int $id, array $data): TempleHeroEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = TempleHeroEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             menu_id: isset($data['menu_id']) ? $data['menu_id'] : $existing->getMenuId(),
             display_type: isset($data['display_type']) ? $data['display_type'] : $existing->getDisplayType(),
             title: isset($data['title']) ? $data['title'] : $existing->getTitle(),

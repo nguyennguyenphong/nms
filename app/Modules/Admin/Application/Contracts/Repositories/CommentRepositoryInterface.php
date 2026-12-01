@@ -11,9 +11,9 @@ interface CommentRepositoryInterface
 
     public function create(CommentEntity $entity): CommentEntity;
 
-    public function findByCode(string $code): CommentEntity;
+    public function findById(int $id): CommentEntity;
 
     public function update(CommentEntity $entity): CommentEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

@@ -8,7 +8,6 @@ class EmailSubscriber
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $email;
 
@@ -52,7 +51,6 @@ class EmailSubscriber
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $email,
         ?string $name,
         ?string $phone,
@@ -75,7 +73,6 @@ class EmailSubscriber
         ?string $updated_name = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->email = $email;
         $this->name = $name;
         $this->phone = $phone;
@@ -99,7 +96,6 @@ class EmailSubscriber
     }
 
     public static function create(
-        ?string $code,
         ?string $email,
         ?string $name,
         ?string $phone,
@@ -118,7 +114,6 @@ class EmailSubscriber
     ): self {
         return new self(
             0,
-            $code,
             $email,
             $name,
             $phone,
@@ -142,7 +137,6 @@ class EmailSubscriber
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $email,
         ?string $name,
         ?string $phone,
@@ -160,7 +154,6 @@ class EmailSubscriber
     ): self {
         return new self(
             $id,
-            $code,
             $email,
             $name,
             $phone,
@@ -185,11 +178,6 @@ class EmailSubscriber
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getEmail(): ?string

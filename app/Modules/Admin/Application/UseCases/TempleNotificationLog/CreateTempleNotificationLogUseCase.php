@@ -18,7 +18,6 @@ class CreateTempleNotificationLogUseCase
     public function execute(array $data): TempleNotificationLogEntity
     {
         $entity = TempleNotificationLogEntity::create(
-            code: (string) Str::uuid7(),
             campaign_id: isset($data['campaign_id']) ? $data['campaign_id'] : null,
             subscriber_id: isset($data['subscriber_id']) ? $data['subscriber_id'] : null,
             recipient_email: isset($data['recipient_email']) ? $data['recipient_email'] : null,

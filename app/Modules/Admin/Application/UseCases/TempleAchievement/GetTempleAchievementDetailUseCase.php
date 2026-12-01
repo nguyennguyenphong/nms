@@ -14,8 +14,8 @@ class GetTempleAchievementDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleAchievementEntity
+    public function execute(int $id): TempleAchievementEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

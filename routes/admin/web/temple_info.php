@@ -18,5 +18,5 @@ Route::prefix('temple-info')->as('temple-info.')->group(function () {
     /**
      * Update data (method PUT)
      */
-    Route::put('/{code}', [TempleInfoController::class, 'update'])->name('update');
+    Route::put('/{id}', [TempleInfoController::class, 'update'])->name('update');
 });

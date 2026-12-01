@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_events')) {
             Schema::create('temple_events', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('event_category_id');
                 $table->string('title', 500);
                 $table->string('slug', 255)->unique();
@@ -43,7 +42,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'event_category_id', 'slug', 'status', 'start_date'], 'temple_events_idx');
+                $table->index(['event_category_id', 'slug', 'status', 'start_date'], 'temple_events_idx');
                 $table->foreign('event_category_id', 'fk_temple_events_category')->references('id')->on('temple_event_categories')->onUpdate('cascade')->onDelete('restrict');
             });
         }

@@ -44,7 +44,6 @@ class CharityActivityService
     {
         return DB::transaction(function () use ($dto) {
             $entity = CharityActivityEntity::create(
-                code: $dto->code ?? '',
                 fund_id: $dto->fund_id,
                 title: $dto->title,
                 slug: $dto->slug ?? '',
@@ -69,7 +68,7 @@ class CharityActivityService
 
             if (! empty($dto->tags)) {
                 $this->syncTags($created->getId(), $dto->tags, $dto->created_by);
-                $created = $this->repository->findByCode($created->getCode());
+                $created = $this->repository->findById($created->getId());
             }
 
             if ($dto->content_setting) {
@@ -126,9 +125,9 @@ class CharityActivityService
     /**
      * Find a charity activity by its external code.
      */
-    public function findByCode(string $code): CharityActivityEntity
+    public function findById(int $id): CharityActivityEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     /**
@@ -137,10 +136,10 @@ class CharityActivityService
     public function update(CharityActivityDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto) {
-            $existing = $this->repository->findByCode($dto->code);
+            $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Charity activity not found by code: '.$dto->code);
+                throw new NotFoundException('Charity activity not found by code: '.$dto->id);
             }
 
             $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
@@ -149,7 +148,7 @@ class CharityActivityService
             if ($slugManuallyChanged) {
                 $slug = Str::slug($dto->slug);
             } elseif ($titleChanged) {
-                $modelInstance = CharityActivityModel::where('code', $dto->code)->first();
+                $modelInstance = CharityActivityModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
                     $slug = generate_unique_slug($modelInstance, $dto->title);
                 } else {
@@ -195,7 +194,6 @@ class CharityActivityService
 
             $entity = CharityActivityEntity::update(
                 id: $existing->getId(),
-                code: $dto->code,
                 fund_id: $dto->fund_id,
                 title: $dto->title,
                 slug: $slug,
@@ -219,7 +217,7 @@ class CharityActivityService
 
             if ($dto->tags !== null) {
                 $this->syncTags($existing->getId(), $dto->tags, $dto->updated_by);
-                $updated = $this->repository->findByCode($updated->getCode());
+                $updated = $this->repository->findById($updated->getId());
             }
 
             if ($dto->content_setting) {
@@ -277,17 +275,17 @@ class CharityActivityService
     /**
      * Delete a charity activity record by code.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $activity = CharityActivityModel::where('code', $code)->first();
+        return DB::transaction(function () use ($id) {
+            $activity = CharityActivityModel::where('id', $id)->first();
             if ($activity) {
                 ContentSetting::where('content_type', CharityActivityModel::class)
                     ->where('content_id', $activity->id)
                     ->delete();
             }
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 
@@ -326,10 +324,10 @@ class CharityActivityService
     /**
      * Update charity activity status with optimistic concurrency control.
      */
-    public function updateStatus(string $code, string $status, ?int $userId = null, ?int $version = null): CharityActivityEntity
+    public function updateStatus(int $id, string $status, ?int $userId = null, ?int $version = null): CharityActivityEntity
     {
-        return DB::transaction(function () use ($code, $status, $userId, $version) {
-            return $this->repository->quickStatusUpdate($code, $status, $userId, $version);
+        return DB::transaction(function () use ($id, $status, $userId, $version) {
+            return $this->repository->quickStatusUpdate($id, $status, $userId, $version);
         });
     }
 
@@ -503,7 +501,6 @@ class CharityActivityService
                 $newTag = TempleTag::create([
                     'name' => $tagItem,
                     'slug' => generate_unique_slug(new TempleTag, $tagItem),
-                    'code' => generate_external_code(new TempleTag, 'code'),
                     'created_by' => $userId,
                     'updated_by' => $userId,
                 ]);

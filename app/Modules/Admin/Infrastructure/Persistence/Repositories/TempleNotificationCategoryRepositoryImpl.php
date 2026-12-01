@@ -56,8 +56,8 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             'updated_by' => $entity->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getCode())) {
-            $attributes['code'] = $entity->getCode();
+        if (! empty($entity->getId())) {
+            $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
@@ -65,15 +65,15 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleNotificationCategoryEntity
+    public function findById(int $id): TempleNotificationCategoryEntity
     {
         $model = $this->model->query()
             ->with(['creator', 'updater', 'parent'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCategory not found by code: '.$code);
+            throw new NotFoundException('TempleNotificationCategory not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -83,11 +83,11 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
     {
         $model = $this->model->query()
             ->with(['creator', 'updater'])
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCategory not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleNotificationCategory not found by code: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -117,9 +117,9 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
             throw new NotFoundException('TempleNotificationCategory with identifier not found');
         }
@@ -137,7 +137,12 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             $search = '%'.$escapedSearch.'%';
 
             $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('notification_category_name', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -158,14 +163,24 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
                     $creatorQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
                     $updaterQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search)
-                        ->orWhere('code', 'like', $search);
+                        ->orWhere(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        });
                 });
 
                 try {
@@ -202,7 +217,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'code', 'notification_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id', 'id', 'notification_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -290,7 +305,6 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
     {
         return new TempleNotificationCategoryEntity(
             id: $m->id,
-            code: $m->code,
             parent_id: $m->parent_id,
             notification_category_name: $m->notification_category_name,
             slug: $m->slug,
@@ -304,10 +318,8 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
             created_by: $m->created_by,
             updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->code,
-            created_code: $m->creator?->code,
-            updated_name: $m->updater?->username ?? $m->updater?->code,
-            updated_code: $m->updater?->code,
+            created_name: $m->creator?->username ?? $m->creator?->id,
+            updated_name: $m->updater?->username ?? $m->updater?->id,
             parent_name: $m->parent?->notification_category_name ?? null
         );
     }

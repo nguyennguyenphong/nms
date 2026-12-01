@@ -7,8 +7,8 @@ Route::prefix('temple-gallery-category')->as('temple-gallery-category.')->group(
     Route::get('', [TempleGalleryCategoryController::class, 'index'])->name('index');
     Route::get('create', [TempleGalleryCategoryController::class, 'create'])->name('create');
     Route::post('', [TempleGalleryCategoryController::class, 'store'])->name('store');
-    Route::get('{code}', [TempleGalleryCategoryController::class, 'detail'])->name('detail');
-    Route::put('{code}', [TempleGalleryCategoryController::class, 'update'])->name('update');
-    Route::get('{code}/delete', [TempleGalleryCategoryController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::delete('{code}', [TempleGalleryCategoryController::class, 'destroy'])->name('delete');
+    Route::get('{id}', [TempleGalleryCategoryController::class, 'detail'])->name('detail');
+    Route::put('{id}', [TempleGalleryCategoryController::class, 'update'])->name('update');
+    Route::get('{id}/delete', [TempleGalleryCategoryController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::delete('{id}', [TempleGalleryCategoryController::class, 'destroy'])->name('delete');
 });

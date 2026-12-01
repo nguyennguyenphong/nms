@@ -11,7 +11,6 @@ class ExportTemplate
 
     private ?int $model_id;
 
-    private ?string $code;
 
     private string $name;
 
@@ -53,7 +52,6 @@ class ExportTemplate
 
     public function __construct(
         int $id,
-        ?string $code,
         string $name,
         ?string $slug,
         string $type,
@@ -77,7 +75,6 @@ class ExportTemplate
     ) {
         $this->id = $id;
         $this->model_id = $model_id;
-        $this->code = $code;
         $this->name = $name;
         $this->slug = $slug;
         $this->type = $type;
@@ -107,7 +104,6 @@ class ExportTemplate
     }
 
     public static function create(
-        ?string $code,
         string $name,
         ?string $slug,
         string $type,
@@ -126,7 +122,6 @@ class ExportTemplate
 
         return new self(
             id: 0,
-            code: $code,
             name: $name,
             slug: $slug,
             type: $type,
@@ -148,7 +143,6 @@ class ExportTemplate
 
     public static function update(
         int $id,
-        ?string $code,
         string $name,
         ?string $slug,
         string $type,
@@ -166,7 +160,6 @@ class ExportTemplate
 
         return new self(
             id: $id,
-            code: $code,
             name: $name,
             slug: $slug,
             type: $type,
@@ -189,11 +182,6 @@ class ExportTemplate
     public function getId(): int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getName(): string

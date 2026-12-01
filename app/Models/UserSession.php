@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  *
  * Eloquent model representing the user_sessions table (database session driver).
  *
- * @property string $id
+ * @property int $id
  * @property int|null $user_id
  * @property string|null $ip_address
  * @property string|null $user_agent

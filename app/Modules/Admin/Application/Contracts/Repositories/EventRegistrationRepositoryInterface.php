@@ -11,9 +11,9 @@ interface EventRegistrationRepositoryInterface
 
     public function create(EventRegistrationEntity $entity): EventRegistrationEntity;
 
-    public function findByCode(string $code): EventRegistrationEntity;
+    public function findById(int $id): EventRegistrationEntity;
 
     public function update(EventRegistrationEntity $entity): EventRegistrationEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

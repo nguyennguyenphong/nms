@@ -8,7 +8,6 @@ class MemorialTablet
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $tablet_type;
 
@@ -48,15 +47,12 @@ class MemorialTablet
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $tablet_type,
         ?int $registrant_buddhist_id,
         ?string $subject_name,
@@ -76,12 +72,9 @@ class MemorialTablet
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->tablet_type = $tablet_type;
         $this->registrant_buddhist_id = $registrant_buddhist_id;
         $this->subject_name = $subject_name;
@@ -101,13 +94,10 @@ class MemorialTablet
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?string $tablet_type,
         ?int $registrant_buddhist_id,
         ?string $subject_name,
@@ -126,7 +116,6 @@ class MemorialTablet
     ): self {
         return new self(
             0,
-            $code,
             $tablet_type,
             $registrant_buddhist_id,
             $subject_name,
@@ -150,7 +139,6 @@ class MemorialTablet
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $tablet_type,
         ?int $registrant_buddhist_id,
         ?string $subject_name,
@@ -168,7 +156,6 @@ class MemorialTablet
     ): self {
         return new self(
             $id,
-            $code,
             $tablet_type,
             $registrant_buddhist_id,
             $subject_name,
@@ -193,11 +180,6 @@ class MemorialTablet
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getTabletType(): ?string
@@ -295,18 +277,9 @@ class MemorialTablet
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

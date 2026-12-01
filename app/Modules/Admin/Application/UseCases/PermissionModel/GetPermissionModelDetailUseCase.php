@@ -14,8 +14,8 @@ class GetPermissionModelDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): PermissionModelEntity
+    public function execute(int $id): PermissionModelEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

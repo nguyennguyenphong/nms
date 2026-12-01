@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_buddhist_groups')) {
             Schema::create('temple_buddhist_groups', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('group_name', 255)->comment('Name of the Buddhist practice group, e.g. Đạo tràng Pháp Hoa');
                 $table->text('description')->nullable();
@@ -27,7 +26,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'temple_buddhist_groups_idx');
+                $table->index(['is_active'], 'temple_buddhist_groups_idx');
                 $table->foreign('leader_id', 'fk_buddhist_groups_leader')->references('id')->on('buddhists')->onUpdate('cascade')->onDelete('set null');
                 $table->foreign('advisor_id', 'fk_buddhist_groups_advisor')->references('id')->on('monastics')->onUpdate('cascade')->onDelete('set null');
             });

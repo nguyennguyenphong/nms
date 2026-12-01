@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('media_folders')) {
             Schema::create('media_folders', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->unsignedBigInteger('parent_id')->nullable()->comment('Self-reference to build a folder tree');
                 $table->string('name', 255);

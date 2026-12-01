@@ -8,7 +8,6 @@ class TempleNotificationTemplate
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $name;
 
@@ -42,17 +41,14 @@ class TempleNotificationTemplate
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private ?string $slug;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $name,
         ?string $description,
         ?string $channel,
@@ -69,13 +65,10 @@ class TempleNotificationTemplate
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         ?string $slug = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->name = $name;
         $this->description = $description;
         $this->channel = $channel;
@@ -92,14 +85,11 @@ class TempleNotificationTemplate
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->slug = $slug;
     }
 
     public static function create(
-        ?string $code,
         ?string $name,
         ?string $description,
         ?string $channel,
@@ -116,7 +106,6 @@ class TempleNotificationTemplate
     ): self {
         return new self(
             0,
-            $code,
             $name,
             $description,
             $channel,
@@ -138,7 +127,6 @@ class TempleNotificationTemplate
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $name,
         ?string $description,
         ?string $channel,
@@ -154,7 +142,6 @@ class TempleNotificationTemplate
     ): self {
         return new self(
             $id,
-            $code,
             $name,
             $description,
             $channel,
@@ -177,11 +164,6 @@ class TempleNotificationTemplate
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getSlug(): ?string
@@ -269,18 +251,9 @@ class TempleNotificationTemplate
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Eloquent model representing a Buddhist donation / offering transaction.
  *
  * @property int $id
- * @property string $code
  * @property int $fund_id
  * @property int|null $buddhist_id
  * @property string $donor_name
@@ -52,7 +51,6 @@ class Donation extends Model
     protected $table = 'donations';
 
     protected $fillable = [
-        'code',
         'fund_id',
         'buddhist_id',
         'donor_name',
@@ -167,9 +165,6 @@ class Donation extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
             if (empty($model->version)) {
                 $model->version = 1;
             }

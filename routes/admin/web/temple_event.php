@@ -7,8 +7,8 @@ Route::prefix('temple-event')->as('temple-event.')->group(function () {
     Route::get('', [TempleEventController::class, 'index'])->name('index');
     Route::get('create', [TempleEventController::class, 'create'])->name('create');
     Route::post('', [TempleEventController::class, 'store'])->name('store');
-    Route::get('{code}', [TempleEventController::class, 'detail'])->name('detail');
-    Route::put('{code}', [TempleEventController::class, 'update'])->name('update');
-    Route::get('{code}/delete', [TempleEventController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::delete('{code}', [TempleEventController::class, 'destroy'])->name('delete');
+    Route::get('{id}', [TempleEventController::class, 'detail'])->name('detail');
+    Route::put('{id}', [TempleEventController::class, 'update'])->name('update');
+    Route::get('{id}/delete', [TempleEventController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::delete('{id}', [TempleEventController::class, 'destroy'])->name('delete');
 });

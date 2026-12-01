@@ -16,9 +16,9 @@ interface MediaFolderRepositoryInterface
 
     public function create(MediaFolderEntity $entity): MediaFolderEntity;
 
-    public function findByCode(string $code): MediaFolderEntity;
+    public function findById(int $id): MediaFolderEntity;
 
     public function update(MediaFolderEntity $entity): MediaFolderEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

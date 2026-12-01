@@ -11,9 +11,9 @@ interface PersonalAccessTokenRepositoryInterface
 
     public function create(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity;
 
-    public function findByCode(string $code): PersonalAccessTokenEntity;
+    public function findById(int $id): PersonalAccessTokenEntity;
 
     public function update(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 }

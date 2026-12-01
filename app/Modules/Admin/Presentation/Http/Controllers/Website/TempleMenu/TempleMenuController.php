@@ -79,13 +79,13 @@ class TempleMenuController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
-        $entity = $this->getDetailUseCase->execute($code);
+        $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleMenuViewModel::fromEntity($entity);
 
         $parentMenus = TempleMenu::where('guard_name', 'admin')
-            ->where('code', '!=', $code)
+            ->where('id', '!=', $id)
             ->orderBy('display_order', 'asc')
             ->get();
 
@@ -95,10 +95,10 @@ class TempleMenuController extends Controller
         ]);
     }
 
-    public function update(TempleMenuRequest $request, string $code): RedirectResponse
+    public function update(TempleMenuRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
-        $this->updateUseCase->execute($code, $data);
+        $this->updateUseCase->execute($id, $data);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',
@@ -106,9 +106,9 @@ class TempleMenuController extends Controller
         ]);
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        $this->deleteUseCase->execute($code);
+        $this->deleteUseCase->execute($id);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',

@@ -35,7 +35,6 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
     public function create(TempleNewsEntity $entity): TempleNewsEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode() ?: null,
             'category_id' => $entity->getCategoryId(),
             'title' => $entity->getTitle(),
             'slug' => $entity->getSlug(),
@@ -62,15 +61,15 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleNewsEntity
+    public function findById(int $id): TempleNewsEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNews not found by code: '.$code);
+            throw new NotFoundException('TempleNews not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -80,11 +79,11 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNews not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleNews not found by code: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -122,11 +121,11 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
-            throw new NotFoundException('TempleNews with identifier not found: '.$code);
+            throw new NotFoundException('TempleNews with identifier not found: '.$id);
         }
 
         return true;
@@ -139,7 +138,12 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', "%{$search}%")
                     ->orWhere('summary', 'like', "%{$search}%");
             });
@@ -157,7 +161,7 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'title', 'view_count', 'priority_level', 'status', 'created_at', 'updated_at',
+            'id', 'id', 'title', 'view_count', 'priority_level', 'status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -195,7 +199,6 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
 
         return new TempleNewsEntity(
             id: $m->id,
-            code: $m->code,
             category_id: $m->category_id,
             title: $m->title,
             slug: $m->slug,
@@ -220,13 +223,9 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
             created_by: $m->created_by,
             updated_by: $m->updated_by,
             created_name: $m->creator->full_name ?? $m->creator->username ?? null,
-            created_code: $m->creator->code ?? null,
             updated_name: $m->updater->full_name ?? $m->updater->username ?? null,
-            updated_code: $m->updater->code ?? null,
             category_name: $m->category->news_category_name ?? null,
-            category_code: $m->category->code ?? null,
             author_name: $m->author->full_name ?? $m->author->username ?? null,
-            author_code: $m->author->code ?? null
         );
     }
 }

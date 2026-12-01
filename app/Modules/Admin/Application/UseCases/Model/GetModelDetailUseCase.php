@@ -14,8 +14,8 @@ class GetModelDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): ModelEntity
+    public function execute(int $id): ModelEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

@@ -8,7 +8,6 @@ class TempleEvent
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $event_category_id;
 
@@ -70,19 +69,15 @@ class TempleEvent
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     private ?string $category_name;
 
-    private ?string $category_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $event_category_id,
         ?string $title,
         ?string $slug,
@@ -113,14 +108,10 @@ class TempleEvent
         ?int $created_by = null,
         ?int $updated_by = null,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null,
         ?string $category_name = null,
-        ?string $category_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->event_category_id = $event_category_id;
         $this->title = $title;
         $this->slug = $slug;
@@ -151,15 +142,11 @@ class TempleEvent
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
         $this->category_name = $category_name;
-        $this->category_code = $category_code;
     }
 
     public static function create(
-        ?string $code,
         ?int $event_category_id,
         ?string $title,
         ?string $slug,
@@ -189,7 +176,6 @@ class TempleEvent
     ): self {
         return new self(
             0,
-            $code,
             $event_category_id,
             $title,
             $slug,
@@ -224,7 +210,6 @@ class TempleEvent
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $event_category_id,
         ?string $title,
         ?string $slug,
@@ -253,7 +238,6 @@ class TempleEvent
     ): self {
         return new self(
             $id,
-            $code,
             $event_category_id,
             $title,
             $slug,
@@ -289,11 +273,6 @@ class TempleEvent
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getEventCategoryId(): ?int
@@ -446,19 +425,9 @@ class TempleEvent
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
     }
 
     public function getCategoryName(): ?string
@@ -466,8 +435,4 @@ class TempleEvent
         return $this->category_name;
     }
 
-    public function getCategoryCode(): ?string
-    {
-        return $this->category_code;
-    }
 }

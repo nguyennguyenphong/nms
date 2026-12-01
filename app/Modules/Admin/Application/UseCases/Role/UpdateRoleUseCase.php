@@ -15,12 +15,11 @@ class UpdateRoleUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): RoleEntity
+    public function execute(int $id, array $data): RoleEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = RoleEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             role_name: isset($data['role_name']) ? $data['role_name'] : $existing->getRoleName(),
             description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
             is_system: isset($data['is_system']) ? $data['is_system'] : $existing->getIsSystem(),

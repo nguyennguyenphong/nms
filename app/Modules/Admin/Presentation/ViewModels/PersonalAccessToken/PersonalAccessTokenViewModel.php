@@ -6,7 +6,6 @@ class PersonalAccessTokenViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $tokenable_type,
         public readonly ?int $tokenable_id,
         public readonly ?string $name,
@@ -23,7 +22,6 @@ class PersonalAccessTokenViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             tokenable_type: $entity->getTokenableType(),
             tokenable_id: $entity->getTokenableId(),
             name: $entity->getName(),

@@ -101,7 +101,7 @@ class RetreatCategoryController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.retreat-category.detail', $entity->getCode())
+                ->route('admin.retreat-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục khóa tu thành công.',
@@ -126,10 +126,10 @@ class RetreatCategoryController extends Controller
     /**
      * Display the specified retreat category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = RetreatCategoryViewModel::fromEntity($entity);
 
             return view('pages.admin.retreat-category.show', [
@@ -156,23 +156,23 @@ class RetreatCategoryController extends Controller
     /**
      * Backward-compatible alias for detail.
      */
-    public function show(string $code): View|RedirectResponse
+    public function show(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     /**
      * Update the specified retreat category in storage with optimistic locking (PUT).
      */
-    public function update(RetreatCategoryRequest $request, string $code): RedirectResponse
+    public function update(RetreatCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.retreat-category.detail', $code)
+                    ->route('admin.retreat-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -180,7 +180,7 @@ class RetreatCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.retreat-category.detail', $code)
+                ->route('admin.retreat-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục khóa tu thành công.',
@@ -222,15 +222,15 @@ class RetreatCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the retreat category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = RetreatCategoryViewModel::fromEntity($entity);
 
             $retreats = TempleRetreat::query()
                 ->where('retreat_category_id', $entity->getId())
-                ->get(['retreat_name', 'code']);
+                ->get(['retreat_name', 'id']);
 
             return view('pages.admin.retreat-category.delete', [
                 'item' => $viewModel,
@@ -258,10 +258,10 @@ class RetreatCategoryController extends Controller
     /**
      * Soft delete the specified retreat category and cascade soft delete child retreats (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.retreat-category.index')

@@ -31,7 +31,6 @@ class UserRepositoryImpl implements UserRepositoryInterface
     public function create(UserEntity $entity): UserEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'username' => $entity->getUsername(),
             'email' => $entity->getEmail(),
             'password' => $entity->getPassword(),
@@ -55,11 +54,11 @@ class UserRepositoryImpl implements UserRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): UserEntity
+    public function findById(int $id): UserEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('User not found by code: '.$code);
+            throw new NotFoundException('User not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -67,7 +66,7 @@ class UserRepositoryImpl implements UserRepositoryInterface
 
     public function update(UserEntity $entity): UserEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'username' => $entity->getUsername(),
             'email' => $entity->getEmail(),
@@ -92,9 +91,9 @@ class UserRepositoryImpl implements UserRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('User with identifier not found');
         }
@@ -109,7 +108,12 @@ class UserRepositoryImpl implements UserRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('username', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
@@ -124,7 +128,7 @@ class UserRepositoryImpl implements UserRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'username', 'email', 'phone', 'is_active', 'created_at',
+            'id', 'id', 'username', 'email', 'phone', 'is_active', 'created_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -151,7 +155,6 @@ class UserRepositoryImpl implements UserRepositoryInterface
     {
         return new UserEntity(
             id: $m->id,
-            code: $m->code,
             username: $m->username,
             email: $m->email,
             password: $m->password,

@@ -30,7 +30,6 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
     public function create(CommentEntity $entity): CommentEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'commentable_type' => $entity->getCommentableType(),
             'commentable_id' => $entity->getCommentableId(),
             'user_id' => $entity->getUserId(),
@@ -50,11 +49,11 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): CommentEntity
+    public function findById(int $id): CommentEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Comment not found by code: '.$code);
+            throw new NotFoundException('Comment not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -62,7 +61,7 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
 
     public function update(CommentEntity $entity): CommentEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'commentable_type' => $entity->getCommentableType(),
             'commentable_id' => $entity->getCommentableId(),
@@ -83,9 +82,9 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Comment with identifier not found');
         }
@@ -97,7 +96,6 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
     {
         return new CommentEntity(
             id: $m->id,
-            code: $m->code,
             commentable_type: $m->commentable_type,
             commentable_id: $m->commentable_id,
             user_id: $m->user_id,

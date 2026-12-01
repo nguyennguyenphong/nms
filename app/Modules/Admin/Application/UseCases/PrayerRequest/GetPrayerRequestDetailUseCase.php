@@ -14,8 +14,8 @@ class GetPrayerRequestDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): PrayerRequestEntity
+    public function execute(int $id): PrayerRequestEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

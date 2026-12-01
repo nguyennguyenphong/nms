@@ -20,8 +20,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->category = TempleNotificationCategory::create([
-        'code' => 'CAT-TEST-001',
-        'notification_category_code' => 'CAT-TEST-001',
         'notification_category_name' => 'Tin Tức Phật Sự',
         'description' => 'Danh mục tin tức phật sự',
         'is_active' => true,
@@ -29,7 +27,6 @@ beforeEach(function () {
     ]);
 
     $this->template = TempleNotificationTemplate::create([
-        'code' => 'TMPL-TEST-001',
         'name' => 'Template Test',
         'subject' => 'Tiêu đề thông báo',
         'channel' => 'email',
@@ -72,7 +69,6 @@ test('create page renders successfully', function () {
 
 test('store derives the campaign channel from its selected template', function () {
     $smsTemplate = TempleNotificationTemplate::create([
-        'code' => 'TMPL-SMS-001',
         'name' => 'SMS Template',
         'channel' => 'sms',
         'sms_content' => 'Nội dung SMS',
@@ -91,7 +87,7 @@ test('store derives the campaign channel from its selected template', function (
 
     $campaign = TempleNotificationCampaign::where('title', 'Chiến dịch SMS')->firstOrFail();
 
-    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->code));
+    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->id));
     expect($campaign->channel)->toBe('sms');
 });
 
@@ -116,7 +112,7 @@ test('store action creates a new campaign and records activity log', function ()
     expect($campaign->slug)->toBe('custom-phat-dan-2026');
     expect($campaign->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->code));
+    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->id));
 
     // Verify activity log recorded
     $logExists = ActivityLog::where('action', 'create')
@@ -157,12 +153,12 @@ test('store requires campaign description and limits sanitized content to three 
 
     $campaign = TempleNotificationCampaign::where('title', 'Chiến dịch có nội dung')->firstOrFail();
 
-    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->code));
+    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->id));
     expect(substr_count($campaign->description, '<img'))->toBe(3)
         ->and($campaign->description)->not->toContain('onerror')
         ->and($campaign->description)->not->toContain('<script');
 
-    $this->get(route('admin.temple-notification-campaign.detail', $campaign->code))
+    $this->get(route('admin.temple-notification-campaign.detail', $campaign->id))
         ->assertOk()
         ->assertSee('Nội dung chiến dịch.')
         ->assertDontSee('onerror')
@@ -180,7 +176,7 @@ test('campaign details are read-only and show reference data with a back button'
         'status' => 'draft',
     ]);
 
-    $detailUrl = route('admin.temple-notification-campaign.detail', $campaign->code);
+    $detailUrl = route('admin.temple-notification-campaign.detail', $campaign->id);
     $response = $this->get($detailUrl);
 
     $response->assertOk()
@@ -313,7 +309,6 @@ test('segment targeting requires supported filters and clears filters for other 
 
 test('dispatch sends only to subscribed recipients in the selected audience', function () {
     $eventSubscriber = EmailSubscriber::create([
-        'code' => 'SUB-EVENT-001',
         'email' => 'event@example.com',
         'name' => 'Event Subscriber',
         'subscription_type' => 'events',
@@ -323,7 +318,6 @@ test('dispatch sends only to subscribed recipients in the selected audience', fu
     ]);
 
     EmailSubscriber::create([
-        'code' => 'SUB-NEWS-001',
         'email' => 'news@example.com',
         'name' => 'News Subscriber',
         'subscription_type' => 'all',
@@ -333,7 +327,6 @@ test('dispatch sends only to subscribed recipients in the selected audience', fu
     ]);
 
     EmailSubscriber::create([
-        'code' => 'SUB-UNSUB-001',
         'email' => 'unsubscribed@example.com',
         'name' => 'Unsubscribed Event Subscriber',
         'subscription_type' => 'events',
@@ -354,7 +347,7 @@ test('dispatch sends only to subscribed recipients in the selected audience', fu
     ]);
 
     $logsCreated = app(TempleNotificationCampaignService::class)
-        ->dispatchCampaignByCode($campaign->code);
+        ->dispatchCampaignByCode($campaign->id);
 
     expect($logsCreated)->toBe(1)
         ->and(TempleNotificationLog::where('campaign_id', $campaign->id)->value('subscriber_id'))
@@ -363,7 +356,6 @@ test('dispatch sends only to subscribed recipients in the selected audience', fu
 
 test('campaigns targeting no one do not create notification logs', function () {
     EmailSubscriber::create([
-        'code' => 'SUB-NONE-001',
         'email' => 'recipient@example.com',
         'name' => 'Subscribed Recipient',
         'subscription_type' => 'all',
@@ -384,15 +376,14 @@ test('campaigns targeting no one do not create notification logs', function () {
 
     $campaign = TempleNotificationCampaign::where('title', 'Chiến dịch không gửi')->firstOrFail();
 
-    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->code));
-    expect(app(TempleNotificationCampaignService::class)->dispatchCampaignByCode($campaign->code))->toBe(0)
+    $response->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->id));
+    expect(app(TempleNotificationCampaignService::class)->dispatchCampaignByCode($campaign->id))->toBe(0)
         ->and(TempleNotificationLog::where('campaign_id', $campaign->id)->count())->toBe(0)
         ->and($campaign->fresh()->status)->toBe('completed');
 });
 
 test('immediate campaigns dispatch once after being activated', function () {
     EmailSubscriber::create([
-        'code' => 'SUB-IMMEDIATE-001',
         'email' => 'immediate@example.com',
         'name' => 'Immediate Subscriber',
         'subscription_type' => 'all',
@@ -425,11 +416,9 @@ test('immediate campaigns dispatch once after being activated', function () {
 
 test('buddhist, admin, and segment audiences resolve only matching subscribers', function () {
     $buddhist = Buddhist::create([
-        'code' => 'BUD-CAMPAIGN-001',
         'full_name' => 'Buddhist Recipient',
     ]);
     $buddhistSubscriber = EmailSubscriber::create([
-        'code' => 'SUB-BUD-001',
         'email' => 'buddhist@example.com',
         'name' => 'Buddhist Subscriber',
         'buddhist_id' => $buddhist->id,
@@ -439,7 +428,6 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'subscribed_at' => now(),
     ]);
     EmailSubscriber::create([
-        'code' => 'SUB-NONBUD-001',
         'email' => 'non-buddhist@example.com',
         'name' => 'Non Buddhist Subscriber',
         'subscription_type' => 'all',
@@ -458,13 +446,12 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'status' => 'draft',
     ]);
     $campaignService = app(TempleNotificationCampaignService::class);
-    expect($campaignService->dispatchCampaignByCode($campaign->code))->toBe(1)
+    expect($campaignService->dispatchCampaignByCode($campaign->id))->toBe(1)
         ->and(TempleNotificationLog::where('campaign_id', $campaign->id)->value('subscriber_id'))
         ->toBe($buddhistSubscriber->id);
 
     $adminRecipient = User::factory()->create(['email' => 'campaign-admin@example.com']);
     $adminRole = Role::create([
-        'code' => 'ROLE-CAMPAIGN-ADMIN',
         'role_name' => 'admin',
         'is_active' => true,
     ]);
@@ -475,7 +462,6 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'is_active' => true,
     ]);
     $adminSubscriber = EmailSubscriber::create([
-        'code' => 'SUB-ADMIN-001',
         'email' => $adminRecipient->email,
         'name' => 'Admin Subscriber',
         'user_id' => $adminRecipient->id,
@@ -494,12 +480,11 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'schedule_type' => 'immediate',
         'status' => 'draft',
     ]);
-    expect($campaignService->dispatchCampaignByCode($adminCampaign->code))->toBe(1)
+    expect($campaignService->dispatchCampaignByCode($adminCampaign->id))->toBe(1)
         ->and(TempleNotificationLog::where('campaign_id', $adminCampaign->id)->value('subscriber_id'))
         ->toBe($adminSubscriber->id);
 
     EmailSubscriber::create([
-        'code' => 'SUB-WEEKLY-001',
         'email' => 'weekly@example.com',
         'name' => 'Weekly Subscriber',
         'subscription_type' => 'all',
@@ -508,7 +493,6 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'subscribed_at' => now(),
     ]);
     $segmentSubscriber = EmailSubscriber::create([
-        'code' => 'SUB-MONTHLY-001',
         'email' => 'monthly@example.com',
         'name' => 'Monthly Subscriber',
         'subscription_type' => 'all',
@@ -527,7 +511,7 @@ test('buddhist, admin, and segment audiences resolve only matching subscribers',
         'status' => 'draft',
     ]);
 
-    expect($campaignService->dispatchCampaignByCode($segmentCampaign->code))->toBe(1)
+    expect($campaignService->dispatchCampaignByCode($segmentCampaign->id))->toBe(1)
         ->and(TempleNotificationLog::where('campaign_id', $segmentCampaign->id)->pluck('subscriber_id')->all())
         ->toContain($segmentSubscriber->id);
 });
@@ -591,7 +575,7 @@ test('index returns a structured JSON datatable response', function () {
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'title',
                     'notification_category_id',
                     'template_id',

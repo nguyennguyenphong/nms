@@ -8,7 +8,6 @@ class TempleEventViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $event_category_id,
         public readonly ?string $title,
         public readonly ?string $slug,
@@ -39,18 +38,15 @@ class TempleEventViewModel implements JsonSerializable
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
-        public readonly ?string $created_code = null,
         public readonly ?string $updated_name = null,
-        public readonly ?string $updated_code = null,
         public readonly ?string $category_name = null,
-        public readonly ?string $category_code = null
+        public readonly ?string $category_id = null
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             event_category_id: $entity->getEventCategoryId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
@@ -81,11 +77,9 @@ class TempleEventViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode(),
             category_name: $entity->getCategoryName(),
-            category_code: $entity->getCategoryCode()
+            category_id: $entity->getCategoryId()
         );
     }
 
@@ -93,7 +87,7 @@ class TempleEventViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'event_category_id' => $this->event_category_id,
             'title' => $this->title,
             'slug' => $this->slug,
@@ -138,10 +132,10 @@ class TempleEventViewModel implements JsonSerializable
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
             'category_name' => $this->category_name,
-            'category_code' => $this->category_code,
-            'detail_url' => $this->code ? route('admin.temple-event.detail', $this->code) : null,
-            'category_url' => $this->category_code ? route('admin.temple-event-category.detail', $this->category_code) : null,
-            'delete_url' => $this->code ? route('admin.temple-event.delete', $this->code) : null,
+            'category_id' => $this->category_id,
+            'detail_url' => $this->id ? route('admin.temple-event.detail', $this->id) : null,
+            'category_url' => $this->category_id ? route('admin.temple-event-category.detail', $this->category_id) : null,
+            'delete_url' => $this->id ? route('admin.temple-event.delete', $this->id) : null,
         ];
     }
 

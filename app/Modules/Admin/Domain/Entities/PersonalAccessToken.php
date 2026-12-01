@@ -8,7 +8,6 @@ class PersonalAccessToken
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $tokenable_type;
 
@@ -32,7 +31,6 @@ class PersonalAccessToken
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $tokenable_type,
         ?int $tokenable_id,
         ?string $name,
@@ -45,7 +43,6 @@ class PersonalAccessToken
         ?Carbon $updated_at
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->tokenable_type = $tokenable_type;
         $this->tokenable_id = $tokenable_id;
         $this->name = $name;
@@ -59,7 +56,6 @@ class PersonalAccessToken
     }
 
     public static function create(
-        ?string $code,
         ?string $tokenable_type,
         ?int $tokenable_id,
         ?string $name,
@@ -71,7 +67,6 @@ class PersonalAccessToken
     ): self {
         return new self(
             0,
-            $code,
             $tokenable_type,
             $tokenable_id,
             $name,
@@ -87,7 +82,6 @@ class PersonalAccessToken
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $tokenable_type,
         ?int $tokenable_id,
         ?string $name,
@@ -99,7 +93,6 @@ class PersonalAccessToken
     ): self {
         return new self(
             $id,
-            $code,
             $tokenable_type,
             $tokenable_id,
             $name,
@@ -116,11 +109,6 @@ class PersonalAccessToken
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getTokenableType(): ?string

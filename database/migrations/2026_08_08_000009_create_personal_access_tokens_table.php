@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('personal_access_tokens')) {
             Schema::create('personal_access_tokens', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('tokenable_type', 100)->comment('Polymorphic owner type, usually users');
                 $table->unsignedBigInteger('tokenable_id');
                 $table->string('name', 255);

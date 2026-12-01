@@ -58,7 +58,7 @@ class SubscriptionController extends Controller
 
         // Create new subscriber
         EmailSubscriber::create([
-            'code' => (string) Str::uuid(),
+            'id' => (string) Str::uuid(),
             'email' => $email,
             'name' => $request->input('name') ?? explode('@', $email)[0],
             'phone' => $request->input('phone'),

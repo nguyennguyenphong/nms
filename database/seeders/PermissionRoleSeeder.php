@@ -29,7 +29,6 @@ class PermissionRoleSeeder extends Seeder
             $roleId = DB::table('role')->insertGetId([
                 'role_name' => 'superadmin',
                 'description' => 'Quyền cao nhất, quản lý toàn bộ hệ thống',
-                'code' => 'SUPERADMIN',
                 'is_system' => 1,
                 'is_active' => 1,
                 'created_by' => $adminId,

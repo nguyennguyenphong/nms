@@ -19,7 +19,6 @@ class CreateVolunteerTeamUseCase
     public function execute(array $data): VolunteerTeamEntity
     {
         $entity = VolunteerTeamEntity::create(
-            code: (string) Str::uuid7(),
             team_name: isset($data['team_name']) ? $data['team_name'] : null,
             description: isset($data['description']) ? $data['description'] : null,
             leader_id: isset($data['leader_id']) ? $data['leader_id'] : null,

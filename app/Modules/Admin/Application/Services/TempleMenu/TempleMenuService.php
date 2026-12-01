@@ -27,9 +27,9 @@ class TempleMenuService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findByCode(string $code): TempleMenuEntity
+    public function findById(int $id): TempleMenuEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(TempleMenuEntity $entity): TempleMenuEntity
@@ -37,9 +37,9 @@ class TempleMenuService
         return DB::transaction(fn () => $this->repository->update($entity));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

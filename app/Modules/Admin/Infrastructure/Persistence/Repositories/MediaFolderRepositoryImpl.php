@@ -31,7 +31,6 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
     public function create(MediaFolderEntity $entity): MediaFolderEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'parent_id' => $entity->getParentId(),
             'name' => $entity->getName(),
             'slug' => $entity->getSlug(),
@@ -44,11 +43,11 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): MediaFolderEntity
+    public function findById(int $id): MediaFolderEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('MediaFolder not found by code: '.$code);
+            throw new NotFoundException('MediaFolder not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -56,7 +55,7 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
 
     public function update(MediaFolderEntity $entity): MediaFolderEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'parent_id' => $entity->getParentId(),
             'name' => $entity->getName(),
@@ -70,9 +69,9 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('MediaFolder with identifier not found');
         }
@@ -94,7 +93,12 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('name', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%");
             });
@@ -104,7 +108,7 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'name', 'slug', 'created_at', 'updated_at',
+            'id', 'id', 'name', 'slug', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -122,7 +126,6 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
     {
         return new MediaFolderEntity(
             id: $m->id,
-            code: $m->code,
             parent_id: $m->parent_id,
             name: $m->name,
             slug: $m->slug,

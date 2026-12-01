@@ -26,9 +26,9 @@ class ModelService
         return DB::transaction(fn () => $this->repository->create($entity));
     }
 
-    public function findByCode(string $code): ModelEntity
+    public function findById(int $id): ModelEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(ModelEntity $entity): ModelEntity
@@ -36,8 +36,8 @@ class ModelService
         return DB::transaction(fn () => $this->repository->update($entity));
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($code));
+        return DB::transaction(fn () => $this->repository->delete($id));
     }
 }

@@ -6,7 +6,6 @@ class MonasticViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $code,
         public readonly int $version,
         public readonly ?int $user_id,
         public readonly string $dharma_name,
@@ -33,16 +32,13 @@ class MonasticViewModel
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             version: $entity->getVersion(),
             user_id: $entity->getUserId(),
             dharma_name: $entity->getDharmaName(),
@@ -69,9 +65,7 @@ class MonasticViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 
@@ -84,7 +78,7 @@ class MonasticViewModel
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'version' => $this->version,
             'user_id' => $this->user_id,
             'dharma_name' => $this->dharma_name,
@@ -111,9 +105,9 @@ class MonasticViewModel
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name,
-            'created_code' => $this->created_code,
+            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name,
-            'updated_code' => $this->updated_code,
+            'updated_by' => $this->updated_by,
         ];
     }
 }

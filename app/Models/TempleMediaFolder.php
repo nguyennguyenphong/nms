@@ -50,7 +50,6 @@ class TempleMediaFolder extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'parent_id',
         'name',
         'slug',
@@ -167,9 +166,6 @@ class TempleMediaFolder extends Model
     protected static function booted(): void
     {
         static::creating(function (TempleMediaFolder $folder) {
-            if (empty($folder->code)) {
-                $folder->code = generate_external_code($folder, 'code');
-            }
         });
 
         static::saving(function (TempleMediaFolder $folder) {

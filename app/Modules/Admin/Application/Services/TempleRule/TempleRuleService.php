@@ -41,7 +41,6 @@ class TempleRuleService
             }
 
             $entity = TempleRuleEntity::create(
-                code: null,
                 motto: $dto->motto,
                 description: $dto->description,
                 preamble: $dto->preamble,
@@ -80,7 +79,6 @@ class TempleRuleService
 
             $entity = TempleRuleEntity::update(
                 id: $existingEntity->getId(),
-                code: $existingEntity->getCode(),
                 motto: $dto->motto,
                 description: $dto->description,
                 preamble: $dto->preamble,

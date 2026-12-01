@@ -33,7 +33,6 @@ class RetreatCategoryService
             }
 
             $entityToSave = RetreatCategoryEntity::create(
-                code: $entity->getCode(),
                 retreat_category_name: $entity->getRetreatCategoryName(),
                 display_order: $displayOrder,
                 is_active: $entity->getIsActive(),
@@ -46,9 +45,9 @@ class RetreatCategoryService
         });
     }
 
-    public function findByCode(string $code): RetreatCategoryEntity
+    public function findById(int $id): RetreatCategoryEntity
     {
-        return $this->repository->findByCode($code);
+        return $this->repository->findById($id);
     }
 
     public function update(RetreatCategoryEntity $entity): RetreatCategoryEntity
@@ -56,13 +55,12 @@ class RetreatCategoryService
         return DB::transaction(function () use ($entity) {
             $displayOrder = $entity->getDisplayOrder();
             if (empty($displayOrder) || $displayOrder <= 0) {
-                $existing = $this->repository->findByCode($entity->getCode());
+                $existing = $this->repository->findById($entity->getId());
                 $displayOrder = $existing->getDisplayOrder();
             }
 
             $entityToSave = RetreatCategoryEntity::update(
                 id: $entity->getId(),
-                code: $entity->getCode(),
                 retreat_category_name: $entity->getRetreatCategoryName(),
                 display_order: $displayOrder,
                 is_active: $entity->getIsActive(),
@@ -83,10 +81,10 @@ class RetreatCategoryService
     /**
      * Delete a retreat category and cascade soft delete to associated retreats safely.
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($code) {
-            $entity = $this->repository->findByCode($code);
+        return DB::transaction(function () use ($id) {
+            $entity = $this->repository->findById($id);
             if (! $entity) {
                 throw new NotFoundException('Retreat category not found.');
             }
@@ -94,7 +92,7 @@ class RetreatCategoryService
             // Cascade soft delete to associated retreats safely
             TempleRetreatModel::where('retreat_category_id', $entity->getId())->delete();
 
-            return $this->repository->delete($code);
+            return $this->repository->delete($id);
         });
     }
 

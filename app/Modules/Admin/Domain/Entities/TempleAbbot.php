@@ -9,7 +9,6 @@ class TempleAbbot
 {
     private int $id;
 
-    private string $code;
 
     private string $dharma_name;
 
@@ -69,13 +68,10 @@ class TempleAbbot
 
     private ?string $updated_name;
 
-    private ?string $created_code;
 
-    private ?string $updated_code;
 
     public function __construct(
         int $id,
-        string $code,
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
@@ -105,11 +101,8 @@ class TempleAbbot
         ?string $updated_by,
         ?string $created_name,
         ?string $updated_name,
-        ?string $created_code,
-        ?string $updated_code
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->dharma_name = $dharma_name;
         $this->han_nom_name = $han_nom_name;
         $this->full_name = $full_name;
@@ -139,8 +132,6 @@ class TempleAbbot
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
-        $this->created_code = $created_code;
-        $this->updated_code = $updated_code;
     }
 
     private static function validateBusinessLogic(
@@ -191,7 +182,6 @@ class TempleAbbot
     }
 
     public static function create(
-        string $code,
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
@@ -224,7 +214,6 @@ class TempleAbbot
 
         return new self(
             id: 0,
-            code: $code,
             dharma_name: $dharma_name,
             han_nom_name: $han_nom_name,
             full_name: $full_name,
@@ -254,14 +243,11 @@ class TempleAbbot
             updated_by: $updated_by,
             created_name: null,
             updated_name: null,
-            created_code: null,
-            updated_code: null
         );
     }
 
     public static function update(
         int $id,
-        string $code,
         string $dharma_name,
         ?string $han_nom_name,
         string $full_name,
@@ -294,7 +280,6 @@ class TempleAbbot
 
         return new self(
             id: $id,
-            code: $code,
             dharma_name: $dharma_name,
             han_nom_name: $han_nom_name,
             full_name: $full_name,
@@ -324,8 +309,6 @@ class TempleAbbot
             updated_by: $updated_by,
             created_name: null,
             updated_name: null,
-            created_code: null,
-            updated_code: null
         );
     }
 
@@ -337,11 +320,6 @@ class TempleAbbot
     public function getVersion(): int
     {
         return $this->version;
-    }
-
-    public function getCode(): string
-    {
-        return $this->code;
     }
 
     public function getDharmaName(): string
@@ -487,15 +465,5 @@ class TempleAbbot
     public function getUpdatedName(): ?string
     {
         return $this->updated_name ?? null;
-    }
-
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code ?? null;
-    }
-
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code ?? null;
     }
 }

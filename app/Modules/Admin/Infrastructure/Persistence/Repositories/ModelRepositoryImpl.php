@@ -30,7 +30,6 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
     public function create(ModelEntity $entity): ModelEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'model_name' => $entity->getModelName(),
             'table_name' => $entity->getTableName(),
             'display_name' => $entity->getDisplayName(),
@@ -42,11 +41,11 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): ModelEntity
+    public function findById(int $id): ModelEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Model not found by code: '.$code);
+            throw new NotFoundException('Model not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -54,7 +53,7 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
 
     public function update(ModelEntity $entity): ModelEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'model_name' => $entity->getModelName(),
             'table_name' => $entity->getTableName(),
@@ -67,9 +66,9 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('Model with identifier not found');
         }
@@ -81,7 +80,6 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
     {
         return new ModelEntity(
             id: $m->id,
-            code: $m->code,
             model_name: $m->model_name,
             table_name: $m->table_name,
             display_name: $m->display_name,

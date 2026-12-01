@@ -19,7 +19,6 @@ use App\Modules\Admin\Application\UseCases\TempleAbbot\UpdateTempleAbbotUseCase;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAbbot\TempleAbbotRequest;
-use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotDetailViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotViewModel;
 use App\Support\MediaStorage;
 use Carbon\Carbon;
@@ -76,11 +75,11 @@ class TempleAbbotController extends Controller
         ]);
     }
 
-    public function edit(string $code)
+    public function edit(int $id)
     {
         try {
-            $entity = $this->getTempleAbbotDetailUseCase->execute($code);
-            $viewModel = TempleAbbotDetailViewModel::fromEntity($entity);
+            $entity = $this->getTempleAbbotDetailUseCase->execute($id);
+            $viewModel = TempleAbbotViewModel::fromEntity($entity);
             $monastics = Monastic::query()->where('is_published', 1)->get();
 
             return view('pages.admin.temple-abbot.edit', [
@@ -95,7 +94,7 @@ class TempleAbbotController extends Controller
         }
     }
 
-    public function update(TempleAbbotRequest $request, string $code)
+    public function update(TempleAbbotRequest $request, int $id)
     {
         $data = $request->validated();
 
@@ -105,11 +104,11 @@ class TempleAbbotController extends Controller
         }
 
         try {
-            $result = $this->updateTempleAbbotUseCase->execute($code, $data);
+            $result = $this->updateTempleAbbotUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-abbot.edit', ['code' => $code])
+                    ->route('admin.temple-abbot.edit', ['id' => $id])
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -117,7 +116,7 @@ class TempleAbbotController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-abbot.edit', ['code' => $code])
+                ->route('admin.temple-abbot.edit', ['id' => $id])
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật tiểu sử thành công.',
@@ -152,18 +151,18 @@ class TempleAbbotController extends Controller
         $templeAbbot = $this->createTempleAbbotUseCase->execute($data);
 
         return redirect()
-            ->route('admin.temple-abbot.edit', ['code' => $templeAbbot->getCode()])
+            ->route('admin.temple-abbot.edit', ['id' => $templeAbbot->getId()])
             ->with('toast', [
                 'type' => 'success',
                 'message' => 'Tạo tiểu sử thành công.',
             ]);
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getTempleAbbotDetailUseCase->execute($code);
-            $viewModel = TempleAbbotDetailViewModel::fromEntity($entity);
+            $entity = $this->getTempleAbbotDetailUseCase->execute($id);
+            $viewModel = TempleAbbotViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-abbot.delete', [
                 'templeAbbot' => $viewModel,
@@ -176,10 +175,10 @@ class TempleAbbotController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleAbbotUseCase->execute($code);
+            $this->deleteTempleAbbotUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-abbot.index')->with('toast', [
@@ -194,16 +193,16 @@ class TempleAbbotController extends Controller
         }
     }
 
-    public function exportPdf(string $code)
+    public function exportPdf(int $id)
     {
         try {
-            $entity = $this->getTempleAbbotDetailUseCase->execute($code);
-            $viewModel = TempleAbbotDetailViewModel::fromEntity($entity);
+            $entity = $this->getTempleAbbotDetailUseCase->execute($id);
+            $viewModel = TempleAbbotViewModel::fromEntity($entity);
 
             $templeInfo = TempleInfo::query()->first();
 
             $dateTime = Carbon::now()->format('dmYHis');
-            $filename = sprintf('%s_%s.pdf', $viewModel->code, $dateTime);
+            $filename = sprintf('%s_%s.pdf', $viewModel->id, $dateTime);
 
             return $this->dynamicPdfExportService->renderAndDownload(
                 modelCode: 'temple_abbots',
@@ -225,7 +224,7 @@ class TempleAbbotController extends Controller
     public function editTemplate(): RedirectResponse
     {
         $model = Model::query()
-            ->where('code', 'temple_abbots')
+            ->where('id', 'temple_abbots')
             ->orWhere('table_name', 'temple_abbots')
             ->first();
 
@@ -236,7 +235,7 @@ class TempleAbbotController extends Controller
                 ->first();
 
             if ($template) {
-                return redirect()->route('admin.template-export.show', $template->code);
+                return redirect()->route('admin.template-export.show', $template->id);
             }
 
             return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with('toast', [

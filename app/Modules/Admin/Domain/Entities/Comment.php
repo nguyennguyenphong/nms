@@ -8,7 +8,6 @@ class Comment
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?string $commentable_type;
 
@@ -46,15 +45,12 @@ class Comment
 
     private ?string $created_name;
 
-    private ?string $created_code;
 
     private ?string $updated_name;
 
-    private ?string $updated_code;
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?string $commentable_type,
         ?int $commentable_id,
         ?int $user_id,
@@ -73,12 +69,9 @@ class Comment
         ?int $created_by,
         ?int $updated_by,
         ?string $created_name = null,
-        ?string $created_code = null,
         ?string $updated_name = null,
-        ?string $updated_code = null
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->commentable_type = $commentable_type;
         $this->commentable_id = $commentable_id;
         $this->user_id = $user_id;
@@ -97,13 +90,10 @@ class Comment
         $this->created_by = $created_by;
         $this->updated_by = $updated_by;
         $this->created_name = $created_name;
-        $this->created_code = $created_code;
         $this->updated_name = $updated_name;
-        $this->updated_code = $updated_code;
     }
 
     public static function create(
-        ?string $code,
         ?string $commentable_type,
         ?int $commentable_id,
         ?int $user_id,
@@ -121,7 +111,6 @@ class Comment
     ): self {
         return new self(
             0,
-            $code,
             $commentable_type,
             $commentable_id,
             $user_id,
@@ -144,7 +133,6 @@ class Comment
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?string $commentable_type,
         ?int $commentable_id,
         ?int $user_id,
@@ -161,7 +149,6 @@ class Comment
     ): self {
         return new self(
             $id,
-            $code,
             $commentable_type,
             $commentable_id,
             $user_id,
@@ -185,11 +172,6 @@ class Comment
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getCommentableType(): ?string
@@ -282,18 +264,9 @@ class Comment
         return $this->created_name;
     }
 
-    public function getCreatedCode(): ?string
-    {
-        return $this->created_code;
-    }
-
     public function getUpdatedName(): ?string
     {
         return $this->updated_name;
     }
 
-    public function getUpdatedCode(): ?string
-    {
-        return $this->updated_code;
-    }
 }

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('donation_funds')) {
             Schema::create('donation_funds', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique()->comment('e.g. FUND-TAMBAO, FUND-XAYDUNG, FUND-PHONGSANH');
                 $table->string('slug', 255)->nullable();
                 $table->string('fund_name', 255)->comment('e.g. Tam Bảo, Xây dựng, Phóng sanh, Từ thiện, Trai Tăng');
                 $table->text('description')->nullable();
@@ -29,7 +28,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'is_active'], 'donation_funds_idx');
+                $table->index(['is_active'], 'donation_funds_idx');
             });
         }
     }

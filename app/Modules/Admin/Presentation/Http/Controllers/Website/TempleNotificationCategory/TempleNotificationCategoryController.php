@@ -95,7 +95,7 @@ class TempleNotificationCategoryController extends Controller
             $entity = $this->createTempleNotificationCategoryUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-notification-category.detail', $entity->getCode())
+                ->route('admin.temple-notification-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo mới danh mục thông báo thành công.',
@@ -120,10 +120,10 @@ class TempleNotificationCategoryController extends Controller
     /**
      * Display the specified temple notification category detail/edit view (GET).
      */
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($id);
             $viewModel = TempleNotificationCategoryViewModel::fromEntity($entity);
 
             $parentCategories = array_map(
@@ -153,15 +153,15 @@ class TempleNotificationCategoryController extends Controller
         }
     }
 
-    public function update(TempleNotificationCategoryRequest $request, string $code): RedirectResponse
+    public function update(TempleNotificationCategoryRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
-            $result = $this->updateTempleNotificationCategoryUseCase->execute($code, $data);
+            $result = $this->updateTempleNotificationCategoryUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.temple-notification-category.detail', $code)
+                    ->route('admin.temple-notification-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -169,7 +169,7 @@ class TempleNotificationCategoryController extends Controller
             }
 
             return redirect()
-                ->route('admin.temple-notification-category.detail', $code)
+                ->route('admin.temple-notification-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật danh mục thông báo thành công.',
@@ -211,18 +211,18 @@ class TempleNotificationCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the notification category.
      */
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($code);
+            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($id);
             $viewModel = TempleNotificationCategoryViewModel::fromEntity($entity);
 
             $campaigns = TempleNotificationCampaign::query()
                 ->where('notification_category_id', $entity->getId())
-                ->get(['title', 'code']);
+                ->get(['title', 'id']);
             $childCategories = TempleNotificationCategory::query()
                 ->where('parent_id', $entity->getId())
-                ->get(['id', 'code', 'notification_category_name']);
+                ->get(['id', 'id', 'notification_category_name']);
 
             return view('pages.admin.temple-notification-category.delete', [
                 'item' => $viewModel,
@@ -251,10 +251,10 @@ class TempleNotificationCategoryController extends Controller
     /**
      * Soft delete the specified notification category (DELETE).
      */
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleNotificationCategoryUseCase->execute($code);
+            $this->deleteTempleNotificationCategoryUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-notification-category.index')

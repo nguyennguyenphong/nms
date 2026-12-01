@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * Class TempleGalleryCategory
  *
  * @property int $id
- * @property string $code Unique code for the gallery category
+ * @property int $id Unique code for the gallery category
  * @property int|null $parent_id Self-referencing parent category (max depth 3)
  * @property string $gallery_category_name
  * @property string $slug
@@ -44,7 +44,6 @@ class TempleGalleryCategory extends Model
     protected $table = 'temple_gallery_categories';
 
     protected $fillable = [
-        'code',
         'parent_id',
         'gallery_category_name',
         'slug',
@@ -128,9 +127,6 @@ class TempleGalleryCategory extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->gallery_category_name)) {
                 $model->slug = generate_unique_slug($model, $model->gallery_category_name);

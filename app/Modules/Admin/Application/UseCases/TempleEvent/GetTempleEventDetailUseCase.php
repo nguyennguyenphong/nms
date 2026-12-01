@@ -14,8 +14,8 @@ class GetTempleEventDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleEventEntity
+    public function execute(int $id): TempleEventEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

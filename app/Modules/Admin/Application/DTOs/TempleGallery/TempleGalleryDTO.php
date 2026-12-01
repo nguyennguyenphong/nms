@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Application\DTOs\TempleGallery;
 class TempleGalleryDTO
 {
     public function __construct(
-        public readonly ?string $code,
+        public readonly ?int $id,
         public readonly int $gallery_category_id,
         public readonly string $title,
         public readonly ?string $slug,
@@ -35,7 +35,7 @@ class TempleGalleryDTO
     public static function forCreate(array $data, ?int $userId = null): self
     {
         return new self(
-            code: $data['code'] ?? null,
+            id: null,
             gallery_category_id: (int) $data['gallery_category_id'],
             title: $data['title'],
             slug: $data['slug'] ?? null,
@@ -56,10 +56,10 @@ class TempleGalleryDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId = null): self
+    public static function forUpdate(int $id, array $data, ?int $userId = null): self
     {
         return new self(
-            code: $code,
+            id: $id,
             gallery_category_id: (int) $data['gallery_category_id'],
             title: $data['title'],
             slug: $data['slug'] ?? null,

@@ -14,8 +14,8 @@ class GetTempleScriptureCategoryDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): TempleScriptureCategoryEntity
+    public function execute(int $id): TempleScriptureCategoryEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('memorial_tablets')) {
             Schema::create('memorial_tablets', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('tablet_type')->comment('long_life = Bài vị cầu an (living); memorial = Bài vị cầu siêu (deceased)');
                 $table->unsignedBigInteger('registrant_buddhist_id')->nullable()->comment('The member who registered/sponsors this tablet');

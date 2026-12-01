@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * Class TempleHero
  *
  * @property int $id
- * @property string $code Unique code for the hero section
+ * @property int $id Unique code for the hero section
  * @property int $menu_id
  * @property int $display_type
  * @property string $title
@@ -52,7 +52,6 @@ class TempleHero extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'code',
         'menu_id',
         'display_type',
         'title',

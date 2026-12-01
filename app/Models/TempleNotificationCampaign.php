@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property int $notification_category_id
  * @property int|null $template_id
- * @property string $code Unique code for the campaign
+ * @property int $id Unique code for the campaign
  * @property string|null $slug
  * @property string $title
  * @property string|null $description
@@ -66,7 +66,6 @@ class TempleNotificationCampaign extends Model
     protected $fillable = [
         'notification_category_id',
         'template_id',
-        'code',
         'slug',
         'title',
         'description',
@@ -272,9 +271,6 @@ class TempleNotificationCampaign extends Model
         parent::boot();
 
         static::creating(function (Model $model) {
-            if (empty($model->code)) {
-                $model->code = generate_external_code($model, 'code');
-            }
 
             if (empty($model->slug) && ! empty($model->title)) {
                 $model->slug = generate_unique_slug($model, $model->title);

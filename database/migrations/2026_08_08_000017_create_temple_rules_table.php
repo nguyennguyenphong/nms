@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_rules')) {
             Schema::create('temple_rules', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('motto', 255);
                 $table->text('description')->nullable();
                 $table->text('preamble');
@@ -31,7 +30,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['is_active', 'code'], 'temple_rules_idx');
+                $table->index(['is_active'], 'temple_rules_idx');
             });
         }
     }

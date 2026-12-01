@@ -6,7 +6,6 @@ class ActivityLogViewModel
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?int $user_id,
         public readonly ?string $action,
         public readonly ?string $model_type,
@@ -26,7 +25,6 @@ class ActivityLogViewModel
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             user_id: $entity->getUserId(),
             action: $entity->getAction(),
             model_type: $entity->getModelType(),

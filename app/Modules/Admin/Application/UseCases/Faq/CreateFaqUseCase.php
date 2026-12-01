@@ -19,7 +19,6 @@ class CreateFaqUseCase
     public function execute(array $data): FaqEntity
     {
         $entity = FaqEntity::create(
-            code: (string) Str::uuid7(),
             category: isset($data['category']) ? $data['category'] : null,
             question: isset($data['question']) ? $data['question'] : null,
             answer: isset($data['answer']) ? $data['answer'] : null,

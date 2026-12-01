@@ -123,10 +123,10 @@ class TempleMediaController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleMediaViewModel::fromEntity($entity);
 
             $folders = $this->folderService->getAll();
@@ -144,7 +144,7 @@ class TempleMediaController extends Controller
         }
     }
 
-    public function update(TempleMediaRequest $request, string $code): RedirectResponse
+    public function update(TempleMediaRequest $request, int $id): RedirectResponse
     {
         try {
             $data = $request->validated();
@@ -157,7 +157,7 @@ class TempleMediaController extends Controller
                     ? MediaStorage::store($file, 'uploads')
                     : $file->store('uploads', 'public');
             }
-            $this->updateUseCase->execute($code, $data);
+            $this->updateUseCase->execute($id, $data);
 
             return redirect()->back()->with('toast', [
                 'type' => 'success',
@@ -171,10 +171,10 @@ class TempleMediaController extends Controller
         }
     }
 
-    public function confirmDelete(string $code)
+    public function confirmDelete(int $id)
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleMediaViewModel::fromEntity($entity);
 
             return view('pages.admin.temple-media.delete', [
@@ -188,10 +188,10 @@ class TempleMediaController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()->route('admin.temple-media.list')->with('toast', [
                 'type' => 'success',
@@ -296,7 +296,7 @@ class TempleMediaController extends Controller
                             ->orWhere('model_name', 'like', "%/{$shortName}")
                             ->orWhere('model_name', 'like', "%\\{$shortName}")
                             ->orWhere('table_name', $requestedModel)
-                            ->orWhere('code', $requestedModel);
+                            ->orWhere('id', $requestedModel);
                     })
                     ->first();
 

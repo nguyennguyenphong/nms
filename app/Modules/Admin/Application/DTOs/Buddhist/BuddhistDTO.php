@@ -25,7 +25,7 @@ class BuddhistDTO
         public readonly string $member_status,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
-        public readonly ?string $code = null,
+        public readonly ?int $id = null,
         private readonly string $operation = 'create'
     ) {}
 
@@ -53,10 +53,10 @@ class BuddhistDTO
     }
 
     /** Build the DTO for the update workflow. */
-    public static function forUpdate(string $code, array $data, ?int $userId): self
+    public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         return new self(
-            code: $code,
+            id: $id,
             user_id: isset($data['user_id']) ? (int) $data['user_id'] : null,
             dharma_name: $data['dharma_name'] ?? null,
             full_name: (string) $data['full_name'],

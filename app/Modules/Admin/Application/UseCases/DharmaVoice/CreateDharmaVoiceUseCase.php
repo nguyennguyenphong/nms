@@ -26,7 +26,6 @@ class CreateDharmaVoiceUseCase
         $monasticName = (! $hasAccount && ! empty($data['monastic_name'])) ? trim((string) $data['monastic_name']) : null;
 
         $entity = DharmaVoiceEntity::create(
-            code: ! empty($data['code']) ? $data['code'] : null,
             category_id: (int) ($data['category_id'] ?? 0),
             monastic_id: $monasticId,
             title: $data['title'] ?? '',

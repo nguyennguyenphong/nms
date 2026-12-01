@@ -9,13 +9,13 @@ Route::prefix('dharma-voice')->as('dharma-voice.')->group(function () {
     Route::get('create', [DharmaVoiceController::class, 'create'])->name('create');
     Route::post('', [DharmaVoiceController::class, 'store'])->name('store');
     Route::post('store', [DharmaVoiceController::class, 'store']);
-    Route::get('{code}', [DharmaVoiceController::class, 'detail'])->name('detail');
-    Route::get('edit/{code}', [DharmaVoiceController::class, 'detail'])->name('show'); // alias
-    Route::get('review/{code}', [DharmaVoiceController::class, 'detail'])->name('review'); // alias
-    Route::put('{code}', [DharmaVoiceController::class, 'update'])->name('update');
-    Route::put('update/{code}', [DharmaVoiceController::class, 'update']);
-    Route::get('{code}/delete', [DharmaVoiceController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::get('delete/{code}', [DharmaVoiceController::class, 'confirmDelete']);
-    Route::delete('{code}', [DharmaVoiceController::class, 'destroy'])->name('delete');
-    Route::delete('delete/{code}', [DharmaVoiceController::class, 'destroy']);
+    Route::get('{id}', [DharmaVoiceController::class, 'detail'])->name('detail');
+    Route::get('edit/{id}', [DharmaVoiceController::class, 'detail'])->name('show'); // alias
+    Route::get('review/{id}', [DharmaVoiceController::class, 'detail'])->name('review'); // alias
+    Route::put('{id}', [DharmaVoiceController::class, 'update'])->name('update');
+    Route::put('update/{id}', [DharmaVoiceController::class, 'update']);
+    Route::get('{id}/delete', [DharmaVoiceController::class, 'confirmDelete'])->name('confirmDelete');
+    Route::get('delete/{id}', [DharmaVoiceController::class, 'confirmDelete']);
+    Route::delete('{id}', [DharmaVoiceController::class, 'destroy'])->name('delete');
+    Route::delete('delete/{id}', [DharmaVoiceController::class, 'destroy']);
 });

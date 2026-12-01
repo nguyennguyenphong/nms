@@ -8,7 +8,6 @@ class TempleNotificationLog
 {
     private ?int $id;
 
-    private ?string $code;
 
     private ?int $campaign_id;
 
@@ -46,7 +45,6 @@ class TempleNotificationLog
 
     public function __construct(
         ?int $id,
-        ?string $code,
         ?int $campaign_id,
         ?int $subscriber_id,
         ?string $recipient_email,
@@ -66,7 +64,6 @@ class TempleNotificationLog
         ?Carbon $updated_at
     ) {
         $this->id = $id;
-        $this->code = $code;
         $this->campaign_id = $campaign_id;
         $this->subscriber_id = $subscriber_id;
         $this->recipient_email = $recipient_email;
@@ -87,7 +84,6 @@ class TempleNotificationLog
     }
 
     public static function create(
-        ?string $code,
         ?int $campaign_id,
         ?int $subscriber_id,
         ?string $recipient_email,
@@ -106,7 +102,6 @@ class TempleNotificationLog
     ): self {
         return new self(
             0,
-            $code,
             $campaign_id,
             $subscriber_id,
             $recipient_email,
@@ -129,7 +124,6 @@ class TempleNotificationLog
 
     public static function update(
         ?int $id,
-        ?string $code,
         ?int $campaign_id,
         ?int $subscriber_id,
         ?string $recipient_email,
@@ -148,7 +142,6 @@ class TempleNotificationLog
     ): self {
         return new self(
             $id,
-            $code,
             $campaign_id,
             $subscriber_id,
             $recipient_email,
@@ -172,11 +165,6 @@ class TempleNotificationLog
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getCode(): ?string
-    {
-        return $this->code;
     }
 
     public function getCampaignId(): ?int

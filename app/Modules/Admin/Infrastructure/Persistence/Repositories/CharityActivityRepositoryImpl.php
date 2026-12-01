@@ -42,7 +42,6 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
     public function create(CharityActivityEntity $entity): CharityActivityEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode() ?: null,
             'slug' => $entity->getSlug() ?: null,
             'fund_id' => $entity->getFundId(),
             'type' => $entity->getType(),
@@ -67,15 +66,15 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): CharityActivityEntity
+    public function findById(int $id): CharityActivityEntity
     {
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$code);
+            throw new NotFoundException('CharityActivity not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -86,11 +85,11 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         // 1. Fetch existing record to verify current version
         $model = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$entity->getCode());
+            throw new NotFoundException('CharityActivity not found by code: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -140,9 +139,9 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
             throw new NotFoundException('CharityActivity with identifier not found');
         }
@@ -159,7 +158,12 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', $search)
                     ->orWhere('description', 'like', $search)
-                    ->orWhere('code', 'like', $search);
+                    ->orWhere(function ($idQuery) use ($search): void {
+                        $searchId = trim((string) $search, '%');
+                        if (is_numeric($searchId)) {
+                            $idQuery->where('id', (int) $searchId);
+                        }
+                    });
             });
         }
 
@@ -174,7 +178,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         $sortBy = $filters['sort_by'] ?? 'id';
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
-        $allowedSorts = ['id', 'code', 'title', 'status', 'start_date', 'end_date', 'target_amount', 'raised_amount', 'address', 'created_by', 'updated_by', 'created_at', 'updated_at'];
+        $allowedSorts = ['id', 'id', 'title', 'status', 'start_date', 'end_date', 'target_amount', 'raised_amount', 'address', 'created_by', 'updated_by', 'created_at', 'updated_at'];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -202,11 +206,11 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         return $this->model->query()->where('status', 'cancelled')->count();
     }
 
-    public function quickStatusUpdate(string $code, string $status, ?int $userId, ?int $expectedVersion = null): CharityActivityEntity
+    public function quickStatusUpdate(int $id, string $status, ?int $userId, ?int $expectedVersion = null): CharityActivityEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$code);
+            throw new NotFoundException('CharityActivity not found by code: '.$id);
         }
 
         $dbVersion = (int) ($model->version ?? 1);
@@ -254,7 +258,6 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
 
         return new CharityActivityEntity(
             id: $m->id,
-            code: $m->code,
             fund_id: $m->fund_id,
             title: $m->title,
             slug: $m->slug ?? '',
@@ -277,13 +280,11 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             created_name: $m->creator?->username ?? $m->creator?->name ?? null,
             updated_name: $m->updater?->username ?? $m->updater?->name ?? null,
             fund_name: $m->fund?->fund_name,
-            fund_code: $m->fund?->code,
             type: $m->type ?? 'difficult_circumstances',
             address: $m->address,
             tags: $m->relationLoaded('tags') ? $m->tags->map(fn ($t) => [
                 'id' => $t->id,
                 'name' => $t->name,
-                'code' => $t->code,
                 'slug' => $t->slug,
             ])->all() : null
         );

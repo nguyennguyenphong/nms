@@ -30,7 +30,6 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'tablet_type' => $entity->getTabletType(),
             'registrant_buddhist_id' => $entity->getRegistrantBuddhistId(),
             'subject_name' => $entity->getSubjectName(),
@@ -51,11 +50,11 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): MemorialTabletEntity
+    public function findById(int $id): MemorialTabletEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('MemorialTablet not found by code: '.$code);
+            throw new NotFoundException('MemorialTablet not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -63,7 +62,7 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
 
     public function update(MemorialTabletEntity $entity): MemorialTabletEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'tablet_type' => $entity->getTabletType(),
             'registrant_buddhist_id' => $entity->getRegistrantBuddhistId(),
@@ -85,9 +84,9 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('MemorialTablet with identifier not found');
         }
@@ -99,7 +98,6 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
     {
         return new MemorialTabletEntity(
             id: $m->id,
-            code: $m->code,
             tablet_type: $m->tablet_type,
             registrant_buddhist_id: $m->registrant_buddhist_id,
             subject_name: $m->subject_name,

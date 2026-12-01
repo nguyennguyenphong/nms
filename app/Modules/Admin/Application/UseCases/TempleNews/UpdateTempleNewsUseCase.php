@@ -13,9 +13,9 @@ class UpdateTempleNewsUseCase
         protected readonly TempleNewsService $service
     ) {}
 
-    public function execute(string $code, array $data): UpdateResult
+    public function execute(int $id, array $data): UpdateResult
     {
-        $dto = TempleNewsDTO::forUpdate($data, $code, Auth::id() ? (int) Auth::id() : null);
+        $dto = TempleNewsDTO::forUpdate($data, $id, Auth::id() ? (int) Auth::id() : null);
 
         return $this->service->update($dto);
     }

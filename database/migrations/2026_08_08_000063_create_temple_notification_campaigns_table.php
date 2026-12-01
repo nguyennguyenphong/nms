@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('temple_notification_campaigns')) {
             Schema::create('temple_notification_campaigns', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->unsignedBigInteger('notification_category_id');
                 $table->string('slug', 255)->nullable();
                 $table->string('title', 500);
@@ -40,7 +39,7 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['code', 'notification_category_id', 'template_id', 'status'], 'temple_notification_campaigns_idx');
+                $table->index(['notification_category_id', 'template_id', 'status'], 'temple_notification_campaigns_idx');
                 $table->foreign('notification_category_id', 'fk_tnc_category')->references('id')->on('temple_notification_categories')->onUpdate('cascade')->onDelete('restrict');
                 $table->foreign('template_id', 'fk_tnc_template')->references('id')->on('temple_notification_templates')->onUpdate('cascade')->onDelete('restrict');
             });

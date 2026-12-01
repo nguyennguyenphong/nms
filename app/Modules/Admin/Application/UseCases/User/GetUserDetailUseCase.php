@@ -14,8 +14,8 @@ class GetUserDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): UserEntity
+    public function execute(int $id): UserEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

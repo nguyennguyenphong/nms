@@ -14,11 +14,11 @@ interface TempleScriptureCategoryRepositoryInterface
 
     public function create(TempleScriptureCategoryEntity $entity): TempleScriptureCategoryEntity;
 
-    public function findByCode(string $code): TempleScriptureCategoryEntity;
+    public function findById(int $id): TempleScriptureCategoryEntity;
 
     public function update(TempleScriptureCategoryEntity $entity): TempleScriptureCategoryEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function findByDisplayOrder(int $displayOrder): ?TempleScriptureCategoryEntity;
 

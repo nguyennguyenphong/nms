@@ -29,7 +29,6 @@ class RoleService
 
         $updatedEntity = RoleEntity::update(
             id: $role->getId(),
-            code: $role->getCode(),
             role_name: $data['role_name'] ?? $role->getRoleName(),
             description: $data['description'] ?? $role->getDescription(),
             is_system: $data['is_system'] ?? $role->getIsSystem(),

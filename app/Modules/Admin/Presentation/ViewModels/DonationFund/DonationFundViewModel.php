@@ -11,7 +11,6 @@ class DonationFundViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?string $code,
         public readonly ?string $slug,
         public readonly ?string $fund_name,
         public readonly ?string $description,
@@ -27,16 +26,13 @@ class DonationFundViewModel implements JsonSerializable
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
-        public readonly ?string $created_code,
         public readonly ?string $updated_name,
-        public readonly ?string $updated_code
     ) {}
 
     public static function fromEntity($entity): self
     {
         return new self(
             id: $entity->getId(),
-            code: $entity->getCode(),
             slug: method_exists($entity, 'getSlug') ? $entity->getSlug() : null,
             fund_name: $entity->getFundName(),
             description: $entity->getDescription(),
@@ -52,9 +48,7 @@ class DonationFundViewModel implements JsonSerializable
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 
@@ -67,7 +61,7 @@ class DonationFundViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'code' => $this->code,
+            'id' => $this->id,
             'slug' => $this->slug,
             'fund_name' => $this->fund_name,
             'description' => $this->description,
@@ -82,15 +76,15 @@ class DonationFundViewModel implements JsonSerializable
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_name' => $this->created_name ?? '-',
-            'created_code' => $this->created_code,
+            'created_by' => $this->created_by,
             'updated_name' => $this->updated_name ?? '-',
-            'updated_code' => $this->updated_code,
+            'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->code ? route('admin.donation-fund.detail', $this->code) : null,
-            'delete_url' => $this->code ? route('admin.donation-fund.delete', $this->code) : null,
+            'detail_url' => $this->id ? route('admin.donation-fund.detail', $this->id) : null,
+            'delete_url' => $this->id ? route('admin.donation-fund.delete', $this->id) : null,
         ];
     }
 

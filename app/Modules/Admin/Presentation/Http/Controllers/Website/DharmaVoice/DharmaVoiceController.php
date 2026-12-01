@@ -96,10 +96,10 @@ class DharmaVoiceController extends Controller
         ]);
     }
 
-    public function detail(string $code): View|RedirectResponse
+    public function detail(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = DharmaVoiceViewModel::fromEntity($entity);
 
             $categories = $this->getAllCategoryUseCase->execute([], false, true);
@@ -133,9 +133,9 @@ class DharmaVoiceController extends Controller
         }
     }
 
-    public function show(string $code): View|RedirectResponse
+    public function show(int $id): View|RedirectResponse
     {
-        return $this->detail($code);
+        return $this->detail($id);
     }
 
     public function store(DharmaVoiceRequest $request): RedirectResponse
@@ -158,7 +158,7 @@ class DharmaVoiceController extends Controller
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
-                ->route('admin.dharma-voice.detail', $entity->getCode())
+                ->route('admin.dharma-voice.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Tạo bài pháp âm thành công.',
@@ -180,13 +180,13 @@ class DharmaVoiceController extends Controller
         }
     }
 
-    public function update(DharmaVoiceRequest $request, string $code): RedirectResponse
+    public function update(DharmaVoiceRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
         $existing = null;
         try {
-            $existing = $this->getDetailUseCase->execute($code);
+            $existing = $this->getDetailUseCase->execute($id);
         } catch (\Throwable $e) {
             // Handled downstream by updateUseCase if not found
         }
@@ -250,11 +250,11 @@ class DharmaVoiceController extends Controller
         }
 
         try {
-            $result = $this->updateUseCase->execute($code, $data);
+            $result = $this->updateUseCase->execute($id, $data);
 
             if (! $result->isDirty) {
                 return redirect()
-                    ->route('admin.dharma-voice.detail', $code)
+                    ->route('admin.dharma-voice.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -262,7 +262,7 @@ class DharmaVoiceController extends Controller
             }
 
             return redirect()
-                ->route('admin.dharma-voice.detail', $code)
+                ->route('admin.dharma-voice.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
                     'message' => 'Cập nhật bài pháp âm thành công.',
@@ -298,10 +298,10 @@ class DharmaVoiceController extends Controller
         }
     }
 
-    public function confirmDelete(string $code): View|RedirectResponse
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($code);
+            $entity = $this->getDetailUseCase->execute($id);
             $viewModel = DharmaVoiceViewModel::fromEntity($entity);
 
             return view('pages.admin.dharma-voice.delete', [
@@ -326,10 +326,10 @@ class DharmaVoiceController extends Controller
         }
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteUseCase->execute($code);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.dharma-voice.index')

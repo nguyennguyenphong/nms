@@ -33,9 +33,7 @@ class ContentSettingViewModel
         public readonly ?int $created_by = null,
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
-        public readonly ?string $created_code = null,
         public readonly ?string $updated_name = null,
-        public readonly ?string $updated_code = null
     ) {}
 
     public static function fromEntity($entity): ?self
@@ -71,9 +69,7 @@ class ContentSettingViewModel
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
-            created_code: $entity->getCreatedCode(),
             updated_name: $entity->getUpdatedName(),
-            updated_code: $entity->getUpdatedCode()
         );
     }
 
@@ -110,9 +106,7 @@ class ContentSettingViewModel
             created_by: $model->created_by,
             updated_by: $model->updated_by,
             created_name: $model->creator?->username ?? $model->creator?->name ?? null,
-            created_code: null,
             updated_name: $model->updater?->username ?? $model->updater?->name ?? null,
-            updated_code: null
         );
     }
 }

@@ -11,11 +11,11 @@ interface ActivityLogRepositoryInterface
 
     public function create(ActivityLogEntity $entity): ActivityLogEntity;
 
-    public function findByCode(string $code): ActivityLogEntity;
+    public function findById(int $id): ActivityLogEntity;
 
     public function update(ActivityLogEntity $entity): ActivityLogEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function save(array $data): void;
 }

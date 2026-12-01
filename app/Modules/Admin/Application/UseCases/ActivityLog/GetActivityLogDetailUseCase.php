@@ -14,8 +14,8 @@ class GetActivityLogDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): ActivityLogEntity
+    public function execute(int $id): ActivityLogEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

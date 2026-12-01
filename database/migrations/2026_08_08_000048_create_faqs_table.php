@@ -14,7 +14,6 @@ return new class extends Migration
         if (! Schema::hasTable('faqs')) {
             Schema::create('faqs', function (Blueprint $table) {
                 $table->id();
-                $table->string('code', 50)->unique();
                 $table->string('slug', 255)->nullable();
                 $table->string('category', 100)->nullable()->comment('e.g. visiting, donation, retreat, general');
                 $table->string('question', 500);

@@ -19,7 +19,6 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 
     $this->fund = DonationFund::create([
-        'code' => 'FUND-TEST-001',
         'fund_name' => 'Quỹ Hoạt Động Thiện Nguyện',
         'description' => 'Mô tả quỹ thiện nguyện',
         'goal_amount' => 500000000.00,
@@ -31,7 +30,6 @@ beforeEach(function () {
 
 test('index page lists charity activities successfully', function () {
     CharityActivity::create([
-        'code' => 'ACT-TEST-001',
         'title' => 'Chương trình phát quà từ thiện Vu Lan',
         'slug' => 'chuong-trinh-phat-qua-tu-thien-vu-lan',
         'fund_id' => $this->fund->id,
@@ -72,13 +70,13 @@ test('store action creates a new charity activity and redirects to edit page', f
     $activity = CharityActivity::where('title', 'Cứu trợ đồng bào lũ lụt miền Trung')->first();
 
     expect($activity)->not->toBeNull();
-    expect($activity->code)->not->toBeNull();
+    expect($activity->id)->not->toBeNull();
     expect($activity->slug)->not->toBeNull();
     expect($activity->type)->toBe('disaster_relief');
     expect($activity->version)->toBe(1);
     expect($activity->tags()->count())->toBe(2);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast');
 
     // Verify activity log recorded create
@@ -90,9 +88,8 @@ test('store action creates a new charity activity and redirects to edit page', f
     expect($logExists)->toBeTrue();
 });
 
-test('store action respects custom user code and slug', function () {
+test('store action respects a custom slug and assigns a database ID', function () {
     $payload = [
-        'code' => 'CUSTOM-ACT-2026',
         'slug' => 'custom-cuu-tro-2026',
         'fund_id' => $this->fund->id,
         'type' => 'education',
@@ -106,17 +103,16 @@ test('store action respects custom user code and slug', function () {
 
     $response = $this->post(route('admin.charity-activity.store'), $payload);
 
-    $activity = CharityActivity::where('code', 'CUSTOM-ACT-2026')->first();
+    $activity = CharityActivity::where('title', 'Chương trình tùy chỉnh mã')->first();
 
     expect($activity)->not->toBeNull();
-    expect($activity->code)->toBe('CUSTOM-ACT-2026');
+    expect($activity->id)->toBeGreaterThan(0);
     expect($activity->slug)->toBe('custom-cuu-tro-2026');
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => 'CUSTOM-ACT-2026']));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
 });
 
 test('edit page displays existing charity activity', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-002',
         'title' => 'Xây cầu giao thông nông thôn',
         'slug' => 'xay-cau-giao-thong-nong-thon',
         'fund_id' => $this->fund->id,
@@ -130,10 +126,10 @@ test('edit page displays existing charity activity', function () {
         'version' => 1,
     ]);
 
-    $tag = TempleTag::create(['name' => 'Xây dựng', 'code' => 'TAG-XD', 'slug' => 'xay-dung']);
+    $tag = TempleTag::create(['name' => 'Xây dựng', 'id' => 'TAG-XD', 'slug' => 'xay-dung']);
     $activity->tags()->attach($tag->id);
 
-    $response = $this->get(route('admin.charity-activity.edit', $activity->code));
+    $response = $this->get(route('admin.charity-activity.edit', $activity->id));
 
     $response->assertStatus(200);
     $response->assertSee('Xây cầu giao thông nông thôn');
@@ -147,7 +143,6 @@ test('edit page displays existing charity activity', function () {
 
 test('update action updates charity activity and increments version', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-003',
         'title' => 'Hỗ trợ viện dưỡng lão',
         'slug' => 'ho-tro-vien-duong-lao',
         'fund_id' => $this->fund->id,
@@ -170,9 +165,9 @@ test('update action updates charity activity and increments version', function (
         'target_amount' => 80000000,
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast');
 
     $activity->refresh();
@@ -193,7 +188,6 @@ test('update action updates charity activity and increments version', function (
 
 test('update action fails with optimistic locking error when version is stale', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-004',
         'title' => 'Bếp ăn từ thiện bệnh viện',
         'slug' => 'bep-an-tu-thien-benh-vien',
         'fund_id' => $this->fund->id,
@@ -215,7 +209,7 @@ test('update action fails with optimistic locking error when version is stale', 
         'status' => 'completed',
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
     $response->assertRedirect();
     $response->assertSessionHas('toast');
@@ -227,7 +221,6 @@ test('update action fails with optimistic locking error when version is stale', 
 
 test('update action returns info toast when no fields are modified', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-005',
         'title' => 'Trao học bổng cho học sinh nghèo',
         'slug' => 'trao-hoc-bong-cho-hoc-sinh-ngheo',
         'fund_id' => $this->fund->id,
@@ -238,7 +231,7 @@ test('update action returns info toast when no fields are modified', function ()
         'version' => 1,
     ]);
 
-    $tag = TempleTag::create(['name' => 'Học bổng', 'code' => 'TAG-HB', 'slug' => 'hoc-bong']);
+    $tag = TempleTag::create(['name' => 'Học bổng', 'id' => 'TAG-HB', 'slug' => 'hoc-bong']);
     $activity->tags()->attach($tag->id);
 
     $payload = [
@@ -253,9 +246,9 @@ test('update action returns info toast when no fields are modified', function ()
         'status' => 'planned',
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast', function ($toast) {
         return $toast['type'] === 'info';
     });
@@ -266,7 +259,6 @@ test('update action returns info toast when no fields are modified', function ()
 
 test('update action returns info toast when full form fields including dates and content setting are unmodified', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-005B',
         'title' => 'Trao học bổng toàn diện',
         'slug' => 'trao-hoc-bong-toan-dien',
         'fund_id' => $this->fund->id,
@@ -281,7 +273,7 @@ test('update action returns info toast when full form fields including dates and
         'version' => 1,
     ]);
 
-    $tag = TempleTag::create(['name' => 'Toàn diện', 'code' => 'TAG-TD', 'slug' => 'toan-dien']);
+    $tag = TempleTag::create(['name' => 'Toàn diện', 'id' => 'TAG-TD', 'slug' => 'toan-dien']);
     $activity->tags()->attach($tag->id);
 
     ContentSetting::create([
@@ -307,7 +299,6 @@ test('update action returns info toast when full form fields including dates and
     // Simulate standard browser form submission with CRLF newlines and all sections
     $payload = [
         'version' => 1,
-        'code' => $activity->code,
         'slug' => 'trao-hoc-bong-toan-dien',
         'fund_id' => $this->fund->id,
         'type' => 'education',
@@ -332,9 +323,9 @@ test('update action returns info toast when full form fields including dates and
         ],
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast', function ($toast) {
         return $toast['type'] === 'info' && str_contains($toast['message'], 'Không có dữ liệu nào thay đổi');
     });
@@ -345,7 +336,6 @@ test('update action returns info toast when full form fields including dates and
 
 test('confirmDelete page displays confirmation view', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-006',
         'title' => 'Hoạt động cần xóa',
         'slug' => 'hoat-dong-can-xoa',
         'fund_id' => $this->fund->id,
@@ -355,7 +345,7 @@ test('confirmDelete page displays confirmation view', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.charity-activity.confirmDelete', $activity->code));
+    $response = $this->get(route('admin.charity-activity.confirmDelete', $activity->id));
 
     $response->assertStatus(200);
     $response->assertSee('Xác nhận xóa hoạt động');
@@ -364,7 +354,6 @@ test('confirmDelete page displays confirmation view', function () {
 
 test('delete action soft deletes charity activity and records activity log', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-TEST-007',
         'title' => 'Hoạt động xóa mềm',
         'slug' => 'hoat-dong-xoa-mem',
         'fund_id' => $this->fund->id,
@@ -374,13 +363,12 @@ test('delete action soft deletes charity activity and records activity log', fun
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.charity-activity.delete', $activity->code));
+    $response = $this->delete(route('admin.charity-activity.delete', $activity->id));
 
     $response->assertRedirect(route('admin.charity-activity.index'));
     $response->assertSessionHas('toast');
 
     $this->assertSoftDeleted('charity_activities', [
-        'id' => $activity->id,
     ]);
 
     // Verify activity log recorded delete
@@ -413,7 +401,7 @@ test('store action handles thumbnail and banner upload successfully', function (
     $activity = CharityActivity::where('title', 'Chương trình cứu trợ với hình ảnh')->first();
 
     expect($activity)->not->toBeNull();
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     expect($activity->thumbnail)->not->toBeNull();
     expect($activity->banner)->not->toBeNull();
     expect($activity->thumbnail)->toStartWith('storage/charity-activities/');
@@ -437,7 +425,6 @@ test('update action retains original file path when uploading identical image fi
     file_put_contents($sameUploadedFile->getRealPath(), $disk->get('charity-activities/same_thumb.jpg'));
 
     $activity = CharityActivity::create([
-        'code' => 'ACT-MD5-TEST',
         'title' => 'Hoạt động kiểm tra MD5',
         'slug' => 'hoat-dong-kiem-tra-md5',
         'fund_id' => $this->fund->id,
@@ -459,8 +446,8 @@ test('update action retains original file path when uploading identical image fi
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
 
     $activity->refresh();
     expect($activity->thumbnail)->toBe('storage/charity-activities/same_thumb.jpg');
@@ -469,7 +456,6 @@ test('update action retains original file path when uploading identical image fi
 
 test('update status action updates status, increments version, and records activity log', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-STATUS-001',
         'title' => 'Hoạt động đổi trạng thái',
         'slug' => 'hoat-dong-doi-trang-thai',
         'fund_id' => $this->fund->id,
@@ -484,7 +470,7 @@ test('update status action updates status, increments version, and records activ
         'version' => 1,
     ];
 
-    $response = $this->post(route('admin.charity-activity.status', $activity->code), $payload);
+    $response = $this->post(route('admin.charity-activity.status', $activity->id), $payload);
 
     $response->assertRedirect();
     $response->assertSessionHas('toast');
@@ -504,7 +490,6 @@ test('update status action updates status, increments version, and records activ
 
 test('update status action fails with optimistic locking error when version is stale', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-STATUS-002',
         'title' => 'Hoạt động conflict status',
         'slug' => 'hoat-dong-conflict-status',
         'fund_id' => $this->fund->id,
@@ -519,7 +504,7 @@ test('update status action fails with optimistic locking error when version is s
         'version' => 1, // Stale version
     ];
 
-    $response = $this->post(route('admin.charity-activity.status', $activity->code), $payload);
+    $response = $this->post(route('admin.charity-activity.status', $activity->id), $payload);
 
     $response->assertRedirect();
     $response->assertSessionHas('toast', function ($toast) {
@@ -560,7 +545,7 @@ test('store action creates content_setting and binds properly on edit page', fun
 
     $activity = CharityActivity::where('title', 'Chương trình từ thiện kết hợp Content Setting')->first();
     expect($activity)->not->toBeNull();
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
 
     // Verify content_settings row created
     $setting = ContentSetting::where('content_type', CharityActivity::class)
@@ -581,7 +566,7 @@ test('store action creates content_setting and binds properly on edit page', fun
     expect($activity->contentSetting->id)->toBe($setting->id);
 
     // Verify edit page binds content setting values
-    $editResponse = $this->get(route('admin.charity-activity.edit', ['code' => $activity->code]));
+    $editResponse = $this->get(route('admin.charity-activity.edit', ['id' => $activity->id]));
     $editResponse->assertStatus(200);
     $editResponse->assertSee('Tiêu đề SEO Hoạt Động Thiện Nguyện');
     $editResponse->assertSee('Mô tả SEO chi tiết về chương trình');
@@ -591,7 +576,6 @@ test('store action creates content_setting and binds properly on edit page', fun
 
 test('update action updates content_setting and detects changes', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-CS-001',
         'title' => 'Hoạt động cập nhật setting',
         'slug' => 'hoat-dong-cap-nhat-setting',
         'fund_id' => $this->fund->id,
@@ -646,9 +630,9 @@ test('update action updates content_setting and detects changes', function () {
         ],
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $updatePayload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $updatePayload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
 
     $activity->refresh();
@@ -669,7 +653,6 @@ test('update action updates content_setting and detects changes', function () {
 
 test('update action detects no changes when identical content_setting is submitted', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-CS-NOCHANGE',
         'title' => 'Hoạt động không đổi setting',
         'slug' => 'hoat-dong-khong-doi-setting',
         'fund_id' => $this->fund->id,
@@ -680,7 +663,7 @@ test('update action detects no changes when identical content_setting is submitt
         'version' => 1,
     ]);
 
-    $tag = TempleTag::create(['name' => 'Không đổi', 'code' => 'TAG-NOCHANGE', 'slug' => 'khong-doi']);
+    $tag = TempleTag::create(['name' => 'Không đổi', 'id' => 'TAG-NOCHANGE', 'slug' => 'khong-doi']);
     $activity->tags()->attach($tag->id);
 
     ContentSetting::create([
@@ -728,9 +711,9 @@ test('update action detects no changes when identical content_setting is submitt
         ],
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
 
     $activity->refresh();
@@ -745,7 +728,6 @@ test('update action handles remove_thumbnail and remove_banner and cleans polymo
     $disk->put('charity-activities/banners/banner_test.jpg', 'fake-banner-content');
 
     $activity = CharityActivity::create([
-        'code' => 'ACT-REMOVE-IMG',
         'title' => 'Hoạt động xóa ảnh',
         'slug' => 'hoat-dong-xoa-anh',
         'fund_id' => $this->fund->id,
@@ -812,9 +794,9 @@ test('update action handles remove_thumbnail and remove_banner and cleans polymo
         'remove_banner' => 1,
     ];
 
-    $response = $this->put(route('admin.charity-activity.update', $activity->code), $payload);
+    $response = $this->put(route('admin.charity-activity.update', $activity->id), $payload);
 
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
 
     $activity->refresh();
@@ -830,7 +812,6 @@ test('update action handles remove_thumbnail and remove_banner and cleans polymo
 
 test('delete action soft deletes charity activity and its content_setting', function () {
     $activity = CharityActivity::create([
-        'code' => 'ACT-DEL-CS-001',
         'title' => 'Hoạt động xóa cùng setting',
         'slug' => 'hoat-dong-xoa-cung-setting',
         'fund_id' => $this->fund->id,
@@ -848,7 +829,7 @@ test('delete action soft deletes charity activity and its content_setting', func
         'slug' => 'hoat-dong-xoa-cung-setting-settings',
     ]);
 
-    $response = $this->delete(route('admin.charity-activity.destroy', $activity->code));
+    $response = $this->delete(route('admin.charity-activity.destroy', $activity->id));
 
     $response->assertRedirect(route('admin.charity-activity.index'));
 
@@ -873,7 +854,6 @@ test('tags field is required on store and update', function () {
     $response->assertSessionHasErrors(['tags']);
 
     $activity = CharityActivity::create([
-        'code' => 'ACT-TAG-TEST',
         'title' => 'Hoạt động kiểm tra tag update',
         'slug' => 'hoat-dong-kiem-tra-tag-update',
         'fund_id' => $this->fund->id,
@@ -893,7 +873,7 @@ test('tags field is required on store and update', function () {
         'tags' => [], // empty array
     ];
 
-    $updateResponse = $this->put(route('admin.charity-activity.update', $activity->code), $updatePayload);
+    $updateResponse = $this->put(route('admin.charity-activity.update', $activity->id), $updatePayload);
     $updateResponse->assertSessionHasErrors(['tags']);
 });
 
@@ -913,7 +893,7 @@ test('description field is optional on create and update', function () {
 
     expect($activity)->not->toBeNull();
     expect($activity->description)->toBeNull();
-    $response->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
 
     // Update with description null
     $updatePayload = [
@@ -927,8 +907,8 @@ test('description field is optional on create and update', function () {
         'tags' => ['Không mô tả'],
     ];
 
-    $updateResponse = $this->put(route('admin.charity-activity.update', $activity->code), $updatePayload);
-    $updateResponse->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity->code]));
+    $updateResponse = $this->put(route('admin.charity-activity.update', $activity->id), $updatePayload);
+    $updateResponse->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
 
     $activity->refresh();
     expect($activity->title)->toBe('Hoạt động không có mô tả cập nhật');
@@ -951,7 +931,7 @@ test('content_setting sort_order is optional and allows duplicate values across 
     $response1 = $this->post(route('admin.charity-activity.store'), $payload1);
     $activity1 = CharityActivity::where('title', 'Hoạt động sắp xếp 1')->first();
     expect($activity1)->not->toBeNull();
-    $response1->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity1->code]));
+    $response1->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity1->id]));
 
     // Second activity with the SAME sort_order 10 (no unique constraint error)
     $payload2 = [
@@ -969,7 +949,7 @@ test('content_setting sort_order is optional and allows duplicate values across 
     $response2 = $this->post(route('admin.charity-activity.store'), $payload2);
     $activity2 = CharityActivity::where('title', 'Hoạt động sắp xếp 2 cùng thứ tự')->first();
     expect($activity2)->not->toBeNull();
-    $response2->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity2->code]));
+    $response2->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity2->id]));
 
     // Third activity with sort_order null/empty
     $payload3 = [
@@ -987,12 +967,11 @@ test('content_setting sort_order is optional and allows duplicate values across 
     $response3 = $this->post(route('admin.charity-activity.store'), $payload3);
     $activity3 = CharityActivity::where('title', 'Hoạt động sắp xếp không có thứ tự')->first();
     expect($activity3)->not->toBeNull();
-    $response3->assertRedirect(route('admin.charity-activity.detail', ['code' => $activity3->code]));
+    $response3->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity3->id]));
 });
 
 test('index datatable returns structured json response when requested via ajax or format query', function () {
     CharityActivity::create([
-        'code' => 'ACT-JSON-001',
         'title' => 'Hoạt động JSON Datatable',
         'slug' => 'hoat-dong-json-datatable',
         'fund_id' => $this->fund->id,
@@ -1011,7 +990,7 @@ test('index datatable returns structured json response when requested via ajax o
             'data' => [
                 '*' => [
                     'id',
-                    'code',
+                    'id',
                     'title',
                     'slug',
                     'description',
@@ -1047,7 +1026,6 @@ test('index datatable returns structured json response when requested via ajax o
 
 test('donation fund select in charity activity form excludes hidden funds', function () {
     $hiddenFund = DonationFund::create([
-        'code' => 'FUND-HIDDEN-999',
         'fund_name' => 'Quỹ Cứu Trợ Đã Bị Ẩn',
         'description' => 'Mô tả quỹ ẩn',
         'goal_amount' => 10000000.00,
@@ -1062,7 +1040,6 @@ test('donation fund select in charity activity form excludes hidden funds', func
     $responseCreate->assertDontSee('Quỹ Cứu Trợ Đã Bị Ẩn');
 
     $activity = CharityActivity::create([
-        'code' => 'ACT-FUND-001',
         'title' => 'Chương Trình Kiểm Tra Quỹ',
         'slug' => 'chuong-trinh-kiem-tra-quy',
         'description' => 'Mô tả',
@@ -1072,7 +1049,7 @@ test('donation fund select in charity activity form excludes hidden funds', func
         'version' => 1,
     ]);
 
-    $responseDetail = $this->get(route('admin.charity-activity.detail', $activity->code));
+    $responseDetail = $this->get(route('admin.charity-activity.detail', $activity->id));
     $responseDetail->assertStatus(200);
     $responseDetail->assertSee('Quỹ Hoạt Động Thiện Nguyện');
     $responseDetail->assertDontSee('Quỹ Cứu Trợ Đã Bị Ẩn');

@@ -63,9 +63,9 @@ class TempleAchievementController extends Controller
         ]);
     }
 
-    public function show(string $code)
+    public function show(int $id)
     {
-        $entity = $this->getDetailUseCase->execute($code);
+        $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleAchievementViewModel::fromEntity($entity);
 
         return view('pages.admin.temple-achievement.show', [
@@ -73,13 +73,13 @@ class TempleAchievementController extends Controller
         ]);
     }
 
-    public function update(TempleAchievementRequest $request, string $code): RedirectResponse
+    public function update(TempleAchievementRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
         if ($request->hasFile('achievement_image')) {
             $data['achievement_image'] = MediaStorage::store($request->file('achievement_image'), 'uploads');
         }
-        $this->updateUseCase->execute($code, $data);
+        $this->updateUseCase->execute($id, $data);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',
@@ -87,9 +87,9 @@ class TempleAchievementController extends Controller
         ]);
     }
 
-    public function destroy(string $code): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        $this->deleteUseCase->execute($code);
+        $this->deleteUseCase->execute($id);
 
         return redirect()->back()->with('toast', [
             'type' => 'success',

@@ -13,7 +13,6 @@ class Page extends Model
     protected $table = 'pages';
 
     protected $fillable = [
-        'code',
         'title',
         'slug',
         'content',

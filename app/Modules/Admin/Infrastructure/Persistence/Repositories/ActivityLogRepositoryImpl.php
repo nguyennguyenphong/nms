@@ -31,7 +31,6 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
     public function create(ActivityLogEntity $entity): ActivityLogEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'user_id' => $entity->getUserId(),
             'action' => $entity->getAction(),
             'model_type' => $entity->getModelType(),
@@ -49,11 +48,11 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): ActivityLogEntity
+    public function findById(int $id): ActivityLogEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('ActivityLog not found by code: '.$code);
+            throw new NotFoundException('ActivityLog not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -61,7 +60,7 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
 
     public function update(ActivityLogEntity $entity): ActivityLogEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'user_id' => $entity->getUserId(),
             'action' => $entity->getAction(),
@@ -81,9 +80,9 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('ActivityLog with identifier not found');
         }
@@ -94,7 +93,6 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
     public function save(array $data): void
     {
         $this->model->create([
-            'code' => $data['code'] ?? (string) Str::uuid7(),
             'user_id' => $data['user_id'] ?? null,
             'action' => $data['action'] ?? 'unknown',
             'model_type' => $data['model_type'] ?? $data['loggable_type'] ?? null,
@@ -114,7 +112,6 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
     {
         return new ActivityLogEntity(
             id: $m->id,
-            code: $m->code,
             user_id: $m->user_id,
             action: $m->action,
             model_type: $m->model_type,

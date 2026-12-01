@@ -15,7 +15,6 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $user_id
- * @property string $code
  * @property string|null $dharma_name
  * @property string $full_name
  * @property Carbon|null $date_of_birth
@@ -55,7 +54,6 @@ class Buddhist extends Model
      */
     protected $fillable = [
         'user_id',
-        'code',
         'dharma_name',
         'full_name',
         'date_of_birth',

@@ -30,7 +30,6 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
     public function create(TempleNotificationLogEntity $entity): TempleNotificationLogEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode(),
             'campaign_id' => $entity->getCampaignId(),
             'subscriber_id' => $entity->getSubscriberId(),
             'recipient_email' => $entity->getRecipientEmail(),
@@ -51,11 +50,11 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleNotificationLogEntity
+    public function findById(int $id): TempleNotificationLogEntity
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationLog not found by code: '.$code);
+            throw new NotFoundException('TempleNotificationLog not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -63,7 +62,7 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
 
     public function update(TempleNotificationLogEntity $entity): TempleNotificationLogEntity
     {
-        $model = $this->model->query()->where('code', $entity->getCode())->firstOrFail();
+        $model = $this->model->query()->where('id', $entity->getId())->firstOrFail();
         $model->fill([
             'campaign_id' => $entity->getCampaignId(),
             'subscriber_id' => $entity->getSubscriberId(),
@@ -86,9 +85,9 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
         return $this->mapToEntity($model);
     }
 
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $affectedRows = $this->model->query()->where('code', $code)->delete();
+        $affectedRows = $this->model->query()->where('id', $id)->delete();
         if ($affectedRows === 0) {
             throw new NotFoundException('TempleNotificationLog with identifier not found');
         }
@@ -100,7 +99,6 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
     {
         return new TempleNotificationLogEntity(
             id: $m->id,
-            code: $m->code,
             campaign_id: $m->campaign_id,
             subscriber_id: $m->subscriber_id,
             recipient_email: $m->recipient_email,

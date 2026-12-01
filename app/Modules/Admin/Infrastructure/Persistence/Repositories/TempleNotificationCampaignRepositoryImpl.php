@@ -34,7 +34,6 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
     public function create(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity
     {
         $model = $this->model->create([
-            'code' => $entity->getCode() ?: null,
             'notification_category_id' => $entity->getNotificationCategoryId(),
             'template_id' => $entity->getTemplateId(),
             'title' => $entity->getTitle(),
@@ -60,15 +59,15 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         return $this->mapToEntity($model);
     }
 
-    public function findByCode(string $code): TempleNotificationCampaignEntity
+    public function findById(int $id): TempleNotificationCampaignEntity
     {
         $model = $this->model->query()
             ->with(['category', 'template', 'creator', 'updater'])
-            ->where('code', $code)
+            ->where('id', $id)
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$code);
+            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -83,11 +82,11 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
     public function update(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity
     {
         $model = $this->model->query()
-            ->where('code', $entity->getCode())
+            ->where('id', $entity->getId())
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$entity->getCode());
+            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;
@@ -128,12 +127,12 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
      *
      * @throws NotFoundException
      */
-    public function delete(string $code): bool
+    public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('code', $code)->first();
+        $model = $this->model->query()->where('id', $id)->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCampaign with identifier not found: '.$code);
+            throw new NotFoundException('TempleNotificationCampaign with identifier not found: '.$id);
         }
 
         return (bool) $model->delete();
@@ -148,7 +147,12 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
             $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
             $search = '%'.$escapedSearch.'%';
             $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where('code', 'like', $search)
+                $q->where(function ($idQuery) use ($search): void {
+                    $searchId = trim((string) $search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                })
                     ->orWhere('title', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('description', 'like', $search)
@@ -160,21 +164,41 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
                     ->orWhere('created_at', 'like', $search)
                     ->orWhere('updated_at', 'like', $search)
                     ->orWhereHas('category', function ($categoryQuery) use ($search) {
-                        $categoryQuery->where('code', 'like', $search)
+                        $categoryQuery->where(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                             ->orWhere('notification_category_name', 'like', $search);
                     })
                     ->orWhereHas('template', function ($templateQuery) use ($search) {
-                        $templateQuery->where('code', 'like', $search)
+                        $templateQuery->where(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                             ->orWhere('name', 'like', $search);
                     })
                     ->orWhereHas('creator', function ($userQuery) use ($search) {
-                        $userQuery->where('code', 'like', $search)
+                        $userQuery->where(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                             ->orWhere('username', 'like', $search)
                             ->orWhere('email', 'like', $search)
                             ->orWhere('phone', 'like', $search);
                     })
                     ->orWhereHas('updater', function ($userQuery) use ($search) {
-                        $userQuery->where('code', 'like', $search)
+                        $userQuery->where(function ($idQuery) use ($search): void {
+                            $searchId = trim((string) $search, '%');
+                            if (is_numeric($searchId)) {
+                                $idQuery->where('id', (int) $searchId);
+                            }
+                        })
                             ->orWhere('username', 'like', $search)
                             ->orWhere('email', 'like', $search)
                             ->orWhere('phone', 'like', $search);
@@ -230,7 +254,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'code', 'title', 'channel', 'status', 'created_at', 'updated_at',
+            'id', 'id', 'title', 'channel', 'status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -267,7 +291,6 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
     {
         return new TempleNotificationCampaignEntity(
             id: $m->id,
-            code: $m->code,
             notification_category_id: $m->notification_category_id,
             template_id: $m->template_id,
             title: $m->title,
@@ -295,8 +318,6 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
             updated_by: $m->updated_by,
             created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
             updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            created_code: $m->creator?->code ?? null,
-            updated_code: $m->updater?->code ?? null,
             category_name: $m->category?->notification_category_name ?? null,
             template_title: $m->template?->name ?? null
         );

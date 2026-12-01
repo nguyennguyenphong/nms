@@ -12,11 +12,11 @@ interface EmailSubscriberRepositoryInterface
 
     public function create(EmailSubscriberEntity $entity): EmailSubscriberEntity;
 
-    public function findByCode(string $code): EmailSubscriberEntity;
+    public function findById(int $id): EmailSubscriberEntity;
 
     public function update(EmailSubscriberEntity $entity): EmailSubscriberEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

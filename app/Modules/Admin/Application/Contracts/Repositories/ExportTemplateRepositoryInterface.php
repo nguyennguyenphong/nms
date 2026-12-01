@@ -11,11 +11,11 @@ interface ExportTemplateRepositoryInterface
 
     public function create(ExportTemplateEntity $entity): ExportTemplateEntity;
 
-    public function findByCode(string $code): ExportTemplateEntity;
+    public function findById(int $id): ExportTemplateEntity;
 
     public function update(ExportTemplateEntity $entity): ExportTemplateEntity;
 
-    public function delete(string $code): bool;
+    public function delete(int $id): bool;
 
     public function getPaginated(array $filters): LengthAwarePaginator;
 

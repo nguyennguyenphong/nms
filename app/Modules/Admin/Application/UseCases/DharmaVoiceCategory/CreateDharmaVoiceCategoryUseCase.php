@@ -20,7 +20,6 @@ class CreateDharmaVoiceCategoryUseCase
         $userId = Auth::guard('admin')->id() ?? Auth::id();
 
         $entity = DharmaVoiceCategoryEntity::create(
-            code: ! empty($data['code']) ? $data['code'] : null,
             dharma_category_name: $data['dharma_category_name'] ?? '',
             slug: ! empty($data['slug']) ? $data['slug'] : null,
             description: $data['description'] ?? null,

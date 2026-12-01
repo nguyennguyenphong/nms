@@ -15,12 +15,11 @@ class UpdateEventRegistrationUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code, array $data): EventRegistrationEntity
+    public function execute(int $id, array $data): EventRegistrationEntity
     {
-        $existing = $this->service->findByCode($code);
+        $existing = $this->service->findById($id);
         $entity = EventRegistrationEntity::update(
             id: $existing->getId(),
-            code: $existing->getCode(),
             registrable_type: isset($data['registrable_type']) ? $data['registrable_type'] : $existing->getRegistrableType(),
             registrable_id: isset($data['registrable_id']) ? $data['registrable_id'] : $existing->getRegistrableId(),
             buddhist_id: isset($data['buddhist_id']) ? $data['buddhist_id'] : $existing->getBuddhistId(),

@@ -14,8 +14,8 @@ class GetPageDetailUseCase
         $this->service = $service;
     }
 
-    public function execute(string $code): PageEntity
+    public function execute(int $id): PageEntity
     {
-        return $this->service->findByCode($code);
+        return $this->service->findById($id);
     }
 }

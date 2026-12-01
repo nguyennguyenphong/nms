@@ -16,7 +16,6 @@ beforeEach(function () {
 
 test('index page lists scripture categories successfully', function () {
     TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-001',
         'slug' => 'kinh-tang-nikaya',
         'scripture_category_name' => 'Kinh Tạng Nikaya',
         'description' => 'Mô tả bộ kinh tạng Nikaya',
@@ -34,7 +33,6 @@ test('index page lists scripture categories successfully', function () {
 
 test('index returns json datatable response when requested via ajax or query format=json', function () {
     TempleScriptureCategory::create([
-        'code' => 'TSC-AJAX-001',
         'slug' => 'kinh-dai-thua',
         'scripture_category_name' => 'Kinh Đại Thừa',
         'description' => 'Các kinh điển Đại thừa Phật giáo',
@@ -76,13 +74,13 @@ test('store action creates a new scripture category and records audit observer',
     $category = TempleScriptureCategory::where('scripture_category_name', 'Kinh Hoa Nghiêm')->first();
 
     expect($category)->not->toBeNull();
-    expect($category->code)->not->toBeNull();
-    expect(Str::isUuid($category->code))->toBeFalse();
+    expect($category->id)->not->toBeNull();
+    expect(Str::isUuid($category->id))->toBeFalse();
     expect($category->slug)->toBe('kinh-hoa-nghiem');
     expect($category->display_order)->toBe(5);
     expect($category->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->id));
 
     // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
@@ -105,7 +103,6 @@ test('store action validates required fields', function () {
 
 test('store action auto increments display_order when left empty', function () {
     TempleScriptureCategory::create([
-        'code' => 'TSC-EXIST-001',
         'slug' => 'danh-muc-co-san',
         'scripture_category_name' => 'Danh Mục Có Sẵn',
         'display_order' => 10,
@@ -125,12 +122,11 @@ test('store action auto increments display_order when left empty', function () {
 
     expect($category)->not->toBeNull();
     expect($category->display_order)->toBe(11);
-    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->id));
 });
 
 test('store and update action allow duplicate display_order without error', function () {
     TempleScriptureCategory::create([
-        'code' => 'TSC-EXIST-002',
         'slug' => 'danh-muc-trung-thu-tu',
         'scripture_category_name' => 'Danh Mục Trùng Thứ Tự',
         'display_order' => 8,
@@ -150,12 +146,11 @@ test('store and update action allow duplicate display_order without error', func
 
     expect($newCategory)->not->toBeNull();
     expect($newCategory->display_order)->toBe(8);
-    $response->assertRedirect(route('admin.temple-scripture-category.detail', $newCategory->code));
+    $response->assertRedirect(route('admin.temple-scripture-category.detail', $newCategory->id));
 });
 
 test('detail page renders successfully via get request', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-002',
         'slug' => 'kinh-trung-bo',
         'scripture_category_name' => 'Kinh Trung Bộ',
         'description' => 'Mô tả kinh Trung Bộ',
@@ -164,7 +159,7 @@ test('detail page renders successfully via get request', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-scripture-category.detail', $category->code));
+    $response = $this->get(route('admin.temple-scripture-category.detail', $category->id));
     $response->assertStatus(200);
     $response->assertSee('Kinh Trung Bộ');
     $response->assertSee('TSC-TEST-002');
@@ -174,7 +169,6 @@ test('detail page renders successfully via get request', function () {
 
 test('update action modifies category and records audit observer', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-003',
         'slug' => 'kinh-truong-bo-goc',
         'scripture_category_name' => 'Kinh Trường Bộ Gốc',
         'description' => 'Mô tả ban đầu',
@@ -192,7 +186,7 @@ test('update action modifies category and records audit observer', function () {
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-scripture-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-scripture-category.update', $category->id), $payload);
 
     $category->refresh();
 
@@ -202,7 +196,7 @@ test('update action modifies category and records audit observer', function () {
     expect($category->display_order)->toBe(4);
     expect($category->version)->toBe(2);
 
-    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->id));
 
     // Verify activity log recorded update
     $logExists = ActivityLog::where('action', 'update')
@@ -215,7 +209,6 @@ test('update action modifies category and records audit observer', function () {
 
 test('update action returns info toast when no fields are modified', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-004',
         'slug' => 'kinh-tuong-ung',
         'scripture_category_name' => 'Kinh Tương Ưng',
         'description' => 'Mô tả không đổi',
@@ -233,12 +226,12 @@ test('update action returns info toast when no fields are modified', function ()
         'version' => 1,
     ];
 
-    $response = $this->put(route('admin.temple-scripture-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-scripture-category.update', $category->id), $payload);
 
     $category->refresh();
     expect($category->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->code));
+    $response->assertRedirect(route('admin.temple-scripture-category.detail', $category->id));
     $response->assertSessionHas('toast', [
         'type' => 'info',
         'message' => 'Không có dữ liệu nào thay đổi.',
@@ -247,7 +240,6 @@ test('update action returns info toast when no fields are modified', function ()
 
 test('update action fails with concurrency exception when version is mismatched', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-005',
         'slug' => 'kinh-tang-chi',
         'scripture_category_name' => 'Kinh Tăng Chi',
         'description' => 'Mô tả',
@@ -265,7 +257,7 @@ test('update action fails with concurrency exception when version is mismatched'
         'version' => 1, // Mismatched version
     ];
 
-    $response = $this->put(route('admin.temple-scripture-category.update', $category->code), $payload);
+    $response = $this->put(route('admin.temple-scripture-category.update', $category->id), $payload);
 
     $category->refresh();
     expect($category->version)->toBe(2);
@@ -280,7 +272,6 @@ test('update action fails with concurrency exception when version is mismatched'
 
 test('confirm delete page renders successfully with confirmation warning', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-006',
         'slug' => 'kinh-tieu-bo',
         'scripture_category_name' => 'Kinh Tiểu Bộ',
         'description' => 'Mô tả',
@@ -289,7 +280,7 @@ test('confirm delete page renders successfully with confirmation warning', funct
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-scripture-category.confirmDelete', $category->code));
+    $response = $this->get(route('admin.temple-scripture-category.confirmDelete', $category->id));
 
     $response->assertStatus(200);
     $response->assertSee('Kinh Tiểu Bộ');
@@ -299,7 +290,6 @@ test('confirm delete page renders successfully with confirmation warning', funct
 
 test('delete action soft deletes category and unlinks child categories and records audit observer', function () {
     $category = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-007',
         'slug' => 'danh-muc-xoa',
         'scripture_category_name' => 'Danh Mục Chuẩn Bị Xóa',
         'description' => 'Mô tả',
@@ -309,7 +299,6 @@ test('delete action soft deletes category and unlinks child categories and recor
     ]);
 
     $childCategory = TempleScriptureCategory::create([
-        'code' => 'TSC-TEST-007-CHILD',
         'parent_id' => $category->id,
         'slug' => 'danh-muc-con',
         'scripture_category_name' => 'Danh Mục Con',
@@ -318,7 +307,7 @@ test('delete action soft deletes category and unlinks child categories and recor
         'version' => 1,
     ]);
 
-    $response = $this->delete(route('admin.temple-scripture-category.delete', $category->code));
+    $response = $this->delete(route('admin.temple-scripture-category.delete', $category->id));
 
     $category->refresh();
     expect($category->deleted_at)->not->toBeNull();
