@@ -35,9 +35,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $adminUser = $request->user('admin');
+
         return [
             ...parent::share($request),
-            //
+            'admin' => [
+                'user' => $adminUser ? [
+                    'username' => $adminUser->username,
+                    'email' => $adminUser->email,
+                ] : null,
+                'routes' => [
+                    'dashboard' => route('admin.dashboard.index'),
+                    'news' => route('admin.temple-news.index'),
+                    'newsCreate' => route('admin.temple-news.create'),
+                    'events' => route('admin.temple-event.index'),
+                    'retreats' => route('admin.retreat.index'),
+                    'logout' => route('admin.auth.logout'),
+                ],
+            ],
+            'flash' => [
+                'toast' => fn () => $request->session()->get('toast'),
+            ],
         ];
     }
 }

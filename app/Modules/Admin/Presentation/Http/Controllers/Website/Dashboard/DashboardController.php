@@ -6,21 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
 use App\Modules\Admin\Application\Services\Comment\CommentService;
-use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
-use App\Modules\Admin\Application\Services\MemorialTablet\MemorialTabletService;
 use App\Modules\Admin\Application\Services\Monastic\MonasticService;
-use App\Modules\Admin\Application\Services\PrayerRequest\PrayerRequestService;
 use App\Modules\Admin\Application\Services\Retreat\RetreatService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Application\Services\TempleMedia\TempleMediaService;
 use App\Modules\Admin\Application\Services\TempleNews\TempleNewsService;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
 use App\Modules\Admin\Application\Services\User\UserService;
-use App\Modules\Admin\Application\Services\VolunteerTeam\VolunteerTeamService;
+use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Class DashboardController
@@ -42,19 +40,13 @@ class DashboardController extends Controller
         protected CommentService $commentService,
         protected TempleMediaService $templeMediaService,
         protected UserService $userService,
-        protected ActivityLogService $activityLogService,
-        protected DonationFundService $donationFundService,
-        protected PrayerRequestService $prayerRequestService,
-        protected MemorialTabletService $memorialTabletService,
-        protected VolunteerTeamService $volunteerTeamService
+        protected ActivityLogService $activityLogService
     ) {}
 
     /**
-     * Render the admin dashboard view with comprehensive news metrics, charts, and editorial workflows.
-     *
-     * @return View
+     * Render the admin dashboard with current temple and editorial metrics.
      */
-    public function index()
+    public function index(): Response
     {
         // 1. Fetch Core News & Editorial Data
         $allNews = $this->templeNewsService->getAll();
@@ -103,32 +95,16 @@ class DashboardController extends Controller
         $totalCategories = count($categories);
 
         // Build category distribution data for Donut Chart
-        $categoryChartLabels = [];
-        $categoryChartSeries = [];
         $categoryStats = [];
 
         if (! empty($rawCategoryCounts)) {
             arsort($rawCategoryCounts);
             foreach ($rawCategoryCounts as $catName => $count) {
                 $percent = $totalNews > 0 ? round(($count / $totalNews) * 100, 1) : 0;
-                $categoryChartLabels[] = $catName;
-                $categoryChartSeries[] = (int) $count;
                 $categoryStats[] = [
                     'name' => $catName,
                     'count' => $count,
                     'percent' => $percent,
-                ];
-            }
-        } else {
-            // Sensible defaults if news database is fresh
-            $defaultCategories = ['Tin Phật sự', 'Hoạt động Từ thiện', 'Phật học & Đời sống', 'Pháp âm - Giảng kinh', 'Thông báo Tự viện'];
-            foreach ($defaultCategories as $catName) {
-                $categoryChartLabels[] = $catName;
-                $categoryChartSeries[] = 0;
-                $categoryStats[] = [
-                    'name' => $catName,
-                    'count' => 0,
-                    'percent' => 0,
                 ];
             }
         }
@@ -142,8 +118,6 @@ class DashboardController extends Controller
                 $pendingCommentsCount++;
             }
         }
-        $recentComments = array_slice($allComments, 0, 5);
-
         // 5. Media Assets
         $allMedia = $this->templeMediaService->getAll();
         $totalMedia = count($allMedia);
@@ -187,54 +161,12 @@ class DashboardController extends Controller
             }
         }
 
-        // 8. Donation funds
-        $donationFunds = $this->donationFundService->getPaginated([
-            'per_page' => 4,
-        ]);
-
-        // 9. Other temple metrics
-        $totalPrayerRequests = count($this->prayerRequestService->getAll());
-        $totalMemorialTablets = count($this->memorialTabletService->getAll());
-        $totalVolunteerTeams = count($this->volunteerTeamService->getAll());
-
-        // 10. User & Buddhist registration statistics
+        // 8. User & Buddhist registration statistics
         $allUsers = $this->userService->getAll();
-        $userRegistrationData = $this->computeUserRegistrationChartData($allUsers, $rawBuddhists = $this->buddhistService->getAll());
+        $rawBuddhists = $this->buddhistService->getAll();
+        $userRegistrationData = $this->computeUserRegistrationChartData($allUsers, $rawBuddhists);
 
-        // 11. Member ratio statistics
-        $memberRatioData = [
-            'labels' => ['Phật tử quy y', 'Tăng chúng', 'Tình nguyện viên', 'Độc giả nhận tin'],
-            'series' => [(int) $totalBuddhists, (int) $totalMonastics, (int) $totalVolunteerTeams, (int) $totalSubscribers],
-            'total' => (int) $totalBuddhists + (int) $totalMonastics + (int) $totalVolunteerTeams + (int) $totalSubscribers,
-            'details' => [
-                [
-                    'label' => 'Phật tử quy y',
-                    'count' => (int) $totalBuddhists,
-                    'color' => '#206bc4',
-                    'icon' => 'bi-people',
-                ],
-                [
-                    'label' => 'Tăng chúng',
-                    'count' => (int) $totalMonastics,
-                    'color' => '#2fb344',
-                    'icon' => 'bi-person-workspace',
-                ],
-                [
-                    'label' => 'Tình nguyện viên',
-                    'count' => (int) $totalVolunteerTeams,
-                    'color' => '#f59e0b',
-                    'icon' => 'bi-heart-pulse',
-                ],
-                [
-                    'label' => 'Độc giả nhận tin',
-                    'count' => (int) $totalSubscribers,
-                    'color' => '#06b6d4',
-                    'icon' => 'bi-envelope-check',
-                ],
-            ],
-        ];
-
-        // 12. Build Recent Activities feed
+        // 9. Build Recent Activities feed
         $activities = [];
 
         try {
@@ -315,45 +247,46 @@ class DashboardController extends Controller
             return $item;
         }, array_slice($activities, 0, 15));
 
-        return view('pages.admin.dashboard.index', [
-            // Core News metrics
-            'totalNews' => $totalNews,
-            'publishedNewsCount' => $publishedNewsCount,
-            'draftNewsCount' => $draftNewsCount,
-            'totalNewsViews' => $totalNewsViews,
-            'avgViews' => $avgViews,
-            'totalShares' => $totalShares,
-            'totalLikes' => $totalLikes,
-            'topViewedNews' => $topViewedNews,
-            'top10News' => $topViewedNews,
-            'latestNews' => $latestNews,
-            // Categories
-            'totalCategories' => $totalCategories,
+        $toNewsRow = static fn (TempleNewsEntity $news): array => [
+            'id' => $news->getId(),
+            'title' => $news->getTitle(),
+            'category' => $news->getCategoryName() ?: 'Chưa phân loại',
+            'author' => $news->getCreatedName() ?: 'Ban biên tập',
+            'status' => $news->getStatus(),
+            'views' => $news->getViewCount(),
+            'createdAt' => $news->getCreatedAt()?->toIso8601String(),
+        ];
+
+        return Inertia::render('admin/dashboard/index', [
+            'dashboard' => [
+                'totalNews' => $totalNews,
+                'publishedNewsCount' => $publishedNewsCount,
+                'draftNewsCount' => $draftNewsCount,
+                'totalNewsViews' => $totalNewsViews,
+                'averageViews' => $avgViews,
+                'totalShares' => $totalShares,
+                'totalLikes' => $totalLikes,
+                'totalCategories' => $totalCategories,
+                'totalComments' => $totalComments,
+                'pendingCommentsCount' => $pendingCommentsCount,
+                'totalMedia' => $totalMedia,
+                'totalSubscribers' => $totalSubscribers,
+                'totalBuddhists' => $totalBuddhists,
+                'totalMonastics' => $totalMonastics,
+                'totalEvents' => $totalEvents,
+                'totalRetreats' => $totalRetreats,
+            ],
+            'recentNews' => $latestNews->getCollection()->map($toNewsRow)->values()->all(),
+            'topNews' => $topViewedNews->getCollection()->map($toNewsRow)->values()->all(),
             'categoryStats' => $categoryStats,
-            'categoryChartLabels' => $categoryChartLabels,
-            'categoryChartSeries' => $categoryChartSeries,
-            // Comments & Media
-            'totalComments' => $totalComments,
-            'pendingCommentsCount' => $pendingCommentsCount,
-            'recentComments' => $recentComments,
-            'totalMedia' => $totalMedia,
-            // Subscribers & Community
-            'totalSubscribers' => $totalSubscribers,
-            'totalBuddhists' => $totalBuddhists,
-            'totalMonastics' => $totalMonastics,
-            // User Registrations Analytics
             'userRegistrationData' => $userRegistrationData,
-            'memberRatioData' => $memberRatioData,
-            'recentActivities' => $recentActivities,
-            // Events & Calendar
-            'totalEvents' => $totalEvents,
-            'totalRetreats' => $totalRetreats,
             'calendarEvents' => $calendarEvents,
-            // Funds & Others
-            'donationFunds' => $donationFunds,
-            'totalPrayerRequests' => $totalPrayerRequests,
-            'totalMemorialTablets' => $totalMemorialTablets,
-            'totalVolunteerTeams' => $totalVolunteerTeams,
+            'recentActivities' => array_map(static fn (array $activity): array => [
+                'type' => $activity['badge_label'],
+                'title' => $activity['title'],
+                'userName' => $activity['user_name'],
+                'timeAgo' => $activity['time_ago'],
+            ], $recentActivities),
         ]);
     }
 

@@ -2,50 +2,50 @@ import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import {
     createInertiaApp,
+    type ResolvedComponent,
 } from '@inertiajs/react';
 
-import {
-    MantineProvider,
-    createTheme,
-} from '@mantine/core';
+import AppProviders from '@/shared/providers/AppProviders';
+import { reportWebVitals } from '@/shared/performance/reportWebVitals';
 
-import {
-    Notifications,
-} from '@mantine/notifications';
-
-const theme = createTheme({
-    primaryColor: 'blue',
-
-    fontFamily: 'Inter, sans-serif',
-
-    defaultRadius: 'md',
-
-    cursorType: 'pointer',
-});
+const pages = import.meta.glob<{ default: ResolvedComponent }>('./pages/**/*.tsx');
 
 createInertiaApp({
-    resolve: (name) => {
-        const pages = import.meta.glob('./pages/**/*.tsx', {
-            eager: true,
-        });
+    resolve: async (name) => {
+        const page = pages[`./pages/${name}.tsx`];
 
-        return pages[`./pages/${name}.tsx`];
+        if (!page) {
+            throw new Error(`Unknown Inertia page: ${name}`);
+        }
+
+        return (await page()).default;
     },
 
     setup({ el, App, props }) {
-        createRoot(el).render(
+        const app = (
             <StrictMode>
-                <MantineProvider theme={theme}>
-                    <Notifications position="top-right" />
-
+                <AppProviders>
                     <App {...props} />
-                </MantineProvider>
-            </StrictMode>,
+                </AppProviders>
+            </StrictMode>
         );
+
+        if (el.dataset.serverRendered === 'true') {
+            hydrateRoot(el, app);
+        } else {
+            createRoot(el).render(app);
+        }
+
+        if (
+            typeof window !== 'undefined' &&
+            (import.meta.env.DEV || import.meta.env.VITE_REPORT_WEB_VITALS === 'true')
+        ) {
+            reportWebVitals();
+        }
     },
 
     progress: {

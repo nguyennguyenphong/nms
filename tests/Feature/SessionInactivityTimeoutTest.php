@@ -3,6 +3,7 @@
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -23,7 +24,13 @@ test('admin user with recent activity can access protected admin dashboard', fun
         ->withSession(['admin_last_activity_time' => time()])
         ->get(route('admin.dashboard.index'));
 
-    $response->assertStatus(200);
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dashboard/index')
+            ->has('dashboard')
+            ->has('recentNews')
+            ->has('recentActivities')
+        );
 });
 
 test('admin user is automatically logged out and redirected to login when inactive past timeout', function () {

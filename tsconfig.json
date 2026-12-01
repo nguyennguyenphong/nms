@@ -11,6 +11,9 @@
         "isolatedModules": true,
         "verbatimModuleSyntax": true,
         "noEmit": true,
+        "paths": {
+            "@/*": ["./resources/js/*"]
+        },
         "jsx": "react-jsx",
         "strict": true,
         "noUncheckedIndexedAccess": true,

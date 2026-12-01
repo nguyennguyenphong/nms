@@ -3,10 +3,14 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "npm run build:client && npm run check:bundle-budget && npm run build:ssr",
+        "build:client": "vite build",
+        "build:ssr": "vite build --ssr",
+        "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
         "dev": "vite"
     },
     "devDependencies": {
+        "@inertiajs/vite": "^3.11.0",
         "@tailwindcss/vite": "^4.0.0",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -27,8 +31,10 @@
         "@mantine/hooks": "^9.8.3",
         "@mantine/notifications": "^9.8.3",
         "@tabler/icons-react": "^3.54.0",
+        "@tanstack/react-virtual": "^3.14.31",
         "lucide-react": "^1.84.0",
         "react": "^19.3.1",
-        "react-dom": "^19.3.1"
+        "react-dom": "^19.3.1",
+        "web-vitals": "^6.2.3"
     }
 }
