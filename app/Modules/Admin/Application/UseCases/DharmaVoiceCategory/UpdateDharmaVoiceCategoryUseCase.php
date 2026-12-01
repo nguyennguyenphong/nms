@@ -38,7 +38,7 @@ class UpdateDharmaVoiceCategoryUseCase
         $newOrder = isset($data['display_order']) && $data['display_order'] !== '' && (int) $data['display_order'] > 0
             ? (int) $data['display_order']
             : $existing->getDisplayOrder();
-        $newActive = isset($data['is_active']) ? (int) $data['is_active'] : $existing->getIsActive();
+        $newActive = isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive();
         $newDescription = array_key_exists('description', $data) ? $data['description'] : $existing->getDescription();
 
         $nameChanged = trim($existing->getDharmaCategoryName()) !== $newName;

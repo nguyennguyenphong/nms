@@ -82,7 +82,7 @@ class TempleScriptureController extends Controller
     public function create(): View
     {
         $categories = TempleScriptureCategoryModel::query()
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->orderBy('display_order', 'asc')
             ->get();
 
@@ -160,7 +160,7 @@ class TempleScriptureController extends Controller
             $viewModel = TempleScriptureViewModel::fromEntity($entity);
 
             $categories = TempleScriptureCategoryModel::query()
-                ->where('is_active', 1)
+                ->where('is_active', true)
                 ->orderBy('display_order', 'asc')
                 ->get();
 

@@ -1,7 +1,8 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
-import { Button, PasswordInput, Stack } from "@mantine/core";
+import { PasswordInput, Stack } from "@mantine/core";
 import { IconArrowLeft, IconLockCheck } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-Eg1_2bhW.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
+import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/confirm-password.tsx
 function ConfirmPasswordPage() {
@@ -48,7 +49,7 @@ function ConfirmPasswordPage() {
 						href: admin.routes.authLogin,
 						children: [/* @__PURE__ */ jsx(IconArrowLeft, { size: 16 }), "Quay lại đăng nhập"]
 					}),
-					/* @__PURE__ */ jsx(Button, {
+					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
 						size: "md",
@@ -63,4 +64,4 @@ function ConfirmPasswordPage() {
 }
 export { ConfirmPasswordPage as default };
 
-//# sourceMappingURL=confirm-password-D9XhrV2Q.js.map
+//# sourceMappingURL=confirm-password-BwzJzH-Z.js.map

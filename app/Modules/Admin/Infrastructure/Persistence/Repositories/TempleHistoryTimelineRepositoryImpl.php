@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleHistoryTimelineRe
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineRepositoryInterface
 {
@@ -20,11 +22,16 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
     /** @return TempleHistoryTimelineEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleHistoryTimelineModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleHistoryTimelineModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

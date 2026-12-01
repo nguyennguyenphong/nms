@@ -69,7 +69,7 @@ class TempleNotificationCampaignController extends Controller
         $currentTime = current_datetime();
 
         $categories = TempleNotificationCategory::query()
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->orderBy('display_order', 'asc')
             ->get();
 
@@ -94,7 +94,7 @@ class TempleNotificationCampaignController extends Controller
     public function create()
     {
         $categories = TempleNotificationCategory::query()
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->orderBy('display_order', 'asc')
             ->get();
         $templates = $this->getAvailableTemplates();

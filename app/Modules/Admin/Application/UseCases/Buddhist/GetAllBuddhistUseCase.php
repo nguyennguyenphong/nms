@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\Buddhist;
 
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllBuddhistUseCase
 {

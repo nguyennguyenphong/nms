@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\ContentRevisionReposito
 use App\Modules\Admin\Domain\Entities\ContentRevision as ContentRevisionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterface
 {
@@ -20,10 +22,16 @@ class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterfac
     /** @return ContentRevisionEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (ContentRevisionModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, ContentRevisionModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (ContentRevisionModel $model): ContentRevisionEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

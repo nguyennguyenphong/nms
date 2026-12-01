@@ -3,11 +3,11 @@ import { jsx } from "react/jsx-runtime";
 // resources/js/shared/ui/forms/TextField.tsx
 function TextField(props) {
 	return /* @__PURE__ */ jsx(TextInput, {
+		...props,
 		radius: "md",
-		size: "md",
-		...props
+		size: "sm"
 	});
 }
 export { TextField as t };
 
-//# sourceMappingURL=TextField-qRQK05hn.js.map
+//# sourceMappingURL=TextField-C8zZjeCH.js.map

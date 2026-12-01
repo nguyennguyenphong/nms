@@ -11,7 +11,7 @@ use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Support\MediaStorage;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 

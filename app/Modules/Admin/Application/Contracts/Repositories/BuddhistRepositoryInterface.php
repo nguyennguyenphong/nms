@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface BuddhistRepositoryInterface
 {

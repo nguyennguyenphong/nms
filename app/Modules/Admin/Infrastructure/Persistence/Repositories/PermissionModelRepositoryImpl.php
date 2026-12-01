@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelReposito
 use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterface
 {
@@ -20,10 +22,16 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
     /** @return PermissionModelEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (PermissionModelModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, PermissionModelModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (PermissionModelModel $model): PermissionModelEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

@@ -11,7 +11,7 @@ use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**

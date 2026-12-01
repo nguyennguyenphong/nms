@@ -7,7 +7,7 @@ use App\Modules\Admin\Application\DTOs\Monastic\MonasticDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Domain\Entities\Monastic as MonasticEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

@@ -8,8 +8,10 @@ use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 /**
  * Repository implementation for managing Retreat Categories.
@@ -26,12 +28,17 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
     /** @return RetreatCategoryEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, RetreatCategoryModel> $models */
+        $models = $this->model
             ->with(['creator', 'updater'])
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (RetreatCategoryModel $m) => $this->mapToEntity($m))
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (RetreatCategoryModel $model): RetreatCategoryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -140,9 +147,9 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -239,7 +246,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
     public function getTotalActiveCategories(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getTotalRetreatCategories(): int
@@ -254,7 +261,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
     public function getTotalHiddenCategories(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     private function mapToEntity(RetreatCategoryModel $m): RetreatCategoryEntity

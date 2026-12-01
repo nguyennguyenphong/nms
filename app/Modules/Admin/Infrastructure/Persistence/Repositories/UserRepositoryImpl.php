@@ -7,7 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\UserRepositoryInterface
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserRepositoryImpl implements UserRepositoryInterface
 {
@@ -121,7 +121,7 @@ class UserRepositoryImpl implements UserRepositoryInterface
         }
 
         if (! empty($filters['is_active'])) {
-            $query->where('is_active', $filters['is_active']);
+            $query->where('is_active', (bool) $filters['is_active']);
         }
 
         $sortBy = $filters['sort_by'] ?? 'id';
@@ -146,7 +146,7 @@ class UserRepositoryImpl implements UserRepositoryInterface
     {
         return UserModel::query()
             ->select('id', 'username')
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->pluck('username', 'id')
             ->toArray();
     }

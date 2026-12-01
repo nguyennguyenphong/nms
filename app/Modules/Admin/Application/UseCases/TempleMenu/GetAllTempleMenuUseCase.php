@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleMenu;
 
 use App\Modules\Admin\Application\Services\TempleMenu\TempleMenuService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleMenuUseCase
 {

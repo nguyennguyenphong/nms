@@ -8,8 +8,10 @@ use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategory
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepositoryInterface
 {
@@ -22,17 +24,18 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
 
     public function getAll(bool $onlyActive = false): array
     {
-        $query = $this->model->query();
+        /** @var Collection<int, TempleEventCategoryModel> $models */
+        $query = $this->model->newQuery()->orderByDesc('updated_at')
+            ->get();
 
         if ($onlyActive) {
-            $query->where('is_active', 1);
+            $query->where('is_active', true);
         }
 
-        return $query
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleEventCategoryModel $m) => $this->mapToEntity($m))
+        return $models
+            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -149,9 +152,9 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -246,17 +249,17 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
 
     public function getActiveTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getInActiveTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getHiddenTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -271,7 +274,7 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
             slug: $m->slug,
             event_category_name: $m->event_category_name,
             description: $m->description,
-            is_active: $m->is_active ? 1 : 0,
+            is_active: $m->is_active ? true : false,
             display_order: $m->display_order,
             version: $m->version ?? 1,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,

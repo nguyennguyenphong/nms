@@ -8,8 +8,10 @@ use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategory
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepositoryInterface
 {
@@ -24,29 +26,33 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
 
     public function getAll(bool $onlyActive = false): array
     {
-        $query = $this->model->query()->with(self::RELATIONS);
+        /** @var Collection<int, DharmaVoiceCategoryModel> $models */
+        $models = $this->model->query()->with(self::RELATIONS)->orderByDesc('updated_at')->get();
 
         if ($onlyActive) {
-            $query->where('is_active', 1);
+            $models->where('is_active', true);
         }
 
-        return $query
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (DharmaVoiceCategoryModel $m) => $this->mapToEntity($m))
+        return $models
+            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
     public function getActive(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, DharmaVoiceCategoryModel> $models */
+        $models = $this->model->query()
             ->with(self::RELATIONS)
-            ->where('is_active', 1)
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (DharmaVoiceCategoryModel $m) => $this->mapToEntity($m))
+            ->where('is_active', true)
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -171,9 +177,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -256,7 +262,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
 
     public function getTotalActiveCategories(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getTotalDeletedCategories(): int
@@ -266,7 +272,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
 
     public function getTotalHiddenCategories(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -287,7 +293,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             slug: $m->slug,
             description: $m->description,
             display_order: $m->display_order,
-            is_active: $m->is_active ? 1 : 0,
+            is_active: $m->is_active ? true : false,
             version: $m->version ?? 1,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,

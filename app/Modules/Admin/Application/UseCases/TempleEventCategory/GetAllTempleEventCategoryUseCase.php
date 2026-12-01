@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleEventCategory;
 
 use App\Modules\Admin\Application\Services\TempleEventCategory\TempleEventCategoryService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleEventCategoryUseCase
 {

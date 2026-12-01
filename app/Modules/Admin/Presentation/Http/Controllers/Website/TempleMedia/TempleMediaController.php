@@ -286,7 +286,7 @@ class TempleMediaController extends Controller
                 $shortName = class_basename($requestedModel);
 
                 $modelRow = DB::table('models')
-                    ->where('is_active', 1)
+                    ->where('is_active', true)
                     ->whereNull('deleted_at')
                     ->where(function ($query) use ($requestedModel, $normalizedWithSlash, $normalizedWithBackslash, $normalizedPlain, $shortName) {
                         $query->where('model_name', $requestedModel)

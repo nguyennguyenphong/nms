@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\DharmaVoice;
 
 use App\Modules\Admin\Application\Services\DharmaVoice\DharmaVoiceService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllDharmaVoiceUseCase
 {

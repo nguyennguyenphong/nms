@@ -24,7 +24,7 @@ class CreateDharmaVoiceCategoryUseCase
             slug: ! empty($data['slug']) ? $data['slug'] : null,
             description: $data['description'] ?? null,
             display_order: isset($data['display_order']) && $data['display_order'] !== '' ? (int) $data['display_order'] : 0,
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: $data['is_active'] ?? true,
             created_by: $userId ? (int) $userId : null,
             updated_by: $userId ? (int) $userId : null,
             version: 1

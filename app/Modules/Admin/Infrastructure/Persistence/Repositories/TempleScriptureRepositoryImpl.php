@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterface
 {

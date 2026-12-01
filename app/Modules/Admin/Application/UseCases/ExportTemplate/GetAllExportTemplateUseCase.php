@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\ExportTemplate;
 
 use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllExportTemplateUseCase
 {

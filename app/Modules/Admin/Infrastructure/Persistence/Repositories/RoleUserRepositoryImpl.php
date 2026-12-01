@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInter
 use App\Modules\Admin\Domain\Entities\RoleUser as RoleUserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class RoleUserRepositoryImpl implements RoleUserRepositoryInterface
 {
@@ -20,10 +22,16 @@ class RoleUserRepositoryImpl implements RoleUserRepositoryInterface
     /** @return RoleUserEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (RoleUserModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, RoleUserModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (RoleUserModel $model): RoleUserEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

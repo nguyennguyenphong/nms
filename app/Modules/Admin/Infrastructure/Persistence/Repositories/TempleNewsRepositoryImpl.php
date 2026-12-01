@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
 {

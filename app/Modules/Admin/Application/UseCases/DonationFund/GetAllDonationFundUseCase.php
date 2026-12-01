@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\DonationFund;
 
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Use case to retrieve a paginated list of donation funds based on filter parameters.

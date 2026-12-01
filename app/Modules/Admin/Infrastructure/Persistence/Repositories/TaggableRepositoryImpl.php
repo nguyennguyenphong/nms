@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInter
 use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TaggableRepositoryImpl implements TaggableRepositoryInterface
 {
@@ -20,10 +22,16 @@ class TaggableRepositoryImpl implements TaggableRepositoryInterface
     /** @return TaggableEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TaggableModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, TaggableModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TaggableModel $model): TaggableEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

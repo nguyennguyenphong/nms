@@ -7,7 +7,9 @@ use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInter
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
 {
@@ -21,10 +23,16 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
     /** @return BuddhistEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (BuddhistModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, BuddhistModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (BuddhistModel $model): BuddhistEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

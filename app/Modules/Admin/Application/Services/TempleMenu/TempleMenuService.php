@@ -4,7 +4,7 @@ namespace App\Modules\Admin\Application\Services\TempleMenu;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleMenuRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMenu as TempleMenuEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TempleMenuService

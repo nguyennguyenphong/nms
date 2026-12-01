@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface EmailSubscriberRepositoryInterface
 {

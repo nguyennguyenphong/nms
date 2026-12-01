@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class RoleRepositoryImpl implements RoleRepositoryInterface
 {
@@ -27,14 +29,20 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
     /** @return RoleEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (RoleModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, RoleModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (RoleModel $model): RoleModel =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
-    public function create(RoleEntity $entity): RoleEntity
+    public function create(RoleEntity $entity): RoleModel
     {
         $model = $this->model->create([
             'role_name' => $entity->getRoleName(),

@@ -16,7 +16,7 @@ class TermsController extends Controller
     public function index()
     {
         $page = Page::where('id', 'account-policy')
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->firstOrCreate([
                 'id' => 'account-policy',
             ], [
@@ -25,7 +25,7 @@ class TermsController extends Controller
                 'content' => 'Nội dung Chính sách tài khoản đang được cập nhật...',
                 'meta_title' => 'Chính sách tài khoản',
                 'meta_description' => 'Chính sách tài khoản dành cho Phật tử Chùa Long Khánh.',
-                'is_active' => 1,
+                'is_active' => true,
                 'is_system' => 1,
                 'version' => 'LK 0.0.0',
             ]);

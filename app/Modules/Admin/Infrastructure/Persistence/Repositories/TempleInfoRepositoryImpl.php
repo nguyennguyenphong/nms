@@ -9,6 +9,8 @@ use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
 {
@@ -22,11 +24,17 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
     /** @return TempleInfoEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, TempleInfoModel> $models */
+        $models = $this->model
             ->with(['creator', 'updater'])
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleInfoModel $m) => $this->mapToEntity($m))
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleInfoModel $model): TempleInfoEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

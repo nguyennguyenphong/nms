@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScripture
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRepositoryInterface
 {
@@ -167,7 +167,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
 
     public function getActiveTempleScriptureCategory(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -177,7 +177,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     private function mapToEntity(TempleScriptureCategoryModel $m): TempleScriptureCategoryEntity
@@ -190,8 +190,8 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             icon: $m->icon,
             description: $m->description,
             display_order: $m->display_order,
-            version: (int) ($m->version ?? 1),
-            is_active: (int) $m->is_active,
+            version: $m->version ?? 1,
+            is_active: $m->is_active,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,

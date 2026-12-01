@@ -69,7 +69,6 @@ export default function LoginPage() {
                     <AppButton
                         type="submit"
                         fullWidth
-                        size="md"
                         loading={form.processing}
                         rightSection={<IconArrowRight size={18} />}
                     >

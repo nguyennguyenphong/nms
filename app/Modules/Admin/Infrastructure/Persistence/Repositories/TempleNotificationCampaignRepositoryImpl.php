@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotifi
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCampaignRepositoryInterface

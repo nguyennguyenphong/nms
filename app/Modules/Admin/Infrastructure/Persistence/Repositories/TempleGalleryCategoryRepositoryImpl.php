@@ -8,7 +8,9 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRe
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryRepositoryInterface
 {
@@ -20,15 +22,19 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     {
         $query = $this->model->query()
             ->with(['parent', 'creator', 'updater'])
-            ->orderBy('display_order', 'asc')
-            ->orderBy('created_at', 'desc');
+            ->orderByDesc('updated_at');
 
         if ($onlyActive) {
-            $query->where('is_active', 1);
+            $query->where('is_active', true);
         }
 
-        return $query->get()
-            ->map(fn ($m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleGalleryCategoryModel> $models */
+        $models = $query->get();
+
+        return $models
+            ->map(fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -123,6 +129,9 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         return (bool) $model->delete();
     }
 
+    /**
+     * @return LengthAwarePaginator<int, TempleGalleryCategoryEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['parent', 'creator', 'updater']);
@@ -145,7 +154,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         }
 
         if (isset($filters['is_active']) && $filters['is_active'] !== '' && $filters['is_active'] !== null) {
-            $query->where('is_active', (int) $filters['is_active']);
+            $query->where('is_active', (bool) $filters['is_active']);
         }
 
         if (! empty($filters['parent_id'])) {
@@ -169,9 +178,42 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         $perPage = (int) ($filters['per_page'] ?? 10);
         $paginator = $query->paginate($perPage);
 
-        $paginator->getCollection()->transform(fn ($m) => $this->mapToEntity($m));
+        $paginator = $query->paginate($perPage);
 
-        return $paginator;
+        /** @var Collection<int, TempleGalleryCategoryModel> $models */
+        $models = $paginator->getCollection();
+
+        /** @var Collection<int, TempleGalleryCategoryEntity> $entities */
+        $entities = $models
+            ->toBase()
+            ->map(
+                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
+                    $this->mapToEntity($model)
+            );
+
+        /** @var Collection<int, TempleGalleryCategoryModel> $models */
+        $models = $paginator->getCollection();
+
+        /** @var array<int, TempleGalleryCategoryEntity> $entities */
+        $entities = [];
+
+        foreach ($models as $model) {
+            $entities[] = $this->mapToEntity($model);
+        }
+
+        /** @var LengthAwarePaginator<int, TempleGalleryCategoryEntity> $result */
+        $result = new LengthAwarePaginator(
+            $entities,
+            $paginator->total(),
+            $paginator->perPage(),
+            $paginator->currentPage(),
+            [
+                'path' => $paginator->path(),
+                'query' => $paginator->getOptions()['query'] ?? [],
+            ]
+        );
+
+        return $result;
     }
 
     public function getMaxDisplayOrder(): int
@@ -186,12 +228,12 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
     public function getActiveCategories(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getHiddenCategories(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getRootCategoriesCount(): int
@@ -206,10 +248,16 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
     public function getChildCategories(int $parentId): array
     {
-        return $this->model->query()
+        /** @var Collection<int, TempleGalleryCategoryModel> $models */
+        $models = $this->model->newQuery()
             ->where('parent_id', $parentId)
-            ->get()
-            ->map(fn ($m) => $this->mapToEntity($m))
+            ->get();
+
+        return $models
+            ->map(
+                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
+                    $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -223,21 +271,33 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
     public function getAvailableParents(?int $excludeId = null): array
     {
-        $query = $this->model->query()
-            ->where('is_active', 1)
-            ->where(function ($q) {
-                $q->whereNull('parent_id')
-                    ->orWhereIn('parent_id', $this->model->query()->whereNull('parent_id')->pluck('id'));
+        $query = $this->model->newQuery()
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('parent_id')
+                    ->orWhereIn(
+                        'parent_id',
+                        $this->model->newQuery()
+                            ->whereNull('parent_id')
+                            ->select('id')
+                    );
             })
-            ->orderBy('display_order', 'asc');
+            ->orderByDesc('updated_at');
 
         if ($excludeId !== null) {
             $query->where('id', '!=', $excludeId);
         }
 
-        return $query->get()
-            ->map(fn ($m) => $this->mapToEntity($m))
-            ->all();
+        /** @var Collection<int, TempleGalleryCategoryModel> $models */
+        $models = $query->get();
+
+        $entities = [];
+
+        foreach ($models as $model) {
+            $entities[] = $this->mapToEntity($model);
+        }
+
+        return $entities;
     }
 
     protected function mapToEntity(TempleGalleryCategoryModel $m): TempleGalleryCategoryEntity

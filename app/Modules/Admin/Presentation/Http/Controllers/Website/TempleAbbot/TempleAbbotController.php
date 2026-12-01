@@ -231,7 +231,7 @@ class TempleAbbotController extends Controller
         if ($model) {
             $template = ExportTemplate::query()
                 ->where('model_id', $model->id)
-                ->where('is_active', 1)
+                ->where('is_active', true)
                 ->first();
 
             if ($template) {

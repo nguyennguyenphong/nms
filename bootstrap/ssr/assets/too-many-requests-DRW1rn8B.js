@@ -1,9 +1,12 @@
 import { Head } from "@inertiajs/react";
-import { Button, Container, Paper, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { Container, Paper, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { IconArrowLeft, IconClockExclamation } from "@tabler/icons-react";
+import { useState } from "react";
+import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/errors/too-many-requests.tsx
 function TooManyRequestsPage({ retryAfter }) {
+	const [loading, setLoading] = useState(false);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Head, { title: "Quá nhiều yêu cầu" }), /* @__PURE__ */ jsx("main", {
 		className: "flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10",
 		children: /* @__PURE__ */ jsx(Container, {
@@ -42,9 +45,13 @@ function TooManyRequestsPage({ retryAfter }) {
 								" giây rồi thử lại."
 							]
 						})] }),
-						/* @__PURE__ */ jsx(Button, {
+						/* @__PURE__ */ jsx(AppButton, {
 							leftSection: /* @__PURE__ */ jsx(IconArrowLeft, { size: 17 }),
-							onClick: () => window.history.back(),
+							loading,
+							onClick: () => {
+								setLoading(true);
+								window.history.back();
+							},
 							children: "Quay lại"
 						})
 					]
@@ -55,4 +62,4 @@ function TooManyRequestsPage({ retryAfter }) {
 }
 export { TooManyRequestsPage as default };
 
-//# sourceMappingURL=too-many-requests-BZj_WsOT.js.map
+//# sourceMappingURL=too-many-requests-DRW1rn8B.js.map

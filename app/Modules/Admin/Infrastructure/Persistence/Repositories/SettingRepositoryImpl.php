@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterf
 use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class SettingRepositoryImpl implements SettingRepositoryInterface
 {
@@ -20,10 +22,16 @@ class SettingRepositoryImpl implements SettingRepositoryInterface
     /** @return SettingEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (SettingModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, SettingModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (SettingModel $model): SettingEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

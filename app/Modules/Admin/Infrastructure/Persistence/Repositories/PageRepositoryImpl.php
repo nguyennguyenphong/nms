@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class PageRepositoryImpl implements PageRepositoryInterface
 {
@@ -20,10 +22,16 @@ class PageRepositoryImpl implements PageRepositoryInterface
     /** @return PageEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (PageModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, PageModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (PageModel $model): PageEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

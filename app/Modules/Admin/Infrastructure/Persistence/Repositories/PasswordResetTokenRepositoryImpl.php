@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\PasswordResetTokenRepos
 use App\Modules\Admin\Domain\Entities\PasswordResetToken as PasswordResetTokenEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryInterface
 {
@@ -20,10 +22,16 @@ class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryIn
     /** @return PasswordResetTokenEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (PasswordResetTokenModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, PasswordResetTokenModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (PasswordResetTokenModel $model): PasswordResetTokenEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

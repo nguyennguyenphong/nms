@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\Donation;
 
 use App\Modules\Admin\Application\Services\Donation\DonationService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllDonationUseCase
 {

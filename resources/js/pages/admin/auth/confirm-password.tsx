@@ -1,10 +1,11 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Button, PasswordInput, Stack } from '@mantine/core';
+import { PasswordInput, Stack } from '@mantine/core';
 import { IconArrowLeft, IconLockCheck } from '@tabler/icons-react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import type { AdminSharedProps } from '@/shared/types/admin';
+import AppButton from '@/shared/ui/actions/AppButton';
 
 export default function ConfirmPasswordPage() {
     const { admin } = usePage<AdminSharedProps>().props;
@@ -13,7 +14,7 @@ export default function ConfirmPasswordPage() {
         password_confirmation: '',
     });
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         form.post(admin.routes.authConfirmPasswordPost, {
             onSuccess: () => form.reset(),
@@ -58,15 +59,14 @@ export default function ConfirmPasswordPage() {
                         Quay lại đăng nhập
                     </Link>
 
-                    <Button
+                    <AppButton
                         type="submit"
                         fullWidth
-                        size="md"
                         loading={form.processing}
                         rightSection={<IconLockCheck size={18} />}
                     >
                         Lưu mật khẩu mới
-                    </Button>
+                    </AppButton>
                 </Stack>
             </form>
         </AuthPageLayout>

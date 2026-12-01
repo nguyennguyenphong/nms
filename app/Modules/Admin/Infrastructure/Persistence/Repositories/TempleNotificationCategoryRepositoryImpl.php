@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotifi
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCategoryRepositoryInterface
@@ -25,7 +25,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         $query = $this->model->query();
 
         if ($onlyActive) {
-            $query->where('is_active', 1);
+            $query->where('is_active', true);
         }
 
         return $query
@@ -154,9 +154,9 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -243,7 +243,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
     {
         $query = $this->model->query()
             ->with(['creator', 'updater', 'parent'])
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->where(function ($query) {
                 $query->whereNull('parent_id')
                     ->orWhereIn('parent_id', $this->model->newQuery()->whereNull('parent_id')->select('id'));
@@ -283,17 +283,17 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
 
     public function getActiveTempleNotificationCategory(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getInActiveTempleNotificationCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getHiddenTempleNotificationCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -312,7 +312,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             description: $m->description,
             display_order: $m->display_order,
             version: $m->version ?? 1,
-            is_active: $m->is_active ? 1 : 0,
+            is_active: $m->is_active ? true : false,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
             updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,

@@ -8,8 +8,9 @@ use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
 
 class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 {
@@ -24,11 +25,16 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, DharmaVoiceModel> $models */
+        $models = $this->model->query()
             ->with(self::RELATIONS)
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (DharmaVoiceModel $m) => $this->mapToEntity($m))
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (DharmaVoiceModel $model): DharmaVoiceEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

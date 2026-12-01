@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleMedia;
 
 use App\Modules\Admin\Application\Services\TempleMedia\TempleMediaService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleMediaUseCase
 {

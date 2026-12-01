@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\ModelHasMediaRepository
 use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
 {
@@ -20,10 +22,16 @@ class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
     /** @return ModelHasMediaEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleModelHasMediaModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleModelHasMediaModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleModelHasMediaModel $model): ModelHasMediaEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

@@ -8,8 +8,9 @@ use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Repository implementation for managing Retreats.
@@ -28,11 +29,17 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
     /** @return RetreatEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, TempleRetreatModel> $models */
+        $models = $this->model
             ->with(self::RELATIONS)
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleRetreatModel $m) => $this->mapToEntity($m))
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleRetreatModel $model): RetreatEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

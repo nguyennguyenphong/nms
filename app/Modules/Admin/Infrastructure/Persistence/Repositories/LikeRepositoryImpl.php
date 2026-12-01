@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface
 use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class LikeRepositoryImpl implements LikeRepositoryInterface
 {
@@ -20,10 +22,15 @@ class LikeRepositoryImpl implements LikeRepositoryInterface
     /** @return LikeEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (LikeModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, LikeModel> $models */
+        $models = $this->model->query()
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (LikeModel $model): LikeEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

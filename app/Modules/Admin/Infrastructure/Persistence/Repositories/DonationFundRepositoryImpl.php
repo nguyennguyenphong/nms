@@ -7,8 +7,10 @@ use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryI
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 /**
  * Implementation of DonationFundRepositoryInterface using Eloquent ORM.
@@ -34,12 +36,16 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
      */
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, DonationFundModel> $models */
+        $models = $this->model->query()
             ->with(['creator', 'updater'])
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (DonationFundModel $m) => $this->mapToEntity($m))
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (DonationFundModel $model): DonationFundEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -80,7 +86,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     /**
      * Find a donation fund by ID.
      *
-     * @param  string  $id  Unique fund identifier.
+     * @param  int  $id  Unique fund identifier.
      *
      * @throws NotFoundException If fund does not exist.
      */
@@ -124,7 +130,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
      * Soft delete a donation fund by code.
      * Executes via Eloquent model to fire observer events for activity logging.
      *
-     * @param  string  $id  Unique fund identifier.
+     * @param  int  $id  Unique fund identifier.
      * @return bool True if deleted successfully.
      *
      * @throws NotFoundException If fund does not exist.
@@ -171,9 +177,9 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -257,7 +263,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
      */
     public function getTotalActiveFunds(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     /**
@@ -281,7 +287,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
      */
     public function getTotalHiddenFunds(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\CharityActivity;
 
 use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllCharityActivityUseCase
 {

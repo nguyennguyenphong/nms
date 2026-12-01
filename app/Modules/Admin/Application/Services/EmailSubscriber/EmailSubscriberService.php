@@ -4,7 +4,7 @@ namespace App\Modules\Admin\Application\Services\EmailSubscriber;
 
 use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class EmailSubscriberService

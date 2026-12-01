@@ -9,7 +9,7 @@ use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

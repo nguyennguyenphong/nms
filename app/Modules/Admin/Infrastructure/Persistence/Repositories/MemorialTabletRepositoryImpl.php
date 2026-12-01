@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositor
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
 {
@@ -20,10 +22,16 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
     /** @return MemorialTabletEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (MemorialTabletModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, MemorialTabletModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (MemorialTabletModel $model): MemorialTabletEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

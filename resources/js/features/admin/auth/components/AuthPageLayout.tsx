@@ -16,12 +16,14 @@ import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface AuthPageLayoutProps {
+    eyebrow?: string;
     title: string;
     description: string;
     children: ReactNode;
 }
 
 export default function AuthPageLayout({
+    eyebrow,
     title,
     description,
     children,
@@ -56,6 +58,11 @@ export default function AuthPageLayout({
                             </Group>
 
                             <Stack gap={6}>
+                                {eyebrow && (
+                                    <Text c="blue" size="xs" fw={700} tt="uppercase">
+                                        {eyebrow}
+                                    </Text>
+                                )}
                                 <Title order={1} size="h2">
                                     {title}
                                 </Title>

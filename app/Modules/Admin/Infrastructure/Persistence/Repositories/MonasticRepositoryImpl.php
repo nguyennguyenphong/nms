@@ -8,9 +8,11 @@ use App\Modules\Admin\Domain\Entities\Monastic as MonasticEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class MonasticRepositoryImpl implements MonasticRepositoryInterface
 {
@@ -23,13 +25,18 @@ class MonasticRepositoryImpl implements MonasticRepositoryInterface
 
     /** @return MonasticEntity[] */
     public function getAll(): array
-    {
-        return $this->model->query()
+    {   
+        /** @var Collection<int, MonasticModel> $models */
+        $models = $this->model
             ->with(['creator', 'updater'])
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (MonasticModel $m) => $this->mapToEntity($m))
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (MonasticModel $model): MonasticEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

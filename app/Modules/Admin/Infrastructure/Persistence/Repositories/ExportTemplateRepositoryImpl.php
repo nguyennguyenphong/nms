@@ -7,7 +7,9 @@ use App\Modules\Admin\Application\Contracts\Repositories\ExportTemplateRepositor
 use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
 {
@@ -20,10 +22,15 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
 
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (ExportTemplateModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, ExportTemplateModel> $models */
+        $models = $this->model->query()
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (ExportTemplateModel $model): ExportTemplateEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
@@ -138,7 +145,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
 
     public function getTotalHiddenData(): int
     {
-        return $this->model->query()->where('is_active', 0)->count('*');
+        return $this->model->query()->where('is_active', false)->count('*');
     }
 
     private function mapToEntity(ExportTemplateModel $m): ExportTemplateEntity

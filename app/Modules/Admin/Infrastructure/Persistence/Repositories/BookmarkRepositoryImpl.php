@@ -7,6 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\BookmarkRepositoryInter
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
 {
@@ -20,10 +21,16 @@ class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
     /** @return BookmarkEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (BookmarkModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, BookmarkModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (BookmarkModel $model): BookmarkEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

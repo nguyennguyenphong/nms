@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleNotificationCategory;
 
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleNotificationCategoryUseCase
 {

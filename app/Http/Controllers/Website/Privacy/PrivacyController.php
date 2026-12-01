@@ -16,7 +16,7 @@ class PrivacyController extends Controller
     public function index()
     {
         $page = Page::where('id', 'privacy-policy')
-            ->where('is_active', 1)
+            ->where('is_active', true)
             ->firstOrCreate([
                 'id' => 'privacy-policy',
             ], [
@@ -25,7 +25,7 @@ class PrivacyController extends Controller
                 'content' => 'Nội dung Chính sách bảo mật và quyền riêng tư đang được cập nhật...',
                 'meta_title' => 'Quyền riêng tư',
                 'meta_description' => 'Chính sách bảo mật và quyền riêng tư Chùa Long Khánh.',
-                'is_active' => 1,
+                'is_active' => true,
                 'is_system' => 1,
                 'version' => 'LK 0.0.0',
             ]);

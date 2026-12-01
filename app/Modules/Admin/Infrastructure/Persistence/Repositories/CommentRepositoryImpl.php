@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterf
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class CommentRepositoryImpl implements CommentRepositoryInterface
 {
@@ -20,10 +22,16 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
     /** @return CommentEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (CommentModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, CommentModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (CommentModel $model): CommentEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

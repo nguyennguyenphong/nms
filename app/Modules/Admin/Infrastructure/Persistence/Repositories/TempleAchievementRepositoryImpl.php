@@ -7,6 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementReposi
 use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInterface
 {
@@ -20,11 +21,16 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
     /** @return TempleAchievementEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleAchievementModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleAchievementModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleAchievementModel $model): TempleAchievementEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

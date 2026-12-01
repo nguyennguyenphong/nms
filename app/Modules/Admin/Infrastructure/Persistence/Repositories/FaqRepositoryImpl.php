@@ -7,6 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class FaqRepositoryImpl implements FaqRepositoryInterface
 {
@@ -20,11 +21,15 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
     /** @return FaqEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (FaqModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, FaqModel> $models */
+        $models = $this->model->query()
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (FaqModel $model): FaqEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

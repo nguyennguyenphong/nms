@@ -1,12 +1,17 @@
 import { Head } from '@inertiajs/react';
-import { Button, Container, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { Container, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { IconArrowLeft, IconClockExclamation } from '@tabler/icons-react';
+import { useState } from 'react';
+
+import AppButton from '@/shared/ui/actions/AppButton';
 
 interface TooManyRequestsPageProps {
     retryAfter: number;
 }
 
 export default function TooManyRequestsPage({ retryAfter }: TooManyRequestsPageProps) {
+    const [loading, setLoading] = useState(false);
+
     return (
         <>
             <Head title="Quá nhiều yêu cầu" />
@@ -24,12 +29,16 @@ export default function TooManyRequestsPage({ retryAfter }: TooManyRequestsPageP
                                     Bạn đã gửi quá nhiều yêu cầu. Hãy đợi khoảng {retryAfter} giây rồi thử lại.
                                 </Text>
                             </div>
-                            <Button
+                            <AppButton
                                 leftSection={<IconArrowLeft size={17} />}
-                                onClick={() => window.history.back()}
+                                loading={loading}
+                                onClick={() => {
+                                    setLoading(true);
+                                    window.history.back();
+                                }}
                             >
                                 Quay lại
-                            </Button>
+                            </AppButton>
                         </Stack>
                     </Paper>
                 </Container>

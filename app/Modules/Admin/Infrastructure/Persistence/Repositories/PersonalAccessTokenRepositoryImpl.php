@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\PersonalAccessTokenRepo
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepositoryInterface
 {
@@ -20,10 +22,16 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
     /** @return PersonalAccessTokenEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (PersonalAccessTokenModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, PersonalAccessTokenModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (PersonalAccessTokenModel $model): PersonalAccessTokenEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

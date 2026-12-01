@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\MediaFolder;
 
 use App\Modules\Admin\Application\Services\MediaFolder\MediaFolderService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllMediaFolderUseCase
 {

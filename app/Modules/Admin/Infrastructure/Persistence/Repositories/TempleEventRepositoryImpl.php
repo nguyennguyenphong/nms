@@ -8,8 +8,10 @@ use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 {
@@ -24,11 +26,17 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, TempleEventModel> $models */
+        $models = $this->model
             ->with(self::RELATIONS)
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleEventModel $m) => $this->mapToEntity($m))
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleEventModel $model): TempleEventEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

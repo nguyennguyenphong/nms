@@ -4,7 +4,7 @@ namespace App\Modules\Admin\Application\UseCases\TempleNotificationCampaign;
 
 use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Class GetAllTempleNotificationCampaignUseCase

@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\User;
 
 use App\Modules\Admin\Application\Services\User\UserService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllUserUseCase
 {

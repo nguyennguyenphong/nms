@@ -1,5 +1,7 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Group, Modal, Stack, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
+
+import AppButton from '@/shared/ui/actions/AppButton';
 
 interface ConfirmDialogProps {
     opened: boolean;
@@ -27,12 +29,12 @@ export default function ConfirmDialog({
             <Stack gap="lg">
                 <Text size="sm" c="dimmed">{message}</Text>
                 <Group justify="flex-end">
-                    <Button variant="default" onClick={onClose} disabled={loading}>
+                    <AppButton variant="default" onClick={onClose} disabled={loading}>
                         {cancelLabel}
-                    </Button>
-                    <Button color="red" onClick={onConfirm} loading={loading}>
+                    </AppButton>
+                    <AppButton color="red" onClick={onConfirm} loading={loading}>
                         {confirmLabel}
-                    </Button>
+                    </AppButton>
                 </Group>
             </Stack>
         </Modal>

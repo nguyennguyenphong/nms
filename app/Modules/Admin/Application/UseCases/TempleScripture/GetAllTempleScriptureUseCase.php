@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleScripture;
 
 use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleScriptureUseCase
 {

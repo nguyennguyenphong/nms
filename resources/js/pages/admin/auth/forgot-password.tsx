@@ -1,17 +1,18 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Button, Stack } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { IconArrowLeft, IconMailForward } from '@tabler/icons-react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import type { AdminSharedProps } from '@/shared/types/admin';
+import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
 
 export default function ForgotPasswordPage() {
     const { admin } = usePage<AdminSharedProps>().props;
     const form = useForm({ email: '' });
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         form.post(admin.routes.authForgotPasswordPost);
     }
@@ -44,15 +45,14 @@ export default function ForgotPasswordPage() {
                         Quay lại đăng nhập
                     </Link>
 
-                    <Button
+                    <AppButton
                         type="submit"
                         fullWidth
-                        size="md"
                         loading={form.processing}
                         rightSection={<IconMailForward size={18} />}
                     >
                         Gửi mã OTP
-                    </Button>
+                    </AppButton>
                 </Stack>
             </form>
         </AuthPageLayout>

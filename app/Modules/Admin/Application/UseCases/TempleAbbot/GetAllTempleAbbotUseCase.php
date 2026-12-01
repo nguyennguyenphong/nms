@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleAbbot;
 
 use App\Modules\Admin\Application\Services\TempleAbbot\TempleAbbotService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleAbbotUseCase
 {

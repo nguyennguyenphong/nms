@@ -4,7 +4,7 @@ namespace App\Modules\Admin\Application\Services\TempleMedia;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TempleMediaService

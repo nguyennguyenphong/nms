@@ -7,6 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryIn
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
 {
@@ -20,9 +21,12 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
     /** @return ActivityLogEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
+        /** @var Collection<int, ActivityLogModel> $models */
+        $models = $this->model->query()
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        return $models
             ->map(fn (ActivityLogModel $m) => $this->mapToEntity($m))
             ->all();
     }

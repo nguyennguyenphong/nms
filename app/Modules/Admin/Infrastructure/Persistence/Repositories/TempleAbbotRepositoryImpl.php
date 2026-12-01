@@ -8,7 +8,9 @@ use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
 {
@@ -21,17 +23,22 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
 
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleAbbotModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleAbbotModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleAbbotModel $model): TempleAbbotEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 
     public function create(TempleAbbotEntity $entity): TempleAbbotEntity
     {
-        if ($entity->getIsCurrent() === 1) {
+        if ($entity->getIsCurrent() === true) {
             $this->model->query()->update(['is_current' => 0]);
         }
 
@@ -97,7 +104,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             );
         }
 
-        if ($entity->getIsCurrent() === 1) {
+        if ($entity->getIsCurrent() === true) {
             $this->model->query()->where('id', '!=', $internalId)->update(['is_current' => 0]);
         }
 

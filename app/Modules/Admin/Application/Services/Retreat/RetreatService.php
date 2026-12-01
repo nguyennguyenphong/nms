@@ -4,7 +4,7 @@ namespace App\Modules\Admin\Application\Services\Retreat;
 
 use App\Modules\Admin\Application\Contracts\Repositories\RetreatRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class RetreatService

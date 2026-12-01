@@ -1,9 +1,27 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
-import { Button, Checkbox, Group, PasswordInput, Stack } from "@mantine/core";
+import { Checkbox, Group, PasswordInput, Stack } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-Eg1_2bhW.js";
-import { t as TextField } from "./TextField-qRQK05hn.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
+import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { jsx, jsxs } from "react/jsx-runtime";
+import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+// resources/js/shared/ui/forms/PasswordField.tsx
+function PasswordField(props) {
+	return /* @__PURE__ */ jsx(PasswordInput, {
+		...props,
+		radius: "md",
+		size: "sm",
+		minLength: 8,
+		maxLength: 20
+	});
+}
+// resources/js/shared/ui/forms/CheckboxField.tsx
+function CheckboxField(props) {
+	return /* @__PURE__ */ jsx(Checkbox, {
+		radius: "sm",
+		...props
+	});
+}
 // resources/js/pages/admin/auth/login.tsx
 function LoginPage() {
 	const { admin } = usePage().props;
@@ -17,7 +35,6 @@ function LoginPage() {
 		form.post(admin.routes.authLoginPost);
 	}
 	return /* @__PURE__ */ jsx(AuthPageLayout, {
-		eyebrow: "Khu vực quản trị",
 		title: "Đăng nhập",
 		description: "Đăng nhập để truy cập hệ thống quản trị.",
 		children: /* @__PURE__ */ jsx("form", {
@@ -29,13 +46,14 @@ function LoginPage() {
 						label: "Địa chỉ email",
 						type: "email",
 						autoComplete: "username",
+						placeholder: "Nhập địa chỉ email",
 						autoFocus: true,
 						required: true,
 						value: form.data.email,
 						error: form.errors.email,
 						onChange: (event) => form.setData("email", event.currentTarget.value)
 					}),
-					/* @__PURE__ */ jsx(PasswordInput, {
+					/* @__PURE__ */ jsx(PasswordField, {
 						label: "Mật khẩu",
 						placeholder: "Nhập mật khẩu",
 						autoComplete: "current-password",
@@ -47,7 +65,7 @@ function LoginPage() {
 					/* @__PURE__ */ jsxs(Group, {
 						justify: "space-between",
 						align: "center",
-						children: [/* @__PURE__ */ jsx(Checkbox, {
+						children: [/* @__PURE__ */ jsx(CheckboxField, {
 							label: "Ghi nhớ đăng nhập",
 							checked: form.data.remember,
 							onChange: (event) => form.setData("remember", event.currentTarget.checked)
@@ -57,7 +75,7 @@ function LoginPage() {
 							children: "Quên mật khẩu?"
 						})]
 					}),
-					/* @__PURE__ */ jsx(Button, {
+					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
 						size: "md",
@@ -72,4 +90,4 @@ function LoginPage() {
 }
 export { LoginPage as default };
 
-//# sourceMappingURL=login-CPYchlix.js.map
+//# sourceMappingURL=login-BcRB0mLJ.js.map

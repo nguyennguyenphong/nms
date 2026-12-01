@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\TempleGallery;
 
 use App\Modules\Admin\Application\Services\TempleGallery\TempleGalleryService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllTempleGalleryUseCase
 {

@@ -64,7 +64,7 @@ class UserController extends Controller
 
         $totalUsers = User::count();
         $totalDeletedData = User::onlyTrashed()->count();
-        $totalHiddenData = User::where('is_active', 0)->count();
+        $totalHiddenData = User::where('is_active', false)->count();
         $currentTime = now()->format('H:i d-m-Y');
 
         return view('pages.admin.user.index', [

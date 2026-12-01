@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterfac
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class ModelRepositoryImpl implements ModelRepositoryInterface
 {
@@ -20,10 +22,16 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
     /** @return ModelEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (ModelModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, ModelModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (ModelModel $model): ModelEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryIn
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
 {
@@ -20,10 +22,16 @@ class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
     /** @return SecurityLogEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (SecurityLogModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, SecurityLogModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (SecurityLogModel $model): SecurityLogEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

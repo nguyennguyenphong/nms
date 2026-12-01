@@ -1,8 +1,9 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
-import { Button, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { IconArrowLeft, IconMailForward } from "@tabler/icons-react";
-import { t as AuthPageLayout } from "./AuthPageLayout-Eg1_2bhW.js";
-import { t as TextField } from "./TextField-qRQK05hn.js";
+import { t as AuthPageLayout } from "./AuthPageLayout-D8yqRTwC.js";
+import { t as AppButton } from "./AppButton-D_k4FJNZ.js";
+import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/forgot-password.tsx
 function ForgotPasswordPage() {
@@ -37,7 +38,7 @@ function ForgotPasswordPage() {
 						href: admin.routes.authLogin,
 						children: [/* @__PURE__ */ jsx(IconArrowLeft, { size: 16 }), "Quay lại đăng nhập"]
 					}),
-					/* @__PURE__ */ jsx(Button, {
+					/* @__PURE__ */ jsx(AppButton, {
 						type: "submit",
 						fullWidth: true,
 						size: "md",
@@ -52,4 +53,4 @@ function ForgotPasswordPage() {
 }
 export { ForgotPasswordPage as default };
 
-//# sourceMappingURL=forgot-password-BB-K3o1D.js.map
+//# sourceMappingURL=forgot-password-D0vr7Mfr.js.map

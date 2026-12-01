@@ -2,6 +2,8 @@ import { MantineProvider, createTheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from 'react';
 
+import InertiaLoadingProvider from '@/shared/providers/InertiaLoadingProvider';
+
 const theme = createTheme({
     defaultRadius: 'md',
     cursorType: 'pointer',
@@ -30,12 +32,14 @@ const reportRender: ProfilerOnRenderCallback = (
 export default function AppProviders({ children }: AppProvidersProps) {
     return (
         <MantineProvider theme={theme}>
-            <Notifications position="top-right" />
-            {import.meta.env.DEV ? (
-                <Profiler id="inertia-app" onRender={reportRender}>
-                    {children}
-                </Profiler>
-            ) : children}
+            <InertiaLoadingProvider>
+                <Notifications position="top-right" />
+                {import.meta.env.DEV ? (
+                    <Profiler id="inertia-app" onRender={reportRender}>
+                        {children}
+                    </Profiler>
+                ) : children}
+            </InertiaLoadingProvider>
         </MantineProvider>
     );
 }

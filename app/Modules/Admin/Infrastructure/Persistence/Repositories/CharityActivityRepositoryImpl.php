@@ -8,7 +8,8 @@ use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Class CharityActivityRepositoryImpl
@@ -31,11 +32,17 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
      */
     public function getAll(): array
     {
-        return $this->model->query()
+        /** @var Collection<int, CharityActivityModel> $models */
+        $models = $this->model
+            ->newQuery()
             ->with(self::RELATIONS)
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (CharityActivityModel $m) => $this->mapToEntity($m))
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (CharityActivityModel $model): CharityActivityEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

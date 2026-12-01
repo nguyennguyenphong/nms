@@ -91,7 +91,7 @@ class DonationController extends Controller
 
         $this->ensureDefaultFundExists();
 
-        $funds = DonationFund::query()->where('is_active', 1)->orderBy('display_order', 'asc')->get();
+        $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
         $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
         $currentTime = Carbon::now()->format('d-m-Y H:i');
 
@@ -115,7 +115,7 @@ class DonationController extends Controller
     {
         $this->ensureDefaultFundExists();
 
-        $funds = DonationFund::query()->where('is_active', 1)->orderBy('display_order', 'asc')->get();
+        $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
         $buddhists = Buddhist::query()->orderBy('full_name', 'asc')->get();
         $events = TempleEvent::query()->where('status', 'published')->orderBy('id', 'desc')->get();
         $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
@@ -154,7 +154,7 @@ class DonationController extends Controller
             $entity = $this->getDetailUseCase->execute($id);
             $item = DonationViewModel::fromEntity($entity);
 
-            $funds = DonationFund::query()->where('is_active', 1)->orderBy('display_order', 'asc')->get();
+            $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
             $buddhists = Buddhist::query()->orderBy('full_name', 'asc')->get();
             $events = TempleEvent::query()->where('status', 'published')->orderBy('id', 'desc')->get();
             $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
@@ -339,7 +339,7 @@ class DonationController extends Controller
         if ($model) {
             $template = ExportTemplate::query()
                 ->where('model_id', $model->id)
-                ->where('is_active', 1)
+                ->where('is_active', true)
                 ->first();
 
             if ($template) {
@@ -367,7 +367,7 @@ class DonationController extends Controller
                 'description' => 'Quỹ Tam Bảo chung của Chùa Long Khánh',
                 'goal_amount' => 0,
                 'raised_amount' => 0,
-                'is_active' => 1,
+                'is_active' => true,
                 'display_order' => 1,
             ]);
         }

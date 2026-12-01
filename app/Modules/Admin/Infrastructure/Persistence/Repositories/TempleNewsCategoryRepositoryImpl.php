@@ -8,8 +8,10 @@ use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEn
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryInterface
 {
@@ -25,7 +27,7 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
         $query = $this->model->query();
 
         if ($onlyActive) {
-            $query->where('is_active', 1);
+            $query->where('is_active', true);
         }
 
         return $query
@@ -149,9 +151,9 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
                 $ascii = Str::ascii($normalized);
 
                 if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', 1);
+                    $q->orWhere('is_active', true);
                 } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', 0);
+                    $q->orWhere('is_active', false);
                 }
 
                 $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
@@ -246,17 +248,17 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
 
     public function getActiveTempleNewsCategory(): int
     {
-        return $this->model->query()->where('is_active', 1)->count();
+        return $this->model->query()->where('is_active', true)->count();
     }
 
     public function getInActiveTempleNewsCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getHiddenTempleNewsCategory(): int
     {
-        return $this->model->query()->where('is_active', 0)->count();
+        return $this->model->query()->where('is_active', false)->count();
     }
 
     public function getTotalDeletedData(): int
@@ -271,7 +273,7 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
             slug: $m->slug,
             news_category_name: $m->news_category_name,
             description: $m->description,
-            is_active: $m->is_active ? 1 : 0,
+            is_active: $m->is_active ? true : false,
             display_order: $m->display_order,
             version: $m->version ?? 1,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,

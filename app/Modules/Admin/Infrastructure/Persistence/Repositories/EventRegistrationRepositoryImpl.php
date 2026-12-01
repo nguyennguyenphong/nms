@@ -7,6 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationReposi
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInterface
 {
@@ -20,10 +21,15 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
     /** @return EventRegistrationEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (EventRegistrationModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, EventRegistrationModel> $models */
+        $models = $this->model->query()
+            ->orderByDesc('updated_at')
+            ->get();
+        
+        return $models
+            ->map(fn (EventRegistrationModel $model): EventRegistrationEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

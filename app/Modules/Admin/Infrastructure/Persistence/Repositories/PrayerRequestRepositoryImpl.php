@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepository
 use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
 {
@@ -20,10 +22,16 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
     /** @return PrayerRequestEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (PrayerRequestModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, PrayerRequestModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (PrayerRequestModel $model): PrayerRequestEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

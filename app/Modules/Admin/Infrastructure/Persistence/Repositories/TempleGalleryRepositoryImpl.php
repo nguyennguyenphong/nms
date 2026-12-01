@@ -8,7 +8,9 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepository
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 {
@@ -27,8 +29,13 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             $query->where('status', 'published');
         }
 
-        return $query->get()
-            ->map(fn ($m) => $this->mapToEntity($m))
+        /** @var Collection<int, TempleGalleryModel> $models */
+        $models = $query->get();
+
+        return $models
+            ->map(fn (TempleGalleryModel $model): TempleGalleryEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

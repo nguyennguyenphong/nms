@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Application\UseCases\RetreatCategory;
 
 use App\Modules\Admin\Application\Services\RetreatCategory\RetreatCategoryService;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetAllRetreatCategoryUseCase
 {

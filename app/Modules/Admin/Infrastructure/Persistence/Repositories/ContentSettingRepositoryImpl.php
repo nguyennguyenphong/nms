@@ -7,6 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositor
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+
 
 class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
 {
@@ -34,10 +36,16 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
     /** @return ContentSettingEntity[] */
     public function getAll(): array
     {
-        return $this->model->query()
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (ContentSettingModel $m) => $this->mapToEntity($m))
+        /** @var Collection<int, ContentSettingModel> $models */
+        $models = $this->model
+            ->newQuery()
+            ->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (ContentSettingModel $model): ContentSettingEntity =>
+                $this->mapToEntity($model)
+            )
             ->all();
     }
 

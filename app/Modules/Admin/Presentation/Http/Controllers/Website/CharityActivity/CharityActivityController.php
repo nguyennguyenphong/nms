@@ -19,7 +19,6 @@ use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalCharityActivi
 use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalDeletedCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityStatusUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityUseCase;
-use App\Modules\Admin\Application\UseCases\DonationFund\GetAllDonationFundUseCase;
 use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -48,7 +47,6 @@ class CharityActivityController extends Controller
         private readonly UpdateCharityActivityUseCase $updateUseCase,
         private readonly UpdateCharityActivityStatusUseCase $updateStatusUseCase,
         private readonly DeleteCharityActivityUseCase $deleteUseCase,
-        private readonly GetAllDonationFundUseCase $getAllFundUseCase,
         private readonly GetTotalCharityActivityUseCase $getTotalUseCase,
         private readonly GetTotalDeletedCharityActivityUseCase $getTotalDeletedUseCase,
         private readonly GetTotalCancelledCharityActivityUseCase $getTotalCancelledUseCase,
@@ -401,7 +399,7 @@ class CharityActivityController extends Controller
         if ($model) {
             $template = ExportTemplate::query()
                 ->where('model_id', $model->id)
-                ->where('is_active', 1)
+                ->where('is_active', true)
                 ->first();
 
             if ($template) {
@@ -424,7 +422,7 @@ class CharityActivityController extends Controller
     {
         $funds = DonationFund::query()
             ->where(function ($query) use ($currentFundId) {
-                $query->where('is_active', 1);
+                $query->where('is_active', true);
                 if ($currentFundId !== null) {
                     $query->orWhere('id', $currentFundId);
                 }

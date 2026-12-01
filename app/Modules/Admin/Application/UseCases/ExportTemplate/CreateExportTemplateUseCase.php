@@ -33,7 +33,7 @@ class CreateExportTemplateUseCase
             variables: $variables,
             orientation: $data['orientation'] ?? 'portrait',
             paper_size: $data['paper_size'] ?? 'A4',
-            is_active: isset($data['is_active']) ? (int) $data['is_active'] : 1,
+            is_active: $data['is_active'] ?? true,
             created_by: Auth::id() ? (int) Auth::id() : null,
             updated_by: Auth::id() ? (int) Auth::id() : null
         );

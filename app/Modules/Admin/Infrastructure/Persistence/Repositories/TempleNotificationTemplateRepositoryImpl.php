@@ -7,7 +7,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationTempl
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemplateRepositoryInterface
 {

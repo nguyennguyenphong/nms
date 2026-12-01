@@ -50,8 +50,8 @@ class PolicyTermController extends Controller
             'content' => 'Nội dung Chính sách tài khoản đang được cập nhật...',
             'meta_title' => 'Chính sách tài khoản',
             'meta_description' => 'Chính sách tài khoản dành cho Phật tử Chùa Long Khánh.',
-            'is_active' => 1,
-            'is_system' => 1,
+            'is_active' => true,
+            'is_system' => true,
             'version' => 'LK 0.0.0',
         ]);
 
@@ -61,8 +61,8 @@ class PolicyTermController extends Controller
             'content' => 'Nội dung Chính sách bảo mật và quyền riêng tư đang được cập nhật...',
             'meta_title' => 'Quyền riêng tư',
             'meta_description' => 'Chính sách bảo mật và quyền riêng tư Chùa Long Khánh.',
-            'is_active' => 1,
-            'is_system' => 1,
+            'is_active' => true,
+            'is_system' => true,
             'version' => 'LK 0.0.0',
         ]);
 
