@@ -16,7 +16,6 @@ class DharmaVoiceViewModel implements JsonSerializable
         public readonly ?string $description,
         public readonly ?string $content,
         public readonly string $type,
-        public readonly ?string $media_url = null,
         public readonly ?int $duration,
         public readonly int $view_count,
         public readonly int $is_featured,
@@ -34,7 +33,8 @@ class DharmaVoiceViewModel implements JsonSerializable
         public readonly ?string $updated_code = null,
         public readonly ?string $category_name = null,
         public readonly ?string $category_code = null,
-        public readonly ?string $monastic_name = null
+        public readonly ?string $monastic_name = null,
+        public readonly ?string $media_url = null
     ) {}
 
     public static function fromEntity($entity): self

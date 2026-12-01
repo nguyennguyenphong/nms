@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 
 class UserSeeder extends Seeder
 {
@@ -15,42 +16,56 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('users')->truncate();
-        DB::table('role_user')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $username = config('admin.bootstrap_admin.username');
+        $email = config('admin.bootstrap_admin.email');
+        $password = config('admin.bootstrap_admin.password');
 
-        DB::transaction(function () {
-            $userInstance = new User;
+        if (! is_string($username) || trim($username) === '') {
+            throw new InvalidArgumentException('Set ADMIN_BOOTSTRAP_USERNAME before seeding the administrator.');
+        }
 
-            $admin = User::create([
-                'code' => generate_external_code($userInstance, 'code'),
-                'username' => 'systemadmin',
-                'email' => 'phongnguyen.050503@gmail.com',
-                'password' => Hash::make('IkmGgf5O31A0'),
-                'is_active' => 1,
-                'email_verified_at' => now(),
-                'created_by' => 1,
-                'updated_by' => 1,
-            ]);
+        if (! is_string($email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidArgumentException('Set a valid ADMIN_BOOTSTRAP_EMAIL before seeding the administrator.');
+        }
 
-            $superAdminRole = Role::where('role_name', '=', 'superadmin', 'and')->first();
+        if (! is_string($password) || strlen($password) < 12) {
+            throw new InvalidArgumentException('Set an ADMIN_BOOTSTRAP_PASSWORD with at least 12 characters.');
+        }
 
-            if ($superAdminRole) {
-                DB::table('role_user')->insert([
+        DB::transaction(function () use ($username, $email, $password): void {
+            $user = new User;
+            $admin = User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'code' => generate_external_code($user, 'code'),
+                    'username' => $username,
+                    'password' => Hash::make($password),
+                    'is_active' => 1,
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            $superAdminRole = Role::where('role_name', 'superadmin')->firstOrFail();
+
+            DB::table('role_user')->updateOrInsert(
+                [
                     'user_id' => $admin->id,
                     'role_id' => $superAdminRole->id,
+                ],
+                [
                     'assigned_at' => now(),
                     'assigned_by' => $admin->id,
+                    'revoked_at' => null,
+                    'revoked_by' => null,
                     'is_active' => 1,
-                    'created_by' => $admin->id,
                     'updated_by' => $admin->id,
+                    'created_by' => $admin->id,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
-            }
+                ]
+            );
         });
 
-        $this->command->info('User "phongnguyen.050503@gmail.com" with password "password123@" created and assigned superadmin role!');
+        $this->command?->info('Configured bootstrap administrator is ready.');
     }
 }

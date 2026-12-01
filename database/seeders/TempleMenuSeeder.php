@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\TempleMenu;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class TempleMenuSeeder extends Seeder
 {
@@ -20,9 +21,9 @@ class TempleMenuSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('temple_menus')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::withoutForeignKeyConstraints(function (): void {
+            DB::table('temple_menus')->truncate();
+        });
 
         $adminUser = DB::table('users')->first();
         $adminId = $adminUser ? $adminUser->id : 1;

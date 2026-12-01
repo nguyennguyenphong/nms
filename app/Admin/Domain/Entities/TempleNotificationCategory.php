@@ -138,9 +138,9 @@ class TempleNotificationCategory
         ?string $icon,
         ?string $description,
         ?int $display_order,
-        int $version = 1,
         ?int $is_active,
-        ?string $updated_by
+        ?string $updated_by,
+        int $version = 1
     ): self {
         return new self(
             id: $id,

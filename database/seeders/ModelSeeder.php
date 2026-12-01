@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ModelSeeder extends Seeder
 {
@@ -82,18 +83,9 @@ class ModelSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Disable foreign key constraints to clean up the table safely
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = OFF;');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        }
-        DB::table('models')->truncate();
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = ON;');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        }
+        Schema::withoutForeignKeyConstraints(function (): void {
+            DB::table('models')->truncate();
+        });
 
         // 2. Resolve the actor user ID (falls back to 1 if user table is not seeded yet)
         $adminUser = DB::table('users')->first();

@@ -22,4 +22,10 @@ return [
     |--------------------------------------------------------------------------
     */
     'session_timeout' => (int) env('ADMIN_SESSION_TIMEOUT', 900),
+
+    'bootstrap_admin' => [
+        'username' => env('ADMIN_BOOTSTRAP_USERNAME', 'systemadmin'),
+        'email' => env('ADMIN_BOOTSTRAP_EMAIL'),
+        'password' => env('ADMIN_BOOTSTRAP_PASSWORD'),
+    ],
 ];

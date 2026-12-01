@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PermissionSeeder extends Seeder
 {
@@ -86,18 +87,9 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Disable foreign key checks to safely truncate the existing data
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = OFF;');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        }
-        DB::table('permissions')->truncate();
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = ON;');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        }
+        Schema::withoutForeignKeyConstraints(function (): void {
+            DB::table('permissions')->truncate();
+        });
 
         // 2. Resolve the actor user ID (defaults to the first user found in the DB)
         $adminUser = DB::table('users')->first();

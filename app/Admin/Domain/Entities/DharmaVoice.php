@@ -73,7 +73,6 @@ class DharmaVoice
         ?string $description,
         ?string $content,
         string $type,
-        ?string $media_url = null,
         ?int $duration,
         int $view_count,
         int $is_featured,
@@ -91,7 +90,8 @@ class DharmaVoice
         ?string $updated_code = null,
         ?string $category_name = null,
         ?string $category_code = null,
-        ?string $monastic_name = null
+        ?string $monastic_name = null,
+        ?string $media_url = null
     ) {
         $this->id = $id;
         $this->code = $code;
@@ -139,13 +139,13 @@ class DharmaVoice
         ?string $description,
         ?string $content,
         string $type,
-        ?string $media_url = null,
         ?int $duration,
         int $is_featured,
         string $status,
         ?string $thumbnail,
         ?int $created_by,
         ?int $updated_by,
+        ?string $media_url = null,
         int $version = 1,
         ?string $monastic_name = null
     ): self {
@@ -193,12 +193,12 @@ class DharmaVoice
         ?string $description,
         ?string $content,
         string $type,
-        ?string $media_url = null,
         ?int $duration,
         int $is_featured,
         string $status,
         ?string $thumbnail,
         ?int $updated_by,
+        ?string $media_url = null,
         int $version = 1,
         ?string $monastic_name = null
     ): self {

@@ -4,7 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\PermissionModel;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB; // Nhớ use Model vào
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PermissionModelSeeder extends Seeder
 {
@@ -13,10 +14,9 @@ class PermissionModelSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Disable foreign key constraints to clean up the table safely
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('permission_models')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::withoutForeignKeyConstraints(function (): void {
+            DB::table('permission_models')->truncate();
+        });
 
         // 2. Resolve the actor user ID (defaults to the first user found)
         $adminUser = DB::table('users')->first();

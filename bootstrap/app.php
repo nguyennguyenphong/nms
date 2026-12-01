@@ -31,13 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
-        $middleware->validateCsrfTokens(except: [
-            'ckfinder/*',
-            'admin/temple-media/upload-editor',
-            '*/temple-media/upload-editor',
-            'temple-media/upload-editor',
-        ]);
-
         $middleware->encryptCookies(except: [
             'ckCsrfToken',
         ]);
