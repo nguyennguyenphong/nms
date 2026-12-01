@@ -1,28 +1,115 @@
 <?php
 
+use App\Admin\Exceptions\BusinessException;
+use App\Admin\Exceptions\NotFoundException;
+use App\Admin\Middleware\AdminMiddleware;
+use App\Admin\Middleware\EnsurePermission;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SessionInactivityTimeoutMiddleware;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-
-use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
+        web: [
+            __DIR__.'/../routes/web.php',
+            __DIR__.'/../routes/admin/web.php',
+        ],
         commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
-    })
+    ->withEvents(discover: [])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            SetLocale::class,
+            SessionInactivityTimeoutMiddleware::class,
             HandleInertiaRequests::class,
         ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'ckfinder/*',
+            'admin/temple-media/upload-editor',
+            '*/temple-media/upload-editor',
+            'temple-media/upload-editor',
+        ]);
+
+        $middleware->encryptCookies(except: [
+            'ckCsrfToken',
+        ]);
+
+        $middleware->alias([
+            'admin' => AdminMiddleware::class,
+            'permission' => EnsurePermission::class,
+        ]);
+
+        $middleware->redirectTo(
+            guests: function ($request) {
+                $adminPrefix = config('admin.prefix', 'admin');
+                if ($request->is($adminPrefix.'*') || $request->is('admin*') || $request->routeIs('admin.*')) {
+                    return route('admin.auth.login');
+                }
+
+                return route('accounts.login');
+            }
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $exceptions->render(function (AuthenticationException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
+            if ($request->is('admin*') || $request->routeIs('admin.*')) {
+                return redirect()->guest(route('admin.auth.login'));
+            }
+
+            abort(403, 'Unauthorized action.');
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Too many requests.'], 429);
+            }
+
+            return response()->view('errors.429', [], 429);
+        });
+
+        $exceptions->render(function (BusinessException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'error' => $e->getMessage(),
+                ])
+                ->with('toast', [
+                    'type' => 'danger',
+                    'message' => $e->getMessage(),
+                ]);
+        });
+
+        $exceptions->render(function (NotFoundException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 404);
+            }
+
+            abort(404);
+        });
+
+        $exceptions->report(function (Throwable $e) {
+            logger()->error($e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+        });
     })->create();

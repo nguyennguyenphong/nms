@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Admin\Application\UseCases\Buddhist;
+
+use App\Admin\Services\Buddhist\BuddhistService;
+
+class GetTotalBuddhistsUseCase
+{
+    public function __construct(private readonly BuddhistService $service) {}
+
+    public function execute(): int
+    {
+        return $this->service->getTotalBuddhists();
+    }
+}

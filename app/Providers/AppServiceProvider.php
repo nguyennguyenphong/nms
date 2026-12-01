@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Admin\Providers\AdminServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register Admin module
+        $this->app->register(AdminServiceProvider::class);
+        // Register Repository bindings
+        $this->app->register(RepositoryServiceProvider::class);
     }
 
     /**
@@ -19,6 +28,31 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Rate limiting can also be configured here if needed
+        RateLimiter::for('rate-limit', function ($request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
+        // Standard website date & time directives
+        \Illuminate\Support\Facades\Blade::directive('datetime', function ($expression) {
+            return "<?php echo format_datetime($expression); ?>";
+        });
+        \Illuminate\Support\Facades\Blade::directive('date', function ($expression) {
+            return "<?php echo format_date($expression); ?>";
+        });
+
+        // Auto-generate empty slugs globally for all Eloquent models
+        Event::listen('eloquent.saving: *', function ($event, $payload) {
+            $model = $payload[0] ?? null;
+            if ($model && $model instanceof Model) {
+                $hasSlug = in_array('slug', $model->getFillable()) || array_key_exists('slug', $model->getAttributes());
+                if ($hasSlug && empty($model->slug)) {
+                    $source = $model->title ?? $model->name ?? $model->question ?? $model->question_text ?? null;
+                    if ($source) {
+                        $model->slug = Str::slug($source);
+                    }
+                }
+            }
+        });
     }
 }

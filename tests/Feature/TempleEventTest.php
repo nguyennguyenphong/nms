@@ -1,0 +1,1055 @@
+<?php
+
+use App\Models\ActivityLog;
+use App\Models\ContentSetting;
+use App\Models\TempleEvent;
+use App\Models\TempleEventCategory;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'admin');
+
+    $this->category = TempleEventCategory::create([
+        'code' => 'TEC-TEST-001',
+        'slug' => 'khoa-tu-phat-giao',
+        'event_category_name' => 'Khóa Tu Phật Giáo',
+        'description' => 'Mô tả khóa tu',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+});
+
+test('index page lists events successfully', function () {
+    TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Khóa Tu Một Ngày An Lạc',
+        'slug' => 'khoa-tu-mot-ngay-an-lac',
+        'description' => 'Khóa tu an lạc dành cho phật tử',
+        'content' => '<p>Nội dung chi tiết khóa tu an lạc</p>',
+        'event_type' => 'retreat',
+        'location' => 'Chánh điện Chùa Long Khánh',
+        'start_date' => now()->addDays(2),
+        'end_date' => now()->addDays(3),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'trikhach@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $response = $this->get(route('admin.temple-event.index'));
+
+    $response->assertStatus(200);
+    $response->assertSee('Khóa Tu Một Ngày An Lạc');
+    $response->assertSee('Chánh điện Chùa Long Khánh');
+});
+
+test('create page renders successfully without showing audit storage information', function () {
+    $response = $this->get(route('admin.temple-event.create'));
+
+    $response->assertStatus(200);
+    $response->assertSee('Thêm mới sự kiện và lễ hội');
+    $response->assertDontSee('Thông tin lưu trữ hệ thống');
+});
+
+test('store action creates a new event with auto-generated external code and version 1', function () {
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Đản PL.2568',
+        'description' => 'Mô tả đại lễ Phật đản',
+        'content' => '<p>Chương trình chi tiết đại lễ Phật đản</p>',
+        'event_type' => 'festival',
+        'location' => 'Khuôn viên chùa',
+        'start_date' => now()->addDays(5)->toDateTimeString(),
+        'end_date' => now()->addDays(6)->toDateTimeString(),
+        'requires_approval' => 1,
+        'requires_registration' => 1,
+        'max_participants' => 200,
+        'status' => 'published',
+        'contact_person' => 'Đại Đức Thích Tâm Minh',
+        'contact_phone' => '0909888999',
+        'contact_email' => 'tamminh@chualongkhanh.vn',
+        'content_setting' => [
+            'sort_order' => 5,
+            'is_public' => 1,
+            'is_featured' => 1,
+            'is_breaking' => 0,
+            'is_repeated' => 0,
+            'allow_comment' => 1,
+            'allow_share' => 1,
+            'notification_method' => 'email',
+            'meta_title' => 'Đại Lễ Phật Đản',
+            'meta_description' => 'Đại lễ Phật đản tại chùa',
+            'meta_keywords' => 'phat dan, le hoi, chua long khanh',
+        ],
+    ];
+
+    $response = $this->post(route('admin.temple-event.store'), $payload);
+
+    $event = TempleEvent::where('title', 'Đại Lễ Phật Đản PL.2568')->first();
+
+    expect($event)->not->toBeNull();
+    expect($event->code)->not->toBeNull();
+    expect(Str::isUuid($event->code))->toBeFalse();
+    expect($event->version)->toBe(1);
+    expect($event->requires_registration)->toBe(true);
+    expect($event->max_participants)->toBe(200);
+
+    // Verify content setting was created
+    $setting = ContentSetting::where('content_type', TempleEvent::class)
+        ->where('content_id', $event->id)
+        ->first();
+
+    expect($setting)->not->toBeNull();
+    expect($setting->sort_order)->toBe(5);
+    expect((bool) $setting->is_featured)->toBeTrue();
+
+    // Verify audit activity log
+    $logExists = ActivityLog::where('action', 'create')
+        ->where('model_type', TempleEvent::class)
+        ->where('record_id', $event->id)
+        ->exists();
+
+    expect($logExists)->toBeTrue();
+
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+});
+
+test('store action uses custom slug when provided by user', function () {
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Lễ Vu Lan Báo Hiếu PL.2568',
+        'slug' => 'le-vu-lan-tuy-chinh-2026',
+        'description' => 'Mô tả lễ Vu Lan',
+        'content' => '<p>Chi tiết lễ Vu Lan</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chính điện chùa Long Khánh',
+        'start_date' => now()->addDays(10)->toDateTimeString(),
+        'end_date' => now()->addDays(11)->toDateTimeString(),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'vulan@chualongkhanh.vn',
+    ];
+
+    $response = $this->post(route('admin.temple-event.store'), $payload);
+
+    $event = TempleEvent::where('title', 'Lễ Vu Lan Báo Hiếu PL.2568')->first();
+
+    expect($event)->not->toBeNull();
+    expect($event->slug)->toBe('le-vu-lan-tuy-chinh-2026');
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+});
+
+test('update action automatically regenerates slug when title changes without custom slug', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Khóa Tu Mùa Hè 2026',
+        'slug' => 'khoa-tu-mua-he-2026',
+        'description' => 'Mô tả khóa tu',
+        'content' => '<p>Chi tiết khóa tu</p>',
+        'event_type' => 'retreat',
+        'location' => 'Chùa Long Khánh',
+        'start_date' => now()->addDays(20),
+        'end_date' => now()->addDays(25),
+        'status' => 'published',
+        'contact_person' => 'Ban Hướng Dẫn',
+        'contact_phone' => '0909999888',
+        'contact_email' => 'khoatu@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    // User updates title to "Khóa Tu Tuổi Trẻ 2026", and leaves slug field empty
+    $updatePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Khóa Tu Tuổi Trẻ 2026',
+        'slug' => '',
+        'description' => 'Mô tả khóa tu tuổi trẻ',
+        'content' => '<p>Chi tiết mới</p>',
+        'event_type' => 'retreat',
+        'location' => 'Chùa Long Khánh',
+        'start_date' => now()->addDays(20)->toDateTimeString(),
+        'end_date' => now()->addDays(25)->toDateTimeString(),
+        'status' => 'published',
+        'contact_person' => 'Ban Hướng Dẫn',
+        'contact_phone' => '0909999888',
+        'contact_email' => 'khoatu@chualongkhanh.vn',
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+
+    $event->refresh();
+
+    expect($event->title)->toBe('Khóa Tu Tuổi Trẻ 2026');
+    expect($event->slug)->toBe('khoa-tu-tuoi-tre-2026');
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+});
+
+test('update action regenerates slug when title changes even if old slug is passed in form', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Đản 2026',
+        'slug' => 'dai-le-phat-dan-2026',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(5),
+        'end_date' => now()->addDays(6),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    // User modifies title to "Đại Lễ Phật Đản Phật Lịch 2570", but slug input still carries old value 'dai-le-phat-dan-2026'
+    $updatePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Đản Phật Lịch 2570',
+        'slug' => 'dai-le-phat-dan-2026',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(5)->toDateTimeString(),
+        'end_date' => now()->addDays(6)->toDateTimeString(),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+
+    $event->refresh();
+
+    expect($event->title)->toBe('Đại Lễ Phật Đản Phật Lịch 2570');
+    expect($event->slug)->toBe('dai-le-phat-dan-phat-lich-2570');
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+});
+
+test('store action auto increments sort_order when left empty', function () {
+    $existingEvent = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện trước đó',
+        'slug' => 'su-kien-truoc-do',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'other',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901111222',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    ContentSetting::create([
+        'content_type' => TempleEvent::class,
+        'content_id' => $existingEvent->id,
+        'status' => 'published',
+        'sort_order' => 15,
+        'is_public' => 1,
+        'is_featured' => 0,
+        'is_breaking' => 0,
+        'is_repeated' => 0,
+        'allow_comment' => 1,
+        'allow_share' => 1,
+        'allow_download' => 0,
+        'allow_print' => 0,
+        'notification_method' => 'none',
+        'slug' => 'su-kien-truoc-do-settings',
+    ]);
+
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện tự tăng thứ tự',
+        'description' => 'Mô tả sự kiện mới',
+        'content' => '<p>Chi tiết sự kiện mới</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(3)->toDateTimeString(),
+        'end_date' => now()->addDays(4)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901111222',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'content_setting' => [
+            'sort_order' => null,
+            'is_public' => 1,
+            'is_featured' => 0,
+            'is_breaking' => 0,
+            'is_repeated' => 0,
+            'allow_comment' => 1,
+            'allow_share' => 1,
+            'notification_method' => 'none',
+        ],
+    ];
+
+    $response = $this->post(route('admin.temple-event.store'), $payload);
+
+    $newEvent = TempleEvent::where('title', 'Sự kiện tự tăng thứ tự')->first();
+
+    expect($newEvent)->not->toBeNull();
+
+    $newSetting = ContentSetting::where('content_type', TempleEvent::class)
+        ->where('content_id', $newEvent->id)
+        ->first();
+
+    expect($newSetting)->not->toBeNull();
+    expect($newSetting->sort_order)->toBe(16);
+});
+
+test('detail page renders event details and displays audit storage information', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Lễ Vu Lan Báo Hiếu',
+        'slug' => 'le-vu-lan-bao-hieu',
+        'description' => 'Đại lễ Vu Lan',
+        'content' => '<p>Ý nghĩa ngày lễ Vu Lan</p>',
+        'event_type' => 'festival',
+        'location' => 'Đại Hùng Bảo Điện',
+        'start_date' => now()->addDays(10),
+        'end_date' => now()->addDays(11),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Sự',
+        'contact_phone' => '0903333444',
+        'contact_email' => 'trisu@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $response = $this->get(route('admin.temple-event.detail', $event->code));
+
+    $response->assertStatus(200);
+    $response->assertSee('Lễ Vu Lan Báo Hiếu');
+    $response->assertSee('Thông tin lưu trữ hệ thống');
+    $response->assertSee($event->code);
+});
+
+test('update action increments version and persists modifications', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Lễ Cầu An Đầu Năm',
+        'slug' => 'le-cau-an-dau-nam',
+        'description' => 'Cầu nguyện an lành',
+        'content' => '<p>Chương trình cầu an</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa Long Khánh',
+        'start_date' => now()->addDays(7),
+        'end_date' => now()->addDays(8),
+        'status' => 'draft',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0905555666',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $updatePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Lễ Cầu An Đầu Năm - Đã Cập Nhật',
+        'slug' => 'le-cau-an-dau-nam-da-cap-nhat',
+        'description' => 'Cập nhật mô tả cầu an',
+        'content' => '<p>Nội dung mới chi tiết hơn</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Khuôn viên chùa Long Khánh',
+        'start_date' => now()->addDays(7)->toDateTimeString(),
+        'end_date' => now()->addDays(8)->toDateTimeString(),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ Trung Ương',
+        'contact_phone' => '0905555666',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+
+    $event->refresh();
+
+    expect($event->title)->toBe('Lễ Cầu An Đầu Năm - Đã Cập Nhật');
+    expect($event->status)->toBe('published');
+    expect($event->version)->toBe(2);
+
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+});
+
+test('update action updates content_setting switches and attributes properly', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Thành Đạo',
+        'slug' => 'dai-le-phat-thanh-dao',
+        'description' => 'Mô tả ban đầu',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa Long Khánh',
+        'start_date' => now()->addDays(5),
+        'end_date' => now()->addDays(6),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    ContentSetting::create([
+        'content_type' => TempleEvent::class,
+        'content_id' => $event->id,
+        'status' => 'published',
+        'sort_order' => 1,
+        'is_public' => 1,
+        'is_featured' => 0,
+        'is_breaking' => 0,
+        'is_repeated' => 0,
+        'allow_comment' => 1,
+        'allow_share' => 1,
+        'allow_download' => 0,
+        'notification_method' => 'none',
+        'slug' => 'dai-le-phat-thanh-dao-settings',
+    ]);
+
+    // Simulate form submit where user toggles switches:
+    // is_public unchecked (omitted or 0), is_featured checked (1), is_breaking checked (1),
+    // is_repeated checked (1), allow_comment unchecked (0), allow_share unchecked (0), allow_download checked (1)
+    $updatePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Thành Đạo',
+        'slug' => 'dai-le-phat-thanh-dao',
+        'description' => 'Mô tả ban đầu',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa Long Khánh',
+        'start_date' => now()->addDays(5)->toDateTimeString(),
+        'end_date' => now()->addDays(6)->toDateTimeString(),
+        'status' => 'published',
+        'contact_person' => 'Ban Nghi Lễ',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'nghile@chualongkhanh.vn',
+        'version' => 1,
+        'content_setting' => [
+            'sort_order' => 2,
+            'notification_method' => 'email',
+            'is_featured' => 1,
+            'is_breaking' => 1,
+            'is_repeated' => 1,
+            'allow_download' => 1,
+            // is_public, allow_comment, allow_share are omitted by browser when unchecked
+        ],
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $updatePayload);
+
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+
+    $setting = ContentSetting::where('content_type', TempleEvent::class)
+        ->where('content_id', $event->id)
+        ->first();
+
+    expect($setting)->not->toBeNull();
+    expect($setting->sort_order)->toBe(2);
+    expect($setting->notification_method)->toBe('email');
+    expect((bool) $setting->is_public)->toBeFalse();
+    expect((bool) $setting->is_featured)->toBeTrue();
+    expect((bool) $setting->is_breaking)->toBeTrue();
+    expect((bool) $setting->is_repeated)->toBeTrue();
+    expect((bool) $setting->allow_comment)->toBeFalse();
+    expect((bool) $setting->allow_share)->toBeFalse();
+    expect((bool) $setting->allow_download)->toBeTrue();
+});
+
+test('update action aborts when version mismatch occurs (optimistic locking)', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Thử Khóa Lạc Quan',
+        'slug' => 'su-kien-thu-khoa-lac-quan',
+        'description' => 'Mô tả',
+        'content' => '<p>Nội dung</p>',
+        'event_type' => 'teaching',
+        'location' => 'Giảng đường',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 3,
+    ]);
+
+    $stalePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Cố Gắng Cập Nhật Với Version Cũ',
+        'slug' => 'co-gang-cap-nhat',
+        'description' => 'Mô tả mới',
+        'content' => '<p>Nội dung mới</p>',
+        'event_type' => 'teaching',
+        'location' => 'Giảng đường',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 2, // Outdated version
+    ];
+
+    $response = $this->from(route('admin.temple-event.detail', $event->code))
+        ->put(route('admin.temple-event.update', $event->code), $stalePayload);
+
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    $response->assertSessionHas('toast', function ($toast) {
+        return $toast['type'] === 'danger' && str_contains($toast['message'], 'phiên khác');
+    });
+
+    $event->refresh();
+    expect($event->version)->toBe(3);
+    expect($event->title)->toBe('Sự Kiện Thử Khóa Lạc Quan');
+});
+
+test('confirmDelete page renders delete confirmation view', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Sắp Bị Xóa',
+        'slug' => 'su-kien-sap-bi-xoa',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'other',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $response = $this->get(route('admin.temple-event.confirmDelete', $event->code));
+
+    $response->assertStatus(200);
+    $response->assertSee('Xác nhận xóa sự kiện');
+    $response->assertSee($event->title);
+    $response->assertSee('DELETE PERMANENT');
+});
+
+test('destroy action soft deletes the event successfully', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Bị Xóa',
+        'slug' => 'su-kien-bi-xoa',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'other',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $response = $this->delete(route('admin.temple-event.delete', $event->code));
+
+    $response->assertRedirect(route('admin.temple-event.index'));
+
+    expect(TempleEvent::find($event->id))->toBeNull();
+    expect(TempleEvent::withTrashed()->find($event->id))->not->toBeNull();
+});
+
+test('store action handles thumbnail and banner upload successfully', function () {
+    Storage::fake('public');
+
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện có hình ảnh đại diện và banner',
+        'description' => 'Mô tả sự kiện có ảnh',
+        'content' => '<p>Nội dung sự kiện có ảnh</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chánh điện',
+        'start_date' => now()->addDays(5)->toDateTimeString(),
+        'end_date' => now()->addDays(6)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => UploadedFile::fake()->image('thumb.jpg', 600, 600),
+        'banner' => UploadedFile::fake()->image('banner.jpg', 1200, 400),
+    ];
+
+    $response = $this->post(route('admin.temple-event.store'), $payload);
+
+    $event = TempleEvent::where('title', 'Sự kiện có hình ảnh đại diện và banner')->first();
+
+    expect($event)->not->toBeNull();
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+    expect($event->thumbnail)->not->toBeNull();
+    expect($event->banner)->not->toBeNull();
+    expect($event->thumbnail)->toStartWith('storage/temple-events/');
+    expect($event->banner)->toStartWith('storage/temple-events/');
+
+    $thumbDiskPath = str_replace('storage/', '', $event->thumbnail);
+    $bannerDiskPath = str_replace('storage/', '', $event->banner);
+
+    expect(Storage::disk('public')->exists($thumbDiskPath))->toBeTrue();
+    expect(Storage::disk('public')->exists($bannerDiskPath))->toBeTrue();
+});
+
+test('update action handles replacing and removing thumbnail and banner', function () {
+    $disk = Storage::fake('public');
+
+    $disk->put('temple-events/initial_thumb.jpg', 'fake-thumbnail');
+    $disk->put('temple-events/initial_banner.jpg', 'fake-banner');
+
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Cần Thay Ảnh',
+        'slug' => 'su-kien-can-thay-anh',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'festival',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => 'storage/temple-events/initial_thumb.jpg',
+        'banner' => 'storage/temple-events/initial_banner.jpg',
+        'version' => 1,
+    ]);
+
+    // Test replacing thumbnail
+    $newThumb = UploadedFile::fake()->image('new_thumb.png', 500, 500);
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Cần Thay Ảnh',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'festival',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => $newThumb,
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+
+    $event->refresh();
+    expect($disk->exists('temple-events/initial_thumb.jpg'))->toBeFalse();
+    expect($event->thumbnail)->not->toBe('storage/temple-events/initial_thumb.jpg');
+    expect($disk->exists(str_replace('storage/', '', $event->thumbnail)))->toBeTrue();
+
+    // Test removing thumbnail
+    $removePayload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Cần Thay Ảnh',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'festival',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'remove_thumbnail' => 1,
+        'version' => 2,
+    ];
+
+    $response2 = $this->put(route('admin.temple-event.update', $event->code), $removePayload);
+    $response2->assertRedirect(route('admin.temple-event.detail', $event->code));
+
+    $event->refresh();
+    expect($event->thumbnail)->toBeNull();
+});
+
+test('update action preserves existing thumbnail and banner when modifying unrelated fields', function () {
+    $disk = Storage::fake('public');
+
+    $disk->put('temple-events/keep_thumb.jpg', 'content-thumb');
+    $disk->put('temple-events/keep_banner.jpg', 'content-banner');
+
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Tiêu đề ban đầu',
+        'slug' => 'tieu-de-ban-dau',
+        'description' => 'Mô tả ban đầu',
+        'content' => '<p>Nội dung ban đầu</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => 'storage/temple-events/keep_thumb.jpg',
+        'banner' => 'storage/temple-events/keep_banner.jpg',
+        'version' => 1,
+    ]);
+
+    // Update only title and description (without sending thumbnail, banner, or remove flags)
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Tiêu đề đã được cập nhật mới',
+        'description' => 'Mô tả mới đã thay đổi',
+        'content' => '<p>Nội dung ban đầu</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+
+    $event->refresh();
+    expect($event->title)->toBe('Tiêu đề đã được cập nhật mới');
+    expect($event->thumbnail)->toBe('storage/temple-events/keep_thumb.jpg');
+    expect($event->banner)->toBe('storage/temple-events/keep_banner.jpg');
+    expect($disk->exists('temple-events/keep_thumb.jpg'))->toBeTrue();
+    expect($disk->exists('temple-events/keep_banner.jpg'))->toBeTrue();
+});
+
+test('update action compares with existing image and keeps same image without deleting or creating duplicate', function () {
+    $disk = Storage::fake('public');
+
+    $sameUploadedFile = UploadedFile::fake()->image('same_thumb.jpg', 400, 400);
+    $content = file_get_contents($sameUploadedFile->getRealPath());
+    $disk->put('temple-events/same_thumb.jpg', $content);
+
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện kiểm tra ảnh giống nhau',
+        'slug' => 'su-kien-kiem-tra-anh-giong-nhau',
+        'description' => 'Mô tả',
+        'content' => '<p>Nội dung</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => 'storage/temple-events/same_thumb.jpg',
+        'version' => 1,
+    ]);
+
+    $payload = [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện đã sửa thông tin khác',
+        'description' => 'Mô tả mới',
+        'content' => '<p>Nội dung</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => 'draft',
+        'contact_person' => 'Ban Tổ Chức',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'btc@chualongkhanh.vn',
+        'thumbnail' => $sameUploadedFile,
+        'version' => 1,
+    ];
+
+    $response = $this->put(route('admin.temple-event.update', $event->code), $payload);
+    $response->assertRedirect(route('admin.temple-event.detail', $event->code));
+
+    $event->refresh();
+    expect($event->thumbnail)->toBe('storage/temple-events/same_thumb.jpg');
+    expect($disk->exists('temple-events/same_thumb.jpg'))->toBeTrue();
+});
+
+test('event form renders preference reference modal with category details', function () {
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Khóa Tu An Lạc Tham Chiếu',
+        'slug' => 'khoa-tu-an-lac-tham-chieu',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'retreat',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'trikhach@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $response = $this->get(route('admin.temple-event.detail', $event->code));
+
+    $response->assertStatus(200);
+    $response->assertSee('Dữ liệu tham chiếu');
+    $response->assertSee('Khóa Tu Phật Giáo');
+    $response->assertSee('TEC-TEST-001');
+    $response->assertSee('data-bs-toggle="modal"', false);
+});
+
+test('category select in event form excludes hidden categories', function () {
+    $hiddenCategory = TempleEventCategory::create([
+        'code' => 'TEC-HIDDEN-001',
+        'event_category_name' => 'Danh Mục Đã Bị Ẩn',
+        'slug' => 'danh-muc-da-bi-an',
+        'is_active' => 0,
+        'display_order' => 99,
+        'version' => 1,
+    ]);
+
+    $responseCreate = $this->get(route('admin.temple-event.create'));
+    $responseCreate->assertStatus(200);
+    $responseCreate->assertSee('Khóa Tu Phật Giáo');
+    $responseCreate->assertDontSee('Danh Mục Đã Bị Ẩn');
+
+    $event = TempleEvent::create([
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự Kiện Kiểm Tra Danh Mục',
+        'slug' => 'su-kien-kiem-tra-danh-muc',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'ceremony',
+        'location' => 'Chùa',
+        'start_date' => now()->addDays(1),
+        'end_date' => now()->addDays(2),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'trikhach@chualongkhanh.vn',
+        'version' => 1,
+    ]);
+
+    $responseEdit = $this->get(route('admin.temple-event.detail', $event->code));
+    $responseEdit->assertStatus(200);
+    $responseEdit->assertSee('Khóa Tu Phật Giáo');
+    $responseEdit->assertDontSee('Danh Mục Đã Bị Ẩn');
+});
+
+test('index datatable search filters across all table columns', function () {
+    $creator = User::factory()->create([
+        'code' => 'USR-EVENT-CREATOR',
+        'username' => 'eventcreator',
+        'email' => 'eventcreator@example.com',
+    ]);
+
+    $updater = User::factory()->create([
+        'code' => 'USR-EVENT-UPDATER',
+        'username' => 'eventupdater',
+        'email' => 'eventupdater@example.com',
+    ]);
+
+    $catSpecial = TempleEventCategory::create([
+        'code' => 'CAT-SPECIAL-99',
+        'event_category_name' => 'Chuyên Đề Đặc Biệt',
+        'slug' => 'chuyen-de-dac-biet',
+        'is_active' => true,
+        'display_order' => 99,
+        'version' => 1,
+    ]);
+
+    $event1 = TempleEvent::create([
+        'code' => 'EVT-FIND-AAA',
+        'event_category_id' => $catSpecial->id,
+        'title' => 'Đại Lễ Phật Đản Đặc Biệt',
+        'slug' => 'dai-le-phat-dan-dac-biet',
+        'description' => 'Mô tả đại lễ vô cùng trang nghiêm',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'festival',
+        'location' => 'Quảng Trường Bồ Đề',
+        'start_date' => \Carbon\Carbon::parse('2026-05-15 08:30:00'),
+        'end_date' => \Carbon\Carbon::parse('2026-05-16 17:00:00'),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Sự',
+        'view_count' => 777,
+        'created_by' => $creator->id,
+        'updated_by' => $updater->id,
+        'version' => 1,
+    ]);
+    $event1->created_at = \Carbon\Carbon::parse('2026-04-10 10:00:00');
+    $event1->saveQuietly();
+
+    $event2 = TempleEvent::create([
+        'code' => 'EVT-FIND-BBB',
+        'event_category_id' => $this->category->id,
+        'title' => 'Khóa Tu Tuổi Trẻ An Lạc',
+        'slug' => 'khoa-tu-tuoi-tre-an-lac',
+        'description' => 'Khóa tu cuối tuần',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'retreat',
+        'location' => 'Thiền Đường Trúc Lâm',
+        'start_date' => \Carbon\Carbon::parse('2026-09-01 07:00:00'),
+        'end_date' => \Carbon\Carbon::parse('2026-09-02 18:00:00'),
+        'status' => 'draft',
+        'contact_person' => 'Ban Giáo Thọ',
+        'view_count' => 123,
+        'version' => 1,
+    ]);
+
+    // 1. Search by code
+    $this->get(route('admin.temple-event.index', ['search' => 'EVT-FIND-AAA']))
+        ->assertOk()
+        ->assertSee('Đại Lễ Phật Đản Đặc Biệt')
+        ->assertDontSee('Khóa Tu Tuổi Trẻ An Lạc');
+
+    // 2. Search by title
+    $this->get(route('admin.temple-event.index', ['search' => 'Phật Đản Đặc Biệt']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 3. Search by category code / category name
+    $this->get(route('admin.temple-event.index', ['search' => 'CAT-SPECIAL-99']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    $this->get(route('admin.temple-event.index', ['search' => 'Chuyên Đề Đặc Biệt']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 4. Search by location
+    $this->get(route('admin.temple-event.index', ['search' => 'Quảng Trường Bồ Đề']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 5. Search by status (Vietnamese display label & raw status)
+    $this->get(route('admin.temple-event.index', ['search' => 'Công khai']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    $this->get(route('admin.temple-event.index', ['search' => 'Lưu nháp']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-BBB')
+        ->assertDontSee('EVT-FIND-AAA');
+
+    // 6. Search by creator username
+    $this->get(route('admin.temple-event.index', ['search' => 'eventcreator']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 7. Search by updater username
+    $this->get(route('admin.temple-event.index', ['search' => 'eventupdater']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 8. Search by date (15/05/2026 for start_date)
+    $this->get(route('admin.temple-event.index', ['search' => '15/05/2026']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+
+    // 9. Search by view_count
+    $this->get(route('admin.temple-event.index', ['search' => '777']))
+        ->assertOk()
+        ->assertSee('EVT-FIND-AAA')
+        ->assertDontSee('EVT-FIND-BBB');
+});
+
+test('index datatable returns structured json response when requested via ajax or json', function () {
+    TempleEvent::create([
+        'code' => 'EVT-DATATABLE-01',
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại Lễ Phật Đản JSON',
+        'slug' => 'dai-le-phat-dan-json',
+        'description' => 'Mô tả',
+        'content' => '<p>Chi tiết</p>',
+        'event_type' => 'festival',
+        'location' => 'Khuôn viên chùa',
+        'start_date' => now()->addDays(5),
+        'end_date' => now()->addDays(6),
+        'status' => 'published',
+        'contact_person' => 'Ban Tri Sự',
+        'view_count' => 500,
+        'version' => 1,
+    ]);
+
+    // Request via JSON
+    $response = $this->getJson(route('admin.temple-event.index', ['per_page' => 10]));
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'success',
+            'data' => [
+                '*' => [
+                    'id',
+                    'code',
+                    'title',
+                    'slug',
+                    'location',
+                    'start_date',
+                    'start_date_formatted',
+                    'end_date',
+                    'end_date_formatted',
+                    'status',
+                    'status_label',
+                    'status_badge',
+                    'event_type',
+                    'event_type_label',
+                    'view_count',
+                    'created_name',
+                    'updated_name',
+                    'category_name',
+                    'category_code',
+                    'detail_url',
+                    'delete_url',
+                ],
+            ],
+            'meta' => [
+                'current_page',
+                'per_page',
+                'total',
+                'last_page',
+                'from',
+                'to',
+            ],
+            'recordsTotal',
+            'recordsFiltered',
+        ]);
+
+    expect($response->json('data.0.code'))->toBe('EVT-DATATABLE-01');
+    expect($response->json('data.0.status_label'))->toBe('Công khai');
+    expect($response->json('data.0.status_badge'))->toBe('success');
+    expect($response->json('data.0.event_type_label'))->toBe('Lễ hội');
+    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event.detail', 'EVT-DATATABLE-01'));
+
+    // Test search via JSON
+    $searchResponse = $this->getJson(route('admin.temple-event.index', ['search' => 'EVT-DATATABLE-01']));
+    $searchResponse->assertOk();
+    expect($searchResponse->json('recordsFiltered'))->toBe(1);
+
+    // Test search with non-matching query
+    $emptyResponse = $this->getJson(route('admin.temple-event.index', ['search' => 'NON-EXISTING-CODE-XYZ']));
+    $emptyResponse->assertOk();
+    expect($emptyResponse->json('recordsFiltered'))->toBe(0);
+});

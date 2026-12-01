@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Admin\Services\Role;
+
+use App\Admin\Domain\Entities\Role as RoleEntity;
+use App\Admin\Exceptions\NotFoundException;
+use App\Admin\Repositories\Contracts\RoleRepositoryInterface;
+
+class RoleService
+{
+    public function __construct(
+        protected RoleRepositoryInterface $roleRepository
+    ) {}
+
+    // Page role
+    public function getList()
+    {
+        return $this->roleRepository->paginate();
+    }
+
+    // Edited role
+    public function update(int $id, array $data)
+    {
+        $role = $this->roleRepository->findById($id);
+
+        if (! $role) {
+            throw new NotFoundException('Permission not found.');
+        }
+
+        $updatedEntity = RoleEntity::update(
+            id: $role->getId(),
+            code: $role->getCode(),
+            role_name: $data['role_name'] ?? $role->getRoleName(),
+            description: $data['description'] ?? $role->getDescription(),
+            is_system: $data['is_system'] ?? $role->getIsSystem(),
+            is_active: $data['is_active'] ?? $role->getIsActive(),
+            updated_by: $data['updated_by'] ?? null
+        );
+
+        return $this->roleRepository->update($updatedEntity);
+    }
+
+    // Assign permissions to a role
+    public function assignPermissions(int $roleId, array $permissionIds): void
+    {
+        $role = $this->roleRepository->findById($roleId);
+
+        if (! $role) {
+            throw new NotFoundException('Role not found.');
+        }
+
+        $this->roleRepository->syncPermissions($roleId, $permissionIds);
+    }
+
+    //
+    public function getRoleWithPermissions(int $roleId)
+    {
+        return $this->roleRepository->findById($roleId);
+    }
+}

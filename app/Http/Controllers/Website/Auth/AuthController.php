@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Website\Auth;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    /**
+     * Show the login page.
+     */
+    public function login()
+    {
+        return view('pages.buddhist.auth.login');
+    }
+
+    /**
+     * Show the register page.
+     */
+    public function register()
+    {
+        return view('pages.buddhist.auth.register');
+    }
+
+    /**
+     * Show the forgot password page.
+     */
+    public function forgotPassword()
+    {
+        return view('pages.buddhist.auth.forgot-password');
+    }
+
+    /**
+     * Show the verify otp page.
+     */
+    public function verifyOtp()
+    {
+        return view('pages.buddhist.auth.verify-otp');
+    }
+
+    /**
+     * Handle sending reset link / OTP email.
+     */
+    public function sendResetLinkEmail(Request $request)
+    {
+        // Logic gửi mã OTP/link khôi phục mật khẩu ở đây
+        // Sau đó chuyển hướng tới trang nhập OTP
+        return redirect()->route('password.otp')->with('status', 'Mã OTP đã được gửi tới email của bạn.');
+    }
+
+    /**
+     * Handle verifying OTP code.
+     */
+    public function postVerifyOtp(Request $request)
+    {
+        $otpCode = $request->input('otp_code');
+        // Logic kiểm tra mã OTP ở đây...
+
+        // Ví dụ xác thực thành công:
+        return redirect()->route('password.reset')->with('status', 'Xác thực OTP thành công. Vui lòng đặt lại mật khẩu.');
+    }
+
+    /**
+     * Show the reset password page.
+     */
+    public function resetPassword()
+    {
+        return view('pages.buddhist.auth.reset-password');
+    }
+
+    /**
+     * Handle resetting password.
+     */
+    public function postResetPassword(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        // Logic cập nhật mật khẩu mới ở đây...
+
+        return redirect()->route('login')->with('status', 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập.');
+    }
+}

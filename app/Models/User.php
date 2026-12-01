@@ -2,20 +2,94 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Contract\QrCodeable;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * Class User
+ *
+ * @property int $id
+ * @property string $code
+ * @property string $username
+ * @property string $email
+ * @property string $phone
+ * @property string $password
+ * @property string|null $avatar
+ * @property string|null $qr_path
+ * @property int $status 1:active, 2:inactive, 3:banned, 4:suspended
+ * @property string|null $google_id
+ * @property bool $two_factor_enabled
+ * @property string|null $two_factor_secret
+ * @property string|null $remember_token
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $phone_verified_at
+ * @property Carbon|null $last_login_at
+ * @property string|null $last_login_ip
+ * @property int $login_attempts
+ * @property Carbon|null $locked_until
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Role> $roles
+ * @property-read Collection<int, EmailVerificationToken> $emailVerificationTokens
+ */
+class User extends Authenticatable implements QrCodeable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'users';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'code',
+        'username',
+        'email',
+        'phone',
+        'password',
+        'user_avatar',
+        'image_qr',
+        'is_active',
+        'google_id',
+        'two_factor_enabled',
+        'two_factor_secret',
+        'email_verified_at',
+        'phone_verified_at',
+        'last_login_at',
+        'last_login_ip',
+        'login_attempts',
+        'locked_until',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'two_factor_secret',
+        'deleted_at',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -25,8 +99,174 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'is_active' => 'integer',
+            'two_factor_enabled' => 'boolean',
+            'login_attempts' => 'integer',
             'password' => 'hashed',
+            'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'locked_until' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
+    }
+
+    /* =======================================================
+     | RELATIONSHIPS
+     |=======================================================*/
+
+    /**
+     * Get the roles associated with the user.
+     *
+     * @return BelongsToMany<Role>
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'role_user')
+            ->withPivot([
+                'assigned_at',
+                'assigned_by',
+                'revoked_at',
+                'revoked_by',
+            ])
+            ->wherePivotNull('revoked_at');
+    }
+
+    /**
+     * Get the email verification tokens for the user.
+     *
+     * @return HasMany<EmailVerificationToken>
+     */
+    public function emailVerificationTokens(): HasMany
+    {
+        return $this->hasMany(EmailVerificationToken::class, 'user_id', 'id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /* =======================================================
+     | ACL HELPER METHODS
+     |=======================================================*/
+
+    /**
+     * Check if the user has a specific role.
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->roles->contains('code', $role) || $this->roles->contains('role_name', $role);
+    }
+
+    /**
+     * Check if the user has any of the given roles.
+     */
+    public function hasAnyRole(array $roles): bool
+    {
+        return $this->roles->pluck('code')
+            ->merge($this->roles->pluck('role_name'))
+            ->intersect($roles)
+            ->isNotEmpty();
+    }
+
+    /**
+     * Check if the user has a specific permission.
+     */
+    public function canDo(string $permission): bool
+    {
+        if ($this->hasRole('superadmin')) {
+            return true;
+        }
+
+        return $this->roles()->where('role.is_active', true)
+            ->whereHas('permissions', function ($query) use ($permission) {
+                $query->where('permissions.code', $permission)
+                    ->where('permissions.is_active', true);
+            })->exists();
+    }
+
+    /* =======================================================
+     | SECURITY & ACCOUNT LOGIC
+     |=======================================================*/
+
+    /**
+     * Check if the user account is currently locked due to too many failed login attempts.
+     */
+    public function isLocked(): bool
+    {
+        return $this->locked_until && $this->locked_until->isFuture();
+    }
+
+    /**
+     * Check if the user's status is Active.
+     */
+    public function isActive(): bool
+    {
+        return $this->is_active === 1;
+    }
+
+    /* =======================================================
+     | SCOPES
+     |=======================================================*/
+
+    /**
+     * Scope a query to only include active users.
+     *
+     * @param  Builder  $query
+     * @return Builder
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', 1);
+    }
+
+    /* =======================================================
+     | QrCodeable CONTRACT IMPLEMENTATION
+     |=======================================================*/
+
+    /**
+     * QR code identifier
+     */
+    public function qrCodeIdentifier(): string
+    {
+        return $this->code;
+    }
+
+    /**
+     * QR code payload
+     * (URL main route)
+     */
+    public function qrCodePayload(): string
+    {
+        return route('profile.index', [
+            'code' => $this->code,
+        ]);
+    }
+
+    /**
+     * QR code base path
+     */
+    public function qrCodeBasePath(): string
+    {
+        return 'media/users';
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            if (empty($model->code)) {
+                $model->code = generate_external_code($model, 'code');
+            }
+        });
     }
 }

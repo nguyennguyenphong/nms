@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Admin\Http\Controllers\Website\Monastic;
+
+use App\Admin\Application\UseCases\Monastic\CreateMonasticUseCase;
+use App\Admin\Application\UseCases\Monastic\DeleteMonasticUseCase;
+use App\Admin\Application\UseCases\Monastic\GetAllMonasticUseCase;
+use App\Admin\Application\UseCases\Monastic\GetMonasticDetailUseCase;
+use App\Admin\Application\UseCases\Monastic\GetTotalDeletedMonasticsUseCase;
+use App\Admin\Application\UseCases\Monastic\GetTotalHiddenMonasticsUseCase;
+use App\Admin\Application\UseCases\Monastic\GetTotalMonasticsUseCase;
+use App\Admin\Application\UseCases\Monastic\UpdateMonasticUseCase;
+use App\Admin\Exceptions\ConcurrencyException;
+use App\Admin\Exceptions\NotFoundException;
+use App\Admin\Http\Requests\Monastic\MonasticRequest;
+use App\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
+use App\Admin\Services\Monastic\MonasticDataTableService;
+use App\Admin\Services\User\UserService;
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class MonasticController extends Controller
+{
+    public function __construct(
+        private readonly CreateMonasticUseCase $createMonasticUseCase,
+        private readonly GetAllMonasticUseCase $getAllMonasticUseCase,
+        private readonly GetMonasticDetailUseCase $getMonasticDetailUseCase,
+        private readonly UpdateMonasticUseCase $updateMonasticUseCase,
+        private readonly DeleteMonasticUseCase $deleteMonasticUseCase,
+        private readonly GetTotalMonasticsUseCase $getTotalMonasticsUseCase,
+        private readonly GetTotalDeletedMonasticsUseCase $getTotalDeletedMonasticsUseCase,
+        private readonly GetTotalHiddenMonasticsUseCase $getTotalHiddenMonasticsUseCase,
+        private readonly UserService $userService,
+        private readonly MonasticDataTableService $dataTableService,
+    ) {}
+
+    public function index(Request $request): View|JsonResponse
+    {
+        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+            return response()->json($this->dataTableService->handle($request));
+        }
+
+        $filters = $this->dataTableService->filters($request);
+
+        $paginator = $this->getAllMonasticUseCase->execute($filters);
+        $paginator->through(fn ($entity) => MonasticViewModel::fromEntity($entity));
+
+        $currentTime = Carbon::now()->format('d-m-Y H:i');
+        $totalActive = $this->getTotalMonasticsUseCase->execute();
+        $totalDeleted = $this->getTotalDeletedMonasticsUseCase->execute();
+        $totalInactive = $this->getTotalHiddenMonasticsUseCase->execute();
+
+        return view('pages.admin.monastic.index', [
+            'monastics' => $paginator,
+            'currentTime' => $currentTime,
+            'totalActive' => $totalActive,
+            'totalDeleted' => $totalDeleted,
+            'totalInactive' => $totalInactive,
+        ]);
+    }
+
+    public function create(): View
+    {
+        $users = $this->userService->getAll();
+
+        return view('pages.admin.monastic.create', compact('users'));
+    }
+
+    public function edit(string $code): View|RedirectResponse
+    {
+        try {
+            $entity = $this->getMonasticDetailUseCase->execute($code);
+            $viewModel = MonasticViewModel::fromEntity($entity);
+            $users = $this->userService->getAll();
+
+            return view('pages.admin.monastic.show', [
+                'monastic' => $viewModel,
+                'users' => $users,
+            ]);
+        } catch (ConcurrencyException $e) {
+            return redirect()->back()->withInput()->with('toast', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (NotFoundException $e) {
+            return redirect()->route('admin.monastic.index')->with('toast', [
+                'type' => 'error',
+                'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
+            ]);
+        }
+    }
+
+    public function store(MonasticRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('monastics', 'public');
+            if ($path === false) {
+                throw new \RuntimeException('Unable to store the monastic avatar.');
+            }
+            $data['avatar'] = $path;
+        }
+
+        $this->createMonasticUseCase->execute($data);
+
+        return redirect()
+            ->route('admin.monastic.index')
+            ->with('toast', [
+                'type' => 'success',
+                'message' => 'Tạo hồ sơ tăng ni thành công.',
+            ]);
+    }
+
+    public function update(MonasticRequest $request, string $code): RedirectResponse
+    {
+        try {
+            $data = $request->validated();
+            $existing = $this->getMonasticDetailUseCase->execute($code);
+
+            if ($request->hasFile('avatar')) {
+                $uploadedAvatar = $request->file('avatar');
+                $existingAvatar = $existing->getAvatar();
+                $isSameAvatar = false;
+
+                if ($existingAvatar) {
+                    $cleanPath = ltrim(str_replace('storage/', '', $existingAvatar), '/');
+                    $disk = Storage::disk('public');
+
+                    if ($disk->exists($cleanPath)) {
+                        $uploadedHash = md5_file($uploadedAvatar->getRealPath());
+                        $existingHash = md5_file($disk->path($cleanPath));
+                        $isSameAvatar = $uploadedHash !== false
+                            && $existingHash !== false
+                            && hash_equals($existingHash, $uploadedHash);
+                    }
+                }
+
+                if ($isSameAvatar) {
+                    $data['avatar'] = $existingAvatar;
+                } else {
+                    $path = $uploadedAvatar->store('monastics', 'public');
+                    if ($path === false) {
+                        throw new \RuntimeException('Unable to store the monastic avatar.');
+                    }
+                    $data['avatar'] = $path;
+                }
+            } elseif (! empty($data['remove_avatar'])) {
+                $data['avatar'] = null;
+            }
+
+            $result = $this->updateMonasticUseCase->execute($code, $data);
+
+            if (! $result->isDirty) {
+                return redirect()
+                    ->back()
+                    ->with('toast', [
+                        'type' => 'info',
+                        'message' => 'Không có dữ liệu nào thay đổi.',
+                    ]);
+            }
+
+            return redirect()
+                ->back()
+                ->with('toast', [
+                    'type' => 'success',
+                    'message' => 'Cập nhật hồ sơ tăng ni thành công.',
+                ]);
+        } catch (ConcurrencyException $e) {
+            return redirect()->back()->withInput()->with('toast', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (NotFoundException $e) {
+            return redirect()->route('admin.monastic.index')->with('toast', [
+                'type' => 'error',
+                'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
+            ]);
+        }
+    }
+
+    public function confirmDelete(string $code): View|RedirectResponse
+    {
+        try {
+            $entity = $this->getMonasticDetailUseCase->execute($code);
+            $viewModel = MonasticViewModel::fromEntity($entity);
+
+            return view('pages.admin.monastic.delete', [
+                'monastic' => $viewModel,
+            ]);
+        } catch (ConcurrencyException $e) {
+            return redirect()->back()->withInput()->with('toast', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (NotFoundException $e) {
+            return redirect()->route('admin.monastic.index')->with('toast', [
+                'type' => 'error',
+                'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
+            ]);
+        }
+    }
+
+    public function destroy(Request $request, string $code): RedirectResponse
+    {
+        $request->validate([
+            'confirmation' => ['required', 'in:ARCHIVE MONASTIC'],
+        ], [
+            'confirmation.required' => 'Vui lòng nhập cụm từ xác nhận lưu trữ hồ sơ.',
+            'confirmation.in' => 'Cụm từ xác nhận không chính xác.',
+        ]);
+
+        try {
+            $this->deleteMonasticUseCase->execute($code);
+
+            return redirect()
+                ->route('admin.monastic.index')
+                ->with('toast', [
+                    'type' => 'success',
+                    'message' => 'Xóa hồ sơ tăng ni thành công.',
+                ]);
+        } catch (ConcurrencyException $e) {
+            return redirect()->back()->withInput()->with('toast', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        } catch (NotFoundException $e) {
+            return redirect()->route('admin.monastic.index')->with('toast', [
+                'type' => 'error',
+                'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
+            ]);
+        }
+    }
+}

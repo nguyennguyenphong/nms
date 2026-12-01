@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -41,8 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
+            'serve' => true,
             'throw' => false,
             'report' => false,
         ],
@@ -60,6 +61,23 @@ return [
             'report' => false,
         ],
 
+        /**
+         * Custom Disks
+         */
+        'news' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/news'),
+            'url' => env('APP_URL').'/news',
+            'visibility' => 'public',
+        ],
+
+        'events' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/events'),
+            'url' => env('APP_URL').'/events',
+            'visibility' => 'public',
+        ],
+
     ],
 
     /*
@@ -75,6 +93,14 @@ return [
 
     'links' => [
         public_path('storage') => storage_path('app/public'),
+
+    /**
+     * Custom Symbolic Links
+     */
+        // public_path('news') => storage_path('app/public/news'),
+        // public_path('events') => storage_path('app/public/events'),
+        // public_path('avatars') => storage_path('app/public/avatars'),
+        // public_path('attachments') => storage_path('app/public/attachments'),
     ],
 
 ];

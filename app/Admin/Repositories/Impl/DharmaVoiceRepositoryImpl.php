@@ -1,0 +1,312 @@
+<?php
+
+namespace App\Admin\Repositories\Impl;
+
+use App\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
+use App\Admin\Exceptions\ConcurrencyException;
+use App\Admin\Exceptions\NotFoundException;
+use App\Admin\Repositories\Contracts\DharmaVoiceRepositoryInterface;
+use App\Models\DharmaVoice as DharmaVoiceModel;
+use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
+
+class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
+{
+    private const RELATIONS = ['category', 'monastic', 'creator', 'updater'];
+
+    protected DharmaVoiceModel $model;
+
+    public function __construct(DharmaVoiceModel $model)
+    {
+        $this->model = $model;
+    }
+
+    public function getAll(): array
+    {
+        return $this->model->query()
+            ->with(self::RELATIONS)
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn (DharmaVoiceModel $m) => $this->mapToEntity($m))
+            ->all();
+    }
+
+    public function create(DharmaVoiceEntity $entity): DharmaVoiceEntity
+    {
+        $attributes = [
+            'category_id' => $entity->getCategoryId(),
+            'monastic_id' => $entity->getMonasticId(),
+            'monastic_name' => $entity->getMonasticName(),
+            'title' => $entity->getTitle(),
+            'slug' => $entity->getSlug(),
+            'description' => $entity->getDescription(),
+            'content' => $entity->getContent(),
+            'type' => $entity->getType(),
+            'media_url' => $entity->getMediaUrl(),
+            'duration' => $entity->getDuration(),
+            'view_count' => $entity->getViewCount() ?? 0,
+            'is_featured' => $entity->getIsFeatured(),
+            'status' => $entity->getStatus(),
+            'thumbnail' => $entity->getThumbnail(),
+            'version' => 1,
+            'created_by' => $entity->getCreatedBy(),
+            'updated_by' => $entity->getUpdatedBy(),
+        ];
+
+        if (! empty($entity->getCode())) {
+            $attributes['code'] = $entity->getCode();
+        }
+
+        $model = $this->model->create($attributes);
+        $model->loadMissing(self::RELATIONS);
+
+        return $this->mapToEntity($model);
+    }
+
+    public function findByCode(string $code): DharmaVoiceEntity
+    {
+        $model = $this->model->query()
+            ->with(self::RELATIONS)
+            ->where('code', $code)
+            ->first();
+
+        if ($model === null) {
+            throw new NotFoundException('DharmaVoice not found by code: '.$code);
+        }
+
+        return $this->mapToEntity($model);
+    }
+
+    public function update(DharmaVoiceEntity $entity): DharmaVoiceEntity
+    {
+        $model = $this->model->query()->where('code', $entity->getCode())->first();
+        if ($model === null) {
+            throw new NotFoundException('DharmaVoice with identifier not found: '.$entity->getCode());
+        }
+
+        $expectedVersion = $entity->getVersion();
+        $dbVersion = (int) ($model->version ?? 1);
+        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
+            throw new ConcurrencyException(
+                'Data has been updated by another session. Please reload and try again.'
+            );
+        }
+
+        $model->fill([
+            'category_id' => $entity->getCategoryId(),
+            'monastic_id' => $entity->getMonasticId(),
+            'monastic_name' => $entity->getMonasticName(),
+            'title' => $entity->getTitle(),
+            'slug' => $entity->getSlug(),
+            'description' => $entity->getDescription(),
+            'content' => $entity->getContent(),
+            'type' => $entity->getType(),
+            'media_url' => $entity->getMediaUrl(),
+            'duration' => $entity->getDuration(),
+            'is_featured' => $entity->getIsFeatured(),
+            'status' => $entity->getStatus(),
+            'thumbnail' => $entity->getThumbnail(),
+            'version' => $dbVersion + 1,
+            'updated_by' => $entity->getUpdatedBy(),
+        ]);
+        $model->save();
+        $model->loadMissing(self::RELATIONS);
+
+        return $this->mapToEntity($model);
+    }
+
+    public function delete(string $code): bool
+    {
+        $model = $this->model->query()->where('code', $code)->first();
+        if ($model === null) {
+            throw new NotFoundException('DharmaVoice with identifier not found: '.$code);
+        }
+
+        return (bool) $model->delete();
+    }
+
+    public function getPaginated(array $filters): LengthAwarePaginator
+    {
+        $query = $this->model->query()->with(self::RELATIONS);
+
+        if (! empty($filters['search'])) {
+            $rawSearch = trim((string) $filters['search']);
+            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
+            $search = '%'.$escapedSearch.'%';
+
+            $query->where(function ($q) use ($search, $rawSearch) {
+                // 1. Direct text columns
+                $q->where('code', 'like', $search)
+                    ->orWhere('title', 'like', $search)
+                    ->orWhere('slug', 'like', $search)
+                    ->orWhere('description', 'like', $search)
+                    ->orWhere('content', 'like', $search)
+                    ->orWhere('media_url', 'like', $search);
+
+                // 2. Numeric columns
+                if (is_numeric($rawSearch)) {
+                    $q->orWhere('view_count', (int) $rawSearch)
+                        ->orWhere('duration', (int) $rawSearch);
+                }
+
+                // 3. Category relationship
+                $q->orWhereHas('category', function ($catQuery) use ($search) {
+                    $catQuery->where('dharma_category_name', 'like', $search)
+                        ->orWhere('code', 'like', $search)
+                        ->orWhere('slug', 'like', $search);
+                });
+
+                // 4. Monastic relationship
+                $q->orWhereHas('monastic', function ($monasticQuery) use ($search) {
+                    $monasticQuery->where('name', 'like', $search)
+                        ->orWhere('buddhist_name', 'like', $search)
+                        ->orWhere('code', 'like', $search);
+                });
+
+                // 5. Status mapping
+                $normalized = Str::lower($rawSearch);
+                $ascii = Str::ascii($normalized);
+
+                if (str_contains($normalized, 'công bố') || str_contains($ascii, 'cong bo') || str_contains($ascii, 'published') || str_contains($ascii, 'phát hành')) {
+                    $q->orWhere('status', 'published');
+                } elseif (str_contains($normalized, 'nháp') || str_contains($ascii, 'nhap') || str_contains($ascii, 'draft')) {
+                    $q->orWhere('status', 'draft');
+                } elseif (str_contains($normalized, 'lưu trữ') || str_contains($ascii, 'luu tru') || str_contains($ascii, 'archived')) {
+                    $q->orWhere('status', 'archived');
+                }
+
+                // 6. Type mapping
+                if (str_contains($normalized, 'video') || str_contains($ascii, 'youtube')) {
+                    $q->orWhere('type', 'video');
+                } elseif (str_contains($normalized, 'audio') || str_contains($ascii, 'am thanh') || str_contains($ascii, 'mp3')) {
+                    $q->orWhere('type', 'audio');
+                } elseif (str_contains($normalized, 'văn bản') || str_contains($ascii, 'van ban') || str_contains($ascii, 'text')) {
+                    $q->orWhere('type', 'text');
+                }
+
+                // 7. Featured mapping
+                if (str_contains($normalized, 'nổi bật') || str_contains($ascii, 'noi bat') || str_contains($ascii, 'featured')) {
+                    $q->orWhere('is_featured', 1);
+                }
+
+                // 8. Creator & Updater
+                $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
+                    $creatorQuery->where('username', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search)
+                        ->orWhere('code', 'like', $search);
+                });
+
+                $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
+                    $updaterQuery->where('username', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search)
+                        ->orWhere('code', 'like', $search);
+                });
+
+                // 9. Dates
+                try {
+                    if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
+                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+                        $year = $matches[3];
+                        $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
+                        $formattedDate = "{$year}-{$month}-{$day}{$time}";
+
+                        $q->orWhere('created_at', 'like', '%'.$formattedDate.'%')
+                            ->orWhere('updated_at', 'like', '%'.$formattedDate.'%');
+                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
+                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+                        $formattedDm = "-{$month}-{$day}";
+
+                        $q->orWhere('created_at', 'like', '%'.$formattedDm.'%')
+                            ->orWhere('updated_at', 'like', '%'.$formattedDm.'%');
+                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
+                        $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+                        $year = $matches[2];
+                        $formattedMy = "{$year}-{$month}";
+
+                        $q->orWhere('created_at', 'like', '%'.$formattedMy.'%')
+                            ->orWhere('updated_at', 'like', '%'.$formattedMy.'%');
+                    }
+                } catch (\Throwable) {
+                }
+            });
+        }
+
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        $sortBy = $filters['sort_by'] ?? 'id';
+        $sortDir = $filters['sort_dir'] ?? 'desc';
+
+        $allowedSorts = ['id', 'code', 'title', 'type', 'view_count', 'is_featured', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+        if (in_array($sortBy, $allowedSorts, true)) {
+            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        } else {
+            $query->orderBy('id', 'desc');
+        }
+
+        $perPage = (int) ($filters['per_page'] ?? 10);
+        $page = (int) ($filters['page'] ?? 1);
+
+        return $query->paginate($perPage, ['*'], 'page', $page > 0 ? $page : 1)
+            ->through(fn (DharmaVoiceModel $m) => $this->mapToEntity($m));
+    }
+
+    public function getTotalVoices(): int
+    {
+        return $this->model->query()->count();
+    }
+
+    public function getTotalDeletedData(): int
+    {
+        return $this->model->onlyTrashed()->count();
+    }
+
+    public function getTotalHiddenData(): int
+    {
+        return $this->model->query()->where('status', 'draft')->count();
+    }
+
+    private function mapToEntity(DharmaVoiceModel $m): DharmaVoiceEntity
+    {
+        return new DharmaVoiceEntity(
+            id: $m->id,
+            code: $m->code,
+            category_id: $m->category_id,
+            monastic_id: $m->monastic_id,
+            title: $m->title,
+            slug: $m->slug,
+            description: $m->description,
+            content: $m->content,
+            type: $m->type,
+            media_url: $m->media_url,
+            duration: $m->duration,
+            view_count: $m->view_count,
+            is_featured: $m->is_featured ? 1 : 0,
+            status: $m->status,
+            thumbnail: $m->thumbnail,
+            version: $m->version ?? 1,
+            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
+            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
+            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
+            created_by: $m->created_by,
+            updated_by: $m->updated_by,
+            created_name: $m->creator?->username ?? $m->creator?->code ?? '-',
+            created_code: $m->creator?->code,
+            updated_name: $m->updater?->username ?? $m->updater?->code ?? '-',
+            updated_code: $m->updater?->code,
+            category_name: $m->category?->dharma_category_name,
+            category_code: $m->category?->code,
+            monastic_name: $m->monastic_name ?: ($m->monastic?->dharma_name ?? $m->monastic?->full_name)
+        );
+    }
+}
