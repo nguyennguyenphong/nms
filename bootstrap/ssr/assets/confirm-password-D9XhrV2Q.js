@@ -39,6 +39,7 @@ function ConfirmPasswordPage() {
 							minLength: 8,
 							required: true,
 							value: form.data.password_confirmation,
+							error: form.errors.password_confirmation,
 							onChange: (event) => form.setData("password_confirmation", event.currentTarget.value)
 						})]
 					}),
@@ -62,4 +63,4 @@ function ConfirmPasswordPage() {
 }
 export { ConfirmPasswordPage as default };
 
-//# sourceMappingURL=confirm-password-CgOoa1zR.js.map
+//# sourceMappingURL=confirm-password-D9XhrV2Q.js.map

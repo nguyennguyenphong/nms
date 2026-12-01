@@ -1,7 +1,7 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { Button, Checkbox, Group, PasswordInput, Stack } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import type { AdminSharedProps } from '@/shared/types/admin';
@@ -15,7 +15,7 @@ export default function LoginPage() {
         remember: false,
     });
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         form.post(admin.routes.authLoginPost);
     }

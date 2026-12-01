@@ -20,7 +20,7 @@ function AppProviders({ children }) {
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-CgOoa1zR.js"),
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-D9XhrV2Q.js"),
 	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-BB-K3o1D.js"),
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-CPYchlix.js"),
 	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-p2ulkfSH.js"),

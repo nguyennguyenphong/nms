@@ -76,7 +76,7 @@ it('completes an administrator password reset after OTP verification', function 
             'password_confirmation' => 'different-secure-password',
         ])
         ->assertRedirect(route('admin.auth.confirmPassword'))
-        ->assertSessionHasErrors('password');
+        ->assertSessionHasErrors('password_confirmation');
 
     $this->post(route('admin.auth.confirmPassword.post'), [
         'password' => 'updated-secure-password',

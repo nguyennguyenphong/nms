@@ -14,7 +14,8 @@ class ConfirmPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8'],
+            'password_confirmation' => ['required', 'string', 'same:password'],
         ];
     }
 
@@ -23,7 +24,8 @@ class ConfirmPasswordRequest extends FormRequest
         return [
             'password.required' => 'Mật khẩu mới không được để trống.',
             'password.min' => 'Mật khẩu phải chứa ít nhất 8 ký tự.',
-            'password.confirmed' => 'Xác nhận mật khẩu không trùng khớp.',
+            'password_confirmation.required' => 'Vui lòng xác nhận mật khẩu mới.',
+            'password_confirmation.same' => 'Xác nhận mật khẩu không trùng khớp.',
         ];
     }
 }

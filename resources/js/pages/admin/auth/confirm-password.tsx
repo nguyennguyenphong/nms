@@ -45,6 +45,7 @@ export default function ConfirmPasswordPage() {
                             minLength={8}
                             required
                             value={form.data.password_confirmation}
+                            error={form.errors.password_confirmation}
                             onChange={(event) => form.setData('password_confirmation', event.currentTarget.value)}
                         />
                     </div>
