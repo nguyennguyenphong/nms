@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * Class Comment
  *
  * @property int $id
- * @property int $id Unique code for the comment, e.g., UUID or custom identifier
+ * @property int $id Primary key for the comment
  * @property string $commentable_type Type of the model that can have comments
  * @property int $commentable_id ID of the model that can have comments
  * @property int $user_id

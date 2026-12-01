@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleAchievement
  *
  * @property int $id
- * @property int $id Unique code for the achievement
+ * @property int $id Primary key for the achievement
  * @property string $achievement_name
  * @property string|null $achievement_image
  * @property string|null $achievement_icon

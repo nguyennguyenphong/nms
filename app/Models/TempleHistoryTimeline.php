@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $history_year
- * @property int $id Unique code for the history timeline
+ * @property int $id Primary key for the history timeline
  * @property string $history_timeline_name
  * @property string $description
  * @property bool $is_active

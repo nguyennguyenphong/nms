@@ -61,7 +61,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScriptureCategory not found by code: '.$id);
+            throw new NotFoundException('TempleScriptureCategory not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -74,7 +74,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScriptureCategory not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleScriptureCategory not found with ID: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;

@@ -182,7 +182,7 @@ class TempleInfoRequest extends FormRequest
 
     private function updateRules(): array
     {
-        // Fetch current single record ID safely by unique code parameter to bypass unique validation constraints
+        // Resolve the current record ID for the unique validation exclusion.
         $id = $this->route('id');
         $recordId = null;
         if ($id) {

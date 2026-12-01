@@ -17,7 +17,7 @@ export default function SectionCard({
     padding = 'lg',
 }: SectionCardProps) {
     return (
-        <Paper withBorder radius="lg" p={padding} className="bg-white">
+        <Paper withBorder radius="lg" p={padding} className="bg-white" shadow="sm">
             {(title || description || actions) && (
                 <Group justify="space-between" align="flex-start" mb="md">
                     <Stack gap={4}>

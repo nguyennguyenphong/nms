@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  *
  * @property int $id
  * @property int|null $category_id
- * @property int $id Unique code for the scripture, used for permission checks
+ * @property int $id Primary key for the scripture, used for permission checks
  * @property string $title
  * @property string $slug
  * @property string $author

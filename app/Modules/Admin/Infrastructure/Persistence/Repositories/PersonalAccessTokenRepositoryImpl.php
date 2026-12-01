@@ -47,7 +47,7 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('PersonalAccessToken not found by code: '.$id);
+            throw new NotFoundException('PersonalAccessToken not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

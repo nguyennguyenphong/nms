@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int|null $folder_id
- * @property int $id Unique code for the media item
+ * @property int $id Primary key for the media item
  * @property string $disk Storage disk (e.g., s3, local)
  * @property string $path Path to the media file
  * @property string $url Public URL to access the media file

@@ -71,7 +71,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$id);
+            throw new NotFoundException('TempleGallery not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -85,7 +85,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleGallery not found with ID: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -124,7 +124,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found by code: '.$id);
+            throw new NotFoundException('TempleGallery not found with ID: '.$id);
         }
 
         return (bool) $model->delete();

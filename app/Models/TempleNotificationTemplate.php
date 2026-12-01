@@ -17,7 +17,7 @@ use Stringable;
  *
  * @property int $id
  * @property string $name
- * @property int $id Unique code for the notification template
+ * @property int $id Primary key for the notification template
  * @property string $subject
  * @property string $channel
  * @property string|null $email_content

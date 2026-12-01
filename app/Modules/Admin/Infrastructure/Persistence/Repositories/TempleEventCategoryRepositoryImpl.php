@@ -71,7 +71,7 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleEventCategory not found by code: '.$id);
+            throw new NotFoundException('TempleEventCategory not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -85,7 +85,7 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleEventCategory not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleEventCategory not found with ID: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();

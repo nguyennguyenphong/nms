@@ -67,7 +67,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$id);
+            throw new NotFoundException('TempleNotificationCampaign not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -86,7 +86,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleNotificationCampaign not found with ID: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;
@@ -123,7 +123,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
     }
 
     /**
-     * Soft delete a campaign by its unique code.
+     * Soft delete a campaign by ID.
      *
      * @throws NotFoundException
      */

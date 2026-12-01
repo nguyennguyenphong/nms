@@ -71,7 +71,7 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNewsCategory not found by code: '.$id);
+            throw new NotFoundException('TempleNewsCategory not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -85,7 +85,7 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNewsCategory not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleNewsCategory not found with ID: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();

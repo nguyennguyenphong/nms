@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $retreat_category_id
- * @property int $id Unique code for the retreat
+ * @property int $id Primary key for the retreat
  * @property string $retreat_name
  * @property string $slug
  * @property string|null $description

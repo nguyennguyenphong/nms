@@ -47,7 +47,7 @@ class TempleTag extends Model
     ];
 
     /**
-     * Boot method to auto-generate code and slug if empty.
+     * Boot method to generate a unique slug if empty.
      */
     protected static function boot(): void
     {

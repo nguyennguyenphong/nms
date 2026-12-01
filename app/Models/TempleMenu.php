@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * Class TempleMenu
  *
  * @property int $id
- * @property int $id Unique code for the menu item
+ * @property int $id Primary key for the menu item
  * @property array $title JSON object containing localized titles
  * @property string|null $slug
  * @property string|null $link

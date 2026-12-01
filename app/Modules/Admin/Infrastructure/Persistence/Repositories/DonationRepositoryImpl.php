@@ -94,7 +94,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$id);
+            throw new NotFoundException('Donation not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -107,7 +107,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$entity->getId());
+            throw new NotFoundException('Donation not found with ID: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -259,7 +259,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Donation not found by code: '.$id);
+            throw new NotFoundException('Donation not found with ID: '.$id);
         }
 
         $dbVersion = (int) ($model->version ?? 1);

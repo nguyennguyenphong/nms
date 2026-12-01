@@ -47,7 +47,7 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleHistoryTimeline not found by code: '.$id);
+            throw new NotFoundException('TempleHistoryTimeline not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

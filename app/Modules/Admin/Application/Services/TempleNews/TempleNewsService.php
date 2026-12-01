@@ -111,7 +111,7 @@ class TempleNewsService
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Temple news not found by code '.$dto->id);
+                throw new NotFoundException('Temple news not found with ID '.$dto->id);
             }
 
             if ($existing->getVersion() !== $dto->version) {

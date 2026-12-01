@@ -123,7 +123,7 @@ class CharityActivityService
     }
 
     /**
-     * Find a charity activity by its external code.
+     * Find a charity activity by its ID.
      */
     public function findById(int $id): CharityActivityEntity
     {
@@ -139,7 +139,7 @@ class CharityActivityService
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
-                throw new NotFoundException('Charity activity not found by code: '.$dto->id);
+                throw new NotFoundException('Charity activity not found with ID: '.$dto->id);
             }
 
             $titleChanged = trim($existing->getTitle()) !== trim($dto->title);

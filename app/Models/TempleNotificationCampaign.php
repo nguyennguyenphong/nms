@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property int $notification_category_id
  * @property int|null $template_id
- * @property int $id Unique code for the campaign
+ * @property int $id Primary key for the campaign
  * @property string|null $slug
  * @property string $title
  * @property string|null $description
@@ -264,7 +264,7 @@ class TempleNotificationCampaign extends Model
     }
 
     /**
-     * Boot hooks for code and unique slug generation.
+     * Boot hooks for unique slug generation.
      */
     protected static function boot(): void
     {

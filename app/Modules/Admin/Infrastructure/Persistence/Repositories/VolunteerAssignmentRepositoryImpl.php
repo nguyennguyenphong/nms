@@ -48,7 +48,7 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('VolunteerAssignment not found by code: '.$id);
+            throw new NotFoundException('VolunteerAssignment not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

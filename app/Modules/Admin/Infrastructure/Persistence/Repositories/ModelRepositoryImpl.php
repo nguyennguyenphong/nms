@@ -45,7 +45,7 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Model not found by code: '.$id);
+            throw new NotFoundException('Model not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

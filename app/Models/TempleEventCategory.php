@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  * Class TempleEventCategory
  *
  * @property int $id
- * @property int $id Unique code for the event category
+ * @property int $id Primary key for the event category
  * @property string|null $slug
  * @property string $event_category_name
  * @property string|null $description

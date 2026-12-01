@@ -49,7 +49,7 @@ class PageRepositoryImpl implements PageRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Page not found by code: '.$id);
+            throw new NotFoundException('Page not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

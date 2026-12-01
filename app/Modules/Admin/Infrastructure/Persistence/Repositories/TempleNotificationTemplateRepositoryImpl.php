@@ -120,7 +120,7 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
     {
         $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleNotificationTemplate not found by code: '.$id);
+            throw new NotFoundException('TempleNotificationTemplate not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

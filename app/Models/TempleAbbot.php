@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * Class TempleAbbot
  *
  * @property int $id
- * @property int $id Unique code for the abbot
+ * @property int $id Primary key for the abbot
  * @property string $dharma_name
  * @property string $full_name
  * @property int $date_of_birth

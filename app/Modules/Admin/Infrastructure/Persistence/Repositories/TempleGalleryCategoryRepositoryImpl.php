@@ -70,7 +70,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$id);
+            throw new NotFoundException('TempleGalleryCategory not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -84,7 +84,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleGalleryCategory not found with ID: '.$entity->getId());
         }
 
         $expectedVersion = $entity->getVersion();
@@ -117,7 +117,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleGalleryCategory not found by code: '.$id);
+            throw new NotFoundException('TempleGalleryCategory not found with ID: '.$id);
         }
 
         return (bool) $model->delete();

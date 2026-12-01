@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * Class TempleScriptureCategory
  *
  * @property int $id
- * @property int $id Unique code for the scripture category, used for internal reference
+ * @property int $id Primary key for the scripture category, used for internal reference
  * @property string $scripture_category_name
  * @property string $slug
  * @property string|null $description

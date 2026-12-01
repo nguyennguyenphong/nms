@@ -70,7 +70,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScripture not found by code: '.$id);
+            throw new NotFoundException('TempleScripture not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -83,7 +83,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleScripture not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleScripture not found with ID: '.$entity->getId());
         }
 
         $dbVersion = (int) $model->version;

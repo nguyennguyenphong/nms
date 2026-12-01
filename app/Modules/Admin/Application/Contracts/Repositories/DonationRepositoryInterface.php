@@ -23,7 +23,7 @@ interface DonationRepositoryInterface
     public function create(DonationEntity $entity): DonationEntity;
 
     /**
-     * Find a single Donation entity by its unique business code.
+     * Find a single Donation entity by ID.
      */
     public function findById(int $id): DonationEntity;
 
@@ -33,7 +33,7 @@ interface DonationRepositoryInterface
     public function update(DonationEntity $entity): DonationEntity;
 
     /**
-     * Soft-delete a donation record by its unique code.
+     * Soft-delete a donation record by ID.
      */
     public function delete(int $id): bool;
 

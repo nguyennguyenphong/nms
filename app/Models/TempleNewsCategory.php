@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleNewsCategory
  *
  * @property int $id
- * @property int $id Unique code for the news category, used for internal reference
+ * @property int $id Primary key for the news category, used for internal reference
  * @property string $news_category_name
  * @property string|null $description
  * @property bool $is_active

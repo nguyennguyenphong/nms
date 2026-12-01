@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  *
  * @property int $id
  * @property int|null $parent_id
- * @property int $id Unique code for the notification category, used for internal reference
+ * @property int $id Primary key for the notification category, used for internal reference
  * @property string $notification_category_name
  * @property string|null $slug
  * @property string|null $icon
@@ -157,7 +157,7 @@ class TempleNotificationCategory extends Model
     }
 
     /**
-     * Model boot callbacks for external code and unique slug generation.
+     * Model boot callbacks for unique slug generation.
      */
     protected static function boot(): void
     {

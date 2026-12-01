@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * Class TempleRule
  *
  * @property int $id
- * @property int $id Unique code for the temple rules
+ * @property int $id Primary key for the temple rules
  * @property string $motto
  * @property string|null $description
  * @property string $preamble

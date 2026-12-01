@@ -81,7 +81,7 @@ class TempleNotificationCampaignService
     }
 
     /**
-     * Find a campaign domain entity by unique code identifier.
+     * Find a campaign domain entity by ID.
      */
     public function findById(int $id): TempleNotificationCampaignEntity
     {
@@ -261,7 +261,7 @@ class TempleNotificationCampaignService
         $campaign = TempleNotificationCampaignModel::query()->where('id', $id)->first();
 
         if ($campaign === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found by code: '.$id);
+            throw new NotFoundException('TempleNotificationCampaign not found with ID: '.$id);
         }
 
         return $this->executeCampaignDispatch($campaign, now(), false) ?? 0;

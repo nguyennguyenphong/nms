@@ -74,7 +74,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$id);
+            throw new NotFoundException('CharityActivity not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -89,7 +89,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$entity->getId());
+            throw new NotFoundException('CharityActivity not found with ID: '.$entity->getId());
         }
 
         $internalId = $model->id;
@@ -210,7 +210,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('CharityActivity not found by code: '.$id);
+            throw new NotFoundException('CharityActivity not found with ID: '.$id);
         }
 
         $dbVersion = (int) ($model->version ?? 1);

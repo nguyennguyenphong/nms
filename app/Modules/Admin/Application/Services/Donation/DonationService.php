@@ -93,7 +93,7 @@ class DonationService
     }
 
     /**
-     * Find a donation by its unique external code.
+     * Find a donation by ID.
      */
     public function findById(int $id): DonationEntity
     {

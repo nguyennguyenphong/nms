@@ -73,7 +73,7 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
     {
         $model = $this->model->query()->with(self::RELATIONS)->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('Retreat not found by code: '.$id);
+            throw new NotFoundException('Retreat not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

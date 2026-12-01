@@ -58,7 +58,7 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleMenu not found by code: '.$id);
+            throw new NotFoundException('TempleMenu not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

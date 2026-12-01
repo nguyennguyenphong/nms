@@ -68,7 +68,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
     {
         $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleAbbot not found by code: '.$id);
+            throw new NotFoundException('TempleAbbot not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -76,14 +76,14 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
 
     public function update(TempleAbbotEntity $entity): TempleAbbotEntity
     {
-        // Query the database to find the internal ID and version based on the external code
+        // Read the current version using the entity ID for the optimistic-lock check.
         $record = $this->model->query()
             ->select(['id', 'version'])
             ->where('id', $entity->getId())
             ->first();
 
         if ($record === null) {
-            throw new NotFoundException('TempleAbbot not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleAbbot not found with ID: '.$entity->getId());
         }
 
         $internalId = $record->id;

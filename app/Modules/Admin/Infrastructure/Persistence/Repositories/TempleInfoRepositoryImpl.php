@@ -73,7 +73,7 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
     {
         $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleInfo not found by code: '.$id);
+            throw new NotFoundException('TempleInfo not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -81,14 +81,14 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
 
     public function update(TempleInfoEntity $entity): TempleInfoEntity
     {
-        // Query the database to find the internal ID and version based on the external code
+        // Read the current version using the entity ID for the optimistic-lock check.
         $record = $this->model->query()
             ->select(['id', 'version'])
             ->where('id', $entity->getId())
             ->firstOrFail();
 
         if ($record === null) {
-            throw new NotFoundException('TempleInfo not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleInfo not found with ID: '.$entity->getId());
         }
 
         $internalId = $record->id;

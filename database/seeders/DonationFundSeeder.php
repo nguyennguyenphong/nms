@@ -57,7 +57,7 @@ class DonationFundSeeder extends Seeder
 
         foreach ($funds as $fundData) {
             DonationFund::firstOrCreate(
-                ['id' => $fundData['id']],
+                ['fund_name' => $fundData['fund_name']],
                 $fundData
             );
         }

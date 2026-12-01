@@ -69,7 +69,7 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNews not found by code: '.$id);
+            throw new NotFoundException('TempleNews not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);
@@ -83,7 +83,7 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('TempleNews not found by code: '.$entity->getId());
+            throw new NotFoundException('TempleNews not found with ID: '.$entity->getId());
         }
 
         $internalId = $model->id;

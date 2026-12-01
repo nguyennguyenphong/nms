@@ -72,7 +72,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             ->first();
 
         if ($model === null) {
-            throw new NotFoundException('DharmaVoice not found by code: '.$id);
+            throw new NotFoundException('DharmaVoice not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

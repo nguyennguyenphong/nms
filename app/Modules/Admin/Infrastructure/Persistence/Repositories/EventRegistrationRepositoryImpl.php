@@ -55,7 +55,7 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('EventRegistration not found by code: '.$id);
+            throw new NotFoundException('EventRegistration not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property int|null $category_id
  * @property int $author_id
- * @property int $id Unique code for the news item
+ * @property int $id Primary key for the news item
  * @property string $title
  * @property string $slug
  * @property string $summary

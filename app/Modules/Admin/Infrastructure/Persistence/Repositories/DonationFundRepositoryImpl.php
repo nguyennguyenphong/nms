@@ -78,7 +78,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     }
 
     /**
-     * Find a donation fund by its unique business code.
+     * Find a donation fund by ID.
      *
      * @param  string  $id  Unique fund identifier.
      *
@@ -88,7 +88,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     {
         $model = $this->model->query()->with(['creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('DonationFund not found by code: '.$id);
+            throw new NotFoundException('DonationFund not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

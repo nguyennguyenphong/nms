@@ -54,7 +54,7 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
     {
         $model = $this->model->query()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('MemorialTablet not found by code: '.$id);
+            throw new NotFoundException('MemorialTablet not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

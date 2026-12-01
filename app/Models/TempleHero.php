@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * Class TempleHero
  *
  * @property int $id
- * @property int $id Unique code for the hero section
+ * @property int $id Primary key for the hero section
  * @property int $menu_id
  * @property int $display_type
  * @property string $title

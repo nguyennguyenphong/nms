@@ -4,7 +4,6 @@ import {
     Center,
     Container,
     Group,
-    Paper,
     Stack,
     Text,
     ThemeIcon,
@@ -14,6 +13,7 @@ import { IconShieldCheck } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface AuthPageLayoutProps {
     title: string;
@@ -33,7 +33,7 @@ export default function AuthPageLayout({
 
             <Center mih="100vh" p="md">
                 <Container size="xs" w="100%" p={0}>
-                    <Paper withBorder p={{ base: 'lg', sm: 'xl' }} radius="lg">
+                    <SectionCard>
                         <Stack gap="lg">
                             <Group gap="sm">
                                 <ThemeIcon
@@ -67,7 +67,7 @@ export default function AuthPageLayout({
 
                             {children}
                         </Stack>
-                    </Paper>
+                    </SectionCard>
 
                     <Text c="dimmed" ta="center" size="xs" mt="lg">
                         © {new Date().getFullYear()} NMS. Hệ thống quản trị Chùa Long Khánh.

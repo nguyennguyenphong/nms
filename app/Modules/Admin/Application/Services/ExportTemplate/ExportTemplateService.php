@@ -41,7 +41,7 @@ class ExportTemplateService
             $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
-                throw new NotFoundException('ExportTemplate not found by code: '.$dto->id);
+                throw new NotFoundException('ExportTemplate not found with ID: '.$dto->id);
             }
 
             if (! $this->hasChanges($existingModel, $dto)) {

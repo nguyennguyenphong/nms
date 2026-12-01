@@ -52,7 +52,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
     {
         $model = $this->model->query()->with(['model', 'creator', 'updater'])->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('ExportTemplate not found by code: '.$id);
+            throw new NotFoundException('ExportTemplate not found with ID: '.$id);
         }
 
         return $this->mapToEntity($model);

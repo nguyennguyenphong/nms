@@ -23,7 +23,7 @@ interface CharityActivityRepositoryInterface
     public function create(CharityActivityEntity $entity): CharityActivityEntity;
 
     /**
-     * Find a charity activity by external code.
+     * Find a charity activity by ID.
      */
     public function findById(int $id): CharityActivityEntity;
 

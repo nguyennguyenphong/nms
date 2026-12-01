@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * Class TempleGalleryCategory
  *
  * @property int $id
- * @property int $id Unique code for the gallery category
+ * @property int $id Primary key for the gallery category
  * @property int|null $parent_id Self-referencing parent category (max depth 3)
  * @property string $gallery_category_name
  * @property string $slug
