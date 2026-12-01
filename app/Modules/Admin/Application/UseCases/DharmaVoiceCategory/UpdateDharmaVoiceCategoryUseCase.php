@@ -59,7 +59,7 @@ class UpdateDharmaVoiceCategoryUseCase
 
         $isDirty = trim($existing->getDharmaCategoryName()) !== $newName
             || (int) $existing->getDisplayOrder() !== $newOrder
-            || (int) $existing->getIsActive() !== $newActive
+            || $existing->getIsActive() !== $newActive
             || (string) $existing->getDescription() !== (string) $newDescription
             || (string) $existing->getSlug() !== (string) $newSlug;
 

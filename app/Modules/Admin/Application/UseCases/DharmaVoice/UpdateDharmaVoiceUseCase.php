@@ -92,7 +92,7 @@ class UpdateDharmaVoiceUseCase
             || (string) $existing->getType() !== (string) $type
             || (string) $existing->getMediaUrl() !== (string) $mediaUrl
             || $existing->getDuration() !== $duration
-            || (int) $existing->getIsFeatured() !== (int) $isFeatured
+            || $existing->getIsFeatured() !== $isFeatured
             || (string) $existing->getStatus() !== (string) $status
             || (string) $existing->getThumbnail() !== (string) $thumbnail;
 

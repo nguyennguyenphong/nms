@@ -282,7 +282,7 @@ class DonationService
             || trim((string) $entity->getDonorName()) !== trim((string) $dto->donor_name)
             || trim((string) $entity->getDonorPhone()) !== trim((string) $dto->donor_phone)
             || trim((string) $entity->getDonorEmail()) !== trim((string) $dto->donor_email)
-            || (int) $entity->getIsAnonymous() !== (int) $dto->is_anonymous
+            || $entity->getIsAnonymous() !== $dto->is_anonymous
             || $entity->getAmount() !== $dto->amount
             || trim((string) $entity->getCurrency()) !== trim((string) $dto->currency)
             || trim((string) $entity->getPaymentMethod()) !== trim((string) $dto->payment_method)
@@ -291,7 +291,7 @@ class DonationService
             || $entityRelatedEventId !== $dtoRelatedEventId
             || $entityCharityActivityId !== $dtoCharityActivityId
             || trim((string) $entity->getStatus()) !== trim((string) $dto->status)
-            || (int) $entity->getReceiptIssued() !== (int) $dto->receipt_issued
+            || $entity->getReceiptIssued() !== $dto->receipt_issued
             || ($dto->receipt_url !== null && trim((string) $entity->getReceiptUrl()) !== trim((string) $dto->receipt_url));
     }
 }

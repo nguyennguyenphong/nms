@@ -182,7 +182,7 @@ class TempleAbbotService
             || trim((string) $entity->getTeacherName()) !== trim((string) $dto->teacher_name)
             || $entity->getMonasticId() !== $dto->monastic_id
             || trim((string) $entity->getHomeTown()) !== trim((string) $dto->home_town)
-            || (int) $entity->getStatus() !== (int) $dto->status
+            || $entity->getStatus() !== $dto->status
             || $entity->getIsPublished() !== $dto->is_published
             || ($dto->avatar !== null && trim((string) $entity->getAvatarAbbot()) !== trim((string) $dto->avatar))
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;

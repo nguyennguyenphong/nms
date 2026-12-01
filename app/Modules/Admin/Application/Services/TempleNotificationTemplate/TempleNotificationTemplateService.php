@@ -85,6 +85,6 @@ class TempleNotificationTemplateService
             || $existing->getPushContent() !== $updated->getPushContent()
             || $existing->getInAppContent() !== $updated->getInAppContent()
             || ($existing->getVariables() ?? []) !== ($updated->getVariables() ?? [])
-            || (int) $existing->getIsActive() !== (int) $updated->getIsActive();
+            || $existing->getIsActive() !== $updated->getIsActive();
     }
 }

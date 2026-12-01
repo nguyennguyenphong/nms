@@ -163,7 +163,7 @@ class Setting extends Model
         return match ($this->type) {
             'integer', 'int' => (int) $value,
             'float', 'double' => (float) $value,
-            'boolean', 'bool' => $value === '1' || $value === 'true',
+            'boolean', 'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'json', 'array' => json_decode($value, true),
             'object' => json_decode($value, false),
             default => $value,

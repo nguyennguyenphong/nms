@@ -74,7 +74,7 @@ test('gallery store action creates gallery with a unique slug and database ID', 
     expect($gallery->slug)->toBe('khoa-tu-mot-ngay-an-lac');
     expect($gallery->location)->toBe('Chùa Long Khánh');
     expect($gallery->photographer)->toBe('Ban Truyền Thông');
-    expect((int) $gallery->is_featured)->toBe(1);
+    expect($gallery->is_featured)->toBeTrue();
     expect($gallery->status)->toBe('published');
     expect($gallery->version)->toBe(1);
     expect($gallery->created_by)->toBe($this->user->id);
