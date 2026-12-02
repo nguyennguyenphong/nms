@@ -23,7 +23,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
 
     return (
         <Stack h="100%" justify="space-between">
-            <Stack gap="xs">
+            <Stack>
                 <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" py="xs">
                     {translations.admin.navigation.workspace}
                 </Text>
@@ -46,19 +46,16 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                     label={translations.admin.navigation.news}
                     leftSection={<IconNews size={18} />}
                     description={translations.admin.navigation.converting}
-                    disabled
                 />
                 <NavLink
                     label={translations.admin.navigation.events}
                     leftSection={<IconCalendarEvent size={18} />}
                     description={translations.admin.navigation.converting}
-                    disabled
                 />
                 <NavLink
                     label={translations.admin.navigation.retreats}
                     leftSection={<IconPray size={18} />}
                     description={translations.admin.navigation.converting}
-                    disabled
                 />
             </Stack>
 

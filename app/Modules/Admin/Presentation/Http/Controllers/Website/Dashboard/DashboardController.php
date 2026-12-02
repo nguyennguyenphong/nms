@@ -7,13 +7,16 @@ use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
 use App\Modules\Admin\Application\Services\Comment\CommentService;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
+use App\Modules\Admin\Application\Services\MemorialTablet\MemorialTabletService;
 use App\Modules\Admin\Application\Services\Monastic\MonasticService;
+use App\Modules\Admin\Application\Services\PrayerRequest\PrayerRequestService;
 use App\Modules\Admin\Application\Services\Retreat\RetreatService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Application\Services\TempleMedia\TempleMediaService;
 use App\Modules\Admin\Application\Services\TempleNews\TempleNewsService;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
 use App\Modules\Admin\Application\Services\User\UserService;
+use App\Modules\Admin\Application\Services\VolunteerTeam\VolunteerTeamService;
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
@@ -40,7 +43,10 @@ class DashboardController extends Controller
         protected CommentService $commentService,
         protected TempleMediaService $templeMediaService,
         protected UserService $userService,
-        protected ActivityLogService $activityLogService
+        protected ActivityLogService $activityLogService,
+        protected VolunteerTeamService $volunteerTeamService,
+        protected PrayerRequestService $prayerRequestService,
+        protected MemorialTabletService $memorialTabletService
     ) {}
 
     /**
@@ -56,8 +62,6 @@ class DashboardController extends Controller
         $draftNewsCount = 0;
         $totalNewsViews = 0;
         $totalShares = 0;
-        $totalLikes = 0;
-        $rawCategoryCounts = [];
 
         foreach ($allNews as $newsItem) {
             $status = strtolower((string) $newsItem->getStatus());
@@ -69,45 +73,22 @@ class DashboardController extends Controller
 
             $totalNewsViews += $newsItem->getViewCount();
             $totalShares += $newsItem->getShareCount();
-            $totalLikes += $newsItem->getLikeCount();
-
-            $categoryName = $newsItem->getCategoryName() ?: 'Tin Phật sự chung';
-            $rawCategoryCounts[$categoryName] = ($rawCategoryCounts[$categoryName] ?? 0) + 1;
         }
 
         $avgViews = $totalNews > 0 ? (int) round($totalNewsViews / $totalNews) : 0;
 
-        // 2. Fetch Top Viewed News (Trending reads) & Latest News
+        // 2. Fetch the most viewed news.
         $topViewedNews = $this->templeNewsService->getPaginated([
             'per_page' => 10,
             'sort_by' => 'view_count',
             'sort_dir' => 'desc',
         ]);
 
-        $latestNews = $this->templeNewsService->getPaginated([
-            'per_page' => 6,
-            'sort_by' => 'created_at',
-            'sort_dir' => 'desc',
-        ]);
-
-        // 3. Fetch News Categories & Performance
-        $categories = $this->templeNewsCategoryService->getAll();
-        $totalCategories = count($categories);
-
-        // Build category distribution data for Donut Chart
-        $categoryStats = [];
-
-        if (! empty($rawCategoryCounts)) {
-            arsort($rawCategoryCounts);
-            foreach ($rawCategoryCounts as $catName => $count) {
-                $percent = $totalNews > 0 ? round(($count / $totalNews) * 100, 1) : 0;
-                $categoryStats[] = [
-                    'name' => $catName,
-                    'count' => $count,
-                    'percent' => $percent,
-                ];
-            }
-        }
+        // 3. Fetch counts used by the dashboard metric cards.
+        $totalCategories = $this->templeNewsCategoryService->getTotalCategories();
+        $totalVolunteerTeams = $this->volunteerTeamService->getTotalVolunteerTeams();
+        $totalPrayerRequests = $this->prayerRequestService->getTotalPrayerRequests();
+        $totalMemorialTablets = $this->memorialTabletService->getTotalMemorialTablets();
 
         // 4. Comments & Moderation
         $allComments = $this->commentService->getAll();
@@ -128,38 +109,10 @@ class DashboardController extends Controller
         $totalBuddhists = $this->buddhistService->getTotalBuddhists();
         $totalMonastics = $this->monasticService->getTotalMonastics();
 
-        // 7. Events & Retreats Calendar
+        // 7. Event and retreat totals
         $totalEvents = $this->templeEventService->getTotalEvents();
         $totalRetreats = $this->retreatService->getTotalRetreats();
         $rawEvents = $this->templeEventService->getAll();
-        $rawRetreats = $this->retreatService->getAll();
-
-        $calendarEvents = [];
-        foreach ($rawEvents as $event) {
-            if ($event->getStartDate()) {
-                $calendarEvents[] = [
-                    'id' => 'event-'.$event->getId(),
-                    'title' => '🌸 [Sự kiện] '.$event->getTitle(),
-                    'start' => $event->getStartDate()->toIso8601String(),
-                    'end' => $event->getEndDate() ? $event->getEndDate()->toIso8601String() : null,
-                    'color' => '#206bc4',
-                    'url' => route('admin.temple-event.detail', $event->getId()),
-                ];
-            }
-        }
-
-        foreach ($rawRetreats as $retreat) {
-            if ($retreat->getStartTime()) {
-                $calendarEvents[] = [
-                    'id' => 'retreat-'.$retreat->getId(),
-                    'title' => '☸️ [Khóa tu] '.$retreat->getRetreatName(),
-                    'start' => $retreat->getStartTime()->toIso8601String(),
-                    'end' => $retreat->getEndTime() ? $retreat->getEndTime()->toIso8601String() : null,
-                    'color' => '#2fb344',
-                    'url' => route('admin.retreat.edit', $retreat->getId()),
-                ];
-            }
-        }
 
         // 8. User & Buddhist registration statistics
         $allUsers = $this->userService->getAll();
@@ -255,6 +208,8 @@ class DashboardController extends Controller
             'status' => $news->getStatus(),
             'views' => $news->getViewCount(),
             'createdAt' => $news->getCreatedAt()?->toIso8601String(),
+            'publishedAt' => $news->getPublishedAt()?->toIso8601String(),
+            'detailUrl' => route('admin.temple-news.detail', $news->getId()),
         ];
 
         return Inertia::render('admin/dashboard/index', [
@@ -265,7 +220,6 @@ class DashboardController extends Controller
                 'totalNewsViews' => $totalNewsViews,
                 'averageViews' => $avgViews,
                 'totalShares' => $totalShares,
-                'totalLikes' => $totalLikes,
                 'totalCategories' => $totalCategories,
                 'totalComments' => $totalComments,
                 'pendingCommentsCount' => $pendingCommentsCount,
@@ -273,19 +227,53 @@ class DashboardController extends Controller
                 'totalSubscribers' => $totalSubscribers,
                 'totalBuddhists' => $totalBuddhists,
                 'totalMonastics' => $totalMonastics,
+                'totalVolunteerTeams' => $totalVolunteerTeams,
+                'totalPrayerRequests' => $totalPrayerRequests,
+                'totalMemorialTablets' => $totalMemorialTablets,
                 'totalEvents' => $totalEvents,
                 'totalRetreats' => $totalRetreats,
             ],
-            'recentNews' => $latestNews->getCollection()->map($toNewsRow)->values()->all(),
             'topNews' => $topViewedNews->getCollection()->map($toNewsRow)->values()->all(),
-            'categoryStats' => $categoryStats,
             'userRegistrationData' => $userRegistrationData,
-            'calendarEvents' => $calendarEvents,
+            'activityLogUrl' => route('admin.activity-log.index'),
+            'quickActions' => [
+                [
+                    'key' => 'history',
+                    'label' => 'Lịch sử hình thành',
+                    'href' => route('admin.temple-history-timeline.list'),
+                ],
+                [
+                    'key' => 'abbot',
+                    'label' => 'Tiểu sử trụ trì',
+                    'href' => route('admin.temple-abbot.create'),
+                ],
+                [
+                    'key' => 'event',
+                    'label' => 'Sự kiện & Lễ hội',
+                    'href' => route('admin.temple-event.create'),
+                ],
+                [
+                    'key' => 'news',
+                    'label' => 'Tin tức/Bài viết',
+                    'href' => route('admin.temple-news.create'),
+                ],
+                [
+                    'key' => 'scripture',
+                    'label' => 'Tài liệu/Kinh sách',
+                    'href' => route('admin.temple-scripture.create'),
+                ],
+                [
+                    'key' => 'user',
+                    'label' => 'Người dùng',
+                    'href' => route('admin.user.create'),
+                ],
+            ],
             'recentActivities' => array_map(static fn (array $activity): array => [
                 'type' => $activity['badge_label'],
                 'title' => $activity['title'],
                 'userName' => $activity['user_name'],
                 'timeAgo' => $activity['time_ago'],
+                'href' => $activity['link'] ?? null,
             ], $recentActivities),
         ]);
     }

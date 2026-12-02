@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
 {
     protected MemorialTabletModel $model;
@@ -29,10 +28,14 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (MemorialTabletModel $model): MemorialTabletEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (MemorialTabletModel $model): MemorialTabletEntity => $this->mapToEntity($model)
             )
             ->all();
+    }
+
+    public function getTotalMemorialTablets(): int
+    {
+        return $this->model->newQuery()->count();
     }
 
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity

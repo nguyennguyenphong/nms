@@ -69,6 +69,10 @@ return [
         'language' => 'Ngôn ngữ',
         'logout' => 'Đăng xuất',
         'logout_success' => 'Đăng xuất thành công!',
+        'settings' => 'Cài đặt',
+        'appearance' => 'Giao diện',
+        'security' => 'Bảo mật',
+        'search' => 'Tìm kiếm',
     ],
     'navigation' => [
         'workspace' => 'Không gian làm việc',
@@ -78,6 +82,7 @@ return [
         'events' => 'Sự kiện',
         'retreats' => 'Khóa tu',
         'converting' => 'Đang chuyển đổi giao diện',
+        'settings' => 'Cài đặt',
     ],
     'notifications' => [
         'success' => 'Hoàn tất',

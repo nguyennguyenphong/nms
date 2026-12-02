@@ -9,6 +9,8 @@ interface PrayerRequestRepositoryInterface
     /** @return PrayerRequestEntity[] */
     public function getAll(): array;
 
+    public function getTotalPrayerRequests(): int;
+
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity;
 
     public function findById(int $id): PrayerRequestEntity;

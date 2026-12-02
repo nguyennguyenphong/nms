@@ -21,6 +21,11 @@ class VolunteerTeamService
         return $this->repository->getAll();
     }
 
+    public function getTotalVolunteerTeams(): int
+    {
+        return $this->repository->getTotalVolunteerTeams();
+    }
+
     public function create(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
         return DB::transaction(fn () => $this->repository->create($entity));

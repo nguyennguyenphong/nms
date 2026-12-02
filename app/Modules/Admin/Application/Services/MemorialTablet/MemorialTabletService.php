@@ -21,6 +21,11 @@ class MemorialTabletService
         return $this->repository->getAll();
     }
 
+    public function getTotalMemorialTablets(): int
+    {
+        return $this->repository->getTotalMemorialTablets();
+    }
+
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity
     {
         return DB::transaction(fn () => $this->repository->create($entity));

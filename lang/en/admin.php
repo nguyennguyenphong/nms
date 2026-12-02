@@ -69,6 +69,10 @@ return [
         'language' => 'Language',
         'logout' => 'Sign out',
         'logout_success' => 'Signed out successfully.',
+        'settings' => 'Settings',
+        'appearance' => 'Appearance',
+        'security' => 'Security',
+        'search' => 'Search',
     ],
     'navigation' => [
         'workspace' => 'Workspace',
@@ -78,6 +82,7 @@ return [
         'events' => 'Events',
         'retreats' => 'Retreats',
         'converting' => 'Interface migration in progress',
+        'settings' => 'Settings',
     ],
     'notifications' => [
         'success' => 'Complete',

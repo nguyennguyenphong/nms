@@ -21,6 +21,11 @@ class PrayerRequestService
         return $this->repository->getAll();
     }
 
+    public function getTotalPrayerRequests(): int
+    {
+        return $this->repository->getTotalPrayerRequests();
+    }
+
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity
     {
         return DB::transaction(fn () => $this->repository->create($entity));

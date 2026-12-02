@@ -35,6 +35,9 @@ export interface AdminSharedProps extends Record<string, unknown> {
             authConfirmPasswordPost: string;
             authResendOtp: string;
             localeSwitch: string;
+            settings: string;
+            appearance: string;
+            security: string;
         };
     };
     flash: {

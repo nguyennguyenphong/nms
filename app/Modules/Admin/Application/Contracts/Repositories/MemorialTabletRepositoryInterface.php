@@ -9,6 +9,8 @@ interface MemorialTabletRepositoryInterface
     /** @return MemorialTabletEntity[] */
     public function getAll(): array;
 
+    public function getTotalMemorialTablets(): int;
+
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity;
 
     public function findById(int $id): MemorialTabletEntity;

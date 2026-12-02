@@ -69,6 +69,10 @@ return [
         'language' => '语言',
         'logout' => '退出登录',
         'logout_success' => '已成功退出登录。',
+        'settings' => '设置',
+        'appearance' => '外观',
+        'security' => '安全',
+        'search' => '搜索',
     ],
     'navigation' => [
         'workspace' => '工作空间',
@@ -78,6 +82,7 @@ return [
         'events' => '活动',
         'retreats' => '禅修营',
         'converting' => '界面正在迁移',
+        'settings' => '设置',
     ],
     'notifications' => [
         'success' => '完成',

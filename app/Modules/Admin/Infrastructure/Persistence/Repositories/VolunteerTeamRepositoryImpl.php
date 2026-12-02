@@ -27,6 +27,11 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
             ->all();
     }
 
+    public function getTotalVolunteerTeams(): int
+    {
+        return $this->model->newQuery()->count();
+    }
+
     public function create(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
         $model = $this->model->create([

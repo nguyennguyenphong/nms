@@ -69,6 +69,10 @@ export interface AdminTranslations {
         language: string;
         logout: string;
         logout_success: string;
+        settings: string;
+        appearance: string;
+        security: string;
+        search: string;
     };
     navigation: {
         workspace: string;
@@ -78,6 +82,7 @@ export interface AdminTranslations {
         events: string;
         retreats: string;
         converting: string;
+        settings: string;
     };
     notifications: {
         success: string;

@@ -6,6 +6,8 @@ export interface NewsItem {
     status: string;
     views: number;
     createdAt: string | null;
+    publishedAt: string | null;
+    detailUrl: string;
 }
 
 export interface DashboardData {
@@ -22,12 +24,11 @@ export interface DashboardData {
     totalRetreats: number;
     totalSubscribers: number;
     totalMedia: number;
-}
-
-export interface CategorySummary {
-    name: string;
-    count: number;
-    percent: number;
+    totalShares: number;
+    totalCategories: number;
+    totalVolunteerTeams: number;
+    totalPrayerRequests: number;
+    totalMemorialTablets: number;
 }
 
 export interface ActivityItem {
@@ -35,12 +36,7 @@ export interface ActivityItem {
     title: string;
     userName: string;
     timeAgo: string;
-}
-
-export interface ScheduleItem {
-    id: string;
-    title: string;
-    start: string;
+    href: string | null;
 }
 
 export interface RegistrationSummary {
@@ -51,14 +47,31 @@ export interface RegistrationSummary {
     verified_rate: number;
 }
 
+export type RegistrationPeriod = '7d' | '30d' | '90d' | '1y';
+
+export interface RegistrationPeriodData {
+    categories: string[];
+    users: number[];
+    buddhists: number[];
+    total_users: number;
+    total_buddhists: number;
+    avg: number;
+}
+
+export interface QuickAction {
+    key: 'history' | 'abbot' | 'event' | 'news' | 'scripture' | 'user';
+    label: string;
+    href: string;
+}
+
 export interface DashboardProps {
     dashboard: DashboardData;
-    recentNews: NewsItem[];
     topNews: NewsItem[];
-    categoryStats: CategorySummary[];
     recentActivities: ActivityItem[];
-    calendarEvents: ScheduleItem[];
+    activityLogUrl: string;
+    quickActions: QuickAction[];
     userRegistrationData: {
+        chart: Record<RegistrationPeriod, RegistrationPeriodData>;
         summary: RegistrationSummary;
     };
 }

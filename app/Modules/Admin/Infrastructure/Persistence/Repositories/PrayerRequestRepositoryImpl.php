@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
 {
     protected PrayerRequestModel $model;
@@ -29,10 +28,14 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (PrayerRequestModel $model): PrayerRequestEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (PrayerRequestModel $model): PrayerRequestEntity => $this->mapToEntity($model)
             )
             ->all();
+    }
+
+    public function getTotalPrayerRequests(): int
+    {
+        return $this->model->newQuery()->count();
     }
 
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity

@@ -9,6 +9,8 @@ interface VolunteerTeamRepositoryInterface
     /** @return VolunteerTeamEntity[] */
     public function getAll(): array;
 
+    public function getTotalVolunteerTeams(): int;
+
     public function create(VolunteerTeamEntity $entity): VolunteerTeamEntity;
 
     public function findById(int $id): VolunteerTeamEntity;
