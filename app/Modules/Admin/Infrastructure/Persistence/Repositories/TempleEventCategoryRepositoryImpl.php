@@ -212,16 +212,31 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
             });
         }
 
-        $sortBy = $filters['sort_by'] ?? 'display_order';
-        $sortDir = $filters['sort_dir'] ?? 'asc';
-
         $allowedSorts = [
-            'id', 'event_category_name', 'slug', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id',
+            'event_category_name',
+            'slug',
+            'display_order',
+            'is_active',
+            'created_at',
+            'updated_at',
+            'created_by',
+            'updated_by',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('display_order', 'asc');
+
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
+
+        if (! in_array($sortBy, $allowedSorts, true)) {
+            $sortBy = 'updated_at';
+            $sortDir = 'desc';
+        }
+
+        $query->orderBy($sortBy, $sortDir);
+
+        // Stable ordering for records with identical sort values.
+        if ($sortBy !== 'id') {
+            $query->orderByDesc('id');
         }
 
         $perPage = (int) ($filters['per_page'] ?? 10);

@@ -1,9 +1,8 @@
-import { Group, SimpleGrid, Stack, Text, ThemeIcon, type MantineColor } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { SimpleGrid } from '@mantine/core';
 
 import type { EventCategoryLabels } from '@/features/admin/temple-event-category/types';
-import SectionCard from '@/shared/ui/layout/SectionCard';
 import { Icon } from '@/shared/ui/icons/Icon';
+import StatCard from '@/shared/ui/data-display/StatCard';
 
 interface TempleEventCategoryStatsProps {
     labels: EventCategoryLabels;
@@ -12,32 +11,6 @@ interface TempleEventCategoryStatsProps {
     totalActive: number;
     totalHidden: number;
     totalDeleted: number;
-}
-
-interface StatCardProps {
-    label: string;
-    value: number;
-    color: MantineColor;
-    icon: ReactNode;
-    locale: string;
-}
-
-function StatCard({ label, value, color, icon, locale }: StatCardProps) {
-    return (
-        <SectionCard>
-            <Group justify="space-between" align="center" wrap="nowrap">
-                <Stack gap={4} miw={0}>
-                    <Text size="sm" c="dimmed" lineClamp={1}>{label}</Text>
-                    <Text size="xl" fw={700} className="tabular-nums">
-                        {new Intl.NumberFormat(locale).format(value)}
-                    </Text>
-                </Stack>
-                <ThemeIcon size={42} radius="md" variant="light" color={color}>
-                    {icon}
-                </ThemeIcon>
-            </Group>
-        </SectionCard>
-    );
 }
 
 export default function TempleEventCategoryStats({

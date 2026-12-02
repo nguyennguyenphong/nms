@@ -1,9 +1,12 @@
-import { Badge, Group, ActionIcon, Tooltip } from '@mantine/core';
+import { Group } from '@mantine/core';
 import { router } from '@inertiajs/react';
 
 import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import { Icon } from '@/shared/ui/icons/Icon';
+import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
+import AppTooltip from '@/shared/ui/overlays/Tooltip';
+import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 
 export default function createEventCategoryColumns(
     labels: EventCategoryLabels,
@@ -50,9 +53,13 @@ export function createEventCategoryAdditionalColumns(
             sortable: true,
             toggleable: true,
             render: (category) => (
-                <Badge color={category.is_active ? 'green' : 'gray'} variant="light">
-                    {category.is_active ? labels.status_active : labels.status_hidden}
-                </Badge>
+                <StatusBadge
+                    status={category.is_active ? 'active' : 'inactive'}
+                    labels={{
+                        active: labels.status_active,
+                        inactive: labels.status_hidden,
+                    }}
+                />
             ),
         },
         {
@@ -77,19 +84,19 @@ export function createEventCategoryAdditionalColumns(
             toggleable: false,
             render: (category) => (
                 <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    <Tooltip label={labels.edit} position="top" withArrow>
-                        <ActionIcon
+                    <AppTooltip label={labels.edit} position="top" withArrow>
+                        <AppActionIcon
                             variant="light"
                             title={labels.edit}
                             onClick={() => router.visit(category.detail_url)}
                             aria-label={`${labels.edit}: ${category.event_category_name}`}
                         >
                             <Icon name="pencil" size={17} />
-                        </ActionIcon>
-                    </Tooltip>
+                        </AppActionIcon>
+                    </AppTooltip>
 
-                    <Tooltip label={labels.delete} position="top" withArrow>
-                        <ActionIcon
+                    <AppTooltip label={labels.delete} position="top" withArrow>
+                        <AppActionIcon
                             variant="light"
                             title={labels.delete}
                             onClick={() => router.visit(category.delete_confirmation_url)}
@@ -97,8 +104,8 @@ export function createEventCategoryAdditionalColumns(
                             aria-label={`${labels.edit}: ${category.event_category_name}`}
                         >
                             <Icon name="trash" size={17} />
-                        </ActionIcon>
-                    </Tooltip>
+                        </AppActionIcon>
+                    </AppTooltip>
                 </Group>
             ),
         },

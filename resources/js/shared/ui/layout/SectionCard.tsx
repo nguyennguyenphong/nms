@@ -1,7 +1,7 @@
 import { Group, Paper, Skeleton, Stack, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 
-interface SectionCardProps {
+export interface SectionCardProps {
     title?: string;
     description?: string;
     actions?: ReactNode;

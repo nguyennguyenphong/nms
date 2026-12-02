@@ -3,7 +3,7 @@ import { Stack } from '@mantine/core';
 
 import EventCategoryTable from '@/features/admin/temple-event-category/components/EventCategoryTable';
 import TempleEventCategoryStats from '@/features/admin/temple-event-category/components/TempleEventCategoryStats';
-import useEventCategoryIndex from '@/features/admin/temple-event-category/hooks/useEventCategoryIndex';
+import useTempleEventCategory from '@/features/admin/temple-event-category/hooks/useTempleEventCategory';
 import type {
     EventCategory,
     EventCategoryFilters,
@@ -41,7 +41,7 @@ export default function EventCategoryIndex({
     labels,
 }: EventCategoryIndexProps) {
     const { locale } = usePage<AdminSharedProps>().props;
-    const index = useEventCategoryIndex({
+    const index = useTempleEventCategory({
         filters,
         indexUrl: urls.index,
         currentPage: categories.current_page,

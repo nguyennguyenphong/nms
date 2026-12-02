@@ -48,23 +48,37 @@ class TempleEventCategoryController extends Controller
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $requestedSortBy = $request->query('sort_by', 'display_order');
-        $requestedSortDirection = $request->query('sort_dir', 'asc');
+        $allowedSorts = [
+            'event_category_name',
+            'slug',
+            'display_order',
+            'is_active',
+            'updated_at',
+        ];
+
+        $perPageOptions = [10, 25, 50, 100];
+
+        $requestedSortBy = $request->query('sort_by', 'updated_at');
+        $requestedSortDirection = $request->query('sort_dir', 'desc');
         $requestedPerPage = $request->query('per_page', 10);
         $requestedPage = $request->query('page', 1);
-        $allowedSorts = ['event_category_name', 'slug', 'display_order', 'is_active', 'updated_at'];
-        $perPageOptions = [10, 25, 50, 100];
+
+        $sortBy = is_string($requestedSortBy)
+            && in_array($requestedSortBy, $allowedSorts, true)
+                ? $requestedSortBy
+                : 'updated_at';
 
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => is_string($requestedSortBy) && in_array($requestedSortBy, $allowedSorts, true)
-                ? $requestedSortBy
-                : 'display_order',
+            'sort_by' => $sortBy,
             'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
-            'per_page' => is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, $perPageOptions, true)
-                ? (int) $requestedPerPage
-                : 10,
-            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
+            'per_page' => is_numeric($requestedPerPage)
+                && in_array((int) $requestedPerPage, $perPageOptions, true)
+                    ? (int) $requestedPerPage
+                    : 10,
+            'page' => is_numeric($requestedPage)
+                ? max(1, (int) $requestedPage)
+                : 1,
         ];
 
         $paginator = $this->getAllTempleEventCategoryUseCase->execute($filters);
