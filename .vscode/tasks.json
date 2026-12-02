@@ -178,6 +178,27 @@
       }
     },
     {
+      "label": "Generate Admin translation types",
+      "type": "shell",
+      "command": "node scripts/generate-admin-translations.mjs",
+      "detail": "Generates the AdminTranslations interface from the language files in lang/.",
+      "icon": {
+        "id": "symbol-interface",
+        "color": "terminal.ansiCyan"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
       "label": "Build frontend",
       "type": "shell",
       "command": "npm run build",
