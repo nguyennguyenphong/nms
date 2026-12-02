@@ -9,7 +9,8 @@ import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
 
 export default function ForgotPasswordPage() {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { forgot_password: forgotPassword } = translations.admin;
     const form = useForm({ email: '' });
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
@@ -19,16 +20,16 @@ export default function ForgotPasswordPage() {
 
     return (
         <AuthPageLayout
-            eyebrow="Bước 1 / 3 · Khôi phục tài khoản"
-            title="Quên mật khẩu?"
-            description="Nhập email quản trị của bạn. Nếu tài khoản đủ điều kiện, chúng tôi sẽ gửi mã xác thực."
+            eyebrow={forgotPassword.eyebrow}
+            title={forgotPassword.title}
+            description={forgotPassword.description}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label="Địa chỉ email"
+                        label={forgotPassword.email}
                         type="email"
-                        placeholder="name@example.com"
+                        placeholder={forgotPassword.email_placeholder}
                         autoComplete="email"
                         autoFocus
                         required
@@ -42,7 +43,7 @@ export default function ForgotPasswordPage() {
                         href={admin.routes.authLogin}
                     >
                         <IconArrowLeft size={16} />
-                        Quay lại đăng nhập
+                        {forgotPassword.back_to_login}
                     </Link>
 
                     <AppButton
@@ -51,7 +52,7 @@ export default function ForgotPasswordPage() {
                         loading={form.processing}
                         rightSection={<IconMailForward size={18} />}
                     >
-                        Gửi mã OTP
+                        {forgotPassword.send_otp}
                     </AppButton>
                 </Stack>
             </form>

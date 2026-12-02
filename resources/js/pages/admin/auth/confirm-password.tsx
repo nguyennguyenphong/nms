@@ -8,7 +8,8 @@ import type { AdminSharedProps } from '@/shared/types/admin';
 import AppButton from '@/shared/ui/actions/AppButton';
 
 export default function ConfirmPasswordPage() {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { confirm_password: confirmPassword } = translations.admin;
     const form = useForm({
         password: '',
         password_confirmation: '',
@@ -23,15 +24,15 @@ export default function ConfirmPasswordPage() {
 
     return (
         <AuthPageLayout
-            eyebrow="Bước 3 / 3 · Bảo vệ tài khoản"
-            title="Đặt lại mật khẩu"
-            description="Tạo mật khẩu mới có ít nhất 8 ký tự để hoàn tất khôi phục tài khoản."
+            eyebrow={confirmPassword.eyebrow}
+            title={confirmPassword.title}
+            description={confirmPassword.description}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <div className="grid gap-4">
                         <PasswordInput
-                            label="Mật khẩu mới"
+                            label={confirmPassword.new_password}
                             autoComplete="new-password"
                             minLength={8}
                             required
@@ -41,7 +42,7 @@ export default function ConfirmPasswordPage() {
                         />
 
                         <PasswordInput
-                            label="Xác nhận mật khẩu mới"
+                            label={confirmPassword.confirm_new_password}
                             autoComplete="new-password"
                             minLength={8}
                             required
@@ -56,7 +57,7 @@ export default function ConfirmPasswordPage() {
                         href={admin.routes.authLogin}
                     >
                         <IconArrowLeft size={16} />
-                        Quay lại đăng nhập
+                        {confirmPassword.back_to_login}
                     </Link>
 
                     <AppButton
@@ -65,7 +66,7 @@ export default function ConfirmPasswordPage() {
                         loading={form.processing}
                         rightSection={<IconLockCheck size={18} />}
                     >
-                        Lưu mật khẩu mới
+                        {confirmPassword.save}
                     </AppButton>
                 </Stack>
             </form>

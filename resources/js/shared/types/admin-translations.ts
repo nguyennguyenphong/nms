@@ -37,6 +37,33 @@ export interface AdminTranslations {
             success: string;
         };
     };
+    forgot_password: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        email: string;
+        email_placeholder: string;
+        back_to_login: string;
+        send_otp: string;
+    };
+    verify_otp: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        code: string;
+        change_email: string;
+        resend: string;
+        confirm: string;
+    };
+    confirm_password: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        new_password: string;
+        confirm_new_password: string;
+        back_to_login: string;
+        save: string;
+    };
     header: {
         open_navigation: string;
         language: string;

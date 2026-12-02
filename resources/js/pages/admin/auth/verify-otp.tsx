@@ -13,7 +13,8 @@ interface VerifyOtpPageProps {
 }
 
 export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { verify_otp: verifyOtp } = translations.admin;
     const form = useForm({ otp: '' });
     const resendForm = useForm({});
 
@@ -28,14 +29,14 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
 
     return (
         <AuthPageLayout
-            eyebrow="Bước 2 / 3 · Xác minh email"
-            title="Nhập mã OTP"
-            description={`Nếu email thuộc tài khoản quản trị, mã gồm 6 chữ số sẽ được gửi đến ${email}.`}
+            eyebrow={verifyOtp.eyebrow}
+            title={verifyOtp.title}
+            description={verifyOtp.description.replace(':email', email)}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label="Mã xác thực"
+                        label={verifyOtp.code}
                         placeholder="000000"
                         inputMode="numeric"
                         autoComplete="one-time-code"
@@ -53,7 +54,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                             href={admin.routes.authForgotPassword}
                         >
                             <IconArrowLeft size={16} />
-                            Đổi email
+                            {verifyOtp.change_email}
                         </Link>
                         <AppButton
                             type="button"
@@ -62,7 +63,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                             leftSection={<IconRefresh size={15} />}
                             onClick={resendOtp}
                         >
-                            Gửi lại mã
+                            {verifyOtp.resend}
                         </AppButton>
                     </Group>
 
@@ -72,7 +73,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                         loading={form.processing}
                         rightSection={<IconShieldCheck size={18} />}
                     >
-                        Xác nhận OTP
+                        {verifyOtp.confirm}
                     </AppButton>
                 </Stack>
             </form>
