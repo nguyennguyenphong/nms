@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
 {
     protected ContentSettingModel $model;
@@ -43,8 +42,7 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (ContentSettingModel $model): ContentSettingEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (ContentSettingModel $model): ContentSettingEntity => $this->mapToEntity($model)
             )
             ->all();
     }

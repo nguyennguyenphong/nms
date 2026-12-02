@@ -8,9 +8,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepository
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 {
@@ -33,8 +32,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         $models = $query->get();
 
         return $models
-            ->map(fn (TempleGalleryModel $model): TempleGalleryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model)
             )
             ->all();
     }

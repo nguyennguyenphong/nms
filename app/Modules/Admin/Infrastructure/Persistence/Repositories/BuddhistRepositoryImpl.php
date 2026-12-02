@@ -7,9 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInter
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
 {
@@ -30,8 +29,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (BuddhistModel $model): BuddhistEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (BuddhistModel $model): BuddhistEntity => $this->mapToEntity($model)
             )
             ->all();
     }

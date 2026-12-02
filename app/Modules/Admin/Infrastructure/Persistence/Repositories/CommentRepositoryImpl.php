@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class CommentRepositoryImpl implements CommentRepositoryInterface
 {
     protected CommentModel $model;
@@ -29,8 +28,7 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (CommentModel $model): CommentEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (CommentModel $model): CommentEntity => $this->mapToEntity($model)
             )
             ->all();
     }

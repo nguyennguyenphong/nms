@@ -23,6 +23,13 @@ export default function createEventCategoryColumns(
             toggleable: false,
             render: (category) => category.event_category_name,
         },
+    ];
+}
+
+export function createEventCategoryAdditionalColumns(
+    labels: EventCategoryLabels,
+): DataTableColumn<EventCategory>[] {
+    return [
         {
             accessor: 'slug',
             title: labels.slug,
@@ -53,6 +60,7 @@ export default function createEventCategoryColumns(
             title: labels.created_at,
             sortable: true,
             toggleable: true,
+            defaultToggle: false,
             render: (category) => category.created_at_formatted,
         },
         {
@@ -76,7 +84,7 @@ export default function createEventCategoryColumns(
                             onClick={() => router.visit(category.detail_url)}
                             aria-label={`${labels.edit}: ${category.event_category_name}`}
                         >
-                        <IconPencil size={17} />
+                            <IconPencil size={17} />
                         </ActionIcon>
                     </Tooltip>
 

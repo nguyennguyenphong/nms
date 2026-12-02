@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
 {
     protected SecurityLogModel $model;
@@ -29,8 +28,7 @@ class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (SecurityLogModel $model): SecurityLogEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (SecurityLogModel $model): SecurityLogEntity => $this->mapToEntity($model)
             )
             ->all();
     }

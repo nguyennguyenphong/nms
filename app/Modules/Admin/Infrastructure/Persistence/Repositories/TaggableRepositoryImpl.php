@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class TaggableRepositoryImpl implements TaggableRepositoryInterface
 {
     protected TaggableModel $model;
@@ -29,8 +28,7 @@ class TaggableRepositoryImpl implements TaggableRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TaggableModel $model): TaggableEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TaggableModel $model): TaggableEntity => $this->mapToEntity($model)
             )
             ->all();
     }

@@ -7,9 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryIn
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
 {
@@ -27,8 +26,7 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         $models = $this->model->query()->orderByDesc('updated_at')->get();
 
         return $models
-            ->map(fn (TempleMediaModel $model): TempleMediaEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleMediaModel $model): TempleMediaEntity => $this->mapToEntity($model)
             )
             ->all();
     }

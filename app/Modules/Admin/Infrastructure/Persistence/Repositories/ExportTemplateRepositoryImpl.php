@@ -7,9 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\ExportTemplateRepositor
 use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
 {
@@ -26,10 +25,9 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         $models = $this->model->query()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (ExportTemplateModel $model): ExportTemplateEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (ExportTemplateModel $model): ExportTemplateEntity => $this->mapToEntity($model)
             )
             ->all();
     }

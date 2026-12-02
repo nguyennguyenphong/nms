@@ -7,10 +7,9 @@ use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryI
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 /**
  * Implementation of DonationFundRepositoryInterface using Eloquent ORM.
@@ -41,10 +40,9 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             ->with(['creator', 'updater'])
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (DonationFundModel $model): DonationFundEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (DonationFundModel $model): DonationFundEntity => $this->mapToEntity($model)
             )
             ->all();
     }

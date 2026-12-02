@@ -1,6 +1,9 @@
 <?php
 
+use App\Helpers\DateTimeHelper;
+use App\Helpers\MediaHelper;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 if (! function_exists('generate_unique_slug')) {
@@ -23,7 +26,7 @@ if (! function_exists('generate_unique_slug')) {
 
         // Get the Model's class name (e.g., App\Models\Post)
         $modelClass = get_class($model);
-        $usesSoftDeletes = in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($modelClass));
+        $usesSoftDeletes = in_array(SoftDeletes::class, class_uses_recursive($modelClass));
 
         // Check if the slug already exists in the database (including soft-deleted records)
         $buildQuery = function (string $currentSlug) use ($modelClass, $model, $slugColumn, $usesSoftDeletes) {
@@ -51,9 +54,9 @@ if (! function_exists('format_datetime')) {
     /**
      * Format any date-time value to the standard website datetime format (dd-mm-yyyy HH:mm).
      */
-    function format_datetime(\DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function format_datetime(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
-        return \App\Helpers\DateTimeHelper::formatDateTime($value, $fallback);
+        return DateTimeHelper::formatDateTime($value, $fallback);
     }
 }
 
@@ -61,9 +64,9 @@ if (! function_exists('format_date')) {
     /**
      * Format any date value to the standard website date format (dd-mm-yyyy).
      */
-    function format_date(\DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function format_date(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
-        return \App\Helpers\DateTimeHelper::formatDate($value, $fallback);
+        return DateTimeHelper::formatDate($value, $fallback);
     }
 }
 
@@ -71,9 +74,9 @@ if (! function_exists('format_time')) {
     /**
      * Format any time value to the standard website time format (HH:mm).
      */
-    function format_time(\DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function format_time(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
-        return \App\Helpers\DateTimeHelper::formatTime($value, $fallback);
+        return DateTimeHelper::formatTime($value, $fallback);
     }
 }
 
@@ -83,19 +86,16 @@ if (! function_exists('current_datetime')) {
      */
     function current_datetime(): string
     {
-        return \App\Helpers\DateTimeHelper::currentDateTime();
+        return DateTimeHelper::currentDateTime();
     }
 }
 
 if (! function_exists('format_media_url')) {
     /**
      * Format a media path into a usable URL.
-     *
-     * @param string|null $path
-     * @return string|null
      */
     function format_media_url(?string $path): ?string
     {
-        return \App\Helpers\MediaHelper::formatMediaUrl($path);
+        return MediaHelper::formatMediaUrl($path);
     }
 }

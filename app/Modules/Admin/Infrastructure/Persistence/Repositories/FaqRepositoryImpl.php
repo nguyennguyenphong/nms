@@ -25,10 +25,9 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
         $models = $this->model->query()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (FaqModel $model): FaqEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (FaqModel $model): FaqEntity => $this->mapToEntity($model)
             )
             ->all();
     }

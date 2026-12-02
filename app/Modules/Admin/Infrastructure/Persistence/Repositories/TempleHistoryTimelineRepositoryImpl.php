@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineRepositoryInterface
 {
     protected TempleHistoryTimelineModel $model;
@@ -29,8 +28,7 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
             ->get();
 
         return $models
-            ->map(fn (TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity => $this->mapToEntity($model)
             )
             ->all();
     }

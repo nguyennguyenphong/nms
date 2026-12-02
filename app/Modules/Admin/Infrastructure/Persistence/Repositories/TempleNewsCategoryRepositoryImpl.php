@@ -10,8 +10,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryInterface
 {

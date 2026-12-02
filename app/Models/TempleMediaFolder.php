@@ -165,8 +165,7 @@ class TempleMediaFolder extends Model
      */
     protected static function booted(): void
     {
-        static::creating(function (TempleMediaFolder $folder) {
-        });
+        static::creating(function (TempleMediaFolder $folder) {});
 
         static::saving(function (TempleMediaFolder $folder) {
             if ($folder->parent_id) {

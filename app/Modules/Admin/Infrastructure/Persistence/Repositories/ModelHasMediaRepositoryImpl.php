@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
 {
     protected TempleModelHasMediaModel $model;
@@ -29,8 +28,7 @@ class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleModelHasMediaModel $model): ModelHasMediaEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleModelHasMediaModel $model): ModelHasMediaEntity => $this->mapToEntity($model)
             )
             ->all();
     }

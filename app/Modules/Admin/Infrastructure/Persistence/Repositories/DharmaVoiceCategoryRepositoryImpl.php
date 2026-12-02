@@ -8,10 +8,9 @@ use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategory
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepositoryInterface
 {
@@ -34,8 +33,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         }
 
         return $models
-            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }
@@ -48,10 +46,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             ->where('is_active', true)
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }

@@ -9,8 +9,8 @@ use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Eloquent implementation of the DonationRepositoryInterface.
@@ -48,10 +48,9 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ->with(['creator', 'updater'])
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (DonationModel $model): DonationEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model)
             )
             ->all();
     }

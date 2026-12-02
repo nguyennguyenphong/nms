@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class SettingRepositoryImpl implements SettingRepositoryInterface
 {
     protected SettingModel $model;
@@ -29,8 +28,7 @@ class SettingRepositoryImpl implements SettingRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (SettingModel $model): SettingEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (SettingModel $model): SettingEntity => $this->mapToEntity($model)
             )
             ->all();
     }

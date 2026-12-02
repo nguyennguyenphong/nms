@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Website\Account\AccountController;
 use App\Http\Controllers\Website\Auth\AuthController;
 use App\Http\Controllers\Website\DharmaVoice\DharmaVoiceController;
@@ -14,7 +15,6 @@ use App\Http\Controllers\Website\Privacy\PrivacyController;
 use App\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
 use App\Http\Controllers\Website\Search\SearchController;
 use App\Http\Controllers\Website\Terms\TermsController;
-use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;

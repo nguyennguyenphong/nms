@@ -4,7 +4,7 @@ import {
     IconFilterX,
     IconSearch,
 } from "@tabler/icons-react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 import AppButton from "@/shared/ui/actions/AppButton";
 import TextField from "@/shared/ui/forms/TextField";
@@ -21,7 +21,7 @@ export interface DataTableSearch {
 export interface DataTableColumnVisibility {
     label: string;
     resetLabel: string;
-    labels: Record<string, string>;
+    labels?: Record<string, ReactNode>;
 }
 
 interface ColumnToggle {
@@ -133,9 +133,9 @@ export default function DataTableToolbar({
                                         <Checkbox
                                             key={column.accessor}
                                             label={
-                                                columnVisibility.labels[
+                                                columnVisibility.labels?.[
                                                     column.accessor
-                                                ]
+                                                ] ?? column.accessor
                                             }
                                             checked={column.toggled}
                                             onChange={(event) =>

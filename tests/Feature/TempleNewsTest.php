@@ -193,7 +193,7 @@ test('ckeditor upload for temple-news uses unified temple-news directory with ye
     ]);
 
     $data = $response->json();
-    $expectedSubdir = 'temple-news/' . date('Y/m');
+    $expectedSubdir = 'temple-news/'.date('Y/m');
     expect($data['url'])->toContain($expectedSubdir);
 });
 
@@ -331,7 +331,7 @@ test('update action handles replacing and removing thumbnail and banner', functi
         'summary' => 'Tóm tắt',
         'content' => '<p>Nội dung</p>',
         'status' => 'published',
-        'thumbnail' => 'storage/' . $oldPath,
+        'thumbnail' => 'storage/'.$oldPath,
         'version' => 1,
     ]);
 
@@ -370,7 +370,7 @@ test('update action compares with existing image and keeps same image without du
         'summary' => 'Tóm tắt bài viết',
         'content' => '<p>Nội dung</p>',
         'status' => 'published',
-        'thumbnail' => 'storage/' . $savedPath,
+        'thumbnail' => 'storage/'.$savedPath,
         'version' => 1,
     ]);
 
@@ -388,7 +388,7 @@ test('update action compares with existing image and keeps same image without du
     $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $news->refresh();
-    expect($news->thumbnail)->toBe('storage/' . $savedPath);
+    expect($news->thumbnail)->toBe('storage/'.$savedPath);
     expect($news->version)->toBe(2);
 });
 
@@ -675,5 +675,3 @@ test('store action automatically makes custom slug unique if duplicate with acti
     expect($secondNews)->not->toBeNull();
     expect($secondNews->slug)->toBe('slug-tuy-chinh-trung-lap-1');
 });
-
-

@@ -3,9 +3,9 @@
 namespace App\Modules\Admin\Application\Services\DataTable;
 
 use Closure;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 /**

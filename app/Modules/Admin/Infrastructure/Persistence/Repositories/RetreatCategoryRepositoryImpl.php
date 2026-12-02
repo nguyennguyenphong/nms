@@ -8,10 +8,9 @@ use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 /**
  * Repository implementation for managing Retreat Categories.
@@ -36,8 +35,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (RetreatCategoryModel $model): RetreatCategoryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (RetreatCategoryModel $model): RetreatCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }

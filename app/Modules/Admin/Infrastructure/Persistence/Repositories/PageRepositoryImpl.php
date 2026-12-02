@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class PageRepositoryImpl implements PageRepositoryInterface
 {
     protected PageModel $model;
@@ -29,8 +28,7 @@ class PageRepositoryImpl implements PageRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (PageModel $model): PageEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (PageModel $model): PageEntity => $this->mapToEntity($model)
             )
             ->all();
     }

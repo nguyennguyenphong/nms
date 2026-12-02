@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepositoryInterface
 {
     protected PersonalAccessTokenModel $model;
@@ -29,8 +28,7 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
             ->get();
 
         return $models
-            ->map(fn (PersonalAccessTokenModel $model): PersonalAccessTokenEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (PersonalAccessTokenModel $model): PersonalAccessTokenEntity => $this->mapToEntity($model)
             )
             ->all();
     }

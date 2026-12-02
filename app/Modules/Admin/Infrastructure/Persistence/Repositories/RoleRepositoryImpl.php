@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class RoleRepositoryImpl implements RoleRepositoryInterface
 {
     protected RoleModel $model;
@@ -36,8 +35,7 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (RoleModel $model): RoleModel =>
-                $this->mapToEntity($model)
+            ->map(fn (RoleModel $model): RoleModel => $this->mapToEntity($model)
             )
             ->all();
     }

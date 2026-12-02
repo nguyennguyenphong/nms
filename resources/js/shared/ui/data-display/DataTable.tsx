@@ -31,6 +31,11 @@ export interface DataTablePagination {
     }) => ReactNode;
 }
 
+export interface DataTableColumnVisibilityConfig<Row>
+    extends DataTableColumnVisibility {
+    columns?: DataTableColumn<Row>[];
+}
+
 interface DataTableBaseProps<Row> {
     columns: DataTableColumn<Row>[];
     records: Row[];
@@ -46,7 +51,7 @@ interface DataTableBaseProps<Row> {
     hasActiveFilters?: boolean;
     clearFiltersLabel?: string;
     onClearFilters?: () => void;
-    columnVisibility?: DataTableColumnVisibility;
+    columnVisibility?: DataTableColumnVisibilityConfig<Row>;
     pagination?: DataTablePagination;
     className?: string;
 }
@@ -83,6 +88,15 @@ export default function DataTable<Row>({
     className,
     ...sortProps
 }: DataTableProps<Row>) {
+    const tableColumns = columnVisibility?.columns
+        ? [...columns, ...columnVisibility.columns]
+        : columns;
+    const columnLabels = Object.fromEntries(
+        tableColumns.map((column) => [
+            String(column.accessor),
+            column.title ?? String(column.accessor),
+        ]),
+    );
     const {
         effectiveColumns,
         columnsToggle,
@@ -90,7 +104,7 @@ export default function DataTable<Row>({
         resetColumnsToggle,
     } = useDataTableColumns({
         key: storeColumnsKey,
-        columns,
+        columns: tableColumns,
     });
 
     const tableProps = {
@@ -126,7 +140,13 @@ export default function DataTable<Row>({
                     hasActiveFilters={hasActiveFilters}
                     clearFiltersLabel={clearFiltersLabel}
                     onClearFilters={onClearFilters}
-                    columnVisibility={columnVisibility}
+                    columnVisibility={columnVisibility && {
+                        ...columnVisibility,
+                        labels: {
+                            ...columnLabels,
+                            ...columnVisibility.labels,
+                        },
+                    }}
                     columnsToggle={columnsToggle}
                     onToggleColumn={(accessor, toggled) => {
                         setColumnsToggle(

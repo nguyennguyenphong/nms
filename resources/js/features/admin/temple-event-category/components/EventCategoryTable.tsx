@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import type { DataTableSortStatus } from 'mantine-datatable';
 
-import createEventCategoryColumns from '@/features/admin/temple-event-category/components/createEventCategoryColumns';
+import createEventCategoryColumns, {
+    createEventCategoryAdditionalColumns,
+} from '@/features/admin/temple-event-category/components/createEventCategoryColumns';
 import type {
     EventCategory,
     EventCategoryFilters,
@@ -43,6 +45,10 @@ export default function EventCategoryTable({
     onRecordsPerPageChange,
 }: EventCategoryTableProps) {
     const columns = useMemo(() => createEventCategoryColumns(labels), [labels]);
+    const additionalColumns = useMemo(
+        () => createEventCategoryAdditionalColumns(labels),
+        [labels],
+    );
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const sortStatus: DataTableSortStatus<EventCategory> = {
         columnAccessor: filters.sort_by,
@@ -73,13 +79,7 @@ export default function EventCategoryTable({
             columnVisibility={{
                 label: labels.column_visibility,
                 resetLabel: labels.reset_columns,
-                labels: {
-                    slug: labels.slug,
-                    display_order: labels.display_order,
-                    is_active: labels.status,
-                    updated_at: labels.updated_at,
-                    created_at: labels.created_at,
-                },
+                columns: additionalColumns,
             }}
             sortStatus={sortStatus}
             onSortStatusChange={(status) => {

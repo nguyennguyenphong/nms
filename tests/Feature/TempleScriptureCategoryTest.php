@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ActivityLog;
-use App\Models\TempleScripture;
 use App\Models\TempleScriptureCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

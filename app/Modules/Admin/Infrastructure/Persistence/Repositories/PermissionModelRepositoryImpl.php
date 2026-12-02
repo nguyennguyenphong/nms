@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterface
 {
     protected PermissionModelModel $model;
@@ -29,8 +28,7 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (PermissionModelModel $model): PermissionModelEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (PermissionModelModel $model): PermissionModelEntity => $this->mapToEntity($model)
             )
             ->all();
     }

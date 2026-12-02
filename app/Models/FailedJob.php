@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $queue
  * @property string $payload
  * @property string $exception
- * @property \Carbon\Carbon $failed_at
+ * @property Carbon $failed_at
  */
 class FailedJob extends Model
 {

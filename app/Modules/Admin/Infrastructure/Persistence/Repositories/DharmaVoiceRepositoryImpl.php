@@ -8,9 +8,9 @@ use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
 
 class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 {
@@ -32,8 +32,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (DharmaVoiceModel $model): DharmaVoiceEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (DharmaVoiceModel $model): DharmaVoiceEntity => $this->mapToEntity($model)
             )
             ->all();
     }

@@ -39,7 +39,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property int|null $created_by
  * @property int|null $updated_by
- *
  * @property-read User|null $user
  * @property-read User|null $creator
  * @property-read User|null $updater
@@ -219,7 +218,6 @@ class Monastic extends Model
     {
         parent::boot();
 
-        static::creating(function (Model $model) {
-        });
+        static::creating(function (Model $model) {});
     }
 }

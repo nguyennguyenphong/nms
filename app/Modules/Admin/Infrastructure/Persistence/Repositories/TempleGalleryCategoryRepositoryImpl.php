@@ -8,9 +8,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRe
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryRepositoryInterface
 {
@@ -32,8 +31,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         $models = $query->get();
 
         return $models
-            ->map(fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }
@@ -187,8 +185,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         $entities = $models
             ->toBase()
             ->map(
-                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
-                    $this->mapToEntity($model)
+                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity => $this->mapToEntity($model)
             );
 
         /** @var Collection<int, TempleGalleryCategoryModel> $models */
@@ -255,8 +252,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
         return $models
             ->map(
-                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity =>
-                    $this->mapToEntity($model)
+                fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }

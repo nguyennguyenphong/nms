@@ -28,8 +28,7 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
             ->get();
 
         return $models
-            ->map(fn (TempleAchievementModel $model): TempleAchievementEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleAchievementModel $model): TempleAchievementEntity => $this->mapToEntity($model)
             )
             ->all();
     }

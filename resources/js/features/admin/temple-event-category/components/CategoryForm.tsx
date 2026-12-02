@@ -1,5 +1,6 @@
 import { Grid, Stack } from '@mantine/core';
 import { router, useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
 import type { SyntheticEvent } from 'react';
 
 import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
@@ -29,20 +30,36 @@ interface CategoryFormData {
     version?: number;
 }
 
-export default function CategoryForm({
-    item,
-    labels,
-    indexUrl,
-    actionUrl,
-}: CategoryFormProps) {
-    const form = useForm<CategoryFormData>({
+function getCategoryFormData(item?: EventCategory): CategoryFormData {
+    return {
         event_category_name: item?.event_category_name ?? '',
         slug: item?.slug ?? '',
         description: item?.description ?? '',
         is_active: item?.is_active ?? true,
         display_order: item ? String(item.display_order) : '',
         version: item?.version,
-    });
+    };
+}
+
+export default function CategoryForm({
+    item,
+    labels,
+    indexUrl,
+    actionUrl,
+}: CategoryFormProps) {
+    const form = useForm<CategoryFormData>(getCategoryFormData(item));
+    const { setData, setDefaults } = form;
+
+    useEffect(() => {
+        if (!item) {
+            return;
+        }
+
+        const latestData = getCategoryFormData(item);
+
+        setData(latestData);
+        setDefaults(latestData);
+    }, [item?.version, setData, setDefaults]);
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();

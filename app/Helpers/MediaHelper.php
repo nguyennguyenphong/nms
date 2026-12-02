@@ -22,9 +22,6 @@ class MediaHelper
      * - Absolute storage paths (storage/images/photo.jpg).
      * - Paths with leading slashes (/images/photo.jpg).
      * - External URLs (https://example.com/photo.jpg).
-     *
-     * @param string|null $path
-     * @return string|null
      */
     public static function formatMediaUrl(?string $path): ?string
     {
@@ -47,9 +44,9 @@ class MediaHelper
         $clean = ltrim($path, '/');
 
         if (! str_starts_with($clean, self::STORAGE_PREFIX)) {
-            $clean = self::STORAGE_PREFIX . $clean;
+            $clean = self::STORAGE_PREFIX.$clean;
         }
 
-        return '/' . $clean;
+        return '/'.$clean;
     }
 }

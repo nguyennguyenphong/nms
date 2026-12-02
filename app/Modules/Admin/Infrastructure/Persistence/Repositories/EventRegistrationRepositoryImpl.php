@@ -25,10 +25,9 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
         $models = $this->model->query()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (EventRegistrationModel $model): EventRegistrationEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (EventRegistrationModel $model): EventRegistrationEntity => $this->mapToEntity($model)
             )
             ->all();
     }

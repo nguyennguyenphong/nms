@@ -5,6 +5,7 @@ use App\Models\ContentSetting;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -876,8 +877,8 @@ test('index datatable search filters across all table columns', function () {
         'content' => '<p>Chi tiết</p>',
         'event_type' => 'festival',
         'location' => 'Quảng Trường Bồ Đề',
-        'start_date' => \Carbon\Carbon::parse('2026-05-15 08:30:00'),
-        'end_date' => \Carbon\Carbon::parse('2026-05-16 17:00:00'),
+        'start_date' => Carbon::parse('2026-05-15 08:30:00'),
+        'end_date' => Carbon::parse('2026-05-16 17:00:00'),
         'status' => 'published',
         'contact_person' => 'Ban Tri Sự',
         'view_count' => 777,
@@ -885,7 +886,7 @@ test('index datatable search filters across all table columns', function () {
         'updated_by' => $updater->id,
         'version' => 1,
     ]);
-    $event1->created_at = \Carbon\Carbon::parse('2026-04-10 10:00:00');
+    $event1->created_at = Carbon::parse('2026-04-10 10:00:00');
     $event1->saveQuietly();
 
     $event2 = TempleEvent::create([
@@ -896,8 +897,8 @@ test('index datatable search filters across all table columns', function () {
         'content' => '<p>Chi tiết</p>',
         'event_type' => 'retreat',
         'location' => 'Thiền Đường Trúc Lâm',
-        'start_date' => \Carbon\Carbon::parse('2026-09-01 07:00:00'),
-        'end_date' => \Carbon\Carbon::parse('2026-09-02 18:00:00'),
+        'start_date' => Carbon::parse('2026-09-01 07:00:00'),
+        'end_date' => Carbon::parse('2026-09-02 18:00:00'),
         'status' => 'draft',
         'contact_person' => 'Ban Giáo Thọ',
         'view_count' => 123,

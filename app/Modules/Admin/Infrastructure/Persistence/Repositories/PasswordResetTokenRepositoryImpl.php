@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryInterface
 {
     protected PasswordResetTokenModel $model;
@@ -29,8 +28,7 @@ class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryIn
             ->get();
 
         return $models
-            ->map(fn (PasswordResetTokenModel $model): PasswordResetTokenEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (PasswordResetTokenModel $model): PasswordResetTokenEntity => $this->mapToEntity($model)
             )
             ->all();
     }

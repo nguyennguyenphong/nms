@@ -8,8 +8,8 @@ use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Class CharityActivityRepositoryImpl
@@ -40,8 +40,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (CharityActivityModel $model): CharityActivityEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (CharityActivityModel $model): CharityActivityEntity => $this->mapToEntity($model)
             )
             ->all();
     }

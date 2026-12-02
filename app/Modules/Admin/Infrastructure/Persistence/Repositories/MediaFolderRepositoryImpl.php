@@ -7,8 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\MediaFolderRepositoryIn
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
 {
@@ -29,8 +29,7 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleMediaFolderModel $model): MediaFolderEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleMediaFolderModel $model): MediaFolderEntity => $this->mapToEntity($model)
             )
             ->all();
     }

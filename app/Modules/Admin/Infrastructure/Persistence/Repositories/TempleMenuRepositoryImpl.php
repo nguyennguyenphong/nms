@@ -7,9 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleMenuRepositoryInt
 use App\Modules\Admin\Domain\Entities\TempleMenu as TempleMenuEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
 {
@@ -27,8 +26,7 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         $models = $this->model->query()->with(['creator', 'updater'])->orderByDesc('updated_at')->get();
 
         return $models
-            ->map(fn (TempleMenuModel $model): TempleMenuEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleMenuModel $model): TempleMenuEntity => $this->mapToEntity($model)
             )
             ->all();
     }

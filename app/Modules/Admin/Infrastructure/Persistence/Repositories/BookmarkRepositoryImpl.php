@@ -26,10 +26,9 @@ class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
             ->newQuery()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (BookmarkModel $model): BookmarkEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (BookmarkModel $model): BookmarkEntity => $this->mapToEntity($model)
             )
             ->all();
     }

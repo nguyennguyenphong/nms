@@ -38,6 +38,7 @@ class TempleNotificationTemplate extends Model
 {
     /** @use HasFactory<TempleNotificationTemplateFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     /**

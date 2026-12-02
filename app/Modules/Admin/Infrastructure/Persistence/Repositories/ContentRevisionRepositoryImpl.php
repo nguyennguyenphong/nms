@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterface
 {
     protected ContentRevisionModel $model;
@@ -29,8 +28,7 @@ class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (ContentRevisionModel $model): ContentRevisionEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (ContentRevisionModel $model): ContentRevisionEntity => $this->mapToEntity($model)
             )
             ->all();
     }

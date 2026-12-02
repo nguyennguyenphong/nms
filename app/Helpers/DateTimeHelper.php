@@ -35,10 +35,6 @@ class DateTimeHelper
 
     /**
      * Format any date-time value (string, DateTime, Carbon, or null) to standard website datetime (dd-mm-yyyy HH:mm).
-     *
-     * @param  DateTimeInterface|string|null  $value
-     * @param  string|null  $fallback
-     * @return string
      */
     public static function formatDateTime(DateTimeInterface|string|null $value, ?string $fallback = self::DEFAULT_FALLBACK): string
     {
@@ -63,10 +59,6 @@ class DateTimeHelper
 
     /**
      * Format any date value to standard website date (dd-mm-yyyy).
-     *
-     * @param  DateTimeInterface|string|null  $value
-     * @param  string|null  $fallback
-     * @return string
      */
     public static function formatDate(DateTimeInterface|string|null $value, ?string $fallback = self::DEFAULT_FALLBACK): string
     {
@@ -91,10 +83,6 @@ class DateTimeHelper
 
     /**
      * Format any time value to standard website time (HH:mm).
-     *
-     * @param  DateTimeInterface|string|null  $value
-     * @param  string|null  $fallback
-     * @return string
      */
     public static function formatTime(DateTimeInterface|string|null $value, ?string $fallback = self::DEFAULT_FALLBACK): string
     {

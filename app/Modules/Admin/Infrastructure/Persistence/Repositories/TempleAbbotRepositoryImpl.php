@@ -8,9 +8,8 @@ use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
 {
@@ -30,8 +29,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleAbbotModel $model): TempleAbbotEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleAbbotModel $model): TempleAbbotEntity => $this->mapToEntity($model)
             )
             ->all();
     }

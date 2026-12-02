@@ -5,6 +5,7 @@ use App\Models\DharmaVoice;
 use App\Models\DharmaVoiceCategory;
 use App\Models\Monastic;
 use App\Models\User;
+use Database\Seeders\ModelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -383,7 +384,7 @@ test('editor image upload resolves DharmaVoice model and stores image in public 
     Storage::fake('public');
 
     // Run ModelSeeder to ensure 'models' table has 'DharmaVoice'
-    $this->seed(\Database\Seeders\ModelSeeder::class);
+    $this->seed(ModelSeeder::class);
 
     $file = UploadedFile::fake()->image('dharma_lecture.jpg', 600, 400);
 

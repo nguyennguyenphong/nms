@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
 {
     protected TempleHeroModel $model;
@@ -29,8 +28,7 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleHeroModel $model): TempleHeroEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleHeroModel $model): TempleHeroEntity => $this->mapToEntity($model)
             )
             ->all();
     }

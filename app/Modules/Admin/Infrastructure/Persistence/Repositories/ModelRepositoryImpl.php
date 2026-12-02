@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class ModelRepositoryImpl implements ModelRepositoryInterface
 {
     protected ModelModel $model;
@@ -29,8 +28,7 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (ModelModel $model): ModelEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (ModelModel $model): ModelEntity => $this->mapToEntity($model)
             )
             ->all();
     }

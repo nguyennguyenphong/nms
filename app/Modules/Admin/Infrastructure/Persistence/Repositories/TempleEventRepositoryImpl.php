@@ -8,10 +8,9 @@ use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 {
@@ -34,8 +33,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleEventModel $model): TempleEventEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleEventModel $model): TempleEventEntity => $this->mapToEntity($model)
             )
             ->all();
     }

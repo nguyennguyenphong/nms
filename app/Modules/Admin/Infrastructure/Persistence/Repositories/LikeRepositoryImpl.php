@@ -9,7 +9,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-
 class LikeRepositoryImpl implements LikeRepositoryInterface
 {
     protected LikeModel $model;
@@ -26,10 +25,9 @@ class LikeRepositoryImpl implements LikeRepositoryInterface
         $models = $this->model->query()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (LikeModel $model): LikeEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (LikeModel $model): LikeEntity => $this->mapToEntity($model)
             )
             ->all();
     }

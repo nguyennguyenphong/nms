@@ -7,8 +7,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberReposito
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterface
 {
@@ -26,10 +26,9 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         $models = $this->model->query()
             ->orderByDesc('updated_at')
             ->get();
-        
+
         return $models
-            ->map(fn (EmailSubscriberModel $model): EmailSubscriberEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (EmailSubscriberModel $model): EmailSubscriberEntity => $this->mapToEntity($model)
             )
             ->all();
     }
