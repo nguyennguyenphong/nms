@@ -1,13 +1,32 @@
 
+# ==========================================
+# 1. Frontend Asset Builder
+# ==========================================
+FROM node:22-alpine AS asset-builder
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+
+# ==========================================
+# 2. PHP-FPM Application
+# ==========================================
 FROM php:8.4-fpm-alpine
 
 ARG APK_CACHE_BUST=0
 
 WORKDIR /var/www
 
+# Update Alpine packages and install PHP dependencies.
 RUN set -eux; \
     echo "APK cache bust: ${APK_CACHE_BUST}"; \
     apk update; \
+    apk upgrade --no-cache; \
     apk add --no-cache \
         ffmpeg \
         freetype \
@@ -23,7 +42,6 @@ RUN set -eux; \
         libpng-dev \
         libzip-dev \
         postgresql-dev; \
-    apk upgrade --no-cache; \
     apk add --no-cache --upgrade \
         openssl \
         libcrypto3 \
@@ -34,8 +52,10 @@ RUN set -eux; \
     apk del .build-deps; \
     rm -rf /var/cache/apk/*
 
+# Install Composer.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Install PHP dependencies.
 COPY composer.json composer.lock ./
 
 RUN composer install \
@@ -46,10 +66,13 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader
 
+# Copy application source.
 COPY . .
 
+# Copy compiled frontend assets.
 COPY --from=asset-builder /app/public/build /var/www/public/build
 
+# PHP configuration and entrypoint.
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
