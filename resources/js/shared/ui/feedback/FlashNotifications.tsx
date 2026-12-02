@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { notifications } from '@mantine/notifications';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
 
@@ -14,22 +14,33 @@ const notificationColors: Record<string, string> = {
 
 export default function FlashNotifications() {
     const { flash, translations } = usePage<AdminSharedProps>().props;
+    const lastToast = useRef<AdminSharedProps['flash']['toast']>(null);
+    const successTitle = translations.admin.notifications.success;
+    const defaultTitle = translations.admin.notifications.default;
 
     useEffect(() => {
         const toast = flash.toast;
 
         if (!toast) {
+            lastToast.current = null;
+
             return;
         }
 
+        if (lastToast.current === toast) {
+            return;
+        }
+
+        lastToast.current = toast;
+
         notifications.show({
             title: toast.type === 'success'
-                ? translations.admin.notifications.success
-                : translations.admin.notifications.default,
+                ? successTitle
+                : defaultTitle,
             message: toast.message,
             color: notificationColors[toast.type] ?? 'blue',
         });
-    }, [flash.toast]);
+    }, [defaultTitle, flash.toast, successTitle]);
 
     return null;
 }
