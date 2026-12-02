@@ -24,12 +24,8 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
     public function getAll(bool $onlyActive = false): array
     {
         /** @var Collection<int, TempleEventCategoryModel> $models */
-        $models = $this->model->newQuery()->orderByDesc('updated_at')
+        $models = $this->model->newQuery()->where('is_active', true)->orderByDesc('updated_at')
             ->get();
-
-        if ($onlyActive) {
-            $models = $models->where('is_active', true);
-        }
 
         return $models
             ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model)

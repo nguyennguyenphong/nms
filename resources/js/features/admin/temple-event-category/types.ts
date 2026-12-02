@@ -1,4 +1,5 @@
 export interface EventCategoryLabels {
+    index: number;
     admin_area: string;
     title: string;
     description: string;

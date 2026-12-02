@@ -1,4 +1,4 @@
-import { Badge, Group, Text, ActionIcon, Tooltip } from '@mantine/core';
+import { Badge, Group, ActionIcon, Tooltip } from '@mantine/core';
 import { router } from '@inertiajs/react';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 
@@ -10,11 +10,18 @@ export default function createEventCategoryColumns(
 ): DataTableColumn<EventCategory>[] {
     return [
         {
+            accessor: 'index',
+            title: labels.index,
+            sortable: true,
+            toggleable: false,
+            render: (_category, index) => index + 1,
+        },
+        {
             accessor: 'event_category_name',
             title: labels.name,
             sortable: true,
             toggleable: false,
-            render: (category) => <Text fw={600}>{category.event_category_name}</Text>,
+            render: (category) => category.event_category_name,
         },
         {
             accessor: 'slug',
