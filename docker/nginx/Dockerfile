@@ -11,9 +11,13 @@ RUN npm run build
 
 FROM nginx:alpine
 
-# Update Alpine packages to receive available security fixes.
-RUN apk update \
-    && apk upgrade --no-cache
+ARG APK_CACHE_BUST=0
+
+RUN set -eux; \
+    echo "APK cache bust: ${APK_CACHE_BUST}"; \
+    apk update; \
+    apk upgrade --no-cache; \
+    apk info -v openssl libcrypto3 libssl3
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=asset-builder /app/public /var/www/public

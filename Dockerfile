@@ -1,38 +1,38 @@
-FROM node:22-alpine AS asset-builder
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci
-
-COPY . .
-RUN npm run build
 
 FROM php:8.4-fpm-alpine
 
+ARG APK_CACHE_BUST=0
+
 WORKDIR /var/www
 
-RUN apk update \
-    && apk upgrade --no-cache \
-    && apk add --no-cache \
+RUN set -eux; \
+    echo "APK cache bust: ${APK_CACHE_BUST}"; \
+    apk update; \
+    apk add --no-cache \
         ffmpeg \
         freetype \
         libjpeg-turbo \
         libpng \
         libzip \
         oniguruma \
-        postgresql-libs \
-    && apk add --no-cache --virtual .build-deps \
+        postgresql-libs; \
+    apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         freetype-dev \
         libjpeg-turbo-dev \
         libpng-dev \
         libzip-dev \
-        postgresql-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" exif gd pcntl pdo_pgsql zip \
-    && apk del .build-deps \
-    && rm -rf /var/cache/apk/*
+        postgresql-dev; \
+    apk upgrade --no-cache; \
+    apk add --no-cache --upgrade \
+        openssl \
+        libcrypto3 \
+        libssl3; \
+    apk info -v openssl libcrypto3 libssl3; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg; \
+    docker-php-ext-install -j"$(nproc)" exif gd pcntl pdo_pgsql zip; \
+    apk del .build-deps; \
+    rm -rf /var/cache/apk/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
