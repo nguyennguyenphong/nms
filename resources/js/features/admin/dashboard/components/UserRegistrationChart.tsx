@@ -1,7 +1,6 @@
 import {
     Button,
     Group,
-    Paper,
     SimpleGrid,
     Stack,
     Text,
@@ -16,6 +15,7 @@ import type {
     RegistrationPeriodData,
     RegistrationSummary,
 } from '@/features/admin/dashboard/types';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface UserRegistrationChartProps {
     chart: Record<RegistrationPeriod, RegistrationPeriodData>;
@@ -193,7 +193,7 @@ export default function UserRegistrationChart({
     const averageUnit = period === '1y' ? '/ tháng' : '/ ngày';
 
     return (
-        <Paper withBorder radius="md" className="overflow-hidden bg-white">
+        <SectionCard>
             <Group
                 justify="space-between"
                 align="center"
@@ -260,6 +260,6 @@ export default function UserRegistrationChart({
                     </Stack>
                 </SimpleGrid>
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

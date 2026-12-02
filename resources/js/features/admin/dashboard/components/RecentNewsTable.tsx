@@ -27,8 +27,8 @@ function formatDate(value: string | null) {
 
 const columns: DataTableColumn<NewsItem>[] = [
     {
-        key: 'title',
-        label: 'Tiêu đề',
+        accessor: 'title',
+        title: 'Tiêu đề',
         render: (item) => (
             <Stack gap={2}>
                 <Text size="sm" fw={600} lineClamp={1}>{item.title}</Text>
@@ -37,13 +37,13 @@ const columns: DataTableColumn<NewsItem>[] = [
         ),
     },
     {
-        key: 'author',
-        label: 'Tác giả',
+        accessor: 'author',
+        title: 'Tác giả',
         render: (item) => <Text size="sm">{item.author}</Text>,
     },
     {
-        key: 'status',
-        label: 'Trạng thái',
+        accessor: 'status',
+        title: 'Trạng thái',
         render: (item) => {
             const status = getStatus(item.status);
 
@@ -51,16 +51,16 @@ const columns: DataTableColumn<NewsItem>[] = [
         },
     },
     {
-        key: 'views',
-        label: 'Lượt xem',
-        align: 'right',
+        accessor: 'views',
+        title: 'Lượt xem',
+        textAlign: 'right',
         render: (item) => (
             <Text size="sm" className="tabular-nums">{numberFormat.format(item.views)}</Text>
         ),
     },
     {
-        key: 'createdAt',
-        label: 'Ngày tạo',
+        accessor: 'createdAt',
+        title: 'Ngày tạo',
         render: (item) => <Text size="sm" c="dimmed">{formatDate(item.createdAt)}</Text>,
     },
 ];
@@ -74,8 +74,8 @@ export default function RecentNewsTable({ items }: RecentNewsTableProps) {
             </Stack>
             <DataTable
                 columns={columns}
-                rows={items}
-                getRowKey={(item) => item.id}
+                records={items}
+                idAccessor="id"
                 emptyTitle="Chưa có tin tức để hiển thị."
                 minWidth={680}
             />

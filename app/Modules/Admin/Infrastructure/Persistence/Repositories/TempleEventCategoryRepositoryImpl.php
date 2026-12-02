@@ -8,10 +8,9 @@ use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategory
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Collection;
-
 
 class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepositoryInterface
 {
@@ -25,16 +24,15 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
     public function getAll(bool $onlyActive = false): array
     {
         /** @var Collection<int, TempleEventCategoryModel> $models */
-        $query = $this->model->newQuery()->orderByDesc('updated_at')
+        $models = $this->model->newQuery()->orderByDesc('updated_at')
             ->get();
 
         if ($onlyActive) {
-            $query->where('is_active', true);
+            $models = $models->where('is_active', true);
         }
 
         return $models
-            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity =>
-                $this->mapToEntity($model)
+            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model)
             )
             ->all();
     }
@@ -215,7 +213,7 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'id', 'event_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id', 'event_category_name', 'slug', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');

@@ -1,67 +1,153 @@
 import { Link, usePage } from '@inertiajs/react';
-import { NavLink, Stack, Text, ThemeIcon } from '@mantine/core';
+import { NavLink, ScrollArea, Stack, Text } from '@mantine/core';
 import {
+    IconActivity,
+    IconBell,
+    IconBook,
+    IconBuilding,
     IconCalendarEvent,
+    IconCash,
+    IconCheck,
     IconDashboard,
+    IconFileText,
+    IconFolder,
+    IconHeart,
+    IconList,
+    IconMail,
+    IconMenu2,
     IconNews,
+    IconPhoto,
+    IconPlus,
     IconPray,
+    IconSettings,
+    IconShield,
+    IconUsers,
 } from '@tabler/icons-react';
+import type { ComponentType } from 'react';
 
-import type { AdminSharedProps } from '@/shared/types/admin';
+import type {
+    AdminNavigationIcon,
+    AdminNavigationItem,
+    AdminSharedProps,
+} from '@/shared/types/admin';
 
 interface AdminSidebarProps {
     onNavigate: () => void;
 }
 
-export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
-    const { admin, translations } = usePage<AdminSharedProps>().props;
-    const currentPath = usePage().url.split('?')[0];
+const navigationIcons: Record<
+    AdminNavigationIcon,
+    ComponentType<{ size?: number; stroke?: number }>
+> = {
+    activity: IconActivity,
+    bell: IconBell,
+    book: IconBook,
+    building: IconBuilding,
+    calendar: IconCalendarEvent,
+    cash: IconCash,
+    check: IconCheck,
+    dashboard: IconDashboard,
+    file: IconFileText,
+    folder: IconFolder,
+    heart: IconHeart,
+    list: IconList,
+    mail: IconMail,
+    media: IconPhoto,
+    menu: IconMenu2,
+    news: IconNews,
+    plus: IconPlus,
+    retreat: IconPray,
+    settings: IconSettings,
+    shield: IconShield,
+    users: IconUsers,
+};
 
-    const isActive = (href: string) => {
-        return currentPath === new URL(href, 'http://localhost').pathname;
-    };
+function isNavigationItemActive(item: AdminNavigationItem): boolean {
+    return item.active || (
+        'children' in item && item.children.some(isNavigationItemActive)
+    );
+}
+
+export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
+    const { admin } = usePage<AdminSharedProps>().props;
 
     return (
-        <Stack h="100%" justify="space-between">
-            <Stack>
-                <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" py="xs">
-                    {translations.admin.navigation.workspace}
-                </Text>
+        <Stack h="100%">
+            <ScrollArea className="min-h-0 flex-1" offsetScrollbars type="auto">
+                <Stack gap="lg" py="xs">
+                    {admin.navigation.map((group) => (
+                        <Stack key={group.label} gap={4}>
+                            <Text
+                                size="xs"
+                                fw={700}
+                                c="dimmed"
+                                tt="uppercase"
+                                px="sm"
+                                py={4}
+                                className="tracking-wider"
+                            >
+                                {group.label}
+                            </Text>
 
-                <NavLink
-                    component={Link}
-                    href={admin.routes.dashboard}
-                    prefetch
-                    label={translations.admin.navigation.overview}
-                    leftSection={<IconDashboard size={18} />}
-                    active={isActive(admin.routes.dashboard)}
-                    onClick={onNavigate}
-                />
+                            {group.items.map((item) => {
+                                const Icon = navigationIcons[item.icon];
 
-                <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" pt="lg" pb="xs">
-                    {translations.admin.navigation.content_management}
-                </Text>
+                                if ('children' in item) {
+                                    return (
+                                        <NavLink
+                                            key={item.label}
+                                            label={item.label}
+                                            leftSection={<Icon size={18} />}
+                                            active={isNavigationItemActive(item)}
+                                            defaultOpened={item.active}
+                                            childrenOffset={24}
+                                        >
+                                            {item.children.map((child) => {
+                                                const ChildIcon = navigationIcons[child.icon];
 
-                <NavLink
-                    label={translations.admin.navigation.news}
-                    leftSection={<IconNews size={18} />}
-                    description={translations.admin.navigation.converting}
-                />
-                <NavLink
-                    label={translations.admin.navigation.events}
-                    leftSection={<IconCalendarEvent size={18} />}
-                    description={translations.admin.navigation.converting}
-                />
-                <NavLink
-                    label={translations.admin.navigation.retreats}
-                    leftSection={<IconPray size={18} />}
-                    description={translations.admin.navigation.converting}
-                />
-            </Stack>
+                                                return (
+                                                    <NavLink
+                                                        key={child.label}
+                                                        component="a"
+                                                        href={child.href}
+                                                        label={child.label}
+                                                        leftSection={<ChildIcon size={16} />}
+                                                        active={child.active}
+                                                        onClick={onNavigate}
+                                                    />
+                                                );
+                                            })}
+                                        </NavLink>
+                                    );
+                                }
 
-            <ThemeIcon variant="light" color="teal" size="xl" radius="md">
-                <IconPray size={21} />
-            </ThemeIcon>
+                                const linkProps = {
+                                    href: item.href,
+                                    label: item.label,
+                                    leftSection: <Icon size={18} />,
+                                    active: item.active,
+                                    onClick: onNavigate,
+                                };
+
+                                return item.inertia ? (
+                                    <NavLink
+                                        key={item.label}
+                                        component={Link}
+                                        {...linkProps}
+                                        prefetch
+                                    />
+                                ) : (
+                                    <NavLink
+                                        key={item.label}
+                                        component="a"
+                                        {...linkProps}
+                                    />
+                                );
+                            })}
+                        </Stack>
+                    ))}
+                </Stack>
+            </ScrollArea>
         </Stack>
     );
 }

@@ -19,7 +19,8 @@ use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCat
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Controller handling administration actions for Temple Event Categories.
@@ -39,18 +40,31 @@ class TempleEventCategoryController extends Controller
     /**
      * Display a paginated listing of temple event categories.
      */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
+        $requestedSortBy = $request->query('sort_by', 'display_order');
+        $requestedSortDirection = $request->query('sort_dir', 'asc');
+        $requestedPerPage = $request->query('per_page', 10);
+        $requestedPage = $request->query('page', 1);
+        $allowedSorts = ['event_category_name', 'slug', 'display_order', 'is_active', 'updated_at'];
+        $perPageOptions = [10, 25, 50, 100];
+
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
+            'sort_by' => is_string($requestedSortBy) && in_array($requestedSortBy, $allowedSorts, true)
+                ? $requestedSortBy
+                : 'display_order',
+            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
+            'per_page' => is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, $perPageOptions, true)
+                ? (int) $requestedPerPage
+                : 10,
+            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
         ];
 
         $paginator = $this->getAllTempleEventCategoryUseCase->execute($filters);
@@ -60,27 +74,34 @@ class TempleEventCategoryController extends Controller
         $totalActive = $this->service->getActiveTempleEventCategory();
         $totalHidden = $this->service->getHiddenTempleEventCategory();
         $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = current_datetime();
 
-        return view('pages.admin.temple-event-category.index', [
-            'items' => $paginator,
+        return Inertia::render('admin/temple-event-category/index', [
             'categories' => $paginator,
-            'templeEventCategories' => $paginator,
             'totalCategories' => $totalCategories,
             'totalActive' => $totalActive,
             'totalDeletedData' => $totalDeletedData,
             'totalHidden' => $totalHidden,
-            'totalHiddenData' => $totalHidden,
-            'currentTime' => $currentTime,
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.temple-event-category.index'),
+                'create' => route('admin.temple-event-category.create'),
+            ],
+            'labels' => trans('admin.temple_event_categories'),
         ]);
     }
 
     /**
      * Show the form for creating a new temple event category.
      */
-    public function create(): View
+    public function create(): Response
     {
-        return view('pages.admin.temple-event-category.create');
+        return Inertia::render('admin/temple-event-category/create', [
+            'urls' => [
+                'index' => route('admin.temple-event-category.index'),
+                'store' => route('admin.temple-event-category.store'),
+            ],
+            'labels' => trans('admin.temple_event_categories'),
+        ]);
     }
 
     /**
@@ -118,15 +139,20 @@ class TempleEventCategoryController extends Controller
     /**
      * Display the specified temple event category detail/edit view (GET).
      */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
             $viewModel = TempleEventCategoryViewModel::fromEntity($entity);
 
-            return view('pages.admin.temple-event-category.show', [
+            return Inertia::render('admin/temple-event-category/show', [
                 'item' => $viewModel,
-                'templeEventCategory' => $viewModel,
+                'urls' => [
+                    'index' => route('admin.temple-event-category.index'),
+                    'update' => route('admin.temple-event-category.update', $id),
+                    'deleteConfirmation' => route('admin.temple-event-category.confirmDelete', $id),
+                ],
+                'labels' => trans('admin.temple_event_categories'),
             ]);
         } catch (NotFoundException $e) {
             return redirect()
@@ -206,7 +232,7 @@ class TempleEventCategoryController extends Controller
     /**
      * Display confirmation screen before deleting the event category.
      */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
@@ -214,12 +240,22 @@ class TempleEventCategoryController extends Controller
 
             $events = TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
-                ->get(['title', 'id']);
+                ->orderBy('title')
+                ->get(['title', 'id'])
+                ->map(fn (TempleEvent $event): array => [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                ])
+                ->values();
 
-            return view('pages.admin.temple-event-category.delete', [
+            return Inertia::render('admin/temple-event-category/delete', [
                 'item' => $viewModel,
-                'category' => $viewModel,
                 'events' => $events,
+                'urls' => [
+                    'index' => route('admin.temple-event-category.index'),
+                    'delete' => route('admin.temple-event-category.delete', $id),
+                ],
+                'labels' => trans('admin.temple_event_categories'),
             ]);
         } catch (NotFoundException $e) {
             return redirect()

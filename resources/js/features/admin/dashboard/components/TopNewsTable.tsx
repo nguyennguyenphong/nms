@@ -31,8 +31,8 @@ function formatDate(value: string | null) {
 
 const columns: DataTableColumn<NewsItem>[] = [
     {
-        key: 'id',
-        label: 'MÃ BÀI VIẾT',
+        accessor: 'id',
+        title: 'MÃ BÀI VIẾT',
         render: (item) => (
             <Text size="sm" fw={600} c="dimmed">
                 #{item.id}
@@ -40,8 +40,8 @@ const columns: DataTableColumn<NewsItem>[] = [
         ),
     },
     {
-        key: 'title',
-        label: 'TIÊU ĐỀ',
+        accessor: 'title',
+        title: 'TIÊU ĐỀ',
         render: (item) => (
             <Link
                 className="font-medium text-slate-800 no-underline hover:text-blue-700"
@@ -52,8 +52,8 @@ const columns: DataTableColumn<NewsItem>[] = [
         ),
     },
     {
-        key: 'status',
-        label: 'TRẠNG THÁI',
+        accessor: 'status',
+        title: 'TRẠNG THÁI',
         render: (item) => {
             const status = getStatus(item.status);
 
@@ -65,8 +65,8 @@ const columns: DataTableColumn<NewsItem>[] = [
         },
     },
     {
-        key: 'publishedAt',
-        label: 'NGÀY ĐĂNG',
+        accessor: 'publishedAt',
+        title: 'NGÀY ĐĂNG',
         render: (item) => (
             <Text size="sm" c="dimmed">
                 {formatDate(item.publishedAt ?? item.createdAt)}
@@ -74,9 +74,9 @@ const columns: DataTableColumn<NewsItem>[] = [
         ),
     },
     {
-        key: 'views',
-        label: 'SỐ LƯỢT XEM',
-        align: 'right',
+        accessor: 'views',
+        title: 'SỐ LƯỢT XEM',
+        textAlign: 'right',
         render: (item) => (
             <span className="inline-flex items-center justify-end gap-1 font-semibold tabular-nums text-blue-700">
                 <IconEye size={15} />
@@ -97,8 +97,8 @@ export default function TopNewsTable({ items }: TopNewsTableProps) {
             </Stack>
             <DataTable
                 columns={columns}
-                rows={items}
-                getRowKey={(item) => item.id}
+                records={items}
+                idAccessor="id"
                 emptyTitle="Chưa có bài viết nào."
                 minWidth={720}
             />

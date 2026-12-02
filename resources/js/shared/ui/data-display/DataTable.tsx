@@ -1,81 +1,164 @@
+import { Stack } from '@mantine/core';
+import type { Key, ReactNode } from 'react';
 import {
-    ScrollArea,
-    Skeleton,
-    Table,
-} from '@mantine/core';
-import type { ReactNode } from 'react';
+    DataTable as MantineDataTable,
+    useDataTableColumns,
+    type DataTableColumn as MantineDataTableColumn,
+    type DataTableSortStatus,
+} from 'mantine-datatable';
+import clsx from 'clsx';
 
+import DataTableToolbar, {
+    type DataTableColumnVisibility,
+    type DataTableSearch,
+} from '@/shared/ui/data-display/DataTableToolbar';
 import EmptyState from '@/shared/ui/feedback/EmptyState';
 
-export interface DataTableColumn<Row> {
-    key: string;
-    label: ReactNode;
-    render: (row: Row) => ReactNode;
-    align?: 'left' | 'center' | 'right';
+export type DataTableColumn<Row> = MantineDataTableColumn<Row>;
+
+export interface DataTablePagination {
+    page: number;
+    onPageChange: (page: number) => void;
+    totalRecords: number;
+    recordsPerPage: number;
+    onRecordsPerPageChange: (recordsPerPage: number) => void;
+    recordsPerPageOptions: number[];
+    recordsPerPageLabel?: string;
+    paginationText?: (params: {
+        from: number;
+        to: number;
+        totalRecords: number;
+    }) => ReactNode;
 }
 
-interface DataTableProps<Row> {
+interface DataTableBaseProps<Row> {
     columns: DataTableColumn<Row>[];
-    rows: Row[];
-    getRowKey: (row: Row) => string | number;
+    records: Row[];
+    idAccessor?: keyof Row | (string & NonNullable<unknown>) | ((record: Row) => Key);
+    storeColumnsKey?: string;
+    minHeight?: string | number;
+    minWidth?: number;
+    fetching?: boolean;
+    isLoading?: boolean;
     emptyTitle: string;
     emptyDescription?: string;
-    isLoading?: boolean;
-    minWidth?: number;
+    search?: DataTableSearch;
+    hasActiveFilters?: boolean;
+    clearFiltersLabel?: string;
+    onClearFilters?: () => void;
+    columnVisibility?: DataTableColumnVisibility;
+    pagination?: DataTablePagination;
+    className?: string;
 }
+
+type DataTableSortProps<Row> =
+    | {
+          sortStatus?: never;
+          onSortStatusChange?: never;
+      }
+    | {
+          sortStatus: DataTableSortStatus<Row>;
+          onSortStatusChange: (sortStatus: DataTableSortStatus<Row>) => void;
+      };
+
+export type DataTableProps<Row> = DataTableBaseProps<Row> & DataTableSortProps<Row>;
 
 export default function DataTable<Row>({
     columns,
-    rows,
-    getRowKey,
+    records,
+    idAccessor,
+    storeColumnsKey,
+    minHeight,
+    minWidth = 640,
+    fetching = false,
+    isLoading = false,
     emptyTitle,
     emptyDescription,
-    isLoading = false,
-    minWidth = 640,
+    search,
+    hasActiveFilters = false,
+    clearFiltersLabel,
+    onClearFilters,
+    columnVisibility,
+    pagination,
+    className,
+    ...sortProps
 }: DataTableProps<Row>) {
-    if (isLoading) {
-        return (
-            <div className="space-y-4 p-4" aria-label="Đang tải dữ liệu">
-                {Array.from({ length: 4 }, (_, index) => (
-                    <Skeleton key={index} height={36} radius="sm" />
-                ))}
-            </div>
-        );
-    }
+    const {
+        effectiveColumns,
+        columnsToggle,
+        setColumnsToggle,
+        resetColumnsToggle,
+    } = useDataTableColumns({
+        key: storeColumnsKey,
+        columns,
+    });
 
-    if (rows.length === 0) {
-        return (
+    const tableProps = {
+        columns: effectiveColumns,
+        storeColumnsKey,
+        records,
+        idAccessor,
+        minHeight,
+        style: {
+            width: '100%',
+            minWidth,
+        },
+        withTableBorder: false,
+        borderRadius: 'md' as const,
+        highlightOnHover: true,
+        fetching: fetching || isLoading,
+        className: clsx(className, (fetching || isLoading) && 'opacity-70'),
+        noRecordsText: emptyTitle,
+        emptyState: (
             <EmptyState
                 title={emptyTitle}
                 description={emptyDescription}
             />
-        );
-    }
+        ),
+        ...sortProps,
+    };
 
     return (
-        <ScrollArea>
-            <Table miw={minWidth} verticalSpacing="sm" highlightOnHover>
-                <Table.Thead>
-                    <Table.Tr>
-                        {columns.map((column) => (
-                            <Table.Th key={column.key} ta={column.align ?? 'left'}>
-                                {column.label}
-                            </Table.Th>
-                        ))}
-                    </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                    {rows.map((row) => (
-                        <Table.Tr key={getRowKey(row)}>
-                            {columns.map((column) => (
-                                <Table.Td key={column.key} ta={column.align ?? 'left'}>
-                                    {column.render(row)}
-                                </Table.Td>
-                            ))}
-                        </Table.Tr>
-                    ))}
-                </Table.Tbody>
-            </Table>
-        </ScrollArea>
+        <Stack gap="md" aria-busy={fetching || isLoading}>
+            {(search || columnVisibility) && (
+                <DataTableToolbar
+                    search={search}
+                    hasActiveFilters={hasActiveFilters}
+                    clearFiltersLabel={clearFiltersLabel}
+                    onClearFilters={onClearFilters}
+                    columnVisibility={columnVisibility}
+                    columnsToggle={columnsToggle}
+                    onToggleColumn={(accessor, toggled) => {
+                        setColumnsToggle(
+                            columnsToggle.map((column) =>
+                                column.accessor === accessor
+                                    ? { ...column, toggled }
+                                    : column,
+                            ),
+                        );
+                    }}
+                    onResetColumns={resetColumnsToggle}
+                    fetching={fetching || isLoading}
+                />
+            )}
+
+            {pagination ? (
+                <MantineDataTable
+                    {...tableProps}
+                    page={pagination.page}
+                    onPageChange={pagination.onPageChange}
+                    totalRecords={pagination.totalRecords}
+                    recordsPerPage={pagination.recordsPerPage}
+                    onRecordsPerPageChange={pagination.onRecordsPerPageChange}
+                    recordsPerPageOptions={pagination.recordsPerPageOptions}
+                    recordsPerPageLabel={pagination.recordsPerPageLabel}
+                    paginationWithEdges
+                    paginationWithControls
+                    paginationText={pagination.paginationText}
+                />
+            ) : (
+                <MantineDataTable {...tableProps} />
+            )}
+        </Stack>
     );
 }

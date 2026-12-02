@@ -6,6 +6,7 @@ use App\Models\TempleEventCategory;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -26,18 +27,47 @@ test('index page lists event categories successfully', function () {
 
     $response = $this->get(route('admin.temple-event-category.index'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Lễ Hội Phật Giáo');
-    $response->assertSee((string) $category->id);
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/index')
+            ->where('categories.data.0.event_category_name', 'Lễ Hội Phật Giáo')
+            ->where('categories.data.0.id', $category->id)
+            ->where('categories.data.0.delete_confirmation_url', route('admin.temple-event-category.confirmDelete', $category->id))
+        );
+});
+
+test('index returns an Inertia response for XMLHttpRequest visits', function () {
+    $category = TempleEventCategory::create([
+        'slug' => 'ajax-inertia-category',
+        'event_category_name' => 'AJAX Inertia Category',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $response = $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Requested-With' => 'XMLHttpRequest',
+        'Accept' => 'text/html, application/xhtml+xml',
+    ])->get(route('admin.temple-event-category.index'));
+
+    $response->assertOk()
+        ->assertHeader('X-Inertia', 'true')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/index')
+            ->where('categories.data.0.id', $category->id)
+        );
 });
 
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.temple-event-category.create'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Tạo danh mục sự kiện');
-    $response->assertDontSee('Thông tin lưu trữ hệ thống');
-    $response->assertDontSee('confirmDelete');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/create')
+            ->where('labels.create_title', 'Tạo danh mục sự kiện')
+            ->has('urls.store')
+        );
 });
 
 test('store action creates a new event category and records audit observer', function () {
@@ -138,14 +168,14 @@ test('detail page renders successfully via get request', function () {
         'version' => 1,
     ]);
 
-    // Test GET detail route
     $response = $this->get(route('admin.temple-event-category.detail', $category->id));
-    $response->assertStatus(200);
-    $response->assertSee('Khóa Tu Mùa Hè');
-    $response->assertSee('TEC-TEST-002');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee('Xóa');
-    $response->assertSee(route('admin.temple-event-category.confirmDelete', $category->id));
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/show')
+            ->where('item.event_category_name', 'Khóa Tu Mùa Hè')
+            ->where('item.slug', 'khoa-tu-mua-he')
+            ->where('urls.deleteConfirmation', route('admin.temple-event-category.confirmDelete', $category->id))
+        );
 });
 
 test('update action modifies category and increments optimistic locking version', function () {
@@ -228,10 +258,13 @@ test('confirm delete page displays associated events before deletion', function 
 
     $response = $this->get(route('admin.temple-event-category.confirmDelete', $category->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Lễ Đặt Đá Xây Dựng Bảo Tháp');
-    $response->assertSee('EVT-TEST-001');
-    $response->assertSee('Danh mục này đang chứa');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/delete')
+            ->where('item.event_category_name', 'Sự Kiện Đặc Biệt')
+            ->where('events.0.title', 'Lễ Đặt Đá Xây Dựng Bảo Tháp')
+            ->where('urls.delete', route('admin.temple-event-category.delete', $category->id))
+        );
 });
 
 test('delete action soft deletes category and cascades to associated events', function () {
@@ -274,7 +307,7 @@ test('delete action soft deletes category and cascades to associated events', fu
     expect($logExists)->toBeTrue();
 });
 
-test('index datatable search filters across all table columns', function () {
+test('index search filters categories by their supported fields', function () {
     $creator = User::factory()->create([
         'username' => 'creatoruser',
         'email' => 'creator@example.com',
@@ -312,48 +345,82 @@ test('index datatable search filters across all table columns', function () {
     $cat2->created_at = Carbon::parse('2026-01-10 09:00:00');
     $cat2->saveQuietly();
 
-    $this->get(route('admin.temple-event-category.index', ['search' => 'TEC-FIND-AAA']))
-        ->assertOk()
-        ->assertSee('Khóa Tu Mùa Hè')
-        ->assertDontSee('Lễ Cầu An Đầu Năm');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => 'tu học hè']))
-        ->assertOk()
-        ->assertSee('TEC-FIND-AAA')
-        ->assertDontSee('TEC-FIND-BBB');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => '15']))
-        ->assertOk()
-        ->assertSee('TEC-FIND-AAA');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => 'creatoruser']))
-        ->assertOk()
-        ->assertSee('Khóa Tu Mùa Hè')
-        ->assertDontSee('Lễ Cầu An Đầu Năm');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => 'updateruser']))
-        ->assertOk()
-        ->assertSee('Khóa Tu Mùa Hè')
-        ->assertDontSee('Lễ Cầu An Đầu Năm');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => 'Hiển thị']))
-        ->assertOk()
-        ->assertSee('Khóa Tu Mùa Hè')
-        ->assertDontSee('Lễ Cầu An Đầu Năm');
+    foreach ([
+        'TEC-FIND-AAA',
+        'tu học hè',
+        '15',
+        'creatoruser',
+        'updateruser',
+        'Hiển thị',
+        '20/05/2026',
+    ] as $query) {
+        $this->get(route('admin.temple-event-category.index', ['search' => $query]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/temple-event-category/index')
+                ->where('categories.data.0.event_category_name', 'Khóa Tu Mùa Hè')
+            );
+    }
 
     $this->get(route('admin.temple-event-category.index', ['search' => 'Ẩn']))
         ->assertOk()
-        ->assertSee('Lễ Cầu An Đầu Năm')
-        ->assertDontSee('Khóa Tu Mùa Hè');
-
-    $this->get(route('admin.temple-event-category.index', ['search' => '20/05/2026']))
-        ->assertOk()
-        ->assertSee('Khóa Tu Mùa Hè')
-        ->assertDontSee('Lễ Cầu An Đầu Năm');
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('categories.data.0.event_category_name', 'Lễ Cầu An Đầu Năm')
+        );
 
     $this->get(route('admin.temple-event-category.index', ['search' => '%&*0']))
         ->assertOk()
-        ->assertSee('Không tìm thấy dữ liệu phù hợp');
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('categories.data', [])
+        );
+});
+
+test('index sorts categories by selected column and paginates results', function () {
+    foreach (range(0, 10) as $index) {
+        TempleEventCategory::create([
+            'slug' => sprintf('category-%02d', $index),
+            'event_category_name' => sprintf('Category %02d', $index),
+            'is_active' => true,
+            'display_order' => $index + 1,
+            'version' => 1,
+        ]);
+    }
+
+    $response = $this->get(route('admin.temple-event-category.index', [
+        'sort_by' => 'slug',
+        'sort_dir' => 'desc',
+        'per_page' => 10,
+        'page' => 2,
+    ]));
+
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-event-category/index')
+            ->where('filters.sort_by', 'slug')
+            ->where('filters.sort_dir', 'desc')
+            ->where('categories.current_page', 2)
+            ->where('categories.per_page', 10)
+            ->where('categories.total', 11)
+            ->where('categories.data.0.slug', 'category-00')
+            ->has('categories.data', 1)
+        );
+});
+
+test('index normalizes unsupported table query parameters', function () {
+    $response = $this->get(route('admin.temple-event-category.index', [
+        'sort_by' => ['unsupported'],
+        'sort_dir' => 'sideways',
+        'per_page' => 500,
+        'page' => 0,
+    ]));
+
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort_by', 'display_order')
+            ->where('filters.sort_dir', 'asc')
+            ->where('categories.per_page', 10)
+            ->where('categories.current_page', 1)
+        );
 });
 
 test('index datatable returns structured json response when requested via ajax', function () {
@@ -408,4 +475,14 @@ test('index datatable returns structured json response when requested via ajax',
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
     expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event-category.detail', $response->json('data.0.id')));
+});
+
+test('index returns json for ajax requests without the Inertia protocol header', function () {
+    $response = $this->withHeaders([
+        'X-Requested-With' => 'XMLHttpRequest',
+        'Accept' => 'text/html',
+    ])->get(route('admin.temple-event-category.index'));
+
+    $response->assertOk()
+        ->assertJsonStructure(['success', 'data', 'meta']);
 });

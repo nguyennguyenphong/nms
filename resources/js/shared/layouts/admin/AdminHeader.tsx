@@ -72,7 +72,7 @@ export default function AdminHeader({
                     </ActionIcon>
                 </Tooltip>
 
-                <Menu position="bottom-end" shadow="md" width={200}>
+                <Menu position="bottom-end" width={200} trigger="hover" withinPortal>
                     <Menu.Target>
                         <AppButton variant="default" p={6}>
                             <Group gap="xs" wrap="nowrap">

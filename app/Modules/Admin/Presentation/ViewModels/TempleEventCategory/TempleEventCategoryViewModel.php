@@ -68,6 +68,7 @@ class TempleEventCategoryViewModel implements JsonSerializable
             'created_at_formatted' => format_datetime($this->created_at),
             'updated_at_formatted' => format_datetime($this->updated_at),
             'detail_url' => $this->id ? route('admin.temple-event-category.detail', $this->id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.temple-event-category.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-event-category.delete', $this->id) : null,
         ];
     }

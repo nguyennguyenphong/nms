@@ -7,6 +7,51 @@ export interface LocaleOption {
     label: string;
 }
 
+export type AdminNavigationIcon =
+    | 'activity'
+    | 'bell'
+    | 'book'
+    | 'building'
+    | 'calendar'
+    | 'cash'
+    | 'check'
+    | 'dashboard'
+    | 'file'
+    | 'folder'
+    | 'heart'
+    | 'list'
+    | 'mail'
+    | 'media'
+    | 'menu'
+    | 'news'
+    | 'plus'
+    | 'retreat'
+    | 'settings'
+    | 'shield'
+    | 'users';
+
+export interface AdminNavigationLink {
+    label: string;
+    href: string;
+    icon: AdminNavigationIcon;
+    active: boolean;
+    inertia: boolean;
+}
+
+export interface AdminNavigationMenu {
+    label: string;
+    icon: AdminNavigationIcon;
+    active: boolean;
+    children: AdminNavigationLink[];
+}
+
+export type AdminNavigationItem = AdminNavigationLink | AdminNavigationMenu;
+
+export interface AdminNavigationGroup {
+    label: string;
+    items: AdminNavigationItem[];
+}
+
 export interface AdminSharedProps extends Record<string, unknown> {
     locale: SupportedLocale;
     localeOptions: LocaleOption[];
@@ -18,6 +63,7 @@ export interface AdminSharedProps extends Record<string, unknown> {
             username: string;
             email: string;
         } | null;
+        navigation: AdminNavigationGroup[];
         routes: {
             dashboard: string;
             news: string;
