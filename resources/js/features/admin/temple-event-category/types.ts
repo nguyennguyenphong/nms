@@ -14,6 +14,7 @@ export interface EventCategoryLabels {
     display_order: string;
     status: string;
     updated_at: string;
+    created_at: string;
     actions: string;
     empty_title: string;
     empty_description: string;
@@ -55,7 +56,8 @@ export type EventCategorySortBy =
     | 'slug'
     | 'display_order'
     | 'is_active'
-    | 'updated_at';
+    | 'updated_at'
+    | 'created_at';
 
 export type EventCategorySortDirection = 'asc' | 'desc';
 

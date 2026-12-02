@@ -54,7 +54,7 @@ export default function EventCategoryTable({
             columns={columns}
             records={categories.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-event-category-columns"
+            storeColumnsKey="admin-temple-event-category-columns-v2"
             minWidth={720}
             fetching={fetching}
             emptyTitle={labels.empty_title}
@@ -78,6 +78,7 @@ export default function EventCategoryTable({
                     display_order: labels.display_order,
                     is_active: labels.status,
                     updated_at: labels.updated_at,
+                    created_at: labels.created_at,
                 },
             }}
             sortStatus={sortStatus}

@@ -1,8 +1,9 @@
-import { Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, type MantineColor } from '@mantine/core';
+import { Group, SimpleGrid, Stack, Text, ThemeIcon, type MantineColor } from '@mantine/core';
 import { IconCategory, IconEye, IconEyeOff, IconTrash } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import type { EventCategoryLabels } from '@/features/admin/temple-event-category/types';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface TempleEventCategoryStatsProps {
     labels: EventCategoryLabels;
@@ -23,7 +24,7 @@ interface StatCardProps {
 
 function StatCard({ label, value, color, icon, locale }: StatCardProps) {
     return (
-        <Paper withBorder radius="md" p="md" className="min-h-24">
+        <SectionCard>
             <Group justify="space-between" align="center" wrap="nowrap">
                 <Stack gap={4} miw={0}>
                     <Text size="sm" c="dimmed" lineClamp={1}>{label}</Text>
@@ -35,7 +36,7 @@ function StatCard({ label, value, color, icon, locale }: StatCardProps) {
                     {icon}
                 </ThemeIcon>
             </Group>
-        </Paper>
+        </SectionCard>
     );
 }
 

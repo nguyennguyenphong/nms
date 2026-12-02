@@ -19,6 +19,7 @@ const sortableColumns = new Set<string>([
     'display_order',
     'is_active',
     'updated_at',
+    'created_at',
 ]);
 
 function isSortableColumn(value: string): value is EventCategorySortBy {

@@ -49,6 +49,13 @@ export default function createEventCategoryColumns(
             ),
         },
         {
+            accessor: 'created_at',
+            title: labels.created_at,
+            sortable: true,
+            toggleable: true,
+            render: (category) => category.created_at_formatted,
+        },
+        {
             accessor: 'updated_at',
             title: labels.updated_at,
             sortable: true,
