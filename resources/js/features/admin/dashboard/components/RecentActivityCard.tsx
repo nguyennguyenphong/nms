@@ -1,8 +1,9 @@
-import { Avatar, Badge, Group, Paper, ScrollArea, Stack, Text, Title } from '@mantine/core';
+import { Avatar, Badge, Group, ScrollArea, Stack, Text, Title } from '@mantine/core';
 import { IconActivity } from '@tabler/icons-react';
 import { Link } from '@inertiajs/react';
 
 import type { ActivityItem } from '@/features/admin/dashboard/types';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface RecentActivityCardProps {
     items: ActivityItem[];
@@ -21,7 +22,7 @@ export default function RecentActivityCard({
     viewAllUrl,
 }: RecentActivityCardProps) {
     return (
-        <Paper withBorder radius="lg" className="overflow-hidden bg-white">
+        <SectionCard>
             <Group justify="space-between" p="lg" className="border-b border-slate-100">
                 <div className="flex min-w-0 items-center gap-3">
                     <Avatar color="blue" variant="light" radius="md" size="md">
@@ -102,6 +103,6 @@ export default function RecentActivityCard({
                     </Text>
                 )}
             </ScrollArea>
-        </Paper>
+        </SectionCard>
     );
 }

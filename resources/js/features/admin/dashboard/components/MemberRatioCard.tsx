@@ -1,5 +1,7 @@
-import { Badge, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { Badge, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { IconChartDonut } from '@tabler/icons-react';
+
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface MemberRatioCardProps {
     buddhists: number;
@@ -34,7 +36,7 @@ export default function MemberRatioCard({
     });
 
     return (
-        <Paper withBorder radius="lg" className="overflow-hidden bg-white">
+        <SectionCard>
             <Group justify="space-between" p="lg" className="border-b border-slate-100">
                 <div className="flex min-w-0 items-center gap-3">
                     <ThemeIcon size={42} radius="md" color="green" variant="light">
@@ -136,6 +138,6 @@ export default function MemberRatioCard({
                     })}
                 </SimpleGrid>
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

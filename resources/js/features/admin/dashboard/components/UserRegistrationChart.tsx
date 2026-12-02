@@ -193,7 +193,7 @@ export default function UserRegistrationChart({
     const averageUnit = period === '1y' ? '/ tháng' : '/ ngày';
 
     return (
-        <Paper withBorder radius="lg" className="overflow-hidden bg-white">
+        <Paper withBorder radius="md" className="overflow-hidden bg-white">
             <Group
                 justify="space-between"
                 align="center"

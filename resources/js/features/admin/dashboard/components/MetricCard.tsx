@@ -17,7 +17,7 @@ export default function MetricCard({
     icon: Icon,
 }: MetricCardProps) {
     return (
-        <Paper withBorder radius="lg" p="lg" className="h-full bg-white">
+        <Paper withBorder radius="md" p="lg" className="h-full bg-white">
             <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <Stack gap={6}>
                     <Text size="sm" c="dimmed" fw={500}>{label}</Text>

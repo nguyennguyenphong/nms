@@ -1,9 +1,10 @@
-import { Badge, Paper, Stack, Text, Title } from '@mantine/core';
+import { Badge, Stack, Text, Title } from '@mantine/core';
 import { IconEye } from '@tabler/icons-react';
 import { Link } from '@inertiajs/react';
 
 import type { NewsItem } from '@/features/admin/dashboard/types';
 import DataTable, { type DataTableColumn } from '@/shared/ui/data-display/DataTable';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface TopNewsTableProps {
     items: NewsItem[];
@@ -87,7 +88,7 @@ const columns: DataTableColumn<NewsItem>[] = [
 
 export default function TopNewsTable({ items }: TopNewsTableProps) {
     return (
-        <Paper withBorder radius="lg" className="overflow-hidden bg-white">
+        <SectionCard>
             <Stack gap={4} p="lg" className="border-b border-slate-100">
                 <Title order={4}>Top 10 bài viết có lượt xem cao nhất</Title>
                 <Text size="sm" c="dimmed">
@@ -101,6 +102,6 @@ export default function TopNewsTable({ items }: TopNewsTableProps) {
                 emptyTitle="Chưa có bài viết nào."
                 minWidth={720}
             />
-        </Paper>
+        </SectionCard>
     );
 }

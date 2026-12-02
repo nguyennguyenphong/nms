@@ -41,7 +41,7 @@ export default function Dashboard({
 
     return (
         <AdminLayout title="Tổng quan">
-            <Stack gap="xl">
+            <Stack>
                 <PageHeader
                     title="Tổng quan"
                     description="Tổng quan nội dung, thống kê hoạt động và tình trạng hệ thống."

@@ -42,12 +42,12 @@ export default function AdminLayout({
                     />
                 </AppShell.Header>
 
-                <AppShell.Navbar p="md" className="border-r border-slate-200 bg-white">
+                <AppShell.Navbar p="md" className="border-r border-slate-200">
                     <AdminSidebar onNavigate={close} />
                 </AppShell.Navbar>
 
-                <AppShell.Main className="min-h-screen bg-slate-50">
-                    <Container size="xl" py={{ base: 'md', md: 'xl' }}>
+                <AppShell.Main className="max-h-screen">
+                    <Container fluid className="h-full max-h-screen">
                         <FlashNotifications />
                         {children}
                     </Container>

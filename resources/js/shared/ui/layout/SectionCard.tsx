@@ -23,10 +23,9 @@ export default function SectionCard({
     return (
         <Paper
             withBorder
-            radius="lg"
+            radius="md"
             p={padding}
             className="bg-white"
-            shadow="sm"
             aria-busy={loading}
         >
             {loading && (title || description || actions) ? (
