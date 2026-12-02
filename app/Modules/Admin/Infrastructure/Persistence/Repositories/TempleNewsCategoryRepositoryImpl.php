@@ -8,6 +8,7 @@ use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEn
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
@@ -22,17 +23,16 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
 
     public function getAll(bool $onlyActive = false): array
     {
-        $query = $this->model->query();
+        /** @var Collection<int, TempleNewsCategoryModel> $models */
+        $models = $this->model->query()->orderByDesc('updated_at')->get();
 
         if ($onlyActive) {
-            $query->where('is_active', true);
+            $models = $models->where('is_active', true);
         }
 
-        return $query
-            ->orderBy('display_order', 'asc')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(fn (TempleNewsCategoryModel $m) => $this->mapToEntity($m))
+        return $models
+            ->map(fn (TempleNewsCategoryModel $model): TempleNewsCategoryEntity => $this->mapToEntity($model)
+            )
             ->all();
     }
 

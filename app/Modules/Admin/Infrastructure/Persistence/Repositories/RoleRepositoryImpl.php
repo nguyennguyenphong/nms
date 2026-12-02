@@ -35,12 +35,12 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (RoleModel $model): RoleModel => $this->mapToEntity($model)
+            ->map(fn (RoleModel $model): RoleEntity => $this->mapToEntity($model)
             )
             ->all();
     }
 
-    public function create(RoleEntity $entity): RoleModel
+    public function create(RoleEntity $entity): RoleEntity
     {
         $model = $this->model->create([
             'role_name' => $entity->getRoleName(),
