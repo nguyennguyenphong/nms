@@ -70,6 +70,7 @@ export default function DataTableToolbar({
                         label={search.label}
                         type="search"
                         name="search"
+                        autoFocus
                         autoComplete="off"
                         placeholder={search.placeholder}
                         value={search.value}

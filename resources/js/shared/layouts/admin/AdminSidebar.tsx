@@ -1,4 +1,5 @@
-import { Link, usePage } from '@inertiajs/react';
+
+import { router, usePage } from '@inertiajs/react';
 import { NavLink, ScrollArea, Stack, Text } from '@mantine/core';
 import {
     IconActivity,
@@ -62,18 +63,34 @@ const navigationIcons: Record<
     users: IconUsers,
 };
 
+const navLinkStyles = {
+    root: {
+        borderRadius: 'var(--mantine-radius-md)',
+    },
+};
+
 function isNavigationItemActive(item: AdminNavigationItem): boolean {
-    return item.active || (
-        'children' in item && item.children.some(isNavigationItemActive)
+    return (
+        item.active ||
+        ('children' in item && item.children.some(isNavigationItemActive))
     );
 }
 
 export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
     const { admin } = usePage<AdminSharedProps>().props;
 
+    const handleNavigate = (url: string) => {
+        onNavigate();
+        router.visit(url);
+    };
+
     return (
         <Stack h="100%">
-            <ScrollArea className="min-h-0 flex-1" offsetScrollbars type="auto">
+            <ScrollArea
+                className="min-h-0 flex-1"
+                offsetScrollbars
+                type="auto"
+            >
                 <Stack gap="lg" py="xs">
                     {admin.navigation.map((group) => (
                         <Stack key={group.label} gap={4}>
@@ -101,19 +118,24 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                             active={isNavigationItemActive(item)}
                                             defaultOpened={item.active}
                                             childrenOffset={24}
+                                            styles={navLinkStyles}
                                         >
                                             {item.children.map((child) => {
-                                                const ChildIcon = navigationIcons[child.icon];
+                                                const ChildIcon =
+                                                    navigationIcons[child.icon];
 
                                                 return (
                                                     <NavLink
                                                         key={child.label}
-                                                        component="a"
-                                                        href={child.href}
                                                         label={child.label}
-                                                        leftSection={<ChildIcon size={16} />}
+                                                        leftSection={
+                                                            <ChildIcon size={16} />
+                                                        }
                                                         active={child.active}
-                                                        onClick={onNavigate}
+                                                        onClick={() =>
+                                                            handleNavigate(child.href)
+                                                        }
+                                                        styles={navLinkStyles}
                                                     />
                                                 );
                                             })}
@@ -121,26 +143,14 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                     );
                                 }
 
-                                const linkProps = {
-                                    href: item.href,
-                                    label: item.label,
-                                    leftSection: <Icon size={18} />,
-                                    active: item.active,
-                                    onClick: onNavigate,
-                                };
-
-                                return item.inertia ? (
+                                return (
                                     <NavLink
                                         key={item.label}
-                                        component={Link}
-                                        {...linkProps}
-                                        prefetch
-                                    />
-                                ) : (
-                                    <NavLink
-                                        key={item.label}
-                                        component="a"
-                                        {...linkProps}
+                                        label={item.label}
+                                        leftSection={<Icon size={18} />}
+                                        active={item.active}
+                                        onClick={() => handleNavigate(item.href)}
+                                        styles={navLinkStyles}
                                     />
                                 );
                             })}

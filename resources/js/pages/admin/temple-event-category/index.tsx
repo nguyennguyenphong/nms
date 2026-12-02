@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 
@@ -16,6 +16,7 @@ import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import type { AdminSharedProps } from '@/shared/types/admin';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import AppButton from '@/shared/ui/actions/AppButton';
 
 interface EventCategoryIndexProps {
     categories: PaginatedData<EventCategory>;
@@ -56,13 +57,13 @@ export default function EventCategoryIndex({
                         { label: labels.title },
                     ]}
                     actions={
-                        <Link
-                            href={urls.create}
-                            className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700"
+                        <AppButton
+                            onClick={() => router.visit(urls.create)}
+                            aria-label={labels.create}
+                            leftSection={<IconPlus size={17} />}
                         >
-                            <IconPlus size={17} />
                             {labels.create}
-                        </Link>
+                        </AppButton>
                     }
                 />
 
