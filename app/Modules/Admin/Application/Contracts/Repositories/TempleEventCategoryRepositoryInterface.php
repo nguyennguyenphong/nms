@@ -7,7 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface TempleEventCategoryRepositoryInterface
 {
-    public function getAll(bool $onlyActive = false): array;
+    public function getAll(): array;
 
     public function getActive(): array;
 

@@ -21,10 +21,10 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
         $this->model = $model;
     }
 
-    public function getAll(bool $onlyActive = false): array
+    public function getAll(): array
     {
         /** @var Collection<int, TempleEventCategoryModel> $models */
-        $models = $this->model->newQuery()->where('is_active', true)->orderByDesc('updated_at')
+        $models = $this->model->newQuery()->orderByDesc('updated_at')->orderByDesc('id')
             ->get();
 
         return $models
@@ -35,7 +35,14 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
 
     public function getActive(): array
     {
-        return $this->getAll(true);
+        /** @var Collection<int, TempleEventCategoryModel> $models */
+        $models = $this->model->newQuery()->where('is_active', true)->orderByDesc('updated_at')
+            ->get();
+
+        return $models
+            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model)
+            )
+            ->all();
     }
 
     public function create(TempleEventCategoryEntity $entity): TempleEventCategoryEntity

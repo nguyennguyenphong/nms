@@ -22,9 +22,9 @@ class TempleEventCategoryService
         protected TempleEventCategoryRepositoryInterface $repository
     ) {}
 
-    public function getAll(bool $onlyActive = false): array
+    public function getAll(): array
     {
-        return $this->repository->getAll($onlyActive);
+        return $this->repository->getAll();
     }
 
     public function getActive(): array
