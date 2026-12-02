@@ -201,6 +201,7 @@ return [
         'delete_cancel' => 'Go back',
         'status_active' => 'Visible',
         'status_hidden' => 'Hidden',
+        'back_to_list' => 'Back to list',
     ],
     'notifications' => [
         'success' => 'Complete',

@@ -1,6 +1,6 @@
 import { Grid, Stack } from '@mantine/core';
-import { Link, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import type { SyntheticEvent } from 'react';
 
 import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -8,6 +8,10 @@ import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import NumberField from '@/shared/ui/forms/NumberField';
+
+import { IconArrowLeft } from '@tabler/icons-react';
+import { IconSend } from '@tabler/icons-react';
 
 interface CategoryFormProps {
     item?: EventCategory;
@@ -40,15 +44,12 @@ export default function CategoryForm({
         version: item?.version,
     });
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
-
         if (item) {
             form.put(actionUrl);
-
             return;
         }
-
         form.post(actionUrl);
     }
 
@@ -57,7 +58,7 @@ export default function CategoryForm({
             <Stack gap="md">
                 <SectionCard
                     title={labels.form_section}
-                    padding="lg"
+                    padding="md"
                 >
                     <Stack gap="md">
                         <Grid>
@@ -66,21 +67,21 @@ export default function CategoryForm({
                                     label={labels.name}
                                     placeholder={labels.name_placeholder}
                                     required
+                                    autoFocus
                                     value={form.data.event_category_name}
                                     error={form.errors.event_category_name}
                                     onChange={(event) => form.setData('event_category_name', event.currentTarget.value)}
                                 />
                             </Grid.Col>
                             <Grid.Col span={{ base: 12, md: 4 }}>
-                                <TextField
+                                <NumberField
                                     label={labels.display_order}
                                     placeholder={labels.display_order_placeholder}
-                                    type="number"
                                     min={1}
                                     max={9998}
                                     value={form.data.display_order}
                                     error={form.errors.display_order}
-                                    onChange={(event) => form.setData('display_order', event.currentTarget.value)}
+                                    onChange={(event) => form.setData('display_order', event.toLocaleString())}
                                 />
                             </Grid.Col>
                             <Grid.Col span={12}>
@@ -113,15 +114,18 @@ export default function CategoryForm({
                             </Grid.Col>
                         </Grid>
                         <div className="flex flex-wrap justify-end gap-3">
-                            <Link
-                                href={indexUrl}
-                                className="inline-flex h-9 items-center rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                            <AppButton
+                                type="reset"
+                                onClick={() => router.visit(indexUrl)}
+                                variant="default"
+                                leftSection={<IconArrowLeft size={16} />}
                             >
-                                {labels.cancel}
-                            </Link>
+                                {labels.back_to_list}
+                            </AppButton>
                             <AppButton
                                 type="submit"
                                 loading={form.processing}
+                                rightSection={<IconSend size={16} />}
                             >
                                 {labels.save}
                             </AppButton>

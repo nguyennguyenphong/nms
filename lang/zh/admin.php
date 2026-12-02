@@ -201,6 +201,7 @@ return [
         'delete_cancel' => '返回',
         'status_active' => '显示中',
         'status_hidden' => '已隐藏',
+        'back_to_list' => '返回列表',
     ],
     'notifications' => [
         'success' => '完成',

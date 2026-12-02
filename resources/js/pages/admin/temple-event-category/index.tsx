@@ -27,6 +27,7 @@ interface EventCategoryIndexProps {
     filters: EventCategoryFilters;
     urls: EventCategoryUrls & { create: string };
     labels: EventCategoryLabels;
+    back_to_list: EventCategoryLabels;
 }
 
 export default function EventCategoryIndex({

@@ -47,6 +47,7 @@ export interface EventCategoryLabels {
     delete_cancel: string;
     status_active: string;
     status_hidden: string;
+    back_to_list: string;
 }
 
 export type EventCategorySortBy =

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 
 import CategoryForm from '@/features/admin/temple-event-category/components/CategoryForm';
@@ -9,6 +9,9 @@ import type {
 } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import AppButton from '@/shared/ui/actions/AppButton';
+
+import { IconTrash } from '@tabler/icons-react';
 
 interface EventCategoryShowProps {
     item: EventCategory;
@@ -33,12 +36,15 @@ export default function EventCategoryShow({
                         { label: item.event_category_name },
                     ]}
                     actions={
-                        <Link
-                            href={urls.deleteConfirmation}
-                            className="inline-flex h-9 items-center rounded-md bg-red-50 px-4 text-sm font-medium text-red-700 transition hover:bg-red-100"
+                        <AppButton
+                            onClick={() => router.visit(urls.deleteConfirmation ?? urls.index)}
+                            aria-label={labels.delete}
+                            leftSection={<IconTrash size={17} />}
+                            variant="filled"
+                            color="red"
                         >
                             {labels.delete}
-                        </Link>
+                        </AppButton>
                     }
                 />
                 <CategoryForm

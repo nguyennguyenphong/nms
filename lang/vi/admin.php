@@ -201,6 +201,7 @@ return [
         'delete_cancel' => 'Quay lại',
         'status_active' => 'Đang hiển thị',
         'status_hidden' => 'Đang ẩn',
+        'back_to_list' => 'Quay lại danh sách',
     ],
     'notifications' => [
         'success' => 'Hoàn tất',
