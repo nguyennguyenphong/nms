@@ -1,6 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
 import { Alert, List, Stack, Text } from '@mantine/core';
-import { IconAlertTriangle } from '@tabler/icons-react';
 import { useState } from 'react';
 
 import type {
@@ -13,6 +12,7 @@ import AppButton from '@/shared/ui/actions/AppButton';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface EventCategoryDeleteProps {
     item: EventCategory;
@@ -50,7 +50,7 @@ export default function EventCategoryDelete({
                     <Stack gap="md">
                         <Alert
                             color="red"
-                            icon={<IconAlertTriangle size={18} />}
+                            icon={<Icon name="alertTriangle" size={18} />}
                             title={item.event_category_name}
                         >
                             {labels.delete_warning}

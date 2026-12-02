@@ -1,9 +1,9 @@
 import { Group, SimpleGrid, Stack, Text, ThemeIcon, type MantineColor } from '@mantine/core';
-import { IconCategory, IconEye, IconEyeOff, IconTrash } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import type { EventCategoryLabels } from '@/features/admin/temple-event-category/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface TempleEventCategoryStatsProps {
     labels: EventCategoryLabels;
@@ -54,28 +54,28 @@ export default function TempleEventCategoryStats({
                 label={labels.total}
                 value={totalCategories}
                 color="blue"
-                icon={<IconCategory size={20} />}
+                icon={<Icon name="category" size={20} />}
                 locale={locale}
             />
             <StatCard
                 label={labels.active_count}
                 value={totalActive}
                 color="green"
-                icon={<IconEye size={20} />}
+                icon={<Icon name="eye" size={20} />}
                 locale={locale}
             />
             <StatCard
                 label={labels.hidden_count}
                 value={totalHidden}
                 color="gray"
-                icon={<IconEyeOff size={20} />}
+                icon={<Icon name="eyeOff" size={20} />}
                 locale={locale}
             />
             <StatCard
                 label={labels.deleted_count}
                 value={totalDeleted}
                 color="red"
-                icon={<IconTrash size={20} />}
+                icon={<Icon name="trash" size={20} />}
                 locale={locale}
             />
         </SimpleGrid>

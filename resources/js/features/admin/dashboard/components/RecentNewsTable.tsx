@@ -1,7 +1,8 @@
-import { Badge, Paper, Stack, Text, Title } from '@mantine/core';
+import { Badge, Stack, Text, Title } from '@mantine/core';
 
 import DataTable, { type DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import type { NewsItem } from '@/features/admin/dashboard/types';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 interface RecentNewsTableProps {
     items: NewsItem[];
 }
@@ -67,7 +68,7 @@ const columns: DataTableColumn<NewsItem>[] = [
 
 export default function RecentNewsTable({ items }: RecentNewsTableProps) {
     return (
-        <Paper withBorder radius="lg" className="overflow-hidden bg-white">
+        <SectionCard>
             <Stack gap={4} p="md">
                 <Title order={4}>Tin tức gần đây</Title>
                 <Text size="sm" c="dimmed">Nội dung mới được cập nhật trong hệ thống</Text>
@@ -79,6 +80,6 @@ export default function RecentNewsTable({ items }: RecentNewsTableProps) {
                 emptyTitle="Chưa có tin tức để hiển thị."
                 minWidth={680}
             />
-        </Paper>
+        </SectionCard>
     );
 }

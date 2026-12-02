@@ -1,17 +1,10 @@
+
 import { Avatar, Group, Modal, Stack, Text } from '@mantine/core';
-import {
-    IconArticle,
-    IconArrowRight,
-    IconBook,
-    IconCalendarEvent,
-    IconClock,
-    IconId,
-    IconUser,
-} from '@tabler/icons-react';
 import { Link } from '@inertiajs/react';
-import type { ComponentType } from 'react';
 
 import type { QuickAction } from '@/features/admin/dashboard/types';
+import { Icon } from '@/shared/ui/icons/Icon';
+import type { IconName } from '@/shared/ui/icons/types';
 
 interface QuickActionsModalProps {
     actions: QuickAction[];
@@ -23,15 +16,15 @@ const actionIcons: Record<
     QuickAction['key'],
     {
         color: string;
-        icon: ComponentType<{ size?: number; stroke?: number }>;
+        icon: IconName;
     }
 > = {
-    history: { color: 'blue', icon: IconClock },
-    abbot: { color: 'green', icon: IconId },
-    event: { color: 'yellow', icon: IconCalendarEvent },
-    news: { color: 'grape', icon: IconArticle },
-    scripture: { color: 'red', icon: IconBook },
-    user: { color: 'teal', icon: IconUser },
+    history: { color: 'blue', icon: 'clock' },
+    abbot: { color: 'green', icon: 'abbot' },
+    event: { color: 'yellow', icon: 'calendarEvent' },
+    news: { color: 'grape', icon: 'article' },
+    scripture: { color: 'red', icon: 'book' },
+    user: { color: 'teal', icon: 'user' },
 };
 
 export default function QuickActionsModal({
@@ -49,7 +42,7 @@ export default function QuickActionsModal({
         >
             <Stack gap={0}>
                 {actions.map((action) => {
-                    const { color, icon: Icon } = actionIcons[action.key];
+                    const { color, icon } = actionIcons[action.key];
 
                     return (
                         <Link
@@ -59,14 +52,25 @@ export default function QuickActionsModal({
                             onClick={onClose}
                         >
                             <Group gap="sm" wrap="nowrap">
-                                <Avatar color={color} variant="light" radius="md" size="sm">
-                                    <Icon size={16} />
+                                <Avatar
+                                    color={color}
+                                    variant="light"
+                                    radius="md"
+                                    size="sm"
+                                >
+                                    <Icon name={icon} size={16} />
                                 </Avatar>
+
                                 <Text size="sm" fw={500}>
                                     {action.label}
                                 </Text>
                             </Group>
-                            <IconArrowRight size={16} className="shrink-0 text-slate-400" />
+
+                            <Icon
+                                name="arrowRight"
+                                size={16}
+                                className="shrink-0 text-slate-400"
+                            />
                         </Link>
                     );
                 })}

@@ -1,7 +1,8 @@
-import { Group, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconEye } from '@tabler/icons-react';
+import { Group, Stack, Text, Title } from '@mantine/core';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 import type { NewsItem } from '@/features/admin/dashboard/types';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface PopularNewsCardProps {
     items: NewsItem[];
@@ -11,7 +12,7 @@ const numberFormat = new Intl.NumberFormat('vi-VN');
 
 export default function PopularNewsCard({ items }: PopularNewsCardProps) {
     return (
-        <Paper withBorder radius="lg" p="md" className="bg-white">
+        <SectionCard>
             <Stack gap="md">
                 <div>
                     <Title order={4}>Tin được quan tâm</Title>
@@ -26,7 +27,7 @@ export default function PopularNewsCard({ items }: PopularNewsCardProps) {
                             <Text size="xs" c="dimmed">{item.category}</Text>
                         </Stack>
                         <Group gap={4} wrap="nowrap">
-                            <IconEye size={14} />
+                            <Icon name="eye" size={14} />
                             <Text size="xs" className="tabular-nums">{numberFormat.format(item.views)}</Text>
                         </Group>
                     </Group>
@@ -36,6 +37,6 @@ export default function PopularNewsCard({ items }: PopularNewsCardProps) {
                     </Text>
                 )}
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

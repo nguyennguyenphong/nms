@@ -1,12 +1,14 @@
-import { Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
-import type { ComponentType } from 'react';
+import { Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import type { IconName } from '@/shared/ui/icons/types';
+import { Icon } from '@/shared/ui/icons/Icon';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface MetricCardProps {
     label: string;
     value: string;
     detail: string;
     color: string;
-    icon: ComponentType<{ size?: number; stroke?: number }>;
+    icon: IconName;
 }
 
 export default function MetricCard({
@@ -14,10 +16,10 @@ export default function MetricCard({
     value,
     detail,
     color,
-    icon: Icon,
+    icon,
 }: MetricCardProps) {
     return (
-        <Paper withBorder radius="md" p="md" className="h-full bg-white">
+        <SectionCard>
             <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <Stack gap={6}>
                     <Text size="sm" c="dimmed" fw={500}>{label}</Text>
@@ -26,9 +28,9 @@ export default function MetricCard({
                 </Stack>
 
                 <ThemeIcon size={46} radius="md" variant="light" color={color}>
-                    <Icon size={22} stroke={1.8} />
+                    <Icon name={icon} size={22} stroke={1.8} />
                 </ThemeIcon>
             </Group>
-        </Paper>
+        </SectionCard>
     );
 }

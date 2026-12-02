@@ -10,8 +10,7 @@ import type {
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import AppButton from '@/shared/ui/actions/AppButton';
-
-import { IconTrash } from '@tabler/icons-react';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface EventCategoryShowProps {
     item: EventCategory;
@@ -39,7 +38,7 @@ export default function EventCategoryShow({
                         <AppButton
                             onClick={() => router.visit(urls.deleteConfirmation ?? urls.index)}
                             aria-label={labels.delete}
-                            leftSection={<IconTrash size={17} />}
+                            leftSection={<Icon name="trash" size={17} />}
                             variant="filled"
                             color="red"
                         >

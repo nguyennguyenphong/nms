@@ -1,5 +1,4 @@
 import {
-    Button,
     Group,
     Skeleton,
     SimpleGrid,
@@ -8,7 +7,7 @@ import {
     ThemeIcon,
     Title,
 } from '@mantine/core';
-import { IconUsers } from '@tabler/icons-react';
+import { Icon } from '@/shared/ui/icons/Icon';
 import { lazy, Suspense, useState } from 'react';
 
 import type {
@@ -17,6 +16,7 @@ import type {
     RegistrationSummary,
 } from '@/features/admin/dashboard/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import AppButton from '@/shared/ui/actions/AppButton';
 
 const RegistrationLineChart = lazy(() => import('@/features/admin/dashboard/components/RegistrationLineChart'));
 
@@ -56,7 +56,7 @@ export default function UserRegistrationChart({
             >
                 <div className="flex min-w-0 items-center gap-3">
                     <ThemeIcon size={42} radius="md" color="blue" variant="light">
-                        <IconUsers size={21} />
+                        <Icon name="users" size={21} />
                     </ThemeIcon>
                     <div className="min-w-0">
                         <Title order={4}>Số tài khoản đăng ký mới</Title>
@@ -68,7 +68,7 @@ export default function UserRegistrationChart({
 
                 <Group gap={4} role="group" aria-label="Khoảng thời gian thống kê">
                     {periods.map((option) => (
-                        <Button
+                        <AppButton
                             key={option.value}
                             size="xs"
                             variant={period === option.value ? 'light' : 'subtle'}
@@ -76,7 +76,7 @@ export default function UserRegistrationChart({
                             onClick={() => setPeriod(option.value)}
                         >
                             {option.label}
-                        </Button>
+                        </AppButton>
                     ))}
                 </Group>
             </Group>

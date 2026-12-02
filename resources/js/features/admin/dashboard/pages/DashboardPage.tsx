@@ -1,33 +1,20 @@
 import { Button, SimpleGrid, Stack } from '@mantine/core';
 import { router } from '@inertiajs/react';
-import {
-    IconArticle,
-    IconCalendarEvent,
-    IconEye,
-    IconFlower,
-    IconFolder,
-    IconHeart,
-    IconMail,
-    IconMessageCircle,
-    IconPhoto,
-    IconRefresh,
-    IconSettings,
-    IconUser,
-    IconUsers,
-} from '@tabler/icons-react';
-import { useState } from 'react';
+import { useState, lazy } from 'react';
 
-import MemberRatioCard from '@/features/admin/dashboard/components/MemberRatioCard';
-import MetricCard from '@/features/admin/dashboard/components/MetricCard';
-import QuickActionsModal from '@/features/admin/dashboard/components/QuickActionsModal';
-import RecentActivityCard from '@/features/admin/dashboard/components/RecentActivityCard';
-import TopNewsTable from '@/features/admin/dashboard/components/TopNewsTable';
-import UserRegistrationChart from '@/features/admin/dashboard/components/UserRegistrationChart';
 import type { DashboardProps } from '@/features/admin/dashboard/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { Icon } from "@/shared/ui/icons/Icon";
 
 const numberFormat = new Intl.NumberFormat('vi-VN');
+
+const MetricCard = lazy(() => import('@/features/admin/dashboard/components/MetricCard'));
+const MemberRatioCard = lazy(() => import('@/features/admin/dashboard/components/MemberRatioCard'));
+const QuickActionsModal = lazy(() => import('@/features/admin/dashboard/components/QuickActionsModal'));
+const RecentActivityCard = lazy(() => import('@/features/admin/dashboard/components/RecentActivityCard'));
+const TopNewsTable = lazy(() => import('@/features/admin/dashboard/components/TopNewsTable'));
+const UserRegistrationChart = lazy(() => import('@/features/admin/dashboard/components/UserRegistrationChart'));
 
 export default function Dashboard({
     dashboard,
@@ -53,7 +40,7 @@ export default function Dashboard({
                         <>
                             <Button
                                 aria-label="Truy cập nhanh"
-                                leftSection={<IconSettings size={17} />}
+                                leftSection={<Icon name="settings" size={17} />}
                                 onClick={() => setQuickActionsOpened(true)}
                                 variant="light"
                             >
@@ -62,7 +49,7 @@ export default function Dashboard({
                             <Button
                                 aria-label="Tải lại dashboard"
                                 color="yellow"
-                                leftSection={<IconRefresh size={17} />}
+                                leftSection={<Icon name="refresh" size={17} />}
                                 onClick={() => router.reload()}
                                 variant="light"
                             >
@@ -78,84 +65,84 @@ export default function Dashboard({
                         value={numberFormat.format(dashboard.totalNews)}
                         detail={`${numberFormat.format(dashboard.publishedNewsCount)} đã đăng · ${numberFormat.format(dashboard.draftNewsCount)} nháp`}
                         color="blue"
-                        icon={IconArticle}
+                        icon="article"
                     />
                     <MetricCard
                         label="Lượt đọc toàn trang"
                         value={numberFormat.format(dashboard.totalNewsViews)}
                         detail={`~${numberFormat.format(dashboard.averageViews)} lượt / bài viết`}
                         color="cyan"
-                        icon={IconEye}
+                        icon="eye"
                     />
                     <MetricCard
                         label="Bình luận độc giả"
                         value={numberFormat.format(dashboard.totalComments)}
                         detail={`${numberFormat.format(dashboard.pendingCommentsCount)} chờ duyệt · ${numberFormat.format(dashboard.totalShares)} chia sẻ`}
                         color="yellow"
-                        icon={IconMessageCircle}
+                        icon="messageCircle"
                     />
                     <MetricCard
                         label="Chuyên mục tin"
                         value={numberFormat.format(dashboard.totalCategories)}
                         detail="Chủ đề tin tức Phật sự"
                         color="gray"
-                        icon={IconFolder}
+                        icon="folder"
                     />
                     <MetricCard
                         label="Tổng Phật tử"
                         value={numberFormat.format(dashboard.totalBuddhists)}
                         detail="Danh sách đã quy y"
                         color="blue"
-                        icon={IconUsers}
+                        icon="users"
                     />
                     <MetricCard
                         label="Tăng chúng"
                         value={numberFormat.format(dashboard.totalMonastics)}
                         detail="Ban Trị sự & thường trú"
                         color="green"
-                        icon={IconUser}
+                        icon="user"
                     />
                     <MetricCard
                         label="Sự kiện & khóa tu"
                         value={`${numberFormat.format(dashboard.totalEvents)} / ${numberFormat.format(dashboard.totalRetreats)}`}
                         detail="Sự kiện / khóa tu đang quản lý"
                         color="yellow"
-                        icon={IconCalendarEvent}
+                        icon="calendarEvent"
                     />
                     <MetricCard
                         label="Đăng ký nhận tin"
                         value={numberFormat.format(dashboard.totalSubscribers)}
                         detail="Độc giả theo dõi"
                         color="cyan"
-                        icon={IconMail}
+                        icon="mail"
                     />
                     <MetricCard
                         label="Kho tư liệu media"
                         value={numberFormat.format(dashboard.totalMedia)}
                         detail="Hình ảnh, video & pháp âm"
                         color="blue"
-                        icon={IconPhoto}
+                        icon="photo"
                     />
                     <MetricCard
                         label="Tình nguyện viên"
                         value={numberFormat.format(dashboard.totalVolunteerTeams)}
                         detail="Ban hộ trì & công quả"
                         color="red"
-                        icon={IconHeart}
+                        icon="heart"
                     />
                     <MetricCard
                         label="Cầu an & cầu siêu"
                         value={numberFormat.format(dashboard.totalPrayerRequests)}
                         detail="Phiếu đăng ký trực tuyến"
                         color="yellow"
-                        icon={IconFlower}
+                        icon="flower"
                     />
                     <MetricCard
                         label="Bài vị hương linh"
                         value={numberFormat.format(dashboard.totalMemorialTablets)}
                         detail="Đang thờ tự tại chùa"
                         color="gray"
-                        icon={IconArticle}
+                        icon="article"
                     />
                 </SimpleGrid>
 

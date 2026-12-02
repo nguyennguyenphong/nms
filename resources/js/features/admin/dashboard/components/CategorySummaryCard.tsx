@@ -1,4 +1,5 @@
-import { Paper, Progress, Stack, Text, Title } from '@mantine/core';
+import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Progress, Stack, Text, Title } from '@mantine/core';
 
 interface CategorySummary {
     name: string;
@@ -14,7 +15,7 @@ const numberFormat = new Intl.NumberFormat('vi-VN');
 
 export default function CategorySummaryCard({ categories }: CategorySummaryCardProps) {
     return (
-        <Paper withBorder radius="lg" p="md" className="bg-white">
+        <SectionCard>
             <Stack gap="md">
                 <div>
                     <Title order={4}>Phân bổ tin tức</Title>
@@ -37,6 +38,6 @@ export default function CategorySummaryCard({ categories }: CategorySummaryCardP
                     </Text>
                 )}
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

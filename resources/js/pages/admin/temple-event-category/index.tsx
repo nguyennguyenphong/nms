@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
 
 import EventCategoryTable from '@/features/admin/temple-event-category/components/EventCategoryTable';
 import TempleEventCategoryStats from '@/features/admin/temple-event-category/components/TempleEventCategoryStats';
@@ -17,6 +16,7 @@ import type { AdminSharedProps } from '@/shared/types/admin';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppButton from '@/shared/ui/actions/AppButton';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface EventCategoryIndexProps {
     categories: PaginatedData<EventCategory>;
@@ -61,7 +61,7 @@ export default function EventCategoryIndex({
                         <AppButton
                             onClick={() => router.visit(urls.create)}
                             aria-label={labels.create}
-                            leftSection={<IconPlus size={17} />}
+                            leftSection={<Icon name="plus" size={17} />}
                         >
                             {labels.create}
                         </AppButton>

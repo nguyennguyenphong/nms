@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/react';
 
 import type { ActivityItem } from '@/features/admin/dashboard/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface RecentActivityCardProps {
     items: ActivityItem[];
@@ -26,7 +27,7 @@ export default function RecentActivityCard({
             <Group justify="space-between" p="md" className="border-b border-slate-100">
                 <div className="flex min-w-0 items-center gap-3">
                     <Avatar color="blue" variant="light" radius="md" size="md">
-                        <IconActivity size={18} />
+                        <Icon name="activity" size={18} />
                     </Avatar>
                     <div className="min-w-0">
                         <Title order={4}>Các hoạt động gần đây</Title>

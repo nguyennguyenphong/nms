@@ -1,4 +1,5 @@
-import { Paper, Progress, Stack, Text, Title } from '@mantine/core';
+import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Progress, Stack, Text, Title } from '@mantine/core';
 
 interface RegistrationSummary {
     total_users: number;
@@ -14,7 +15,7 @@ interface RegistrationSummaryCardProps {
 
 export default function RegistrationSummaryCard({ summary }: RegistrationSummaryCardProps) {
     return (
-        <Paper withBorder radius="lg" p="md" className="bg-white">
+        <SectionCard>
             <Stack gap="md">
                 <div>
                     <Title order={4}>Tài khoản cộng đồng</Title>
@@ -48,6 +49,6 @@ export default function RegistrationSummaryCard({ summary }: RegistrationSummary
                     <Progress value={summary.verified_rate} color="blue" size="sm" radius="xl" />
                 </Stack>
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

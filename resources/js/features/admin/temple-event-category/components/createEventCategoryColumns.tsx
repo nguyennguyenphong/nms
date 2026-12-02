@@ -1,9 +1,9 @@
 import { Badge, Group, ActionIcon, Tooltip } from '@mantine/core';
 import { router } from '@inertiajs/react';
-import { IconPencil, IconTrash } from '@tabler/icons-react';
 
 import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function createEventCategoryColumns(
     labels: EventCategoryLabels,
@@ -84,7 +84,7 @@ export function createEventCategoryAdditionalColumns(
                             onClick={() => router.visit(category.detail_url)}
                             aria-label={`${labels.edit}: ${category.event_category_name}`}
                         >
-                            <IconPencil size={17} />
+                            <Icon name="pencil" size={17} />
                         </ActionIcon>
                     </Tooltip>
 
@@ -96,7 +96,7 @@ export function createEventCategoryAdditionalColumns(
                             color="red"
                             aria-label={`${labels.edit}: ${category.event_category_name}`}
                         >
-                            <IconTrash size={17} />
+                            <Icon name="trash" size={17} />
                         </ActionIcon>
                     </Tooltip>
                 </Group>

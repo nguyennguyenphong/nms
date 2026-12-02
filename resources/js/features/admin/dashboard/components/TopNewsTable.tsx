@@ -1,10 +1,10 @@
 import { Badge, Stack, Text, Title } from '@mantine/core';
-import { IconEye } from '@tabler/icons-react';
 import { Link } from '@inertiajs/react';
 
 import type { NewsItem } from '@/features/admin/dashboard/types';
 import DataTable, { type DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface TopNewsTableProps {
     items: NewsItem[];
@@ -79,7 +79,7 @@ const columns: DataTableColumn<NewsItem>[] = [
         textAlign: 'right',
         render: (item) => (
             <span className="inline-flex items-center justify-end gap-1 font-semibold tabular-nums text-blue-700">
-                <IconEye size={15} />
+                <Icon name="eye" size={15} />
                 {numberFormat.format(item.views)}
             </span>
         ),

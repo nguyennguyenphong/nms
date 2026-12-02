@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { Stack } from '@mantine/core';
 
 import CategoryForm from '@/features/admin/temple-event-category/components/CategoryForm';
 import type { EventCategoryLabels, EventCategoryUrls } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
-import { Stack } from '@mantine/core';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface EventCategoryCreateProps {
     urls: EventCategoryUrls & { store: string };
@@ -32,7 +32,7 @@ export default function EventCategoryCreate({
                         <AppButton
                             onClick={() => router.visit(urls.create ?? urls.index)}
                             aria-label={labels.create}
-                            leftSection={<IconArrowLeft size={17} />}
+                            leftSection={<Icon name="arrowLeft" size={17} />}
                         >
                             {labels.back_to_list}
                         </AppButton>

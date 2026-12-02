@@ -10,9 +10,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import NumberField from '@/shared/ui/forms/NumberField';
-
-import { IconArrowLeft } from '@tabler/icons-react';
-import { IconSend } from '@tabler/icons-react';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface CategoryFormProps {
     item?: EventCategory;
@@ -135,14 +133,14 @@ export default function CategoryForm({
                                 type="reset"
                                 onClick={() => router.visit(indexUrl)}
                                 variant="default"
-                                leftSection={<IconArrowLeft size={16} />}
+                                leftSection={<Icon name="arrowLeft" size={16} />}
                             >
                                 {labels.back_to_list}
                             </AppButton>
                             <AppButton
                                 type="submit"
                                 loading={form.processing}
-                                rightSection={<IconSend size={16} />}
+                                rightSection={<Icon name="send" size={16} />}
                             >
                                 {labels.save}
                             </AppButton>

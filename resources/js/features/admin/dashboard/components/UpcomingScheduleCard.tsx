@@ -1,5 +1,5 @@
 import { Badge, Group, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconCalendarEvent } from '@tabler/icons-react';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface ScheduleItem {
     id: string;
@@ -30,7 +30,7 @@ export default function UpcomingScheduleCard({ items }: UpcomingScheduleCardProp
 
                 {items.length > 0 ? items.slice(0, 5).map((item) => (
                     <Group key={item.id} align="flex-start" wrap="nowrap">
-                        <IconCalendarEvent size={18} className="mt-1 shrink-0 text-blue-600" />
+                        <Icon name="calendarEvent" size={18} className="mt-1 shrink-0 text-blue-600" />
                         <Stack gap={4} className="min-w-0 flex-1">
                             <Text size="sm" fw={600} lineClamp={2}>{item.title}</Text>
                             <Badge variant="light" color="gray" w="fit-content">
