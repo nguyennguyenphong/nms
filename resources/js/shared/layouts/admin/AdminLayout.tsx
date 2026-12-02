@@ -1,3 +1,4 @@
+
 import { Head, usePage } from '@inertiajs/react';
 import { AppShell, Container } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
@@ -13,6 +14,8 @@ interface AdminLayoutProps {
     children: ReactNode;
 }
 
+const FOOTER_HEIGHT = 40;
+
 export default function AdminLayout({
     title,
     children,
@@ -26,6 +29,7 @@ export default function AdminLayout({
 
             <AppShell
                 header={{ height: 68 }}
+                footer={{ height: FOOTER_HEIGHT }}
                 navbar={{
                     width: 270,
                     breakpoint: 'md',
@@ -42,16 +46,28 @@ export default function AdminLayout({
                     />
                 </AppShell.Header>
 
-                <AppShell.Navbar p="md" className="border-r border-slate-200">
+                <AppShell.Navbar p="md">
                     <AdminSidebar onNavigate={close} />
                 </AppShell.Navbar>
 
-                <AppShell.Main className="max-h-screen">
-                    <Container fluid className="h-full max-h-screen">
+                <AppShell.Main>
+                    <Container fluid className="pb-16">
                         <FlashNotifications />
                         {children}
                     </Container>
                 </AppShell.Main>
+
+                <AppShell.Footer>
+                    <Container
+                        fluid
+                        h={FOOTER_HEIGHT}
+                        className="flex items-center justify-center"
+                    >
+                        <span className="text-sm text-slate-500">
+                            &copy; {new Date().getFullYear()} NMS. All rights reserved.
+                        </span>
+                    </Container>
+                </AppShell.Footer>
             </AppShell>
         </>
     );
