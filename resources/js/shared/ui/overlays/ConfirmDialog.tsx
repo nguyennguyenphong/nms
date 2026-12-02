@@ -26,7 +26,7 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
     return (
         <Modal opened={opened} onClose={onClose} title={title} centered size="sm">
-            <Stack gap="lg">
+            <Stack gap="md">
                 <Text size="sm" c="dimmed">{message}</Text>
                 <Group justify="flex-end">
                     <AppButton variant="default" onClick={onClose} disabled={loading}>

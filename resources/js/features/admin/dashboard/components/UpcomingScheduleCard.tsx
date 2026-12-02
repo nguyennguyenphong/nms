@@ -21,7 +21,7 @@ function formatDate(value: string) {
 
 export default function UpcomingScheduleCard({ items }: UpcomingScheduleCardProps) {
     return (
-        <Paper withBorder radius="lg" p="lg" className="bg-white">
+        <Paper withBorder radius="lg" p="md" className="bg-white">
             <Stack gap="md">
                 <div>
                     <Title order={4}>Lịch hoạt động</Title>

@@ -14,7 +14,7 @@ interface RegistrationSummaryCardProps {
 
 export default function RegistrationSummaryCard({ summary }: RegistrationSummaryCardProps) {
     return (
-        <Paper withBorder radius="lg" p="lg" className="bg-white">
+        <Paper withBorder radius="lg" p="md" className="bg-white">
             <Stack gap="md">
                 <div>
                     <Title order={4}>Tài khoản cộng đồng</Title>

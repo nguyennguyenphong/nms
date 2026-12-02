@@ -54,7 +54,7 @@ export default function CategoryForm({
 
     return (
         <form onSubmit={submit}>
-            <Stack gap="lg">
+            <Stack gap="md">
                 <SectionCard
                     title={labels.form_section}
                     padding="lg"

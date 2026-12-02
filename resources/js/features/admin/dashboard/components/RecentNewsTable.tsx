@@ -68,7 +68,7 @@ const columns: DataTableColumn<NewsItem>[] = [
 export default function RecentNewsTable({ items }: RecentNewsTableProps) {
     return (
         <Paper withBorder radius="lg" className="overflow-hidden bg-white">
-            <Stack gap={4} p="lg">
+            <Stack gap={4} p="md">
                 <Title order={4}>Tin tức gần đây</Title>
                 <Text size="sm" c="dimmed">Nội dung mới được cập nhật trong hệ thống</Text>
             </Stack>

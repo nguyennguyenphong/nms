@@ -15,7 +15,7 @@ export default function EventCategoryCreate({
 }: EventCategoryCreateProps) {
     return (
         <AdminLayout title={labels.create_title}>
-            <Stack gap="lg">
+            <Stack gap="md">
                 <PageHeader
                     title={labels.create_title}
                     description={labels.form_description}

@@ -91,7 +91,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                 offsetScrollbars
                 type="auto"
             >
-                <Stack gap="lg" py="xs">
+                <Stack gap="md" py="xs">
                     {admin.navigation.map((group) => (
                         <Stack key={group.label} gap={4}>
                             <Text

@@ -51,7 +51,7 @@ export default function AuthPageLayout({
                         </Group>
 
                         <SectionCard>
-                            <Stack gap="lg">
+                            <Stack gap="md">
                                 <Group gap="sm">
                                     <ThemeIcon
                                         size={46}

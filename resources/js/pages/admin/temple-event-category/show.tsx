@@ -23,7 +23,7 @@ export default function EventCategoryShow({
 }: EventCategoryShowProps) {
     return (
         <AdminLayout title={labels.edit_title}>
-            <Stack gap="lg">
+            <Stack gap="md">
                 <PageHeader
                     title={labels.edit_title}
                     description={labels.form_description}

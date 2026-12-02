@@ -14,7 +14,7 @@ const numberFormat = new Intl.NumberFormat('vi-VN');
 
 export default function CategorySummaryCard({ categories }: CategorySummaryCardProps) {
     return (
-        <Paper withBorder radius="lg" p="lg" className="bg-white">
+        <Paper withBorder radius="lg" p="md" className="bg-white">
             <Stack gap="md">
                 <div>
                     <Title order={4}>Phân bổ tin tức</Title>

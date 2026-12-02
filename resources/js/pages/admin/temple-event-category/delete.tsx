@@ -36,7 +36,7 @@ export default function EventCategoryDelete({
 
     return (
         <AdminLayout title={labels.delete_title}>
-            <Stack gap="lg">
+            <Stack gap="md">
                 <PageHeader
                     title={labels.delete_title}
                     breadcrumbs={[

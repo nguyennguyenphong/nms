@@ -1,0 +1,127 @@
+import { createInertiaApp, router } from "@inertiajs/react";
+import createServer from "@inertiajs/react/server";
+import { renderToString } from "react-dom/server";
+import { Center, Loader, MantineProvider, Overlay, Stack, Text, createTheme } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
+import { createContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
+// resources/js/shared/ui/feedback/LoadingOverley.tsx
+function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "blue", message = "Đang tải dữ liệu...", ...props }) {
+	if (!visible) return null;
+	return /* @__PURE__ */ jsx(Overlay, {
+		fixed: true,
+		zIndex: 9999,
+		backgroundOpacity: 1,
+		color: "#ffffff",
+		blur: 1,
+		children: /* @__PURE__ */ jsx(Center, {
+			w: "100%",
+			h: "100%",
+			children: /* @__PURE__ */ jsxs(Stack, {
+				align: "center",
+				gap: "md",
+				children: [/* @__PURE__ */ jsx(Loader, {
+					size,
+					type,
+					color,
+					...props
+				}), message && /* @__PURE__ */ jsx(Text, {
+					size: "sm",
+					c: "dimmed",
+					fw: 500,
+					ta: "center",
+					children: message
+				})]
+			})
+		})
+	});
+}
+// resources/js/shared/providers/InertiaLoadingProvider.tsx
+var InertiaLoadingButtonContext = createContext(null);
+function InertiaLoadingProvider({ children }) {
+	const [loading, setLoading] = useState(false);
+	const [activeButtonId, setActiveButtonId] = useState(null);
+	const pendingButtonId = useRef(null);
+	useLayoutEffect(() => {
+		if (document.readyState !== "complete") setLoading(true);
+		document.getElementById("initial-page-loader")?.remove();
+	}, []);
+	useEffect(() => {
+		let initialDocumentLoaded = document.readyState === "complete";
+		let activeVisits = 0;
+		const handleDocumentLoad = () => {
+			initialDocumentLoaded = true;
+			if (activeVisits === 0) setLoading(false);
+		};
+		const getButtonId = (target) => {
+			if (!(target instanceof Element)) return null;
+			return target.closest("[data-inertia-button-id]")?.dataset.inertiaButtonId ?? null;
+		};
+		const handleClick = (event) => {
+			pendingButtonId.current = getButtonId(event.target);
+		};
+		const handleSubmit = (event) => {
+			pendingButtonId.current = getButtonId(event.submitter);
+		};
+		const removeStartListener = router.on("start", () => {
+			activeVisits += 1;
+			setLoading(true);
+			setActiveButtonId(pendingButtonId.current);
+			pendingButtonId.current = null;
+		});
+		const removeFinishListener = router.on("finish", () => {
+			activeVisits = Math.max(0, activeVisits - 1);
+			if (initialDocumentLoaded && activeVisits === 0) setLoading(false);
+			setActiveButtonId(null);
+		});
+		document.addEventListener("click", handleClick, true);
+		document.addEventListener("submit", handleSubmit, true);
+		if (initialDocumentLoaded) setLoading(false);
+		else window.addEventListener("load", handleDocumentLoad, { once: true });
+		return () => {
+			removeStartListener();
+			removeFinishListener();
+			document.removeEventListener("click", handleClick, true);
+			document.removeEventListener("submit", handleSubmit, true);
+			window.removeEventListener("load", handleDocumentLoad);
+		};
+	}, []);
+	return /* @__PURE__ */ jsxs(InertiaLoadingButtonContext.Provider, {
+		value: activeButtonId,
+		children: [children, loading && /* @__PURE__ */ jsx(LoadingOverlay, {})]
+	});
+}
+// resources/js/shared/providers/AppProviders.tsx
+var theme = createTheme({
+	defaultRadius: "md",
+	cursorType: "pointer"
+});
+function AppProviders({ children }) {
+	return /* @__PURE__ */ jsx(MantineProvider, {
+		theme,
+		children: /* @__PURE__ */ jsxs(InertiaLoadingProvider, { children: [/* @__PURE__ */ jsx(Notifications, { position: "top-right" }), children] })
+	});
+}
+// resources/js/ssr.tsx
+var pages = /* #__PURE__ */ Object.assign({
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-CiuARe8B.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-DQkn-A9p.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-C5kgKL2N.js"),
+	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-BMO5Iap4.js"),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-DadK9TRt.js"),
+	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-DxfAlOaz.js")
+});
+var renderPage = (page) => createInertiaApp({
+	page,
+	render: renderToString,
+	resolve: async (name) => {
+		const loader = pages[`./pages/${name}.tsx`];
+		if (!loader) throw new Error(`Unknown Inertia page: ${name}`);
+		return (await loader()).default;
+	},
+	setup: ({ App, props }) => /* @__PURE__ */ jsx(AppProviders, { children: /* @__PURE__ */ jsx(App, { ...props }) })
+});
+createServer(renderPage);
+export { renderPage as default, InertiaLoadingButtonContext as t };
+
+//# sourceMappingURL=ssr.js.map

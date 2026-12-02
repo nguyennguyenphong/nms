@@ -89,7 +89,7 @@ const columns: DataTableColumn<NewsItem>[] = [
 export default function TopNewsTable({ items }: TopNewsTableProps) {
     return (
         <SectionCard>
-            <Stack gap={4} p="lg" className="border-b border-slate-100">
+            <Stack gap={4} p="md" className="border-b border-slate-100">
                 <Title order={4}>Top 10 bài viết có lượt xem cao nhất</Title>
                 <Text size="sm" c="dimmed">
                     Xếp hạng theo tổng lượt đọc của độc giả

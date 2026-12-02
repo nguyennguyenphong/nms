@@ -23,7 +23,7 @@ export default function RecentActivityCard({
 }: RecentActivityCardProps) {
     return (
         <SectionCard>
-            <Group justify="space-between" p="lg" className="border-b border-slate-100">
+            <Group justify="space-between" p="md" className="border-b border-slate-100">
                 <div className="flex min-w-0 items-center gap-3">
                     <Avatar color="blue" variant="light" radius="md" size="md">
                         <IconActivity size={18} />

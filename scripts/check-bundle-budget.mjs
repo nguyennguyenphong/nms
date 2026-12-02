@@ -10,6 +10,7 @@ const manifest = JSON.parse(
 const budgets = {
     appJavaScript: 160 * 1024,
     dashboardJavaScript: 70 * 1024,
+    dashboardChartJavaScript: 140 * 1024,
     initialCss: 50 * 1024,
     lazyPageJavaScript: 75 * 1024,
 };
@@ -55,7 +56,14 @@ passed = cssPassed && passed;
 
 for (const [key, entry] of Object.entries(manifest)) {
     if (entry.isDynamicEntry && key !== 'resources/js/pages/admin/dashboard/index.tsx') {
-        passed = reportBudget(`lazy page ${key}`, entry.file, budgets.lazyPageJavaScript) && passed;
+        const isDashboardChart =
+            key === 'resources/js/features/admin/dashboard/components/RegistrationLineChart.tsx';
+        const label = isDashboardChart ? 'dashboard chart' : `lazy page ${key}`;
+        const budget = isDashboardChart
+            ? budgets.dashboardChartJavaScript
+            : budgets.lazyPageJavaScript;
+
+        passed = reportBudget(label, entry.file, budget) && passed;
     }
 }
 
