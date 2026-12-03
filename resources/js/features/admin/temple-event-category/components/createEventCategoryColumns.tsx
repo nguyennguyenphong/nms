@@ -71,11 +71,27 @@ export function createEventCategoryAdditionalColumns(
             render: (category) => category.created_at_formatted,
         },
         {
+            accessor: 'created_name',
+            title: labels.created_name,
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (category) => category.created_name || '—',
+        },
+        {
             accessor: 'updated_at',
             title: labels.updated_at,
             sortable: true,
             toggleable: true,
             render: (category) => category.updated_at_formatted,
+        },
+        {
+            accessor: 'updated_name',
+            title: labels.updated_name,
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (category) => category.updated_name || '—',
         },
         {
             accessor: 'actions',

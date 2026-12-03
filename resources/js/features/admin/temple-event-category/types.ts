@@ -15,6 +15,8 @@ export interface EventCategoryLabels {
     status: string;
     updated_at: string;
     created_at: string;
+    created_name: string;
+    updated_name: string;
     actions: string;
     empty_title: string;
     empty_description: string;
@@ -80,6 +82,8 @@ export interface EventCategory {
     version: number;
     created_at_formatted: string;
     updated_at_formatted: string;
+    created_name: string | null;
+    updated_name: string | null;
     detail_url: string;
     delete_confirmation_url: string;
     delete_url: string;

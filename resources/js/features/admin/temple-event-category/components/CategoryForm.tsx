@@ -1,5 +1,5 @@
 import { Grid, Stack } from '@mantine/core';
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { SyntheticEvent } from 'react';
 
@@ -10,7 +10,6 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import NumberField from '@/shared/ui/forms/NumberField';
-import { Icon } from '@/shared/ui/icons/Icon';
 
 interface CategoryFormProps {
     item?: EventCategory;

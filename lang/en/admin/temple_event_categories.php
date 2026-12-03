@@ -16,6 +16,8 @@ return [
     'status' => 'Status',
     'updated_at' => 'Last updated',
     'created_at' => 'Created at',
+    'created_name' => 'Created by',
+    'updated_name' => 'Updated by',
     'actions' => 'Actions',
     'empty_title' => 'No event categories yet',
     'empty_description' => 'Create your first category to start organizing events.',

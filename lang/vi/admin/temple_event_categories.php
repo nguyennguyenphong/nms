@@ -16,6 +16,8 @@ return [
     'status' => 'Trạng thái',
     'updated_at' => 'Cập nhật lần cuối',
     'created_at' => 'Tạo lúc',
+    'created_name' => 'Người tạo',
+    'updated_name' => 'Người cập nhật',
     'actions' => 'Thao tác',
     'empty_title' => 'Chưa có danh mục sự kiện',
     'empty_description' => 'Tạo danh mục đầu tiên để bắt đầu sắp xếp các sự kiện.',

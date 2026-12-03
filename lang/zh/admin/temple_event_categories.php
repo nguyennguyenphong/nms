@@ -16,6 +16,8 @@ return [
     'status' => '状态',
     'updated_at' => '最后更新',
     'created_at' => '创建时间',
+    'created_name' => '创建者',
+    'updated_name' => '更新者',
     'actions' => '操作',
     'empty_title' => '暂无活动分类',
     'empty_description' => '创建第一个分类以开始整理活动。',
