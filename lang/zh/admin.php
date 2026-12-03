@@ -10,7 +10,7 @@ return [
     'navigation' => require __DIR__.'/admin/navigation.php',
     'temple_event_categories' => require __DIR__.'/admin/temple_event_categories.php',
     'notifications' => require __DIR__.'/admin/notifications.php',
-    
+
     'actions' => require __DIR__.'/components/actions.php',
     'table' => require __DIR__.'/components/table.php',
     'status' => require __DIR__.'/components/status.php',
