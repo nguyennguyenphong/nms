@@ -10,6 +10,7 @@ use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDT
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -18,9 +19,20 @@ use Illuminate\Support\Str;
  */
 class TempleEventCategoryService
 {
+    public const STATS_CACHE_KEY = 'temple_event_category_stats';
+
     public function __construct(
         protected TempleEventCategoryRepositoryInterface $repository
     ) {}
+
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
 
     public function getAll(): array
     {

@@ -34,4 +34,6 @@ interface TempleEventCategoryRepositoryInterface
     public function getHiddenTempleEventCategory(): int;
 
     public function getTotalDeletedData(): int;
+
+    public function getStats(): array;
 }

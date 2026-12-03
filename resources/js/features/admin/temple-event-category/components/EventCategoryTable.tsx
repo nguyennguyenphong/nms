@@ -60,7 +60,7 @@ export default function EventCategoryTable({
             columns={columns}
             records={categories.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-event-category-columns-v3"
+            storeColumnsKey="admin-temple-event-category-columns-v4"
             minWidth={720}
             fetching={fetching}
             emptyTitle={labels.empty_title}

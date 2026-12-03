@@ -86,17 +86,14 @@ class TempleEventCategoryController extends Controller
         $paginator = $this->getAllTempleEventCategoryUseCase->execute($filters);
         $paginator->through(fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity));
 
-        $totalCategories = $this->service->getTotalCategories();
-        $totalActive = $this->service->getActiveTempleEventCategory();
-        $totalHidden = $this->service->getHiddenTempleEventCategory();
-        $totalDeletedData = $this->service->getTotalDeletedData();
+        $stats = $this->service->getStats();
 
         return Inertia::render('admin/temple-event-category/index', [
             'categories' => $paginator,
-            'totalCategories' => $totalCategories,
-            'totalActive' => $totalActive,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHidden' => $totalHidden,
+            'totalCategories' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeletedData' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
             'filters' => $filters,
             'urls' => [
                 'index' => route('admin.temple-event-category.index'),

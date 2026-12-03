@@ -158,29 +158,8 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
                     $q->orWhere('is_active', false);
                 }
 
-                $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
-                    $creatorQuery->where('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
-
-                $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
-                    $updaterQuery->where('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
+                $this->applyUserRelationSearch($q, 'creator', $search);
+                $this->applyUserRelationSearch($q, 'updater', $search);
 
                 try {
                     if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
@@ -276,6 +255,41 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
     public function getHiddenTempleEventCategory(): int
     {
         return $this->model->query()->where('is_active', false)->count();
+    }
+
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ')
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+        ];
+    }
+
+    private function applyUserRelationSearch($query, string $relation, string $search): void
+    {
+        $query->orWhereHas($relation, function ($userQuery) use ($search): void {
+            $userQuery->where('username', 'like', $search)
+                ->orWhere('email', 'like', $search)
+                ->orWhere('phone', 'like', $search)
+                ->orWhere(function ($idQuery) use ($search): void {
+                    $searchId = trim($search, '%');
+                    if (is_numeric($searchId)) {
+                        $idQuery->where('id', (int) $searchId);
+                    }
+                });
+        });
     }
 
     public function getTotalDeletedData(): int
