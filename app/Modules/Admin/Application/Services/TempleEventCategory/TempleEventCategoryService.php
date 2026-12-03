@@ -70,9 +70,8 @@ class TempleEventCategoryService
             $id = ! empty($dto->id) ? $dto->id : null;
 
             $modelInstance = new TempleEventCategoryModel;
-            $slug = ! empty($dto->slug)
-                ? Str::slug($dto->slug)
-                : generate_unique_slug($modelInstance, $dto->event_category_name);
+            $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->event_category_name;
+            $slug = generate_unique_slug($modelInstance, $slugSource);
 
             $entity = TempleEventCategoryEntity::create(
                 event_category_name: $dto->event_category_name,
@@ -109,7 +108,8 @@ class TempleEventCategoryService
             $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
 
             if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
+                $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
+                $slug = generate_unique_slug($modelInstance, $dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
                 $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {

@@ -1,5 +1,5 @@
 import { Group, Stack, Text, ThemeIcon } from "@mantine/core";
-import { r as Icon } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/MetricCard.tsx
@@ -44,4 +44,4 @@ function MetricCard({ label, value, detail, color, icon }) {
 }
 export { MetricCard as default };
 
-//# sourceMappingURL=MetricCard-BKxU0k9i.js.map
+//# sourceMappingURL=MetricCard-CshK-UKj.js.map

@@ -2,7 +2,7 @@ import { Badge, Stack, Text, Title } from "@mantine/core";
 import { Link } from "@inertiajs/react";
 import { t as DataTable } from "./DataTable-DirrYAZm.js";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
-import { r as Icon } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/TopNewsTable.tsx
 var numberFormat = new Intl.NumberFormat("vi-VN");
@@ -107,4 +107,4 @@ function TopNewsTable({ items }) {
 }
 export { TopNewsTable as default };
 
-//# sourceMappingURL=TopNewsTable-BKzSFln5.js.map
+//# sourceMappingURL=TopNewsTable-BjrPzNL6.js.map

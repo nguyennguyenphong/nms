@@ -41,7 +41,7 @@ class TempleEventCategoryDTO
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
             is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            version: isset($data['version']) ? (int) $data['version'] : 1,
+            version: isset($data['version']) ? (int) $data['version'] : null,
             description: isset($data['description']) ? (string) $data['description'] : null,
             updated_by: $userId, operation: 'update');
     }

@@ -3,7 +3,7 @@
 return [
     'admin_area' => 'Quản trị',
     'title' => 'Danh mục sự kiện',
-    'description' => 'Quản lý danh mục và trạng thái hiển thị của các sự kiện.',
+    'description' => 'Quản lý danh mục sự kiện nhằm phân loại, tổ chức và chuẩn hóa các sự kiện trên hệ thống. Cho phép tạo mới, chỉnh sửa, sắp xếp thứ tự hiển thị và kiểm soát trạng thái hoạt động của từng danh mục, giúp việc quản lý, tra cứu và hiển thị sự kiện trên website trở nên nhất quán, khoa học và thuận tiện.',
     'create' => 'Tạo danh mục',
     'search' => 'Tìm kiếm',
     'search_placeholder' => 'Tìm theo tên hoặc đường dẫn',
@@ -42,7 +42,8 @@ return [
     'edit' => 'Chỉnh sửa',
     'delete' => 'Xóa',
     'delete_title' => 'Xóa danh mục sự kiện',
-    'delete_warning' => 'Danh mục và các sự kiện thuộc danh mục sẽ được xóa mềm và không còn hiển thị trong hệ thống.',
+    'delete_description' => 'Xóa danh mục sự kiện khỏi hệ thống khi không còn cần thiết. Thao tác này giúp duy trì dữ liệu danh mục gọn gàng, loại bỏ các danh mục không còn sử dụng và đảm bảo tính nhất quán trong quá trình quản lý sự kiện. Vui lòng kiểm tra các sự kiện liên quan trước khi thực hiện để tránh ảnh hưởng đến dữ liệu hiện có.',
+    'delete_warning' => 'Danh mục và các sự kiện thuộc danh mục sẽ được xóa và không còn hiển thị trong hệ thống.',
     'delete_events' => 'Sự kiện thuộc danh mục',
     'delete_empty' => 'Danh mục này hiện không có sự kiện.',
     'delete_confirm' => 'Xác nhận xóa',

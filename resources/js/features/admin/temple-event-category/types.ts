@@ -41,6 +41,7 @@ export interface EventCategoryLabels {
     edit: string;
     delete: string;
     delete_title: string;
+    delete_description: string;
     delete_warning: string;
     delete_events: string;
     delete_empty: string;

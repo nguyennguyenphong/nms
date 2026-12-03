@@ -1,11 +1,13 @@
 import { router, usePage } from "@inertiajs/react";
-import { ActionIcon, Badge, Group, SimpleGrid, Skeleton, Stack, Text, ThemeIcon, Tooltip } from "@mantine/core";
+import { ActionIcon, Badge, Group, SimpleGrid, Skeleton, Stack, Text, ThemeIcon } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
-import { n as AdminLayout, r as Icon, t as PageHeader } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { n as useButtonLoading, t as AppButton } from "./AppButton-BB_1XIsg.js";
 import { jsx, jsxs } from "react/jsx-runtime";
+import { t as AppTooltip } from "./Tooltip-DaJT2qwV.js";
 import { t as DataTable } from "./DataTable-DirrYAZm.js";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
+import { r as AdminLayout, t as PageHeader } from "./PageHeader-C42z8w7A.js";
 // resources/js/shared/ui/actions/AppActionIcon.tsx
 function AppActionIcon({ children, type = "button", loading = false, ...props }) {
 	const { isLoading, buttonAttributes } = useButtonLoading({ loading });
@@ -16,26 +18,6 @@ function AppActionIcon({ children, type = "button", loading = false, ...props })
 		...props,
 		...buttonAttributes,
 		loading: isLoading,
-		children
-	});
-}
-// resources/js/shared/ui/overlays/Tooltip.tsx
-function AppTooltip({ children, label, position = "top", offset = 8, radius = "sm", openDelay = 100, closeDelay = 0, withArrow = true, withinPortal = true, events = {
-	hover: true,
-	focus: true,
-	touch: false
-}, ...props }) {
-	return /* @__PURE__ */ jsx(Tooltip, {
-		label,
-		position,
-		offset,
-		radius,
-		openDelay,
-		closeDelay,
-		withArrow,
-		withinPortal,
-		events,
-		...props,
 		children
 	});
 }
@@ -473,4 +455,4 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 }
 export { EventCategoryIndex as default };
 
-//# sourceMappingURL=temple-event-category-Dlpbqb1h.js.map
+//# sourceMappingURL=temple-event-category-7rzvqo43.js.map

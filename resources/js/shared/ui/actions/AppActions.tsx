@@ -1,0 +1,212 @@
+import { router } from '@inertiajs/react';
+import { Paper, Group } from '@mantine/core';
+import type { ButtonProps } from '@mantine/core';
+import type { ReactNode } from 'react';
+
+import AppButton from '@/shared/ui/actions/AppButton';
+import { Icon } from '@/shared/ui/icons/Icon';
+import Tooltip from '@/shared/ui/overlays/Tooltip';
+
+export interface AppActionItemConfig {
+    show?: boolean;
+    label?: string;
+    onClick?: () => void;
+    href?: string;
+    disabled?: boolean;
+    loading?: boolean;
+    color?: ButtonProps['color'];
+    variant?: ButtonProps['variant'];
+    type?: 'button' | 'submit' | 'reset';
+    form?: string;
+}
+
+export interface AppActionsProps {
+    back?: boolean | AppActionItemConfig;
+    save?: boolean | AppActionItemConfig;
+    delete?: boolean | AppActionItemConfig;
+    reference?: boolean | AppActionItemConfig;
+    scrollTop?: boolean | AppActionItemConfig;
+    position?: 'sticky' | 'fixed' | 'static';
+    extraLeftActions?: ReactNode;
+    extraRightActions?: ReactNode;
+    className?: string;
+}
+
+function normalizeAction(
+    prop: boolean | AppActionItemConfig | undefined,
+    defaultShow: boolean,
+): AppActionItemConfig & { show: boolean } {
+    if (prop === undefined) {
+        return { show: defaultShow };
+    }
+    if (typeof prop === 'boolean') {
+        return { show: prop };
+    }
+    return {
+        ...prop,
+        show: prop.show ?? true,
+    };
+}
+
+export default function AppActions({
+    back,
+    save,
+    delete: deleteAction,
+    reference,
+    scrollTop,
+    position = 'fixed',
+    extraLeftActions,
+    extraRightActions,
+    className = '',
+}: AppActionsProps) {
+    const backConfig = normalizeAction(back, true);
+    const saveConfig = normalizeAction(save, true);
+    const deleteConfig = normalizeAction(deleteAction, false);
+    const referenceConfig = normalizeAction(reference, false);
+    const scrollTopConfig = normalizeAction(scrollTop, true);
+
+    const hasAnyAction =
+        backConfig.show ||
+        saveConfig.show ||
+        deleteConfig.show ||
+        referenceConfig.show ||
+        scrollTopConfig.show ||
+        Boolean(extraLeftActions) ||
+        Boolean(extraRightActions);
+
+    if (!hasAnyAction) {
+        return null;
+    }
+
+    const positionClass =
+        position === 'fixed'
+            ? 'fixed right-0 z-40 border-x-0 border-b-0'
+            : position === 'sticky'
+              ? 'sticky bottom-0 z-30'
+              : '';
+
+    const positionStyle =
+        position === 'fixed'
+            ? {
+                  left: 'var(--app-shell-navbar-offset, 0px)',
+                  bottom: 'var(--app-shell-footer-offset, 0px)',
+              }
+            : undefined;
+
+    const handleNavigateOrClick = (config: AppActionItemConfig, fallback?: () => void) => {
+        if (config.onClick) {
+            config.onClick();
+            return;
+        }
+        if (config.href) {
+            router.visit(config.href);
+            return;
+        }
+        fallback?.();
+    };
+
+    const handleScrollToTop = () => {
+        if (scrollTopConfig.onClick) {
+            scrollTopConfig.onClick();
+            return;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    return (
+        <Paper
+            component="footer"
+            role="region"
+            aria-label="Thanh tác vụ"
+            radius={position === 'fixed' ? 0 : 'md'}
+            px="lg"
+            py="sm"
+            shadow="sm"
+            style={positionStyle}
+            className={`${positionClass} border-t border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-dark-7/95 ${className}`.trim()}
+        >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <Group gap="sm" wrap="wrap">
+                    {backConfig.show && (
+                        <AppButton
+                            type={backConfig.type ?? 'button'}
+                            variant={backConfig.variant ?? 'default'}
+                            color={backConfig.color}
+                            disabled={backConfig.disabled}
+                            loading={backConfig.loading}
+                            leftSection={<Icon name="arrowLeft" size={16} />}
+                            onClick={() => handleNavigateOrClick(backConfig, () => window.history.back())}
+                        >
+                            {backConfig.label ?? 'Quay lại'}
+                        </AppButton>
+                    )}
+
+                    {saveConfig.show && (
+                        <AppButton
+                            type={saveConfig.type ?? 'submit'}
+                            form={saveConfig.form}
+                            variant={saveConfig.variant ?? 'filled'}
+                            color={saveConfig.color}
+                            disabled={saveConfig.disabled}
+                            loading={saveConfig.loading}
+                            rightSection={<Icon name="send" size={16} />}
+                            onClick={saveConfig.onClick}
+                        >
+                            {saveConfig.label ?? 'Lưu thông tin'}
+                        </AppButton>
+                    )}
+
+                    {deleteConfig.show && (
+                        <AppButton
+                            type={deleteConfig.type ?? 'button'}
+                            variant={deleteConfig.variant ?? 'light'}
+                            color={deleteConfig.color ?? 'red'}
+                            disabled={deleteConfig.disabled}
+                            loading={deleteConfig.loading}
+                            leftSection={<Icon name="trash" size={16} />}
+                            onClick={() => handleNavigateOrClick(deleteConfig)}
+                        >
+                            {deleteConfig.label ?? 'Xóa dữ liệu'}
+                        </AppButton>
+                    )}
+
+                    {referenceConfig.show && (
+                        <AppButton
+                            type={referenceConfig.type ?? 'button'}
+                            variant={referenceConfig.variant ?? 'light'}
+                            color={referenceConfig.color ?? 'gray'}
+                            disabled={referenceConfig.disabled}
+                            loading={referenceConfig.loading}
+                            leftSection={<Icon name="link" size={16} />}
+                            onClick={() => handleNavigateOrClick(referenceConfig)}
+                        >
+                            {referenceConfig.label ?? 'Tham chiếu'}
+                        </AppButton>
+                    )}
+
+                    {extraLeftActions}
+                </Group>
+
+                <Group gap="sm" wrap="wrap">
+                    {extraRightActions}
+
+                    {scrollTopConfig.show && (
+                        <Tooltip label={scrollTopConfig.label ?? 'Lên đầu trang'} withArrow>
+                            <AppButton
+                                type="button"
+                                variant={scrollTopConfig.variant ?? 'subtle'}
+                                color={scrollTopConfig.color ?? 'gray'}
+                                disabled={scrollTopConfig.disabled}
+                                aria-label={scrollTopConfig.label ?? 'Lên đầu trang'}
+                                leftSection={<Icon name="arrowUp" size={16} />}
+                                onClick={handleScrollToTop}
+                            >
+                                {scrollTopConfig.label ?? 'Lên đầu trang'}
+                            </AppButton>
+                        </Tooltip>
+                    )}
+                </Group>
+            </div>
+        </Paper>
+    );
+}

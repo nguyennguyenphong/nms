@@ -1,8 +1,6 @@
-import { router } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
-import { t as CategoryForm } from "./CategoryForm-DUdck4l7.js";
-import { n as AdminLayout, r as Icon, t as PageHeader } from "./PageHeader-j1BkaPNM.js";
-import { t as AppButton } from "./AppButton-BB_1XIsg.js";
+import { t as CategoryForm } from "./CategoryForm-DbsUeon8.js";
+import { r as AdminLayout, t as PageHeader } from "./PageHeader-C42z8w7A.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event-category/create.tsx
 function EventCategoryCreate({ urls, labels }) {
@@ -20,16 +18,7 @@ function EventCategoryCreate({ urls, labels }) {
 						href: urls.index
 					},
 					{ label: labels.create_title }
-				],
-				actions: /* @__PURE__ */ jsx(AppButton, {
-					onClick: () => router.visit(urls.create ?? urls.index),
-					"aria-label": labels.create,
-					leftSection: /* @__PURE__ */ jsx(Icon, {
-						name: "arrowLeft",
-						size: 17
-					}),
-					children: labels.back_to_list
-				})
+				]
 			}), /* @__PURE__ */ jsx(CategoryForm, {
 				labels,
 				indexUrl: urls.index,
@@ -40,4 +29,4 @@ function EventCategoryCreate({ urls, labels }) {
 }
 export { EventCategoryCreate as default };
 
-//# sourceMappingURL=create-DrRrXM8A.js.map
+//# sourceMappingURL=create-DxVxzRGZ.js.map

@@ -1,6 +1,6 @@
 import { Avatar, Group, Modal, Stack, Text } from "@mantine/core";
 import { Link } from "@inertiajs/react";
-import { r as Icon } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/QuickActionsModal.tsx
 var actionIcons = {
@@ -73,4 +73,4 @@ function QuickActionsModal({ actions, opened, onClose }) {
 }
 export { QuickActionsModal as default };
 
-//# sourceMappingURL=QuickActionsModal-DZceApp3.js.map
+//# sourceMappingURL=QuickActionsModal-DlpicWFJ.js.map

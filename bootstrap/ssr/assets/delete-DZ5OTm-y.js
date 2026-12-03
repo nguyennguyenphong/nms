@@ -1,8 +1,9 @@
-import { Link, useForm } from "@inertiajs/react";
+import { router, useForm } from "@inertiajs/react";
 import { Alert, Group, List, Modal, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { n as AdminLayout, r as Icon, t as PageHeader } from "./PageHeader-j1BkaPNM.js";
+import { n as AppText, r as AdminLayout, t as PageHeader } from "./PageHeader-C42z8w7A.js";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
 // resources/js/shared/ui/overlays/ConfirmDialog.tsx
@@ -25,15 +26,32 @@ function ConfirmDialog({ opened, title, message, confirmLabel = "Xác nhận", c
 					variant: "default",
 					onClick: onClose,
 					disabled: loading,
+					leftSection: /* @__PURE__ */ jsx(Icon, {
+						name: "circleX",
+						size: 16
+					}),
 					children: cancelLabel
 				}), /* @__PURE__ */ jsx(AppButton, {
 					color: "red",
 					onClick: onConfirm,
 					loading,
+					leftSection: /* @__PURE__ */ jsx(Icon, {
+						name: "trash",
+						size: 16
+					}),
 					children: confirmLabel
 				})]
 			})]
 		})
+	});
+}
+// resources/js/shared/ui/feedback/FeedbackAlert.tsx
+function FeedbackAlert({ children, ...props }) {
+	return /* @__PURE__ */ jsx(Alert, {
+		variant: "light",
+		radius: "md",
+		...props,
+		children
 	});
 }
 // resources/js/pages/admin/temple-event-category/delete.tsx
@@ -49,6 +67,7 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
 				title: labels.delete_title,
+				description: labels.delete_description,
 				breadcrumbs: [
 					{ label: labels.admin_area },
 					{
@@ -60,7 +79,7 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 			}), /* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsxs(Stack, {
 				gap: "md",
 				children: [
-					/* @__PURE__ */ jsx(Alert, {
+					/* @__PURE__ */ jsx(FeedbackAlert, {
 						color: "red",
 						icon: /* @__PURE__ */ jsx(Icon, {
 							name: "alertTriangle",
@@ -69,7 +88,7 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 						title: item.event_category_name,
 						children: labels.delete_warning
 					}),
-					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs(Text, {
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs(AppText, {
 						fw: 600,
 						mb: "xs",
 						children: [
@@ -81,21 +100,30 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 					}), events.length > 0 ? /* @__PURE__ */ jsx(List, {
 						withPadding: true,
 						children: events.map((event) => /* @__PURE__ */ jsx(List.Item, { children: event.title }, event.id))
-					}) : /* @__PURE__ */ jsx(Text, {
+					}) : /* @__PURE__ */ jsx(AppText, {
 						size: "sm",
 						c: "dimmed",
 						children: labels.delete_empty
 					})] }),
 					/* @__PURE__ */ jsxs("div", {
 						className: "flex flex-wrap justify-end gap-3",
-						children: [/* @__PURE__ */ jsx(Link, {
-							href: urls.index,
-							className: "inline-flex h-9 items-center rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50",
+						children: [/* @__PURE__ */ jsx(AppButton, {
+							onClick: () => router.visit(urls.index),
+							"aria-label": labels.delete_cancel,
+							variant: "default",
+							leftSection: /* @__PURE__ */ jsx(Icon, {
+								name: "arrowLeft",
+								size: 16
+							}),
 							children: labels.delete_cancel
 						}), /* @__PURE__ */ jsx(AppButton, {
 							color: "red",
 							loading: form.processing,
 							onClick: () => setConfirmOpened(true),
+							leftSection: /* @__PURE__ */ jsx(Icon, {
+								name: "trash",
+								size: 16
+							}),
 							children: labels.delete_confirm
 						})]
 					})
@@ -115,4 +143,4 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 }
 export { EventCategoryDelete as default };
 
-//# sourceMappingURL=delete-4gFCIzQS.js.map
+//# sourceMappingURL=delete-DZ5OTm-y.js.map

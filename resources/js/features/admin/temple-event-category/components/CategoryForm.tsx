@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import type { SyntheticEvent } from 'react';
 
 import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
-import AppButton from '@/shared/ui/actions/AppButton';
+import AppActions from '@/shared/ui/actions/AppActions';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
@@ -17,6 +17,7 @@ interface CategoryFormProps {
     labels: EventCategoryLabels;
     indexUrl: string;
     actionUrl: string;
+    deleteUrl?: string;
 }
 
 interface CategoryFormData {
@@ -44,6 +45,7 @@ export default function CategoryForm({
     labels,
     indexUrl,
     actionUrl,
+    deleteUrl,
 }: CategoryFormProps) {
     const form = useForm<CategoryFormData>(getCategoryFormData(item));
     const { setData, setDefaults } = form;
@@ -96,7 +98,7 @@ export default function CategoryForm({
                                     max={9998}
                                     value={form.data.display_order}
                                     error={form.errors.display_order}
-                                    onChange={(event) => form.setData('display_order', event.toLocaleString())}
+                                    onChange={(value) => form.setData('display_order', value === '' ? '' : String(value))}
                                 />
                             </Grid.Col>
                             <Grid.Col span={12}>
@@ -128,25 +130,17 @@ export default function CategoryForm({
                                 />
                             </Grid.Col>
                         </Grid>
-                        <div className="flex flex-wrap justify-end gap-3">
-                            <AppButton
-                                type="reset"
-                                onClick={() => router.visit(indexUrl)}
-                                variant="default"
-                                leftSection={<Icon name="arrowLeft" size={16} />}
-                            >
-                                {labels.back_to_list}
-                            </AppButton>
-                            <AppButton
-                                type="submit"
-                                loading={form.processing}
-                                rightSection={<Icon name="send" size={16} />}
-                            >
-                                {labels.save}
-                            </AppButton>
-                        </div>
                     </Stack>
                 </SectionCard>
+                <AppActions
+                    back={{ href: indexUrl, label: labels.back_to_list }}
+                    save={{ loading: form.processing, label: labels.save }}
+                    delete={
+                        item && deleteUrl
+                            ? { show: true, href: deleteUrl, label: labels.delete }
+                            : false
+                    }
+                />
             </Stack>
         </form>
     );

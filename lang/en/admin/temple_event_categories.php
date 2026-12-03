@@ -3,7 +3,7 @@
 return [
     'admin_area' => 'Administration',
     'title' => 'Event categories',
-    'description' => 'Manage event categories and their visibility.',
+    'description' => 'Manage event categories to classify, organize, and standardize events across the system. Create and edit categories, configure their display order, and control their visibility status to ensure consistent event organization, streamlined content management, and a user-friendly browsing experience on the website.',
     'create' => 'Create category',
     'search' => 'Search',
     'search_placeholder' => 'Search by name or slug',
@@ -42,7 +42,8 @@ return [
     'edit' => 'Edit',
     'delete' => 'Delete',
     'delete_title' => 'Delete event category',
-    'delete_warning' => 'The category and its associated events will be soft-deleted and will no longer appear in the system.',
+    'delete_description' => 'Delete event categories that are no longer needed to keep the category list organized and maintain consistent event management. Before proceeding, review any events associated with the selected category to avoid unintended impacts on existing data.',
+    'delete_warning' => 'The category and its associated events will be deleted and will no longer appear in the system.',
     'delete_events' => 'Events in this category',
     'delete_empty' => 'This category has no events.',
     'delete_confirm' => 'Confirm delete',

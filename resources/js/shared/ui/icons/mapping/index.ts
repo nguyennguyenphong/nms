@@ -25,6 +25,9 @@ import {
     IconEyeOff,
     IconPlus,
     IconAlertTriangle,
+    IconCircleX,
+    IconArrowUp,
+    IconLink,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -54,4 +57,7 @@ export const iconMap = {
     eyeOff: IconEyeOff,
     plus: IconPlus,
     alertTriangle: IconAlertTriangle,
+    circleX: IconCircleX,
+    arrowUp: IconArrowUp,
+    link: IconLink,
 } as const;

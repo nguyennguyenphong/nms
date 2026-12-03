@@ -2,7 +2,7 @@ import { Avatar, Badge, Group, ScrollArea, Stack, Text, Title } from "@mantine/c
 import { IconActivity } from "@tabler/icons-react";
 import { Link } from "@inertiajs/react";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
-import { r as Icon } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/RecentActivityCard.tsx
 var activityColors = {
@@ -115,4 +115,4 @@ function RecentActivityCard({ items, viewAllUrl }) {
 }
 export { RecentActivityCard as default };
 
-//# sourceMappingURL=RecentActivityCard-Bi-3QhQA.js.map
+//# sourceMappingURL=RecentActivityCard-Odg2bH_Q.js.map

@@ -26,6 +26,12 @@ return new class extends Migration
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
 
+                // Indexes
+                $table->unique('slug', 'tec_slug_unique');
+                $table->index('is_active', 'tec_is_active_idx');
+                $table->index('display_order', 'tec_display_order_idx');
+                $table->index('deleted_at', 'tec_deleted_at_idx');
+                $table->index('updated_at', 'tec_updated_at_idx');
             });
         }
     }

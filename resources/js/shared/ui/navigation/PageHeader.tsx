@@ -1,8 +1,10 @@
-import { Group, Stack, Text, Title } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import PageBreadcrumbs, { type BreadcrumbItem } from '@/shared/ui/navigation/PageBreadcrumbs';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+import AppText from '@/shared/ui/typography/AppText';
 
 interface PageHeaderProps {
     title: string;
@@ -24,11 +26,11 @@ export default function PageHeader({
                 <Stack gap="sm">
                     <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
                         <div>
-                            <Title order={2}>{title}</Title>
+                            <AppTitle order={2}>{title}</AppTitle>
                             {description && (
-                                <Text size="sm" c="dimmed" mt={5}>
+                                <AppText size="sm" c="dimmed" mt={5}>
                                     {description}
-                                </Text>
+                                </AppText>
                             )}
                         </div>
                         {actions && <Group gap="sm">{actions}</Group>}

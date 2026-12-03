@@ -2,6 +2,7 @@ import { Group, Modal, Stack, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface ConfirmDialogProps {
     opened: boolean;
@@ -29,10 +30,10 @@ export default function ConfirmDialog({
             <Stack gap="md">
                 <Text size="sm" c="dimmed">{message}</Text>
                 <Group justify="flex-end">
-                    <AppButton variant="default" onClick={onClose} disabled={loading}>
+                    <AppButton variant="default" onClick={onClose} disabled={loading} leftSection={<Icon name="circleX" size={16} />}>
                         {cancelLabel}
                     </AppButton>
-                    <AppButton color="red" onClick={onConfirm} loading={loading}>
+                    <AppButton color="red" onClick={onConfirm} loading={loading} leftSection={<Icon name="trash" size={16} />}>
                         {confirmLabel}
                     </AppButton>
                 </Group>

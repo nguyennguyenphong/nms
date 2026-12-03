@@ -1,5 +1,5 @@
-import { Link, useForm } from '@inertiajs/react';
-import { Alert, List, Stack, Text } from '@mantine/core';
+import { router, useForm } from '@inertiajs/react';
+import { List, Stack } from '@mantine/core';
 import { useState } from 'react';
 
 import type {
@@ -13,6 +13,8 @@ import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import { Icon } from '@/shared/ui/icons/Icon';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
+import AppText from '@/shared/ui/typography/AppText';
 
 interface EventCategoryDeleteProps {
     item: EventCategory;
@@ -39,6 +41,7 @@ export default function EventCategoryDelete({
             <Stack gap="md">
                 <PageHeader
                     title={labels.delete_title}
+                    description={labels.delete_description}
                     breadcrumbs={[
                         { label: labels.admin_area },
                         { label: labels.title, href: urls.index },
@@ -48,15 +51,15 @@ export default function EventCategoryDelete({
 
                 <SectionCard>
                     <Stack gap="md">
-                        <Alert
+                        <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
                             title={item.event_category_name}
                         >
                             {labels.delete_warning}
-                        </Alert>
+                        </FeedbackAlert>
                         <div>
-                            <Text fw={600} mb="xs">{labels.delete_events} ({events.length})</Text>
+                            <AppText fw={600} mb="xs">{labels.delete_events} ({events.length})</AppText>
                             {events.length > 0 ? (
                                 <List withPadding>
                                     {events.map((event) => (
@@ -64,20 +67,23 @@ export default function EventCategoryDelete({
                                     ))}
                                 </List>
                             ) : (
-                                <Text size="sm" c="dimmed">{labels.delete_empty}</Text>
+                                <AppText size="sm" c="dimmed">{labels.delete_empty}</AppText>
                             )}
                         </div>
                         <div className="flex flex-wrap justify-end gap-3">
-                            <Link
-                                href={urls.index}
-                                className="inline-flex h-9 items-center rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                            <AppButton
+                                onClick={() => router.visit(urls.index)}
+                                aria-label={labels.delete_cancel}
+                                variant="default"
+                                leftSection={<Icon name="arrowLeft" size={16} />}
                             >
                                 {labels.delete_cancel}
-                            </Link>
+                            </AppButton>
                             <AppButton
                                 color="red"
                                 loading={form.processing}
                                 onClick={() => setConfirmOpened(true)}
+                                leftSection={<Icon name="trash" size={16} />}
                             >
                                 {labels.delete_confirm}
                             </AppButton>

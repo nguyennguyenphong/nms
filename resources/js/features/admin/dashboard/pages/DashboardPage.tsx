@@ -1,11 +1,9 @@
-import { Button, SimpleGrid, Stack } from '@mantine/core';
-import { router } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import { useState, lazy } from 'react';
 
 import type { DashboardProps } from '@/features/admin/dashboard/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
-import { Icon } from "@/shared/ui/icons/Icon";
 
 const numberFormat = new Intl.NumberFormat('vi-VN');
 
@@ -36,27 +34,6 @@ export default function Dashboard({
                         { label: 'Quản trị' },
                         { label: 'Tổng quan' },
                     ]}
-                    actions={
-                        <>
-                            <Button
-                                aria-label="Truy cập nhanh"
-                                leftSection={<Icon name="settings" size={17} />}
-                                onClick={() => setQuickActionsOpened(true)}
-                                variant="light"
-                            >
-                                <span className="hidden sm:inline">Truy cập nhanh</span>
-                            </Button>
-                            <Button
-                                aria-label="Tải lại dashboard"
-                                color="yellow"
-                                leftSection={<Icon name="refresh" size={17} />}
-                                onClick={() => router.reload()}
-                                variant="light"
-                            >
-                                <span className="hidden sm:inline">Tải lại</span>
-                            </Button>
-                        </>
-                    }
                 />
 
                 <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">

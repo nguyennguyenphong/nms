@@ -19,6 +19,7 @@ use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCat
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,6 +54,7 @@ class TempleEventCategoryController extends Controller
             'slug',
             'display_order',
             'is_active',
+            'created_at',
             'updated_at',
         ];
 
@@ -141,11 +143,16 @@ class TempleEventCategoryController extends Controller
                     'message' => $e->getMessage(),
                 ]);
         } catch (\Throwable $e) {
+            Log::error('Failed to store temple event category', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
             return back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo danh mục: '.$e->getMessage(),
+                    'message' => 'Đã xảy ra lỗi hệ thống khi tạo danh mục. Vui lòng thử lại sau.',
                 ]);
         }
     }
@@ -233,12 +240,18 @@ class TempleEventCategoryController extends Controller
                     'message' => 'Không tìm thấy danh mục sự kiện hoặc danh mục đã bị xóa.',
                 ]);
         } catch (\Throwable $e) {
+            Log::error('Failed to update temple event category', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
             return redirect()
                 ->back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
+                    'message' => 'Đã xảy ra lỗi hệ thống khi cập nhật danh mục. Vui lòng thử lại sau.',
                 ]);
         }
     }
@@ -310,11 +323,17 @@ class TempleEventCategoryController extends Controller
                     'message' => 'Không tìm thấy danh mục sự kiện hoặc danh mục đã bị xóa.',
                 ]);
         } catch (\Throwable $e) {
+            Log::error('Failed to delete temple event category', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
             return redirect()
                 ->back()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa danh mục: '.$e->getMessage(),
+                    'message' => 'Đã xảy ra lỗi hệ thống khi xóa danh mục. Vui lòng thử lại sau.',
                 ]);
         }
     }

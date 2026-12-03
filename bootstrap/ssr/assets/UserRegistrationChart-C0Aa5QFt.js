@@ -1,5 +1,5 @@
 import { Group, SimpleGrid, Skeleton, Stack, Text, ThemeIcon, Title } from "@mantine/core";
-import { r as Icon } from "./PageHeader-j1BkaPNM.js";
+import { t as Icon } from "./Icon-B36ncnMu.js";
 import { Suspense, lazy, useState } from "react";
 import { r as SectionCard } from "./LanguageSwitcher-BjQO-oJJ.js";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
@@ -147,4 +147,4 @@ function UserRegistrationChart({ chart, summary }) {
 }
 export { UserRegistrationChart as default };
 
-//# sourceMappingURL=UserRegistrationChart-IDpf969a.js.map
+//# sourceMappingURL=UserRegistrationChart-C0Aa5QFt.js.map

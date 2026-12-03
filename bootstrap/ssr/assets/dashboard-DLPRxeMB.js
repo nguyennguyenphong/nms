@@ -1,16 +1,15 @@
-import { Button, SimpleGrid, Stack } from "@mantine/core";
-import { router } from "@inertiajs/react";
+import { SimpleGrid, Stack } from "@mantine/core";
 import { lazy, useState } from "react";
-import { n as AdminLayout, r as Icon, t as PageHeader } from "./PageHeader-j1BkaPNM.js";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { r as AdminLayout, t as PageHeader } from "./PageHeader-C42z8w7A.js";
+import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/pages/DashboardPage.tsx
 var numberFormat = new Intl.NumberFormat("vi-VN");
-var MetricCard = lazy(() => import("./MetricCard-BKxU0k9i.js"));
+var MetricCard = lazy(() => import("./MetricCard-CshK-UKj.js"));
 var MemberRatioCard = lazy(() => import("./MemberRatioCard-BxIyn3PX.js"));
-var QuickActionsModal = lazy(() => import("./QuickActionsModal-DZceApp3.js"));
-var RecentActivityCard = lazy(() => import("./RecentActivityCard-Bi-3QhQA.js"));
-var TopNewsTable = lazy(() => import("./TopNewsTable-BKzSFln5.js"));
-var UserRegistrationChart = lazy(() => import("./UserRegistrationChart-IDpf969a.js"));
+var QuickActionsModal = lazy(() => import("./QuickActionsModal-DlpicWFJ.js"));
+var RecentActivityCard = lazy(() => import("./RecentActivityCard-Odg2bH_Q.js"));
+var TopNewsTable = lazy(() => import("./TopNewsTable-BjrPzNL6.js"));
+var UserRegistrationChart = lazy(() => import("./UserRegistrationChart-C0Aa5QFt.js"));
 function Dashboard({ dashboard, topNews, recentActivities, activityLogUrl, quickActions, userRegistrationData }) {
 	const [quickActionsOpened, setQuickActionsOpened] = useState(false);
 	return /* @__PURE__ */ jsxs(AdminLayout, {
@@ -19,33 +18,7 @@ function Dashboard({ dashboard, topNews, recentActivities, activityLogUrl, quick
 			/* @__PURE__ */ jsx(PageHeader, {
 				title: "Tổng quan",
 				description: "Tổng quan nội dung, thống kê hoạt động và tình trạng hệ thống.",
-				breadcrumbs: [{ label: "Quản trị" }, { label: "Tổng quan" }],
-				actions: /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
-					"aria-label": "Truy cập nhanh",
-					leftSection: /* @__PURE__ */ jsx(Icon, {
-						name: "settings",
-						size: 17
-					}),
-					onClick: () => setQuickActionsOpened(true),
-					variant: "light",
-					children: /* @__PURE__ */ jsx("span", {
-						className: "hidden sm:inline",
-						children: "Truy cập nhanh"
-					})
-				}), /* @__PURE__ */ jsx(Button, {
-					"aria-label": "Tải lại dashboard",
-					color: "yellow",
-					leftSection: /* @__PURE__ */ jsx(Icon, {
-						name: "refresh",
-						size: 17
-					}),
-					onClick: () => router.reload(),
-					variant: "light",
-					children: /* @__PURE__ */ jsx("span", {
-						className: "hidden sm:inline",
-						children: "Tải lại"
-					})
-				})] })
+				breadcrumbs: [{ label: "Quản trị" }, { label: "Tổng quan" }]
 			}),
 			/* @__PURE__ */ jsxs(SimpleGrid, {
 				cols: {
@@ -167,4 +140,4 @@ function Dashboard({ dashboard, topNews, recentActivities, activityLogUrl, quick
 }
 export { Dashboard as default };
 
-//# sourceMappingURL=dashboard-Bxl3647-.js.map
+//# sourceMappingURL=dashboard-DLPRxeMB.js.map

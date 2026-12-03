@@ -5,49 +5,8 @@ import { Head, Link, router, usePage } from "@inertiajs/react";
 import { ActionIcon, AppShell, Avatar, Breadcrumbs, Burger, Container, Group, Image, Menu, Modal, NavLink, ScrollArea, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { IconActivity, IconAlertTriangle, IconArrowLeft, IconArrowRight, IconArticle, IconBell, IconBook, IconBuilding, IconCalendarEvent, IconCash, IconCategory, IconCheck, IconChevronDown, IconClock, IconDashboard, IconEye, IconEyeOff, IconFileText, IconFlower, IconFolder, IconHeart, IconId, IconList, IconLogout, IconMail, IconMaximize, IconMenu2, IconMessageCircle, IconMinimize, IconNews, IconPencil, IconPhoto, IconPlus, IconPray, IconRefresh, IconSearch, IconSend, IconSettings, IconShield, IconShieldCheck, IconSunMoon, IconTrash, IconUser, IconUsers } from "@tabler/icons-react";
+import { IconActivity, IconBell, IconBook, IconBuilding, IconCalendarEvent, IconCash, IconCheck, IconChevronDown, IconDashboard, IconFileText, IconFolder, IconHeart, IconList, IconLogout, IconMail, IconMaximize, IconMenu2, IconMinimize, IconNews, IconPhoto, IconPlus, IconPray, IconSearch, IconSettings, IconShield, IconShieldCheck, IconSunMoon, IconUsers } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
-// resources/js/shared/ui/icons/mapping/index.ts
-var iconMap = {
-	article: IconArticle,
-	calendarEvent: IconCalendarEvent,
-	eye: IconEye,
-	flower: IconFlower,
-	folder: IconFolder,
-	heart: IconHeart,
-	mail: IconMail,
-	messageCircle: IconMessageCircle,
-	photo: IconPhoto,
-	refresh: IconRefresh,
-	settings: IconSettings,
-	user: IconUser,
-	users: IconUsers,
-	abbot: IconId,
-	clock: IconClock,
-	arrowRight: IconArrowRight,
-	book: IconBook,
-	activity: IconActivity,
-	arrowLeft: IconArrowLeft,
-	send: IconSend,
-	pencil: IconPencil,
-	trash: IconTrash,
-	category: IconCategory,
-	eyeOff: IconEyeOff,
-	plus: IconPlus,
-	alertTriangle: IconAlertTriangle
-};
-// resources/js/shared/ui/icons/Icon.tsx
-var Icon = ({ name, size = 20, stroke = 2, ...props }) => {
-	const IconComponent = iconMap[name];
-	if (!IconComponent) return null;
-	return /* @__PURE__ */ jsx(IconComponent, {
-		size,
-		stroke,
-		"aria-hidden": props["aria-label"] ? void 0 : true,
-		...props
-	});
-};
-Icon.displayName = "Icon";
 // resources/js/shared/layouts/admin/AdminHeader.tsx
 function AdminHeader({ admin, title, mobileOpened, onToggleMobile }) {
 	const { locale, localeOptions, translations } = usePage().props;
@@ -383,6 +342,75 @@ function PageBreadcrumbs({ items }) {
 		}, `${item.label}-${index}`))
 	});
 }
+// resources/js/shared/ui/typography/AppTitle.tsx
+var variantOrders = {
+	page: 1,
+	section: 2,
+	subsection: 3,
+	card: 4
+};
+function AppTitle({ children, variant = "section", order, ...props }) {
+	return /* @__PURE__ */ jsx(Title, {
+		order: order ?? variantOrders[variant],
+		...props,
+		children
+	});
+}
+// resources/js/shared/ui/typography/AppText.tsx
+var variantStyles = {
+	body: {
+		size: "sm",
+		c: "default"
+	},
+	secondary: {
+		size: "sm",
+		c: "dimmed"
+	},
+	muted: {
+		size: "xs",
+		c: "dimmed"
+	},
+	label: {
+		size: "sm",
+		fw: 500
+	},
+	caption: {
+		size: "xs",
+		c: "dimmed"
+	},
+	overline: {
+		size: "xs",
+		fw: 700,
+		tt: "uppercase"
+	},
+	success: {
+		size: "sm",
+		c: "green"
+	},
+	warning: {
+		size: "sm",
+		c: "orange"
+	},
+	danger: {
+		size: "sm",
+		c: "red"
+	},
+	info: {
+		size: "sm",
+		c: "blue"
+	}
+};
+function AppText({ children, variant = "body", size, c, fw, tt, ...props }) {
+	const defaults = variantStyles[variant];
+	return /* @__PURE__ */ jsx(Text, {
+		size: size ?? defaults.size,
+		c: c ?? defaults.c,
+		fw: fw ?? defaults.fw,
+		tt: tt ?? defaults.tt,
+		...props,
+		children
+	});
+}
 // resources/js/shared/ui/navigation/PageHeader.tsx
 function PageHeader({ title, description, breadcrumbs = [], actions }) {
 	return /* @__PURE__ */ jsxs(Fragment, { children: [breadcrumbs.length > 0 && /* @__PURE__ */ jsx(PageBreadcrumbs, { items: breadcrumbs }), /* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsx(Stack, {
@@ -392,10 +420,10 @@ function PageHeader({ title, description, breadcrumbs = [], actions }) {
 			align: "flex-end",
 			wrap: "wrap",
 			gap: "md",
-			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Title, {
+			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(AppTitle, {
 				order: 2,
 				children: title
-			}), description && /* @__PURE__ */ jsx(Text, {
+			}), description && /* @__PURE__ */ jsx(AppText, {
 				size: "sm",
 				c: "dimmed",
 				mt: 5,
@@ -407,6 +435,6 @@ function PageHeader({ title, description, breadcrumbs = [], actions }) {
 		})
 	}) })] });
 }
-export { AdminLayout as n, Icon as r, PageHeader as t };
+export { AppText as n, AdminLayout as r, PageHeader as t };
 
-//# sourceMappingURL=PageHeader-j1BkaPNM.js.map
+//# sourceMappingURL=PageHeader-C42z8w7A.js.map

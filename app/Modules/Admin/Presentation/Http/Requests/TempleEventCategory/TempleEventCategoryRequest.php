@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleEventCategory;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class TempleEventCategoryRequest extends FormRequest
 {
@@ -27,10 +28,14 @@ class TempleEventCategoryRequest extends FormRequest
         return [
             'event_category_name.required' => 'Tên danh mục sự kiện không được để trống.',
             'event_category_name.string' => 'Tên danh mục phải là một chuỗi ký tự hợp lệ.',
-            'event_category_name.min' => 'Tên danh mục sự kiện phải từ 3 ký tự trở lên.',
+            'event_category_name.min' => 'Tên danh mục sự kiện phải từ 5 ký tự trở lên.',
             'event_category_name.max' => 'Tên danh mục sự kiện không được vượt quá 255 ký tự.',
             'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
             'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
+            'slug.unique' => 'Đường dẫn tĩnh đã tồn tại trong hệ thống.',
+            'version.required' => 'Thiếu thông tin phiên bản dữ liệu. Vui lòng tải lại trang.',
+            'version.integer' => 'Phiên bản dữ liệu không hợp lệ.',
+            'version.min' => 'Phiên bản dữ liệu không hợp lệ.',
             'is_active.required' => 'Trạng thái không được để trống.',
             'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
             'is_active.in' => 'Trạng thái hoạt động được chọn không hợp lệ (chỉ nhận giá trị Kích hoạt hoặc Khóa).',
@@ -52,8 +57,13 @@ class TempleEventCategoryRequest extends FormRequest
     private function storeRules(): array
     {
         return [
-            'event_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
+            'event_category_name' => 'required|string|min:5|max:255',
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('temple_event_categories', 'slug')->whereNull('deleted_at'),
+            ],
             'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'description' => 'nullable|string|max:2000',
@@ -62,13 +72,22 @@ class TempleEventCategoryRequest extends FormRequest
 
     private function updateRules(): array
     {
+        $id = $this->route('id');
+
         return [
-            'event_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
+            'event_category_name' => 'required|string|min:5|max:255',
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('temple_event_categories', 'slug')
+                    ->ignore($id)
+                    ->whereNull('deleted_at'),
+            ],
             'is_active' => 'required|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'description' => 'nullable|string|max:2000',
-            'version' => 'nullable|integer',
+            'version' => 'required|integer|min:1',
         ];
     }
 
