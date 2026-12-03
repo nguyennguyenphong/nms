@@ -2,6 +2,8 @@
 @import '@mantine/charts/styles.css';
 @import 'mantine-datatable/styles.css';
 @import '@mantine/notifications/styles.css';
+@import '@mantine/core/styles.css';
+@import '@mantine/tiptap/styles.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

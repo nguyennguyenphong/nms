@@ -1,10 +1,15 @@
-
 import {
     Text,
-    type TextProps,
+    createPolymorphicComponent,
 } from '@mantine/core';
-import type { ElementProps } from '@mantine/core';
-import type { ReactNode } from 'react';
+
+import type {
+    TextProps,
+} from '@mantine/core';
+
+import type {
+    ReactNode,
+} from 'react';
 
 export type AppTextVariant =
     | 'body'
@@ -18,9 +23,7 @@ export type AppTextVariant =
     | 'danger'
     | 'info';
 
-export interface AppTextProps
-    extends TextProps,
-        ElementProps<'p', keyof TextProps> {
+export interface AppTextProps extends TextProps {
     children?: ReactNode;
     variant?: AppTextVariant;
 }
@@ -72,9 +75,7 @@ const variantStyles: Record<
     },
 };
 
-interface AppTextComponentProps extends AppTextProps {}
-
-export default function AppText({
+const _AppText = ({
     children,
     variant = 'body',
     size,
@@ -82,7 +83,7 @@ export default function AppText({
     fw,
     tt,
     ...props
-}: AppTextComponentProps) {
+}: AppTextProps) => {
     const defaults = variantStyles[variant];
 
     return (
@@ -96,4 +97,11 @@ export default function AppText({
             {children}
         </Text>
     );
-}
+};
+
+export const AppText = createPolymorphicComponent<
+    'p',
+    AppTextProps
+>(_AppText);
+
+export default AppText;

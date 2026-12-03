@@ -1,29 +1,47 @@
-import { Grid } from '@mantine/core';
+import { SimpleGrid } from '@mantine/core';
 
 import StatCard from '@/shared/ui/data-display/StatCard';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface TempleEventStatsProps {
     totalEvents: number;
+    totalActive: number;
     totalHidden: number;
-    totalDeletedData: number;
+    totalDeleted: number;
 }
 
 export default function TempleEventStats({
     totalEvents,
+    totalActive,
     totalHidden,
-    totalDeletedData,
+    totalDeleted,
 }: TempleEventStatsProps) {
     return (
-        <Grid>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-                <StatCard label="Tổng sự kiện" value={totalEvents} />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-                <StatCard label="Đang ẩn (Nháp)" value={totalHidden} color="yellow" />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-                <StatCard label="Đã xóa" value={totalDeletedData} color="red" />
-            </Grid.Col>
-        </Grid>
+        <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
+            <StatCard
+                label="Tổng sự kiện"
+                value={totalEvents}
+                color="blue"
+                icon={<Icon name="category" size={20} />}
+            />
+            <StatCard
+                label="Sự kiện đang hoạt động"
+                value={totalActive}
+                color="green"
+                icon={<Icon name="eye" size={20} />}
+            />
+            <StatCard
+                label="Sự kiện đang ẩn"
+                value={totalHidden}
+                color="gray"
+                icon={<Icon name="eyeOff" size={20} />}
+            />
+            <StatCard
+                label="Đã xóa"
+                value={totalDeleted}
+                color="red"
+                icon={<Icon name="trash" size={20} />}
+            />
+        </SimpleGrid>
     );
 }

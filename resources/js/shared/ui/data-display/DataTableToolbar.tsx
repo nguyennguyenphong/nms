@@ -8,6 +8,7 @@ import type { FormEvent, ReactNode } from "react";
 
 import AppButton from "@/shared/ui/actions/AppButton";
 import TextField from "@/shared/ui/forms/TextField";
+import { Icon } from "@/shared/ui/icons/Icon";
 
 export interface DataTableSearch {
     value: string;
@@ -151,6 +152,7 @@ export default function DataTableToolbar({
                                     variant="subtle"
                                     size="xs"
                                     onClick={onResetColumns}
+                                    leftSection={<Icon name="refresh" size={16} />}
                                 >
                                     {columnVisibility.resetLabel}
                                 </AppButton>

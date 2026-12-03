@@ -73,7 +73,7 @@ export default function DataTable<Row>({
     records,
     idAccessor,
     storeColumnsKey,
-    minHeight,
+    minHeight = 200,
     minWidth = 640,
     fetching = false,
     isLoading = false,

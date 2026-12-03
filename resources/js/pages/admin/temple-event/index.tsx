@@ -20,8 +20,9 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 interface TempleEventIndexProps {
     events: PaginatedData<TempleEvent>;
     totalEvents: number;
+    totalActive: number;
     totalHidden: number;
-    totalDeletedData: number;
+    totalDeleted: number;
     filters: TempleEventFilters;
     urls: TempleEventUrls & { create: string };
 }
@@ -29,8 +30,9 @@ interface TempleEventIndexProps {
 export default function TempleEventIndex({
     events,
     totalEvents,
+    totalActive,
     totalHidden,
-    totalDeletedData,
+    totalDeleted,
     filters,
     urls,
 }: TempleEventIndexProps) {
@@ -57,7 +59,7 @@ export default function TempleEventIndex({
             <Stack gap="md">
                 <PageHeader
                     title="Quản lý sự kiện"
-                    description="Danh sách các sự kiện chùa trên hệ thống."
+                    description="Quản lý toàn bộ thông tin sự kiện trên hệ thống, bao gồm việc tạo mới, cập nhật, theo dõi và kiểm soát nội dung sự kiện. Hỗ trợ tổ chức, phân loại, quản lý thời gian, địa điểm, hình ảnh và trạng thái hiển thị của sự kiện, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên website."
                     breadcrumbs={[
                         { label: 'Quản trị' },
                         { label: 'Sự kiện' },
@@ -74,8 +76,9 @@ export default function TempleEventIndex({
 
                 <TempleEventStats
                     totalEvents={totalEvents}
+                    totalActive={totalActive}
                     totalHidden={totalHidden}
-                    totalDeletedData={totalDeletedData}
+                    totalDeleted={totalDeleted}
                 />
 
                 <SectionCard padding="md">

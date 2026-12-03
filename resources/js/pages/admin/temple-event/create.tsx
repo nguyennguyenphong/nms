@@ -3,6 +3,7 @@ import { Stack } from '@mantine/core';
 
 import EventForm from '@/features/admin/temple-event/components/EventForm';
 import type {
+    EventTypeOption,
     TempleEventCategoryOption,
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
@@ -13,11 +14,13 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
+    eventTypes: EventTypeOption[];
     urls: TempleEventUrls & { store: string };
 }
 
 export default function TempleEventCreate({
     categories,
+    eventTypes,
     urls,
 }: TempleEventCreateProps) {
     return (
@@ -25,7 +28,7 @@ export default function TempleEventCreate({
             <Stack gap="md">
                 <PageHeader
                     title="Thêm sự kiện"
-                    description="Tạo mới sự kiện chùa."
+                    description="Tạo mới sự kiện và thiết lập đầy đủ các thông tin cần thiết, bao gồm tên sự kiện, danh mục, nội dung mô tả, thời gian tổ chức, địa điểm, hình ảnh và các thông tin liên quan khác. Hỗ trợ chuẩn hóa dữ liệu ngay từ bước khởi tạo, đảm bảo thông tin sự kiện được lưu trữ đầy đủ, chính xác và sẵn sàng cho các hoạt động quản lý, cập nhật và hiển thị trên website."
                     breadcrumbs={[
                         { label: 'Quản trị' },
                         { label: 'Sự kiện', href: urls.index },
@@ -42,6 +45,7 @@ export default function TempleEventCreate({
                 />
                 <EventForm
                     categories={categories}
+                    eventTypes={eventTypes}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />

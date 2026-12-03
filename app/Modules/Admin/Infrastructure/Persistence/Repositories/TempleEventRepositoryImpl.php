@@ -329,6 +329,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             ->withTrashed()
             ->selectRaw('
                 COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = \'published\' THEN 1 END) as active,
                 COUNT(CASE WHEN deleted_at IS NULL AND status = \'draft\' THEN 1 END) as hidden,
                 COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
             ')
@@ -336,6 +337,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
         return [
             'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
             'hidden' => (int) ($row->hidden ?? 0),
             'deleted' => (int) ($row->deleted ?? 0),
         ];
@@ -393,6 +395,11 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     public function getTotalEvents(): int
     {
         return $this->model->query()->count();
+    }
+
+    public function getTotalActiveEvents(): int
+    {
+        return $this->model->query()->where('status', '==', 'published')->count();
     }
 
     public function getTotalDeletedEvents(): int

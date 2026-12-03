@@ -35,7 +35,7 @@ export default function TempleEventDelete({
             <Stack gap="md">
                 <PageHeader
                     title="Xóa sự kiện"
-                    description="Xác nhận xóa sự kiện khỏi hệ thống."
+                    description="Xóa sự kiện không còn cần thiết khỏi hệ thống nhằm duy trì dữ liệu gọn gàng, chính xác và thuận tiện cho công tác quản lý. Trước khi thực hiện, cần kiểm tra và xác nhận thông tin sự kiện được lựa chọn để tránh xóa nhầm dữ liệu. Đối với cơ chế xóa mềm, sự kiện sau khi xóa sẽ được đánh dấu là đã xóa và có thể được khôi phục theo quyền hạn được cấp."
                     breadcrumbs={[
                         { label: 'Quản trị' },
                         { label: 'Sự kiện', href: urls.index },

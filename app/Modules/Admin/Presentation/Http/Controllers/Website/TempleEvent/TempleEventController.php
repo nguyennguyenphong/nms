@@ -9,14 +9,12 @@ use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\DeleteTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetAllTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetTempleEventDetailUseCase;
-use App\Modules\Admin\Application\UseCases\TempleEvent\GetTotalDeletedEventsUseCase;
-use App\Modules\Admin\Application\UseCases\TempleEvent\GetTotalEventsUseCase;
-use App\Modules\Admin\Application\UseCases\TempleEvent\GetTotalHiddenEventsUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\UpdateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEventCategory\GetTempleEventCategoryUseCase;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Presentation\Http\Requests\TempleEvent\TempleEventRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleEvent\TempleEventViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel;
@@ -36,9 +34,6 @@ class TempleEventController extends Controller
         private readonly GetTempleEventDetailUseCase $getTempleEventDetailUseCase,
         private readonly UpdateTempleEventUseCase $updateTempleEventUseCase,
         private readonly DeleteTempleEventUseCase $deleteTempleEventUseCase,
-        private readonly GetTotalEventsUseCase $getTotalEventsUseCase,
-        private readonly GetTotalDeletedEventsUseCase $getTotalDeletedEventsUseCase,
-        private readonly GetTotalHiddenEventsUseCase $getTotalHiddenEventsUseCase,
         private readonly GetTempleEventCategoryUseCase $getTempleEventCategoryUseCase,
         private readonly TempleEventService $service,
         private readonly TempleEventDataTableService $dataTableService,
@@ -92,8 +87,9 @@ class TempleEventController extends Controller
         return Inertia::render('admin/temple-event/index', [
             'events' => $events,
             'totalEvents' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeleted' => $stats['deleted'],
             'totalHidden' => $stats['hidden'],
-            'totalDeletedData' => $stats['deleted'],
             'filters' => $filters,
             'urls' => [
                 'index' => route('admin.temple-event.index'),
@@ -112,6 +108,7 @@ class TempleEventController extends Controller
 
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
+            'eventTypes' => EventType::toSelectOptions(),
             'urls' => [
                 'index' => route('admin.temple-event.index'),
                 'store' => route('admin.temple-event.store'),
@@ -133,6 +130,7 @@ class TempleEventController extends Controller
             return Inertia::render('admin/temple-event/show', [
                 'item' => $event,
                 'categories' => $categoriesViewModel,
+                'eventTypes' => EventType::toSelectOptions(),
                 'urls' => [
                     'index' => route('admin.temple-event.index'),
                     'update' => route('admin.temple-event.update', $id),

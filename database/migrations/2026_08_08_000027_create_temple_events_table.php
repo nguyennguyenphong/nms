@@ -29,7 +29,7 @@ return new class extends Migration
                 $table->boolean('requires_registration')->default(false);
                 $table->unsignedInteger('max_participants')->nullable()->comment('NULL = unlimited');
                 $table->unsignedInteger('current_participants')->default(0)->comment('Denormalized cache, kept in sync by application/trigger');
-                $table->string('status', 50)->default('draft');
+                $table->string('status', 50)->default('draft'); // draft, published, hidden
                 $table->unsignedInteger('version')->default(1);
                 $table->string('contact_person', 255)->nullable();
                 $table->string('contact_phone', 20)->nullable();

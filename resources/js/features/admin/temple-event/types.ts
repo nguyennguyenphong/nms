@@ -9,6 +9,11 @@ export type TempleEventSortBy =
 
 export type TempleEventSortDirection = 'asc' | 'desc';
 
+export interface EventTypeOption {
+    value: string;
+    label: string;
+}
+
 export interface TempleEvent {
     id: number;
     event_category_id: number | null;

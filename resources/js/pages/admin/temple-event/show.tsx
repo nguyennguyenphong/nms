@@ -28,7 +28,7 @@ export default function TempleEventShow({
             <Stack gap="md">
                 <PageHeader
                     title="Chỉnh sửa sự kiện"
-                    description="Cập nhật thông tin sự kiện."
+                    description="Hiển thị đầy đủ thông tin chi tiết của một sự kiện, bao gồm tên sự kiện, danh mục, nội dung mô tả, thời gian tổ chức, địa điểm, hình ảnh và trạng thái hiển thị. Hỗ trợ người quản trị kiểm tra, theo dõi và nắm bắt toàn bộ thông tin sự kiện, phục vụ công tác quản lý và kiểm soát nội dung trên hệ thống."
                     breadcrumbs={[
                         { label: 'Quản trị' },
                         { label: 'Sự kiện', href: urls.index },

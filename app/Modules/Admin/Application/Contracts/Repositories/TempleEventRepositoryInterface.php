@@ -24,6 +24,8 @@ interface TempleEventRepositoryInterface
 
     public function getTotalEvents(): int;
 
+    public function getTotalActiveEvents(): int;
+
     public function getTotalDeletedEvents(): int;
 
     public function getTotalHiddenEvents(): int;

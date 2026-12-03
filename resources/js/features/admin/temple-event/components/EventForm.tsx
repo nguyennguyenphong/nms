@@ -1,9 +1,10 @@
-import { Grid, Select, Stack } from '@mantine/core';
+import { Grid, Stack } from '@mantine/core';
 import { useForm } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { SyntheticEvent } from 'react';
 
 import type {
+    EventTypeOption,
     TempleEvent,
     TempleEventCategoryOption,
 } from '@/features/admin/temple-event/types';
@@ -11,10 +12,13 @@ import AppActions from '@/shared/ui/actions/AppActions';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import AppCombobox from '@/shared/ui/combobox/AppCombobox';
+import { RichTextEditorField } from '@/shared/ui/forms/RichTextEditor';
 
 interface EventFormProps {
     item?: TempleEvent;
     categories: TempleEventCategoryOption[];
+    eventTypes: EventTypeOption[];
     indexUrl: string;
     actionUrl: string;
     deleteUrl?: string;
@@ -24,7 +28,9 @@ interface EventFormData {
     event_category_id: string;
     title: string;
     slug: string;
+    event_type: string;
     description: string;
+    content: string;
     location: string;
     status: string;
     version?: number;
@@ -35,7 +41,9 @@ function getEventFormData(item?: TempleEvent): EventFormData {
         event_category_id: item?.event_category_id ? String(item.event_category_id) : '',
         title: item?.title ?? '',
         slug: item?.slug ?? '',
+        event_type: item?.event_type ?? '',
         description: item?.description ?? '',
+        content: item?.content ?? '',
         location: item?.location ?? '',
         status: item?.status ?? 'published',
         version: item?.version,
@@ -45,6 +53,7 @@ function getEventFormData(item?: TempleEvent): EventFormData {
 export default function EventForm({
     item,
     categories,
+    eventTypes,
     indexUrl,
     actionUrl,
     deleteUrl,
@@ -70,25 +79,17 @@ export default function EventForm({
         form.post(actionUrl);
     }
 
+    console.log("eventTypes", eventTypes);
+
     return (
         <form onSubmit={submit}>
             <Stack gap="md">
                 <SectionCard title="Thông tin sự kiện" padding="md">
                     <Stack gap="md">
                         <Grid>
-                            <Grid.Col span={{ base: 12, md: 8 }}>
-                                <TextField
-                                    label="Tên sự kiện"
-                                    placeholder="Nhập tên sự kiện..."
+                            <Grid.Col span={12}>
+                                <AppCombobox
                                     required
-                                    autoFocus
-                                    value={form.data.title}
-                                    error={form.errors.title}
-                                    onChange={(e) => form.setData('title', e.currentTarget.value)}
-                                />
-                            </Grid.Col>
-                            <Grid.Col span={{ base: 12, md: 4 }}>
-                                <Select
                                     label="Danh mục sự kiện"
                                     placeholder="Chọn danh mục"
                                     data={categories.map((cat) => ({
@@ -102,7 +103,18 @@ export default function EventForm({
                                     clearable
                                 />
                             </Grid.Col>
-                            <Grid.Col span={{ base: 12, md: 6 }}>
+                            <Grid.Col span={12}>
+                                <TextField
+                                    label="Tên sự kiện"
+                                    placeholder="Nhập tên sự kiện"
+                                    required
+                                    autoFocus
+                                    value={form.data.title}
+                                    error={form.errors.title}
+                                    onChange={(e) => form.setData('title', e.currentTarget.value)}
+                                />
+                            </Grid.Col>
+                            <Grid.Col span={12}>
                                 <TextField
                                     label="Đường dẫn tĩnh (Slug)"
                                     placeholder="Để trống để tự động tạo"
@@ -111,37 +123,51 @@ export default function EventForm({
                                     onChange={(e) => form.setData('slug', e.currentTarget.value)}
                                 />
                             </Grid.Col>
-                            <Grid.Col span={{ base: 12, md: 6 }}>
-                                <TextField
-                                    label="Địa điểm"
-                                    placeholder="Nhập địa điểm tổ chức..."
-                                    value={form.data.location}
-                                    error={form.errors.location}
-                                    onChange={(e) => form.setData('location', e.currentTarget.value)}
-                                />
-                            </Grid.Col>
-                            <Grid.Col span={{ base: 12, md: 6 }}>
-                                <Select
-                                    label="Trạng thái"
-                                    data={[
-                                        { value: 'published', label: 'Hiển thị' },
-                                        { value: 'draft', label: 'Ẩn (Nháp)' },
-                                    ]}
-                                    value={form.data.status}
-                                    error={form.errors.status}
-                                    onChange={(val) => form.setData('status', val ?? 'published')}
+                            <Grid.Col span={12}>
+                                <AppCombobox
+                                    required
+                                    label="Loại sự kiện"
+                                    placeholder="Chọn loại sự kiện"
+                                    data={eventTypes}
+                                    value={form.data.event_type || null}
+                                    error={form.errors.event_type}
+                                    onChange={(value) =>
+                                        form.setData(
+                                            'event_type',
+                                            value ?? '',
+                                        )
+                                    }
+                                    searchable
+                                    clearable
                                 />
                             </Grid.Col>
                             <Grid.Col span={12}>
                                 <TextareaField
                                     label="Mô tả ngắn"
-                                    placeholder="Nhập mô tả sự kiện..."
+                                    required
+                                    placeholder="Nhập mô tả sự kiện"
                                     value={form.data.description}
                                     error={form.errors.description}
                                     maxLength={2000}
                                     onChange={(e) => form.setData('description', e.currentTarget.value)}
                                 />
                             </Grid.Col>
+
+                            <RichTextEditorField
+                                label="Nội dung bài viết"
+                                description="Soạn thảo nội dung tin tức Phật sự"
+                                placeholder="Nhập nội dung bài viết"
+                                value={form.data.content}
+                                onChange={(value) =>
+                                    form.setData('content', value)
+                                }
+                                error={form.errors.content}
+                                toolbar="full"
+                                minHeight={450}
+                                showFooter
+                                showWordCount
+                                showCharacterCount
+                            />
                         </Grid>
                     </Stack>
                 </SectionCard>
