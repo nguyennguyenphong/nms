@@ -130,7 +130,7 @@ class TempleEventCategoryController extends Controller
                 ->route('admin.temple-event-category.detail', $entity->getId())
                 ->with('toast', [
                     'type' => 'success',
-                    'message' => 'Tạo mới danh mục sự kiện thành công.',
+                    'message' => trans('admin.components.message.success.created', ['resource' => 'danh mục sự kiện']),
                 ]);
         } catch (BusinessException $e) {
             return back()
@@ -149,7 +149,7 @@ class TempleEventCategoryController extends Controller
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi hệ thống khi tạo danh mục. Vui lòng thử lại sau.',
+                    'message' => trans('admin.components.message.error.create_failed', ['resource' => 'danh mục sự kiện']),
                 ]);
         }
     }
@@ -177,14 +177,14 @@ class TempleEventCategoryController extends Controller
                 ->route('admin.temple-event-category.index')
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục sự kiện hoặc danh mục đã bị xóa.',
+                    'message' => trans('admin.components.message.error.not_found', ['resource' => 'danh mục sự kiện']),
                 ]);
         } catch (\Throwable $e) {
             return redirect()
                 ->route('admin.temple-event-category.index')
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Không thể tải thông tin danh mục sự kiện.',
+                    'message' => trans('admin.components.message.error.load_failed', ['resource' => 'danh mục sự kiện']),
                 ]);
         }
     }
@@ -203,7 +203,7 @@ class TempleEventCategoryController extends Controller
                     ->route('admin.temple-event-category.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.components.message.info.no_changes'),
                     ]);
             }
 
@@ -211,7 +211,7 @@ class TempleEventCategoryController extends Controller
                 ->route('admin.temple-event-category.detail', $id)
                 ->with('toast', [
                     'type' => 'success',
-                    'message' => 'Cập nhật danh mục sự kiện thành công.',
+                    'message' => trans('admin.components.message.success.updated', ['resource' => 'danh mục sự kiện']),
                 ]);
         } catch (ConcurrencyException $e) {
             return redirect()
@@ -219,7 +219,7 @@ class TempleEventCategoryController extends Controller
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
+                    'message' => trans('admin.components.message.error.concurrency'),
                 ]);
         } catch (BusinessException $e) {
             return redirect()
@@ -310,7 +310,7 @@ class TempleEventCategoryController extends Controller
                 ->route('admin.temple-event-category.index')
                 ->with('toast', [
                     'type' => 'success',
-                    'message' => 'Xóa danh mục sự kiện thành công.',
+                    'message' => trans('admin.components.message.success.deleted', ['resource' => 'danh mục sự kiện']),
                 ]);
         } catch (NotFoundException $e) {
             return redirect()
