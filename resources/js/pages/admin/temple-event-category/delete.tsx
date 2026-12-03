@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { List, Stack } from '@mantine/core';
 import { useState } from 'react';
 
@@ -8,7 +8,7 @@ import type {
     EventCategoryUrls,
 } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import AppButton from '@/shared/ui/actions/AppButton';
+import AppActions from '@/shared/ui/actions/AppActions';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -70,26 +70,19 @@ export default function EventCategoryDelete({
                                 <AppText size="sm" c="dimmed">{labels.delete_empty}</AppText>
                             )}
                         </div>
-                        <div className="flex flex-wrap justify-end gap-3">
-                            <AppButton
-                                onClick={() => router.visit(urls.index)}
-                                aria-label={labels.delete_cancel}
-                                variant="default"
-                                leftSection={<Icon name="arrowLeft" size={16} />}
-                            >
-                                {labels.delete_cancel}
-                            </AppButton>
-                            <AppButton
-                                color="red"
-                                loading={form.processing}
-                                onClick={() => setConfirmOpened(true)}
-                                leftSection={<Icon name="trash" size={16} />}
-                            >
-                                {labels.delete_confirm}
-                            </AppButton>
-                        </div>
                     </Stack>
                 </SectionCard>
+                <AppActions
+                    back={{ href: urls.index, label: labels.delete_cancel }}
+                    save={false}
+                    delete={{
+                        show: true,
+                        label: labels.delete_confirm,
+                        loading: form.processing,
+                        variant: 'filled',
+                        onClick: () => setConfirmOpened(true),
+                    }}
+                />
             </Stack>
             <ConfirmDialog
                 opened={confirmOpened}
