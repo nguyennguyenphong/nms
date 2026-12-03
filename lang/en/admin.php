@@ -10,14 +10,13 @@ return [
     'navigation' => require __DIR__.'/admin/navigation.php',
     'temple_event_categories' => require __DIR__.'/admin/temple_event_categories.php',
     'notifications' => require __DIR__.'/admin/notifications.php',
-    'components' => [
-        'actions' => require __DIR__.'/components/actions.php',
-        'table' => require __DIR__.'/components/table.php',
-        'status' => require __DIR__.'/components/status.php',
-        'message' => require __DIR__.'/components/message.php',
-        'input' => require __DIR__.'/components/input.php',
-        'modal' => require __DIR__.'/components/modal.php',
-        'stats' => require __DIR__.'/components/stats.php',
-        'page' => require __DIR__.'/components/page.php',
-    ],
+
+    'actions' => require __DIR__.'/components/actions.php',
+    'table' => require __DIR__.'/components/table.php',
+    'status' => require __DIR__.'/components/status.php',
+    'message' => require __DIR__.'/components/message.php',
+    'input' => require __DIR__.'/components/input.php',
+    'modal' => require __DIR__.'/components/modal.php',
+    'stats' => require __DIR__.'/components/stats.php',
+    'page' => require __DIR__.'/components/page.php',
 ];

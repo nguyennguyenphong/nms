@@ -13,4 +13,5 @@ return [
     'reset' => '重置',
     'cancel' => '取消',
     'confirm' => '确认',
+    'scroll_to_top' => '滚动到顶部',
 ];

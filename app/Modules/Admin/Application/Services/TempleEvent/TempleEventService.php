@@ -12,15 +12,27 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TempleEventService
 {
+    public const STATS_CACHE_KEY = 'temple_event_stats';
+
     public function __construct(
         protected TempleEventRepositoryInterface $repository
     ) {}
+
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
 
     public function getAll(): array
     {

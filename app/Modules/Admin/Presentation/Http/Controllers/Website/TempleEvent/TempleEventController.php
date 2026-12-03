@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
+use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\DeleteTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetAllTempleEventUseCase;
@@ -24,7 +25,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TempleEventController extends Controller
 {
@@ -38,46 +40,69 @@ class TempleEventController extends Controller
         private readonly GetTotalDeletedEventsUseCase $getTotalDeletedEventsUseCase,
         private readonly GetTotalHiddenEventsUseCase $getTotalHiddenEventsUseCase,
         private readonly GetTempleEventCategoryUseCase $getTempleEventCategoryUseCase,
+        private readonly TempleEventService $service,
         private readonly TempleEventDataTableService $dataTableService,
     ) {}
 
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
+        $allowedSorts = [
+            'title',
+            'slug',
+            'status',
+            'start_date',
+            'end_date',
+            'created_at',
+            'updated_at',
+        ];
+        $perPageOptions = [10, 25, 50, 100];
+
+        $requestedSortBy = $request->query('sort_by', 'updated_at');
+        $requestedSortDirection = $request->query('sort_dir', 'desc');
+        $requestedPerPage = $request->query('per_page', 10);
+        $requestedPage = $request->query('page', 1);
+
+        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, $allowedSorts, true)
+            ? $requestedSortBy
+            : 'updated_at';
+
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => $request->query('per_page', 10),
+            'sort_by' => $sortBy,
+            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
+            'per_page' => is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, $perPageOptions, true)
+                ? (int) $requestedPerPage
+                : 10,
+            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
         ];
 
         $paginator = $this->getAllTempleEventUseCase->execute($filters);
-
         $events = $paginator->through(
             fn ($entity) => TempleEventViewModel::fromEntity($entity)
         );
 
-        $currentTime = current_datetime();
+        $stats = $this->service->getStats();
 
-        $totalEvents = $this->getTotalEventsUseCase->execute();
-        $totalDeletedEvents = $this->getTotalDeletedEventsUseCase->execute();
-        $totalHiddenEvents = $this->getTotalHiddenEventsUseCase->execute();
-
-        return view('pages.admin.temple-event.index', [
+        return Inertia::render('admin/temple-event/index', [
             'events' => $events,
-            'items' => $events,
-            'templeEvents' => $events,
-            'currentTime' => $currentTime,
-            'totalEvents' => $totalEvents,
-            'totalDeletedEvents' => $totalDeletedEvents,
-            'totalHiddenEvents' => $totalHiddenEvents,
+            'totalEvents' => $stats['total'],
+            'totalHidden' => $stats['hidden'],
+            'totalDeletedData' => $stats['deleted'],
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.temple-event.index'),
+                'create' => route('admin.temple-event.create'),
+            ],
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
         $categories = $this->getTempleEventCategoryUseCase->execute();
         $categoriesViewModel = array_map(
@@ -85,12 +110,16 @@ class TempleEventController extends Controller
             $categories
         );
 
-        return view('pages.admin.temple-event.create', [
+        return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
+            'urls' => [
+                'index' => route('admin.temple-event.index'),
+                'store' => route('admin.temple-event.store'),
+            ],
         ]);
     }
 
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventDetailUseCase->execute($id);
@@ -101,11 +130,14 @@ class TempleEventController extends Controller
                 $categories
             );
 
-            return view('pages.admin.temple-event.show', [
+            return Inertia::render('admin/temple-event/show', [
                 'item' => $event,
-                'event' => $event,
-                'templeEvent' => $event,
                 'categories' => $categoriesViewModel,
+                'urls' => [
+                    'index' => route('admin.temple-event.index'),
+                    'update' => route('admin.temple-event.update', $id),
+                    'deleteConfirmation' => route('admin.temple-event.confirmDelete', $id),
+                ],
             ]);
         } catch (NotFoundException $e) {
             return redirect()
@@ -288,16 +320,18 @@ class TempleEventController extends Controller
         }
     }
 
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventDetailUseCase->execute($id);
             $event = TempleEventViewModel::fromEntity($entity);
 
-            return view('pages.admin.temple-event.delete', [
+            return Inertia::render('admin/temple-event/delete', [
                 'item' => $event,
-                'event' => $event,
-                'templeEvent' => $event,
+                'urls' => [
+                    'index' => route('admin.temple-event.index'),
+                    'delete' => route('admin.temple-event.delete', $id),
+                ],
             ]);
         } catch (NotFoundException $e) {
             return redirect()

@@ -13,4 +13,5 @@ return [
     'reset' => 'Đặt lại',
     'cancel' => 'Hủy bỏ',
     'confirm' => 'Xác nhận',
+    'scroll_to_top' => 'Lên đầu trang',
 ];

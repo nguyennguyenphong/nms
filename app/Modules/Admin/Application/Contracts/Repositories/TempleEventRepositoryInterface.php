@@ -27,4 +27,6 @@ interface TempleEventRepositoryInterface
     public function getTotalDeletedEvents(): int;
 
     public function getTotalHiddenEvents(): int;
+
+    public function getStats(): array;
 }

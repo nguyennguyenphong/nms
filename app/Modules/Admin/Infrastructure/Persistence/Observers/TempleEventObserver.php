@@ -3,7 +3,9 @@
 namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class TempleEventObserver
 {
@@ -22,6 +24,8 @@ class TempleEventObserver
      */
     public function created(Model $templEvent): void
     {
+        Cache::forget(TempleEventService::STATS_CACHE_KEY);
+
         // When creating a new array, old_values ​​is an empty array, and new_values ​​is the entire data being created.
         $this->logger->log('create', $templEvent, [], $templEvent->toArray());
     }
@@ -37,6 +41,8 @@ class TempleEventObserver
         unset($changes['updated_at']);
 
         if (! empty($changes)) {
+            Cache::forget(TempleEventService::STATS_CACHE_KEY);
+
             // Get the exact OLD values ​​of the EXACT fields that have just been changed.
             $oldValues = array_intersect_key($templEvent->getOriginal(), $changes);
 
@@ -49,6 +55,8 @@ class TempleEventObserver
      */
     public function deleted(Model $templEvent): void
     {
+        Cache::forget(TempleEventService::STATS_CACHE_KEY);
+
         // Pass an empty array [] to the last new_values ​​parameter to correctly structure the function.
         $this->logger->log('delete', $templEvent, $templEvent->getOriginal(), []);
     }

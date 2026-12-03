@@ -26,6 +26,7 @@ export interface AppActionsProps {
     delete?: boolean | AppActionItemConfig;
     reference?: boolean | AppActionItemConfig;
     scrollTop?: boolean | AppActionItemConfig;
+    scrollTopLabel?: string;
     position?: 'sticky' | 'fixed' | 'static';
     extraLeftActions?: ReactNode;
     extraRightActions?: ReactNode;
@@ -55,6 +56,7 @@ export default function AppActions({
     reference,
     scrollTop,
     position = 'fixed',
+    scrollTopLabel = 'Scroll to top',
     extraLeftActions,
     extraRightActions,
     className = '',
@@ -137,7 +139,7 @@ export default function AppActions({
                             leftSection={<Icon name="arrowLeft" size={16} />}
                             onClick={() => handleNavigateOrClick(backConfig, () => window.history.back())}
                         >
-                            {backConfig.label ?? 'Quay lại'}
+                            {backConfig.label}
                         </AppButton>
                     )}
 
@@ -152,7 +154,7 @@ export default function AppActions({
                             rightSection={<Icon name="send" size={16} />}
                             onClick={saveConfig.onClick}
                         >
-                            {saveConfig.label ?? 'Lưu thông tin'}
+                            {saveConfig.label}
                         </AppButton>
                     )}
 
@@ -166,7 +168,7 @@ export default function AppActions({
                             leftSection={<Icon name="trash" size={16} />}
                             onClick={() => handleNavigateOrClick(deleteConfig)}
                         >
-                            {deleteConfig.label ?? 'Xóa dữ liệu'}
+                            {deleteConfig.label}
                         </AppButton>
                     )}
 
@@ -180,7 +182,7 @@ export default function AppActions({
                             leftSection={<Icon name="link" size={16} />}
                             onClick={() => handleNavigateOrClick(referenceConfig)}
                         >
-                            {referenceConfig.label ?? 'Tham chiếu'}
+                            {referenceConfig.label}
                         </AppButton>
                     )}
 
@@ -191,17 +193,17 @@ export default function AppActions({
                     {extraRightActions}
 
                     {scrollTopConfig.show && (
-                        <Tooltip label={scrollTopConfig.label ?? 'Lên đầu trang'} withArrow>
+                        <Tooltip label={scrollTopConfig.label ?? scrollTopLabel} withArrow>
                             <AppButton
                                 type="button"
                                 variant={scrollTopConfig.variant ?? 'subtle'}
                                 color={scrollTopConfig.color ?? 'gray'}
                                 disabled={scrollTopConfig.disabled}
-                                aria-label={scrollTopConfig.label ?? 'Lên đầu trang'}
+                                aria-label={scrollTopConfig.label}
                                 leftSection={<Icon name="arrowUp" size={16} />}
                                 onClick={handleScrollToTop}
                             >
-                                {scrollTopConfig.label ?? 'Lên đầu trang'}
+                                {scrollTopConfig.label ?? scrollTopLabel}
                             </AppButton>
                         </Tooltip>
                     )}

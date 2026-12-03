@@ -42,7 +42,29 @@ return new class extends Migration
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
-                $table->index(['event_category_id', 'slug', 'status', 'start_date'], 'temple_events_idx');
+                // Indexes
+                $table->unique('slug', 'te_slug_unique');
+
+                $table->index('event_category_id', 'te_category_id_idx');
+                $table->index('status', 'te_status_idx');
+                $table->index('event_type', 'te_event_type_idx');
+
+                $table->index('start_date', 'te_start_date_idx');
+                $table->index('end_date', 'te_end_date_idx');
+
+                $table->index('deleted_at', 'te_deleted_at_idx');
+                $table->index('updated_at', 'te_updated_at_idx');
+
+                // Composite indexes
+                $table->index(
+                    ['status', 'start_date'],
+                    'te_status_start_date_idx'
+                );
+
+                $table->index(
+                    ['event_category_id', 'status', 'start_date'],
+                    'te_category_status_start_idx'
+                );
                 $table->foreign('event_category_id', 'fk_temple_events_category')->references('id')->on('temple_event_categories')->onUpdate('cascade')->onDelete('restrict');
             });
         }

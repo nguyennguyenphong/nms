@@ -52,6 +52,7 @@ export interface EventCategoryLabels {
     status_active: string;
     status_hidden: string;
     back_to_list: string;
+    scroll_to_top: string;
 }
 
 export type EventCategorySortBy =

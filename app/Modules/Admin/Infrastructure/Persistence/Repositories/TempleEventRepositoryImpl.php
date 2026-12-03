@@ -323,6 +323,24 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             ->through(fn (TempleEventModel $m) => $this->mapToEntity($m));
     }
 
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = \'draft\' THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ')
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+        ];
+    }
+
     private function mapToEntity(TempleEventModel $m): TempleEventEntity
     {
         $contentSetting = null;

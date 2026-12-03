@@ -139,6 +139,7 @@ export default function CategoryForm({
                             ? { show: true, href: deleteUrl, label: labels.delete }
                             : false
                     }
+                    scrollTopLabel={labels.scroll_to_top}
                 />
             </Stack>
         </form>
