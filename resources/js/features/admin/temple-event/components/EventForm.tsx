@@ -13,7 +13,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
-import { RichTextEditorField } from '@/shared/ui/forms/RichTextEditor';
+import TipTapRichEditor from '@/shared/ui/forms/TipTapRichEditor/TipTapRichEditor';
 
 interface EventFormProps {
     item?: TempleEvent;
@@ -90,6 +90,7 @@ export default function EventForm({
                             <Grid.Col span={12}>
                                 <AppCombobox
                                     required
+                                    autoFocus
                                     label="Danh mục sự kiện"
                                     placeholder="Chọn danh mục"
                                     data={categories.map((cat) => ({
@@ -108,7 +109,6 @@ export default function EventForm({
                                     label="Tên sự kiện"
                                     placeholder="Nhập tên sự kiện"
                                     required
-                                    autoFocus
                                     value={form.data.title}
                                     error={form.errors.title}
                                     onChange={(e) => form.setData('title', e.currentTarget.value)}
@@ -153,20 +153,30 @@ export default function EventForm({
                                 />
                             </Grid.Col>
 
-                            <RichTextEditorField
+                            <TipTapRichEditor
                                 label="Nội dung bài viết"
-                                description="Soạn thảo nội dung tin tức Phật sự"
+                                description="Soạn thảo nội dung tin tức và hoạt động Phật sự"
                                 placeholder="Nhập nội dung bài viết"
                                 value={form.data.content}
-                                onChange={(value) =>
-                                    form.setData('content', value)
-                                }
+                                onChange={(value) => form.setData('content', value)}
                                 error={form.errors.content}
                                 toolbar="full"
                                 minHeight={450}
                                 showFooter
                                 showWordCount
                                 showCharacterCount
+                                onUploadFile={async (file, kind) => {
+                                    const formData = new FormData();
+                                    formData.append('file', file);
+                                    formData.append('type', kind);
+                                    const res = await fetch('/api/media/upload', {
+                                        method: 'POST',
+                                        body: formData,
+                                    });
+                                    if (!res.ok) throw new Error('Tải tệp lên thất bại');
+                                    const data = await res.json();
+                                    return data.url as string;
+                                }}
                             />
                         </Grid>
                     </Stack>

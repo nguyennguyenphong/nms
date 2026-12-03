@@ -1,0 +1,104 @@
+.tiptap-rich-editor .tiptap {
+    outline: none;
+    color: var(--mantine-color-text);
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.tiptap-rich-editor .tiptap > * + * {
+    margin-top: 0.75em !important;
+}
+
+.tiptap-rich-editor .tiptap h1,
+.tiptap-rich-editor .tiptap h2,
+.tiptap-rich-editor .tiptap h3,
+.tiptap-rich-editor .tiptap h4 {
+    line-height: 1.35;
+    font-weight: 700;
+}
+
+.tiptap-rich-editor .tiptap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--mantine-radius-md);
+}
+
+.tiptap-rich-editor .tiptap table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow: hidden;
+}
+
+.tiptap-rich-editor .tiptap th,
+.tiptap-rich-editor .tiptap td {
+    min-width: 80px;
+    border: 1px solid var(--mantine-color-default-border);
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.tiptap-rich-editor .tiptap th {
+    background: var(--mantine-color-default-hover);
+    font-weight: 700;
+}
+
+.tiptap-rich-editor .tiptap .selectedCell {
+    background: var(--mantine-color-blue-light);
+}
+
+.tiptap-rich-editor .tiptap blockquote {
+    border-left: 3px solid var(--mantine-color-blue-5);
+    margin-left: 0;
+    padding-left: 1rem;
+    color: var(--mantine-color-dimmed);
+}
+
+.tiptap-rich-editor .tiptap pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-color-dark-8);
+    color: var(--mantine-color-white);
+}
+
+.tiptap-rich-editor .tiptap a {
+    color: var(--mantine-color-anchor);
+    text-decoration: underline;
+}
+
+.tiptap-rich-editor .tiptap p.is-editor-empty:first-child::before {
+    color: var(--mantine-color-dimmed);
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+}
+
+.tiptap-rich-editor .tiptap-pdf-embed iframe {
+    display: block;
+    width: 100%;
+    min-height: 480px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+}
+
+.tiptap-rich-editor .tiptap-file-attachment {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+}
+
+.tiptap-toc-highlight {
+    outline: 2px solid var(--mantine-color-blue-5);
+    outline-offset: 4px;
+    transition: outline-color 0.2s ease;
+}
+
+.mantine-Group-root {
+    padding: 0 !important;
+}
