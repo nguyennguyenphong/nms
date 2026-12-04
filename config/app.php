@@ -83,9 +83,9 @@ return [
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'vi'),
 
     'locales' => [
-        'vi' => 'Tiếng Việt',
-        'en' => 'English',
-        'zh' => '中文',
+        'vi' => "admin.layout.header.vietnamese",
+        'en' => "admin.layout.header.english",
+        'zh' => "admin.layout.header.chinese",
     ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

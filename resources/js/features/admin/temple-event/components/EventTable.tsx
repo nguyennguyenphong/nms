@@ -11,6 +11,7 @@ import type {
     TempleEventSortDirection,
 } from '@/features/admin/temple-event/types';
 import DataTable from '@/shared/ui/data-display/DataTable';
+import { useTranslation } from '@/shared/i18n';
 
 interface EventTableProps {
     events: PaginatedData<TempleEvent>;
@@ -44,6 +45,7 @@ export default function EventTable({
     const columns = useMemo(() => createEventColumns(), []);
     const additionalColumns = useMemo(() => createEventAdditionalColumns(), []);
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleEvent> = {
         columnAccessor: filters.sort_by,
@@ -58,13 +60,13 @@ export default function EventTable({
             storeColumnsKey="admin-temple-event-columns-v1"
             minWidth={720}
             fetching={fetching}
-            emptyTitle="Chưa có sự kiện"
-            emptyDescription="Không tìm thấy sự kiện nào phù hợp."
+            emptyTitle={t("table.empty_title")}
+            emptyDescription={t("table.empty_description")}
             search={{
                 value: search,
-                label: 'Tìm kiếm',
-                placeholder: 'Tìm theo tên, slug, địa điểm...',
-                buttonLabel: 'Tìm kiếm',
+                label: t("input.labels.search"),
+                placeholder: t("input.placeholder.search"),
+                buttonLabel: t("input.placeholder.search"),
                 onChange: onSearchChange,
                 onSearch,
             }}

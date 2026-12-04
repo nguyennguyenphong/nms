@@ -74,6 +74,15 @@ import {
     IconMaximize,
     IconFileText,
     IconWorld,
+
+    IconBell,
+    IconBuilding,
+    IconCash,
+    IconDashboard,
+    IconMenu2,
+    IconNews,
+    IconPray,
+    IconShield,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -152,4 +161,12 @@ export const iconMap = {
     maximize: IconMaximize,
     fileText: IconFileText,
     world: IconWorld,
+    bell: IconBell,
+    building: IconBuilding,
+    cash: IconCash,
+    dashboard: IconDashboard,
+    menu2: IconMenu2,
+    news: IconNews,
+    pray: IconPray,
+    shield: IconShield,
 } as const;

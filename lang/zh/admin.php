@@ -9,4 +9,6 @@ return [
     'modal' => require __DIR__.'/components/modal.php',
     'stats' => require __DIR__.'/components/stats.php',
     'page' => require __DIR__.'/components/page.php',
+    'layout' => require __DIR__.'/components/layout.php',
+    'overlay' => require __DIR__.'/components/overlay.php',
 ];

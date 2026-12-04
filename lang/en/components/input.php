@@ -11,6 +11,7 @@ return [
         'password' => 'Password',
         'password_confirmation' => 'Confirm password',
         'otp' => 'OTP code',
+        'search' => 'Search',
     ],
     'placeholders' => [
         'name' => 'Enter name...',

@@ -11,6 +11,7 @@ return [
         'password' => 'Mật khẩu',
         'password_confirmation' => 'Xác nhận mật khẩu',
         'otp' => 'Mã OTP',
+        'search' => 'Tìm kiếm',
     ],
     'placeholders' => [
         'name' => 'Nhập tên...',

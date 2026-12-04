@@ -7,8 +7,6 @@ import {
     Menu,
     Text,
     ActionIcon,
-    Tooltip,
-    Modal,
     Image,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
@@ -27,6 +25,9 @@ import type { AdminSharedProps } from '@/shared/types/admin';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
 import TextField from '@/shared/ui/forms/TextField';
 import AppButton from '@/shared/ui/actions/AppButton';
+import { useTranslation } from '@/shared/i18n';
+import Tooltip from '@/shared/ui/overlays/Tooltip';
+import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 
 interface AdminHeaderProps {
     admin: AdminSharedProps['admin'];
@@ -41,8 +42,9 @@ export default function AdminHeader({
     mobileOpened,
     onToggleMobile,
 }: AdminHeaderProps) {
-    const { locale, localeOptions, translations } = usePage().props;
-    const username = admin.user?.username ?? translations.admin.common.administrator;
+    const { t } = useTranslation();
+    const { locale, localeOptions } = usePage().props;
+    const username = admin.user?.username ?? t('layout.header.admin');
     const initials = username.slice(0, 2).toLocaleUpperCase(locale);
     const [opened, { open, close }] = useDisclosure(false);
 
@@ -87,7 +89,7 @@ export default function AdminHeader({
                         onClick={onToggleMobile}
                         hiddenFrom="md"
                         size="sm"
-                        aria-label={translations.admin.header.open_navigation}
+                        aria-label={t('layout.header.toggleSidebar')}
                     />
 
                     <Group
@@ -124,7 +126,7 @@ export default function AdminHeader({
                         <div className="hidden sm:block">
                             <TextField
                                 leftSection={<IconSearch size={16} />}
-                                placeholder={translations.admin.header.search}
+                                placeholder={t('layout.header.searchQuickly')}
                                 type="search"
                             />
                         </div>
@@ -134,17 +136,17 @@ export default function AdminHeader({
                         locale={locale}
                         options={localeOptions}
                         switchUrl={admin.routes.localeSwitch}
-                        label={translations.admin.header.language}
+                        label={t('layout.header.language')}
                     />
 
                     <Tooltip
-                        label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                        label={isFullscreen ? t('overlay.tooltip.exitFullscreen') : t('overlay.tooltip.enterFullscreen')}
                         position="bottom"
                         withArrow
                     >
                         <ActionIcon
                             variant="default"
-                            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                            aria-label={isFullscreen ? t('overlay.tooltip.exitFullscreen') : t('overlay.tooltip.enterFullscreen')}
                             size="lg"
                             flex="0 0 auto"
                             onClick={toggleFullscreen}
@@ -183,21 +185,21 @@ export default function AdminHeader({
                                 leftSection={<IconSettings size={16} />}
                                 onClick={() => router.post(admin.routes.settings)}
                             >
-                                {translations.admin.header.settings}
+                                {t('layout.header.settings')}
                             </Menu.Item>
 
                             <Menu.Item
                                 leftSection={<IconSunMoon size={16} />}
                                 onClick={() => router.post(admin.routes.appearance)}
                             >
-                                {translations.admin.header.appearance}
+                                {t('layout.header.appearance')}
                             </Menu.Item>
 
                             <Menu.Item
                                 leftSection={<IconShieldCheck size={16} />}
                                 onClick={() => router.post(admin.routes.security)}
                             >
-                                {translations.admin.header.security}
+                                {t('layout.header.security')}
                             </Menu.Item>
 
                             <Menu.Item
@@ -205,26 +207,22 @@ export default function AdminHeader({
                                 leftSection={<IconLogout size={16} />}
                                 onClick={open}
                             >
-                                {translations.admin.header.logout}
+                                {t('layout.header.logout')}
                             </Menu.Item>
                         </Menu.Dropdown>
                     </Menu>
                 </Group>
             </Group>
 
-            <Modal opened={opened} onClose={close} title="Logout" centered>
-                Are you sure you want to logout? You will be redirected to the login page.
-
-                <Group mt="lg" justify="flex-end">
-                    <AppButton onClick={close} variant="default">
-                        Cancel
-                    </AppButton>
-
-                    <AppButton onClick={() => router.post(admin.routes.logout)} color="red">
-                        Delete
-                    </AppButton>
-                </Group>
-            </Modal>
+            <ConfirmDialog
+                opened={opened}
+                title={t('overlay.modal.titleLogout')}
+                message={t('overlay.modal.messageLogout')}
+                onClose={close}
+                onConfirm={() => router.post(admin.routes.logout)}
+                cancelLabel={t('actions.cancel')}
+                confirmLabel={t('actions.confirm')}
+            />
         </>
     );
 }

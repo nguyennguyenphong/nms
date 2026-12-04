@@ -1,66 +1,51 @@
 
 import { router, usePage } from '@inertiajs/react';
-import { NavLink, ScrollArea, Stack, Text } from '@mantine/core';
-import {
-    IconActivity,
-    IconBell,
-    IconBook,
-    IconBuilding,
-    IconCalendarEvent,
-    IconCash,
-    IconCheck,
-    IconDashboard,
-    IconFileText,
-    IconFolder,
-    IconHeart,
-    IconList,
-    IconMail,
-    IconMenu2,
-    IconNews,
-    IconPhoto,
-    IconPlus,
-    IconPray,
-    IconSettings,
-    IconShield,
-    IconUsers,
-} from '@tabler/icons-react';
-import type { ComponentType } from 'react';
+import { NavLink, ScrollArea, Stack } from '@mantine/core';
 
 import type {
     AdminNavigationIcon,
     AdminNavigationItem,
 } from '@/shared/types/admin';
+import { Icon } from '@/shared/ui/icons/Icon';
+import { AppText } from '@/shared/ui/typography/AppText';
 
 interface AdminSidebarProps {
     onNavigate: () => void;
 }
 
-const navigationIcons: Record<
-    AdminNavigationIcon,
-    ComponentType<{ size?: number; stroke?: number }>
-> = {
-    activity: IconActivity,
-    bell: IconBell,
-    book: IconBook,
-    building: IconBuilding,
-    calendar: IconCalendarEvent,
-    cash: IconCash,
-    check: IconCheck,
-    dashboard: IconDashboard,
-    file: IconFileText,
-    folder: IconFolder,
-    heart: IconHeart,
-    list: IconList,
-    mail: IconMail,
-    media: IconPhoto,
-    menu: IconMenu2,
-    news: IconNews,
-    plus: IconPlus,
-    retreat: IconPray,
-    settings: IconSettings,
-    shield: IconShield,
-    users: IconUsers,
+const navigationIcons: Record<AdminNavigationIcon, string> = {
+    activity: 'activity',
+    bell: 'bell',
+    book: 'book',
+    building: 'building',
+    calendar: 'calendarEvent',
+    cash: 'cash',
+    check: 'check',
+    dashboard: 'dashboard',
+    file: 'fileText',
+    folder: 'folder',
+    heart: 'heart',
+    list: 'list',
+    mail: 'mail',
+    media: 'photo',
+    menu: 'menu2',
+    news: 'news',
+    plus: 'activity',
+    retreat: 'pray',
+    settings: 'settings',
+    shield: 'shield',
+    users: 'users',
 };
+
+function NavigationIcon({
+    name,
+    size = 18,
+}: {
+    name: AdminNavigationIcon;
+    size?: number;
+}) {
+    return <Icon name={navigationIcons[name] as never} size={size} />;
+}
 
 const navLinkStyles = {
     root: {
@@ -93,7 +78,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                 <Stack gap="md" py="xs">
                     {admin.navigation.map((group) => (
                         <Stack key={group.label} gap={4}>
-                            <Text
+                            <AppText
                                 size="xs"
                                 fw={700}
                                 c="dimmed"
@@ -103,33 +88,26 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                 className="tracking-wider"
                             >
                                 {group.label}
-                            </Text>
+                            </AppText>
 
                             {group.items.map((item) => {
-                                const Icon = navigationIcons[item.icon];
-
                                 if ('children' in item) {
                                     return (
                                         <NavLink
                                             key={item.label}
                                             label={item.label}
-                                            leftSection={<Icon size={18} />}
+                                            leftSection={<NavigationIcon name={item.icon} size={18} />}
                                             active={isNavigationItemActive(item)}
                                             defaultOpened={item.active}
                                             childrenOffset={24}
                                             styles={navLinkStyles}
                                         >
                                             {item.children.map((child) => {
-                                                const ChildIcon =
-                                                    navigationIcons[child.icon];
-
                                                 return (
                                                     <NavLink
                                                         key={child.label}
                                                         label={child.label}
-                                                        leftSection={
-                                                            <ChildIcon size={16} />
-                                                        }
+                                                        leftSection={<NavigationIcon name={child.icon} size={16} />}
                                                         active={child.active}
                                                         onClick={() =>
                                                             handleNavigate(child.href)
@@ -146,7 +124,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                     <NavLink
                                         key={item.label}
                                         label={item.label}
-                                        leftSection={<Icon size={18} />}
+                                        leftSection={<NavigationIcon name={item.icon} size={18} />}
                                         active={item.active}
                                         onClick={() => handleNavigate(item.href)}
                                         styles={navLinkStyles}

@@ -11,6 +11,7 @@ return [
         'password' => '密码',
         'password_confirmation' => '确认密码',
         'otp' => '验证码',
+        'search' => '搜索',
     ],
     'placeholders' => [
         'name' => '请输入名称...',

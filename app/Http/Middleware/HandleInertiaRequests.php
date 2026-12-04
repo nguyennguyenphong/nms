@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
             $routePatterns = $routePatterns === [] ? [$routeName] : $routePatterns;
 
             return [
-                'label' => trans('admin.navigation.items.'.$labelKey),
+                'label' => trans('admin.layout.sidebar.'.$labelKey),
                 'href' => route($routeName),
                 'icon' => $icon,
                 'active' => $request->routeIs(...$routePatterns),
@@ -62,14 +62,14 @@ class HandleInertiaRequests extends Middleware
             array $routePatterns
         ) use ($request): array {
             return [
-                'label' => trans('admin.navigation.items.'.$labelKey),
+                'label' => trans('admin.layout.sidebar.'.$labelKey),
                 'icon' => $icon,
                 'active' => $request->routeIs(...$routePatterns),
                 'children' => $children,
             ];
         };
         $navigationGroup = static fn (string $labelKey, array $items): array => [
-            'label' => trans('admin.navigation.groups.'.$labelKey),
+            'label' => trans('admin.layout.sidebar.'.$labelKey),
             'items' => $items,
         ];
 
@@ -79,7 +79,7 @@ class HandleInertiaRequests extends Middleware
             'localeOptions' => collect(config('app.locales', []))
                 ->map(fn (string $label, string $locale) => [
                     'value' => $locale,
-                    'label' => $label,
+                    'label' => trans($label),
                 ])
                 ->values()
                 ->all(),
@@ -95,86 +95,86 @@ class HandleInertiaRequests extends Middleware
                     $navigationGroup('workspace', [
                         $navigationLink('overview', 'admin.dashboard.index', 'dashboard', ['admin.dashboard.*']),
                     ]),
-                    $navigationGroup('dharma_education', [
-                        $navigationMenu('events_title', 'calendar', [
-                            $navigationLink('events_list', 'admin.temple-event.index', 'list', ['admin.temple-event.index', 'admin.temple-event.detail']),
-                            $navigationLink('events_create', 'admin.temple-event.create', 'plus'),
-                            $navigationLink('event_categories', 'admin.temple-event-category.index', 'folder', ['admin.temple-event-category.*']),
+                    $navigationGroup('dharmaEducation', [
+                        $navigationMenu('eventsTitle', 'calendar', [
+                            $navigationLink('eventsList', 'admin.temple-event.index', 'list', ['admin.temple-event.index', 'admin.temple-event.detail']),
+                            $navigationLink('eventsCreate', 'admin.temple-event.create', 'plus'),
+                            $navigationLink('eventCategories', 'admin.temple-event-category.index', 'folder', ['admin.temple-event-category.*']),
                         ], ['admin.temple-event.*', 'admin.temple-event-category.*']),
-                        $navigationMenu('retreats_title', 'retreat', [
-                            $navigationLink('retreats_list', 'admin.retreat.index', 'list', ['admin.retreat.index', 'admin.retreat.list', 'admin.retreat.edit', 'admin.retreat.detail']),
-                            $navigationLink('retreats_create', 'admin.retreat.create', 'plus'),
-                            $navigationLink('retreat_categories', 'admin.retreat-category.index', 'folder', ['admin.retreat-category.*']),
+                        $navigationMenu('retreatsTitle', 'retreat', [
+                            $navigationLink('retreatsList', 'admin.retreat.index', 'list', ['admin.retreat.index', 'admin.retreat.list', 'admin.retreat.edit', 'admin.retreat.detail']),
+                            $navigationLink('retreatsCreate', 'admin.retreat.create', 'plus'),
+                            $navigationLink('retreatsCategories', 'admin.retreat-category.index', 'folder', ['admin.retreat-category.*']),
                         ], ['admin.retreat.*', 'admin.retreat-category.*']),
-                        $navigationMenu('dharma_voices_title', 'activity', [
-                            $navigationLink('dharma_voices_list', 'admin.dharma-voice.index', 'list', ['admin.dharma-voice.index', 'admin.dharma-voice.edit', 'admin.dharma-voice.show']),
-                            $navigationLink('dharma_voices_create', 'admin.dharma-voice.create', 'plus'),
-                            $navigationLink('dharma_voice_categories', 'admin.dharma-voice-category.list', 'folder', ['admin.dharma-voice-category.*']),
+                        $navigationMenu('dharmaVoicesTitle', 'activity', [
+                            $navigationLink('dharmaVoicesList', 'admin.dharma-voice.index', 'list', ['admin.dharma-voice.index', 'admin.dharma-voice.edit', 'admin.dharma-voice.show']),
+                            $navigationLink('dharmaVoicesCreate', 'admin.dharma-voice.create', 'plus'),
+                            $navigationLink('dharmaVoicesCategories', 'admin.dharma-voice-category.list', 'folder', ['admin.dharma-voice-category.*']),
                         ], ['admin.dharma-voice.*', 'admin.dharma-voice-category.*']),
-                        $navigationMenu('scriptures_title', 'book', [
-                            $navigationLink('scriptures_list', 'admin.temple-scripture.index', 'list', ['admin.temple-scripture.index', 'admin.temple-scripture.detail']),
-                            $navigationLink('scriptures_create', 'admin.temple-scripture.create', 'plus'),
-                            $navigationLink('scripture_categories', 'admin.temple-scripture-category.index', 'folder', ['admin.temple-scripture-category.*']),
+                        $navigationMenu('scripturesTitle', 'book', [
+                            $navigationLink('scripturesList', 'admin.temple-scripture.index', 'list', ['admin.temple-scripture.index', 'admin.temple-scripture.detail']),
+                            $navigationLink('scripturesCreate', 'admin.temple-scripture.create', 'plus'),
+                            $navigationLink('scripturesCategories', 'admin.temple-scripture-category.index', 'folder', ['admin.temple-scripture-category.*']),
                         ], ['admin.temple-scripture.*', 'admin.temple-scripture-category.*']),
                     ]),
-                    $navigationGroup('merit_charity', [
-                        $navigationMenu('donations_title', 'heart', [
-                            $navigationLink('donations_list', 'admin.donation.index', 'list', ['admin.donation.index', 'admin.donation.detail']),
-                            $navigationLink('donations_create', 'admin.donation.create', 'plus'),
+                    $navigationGroup('meritCharity', [
+                        $navigationMenu('donationsTitle', 'heart', [
+                            $navigationLink('donationsList', 'admin.donation.index', 'list', ['admin.donation.index', 'admin.donation.detail']),
+                            $navigationLink('donationsCreate', 'admin.donation.create', 'plus'),
                         ], ['admin.donation.*']),
-                        $navigationMenu('donation_funds_title', 'cash', [
-                            $navigationLink('donation_funds_list', 'admin.donation-fund.index', 'folder', ['admin.donation-fund.index', 'admin.donation-fund.detail']),
-                            $navigationLink('donation_funds_create', 'admin.donation-fund.create', 'plus'),
+                        $navigationMenu('donationFundsTitle', 'cash', [
+                            $navigationLink('donationFundsList', 'admin.donation-fund.index', 'folder', ['admin.donation-fund.index', 'admin.donation-fund.detail']),
+                            $navigationLink('donationFundsCreate', 'admin.donation-fund.create', 'plus'),
                         ], ['admin.donation-fund.*']),
-                        $navigationMenu('charity_activities_title', 'heart', [
-                            $navigationLink('charity_activities_list', 'admin.charity-activity.index', 'list', ['admin.charity-activity.index', 'admin.charity-activity.detail']),
-                            $navigationLink('charity_activities_create', 'admin.charity-activity.create', 'plus'),
+                        $navigationMenu('charityActivitiesTitle', 'heart', [
+                            $navigationLink('charityActivitiesList', 'admin.charity-activity.index', 'list', ['admin.charity-activity.index', 'admin.charity-activity.detail']),
+                            $navigationLink('charityActivitiesCreate', 'admin.charity-activity.create', 'plus'),
                         ], ['admin.charity-activity.*']),
                     ]),
-                    $navigationGroup('media_news', [
-                        $navigationMenu('news_title', 'news', [
-                            $navigationLink('news_list', 'admin.temple-news.index', 'list', ['admin.temple-news.index', 'admin.temple-news.detail']),
-                            $navigationLink('news_create', 'admin.temple-news.create', 'plus'),
-                            $navigationLink('news_categories', 'admin.temple-news-category.index', 'folder', ['admin.temple-news-category.*']),
+                    $navigationGroup('mediaNews', [
+                        $navigationMenu('newsTitle', 'news', [
+                            $navigationLink('newsList', 'admin.temple-news.index', 'list', ['admin.temple-news.index', 'admin.temple-news.detail']),
+                            $navigationLink('newsCreate', 'admin.temple-news.create', 'plus'),
+                            $navigationLink('newsCategories', 'admin.temple-news-category.index', 'folder', ['admin.temple-news-category.*']),
                         ], ['admin.temple-news.*', 'admin.temple-news-category.*']),
-                        $navigationMenu('media_title', 'media', [
-                            $navigationLink('gallery_categories', 'admin.temple-gallery-category.index', 'folder', ['admin.temple-gallery-category.*']),
-                            $navigationLink('galleries', 'admin.temple-gallery.index', 'list', ['admin.temple-gallery.index', 'admin.temple-gallery.detail', 'admin.temple-gallery.show']),
-                            $navigationLink('gallery_create', 'admin.temple-gallery.create', 'plus'),
+                        $navigationMenu('mediaTitle', 'media', [
+                            $navigationLink('galleryCategories', 'admin.temple-gallery-category.index', 'folder', ['admin.temple-gallery-category.*']),
+                            $navigationLink('galleryList', 'admin.temple-gallery.index', 'list', ['admin.temple-gallery.index', 'admin.temple-gallery.detail', 'admin.temple-gallery.show']),
+                            $navigationLink('galleryCreate', 'admin.temple-gallery.create', 'plus'),
                         ], ['admin.temple-gallery.*', 'admin.temple-gallery-category.*']),
-                        $navigationMenu('notifications_title', 'bell', [
-                            $navigationLink('notifications_list', 'admin.temple-notification-campaign.index', 'list', ['admin.temple-notification-campaign.index', 'admin.temple-notification-campaign.detail']),
-                            $navigationLink('notifications_create', 'admin.temple-notification-campaign.create', 'plus'),
-                            $navigationLink('notification_categories', 'admin.temple-notification-category.index', 'folder', ['admin.temple-notification-category.*']),
-                            $navigationLink('notification_templates', 'admin.temple-notification-template.index', 'file', ['admin.temple-notification-template.*']),
+                        $navigationMenu('notificationsTitle', 'bell', [
+                            $navigationLink('notificationsList', 'admin.temple-notification-campaign.index', 'list', ['admin.temple-notification-campaign.index', 'admin.temple-notification-campaign.detail']),
+                            $navigationLink('notificationsCreate', 'admin.temple-notification-campaign.create', 'plus'),
+                            $navigationLink('notificationsCategories', 'admin.temple-notification-category.index', 'folder', ['admin.temple-notification-category.*']),
+                            $navigationLink('notificationsTemplates', 'admin.temple-notification-template.index', 'file', ['admin.temple-notification-template.*']),
                         ], ['admin.temple-notification-campaign.*', 'admin.temple-notification-category.*', 'admin.temple-notification-template.*']),
                     ]),
-                    $navigationGroup('temple_community', [
-                        $navigationLink('temple_information', 'admin.temple-info.index', 'building', ['admin.temple-info.*']),
+                    $navigationGroup('templeCommunity', [
+                        $navigationLink('templeInformation', 'admin.temple-info.index', 'building', ['admin.temple-info.*']),
                         $navigationLink('monastics', 'admin.monastic.index', 'users', ['admin.monastic.*']),
-                        $navigationMenu('abbots_title', 'users', [
-                            $navigationLink('abbots_list', 'admin.temple-abbot.index', 'list', ['admin.temple-abbot.index', 'admin.temple-abbot.edit', 'admin.temple-abbot.show']),
-                            $navigationLink('abbots_create', 'admin.temple-abbot.create', 'plus'),
+                        $navigationMenu('abbotsTitle', 'users', [
+                            $navigationLink('abbotsList', 'admin.temple-abbot.index', 'list', ['admin.temple-abbot.index', 'admin.temple-abbot.edit', 'admin.temple-abbot.show']),
+                            $navigationLink('abbotsCreate', 'admin.temple-abbot.create', 'plus'),
                         ], ['admin.temple-abbot.*']),
-                        $navigationLink('temple_rules', 'admin.rules.index', 'check', ['admin.rules.*']),
+                        $navigationLink('templeRules', 'admin.rules.index', 'check', ['admin.rules.*']),
                         $navigationLink('buddhists', 'admin.buddhist.index', 'users', ['admin.buddhist.*']),
-                        $navigationLink('email_subscribers', 'admin.email-subscriber.index', 'mail', ['admin.email-subscriber.*']),
+                        $navigationLink('emailSubscribers', 'admin.email-subscriber.index', 'mail', ['admin.email-subscriber.*']),
                     ]),
-                    $navigationGroup('system_management', [
-                        $navigationMenu('users_title', 'users', [
-                            $navigationLink('users_list', 'admin.user.list', 'list', ['admin.user.list', 'admin.user.edit']),
-                            $navigationLink('users_create', 'admin.user.create', 'plus'),
-                            $navigationLink('user_permissions', 'admin.user.gant', 'shield', ['admin.user.gant']),
+                    $navigationGroup('systemManagement', [
+                        $navigationMenu('usersTitle', 'users', [
+                            $navigationLink('usersList', 'admin.user.list', 'list', ['admin.user.list', 'admin.user.edit']),
+                            $navigationLink('usersCreate', 'admin.user.create', 'plus'),
+                            $navigationLink('userPermissions', 'admin.user.gant', 'shield', ['admin.user.gant']),
                         ], ['admin.user.*']),
-                        $navigationMenu('logs_title', 'activity', [
-                            $navigationLink('activity_logs', 'admin.activity-log.index', 'list', ['admin.activity-log.*']),
-                            $navigationLink('security_logs', 'admin.security-log.list', 'shield', ['admin.security-log.*']),
+                        $navigationMenu('logsTitle', 'activity', [
+                            $navigationLink('activityLogs', 'admin.activity-log.index', 'list', ['admin.activity-log.*']),
+                            $navigationLink('securityLogs', 'admin.security-log.list', 'shield', ['admin.security-log.*']),
                         ], ['admin.activity-log.*', 'admin.security-log.*']),
-                        $navigationMenu('settings_title', 'settings', [
-                            $navigationLink('general_settings', 'admin.setting.index', 'settings', ['admin.setting.*']),
-                            $navigationLink('policy_terms', 'admin.policy-term.index', 'file', ['admin.policy-term.*']),
-                            $navigationLink('export_templates', 'admin.template-export.list', 'file', ['admin.template-export.*']),
-                            $navigationLink('menu_configuration', 'admin.temple-menu.list', 'menu', ['admin.temple-menu.*']),
+                        $navigationMenu('settingsTitle', 'settings', [
+                            $navigationLink('generalSettings', 'admin.setting.index', 'settings', ['admin.setting.*']),
+                            $navigationLink('policyTerms', 'admin.policy-term.index', 'file', ['admin.policy-term.*']),
+                            $navigationLink('exportTemplates', 'admin.template-export.list', 'file', ['admin.template-export.*']),
+                            $navigationLink('menuConfiguration', 'admin.temple-menu.list', 'menu', ['admin.temple-menu.*']),
                         ], ['admin.setting.*', 'admin.policy-term.*', 'admin.template-export.*', 'admin.temple-menu.*']),
                     ]),
                 ],

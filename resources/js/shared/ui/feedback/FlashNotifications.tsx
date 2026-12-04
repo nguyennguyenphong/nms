@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { useEffect, useRef } from 'react';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
+import { useTranslation } from '@/shared/i18n';
 
 const notificationColors: Record<string, string> = {
     danger: 'red',
@@ -13,10 +14,11 @@ const notificationColors: Record<string, string> = {
 };
 
 export default function FlashNotifications() {
-    const { flash, translations } = usePage().props;
+    const { flash } = usePage().props;
+    const { t } = useTranslation();
     const lastToast = useRef<AdminSharedProps['flash']['toast']>(null);
-    const successTitle = translations.admin.notifications.success;
-    const defaultTitle = translations.admin.notifications.default;
+    const successTitle = t('admin.notifications.success');
+    const defaultTitle = t('admin.notifications.default');
 
     useEffect(() => {
         const toast = flash.toast;

@@ -73,6 +73,7 @@ export interface AdminTranslations {
             password: string;
             password_confirmation: string;
             otp: string;
+            search: string;
         };
         placeholders: {
             name: string;
@@ -117,5 +118,30 @@ export interface AdminTranslations {
         edit: string;
         delete: string;
         detail: string;
+    };
+    layout: {
+        header: {
+            admin: string;
+            toggleSidebar: string;
+            searchQuickly: string;
+            language: string;
+            settings: string;
+            appearance: string;
+            security: string;
+            logout: string;
+            vietnamese: string;
+            english: string;
+            chinese: string;
+        };
+    };
+    overlay: {
+        tooltip: {
+            exitFullscreen: string;
+            enterFullscreen: string;
+        };
+        modal: {
+            titleLogout: string;
+            messageLogout: string;
+        };
     };
 }
