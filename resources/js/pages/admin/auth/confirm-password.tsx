@@ -1,11 +1,12 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { PasswordInput, Stack } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { useTranslation } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/icons/Icon';
+import PasswordField from '@/shared/ui/forms/PasswordField';
 
 export default function ConfirmPasswordPage() {
     const { t } = useTranslation();
@@ -30,7 +31,7 @@ export default function ConfirmPasswordPage() {
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <div className="grid gap-4">
-                        <PasswordInput
+                        <PasswordField
                             label={t("input.labels.confirmPasswordNewPasswordAgain")}
                             placeholder={t("input.placeholders.confirmPasswordNewPasswordAgain")}
                             autoComplete="new-password"
@@ -41,7 +42,7 @@ export default function ConfirmPasswordPage() {
                             onChange={(event) => form.setData('password', event.currentTarget.value)}
                         />
 
-                        <PasswordInput
+                        <PasswordField
                             label={t("input.labels.confirmPasswordNewPassword")}
                             placeholder={t("input.placeholders.confirmPasswordNewPassword")}
                             autoComplete="new-password"
