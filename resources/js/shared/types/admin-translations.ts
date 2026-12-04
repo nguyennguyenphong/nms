@@ -3,6 +3,14 @@
 export interface AdminTranslations {
     actions: {
         login: string;
+        backToLogin: string;
+        sendOtp: string;
+        changeEmail: string;
+        resendOtp: string;
+        confirmOtp: string;
+        save: string;
+        cancel: string;
+        confirm: string;
     };
     input: {
         labels: {
@@ -11,24 +19,16 @@ export interface AdminTranslations {
             search: string;
             rememberMe: string;
             forgotPassword: string;
+            otp: string;
+            confirmPasswordNewPassword: string;
+            confirmPasswordNewPasswordAgain: string;
         };
         placeholders: {
             email: string;
             password: string;
-        };
-        validation: {
-            emailNotFound: string;
-            accountLocked: string;
-            passwordIncorrect: string;
-            accountInactive: string;
-            accessDenied: string;
-            loginFailed: string;
-            otpNotFound: string;
-            otpExpired: string;
-            tooManyAttempts: string;
-            otpIncorrect: string;
-            verifyOtpBeforeResetPassword: string;
-            rateLimited: string;
+            otp: string;
+            confirmPasswordNewPassword: string;
+            confirmPasswordNewPasswordAgain: string;
         };
     };
     layout: {
@@ -116,7 +116,30 @@ export interface AdminTranslations {
         auth: {
             loginTitle: string;
             loginDescription: string;
+            forgotPasswordTitle: string;
+            forgotPasswordDescription: string;
+            verifyOtpTitle: string;
+            verifyOtpDescription: string;
+            confirmPasswordTitle: string;
+            confirmPasswordDescription: string;
         };
+    };
+    messages: {
+        sessionExpired: string;
+        success: string;
+        generic: string;
+        ifEmailBelongToAdmin: string;
+        pleaseEnterEmail: string;
+        verifyOtpSuccess: string;
+        doItAgain: string;
+        changePasswordSuccess: string;
+    };
+    notifications: {
+        success: string;
+        warning: string;
+        error: string;
+        info: string;
+        default: string;
     };
     overlay: {
         tooltip: {
@@ -133,5 +156,19 @@ export interface AdminTranslations {
         active: string;
         hidden: string;
         deleted: string;
+    };
+    validation: {
+        emailNotFound: string;
+        accountLocked: string;
+        passwordIncorrect: string;
+        accountInactive: string;
+        accessDenied: string;
+        loginFailed: string;
+        otpNotFound: string;
+        otpExpired: string;
+        tooManyAttempts: string;
+        otpIncorrect: string;
+        verifyOtpBeforeResetPassword: string;
+        rateLimited: string;
     };
 }

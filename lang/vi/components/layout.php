@@ -85,5 +85,11 @@ return [
     'auth' => [
         'loginTitle' => 'Đăng nhập Quản trị',
         'loginDescription' => 'Vui lòng nhập thông tin đăng nhập để truy cập trang quản trị.',
+        'forgotPasswordTitle' => 'Quên mật khẩu',
+        'forgotPasswordDescription' => 'Vui lòng nhập địa chỉ email của bạn để nhận liên kết đặt lại mật khẩu.',
+        'verifyOtpTitle' => 'Xác thực OTP',
+        'verifyOtpDescription' => 'Vui lòng nhập mã OTP được gửi đến địa chỉ email của bạn: :email.',
+        'confirmPasswordTitle' => 'Xác nhận mật khẩu',
+        'confirmPasswordDescription' => 'Vui lòng xác nhận mật khẩu của bạn trước khi tiếp tục.',
     ],
 ];

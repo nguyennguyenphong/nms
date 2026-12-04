@@ -85,5 +85,11 @@ return [
     'auth' => [
         'loginTitle' => 'Admin Login',
         'loginDescription' => 'Please enter your credentials to access the admin panel.',
+        'forgotPasswordTitle' => 'Forgot Password',
+        'forgotPasswordDescription' => 'Enter your email address to receive a password reset link.',
+        'verifyOtpTitle' => 'Verify OTP',
+        'verifyOtpDescription' => 'Please enter the OTP sent to your email address: :email.',
+        'confirmPasswordTitle' => 'Confirm Password',
+        'confirmPasswordDescription' => 'Please confirm your password before continuing.',
     ],
 ];

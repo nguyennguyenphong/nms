@@ -90,7 +90,7 @@ export default function AdminHeader({
                         className="cursor-pointer"
                     >
                         <Image
-                            src="/images/logo.svg"
+                            src="/assets/images/logo.jpg"
                             alt="NMS Logo"
                             w={36}
                             h={36}

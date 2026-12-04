@@ -1,19 +1,20 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { Group, Stack } from '@mantine/core';
-import { IconArrowLeft, IconRefresh, IconShieldCheck } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
+import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from '@/shared/i18n';
 
 interface VerifyOtpPageProps {
     email: string;
 }
 
 export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
-    const { admin, translations } = usePage().props;
-    const { verify_otp: verifyOtp } = translations.admin;
+    const { t } = useTranslation();
+    const { admin } = usePage().props;
     const form = useForm({ otp: '' });
     const resendForm = useForm({});
 
@@ -28,18 +29,18 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
 
     return (
         <AuthPageLayout
-            eyebrow={verifyOtp.eyebrow}
-            title={verifyOtp.title}
-            description={verifyOtp.description.replace(':email', email)}
+            title={t("layout.auth.verifyOtpTitle")}
+            description={t("layout.auth.verifyOtpDescription").replace(':email', email)}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label={verifyOtp.code}
-                        placeholder="000000"
+                        label={t("input.labels.otp")}
+                        placeholder={t("input.placeholders.otp")}
                         inputMode="numeric"
                         autoComplete="one-time-code"
                         maxLength={6}
+                        minLength={6}
                         autoFocus
                         required
                         value={form.data.otp}
@@ -52,17 +53,17 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                             className="flex items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
                             href={admin.routes.authForgotPassword}
                         >
-                            <IconArrowLeft size={16} />
-                            {verifyOtp.change_email}
+                            <Icon name="arrowLeft" size={16} />
+                            {t("actions.changeEmail")}
                         </Link>
                         <AppButton
                             type="button"
                             variant="subtle"
                             loading={resendForm.processing}
-                            leftSection={<IconRefresh size={15} />}
+                            leftSection={<Icon name="refresh" size={15} />}
                             onClick={resendOtp}
                         >
-                            {verifyOtp.resend}
+                            {t("actions.resendOtp")}
                         </AppButton>
                     </Group>
 
@@ -70,9 +71,9 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                         type="submit"
                         fullWidth
                         loading={form.processing}
-                        rightSection={<IconShieldCheck size={18} />}
+                        rightSection={<Icon name="shieldCheck" size={18} />}
                     >
-                        {verifyOtp.confirm}
+                        {t("actions.confirmOtp")}
                     </AppButton>
                 </Stack>
             </form>

@@ -85,5 +85,11 @@ return [
     'auth' => [
         'loginTitle' => '管理员登录',
         'loginDescription' => '请输入您的账号信息以访问管理后台。',
+        'forgotPasswordTitle' => '忘记密码',
+        'forgotPasswordDescription' => '请输入您的电子邮件地址以接收密码重置链接。',
+        'verifyOtpTitle' => '验证一次性密码',
+        'verifyOtpDescription' => '请输入发送到您电子邮件地址的 OTP：:email。',
+        'confirmPasswordTitle' => '确认密码',
+        'confirmPasswordDescription' => '请在继续之前确认您的密码。',
     ],
 ];

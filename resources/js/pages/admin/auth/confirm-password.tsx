@@ -1,14 +1,15 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { PasswordInput, Stack } from '@mantine/core';
-import { IconArrowLeft, IconLockCheck } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
+import { useTranslation } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function ConfirmPasswordPage() {
-    const { admin, translations } = usePage().props;;
-    const { confirm_password: confirmPassword } = translations.admin;
+    const { t } = useTranslation();
+    const { admin } = usePage().props;;
     const form = useForm({
         password: '',
         password_confirmation: '',
@@ -23,15 +24,15 @@ export default function ConfirmPasswordPage() {
 
     return (
         <AuthPageLayout
-            eyebrow={confirmPassword.eyebrow}
-            title={confirmPassword.title}
-            description={confirmPassword.description}
+            title={t("layout.auth.confirmPasswordTitle")}
+            description={t("layout.auth.confirmPasswordDescription")}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <div className="grid gap-4">
                         <PasswordInput
-                            label={confirmPassword.new_password}
+                            label={t("input.labels.confirmPasswordNewPasswordAgain")}
+                            placeholder={t("input.placeholders.confirmPasswordNewPasswordAgain")}
                             autoComplete="new-password"
                             minLength={8}
                             required
@@ -41,7 +42,8 @@ export default function ConfirmPasswordPage() {
                         />
 
                         <PasswordInput
-                            label={confirmPassword.confirm_new_password}
+                            label={t("input.labels.confirmPasswordNewPassword")}
+                            placeholder={t("input.placeholders.confirmPasswordNewPassword")}
                             autoComplete="new-password"
                             minLength={8}
                             required
@@ -55,17 +57,17 @@ export default function ConfirmPasswordPage() {
                         className="flex w-fit items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
                         href={admin.routes.authLogin}
                     >
-                        <IconArrowLeft size={16} />
-                        {confirmPassword.back_to_login}
+                        <Icon name="arrowLeft" size={16} />
+                        {t("actions.backToLogin")}
                     </Link>
 
                     <AppButton
                         type="submit"
                         fullWidth
                         loading={form.processing}
-                        rightSection={<IconLockCheck size={18} />}
+                        rightSection={<Icon name="lockCheck" size={18} />}
                     >
-                        {confirmPassword.save}
+                        {t("actions.save")}
                     </AppButton>
                 </Stack>
             </form>

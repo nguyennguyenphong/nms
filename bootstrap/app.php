@@ -73,8 +73,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return back()->with('toast', [
                     'type' => 'warning',
                     'message' => $request->routeIs('admin.auth.login.post')
-                        ? __('admin.input.validation.rateLimited')
-                        : __('admin.input.validation.rateLimited'),
+                        ? __('admin.validation.rateLimited')
+                        : __('admin.validation.rateLimited'),
                 ]);
             }
 

@@ -25,9 +25,9 @@ class AuthController extends Controller
             if (auth()->guard('admin')->check()) {
                 $this->authService->logout();
             }
-            session()->flash('toast', [
+            session()->with([
                 'type' => 'warning',
-                'message' => __('admin.login.session_expired'),
+                'message' => __('admin.messages.sessionExpired'),
             ]);
         }
 
@@ -46,21 +46,21 @@ class AuthController extends Controller
                 $request->boolean('remember')
             );
 
-            return redirect()->intended($redirectUrl)->with('toast', [
+            return redirect()->intended($redirectUrl)->with([
                 'type' => 'success',
-                'message' => __('admin.login.toast.success'),
+                'message' => __('admin.messages.success'),
             ]);
         } catch (Exception $e) {
             if ($e instanceof ValidationException) {
-                return back()->withInput()->withErrors($e->errors())->with('toast', [
+                return back()->withInput()->withErrors($e->errors())->with([
                     'type' => 'error',
                     'message' => collect($e->errors())->flatten()->first(),
                 ]);
             }
 
-            return back()->withInput()->with('toast', [
+            return back()->withInput()->with([
                 'type' => 'error',
-                'message' => __('admin.login.errors.generic'),
+                'message' => __('admin.messages.generic'),
             ]);
         }
     }
@@ -74,9 +74,9 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
         $request->session()->put('locale', $locale);
 
-        return redirect()->route('admin.auth.login')->with('toast', [
+        return redirect()->route('admin.auth.login')->with([
             'type' => 'success',
-            'message' => __('admin.header.logout_success'),
+            'message' => __('admin.messages.success'),
         ]);
     }
 
@@ -91,18 +91,18 @@ class AuthController extends Controller
             $request->string('email')->toString()
         );
 
-        return redirect()->route('admin.auth.verifyOtp')->with('toast', [
+        return redirect()->route('admin.auth.verifyOtp')->with([
             'type' => 'success',
-            'message' => 'Nếu email thuộc tài khoản quản trị, mã xác thực sẽ được gửi đến địa chỉ đó.',
+            'message' => __('admin.messages.ifEmailBelongToAdmin'),
         ]);
     }
 
     public function verifyOtp()
     {
         if (! session('admin_reset_email')) {
-            return redirect()->route('admin.auth.forgotPassword')->with('toast', [
+            return redirect()->route('admin.auth.forgotPassword')->with([
                 'type' => 'error',
-                'message' => 'Vui lòng nhập email khôi phục mật khẩu trước.',
+                'message' => __('admin.messages.pleaseEnterEmail'),
             ]);
         }
 
@@ -115,26 +115,26 @@ class AuthController extends Controller
     {
         $email = session('admin_reset_email');
         if (! $email) {
-            return redirect()->route('admin.auth.forgotPassword')->with('toast', [
+            return redirect()->route('admin.auth.forgotPassword')->with([
                 'type' => 'error',
-                'message' => 'Vui lòng nhập email khôi phục mật khẩu trước.',
+                'message' => __('admin.messages.pleaseEnterEmail'),
             ]);
         }
 
         $this->authService->verifyOtp($email, $request->string('otp')->toString());
 
-        return redirect()->route('admin.auth.confirmPassword')->with('toast', [
+        return redirect()->route('admin.auth.confirmPassword')->with([
             'type' => 'success',
-            'message' => 'Mã OTP chính xác. Vui lòng đặt mật khẩu mới.',
+            'message' => __('admin.messages.verifyOtpSuccess'),
         ]);
     }
 
     public function confirmPassword()
     {
         if (! $this->authService->canResetPassword()) {
-            return redirect()->route('admin.auth.forgotPassword')->with('toast', [
+            return redirect()->route('admin.auth.forgotPassword')->with([
                 'type' => 'error',
-                'message' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
+                'message' => __('admin.messages.doItAgain'),
             ]);
         }
 
@@ -145,17 +145,17 @@ class AuthController extends Controller
     {
         $email = session('admin_reset_email');
         if (! $email || ! $this->authService->canResetPassword()) {
-            return redirect()->route('admin.auth.forgotPassword')->with('toast', [
+            return redirect()->route('admin.auth.forgotPassword')->with([
                 'type' => 'error',
-                'message' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
+                'message' => __('admin.messages.doItAgain'),
             ]);
         }
 
         $this->authService->resetPassword($email, $request->string('password')->toString());
 
-        return redirect()->route('admin.auth.login')->with('toast', [
+        return redirect()->route('admin.auth.login')->with([
             'type' => 'success',
-            'message' => 'Đổi mật khẩu thành công. Vui lòng đăng nhập với mật khẩu mới.',
+            'message' => __('admin.messages.changePasswordSuccess'),
         ]);
     }
 
@@ -163,17 +163,17 @@ class AuthController extends Controller
     {
         $email = session('admin_reset_email');
         if (! $email) {
-            return redirect()->route('admin.auth.forgotPassword')->with('toast', [
+            return redirect()->route('admin.auth.forgotPassword')->with([
                 'type' => 'error',
-                'message' => 'Vui lòng nhập email khôi phục mật khẩu trước.',
+                'message' => __('admin.messages.pleaseEnterEmail'),
             ]);
         }
 
         $this->authService->sendPasswordResetOtp($email);
 
-        return back()->with('toast', [
+        return back()->with([
             'type' => 'success',
-            'message' => 'Nếu email thuộc tài khoản quản trị, mã xác thực mới sẽ được gửi đến địa chỉ đó.',
+            'message' => __('admin.messages.resendOtpSuccess'),
         ]);
     }
 }

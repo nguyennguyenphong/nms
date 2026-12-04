@@ -22,7 +22,7 @@ class AdminAuthService
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => __('admin.input.validation.emailNotFound'),
+                'email' => __('admin.validation.emailNotFound'),
             ]);
         }
 
@@ -30,7 +30,7 @@ class AdminAuthService
         if ($user->locked_until && $user->locked_until->isFuture()) {
             $diff = $user->locked_until->diffInMinutes(now());
             throw ValidationException::withMessages([
-                'email' => __('admin.input.validation.accountLocked', ['minutes' => $diff]),
+                'email' => __('admin.validation.accountLocked', ['minutes' => $diff]),
             ]);
         }
 
@@ -43,26 +43,26 @@ class AdminAuthService
                     'locked_until' => now()->addMinutes(15),
                 ]);
                 throw ValidationException::withMessages([
-                    'email' => __('admin.input.validation.accountLocked', ['minutes' => 15]),
+                    'email' => __('admin.validation.accountLocked', ['minutes' => 15]),
                 ]);
             }
 
             throw ValidationException::withMessages([
-                'password' => __('admin.input.validation.passwordIncorrect'),
+                'password' => __('admin.validation.passwordIncorrect'),
             ]);
         }
 
         // Check status
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => __('admin.input.validation.accountInactive'),
+                'email' => __('admin.validation.accountInactive'),
             ]);
         }
 
         // Check role
         if (! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'email' => __('admin.input.validation.accessDenied'),
+                'email' => __('admin.validation.accessDenied'),
             ]);
         }
 
@@ -72,7 +72,7 @@ class AdminAuthService
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([
-                'email' => __('admin.input.validation.loginFailed'),
+                'email' => __('admin.validation.loginFailed'),
             ]);
         }
 
@@ -135,20 +135,20 @@ class AdminAuthService
 
         if (! $data) {
             throw ValidationException::withMessages([
-                'otp' => __('admin.input.validation.otpNotFound'),
+                'otp' => __('admin.validation.otpNotFound'),
             ]);
         }
 
         if (now()->timestamp >= $data['expires_at']) {
             Cache::forget($cacheKey);
             throw ValidationException::withMessages([
-                'otp' => __('admin.input.validation.otpExpired'),
+                'otp' => __('admin.validation.otpExpired'),
             ]);
         }
 
         if ($data['attempts'] >= 5) {
             throw ValidationException::withMessages([
-                'otp' => __('admin.input.validation.tooManyAttempts'),
+                'otp' => __('admin.validation.tooManyAttempts'),
             ]);
         }
 
@@ -156,7 +156,7 @@ class AdminAuthService
             $data['attempts']++;
             Cache::put($cacheKey, $data, now()->addMinutes(5));
             throw ValidationException::withMessages([
-                'otp' => __('admin.input.validation.otpIncorrect'),
+                'otp' => __('admin.validation.otpIncorrect'),
             ]);
         }
 
@@ -198,7 +198,7 @@ class AdminAuthService
     {
         if (! $this->canResetPassword()) {
             throw ValidationException::withMessages([
-                'password' => __('admin.input.validation.verifyOtpBeforeResetPassword'),
+                'password' => __('admin.validation.verifyOtpBeforeResetPassword'),
             ]);
         }
 
@@ -206,7 +206,7 @@ class AdminAuthService
 
         if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'password' => __('admin.input.validation.accountInactive'),
+                'password' => __('admin.validation.accountInactive'),
             ]);
         }
 

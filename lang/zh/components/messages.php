@@ -1,0 +1,12 @@
+<?php
+
+return [
+    'sessionExpired' => '您的会话已过期，请重新登录。',
+    'success' => '操作成功完成。',
+    'generic' => '发生错误，请稍后再试。',
+    'ifEmailBelongToAdmin' => '如果该邮箱属于管理员账号，验证码将发送至该地址。',
+    'pleaseEnterEmail' => '请先输入用于找回密码的电子邮箱。',
+    'verifyOtpSuccess' => '验证码正确，请设置新密码。',
+    'doItAgain' => '请重新进行密码找回流程。',
+    'changePasswordSuccess' => '密码修改成功，请使用新密码登录。',
+];

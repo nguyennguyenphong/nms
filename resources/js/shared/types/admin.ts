@@ -87,9 +87,7 @@ export interface AdminSharedProps extends Record<string, unknown> {
         };
     };
     flash: {
-        toast: {
-            type: string;
-            message: string;
-        } | null;
+        type: 'success' | 'error' | 'danger' | 'info' | 'warning' | null;
+        message: string | null;
     };
 }

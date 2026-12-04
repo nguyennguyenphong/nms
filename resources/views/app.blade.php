@@ -7,6 +7,8 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <link rel="icon" href="{{ asset('assets/images/favicon/favicon.ico') }}">
+
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 

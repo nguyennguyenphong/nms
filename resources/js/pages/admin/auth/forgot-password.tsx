@@ -1,15 +1,16 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
-import { IconArrowLeft, IconMailForward } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
+import { useTranslation } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function ForgotPasswordPage() {
-    const { admin, translations } = usePage().props;
-    const { forgot_password: forgotPassword } = translations.admin;
+    const { t } = useTranslation();
+    const { admin } = usePage().props;
     const form = useForm({ email: '' });
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
@@ -19,16 +20,15 @@ export default function ForgotPasswordPage() {
 
     return (
         <AuthPageLayout
-            eyebrow={forgotPassword.eyebrow}
-            title={forgotPassword.title}
-            description={forgotPassword.description}
+            title={t("layout.auth.forgotPasswordTitle")}
+            description={t("layout.auth.forgotPasswordDescription")}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label={forgotPassword.email}
+                        label={t("input.labels.email")}
                         type="email"
-                        placeholder={forgotPassword.email_placeholder}
+                        placeholder={t("input.placeholders.email")}
                         autoComplete="email"
                         autoFocus
                         required
@@ -41,17 +41,17 @@ export default function ForgotPasswordPage() {
                         className="flex w-fit items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
                         href={admin.routes.authLogin}
                     >
-                        <IconArrowLeft size={16} />
-                        {forgotPassword.back_to_login}
+                        <Icon name="arrowLeft" size={16} />
+                        {t("actions.backToLogin")}
                     </Link>
 
                     <AppButton
                         type="submit"
                         fullWidth
                         loading={form.processing}
-                        rightSection={<IconMailForward size={18} />}
+                        rightSection={<Icon name="send" size={18} />}
                     >
-                        {forgotPassword.send_otp}
+                        {t("actions.sendOtp")}
                     </AppButton>
                 </Stack>
             </form>

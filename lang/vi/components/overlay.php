@@ -8,5 +8,5 @@ return [
     'modal' => [
         'titleLogout' => 'Đăng xuất',
         'messageLogout' => 'Bạn có chắc chắn muốn đăng xuất không?',
-    ]
+    ],
 ];

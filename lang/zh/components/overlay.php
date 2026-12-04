@@ -8,5 +8,5 @@ return [
     'modal' => [
         'titleLogout' => '退出登录',
         'messageLogout' => '您确定要退出登录吗？',
-    ]
+    ],
 ];

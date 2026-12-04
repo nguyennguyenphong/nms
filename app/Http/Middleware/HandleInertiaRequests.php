@@ -198,7 +198,8 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
             'flash' => [
-                'toast' => fn () => $request->session()->get('toast'),
+                'type' => fn () => $request->session()->get('type'),
+                'message' => fn () => $request->session()->get('message'),
             ],
         ];
     }

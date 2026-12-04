@@ -14,35 +14,37 @@ const notificationColors: Record<string, string> = {
 };
 
 export default function FlashNotifications() {
-    const { flash } = usePage().props;
+    const { flash } = usePage<AdminSharedProps>().props;
     const { t } = useTranslation();
-    const lastToast = useRef<AdminSharedProps['flash']['toast']>(null);
-    const successTitle = t('admin.notifications.success');
-    const defaultTitle = t('admin.notifications.default');
+
+    const lastFlash = useRef<string | null>(null);
+
+    const successTitle = t('notifications.success');
+    const warningTitle = t('notifications.warning');
+    const errorTitle = t('notifications.error');
+    const infoTitle = t('notifications.info');
+    const defaultTitle = t('notifications.default');
 
     useEffect(() => {
-        const toast = flash.toast;
-
-        if (!toast) {
-            lastToast.current = null;
-
+        if (!flash.type || !flash.message) {
+            lastFlash.current = null;
             return;
         }
 
-        if (lastToast.current === toast) {
+        const flashKey = `${flash.type}:${flash.message}`;
+
+        if (lastFlash.current === flashKey) {
             return;
         }
 
-        lastToast.current = toast;
+        lastFlash.current = flashKey;
 
         notifications.show({
-            title: toast.type === 'success'
-                ? successTitle
-                : defaultTitle,
-            message: toast.message,
-            color: notificationColors[toast.type] ?? 'blue',
+            title: flash.type === 'success' ? successTitle : flash.type === 'warning' ? warningTitle : flash.type === 'error' ? errorTitle : flash.type === 'info' ? infoTitle : defaultTitle,
+            message: flash.message,
+            color: notificationColors[flash.type] ?? 'blue',
         });
-    }, [defaultTitle, flash.toast, successTitle]);
+    }, [flash.type, flash.message, successTitle, defaultTitle]);
 
     return null;
 }

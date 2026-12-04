@@ -1,4 +1,3 @@
-import { CheckIcon } from '@mantine/core';
 import {
     IconArticle,
     IconCalendarEvent,
@@ -83,13 +82,13 @@ import {
     IconNews,
     IconPray,
     IconShield,
-
     IconChevronDown,
     IconLogout,
     IconSunMoon,
     IconShieldCheck,
     IconSearch,
     IconMinimize,
+    IconLockCheck,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -182,4 +181,5 @@ export const iconMap = {
     shieldCheck: IconShieldCheck,
     search: IconSearch,
     minimize: IconMinimize,
+    lockCheck: IconLockCheck,
 } as const;
