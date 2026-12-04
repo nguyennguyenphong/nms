@@ -13,6 +13,7 @@ return [
         'vietnamese' => 'Tiếng Việt',
         'english' => 'Tiếng Anh',
         'chinese' => 'Tiếng Trung',
+        'system' => 'Hệ thống',
     ],
     'sidebar' => [
         'workspace' => 'Không gian làm việc',
@@ -80,5 +81,9 @@ return [
         'policyTerms' => 'Điều khoản',
         'exportTemplates' => 'Mẫu xuất dữ liệu',
         'menuConfiguration' => 'Cấu hình menu',
+    ],
+    'auth' => [
+        'loginTitle' => 'Đăng nhập Quản trị',
+        'loginDescription' => 'Vui lòng nhập thông tin đăng nhập để truy cập trang quản trị.',
     ],
 ];

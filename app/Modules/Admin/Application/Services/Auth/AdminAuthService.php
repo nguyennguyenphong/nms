@@ -22,7 +22,7 @@ class AdminAuthService
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => __('admin.login.errors.email_not_found'),
+                'email' => __('admin.input.validation.emailNotFound'),
             ]);
         }
 
@@ -30,7 +30,7 @@ class AdminAuthService
         if ($user->locked_until && $user->locked_until->isFuture()) {
             $diff = $user->locked_until->diffInMinutes(now());
             throw ValidationException::withMessages([
-                'email' => __('admin.login.errors.account_locked', ['minutes' => $diff]),
+                'email' => __('admin.input.validation.accountLocked', ['minutes' => $diff]),
             ]);
         }
 
@@ -43,26 +43,26 @@ class AdminAuthService
                     'locked_until' => now()->addMinutes(15),
                 ]);
                 throw ValidationException::withMessages([
-                    'email' => __('admin.login.errors.account_locked', ['minutes' => 15]),
+                    'email' => __('admin.input.validation.accountLocked', ['minutes' => 15]),
                 ]);
             }
 
             throw ValidationException::withMessages([
-                'password' => __('admin.login.errors.password_incorrect'),
+                'password' => __('admin.input.validation.passwordIncorrect'),
             ]);
         }
 
         // Check status
         if (! $user->is_active) {
             throw ValidationException::withMessages([
-                'email' => __('admin.login.errors.account_inactive'),
+                'email' => __('admin.input.validation.accountInactive'),
             ]);
         }
 
         // Check role
         if (! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'email' => __('admin.login.errors.access_denied'),
+                'email' => __('admin.input.validation.accessDenied'),
             ]);
         }
 
@@ -72,7 +72,7 @@ class AdminAuthService
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([
-                'email' => __('admin.login.errors.login_failed'),
+                'email' => __('admin.input.validation.loginFailed'),
             ]);
         }
 
@@ -135,20 +135,20 @@ class AdminAuthService
 
         if (! $data) {
             throw ValidationException::withMessages([
-                'otp' => 'Mã OTP không tồn tại hoặc đã hết hạn. Vui lòng yêu cầu mã mới.',
+                'otp' => __('admin.input.validation.otpNotFound'),
             ]);
         }
 
         if (now()->timestamp >= $data['expires_at']) {
             Cache::forget($cacheKey);
             throw ValidationException::withMessages([
-                'otp' => 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.',
+                'otp' => __('admin.input.validation.otpExpired'),
             ]);
         }
 
         if ($data['attempts'] >= 5) {
             throw ValidationException::withMessages([
-                'otp' => 'Bạn đã nhập sai OTP quá 5 lần. Vui lòng yêu cầu mã mới.',
+                'otp' => __('admin.input.validation.tooManyAttempts'),
             ]);
         }
 
@@ -156,7 +156,7 @@ class AdminAuthService
             $data['attempts']++;
             Cache::put($cacheKey, $data, now()->addMinutes(5));
             throw ValidationException::withMessages([
-                'otp' => 'Mã xác thực OTP không chính xác.',
+                'otp' => __('admin.input.validation.otpIncorrect'),
             ]);
         }
 
@@ -198,7 +198,7 @@ class AdminAuthService
     {
         if (! $this->canResetPassword()) {
             throw ValidationException::withMessages([
-                'password' => 'Vui lòng xác thực mã OTP trước khi đổi mật khẩu.',
+                'password' => __('admin.input.validation.verifyOtpBeforeResetPassword'),
             ]);
         }
 
@@ -206,7 +206,7 @@ class AdminAuthService
 
         if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
             throw ValidationException::withMessages([
-                'password' => 'Tài khoản không còn đủ điều kiện để đặt lại mật khẩu.',
+                'password' => __('admin.input.validation.accountInactive'),
             ]);
         }
 

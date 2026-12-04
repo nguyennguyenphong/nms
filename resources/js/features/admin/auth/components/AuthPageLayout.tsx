@@ -5,16 +5,17 @@ import {
     Container,
     Group,
     Stack,
-    Text,
     ThemeIcon,
-    Title,
 } from '@mantine/core';
-import { IconShieldCheck } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
+import { useTranslation } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/icons/Icon';
+import AppText from '@/shared/ui/typography/AppText';
+import AppTitle from '@/shared/ui/typography/AppTitle';
 
 interface AuthPageLayoutProps {
     eyebrow?: string;
@@ -29,8 +30,8 @@ export default function AuthPageLayout({
     description,
     children,
 }: AuthPageLayoutProps) {
-    const { admin, locale, localeOptions, translations } = usePage().props;;
-    const { common, header } = translations.admin;
+    const { admin, locale, localeOptions } = usePage().props;;
+    const { t } = useTranslation();
 
     return (
         <>
@@ -45,7 +46,7 @@ export default function AuthPageLayout({
                                 locale={locale}
                                 options={localeOptions}
                                 switchUrl={admin.routes.localeSwitch}
-                                label={header.language}
+                                label={t("layout.header.language")}
                             />
                         </Group>
 
@@ -58,41 +59,41 @@ export default function AuthPageLayout({
                                         color="blue"
                                         variant="light"
                                     >
-                                        <IconShieldCheck size={26} stroke={1.8} />
+                                        <Icon name="shieldCheck" size={26} stroke={1.8} />
                                     </ThemeIcon>
 
                                     <div>
-                                        <Text fw={700} size="lg">
+                                        <AppText fw={700} size="lg">
                                             NMS
-                                        </Text>
-                                        <Text c="dimmed" size="sm">
-                                            {common.system}
-                                        </Text>
+                                        </AppText>
+                                        <AppText c="dimmed" size="sm">
+                                            {t("layout.header.system")}
+                                        </AppText>
                                     </div>
                                 </Group>
 
                                 <Stack gap={6}>
                                     {eyebrow && (
-                                        <Text c="blue" size="xs" fw={700} tt="uppercase">
+                                        <AppText c="blue" size="xs" fw={700} tt="uppercase">
                                             {eyebrow}
-                                        </Text>
+                                        </AppText>
                                     )}
-                                    <Title order={1} size="h2">
+                                    <AppTitle order={1} size="h2">
                                         {title}
-                                    </Title>
+                                    </AppTitle>
 
-                                    <Text c="dimmed" size="sm">
+                                    <AppText c="dimmed" size="sm">
                                         {description}
-                                    </Text>
+                                    </AppText>
                                 </Stack>
 
                                 {children}
                             </Stack>
                         </SectionCard>
 
-                        <Text c="dimmed" ta="center" size="xs">
-                            {common.footer.replace(':year', String(new Date().getFullYear()))}
-                        </Text>
+                        <AppText c="dimmed" ta="center" size="xs">
+                            &copy; {new Date().getFullYear()} NMS. All rights reserved.
+                        </AppText>
                     </Stack>
                 </Container>
             </Center>

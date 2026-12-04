@@ -13,6 +13,7 @@ return [
         'vietnamese' => 'Vietnamese',
         'english' => 'English',
         'chinese' => 'Chinese',
+        'system' => 'System',
     ],
     'sidebar' => [
         'workspace' => 'Workspace',
@@ -80,5 +81,9 @@ return [
         'policyTerms' => 'Terms & Policies',
         'exportTemplates' => 'Export Templates',
         'menuConfiguration' => 'Menu Configuration',
+    ],
+    'auth' => [
+        'loginTitle' => 'Admin Login',
+        'loginDescription' => 'Please enter your credentials to access the admin panel.',
     ],
 ];

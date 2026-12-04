@@ -8,10 +8,11 @@ import TextField from '@/shared/ui/forms/TextField';
 import PasswordField from '@/shared/ui/forms/PasswordField';
 import AppButton from '@/shared/ui/actions/AppButton';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
+import { useTranslation } from '@/shared/i18n';
 
 export default function LoginPage() {
-    const { admin, translations } = usePage().props;
-    const { login } = translations.admin;
+    const { t } = useTranslation();
+    const { admin } = usePage().props;
     const form = useForm({
         email: '',
         password: '',
@@ -25,16 +26,16 @@ export default function LoginPage() {
 
     return (
         <AuthPageLayout
-            title={login.title}
-            description={login.description}
+            title={t("layout.auth.loginTitle")}
+            description={t("layout.auth.loginDescription")}
         >
             <form onSubmit={submit}>
                 <Stack gap="md">
                     <TextField
-                        label={login.email}
+                        label={t("input.labels.email")}
                         type="email"
                         autoComplete="username"
-                        placeholder={login.email_placeholder}
+                        placeholder={t("input.placeholders.email")}
                         autoFocus
                         required
                         value={form.data.email}
@@ -43,8 +44,8 @@ export default function LoginPage() {
                     />
 
                     <PasswordField
-                        label={login.password}
-                        placeholder={login.password_placeholder}
+                        label={t("input.labels.password")}
+                        placeholder={t("input.placeholders.password")}
                         autoComplete="current-password"
                         required
                         value={form.data.password}
@@ -54,7 +55,7 @@ export default function LoginPage() {
 
                     <Group justify="space-between" align="center">
                         <CheckboxField
-                            label={login.remember}
+                            label={t("input.labels.rememberMe")}
                             checked={form.data.remember}
                             onChange={(event) => form.setData('remember', event.currentTarget.checked)}
                         />
@@ -62,7 +63,7 @@ export default function LoginPage() {
                             className="text-sm font-medium text-blue-700 underline-offset-4 hover:underline"
                             href={admin.routes.authForgotPassword}
                         >
-                            {login.forgot_password}
+                            {t("input.labels.forgotPassword")}
                         </Link>
                     </Group>
 
@@ -72,7 +73,7 @@ export default function LoginPage() {
                         loading={form.processing}
                         rightSection={<IconArrowRight size={18} />}
                     >
-                        {login.submit}
+                        {t("actions.login")}
                     </AppButton>
                 </Stack>
             </form>

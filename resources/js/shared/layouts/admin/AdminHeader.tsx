@@ -5,21 +5,10 @@ import {
     Burger,
     Group,
     Menu,
-    Text,
     ActionIcon,
     Image,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import {
-    IconChevronDown,
-    IconLogout,
-    IconSettings,
-    IconSunMoon,
-    IconShieldCheck,
-    IconSearch,
-    IconMaximize,
-    IconMinimize,
-} from '@tabler/icons-react';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
@@ -28,6 +17,8 @@ import AppButton from '@/shared/ui/actions/AppButton';
 import { useTranslation } from '@/shared/i18n';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
+import { Icon } from '@/shared/ui/icons/Icon';
+import AppText from '@/shared/ui/typography/AppText';
 
 interface AdminHeaderProps {
     admin: AdminSharedProps['admin'];
@@ -107,10 +98,10 @@ export default function AdminHeader({
                         />
 
                         <div className="min-w-0">
-                            <Text fw={700} size="sm">NMS</Text>
-                            <Text size="xs" c="dimmed" visibleFrom="sm" truncate>
+                            <AppText fw={700} size="sm">NMS</AppText>
+                            <AppText size="xs" c="dimmed" visibleFrom="sm" truncate>
                                 {title}
-                            </Text>
+                            </AppText>
                         </div>
                     </Group>
                 </Group>
@@ -125,7 +116,7 @@ export default function AdminHeader({
                     <div className="min-w-0 flex-1" style={{ maxWidth: 420 }}>
                         <div className="hidden sm:block">
                             <TextField
-                                leftSection={<IconSearch size={16} />}
+                                leftSection={<Icon name="search" size={16} />}
                                 placeholder={t('layout.header.searchQuickly')}
                                 type="search"
                             />
@@ -152,9 +143,9 @@ export default function AdminHeader({
                             onClick={toggleFullscreen}
                         >
                             {isFullscreen ? (
-                                <IconMinimize size={18} />
+                                <Icon name="minimize" size={18} />
                             ) : (
-                                <IconMaximize size={18} />
+                                <Icon name="maximize" size={18} />
                             )}
                         </ActionIcon>
                     </Tooltip>
@@ -167,11 +158,11 @@ export default function AdminHeader({
                                         {initials}
                                     </Avatar>
 
-                                    <Text size="sm" fw={600} visibleFrom="sm" lineClamp={1}>
+                                    <AppText size="sm" fw={600} visibleFrom="sm" lineClamp={1}>
                                         {username}
-                                    </Text>
+                                    </AppText>
 
-                                    <IconChevronDown size={14} />
+                                    <Icon name="chevronDown" size={14} />
                                 </Group>
                             </AppButton>
                         </Menu.Target>
@@ -182,21 +173,21 @@ export default function AdminHeader({
                             )}
 
                             <Menu.Item
-                                leftSection={<IconSettings size={16} />}
+                                leftSection={<Icon name="settings" size={16} />}
                                 onClick={() => router.post(admin.routes.settings)}
                             >
                                 {t('layout.header.settings')}
                             </Menu.Item>
 
                             <Menu.Item
-                                leftSection={<IconSunMoon size={16} />}
+                                leftSection={<Icon name="sunMoon" size={16} />}
                                 onClick={() => router.post(admin.routes.appearance)}
                             >
                                 {t('layout.header.appearance')}
                             </Menu.Item>
 
                             <Menu.Item
-                                leftSection={<IconShieldCheck size={16} />}
+                                leftSection={<Icon name="shieldCheck" size={16} />}
                                 onClick={() => router.post(admin.routes.security)}
                             >
                                 {t('layout.header.security')}
@@ -204,7 +195,7 @@ export default function AdminHeader({
 
                             <Menu.Item
                                 color="red"
-                                leftSection={<IconLogout size={16} />}
+                                leftSection={<Icon name="logout" size={16} />}
                                 onClick={open}
                             >
                                 {t('layout.header.logout')}

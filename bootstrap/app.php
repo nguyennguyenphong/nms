@@ -7,7 +7,6 @@ use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -53,7 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthenticationException $e, $request) {
+        $exceptions->render(function ($request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
@@ -74,8 +73,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return back()->with('toast', [
                     'type' => 'warning',
                     'message' => $request->routeIs('admin.auth.login.post')
-                        ? __('admin.login.rate_limited')
-                        : 'Bạn thao tác quá nhanh. Vui lòng đợi một chút rồi thử lại.',
+                        ? __('admin.input.validation.rateLimited')
+                        : __('admin.input.validation.rateLimited'),
                 ]);
             }
 

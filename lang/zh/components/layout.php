@@ -13,6 +13,7 @@ return [
         'vietnamese' => '越南语',
         'english' => '英语',
         'chinese' => '中文',
+        'system' => '系统',
     ],
     'sidebar' => [
         'workspace' => '工作台',
@@ -80,5 +81,9 @@ return [
         'policyTerms' => '条款政策',
         'exportTemplates' => '导出模板',
         'menuConfiguration' => '菜单配置',
+    ],
+    'auth' => [
+        'loginTitle' => '管理员登录',
+        'loginDescription' => '请输入您的账号信息以访问管理后台。',
     ],
 ];
