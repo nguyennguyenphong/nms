@@ -1,8 +1,8 @@
 import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 
-import EventForm from '@/features/admin/temple-event/components/EventForm';
 import type {
+    EventStatusOption,
     EventTypeOption,
     TempleEventCategoryOption,
     TempleEventUrls,
@@ -11,16 +11,19 @@ import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import TempleEventForm from '@/features/admin/temple-event/components/TempleEventForm/TempleEventForm';
 
 interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
+    eventStatuses: EventStatusOption[];
     urls: TempleEventUrls & { store: string };
 }
 
 export default function TempleEventCreate({
     categories,
     eventTypes,
+    eventStatuses,
     urls,
 }: TempleEventCreateProps) {
     return (
@@ -43,9 +46,10 @@ export default function TempleEventCreate({
                         </AppButton>
                     }
                 />
-                <EventForm
+                <TempleEventForm
                     categories={categories}
                     eventTypes={eventTypes}
+                    eventStatuses={eventStatuses}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />

@@ -14,26 +14,46 @@ export interface EventTypeOption {
     label: string;
 }
 
+export interface EventStatusOption {
+    value: string;
+    label: string;
+}
+
 export interface TempleEvent {
     id: number;
     event_category_id: number | null;
-    category_name?: string | null;
     title: string;
     slug: string | null;
+    event_type: string | null;
     description: string | null;
     content: string | null;
-    event_type: string | null;
-    location: string | null;
     start_date: string | null;
     end_date: string | null;
-    max_participants: number | null;
-    current_participants: number | null;
-    status: string;
+    location: string | null;
+    map_latitude: number | null;
+    map_longitude: number | null;
     contact_person: string | null;
     contact_phone: string | null;
     contact_email: string | null;
-    thumbnail: string | null;
-    banner: string | null;
+    status: string;
+    max_participants: number | null;
+    requires_registration: boolean;
+    requires_approval: boolean;
+    is_public: boolean;
+    is_featured: boolean;
+    is_breaking: boolean;
+    is_repeated: boolean;
+    allow_comment: boolean;
+    allow_share: boolean;
+    allow_download: boolean;
+    allow_print: boolean;
+    thumbnail: File | null;
+    banner: File | null;
+    meta_title: string | null;
+    meta_slug: string | null;
+    meta_description: string | null;
+    meta_keywords: string[] | null;
+    canonical_url: string | null;
     version: number;
     created_name: string | null;
     updated_name: string | null;

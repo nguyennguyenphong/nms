@@ -264,7 +264,7 @@ const insertAudio = useCallback(async (file: File) => {
     }
 
     return (
-        <Stack gap="xs" className={className}>
+        <Stack gap={0.5} className={className}>
             {label && (
                 <AppText fw={600} size="sm">
                     {label}

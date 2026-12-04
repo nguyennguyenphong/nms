@@ -1,0 +1,50 @@
+
+import { useEffect } from 'react';
+import { useForm } from '@inertiajs/react';
+import type { SyntheticEvent } from 'react';
+
+import type { TempleEventFormData, TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
+import { getTempleEventFormData } from '@/features/admin/temple-event/components/TempleEventForm/utils/getTempleEventFormData';
+
+interface UseTempleEventFormOptions {
+    item: TempleEventFormProps['item'];
+    actionUrl: TempleEventFormProps['actionUrl'];
+}
+
+export default function useTempleEventForm({
+    item,
+    actionUrl,
+}: UseTempleEventFormOptions) {
+    const form = useForm<TempleEventFormData>(
+        getTempleEventFormData(item),
+    );
+
+    const { setData, setDefaults } = form;
+
+    useEffect(() => {
+        if (!item) {
+            return;
+        }
+
+        const latestData = getTempleEventFormData(item);
+
+        setData(latestData);
+        setDefaults(latestData);
+    }, [item?.version, setData, setDefaults]);
+
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (item) {
+            form.put(actionUrl);
+            return;
+        }
+
+        form.post(actionUrl);
+    }
+
+    return {
+        form,
+        submit,
+    };
+}

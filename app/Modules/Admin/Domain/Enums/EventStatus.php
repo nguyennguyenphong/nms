@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Modules\Admin\Domain\Enums;
+
+enum EventStatus: string
+{
+    case DRAFT = 'draft';
+    case PENDING = 'pending';
+    case SCHEDULED = 'scheduled';
+    case PUBLISHED = 'published';
+    case REJECTED = 'rejected';
+    case ARCHIVED = 'archived';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::DRAFT => 'Bản nháp',
+            self::PENDING => 'Chờ duyệt',
+            self::SCHEDULED => 'Đã lên lịch',
+            self::PUBLISHED => 'Đã xuất bản',
+            self::REJECTED => 'Bị từ chối',
+            self::ARCHIVED => 'Đã lưu trữ',
+        };
+    }
+
+    /**
+     * @return array{
+     *     value: string,
+     *     label: string
+     * }
+     */
+    public function toOption(): array
+    {
+        return [
+            'value' => $this->value,
+            'label' => $this->label(),
+        ];
+    }
+
+    /**
+     * @return list<array{
+     *     value: string,
+     *     label: string
+     * }>
+     */
+    public static function toSelectOptions(): array
+    {
+        return array_map(
+            static fn (self $case): array => $case->toOption(),
+            self::cases(),
+        );
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::DRAFT => 'Tin tức đang được soạn thảo và chưa gửi duyệt.',
+            self::PENDING => 'Tin tức đã được gửi và đang chờ người có thẩm quyền phê duyệt.',
+            self::SCHEDULED => 'Tin tức đã được phê duyệt và thiết lập thời gian xuất bản.',
+            self::PUBLISHED => 'Tin tức đã được xuất bản và hiển thị trên website.',
+            self::REJECTED => 'Tin tức không được phê duyệt và cần được chỉnh sửa hoặc xử lý lại.',
+            self::ARCHIVED => 'Tin tức đã được lưu trữ và không còn được hiển thị công khai.',
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
+}

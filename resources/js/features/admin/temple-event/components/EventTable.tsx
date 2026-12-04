@@ -55,7 +55,7 @@ export default function EventTable({
             columns={columns}
             records={events.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-event-columns-v2"
+            storeColumnsKey="admin-temple-event-columns-v1"
             minWidth={720}
             fetching={fetching}
             emptyTitle="Chưa có sự kiện"

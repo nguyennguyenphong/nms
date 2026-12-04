@@ -11,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\TempleEvent\GetAllTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetTempleEventDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\UpdateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEventCategory\GetTempleEventCategoryUseCase;
+use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
@@ -109,6 +110,7 @@ class TempleEventController extends Controller
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
             'eventTypes' => EventType::toSelectOptions(),
+            'eventStatuses' => EventStatus::toSelectOptions(),
             'urls' => [
                 'index' => route('admin.temple-event.index'),
                 'store' => route('admin.temple-event.store'),
@@ -131,6 +133,7 @@ class TempleEventController extends Controller
                 'item' => $event,
                 'categories' => $categoriesViewModel,
                 'eventTypes' => EventType::toSelectOptions(),
+                'eventStatuses' => EventStatus::toSelectOptions(),
                 'urls' => [
                     'index' => route('admin.temple-event.index'),
                     'update' => route('admin.temple-event.update', $id),

@@ -73,6 +73,7 @@ import {
     IconColumns,
     IconMaximize,
     IconFileText,
+    IconWorld,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -150,4 +151,5 @@ export const iconMap = {
     columns: IconColumns,
     maximize: IconMaximize,
     fileText: IconFileText,
+    world: IconWorld,
 } as const;

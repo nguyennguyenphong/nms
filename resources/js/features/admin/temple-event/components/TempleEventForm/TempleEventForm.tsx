@@ -1,0 +1,93 @@
+import { Stack } from '@mantine/core';
+
+import AppActions from '@/shared/ui/actions/AppActions';
+import type { TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
+import {
+    EventConfigurationSection,
+    EventContactSection,
+    EventInformationSection,
+    EventMediaSection,
+    EventScheduleSection,
+    EventSeoSection
+} from '@/features/admin/temple-event/components/TempleEventForm/components';
+import { useTempleEventForm } from '@/features/admin/temple-event/components/TempleEventForm/hooks';
+
+export default function TempleEventForm({
+    item,
+    categories,
+    eventTypes,
+    eventStatuses,
+    indexUrl,
+    actionUrl,
+    deleteUrl,
+}: TempleEventFormProps) {
+    const { form, submit } = useTempleEventForm({
+        item,
+        actionUrl,
+    });
+
+    return (
+        <form onSubmit={submit}>
+            <Stack gap="md">
+                <EventInformationSection
+                    value={form.data}
+                    errors={form.errors}
+                    categories={categories}
+                    eventTypes={eventTypes}
+                    onChange={form.setData}
+                />
+
+                <EventScheduleSection
+                    value={form.data}
+                    errors={form.errors}
+                    onChange={form.setData}
+                />
+
+                <EventContactSection
+                    value={form.data}
+                    errors={form.errors}
+                    onChange={form.setData}
+                />
+
+                <EventConfigurationSection
+                    value={form.data}
+                    errors={form.errors}
+                    eventStatuses={eventStatuses}
+                    onChange={form.setData}
+                />
+
+                <EventMediaSection
+                    value={form.data}
+                    onChange={form.setData}
+                />
+
+                <EventSeoSection
+                    value={{
+                        meta_title: form.data.meta_title,
+                        meta_slug: form.data.meta_slug,
+                        meta_description: form.data.meta_description,
+                        meta_keywords: form.data.meta_keywords,
+                        canonical_url: form.data.canonical_url,
+                    }}
+                    onChange={(value) => {
+                        form.setData((current) => ({
+                            ...current,
+                            ...value,
+                        }));
+                    }}
+                    errors={form.errors}
+                />
+
+                <AppActions
+                    back={{ href: indexUrl }}
+                    save={{ loading: form.processing }}
+                    delete={
+                        item && deleteUrl
+                            ? { show: true, href: deleteUrl }
+                            : false
+                    }
+                />
+            </Stack>
+        </form>
+    );
+}
