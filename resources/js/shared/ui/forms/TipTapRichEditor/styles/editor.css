@@ -102,3 +102,46 @@
 .mantine-Group-root {
     padding: 0 !important;
 }
+
+/* Image */
+.tiptap-figure {
+    margin: 1rem auto;
+    max-width: 100%;
+    text-align: center;
+}
+
+.tiptap-figure--left {
+    float: left;
+    margin: 0.25rem 1.25rem 0.75rem 0;
+    max-width: 45%;
+    text-align: left;
+}
+
+.tiptap-figure--right {
+    float: right;
+    margin: 0.25rem 0 0.75rem 1.25rem;
+    max-width: 45%;
+    text-align: left;
+}
+
+.tiptap-figure--full {
+    width: 100%;
+    max-width: 100%;
+}
+
+.tiptap-figure-img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+}
+
+.tiptap-figure-caption {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    font-style: italic;
+    color: #5c5f66;
+    text-align: center;
+}
+/* End Image */

@@ -7,47 +7,13 @@ import {
     Divider,
     Group,
 } from '@mantine/core';
-import {
-    IconAlignCenter,
-    IconAlignJustified,
-    IconAlignLeft,
-    IconAlignRight,
-    IconArrowBackUp,
-    IconArrowForwardUp,
-    IconAt,
-    IconBlockquote,
-    IconBold,
-    IconCheckbox,
-    IconClearFormatting,
-    IconCode,
-    IconFileTypePdf,
-    IconHighlight,
-    IconItalic,
-    IconLayoutSidebarRightCollapse,
-    IconLineHeight,
-    IconLink,
-    IconList,
-    IconListNumbers,
-    IconMath,
-    IconMinus,
-    IconMoodSmile,
-    IconPaperclip,
-    IconPhoto,
-    IconPilcrow,
-    IconStrikethrough,
-    IconSubscript,
-    IconSuperscript,
-    IconTable,
-    IconUnderline,
-    IconTypography,
-    IconVideo,
-    IconVolume,
-} from '@tabler/icons-react';
 import type { Editor } from '@tiptap/react';
 import EditorInsertModal, {
     type InsertModalKind,
     type LinkPayload,
 } from '@/shared/ui/forms/TipTapRichEditor/components/EditorInsertModal';
+import { Icon } from '@/shared/ui/icons/Icon';
+import type { ImageAlign } from '@/shared/ui/forms/TipTapRichEditor/extensions/FigureImage';
 
 interface EditorToolbarProps {
     editor: Editor;
@@ -72,7 +38,7 @@ interface ToolProps {
     label: string;
     active?: boolean;
     disabled?: boolean;
-    onClick: () => void;
+    onClick?: () => void;
     children: React.ReactNode;
 }
 
@@ -198,6 +164,73 @@ export default function EditorToolbar({
         }
     };
 
+    const isFigureActive = editor.isActive('figureImage');
+    const isImageActive = editor.isActive('image');
+    const isAnyImageSelected = isFigureActive || isImageActive;
+    const activeImageType = isFigureActive ? 'figureImage' : 'image';
+
+    const handleEditImageAlt = () => {
+        const currentAlt =
+            (editor.getAttributes(activeImageType).alt as string | undefined) ??
+            '';
+        const nextAlt = window.prompt(
+            'Nhập mô tả ảnh (alt) cho SEO & hỗ trợ đọc màn hình:',
+            currentAlt,
+        );
+        if (nextAlt !== null) {
+            editor
+                .chain()
+                .focus()
+                .updateAttributes(activeImageType, { alt: nextAlt.trim() })
+                .run();
+        }
+    };
+
+    const handleEditImageCaption = () => {
+        if (!isFigureActive) return;
+        const currentCaption =
+            (editor.getAttributes('figureImage').caption as
+                | string
+                | undefined) ?? '';
+        const nextCaption = window.prompt(
+            'Nhập chú thích ảnh (caption / nguồn ảnh):',
+            currentCaption,
+        );
+        if (nextCaption !== null) {
+            editor
+                .chain()
+                .focus()
+                .updateAttributes('figureImage', {
+                    caption: nextCaption.trim(),
+                })
+                .run();
+        }
+    };
+
+    const handleSetImageAlign = (align: ImageAlign) => {
+        if (isFigureActive) {
+            editor
+                .chain()
+                .focus()
+                .updateAttributes('figureImage', { align })
+                .run();
+            return;
+        }
+
+        const styleMap: Record<ImageAlign, string> = {
+            left: 'float: left; margin: 0.25rem 1.25rem 0.75rem 0; width: 45%; height: auto;',
+            center: 'display: block; margin: 1rem auto; width: auto; max-width: 100%; height: auto;',
+            right: 'float: right; margin: 0.25rem 0 0.75rem 1.25rem; width: 45%; height: auto;',
+            full: 'display: block; margin: 1rem auto; width: 100%; height: auto;',
+        };
+
+        editor
+            .chain()
+            .focus()
+            .updateAttributes('image', { style: styleMap[align] })
+            .run();
+    };
+
     const handleClearFormatting = () => {
         editor.chain().focus().unsetAllMarks().clearNodes().run();
     };
@@ -300,20 +333,19 @@ export default function EditorToolbar({
     return (
         <>
             <Group gap={4} wrap="wrap" p="xs">
-                {/* 1. Lịch sử & Tiện ích */}
                 <Tool
                     label="Hoàn tác"
                     disabled={!editor.can().undo()}
                     onClick={() => editor.chain().focus().undo().run()}
                 >
-                    <IconArrowBackUp size={17} />
+                    <Icon name="arrowBackUp" size={17} />
                 </Tool>
                 <Tool
                     label="Làm lại"
                     disabled={!editor.can().redo()}
                     onClick={() => editor.chain().focus().redo().run()}
                 >
-                    <IconArrowForwardUp size={17} />
+                    <Icon name="arrowForwardUp" size={17} />
                 </Tool>
 
                 {full && (
@@ -322,21 +354,20 @@ export default function EditorToolbar({
                             label="Xóa định dạng"
                             onClick={handleClearFormatting}
                         >
-                            <IconClearFormatting size={17} />
+                            <Icon name="clearFormatting" size={17} />
                         </Tool>
                         <Tool
                             label="Hiển thị ký tự ẩn"
                             active={showInvisible}
                             onClick={handleToggleInvisibleCharacters}
                         >
-                            <IconPilcrow size={17} />
+                            <Icon name="pilcrow" size={17} />
                         </Tool>
                     </>
                 )}
 
                 <Divider orientation="vertical" />
 
-                {/* 2. Kiểu đoạn & Typography */}
                 <SelectField
                     size="xs"
                     w={125}
@@ -399,7 +430,7 @@ export default function EditorToolbar({
                                     value: lh,
                                     label: `${lh}x`,
                                 }))}
-                                leftSection={<IconLineHeight size={14} />}
+                                leftSection={<Icon name="lineHeight" size={14} />}
                                 onChange={(lh) => {
                                     if (lh)
                                         editor.chain().focus().setLineHeight(lh).run();
@@ -411,34 +442,33 @@ export default function EditorToolbar({
 
                 <Divider orientation="vertical" />
 
-                {/* 3. Định dạng chữ */}
                 <Tool
                     label="In đậm"
                     active={editor.isActive('bold')}
                     onClick={() => editor.chain().focus().toggleBold().run()}
                 >
-                    <IconBold size={17} />
+                    <Icon name="bold" size={17} />
                 </Tool>
                 <Tool
                     label="In nghiêng"
                     active={editor.isActive('italic')}
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                 >
-                    <IconItalic size={17} />
+                    <Icon name="italic" size={17} />
                 </Tool>
                 <Tool
                     label="Gạch chân"
                     active={editor.isActive('underline')}
                     onClick={() => editor.chain().focus().toggleUnderline().run()}
                 >
-                    <IconUnderline size={17} />
+                    <Icon name="underline" size={17} />
                 </Tool>
                 <Tool
                     label="Gạch ngang"
                     active={editor.isActive('strike')}
                     onClick={() => editor.chain().focus().toggleStrike().run()}
                 >
-                    <IconStrikethrough size={17} />
+                    <Icon name="strikethrough" size={17} />
                 </Tool>
 
                 {full && (
@@ -450,7 +480,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleSuperscript().run()
                             }
                         >
-                            <IconSuperscript size={17} />
+                            <Icon name="superscript" size={17} />
                         </Tool>
                         <Tool
                             label="Chỉ số dưới"
@@ -459,7 +489,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleSubscript().run()
                             }
                         >
-                            <IconSubscript size={17} />
+                            <Icon name="subscript" size={17} />
                         </Tool>
                         <Tool
                             label="Highlight"
@@ -468,65 +498,67 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleHighlight().run()
                             }
                         >
-                            <IconHighlight size={17} />
+                            <Icon name="highlight" size={17} />
                         </Tool>
                     </>
                 )}
 
                 <Divider orientation="vertical" />
 
-                {/* 4. Màu sắc */}
-                <ColorInput
-                    size="xs"
-                    w={86}
-                    format="hex"
-                    withEyeDropper={false}
-                    value={currentColor}
-                    swatches={[
-                        '#000000',
-                        '#343A40',
-                        '#1971C2',
-                        '#2F9E44',
-                        '#E03131',
-                        '#F08C00',
-                        '#7950F2',
-                    ]}
-                    onChangeEnd={(color) => {
-                        if (color) editor.chain().focus().setColor(color).run();
-                        else editor.chain().focus().unsetColor().run();
-                    }}
-                />
-
-                {full && (
+                <Tooltip label="Màu chữ">
                     <ColorInput
                         size="xs"
                         w={86}
                         format="hex"
                         withEyeDropper={false}
-                        value={currentBgColor}
+                        value={currentColor}
                         swatches={[
-                            '#FFF3BF',
-                            '#D0EBFF',
-                            '#D3F9D8',
-                            '#FFE3E3',
-                            '#E5DBFF',
+                            '#000000',
+                            '#343A40',
+                            '#1971C2',
+                            '#2F9E44',
+                            '#E03131',
+                            '#F08C00',
+                            '#7950F2',
                         ]}
                         onChangeEnd={(color) => {
-                            if (color)
-                                editor.chain().focus().setBackgroundColor(color).run();
-                            else
-                                editor
-                                    .chain()
-                                    .focus()
-                                    .unsetBackgroundColor()
-                                    .run();
+                            if (color) editor.chain().focus().setColor(color).run();
+                            else editor.chain().focus().unsetColor().run();
                         }}
                     />
+                </Tooltip>
+
+                {full && (
+                    <Tooltip label="Màu nền">
+                        <ColorInput
+                            size="xs"
+                            w={86}
+                            format="hex"
+                            withEyeDropper={false}
+                            value={currentBgColor}
+                            swatches={[
+                                '#FFF3BF',
+                                '#D0EBFF',
+                                '#D3F9D8',
+                                '#FFE3E3',
+                                '#E5DBFF',
+                            ]}
+                            onChangeEnd={(color) => {
+                                if (color)
+                                    editor.chain().focus().setBackgroundColor(color).run();
+                                else
+                                    editor
+                                        .chain()
+                                        .focus()
+                                        .unsetBackgroundColor()
+                                        .run();
+                            }}
+                        />
+                    </Tooltip>
                 )}
 
                 <Divider orientation="vertical" />
 
-                {/* 5. Căn lề */}
                 <Tool
                     label="Căn trái"
                     active={editor.isActive({ textAlign: 'left' })}
@@ -534,7 +566,7 @@ export default function EditorToolbar({
                         editor.chain().focus().setTextAlign('left').run()
                     }
                 >
-                    <IconAlignLeft size={17} />
+                    <Icon name="alignLeft" size={17} />
                 </Tool>
                 <Tool
                     label="Căn giữa"
@@ -543,7 +575,7 @@ export default function EditorToolbar({
                         editor.chain().focus().setTextAlign('center').run()
                     }
                 >
-                    <IconAlignCenter size={17} />
+                    <Icon name="alignCenter" size={17} />
                 </Tool>
                 <Tool
                     label="Căn phải"
@@ -552,7 +584,7 @@ export default function EditorToolbar({
                         editor.chain().focus().setTextAlign('right').run()
                     }
                 >
-                    <IconAlignRight size={17} />
+                    <Icon name="alignRight" size={17} />
                 </Tool>
                 {full && (
                     <Tool
@@ -562,13 +594,12 @@ export default function EditorToolbar({
                             editor.chain().focus().setTextAlign('justify').run()
                         }
                     >
-                        <IconAlignJustified size={17} />
+                        <Icon name="alignJustified" size={17} />
                     </Tool>
                 )}
 
                 <Divider orientation="vertical" />
 
-                {/* 6. Danh sách & Khối cấu trúc */}
                 <Tool
                     label="Danh sách"
                     active={editor.isActive('bulletList')}
@@ -576,7 +607,7 @@ export default function EditorToolbar({
                         editor.chain().focus().toggleBulletList().run()
                     }
                 >
-                    <IconList size={17} />
+                    <Icon name="list" size={17} />
                 </Tool>
                 <Tool
                     label="Danh sách đánh số"
@@ -585,7 +616,7 @@ export default function EditorToolbar({
                         editor.chain().focus().toggleOrderedList().run()
                     }
                 >
-                    <IconListNumbers size={17} />
+                    <Icon name="listNumbers" size={17} />
                 </Tool>
 
                 {full && (
@@ -597,7 +628,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleTaskList().run()
                             }
                         >
-                            <IconCheckbox size={17} />
+                            <Icon name="checkbox" size={17} />
                         </Tool>
                         <Tool
                             label="Trích dẫn"
@@ -606,7 +637,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleBlockquote().run()
                             }
                         >
-                            <IconBlockquote size={17} />
+                            <Icon name="blockquote" size={17} />
                         </Tool>
                         <Tool
                             label="Khối mã"
@@ -615,7 +646,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().toggleCodeBlock().run()
                             }
                         >
-                            <IconCode size={17} />
+                            <Icon name='code' size={17} />
                         </Tool>
                         <Tool
                             label="Khối thu gọn"
@@ -624,7 +655,7 @@ export default function EditorToolbar({
                                 editor.chain().focus().setDetails().run()
                             }
                         >
-                            <IconLayoutSidebarRightCollapse size={17} />
+                            <Icon name="layoutSidebarRightCollapse" size={17} />
                         </Tool>
                         <Tool
                             label="Đường phân cách"
@@ -632,27 +663,78 @@ export default function EditorToolbar({
                                 editor.chain().focus().setHorizontalRule().run()
                             }
                         >
-                            <IconMinus size={17} />
+                            <Icon name="minus" size={17} />
                         </Tool>
                     </>
                 )}
 
                 <Divider orientation="vertical" />
 
-                {/* 7. Chèn liên kết, Media, Bảng & Ký tự */}
                 <Tool
                     label="Liên kết"
                     active={editor.isActive('link')}
                     onClick={() => setModalKind('link')}
                 >
-                    <IconLink size={17} />
+                    <Icon name="link" size={17} />
                 </Tool>
 
                 {full && (
                     <>
                         <Tool label="Chèn ảnh" onClick={onImage}>
-                            <IconPhoto size={17} />
+                            <Icon name="photo" size={17} />
                         </Tool>
+                        {isAnyImageSelected && (
+                            <>
+                                <Divider orientation="vertical" />
+                                <Tool
+                                    label="Sửa mô tả ảnh (Alt)"
+                                    onClick={handleEditImageAlt}
+                                >
+                                    <Icon name="typography" size={17} />
+                                </Tool>
+                                {isFigureActive && (
+                                    <Tool
+                                        label="Sửa chú thích ảnh (Caption)"
+                                        onClick={handleEditImageCaption}
+                                    >
+                                        <Icon name="fileText" size={17} />
+                                    </Tool>
+                                )}
+                                <Tool
+                                    label="Ảnh căn trái"
+                                    onClick={() => handleSetImageAlign('left')}
+                                >
+                                    <Icon name="alignLeft" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Ảnh căn giữa"
+                                    onClick={() => handleSetImageAlign('center')}
+                                >
+                                    <Icon name="alignCenter" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Ảnh căn phải"
+                                    onClick={() => handleSetImageAlign('right')}
+                                >
+                                    <Icon name="alignRight" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Ảnh rộng 100%"
+                                    onClick={() => handleSetImageAlign('full')}
+                                >
+                                    <Icon name="maximize" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Xóa ảnh"
+                                    onClick={() =>
+                                        editor.chain().focus().deleteSelection().run()
+                                    }
+                                >
+                                    <Icon name="trash" size={17} />
+                                </Tool>
+                            </>
+                        )}
+
                         <Tool
                             label="Chèn âm thanh"
                             onClick={() => {
@@ -660,7 +742,7 @@ export default function EditorToolbar({
                                 else setModalKind('audio');
                             }}
                         >
-                            <IconVolume size={17} />
+                            <Icon name="volume" size={17} />
                         </Tool>
                         <Tool
                             label="Nhúng Video"
@@ -669,10 +751,10 @@ export default function EditorToolbar({
                                 else setModalKind('video');
                             }}
                         >
-                            <IconVideo size={17} />
+                            <Icon name="video" size={17} />
                         </Tool>
                         <Tool label="Chèn PDF" onClick={onPdf}>
-                            <IconFileTypePdf size={17} />
+                            <Icon name="fileTypePdf" size={17} />
                         </Tool>
                         <Tool
                             label="Đính kèm tệp"
@@ -681,7 +763,7 @@ export default function EditorToolbar({
                                 else setModalKind('attachment');
                             }}
                         >
-                            <IconPaperclip size={17} />
+                            <Icon name="paperclip" size={17} />
                         </Tool>
                         <Tool
                             label="Chèn bảng"
@@ -697,26 +779,85 @@ export default function EditorToolbar({
                                     .run()
                             }
                         >
-                            <IconTable size={17} />
+                            <Icon name="table" size={17} />
                         </Tool>
+                        {full && editor.isActive('table') && (
+                            <>
+                                <Divider orientation="vertical" />
+                                <Tool
+                                    label="Thêm cột sau"
+                                    onClick={() => editor.chain().focus().addColumnAfter().run()}
+                                >
+                                    <Icon name="columnInsertRight" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Thêm cột trước"
+                                    onClick={() => editor.chain().focus().addColumnBefore().run()}
+                                >
+                                    <Icon name="columnInsertLeft" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Xóa cột"
+                                    onClick={() => editor.chain().focus().deleteColumn().run()}
+                                >
+                                    <Icon name="columnRemove" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Thêm dòng sau"
+                                    onClick={() => editor.chain().focus().addRowAfter().run()}
+                                >
+                                    <Icon name="rowInsertBottom" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Thêm dòng trước"
+                                    onClick={() => editor.chain().focus().addRowBefore().run()}
+                                >
+                                    <Icon name="rowInsertTop" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Xóa dòng"
+                                    onClick={() => editor.chain().focus().deleteRow().run()}
+                                >
+                                    <Icon name="rowRemove" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Gộp / Tách ô"
+                                    onClick={() => editor.chain().focus().mergeOrSplit().run()}
+                                >
+                                    <Icon name="gitPullRequest" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Bật/tắt hàng tiêu đề"
+                                    onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+                                >
+                                    <Icon name="tableRow" size={17} />
+                                </Tool>
+                                <Tool
+                                    label="Xóa bảng"
+                                    onClick={() => editor.chain().focus().deleteTable().run()}
+                                >
+                                    <Icon name="trash" size={17} />
+                                </Tool>
+                            </>
+                        )}
                         {onMath && (
                             <Tool label="Công thức toán" onClick={onMath}>
-                                <IconMath size={17} />
+                                <Icon name="math" size={17} />
                             </Tool>
                         )}
                         {onMention && (
                             <Tool label="Nhắc đến (@)" onClick={onMention}>
-                                <IconAt size={17} />
+                                <Icon name="at" size={17} />
                             </Tool>
                         )}
                         <Tool
                             label="Ký tự đặc biệt"
                             onClick={onSpecialCharacter}
                         >
-                            <IconTypography size={17} />
+                            <Icon name="typography" size={17} />
                         </Tool>
                         <Tool label="Emoji" onClick={onEmoji}>
-                            <IconMoodSmile size={17} />
+                            <Icon name="moodSmile" size={17} />
                         </Tool>
                     </>
                 )}

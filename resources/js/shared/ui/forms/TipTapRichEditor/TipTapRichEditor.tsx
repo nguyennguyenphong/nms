@@ -23,6 +23,8 @@ import '@mantine/tiptap/styles.css';
 import '@/shared/ui/forms/TipTapRichEditor/styles/editor.css';
 import { AppText } from '@/shared/ui/typography/AppText';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function TipTapRichEditor({
     value,
@@ -246,10 +248,16 @@ const insertAudio = useCallback(async (file: File) => {
 
     if (!editor) {
         return (
-            <Stack gap="xs" className={className}>
+            <Stack gap="xs" w="100%" className={`${className} w-full!`}>
                 {label && <AppText fw={500} size="sm">{label}</AppText>}
                 <SectionCard>
-                    <AppText size="sm" c="dimmed">Đang khởi tạo trình soạn thảo...</AppText>
+                    <FeedbackAlert
+                        color="blue"
+                        icon={<Icon name="infoCircle" size={18} />}
+                        title="Trình soạn thảo chưa sẵn sàng"
+                    >
+                        Trình soạn thảo đang khởi tạo. Vui lòng đợi trong giây lát và thử lại.
+                    </FeedbackAlert>
                 </SectionCard>
             </Stack>
         );
@@ -365,7 +373,6 @@ const insertAudio = useCallback(async (file: File) => {
                 onSelect={(emoji) => editor.chain().focus().insertContent(emoji).run()}
             />
 
-            {/* Kept as a local action for the next media toolbar iteration. */}
             <Box display="none">
                 <button type="button" onClick={insertYoutube}>Insert YouTube</button>
             </Box>
