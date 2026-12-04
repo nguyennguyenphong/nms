@@ -11,11 +11,11 @@ import type {
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import type { AdminSharedProps } from '@/shared/types/admin';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { useTranslation } from '@/shared/i18n';
 
 interface TempleEventIndexProps {
     events: PaginatedData<TempleEvent>;
@@ -36,7 +36,8 @@ export default function TempleEventIndex({
     filters,
     urls,
 }: TempleEventIndexProps) {
-    const { locale } = usePage<AdminSharedProps>().props;
+    const { locale } = usePage().props;
+    const { t } = useTranslation();
 
     const {
         search,
@@ -69,7 +70,7 @@ export default function TempleEventIndex({
                             onClick={() => router.visit(urls.create)}
                             leftSection={<Icon name="plus" size={17} />}
                         >
-                            Thêm sự kiện
+                            {t('actions.add')}
                         </AppButton>
                     }
                 />

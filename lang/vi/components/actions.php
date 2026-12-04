@@ -14,4 +14,5 @@ return [
     'cancel' => 'Hủy bỏ',
     'confirm' => 'Xác nhận',
     'scroll_to_top' => 'Lên đầu trang',
+    'add' => 'Thêm thông tin',
 ];

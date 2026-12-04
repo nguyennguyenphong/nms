@@ -4,12 +4,11 @@ import { IconArrowLeft, IconMailForward } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
-import type { AdminSharedProps } from '@/shared/types/admin';
 import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
 
 export default function ForgotPasswordPage() {
-    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage().props;
     const { forgot_password: forgotPassword } = translations.admin;
     const form = useForm({ email: '' });
 

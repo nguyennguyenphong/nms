@@ -29,7 +29,6 @@ import type { ComponentType } from 'react';
 import type {
     AdminNavigationIcon,
     AdminNavigationItem,
-    AdminSharedProps,
 } from '@/shared/types/admin';
 
 interface AdminSidebarProps {
@@ -77,7 +76,7 @@ function isNavigationItemActive(item: AdminNavigationItem): boolean {
 }
 
 export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin } = usePage().props;
 
     const handleNavigate = (url: string) => {
         onNavigate();

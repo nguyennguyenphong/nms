@@ -12,7 +12,6 @@ import type {
     PaginatedData,
 } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import type { AdminSharedProps } from '@/shared/types/admin';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -40,7 +39,7 @@ export default function EventCategoryIndex({
     urls,
     labels,
 }: EventCategoryIndexProps) {
-    const { locale } = usePage<AdminSharedProps>().props;
+    const { locale } = usePage().props;
     const index = useTempleEventCategory({
         filters,
         indexUrl: urls.index,

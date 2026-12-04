@@ -14,4 +14,5 @@ return [
     'cancel' => 'Cancel',
     'confirm' => 'Confirm',
     'scroll_to_top' => 'Scroll to top',
+    'add' => 'Add Information',
 ];

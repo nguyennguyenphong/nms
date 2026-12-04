@@ -2,6 +2,7 @@ import { SimpleGrid } from '@mantine/core';
 
 import StatCard from '@/shared/ui/data-display/StatCard';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from '@/shared/i18n';
 
 interface TempleEventStatsProps {
     totalEvents: number;
@@ -16,28 +17,30 @@ export default function TempleEventStats({
     totalHidden,
     totalDeleted,
 }: TempleEventStatsProps) {
+    const { t } = useTranslation();
+
     return (
         <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
             <StatCard
-                label="Tổng sự kiện"
+                label={t("stats.total")}
                 value={totalEvents}
                 color="blue"
                 icon={<Icon name="category" size={20} />}
             />
             <StatCard
-                label="Sự kiện đang hoạt động"
+                label={t("stats.active")}
                 value={totalActive}
                 color="green"
                 icon={<Icon name="eye" size={20} />}
             />
             <StatCard
-                label="Sự kiện đang ẩn"
+                label={t("stats.hidden")}
                 value={totalHidden}
                 color="gray"
                 icon={<Icon name="eyeOff" size={20} />}
             />
             <StatCard
-                label="Đã xóa"
+                label={t("stats.deleted")}
                 value={totalDeleted}
                 color="red"
                 icon={<Icon name="trash" size={20} />}

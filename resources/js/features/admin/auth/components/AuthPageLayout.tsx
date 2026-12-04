@@ -15,7 +15,6 @@ import type { ReactNode } from 'react';
 import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
-import type { AdminSharedProps } from '@/shared/types/admin';
 
 interface AuthPageLayoutProps {
     eyebrow?: string;
@@ -30,7 +29,7 @@ export default function AuthPageLayout({
     description,
     children,
 }: AuthPageLayoutProps) {
-    const { admin, locale, localeOptions, translations } = usePage<AdminSharedProps>().props;
+    const { admin, locale, localeOptions, translations } = usePage().props;;
     const { common, header } = translations.admin;
 
     return (

@@ -41,7 +41,7 @@ export default function AdminHeader({
     mobileOpened,
     onToggleMobile,
 }: AdminHeaderProps) {
-    const { locale, localeOptions, translations } = usePage<AdminSharedProps>().props;
+    const { locale, localeOptions, translations } = usePage().props;
     const username = admin.user?.username ?? translations.admin.common.administrator;
     const initials = username.slice(0, 2).toLocaleUpperCase(locale);
     const [opened, { open, close }] = useDisclosure(false);

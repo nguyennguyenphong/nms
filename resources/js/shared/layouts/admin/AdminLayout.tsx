@@ -7,7 +7,6 @@ import type { ReactNode } from 'react';
 import AdminHeader from '@/shared/layouts/admin/AdminHeader';
 import AdminSidebar from '@/shared/layouts/admin/AdminSidebar';
 import FlashNotifications from '@/shared/ui/feedback/FlashNotifications';
-import type { AdminSharedProps } from '@/shared/types/admin';
 
 interface AdminLayoutProps {
     title: string;
@@ -21,7 +20,7 @@ export default function AdminLayout({
     children,
 }: AdminLayoutProps) {
     const [mobileOpened, { close, toggle }] = useDisclosure();
-    const { admin } = usePage<AdminSharedProps>().props;
+    const { admin } = usePage().props;
 
     return (
         <>

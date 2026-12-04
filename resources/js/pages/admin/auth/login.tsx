@@ -4,14 +4,13 @@ import { IconArrowRight } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
-import type { AdminSharedProps } from '@/shared/types/admin';
 import TextField from '@/shared/ui/forms/TextField';
 import PasswordField from '@/shared/ui/forms/PasswordField';
 import AppButton from '@/shared/ui/actions/AppButton';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
 
 export default function LoginPage() {
-    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage().props;
     const { login } = translations.admin;
     const form = useForm({
         email: '',

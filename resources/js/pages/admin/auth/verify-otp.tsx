@@ -4,7 +4,6 @@ import { IconArrowLeft, IconRefresh, IconShieldCheck } from '@tabler/icons-react
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
-import type { AdminSharedProps } from '@/shared/types/admin';
 import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
 
@@ -13,7 +12,7 @@ interface VerifyOtpPageProps {
 }
 
 export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
-    const { admin, translations } = usePage<AdminSharedProps>().props;
+    const { admin, translations } = usePage().props;
     const { verify_otp: verifyOtp } = translations.admin;
     const form = useForm({ otp: '' });
     const resendForm = useForm({});

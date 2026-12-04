@@ -13,7 +13,7 @@ const notificationColors: Record<string, string> = {
 };
 
 export default function FlashNotifications() {
-    const { flash, translations } = usePage<AdminSharedProps>().props;
+    const { flash, translations } = usePage().props;
     const lastToast = useRef<AdminSharedProps['flash']['toast']>(null);
     const successTitle = translations.admin.notifications.success;
     const defaultTitle = translations.admin.notifications.default;

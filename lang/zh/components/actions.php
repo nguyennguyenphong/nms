@@ -14,4 +14,5 @@ return [
     'cancel' => '取消',
     'confirm' => '确认',
     'scroll_to_top' => '滚动到顶部',
+    'add' => '添加信息',
 ];
