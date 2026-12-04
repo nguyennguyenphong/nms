@@ -335,7 +335,7 @@ const insertAudio = useCallback(async (file: File) => {
             {showFooter && (
                 <Group justify="space-between">
                     <AppText size="xs" c="dimmed">
-                        {readOnly ? 'Chế độ chỉ đọc' : disabled ? 'Đã khóa chỉnh sửa' : 'Nội dung'}
+                        {readOnly ? 'Chế độ chỉ đọc' : disabled ? 'Đã khóa chỉnh sửa' : 'Trình soạn thảo nội dung'}
                     </AppText>
 
                     <Group gap="md">

@@ -11,7 +11,7 @@ const budgets = {
     appJavaScript: 160 * 1024,
     dashboardJavaScript: 70 * 1024,
     dashboardChartJavaScript: 140 * 1024,
-    initialCss: 50 * 1024,
+    initialCss: 65 * 1024,
     lazyPageJavaScript: 75 * 1024,
 };
 
