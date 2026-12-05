@@ -2,32 +2,33 @@ import { useForm } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
 import { useState } from "react";
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-CzB0NSoe.js";
-import { t as AppActions } from "./AppActions-2LnlOAfb.js";
+import { t as AppActions } from "./AppActions-CBNzlKSH.js";
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
-import { i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event/delete.tsx
 function TempleEventDelete({ item, urls }) {
+	const { t } = useTranslation();
 	const [confirmOpened, setConfirmOpened] = useState(false);
 	const form = useForm({});
 	function removeEvent() {
 		form.delete(urls.delete);
 	}
 	return /* @__PURE__ */ jsxs(AdminLayout, {
-		title: "Xóa sự kiện",
+		title: t("layout.deleteEventTitle", { name: item.title }),
 		children: [/* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: "Xóa sự kiện",
-					description: "Xóa sự kiện không còn cần thiết khỏi hệ thống nhằm duy trì dữ liệu gọn gàng, chính xác và thuận tiện cho công tác quản lý. Trước khi thực hiện, cần kiểm tra và xác nhận thông tin sự kiện được lựa chọn để tránh xóa nhầm dữ liệu. Đối với cơ chế xóa mềm, sự kiện sau khi xóa sẽ được đánh dấu là đã xóa và có thể được khôi phục theo quyền hạn được cấp.",
+					title: t("pageHeader.deleteEventTitle", { name: item.title }),
+					description: t("pageHeader.deleteEventDescription"),
 					breadcrumbs: [
-						{ label: "Quản trị" },
+						{ label: t("pageHeader.breadcrumbs.dashboard") },
 						{
-							label: "Sự kiện",
+							label: t("pageHeader.breadcrumbs.templeEvent"),
 							href: urls.index
 						},
-						{ label: "Xóa dữ liệu" }
+						{ label: item.title }
 					]
 				}),
 				/* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsx(FeedbackAlert, {
@@ -36,18 +37,18 @@ function TempleEventDelete({ item, urls }) {
 						name: "alertTriangle",
 						size: 18
 					}),
-					title: item.title,
-					children: "Bạn có chắc chắn muốn xóa sự kiện này? Dữ liệu sẽ được đưa vào thùng rác (soft delete)."
+					title: t("pageHeader.deleteEventTitle", { name: item.title }),
+					children: t("pageHeader.deleteEventDescription", { name: item.title })
 				}) }),
 				/* @__PURE__ */ jsx(AppActions, {
 					back: {
 						href: urls.index,
-						label: "Hủy bỏ"
+						label: t("actions.cancel")
 					},
 					save: false,
 					delete: {
 						show: true,
-						label: "Xác nhận xóa",
+						label: t("actions.delete"),
 						loading: form.processing,
 						variant: "filled",
 						onClick: () => setConfirmOpened(true)
@@ -56,10 +57,10 @@ function TempleEventDelete({ item, urls }) {
 			]
 		}), /* @__PURE__ */ jsx(ConfirmDialog, {
 			opened: confirmOpened,
-			title: "Xác nhận xóa sự kiện",
-			message: "Bạn có chắc chắn muốn xóa sự kiện này? Hành động này có thể ảnh hưởng đến dữ liệu hiển thị.",
-			confirmLabel: "Xác nhận xóa",
-			cancelLabel: "Hủy bỏ",
+			title: t("overlay.modal.deleteTitle"),
+			message: t("overlay.modal.deleteMessage", { name: item.title }),
+			confirmLabel: t("actions.delete"),
+			cancelLabel: t("actions.cancel"),
 			loading: form.processing,
 			onClose: () => setConfirmOpened(false),
 			onConfirm: removeEvent
@@ -68,4 +69,4 @@ function TempleEventDelete({ item, urls }) {
 }
 export { TempleEventDelete as default };
 
-//# sourceMappingURL=delete-qodiO4yv.js.map
+//# sourceMappingURL=delete-CxgupO2o.js.map

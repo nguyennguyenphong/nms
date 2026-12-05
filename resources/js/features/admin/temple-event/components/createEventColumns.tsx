@@ -7,19 +7,21 @@ import { Icon } from '@/shared/ui/icons/Icon';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
+import { useTranslation } from "@/shared/i18n";
 
 export default function createEventColumns(): DataTableColumn<TempleEvent>[] {
+    const { t } = useTranslation();
     return [
         {
             accessor: 'index',
-            title: 'STT',
+            title: t("templeEvent.index"),
             sortable: false,
             toggleable: false,
             render: (_event, index) => index + 1,
         },
         {
             accessor: 'title',
-            title: 'Tên sự kiện',
+            title: t("templeEvent.eventName"),
             sortable: true,
             toggleable: false,
             render: (event) => event.title,
@@ -28,76 +30,183 @@ export default function createEventColumns(): DataTableColumn<TempleEvent>[] {
 }
 
 export function createEventAdditionalColumns(): DataTableColumn<TempleEvent>[] {
+    const { t } = useTranslation();
     return [
         {
             accessor: 'slug',
-            title: 'Đường dẫn tĩnh',
+            title: t("templeEvent.slug"),
             sortable: true,
             toggleable: true,
             render: (event) => event.slug || '—',
         },
         {
-            accessor: 'event_type',
-            title: 'Loại sự kiện',
-            sortable: true,
-            toggleable: true,
-            defaultToggle: false,
-            render: (event) => event.event_type || '—',
-        },
-        {
             accessor: 'description',
-            title: 'Mô tả',
+            title: t("templeEvent.description"),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
             render: (event) => event.description || '—',
         },
         {
-            accessor: 'start_date',
-            title: 'Ngày bắt đầu',
+            accessor: 'event_type',
+            title: t("templeEvent.eventType"),
+            sortable: true,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.event_type || '—',
+        },
+        {
+            accessor: 'location',
+            title: t("templeEvent.location"),
             sortable: false,
             toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.location || '—',
+        },
+        {
+            accessor: 'map_latitude',
+            title: t("templeEvent.mapLatitude"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.map_latitude || '—',
+        },
+        {
+            accessor: 'map_longitude',
+            title: t("templeEvent.mapLongitude"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.map_longitude || '—',
+        },
+        {
+            accessor: 'start_date',
+            title: t("templeEvent.startDate"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
             render: (event) => event.start_date || '—',
         },
         {
             accessor: 'end_date',
-            title: 'Ngày kết thúc',
+            title: t("templeEvent.endDate"),
             sortable: false,
             toggleable: true,
+            defaultToggle: false,
             render: (event) => event.end_date || '—',
         },
         {
+            accessor: 'requires_approval',
+            title: t("templeEvent.requiresApproval"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.requires_approval || '—',
+        },
+        {
+            accessor: 'requires_registration',
+            title: t("templeEvent.requiresRegistration"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.requires_registration || '—',
+        },
+        {
+            accessor: 'current_participants',
+            title: t("templeEvent.currentParticipants"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.current_participants || '—',
+        },
+        {
             accessor: 'max_participants',
-            title: 'Số lượng người tham gia tối đa',
+            title: t("templeEvent.maxParticipants"),
             sortable: false,
             toggleable: true,
             render: (event) => event.max_participants || '—',
         },
         {
-            accessor: 'location',
-            title: 'Địa điểm',
+            accessor: 'is_public',
+            title: t("templeEvent.isPublic"),
             sortable: false,
             toggleable: true,
-            render: (event) => event.location || '—',
+            defaultToggle: false,
+            render: (event) => event.is_public || '—',
+        },
+        {
+            accessor: 'is_featured',
+            title: t("templeEvent.isFeatured"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.is_featured || '—',
+        },
+        {
+            accessor: 'is_breaking',
+            title: t("templeEvent.isBreaking"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.is_breaking || '—',
+        },
+        {
+            accessor: 'is_repeated',
+            title: t("templeEvent.isRepeated"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.is_repeated || '—',
+        },
+        {
+            accessor: 'allow_comment',
+            title: t("templeEvent.allowComment"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.allow_comment || '—',
+        },
+        {
+            accessor: 'allow_share',
+            title: t("templeEvent.allowShare"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.allow_share || '—',
+        },
+        {
+            accessor: 'allow_download',
+            title: t("templeEvent.allowDownload"),
+            sortable: false,
+            toggleable: true,
+            render: (event) => event.allow_download || '—',
+        },
+        {
+            accessor: 'allow_print',
+            title: t("templeEvent.allowPrint"),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => event.allow_print || '—',
         },
         {
             accessor: 'status',
-            title: 'Trạng thái',
+            title: t("templeEvent.status"),
             sortable: true,
             toggleable: true,
             render: (event) => (
                 <StatusBadge
                     status={event.status === 'published' || event.status === 'active' ? 'active' : 'inactive'}
                     labels={{
-                        active: 'Hiển thị',
-                        inactive: 'Ẩn',
+                        active: t("stats.active"),
+                        inactive: t("stats.hidden"),
                     }}
                 />
             ),
         },
         {
             accessor: 'created_at',
-            title: 'Ngày tạo',
+            title: t("templeEvent.createdAt"),
             sortable: true,
             toggleable: true,
             defaultToggle: false,
@@ -105,7 +214,7 @@ export function createEventAdditionalColumns(): DataTableColumn<TempleEvent>[] {
         },
         {
             accessor: 'created_name',
-            title: 'Người tạo',
+            title: t("templeEvent.createdBy"),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
@@ -113,14 +222,14 @@ export function createEventAdditionalColumns(): DataTableColumn<TempleEvent>[] {
         },
         {
             accessor: 'updated_at',
-            title: 'Ngày cập nhật',
+            title: t("templeEvent.updatedAt"),
             sortable: true,
             toggleable: true,
             render: (event) => event.updated_at_formatted,
         },
         {
             accessor: 'updated_name',
-            title: 'Người cập nhật',
+            title: t("templeEvent.updatedBy"),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
@@ -128,29 +237,29 @@ export function createEventAdditionalColumns(): DataTableColumn<TempleEvent>[] {
         },
         {
             accessor: 'actions',
-            title: 'Thao tác',
+            title: t("templeEvent.actions"),
             textAlign: 'right',
             toggleable: false,
             render: (event) => (
                 <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    <AppTooltip label="Chỉnh sửa" position="top" withArrow>
+                    <AppTooltip label={t("overlay.tooltip.edit")} position="top" withArrow>
                         <AppActionIcon
                             variant="light"
-                            title="Chỉnh sửa"
+                            title={t("actions.edit")}
                             onClick={() => router.visit(event.detail_url)}
-                            aria-label={`Chỉnh sửa: ${event.title}`}
+                            aria-label={` ${t("actions.edit")}: ${event.title}`}
                         >
                             <Icon name="pencil" size={17} />
                         </AppActionIcon>
                     </AppTooltip>
 
-                    <AppTooltip label="Xóa" position="top" withArrow>
+                    <AppTooltip label={t("overlay.tooltip.delete")} position="top" withArrow>
                         <AppActionIcon
                             variant="light"
                             color="red"
-                            title="Xóa"
+                            title={t("actions.delete")}
                             onClick={() => router.visit(event.delete_confirmation_url)}
-                            aria-label={`Xóa: ${event.title}`}
+                            aria-label={` ${t("actions.delete")}: ${event.title}`}
                         >
                             <Icon name="trash" size={17} />
                         </AppActionIcon>

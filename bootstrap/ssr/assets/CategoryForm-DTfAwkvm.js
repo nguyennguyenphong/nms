@@ -1,5 +1,5 @@
 import { Grid, Stack, Switch } from "@mantine/core";
-import { t as AppActions } from "./AppActions-2LnlOAfb.js";
+import { t as AppActions } from "./AppActions-CBNzlKSH.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { n as TextareaField, t as NumberField } from "./NumberField-BgulJVbg.js";
@@ -144,4 +144,4 @@ function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
 }
 export { CategoryForm as t };
 
-//# sourceMappingURL=CategoryForm-CP3304jt.js.map
+//# sourceMappingURL=CategoryForm-DTfAwkvm.js.map

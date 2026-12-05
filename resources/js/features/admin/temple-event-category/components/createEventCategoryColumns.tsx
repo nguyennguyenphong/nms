@@ -55,8 +55,8 @@ export function createEventCategoryAdditionalColumns(): DataTableColumn<EventCat
                 <StatusBadge
                     status={category.is_active ? 'active' : 'inactive'}
                     labels={{
-                        active: t("templeEventCategory.statusActive"),
-                        inactive: t("templeEventCategory.statusHidden"),
+                        active: t("stats.active"),
+                        inactive: t("stats.hidden"),
                     }}
                 />
             ),

@@ -20,4 +20,5 @@ return [
     'columnVisibility' => 'Column Visibility',
     'resetColumns' => 'Reset Columns',
     'create' => 'Create',
+    'appAction' => 'App Actions',
 ];

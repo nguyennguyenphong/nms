@@ -7,6 +7,7 @@ import NumberField from '@/shared/ui/forms/NumberField';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
 
 import type { TempleEventFormData, TempleEventFormChange, TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
+import { useTranslation } from "@/shared/i18n";
 
 interface EventConfigurationSectionProps {
     value: TempleEventFormData;
@@ -21,6 +22,7 @@ export default function EventConfigurationSection({
     eventStatuses,
     onChange,
 }: EventConfigurationSectionProps) {
+    const { t } = useTranslation();
     const handleMaxParticipantsChange = (nextValue: string | number) => {
         const parsed =
             typeof nextValue === 'number'
@@ -34,14 +36,14 @@ export default function EventConfigurationSection({
     };
 
     return (
-        <SectionCard title="Cấu hình sự kiện" padding="md">
+        <SectionCard title={t("cards.configurationTempleEvent")} description={t("cards.configurationTempleEventDescription")}>
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
-                            label="Trạng thái"
+                            label={t("input.labels.eventStatus")}
                             required
-                            placeholder="Chọn trạng thái"
+                            placeholder={t("input.placeholders.eventStatus")}
                             data={eventStatuses}
                             value={value.status || null}
                             error={errors.status}
@@ -54,8 +56,8 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
-                            label="Số lượng người tham gia tối đa"
-                            placeholder="Nhập số lượng người tham gia tối đa"
+                            label={t("input.labels.maxParticipants")}
+                            placeholder={t("input.placeholders.maxParticipants")}
                             min={0}
                             max={100000}
                             value={value.max_participants}
@@ -65,7 +67,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Mở cổng đăng ký tham gia sự kiện"
+                            label={t("input.labels.requiresRegistration")}
                             checked={value.requires_registration}
                             onChange={(event) =>
                                 onChange(
@@ -78,7 +80,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Yêu cầu ban tổ chức phê duyệt đăng ký"
+                            label={t("input.labels.requiresApproval")}
                             checked={value.requires_approval}
                             onChange={(event) =>
                                 onChange(
@@ -91,7 +93,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Công khai sự kiện"
+                            label={t("input.labels.isPublic")}
                             checked={value.is_public}
                             onChange={(event) =>
                                 onChange('is_public', event.currentTarget.checked)
@@ -101,7 +103,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Sự kiện nổi bật"
+                            label={t("input.labels.isFeatured")}
                             checked={value.is_featured}
                             onChange={(event) =>
                                 onChange('is_featured', event.currentTarget.checked)
@@ -111,7 +113,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Sự kiện tiêu điểm"
+                            label={t("input.labels.isBreaking")}
                             checked={value.is_breaking}
                             onChange={(event) =>
                                 onChange('is_breaking', event.currentTarget.checked)
@@ -121,7 +123,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Lặp lại định kỳ theo tháng"
+                            label={t("input.labels.isRepeatedMonthly")}
                             checked={value.is_repeated}
                             onChange={(event) =>
                                 onChange('is_repeated', event.currentTarget.checked)
@@ -131,7 +133,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Cho phép bình luận"
+                            label={t("input.labels.allowComment")}
                             checked={value.allow_comment}
                             onChange={(event) =>
                                 onChange('allow_comment', event.currentTarget.checked)
@@ -141,7 +143,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Cho phép chia sẻ"
+                            label={t("input.labels.allowShare")}
                             checked={value.allow_share}
                             onChange={(event) =>
                                 onChange('allow_share', event.currentTarget.checked)
@@ -151,7 +153,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Cho phép tải xuống"
+                            label={t("input.labels.allowDownload")}
                             checked={value.allow_download}
                             onChange={(event) =>
                                 onChange('allow_download', event.currentTarget.checked)
@@ -161,7 +163,7 @@ export default function EventConfigurationSection({
 
                     <Grid.Col span={12}>
                         <CheckboxField
-                            label="Cho phép in"
+                            label={t("input.labels.allowPrint")}
                             checked={value.allow_print}
                             onChange={(event) =>
                                 onChange('allow_print', event.currentTarget.checked)

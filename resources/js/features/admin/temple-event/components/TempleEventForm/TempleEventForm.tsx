@@ -11,6 +11,7 @@ import {
     EventSeoSection
 } from '@/features/admin/temple-event/components/TempleEventForm/components';
 import { useTempleEventForm } from '@/features/admin/temple-event/components/TempleEventForm/hooks';
+import { useTranslation } from "@/shared/i18n";
 
 export default function TempleEventForm({
     item,
@@ -21,6 +22,7 @@ export default function TempleEventForm({
     actionUrl,
     deleteUrl,
 }: TempleEventFormProps) {
+    const { t } = useTranslation();
     const { form, submit } = useTempleEventForm({
         item,
         actionUrl,
@@ -79,13 +81,14 @@ export default function TempleEventForm({
                 />
 
                 <AppActions
-                    back={{ href: indexUrl }}
-                    save={{ loading: form.processing }}
+                    back={{ href: indexUrl, label: t("actions.backToList") }}
+                    save={{ loading: form.processing, label: t("actions.save") }}
                     delete={
                         item && deleteUrl
-                            ? { show: true, href: deleteUrl }
+                            ? { show: true, href: deleteUrl, label: t("actions.delete") }
                             : false
                     }
+                    scrollTopLabel={t("actions.scrollToTop")}
                 />
             </Stack>
         </form>

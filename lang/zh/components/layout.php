@@ -22,6 +22,7 @@ return [
         'eventsTitle' => '法会活动',
         'eventsList' => '活动列表',
         'eventsCreate' => '创建活动',
+        'showEventTitle' => '活动: :name',
         'eventCategories' => '活动分类',
         'createeventCategories' => '创建活动分类',
         'showEventCategoryTitle' => '活动分类: :name',

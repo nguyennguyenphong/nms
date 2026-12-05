@@ -5,7 +5,7 @@ import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import TipTapRichEditor from '@/shared/ui/forms/TipTapRichEditor';
-
+import { useTranslation } from "@/shared/i18n";
 import type { TempleEventFormChange, TempleEventFormData, TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
 
 interface EventInformationSectionProps {
@@ -23,6 +23,7 @@ export default function EventInformationSection({
     eventTypes,
     onChange,
 }: EventInformationSectionProps) {
+    const { t } = useTranslation();
     const handleUploadFile = async (
         file: File,
         kind: string,
@@ -47,15 +48,15 @@ export default function EventInformationSection({
     };
 
     return (
-        <SectionCard title="Thông tin sự kiện" padding="md">
+        <SectionCard title={t('labels.eventInformation')} description={t('labels.eventInformationDescription')}>
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={12}>
                         <AppCombobox
                             required
                             autoFocus
-                            label="Danh mục sự kiện"
-                            placeholder="Chọn danh mục"
+                            label={t('input.labels.eventCategory')}
+                            placeholder={t('input.placeholders.eventCategory')}
                             data={categories.map((category) => ({
                                 value: String(category.id),
                                 label: category.event_category_name,
@@ -75,8 +76,8 @@ export default function EventInformationSection({
 
                     <Grid.Col span={12}>
                         <TextField
-                            label="Tên sự kiện"
-                            placeholder="Nhập tên sự kiện"
+                            label={t('input.labels.eventName')}
+                            placeholder={t('input.placeholders.eventName')}
                             required
                             value={value.title}
                             error={errors.title}
@@ -88,8 +89,9 @@ export default function EventInformationSection({
 
                     <Grid.Col span={12}>
                         <TextField
-                            label="Đường dẫn tĩnh (Slug)"
-                            placeholder="Để trống để tự động tạo"
+                            label={t('input.labels.slug')}
+                            placeholder={t('input.placeholders.slug')}
+                            description={t('input.helptexts.slug')}
                             value={value.slug}
                             error={errors.slug}
                             onChange={(event) =>
@@ -101,8 +103,8 @@ export default function EventInformationSection({
                     <Grid.Col span={12}>
                         <AppCombobox
                             required
-                            label="Loại sự kiện"
-                            placeholder="Chọn loại sự kiện"
+                            label={t('input.labels.eventType')}
+                            placeholder={t('input.placeholders.eventType')}
                             data={eventTypes}
                             value={value.event_type || null}
                             error={errors.event_type}
@@ -116,9 +118,9 @@ export default function EventInformationSection({
 
                     <Grid.Col span={12}>
                         <TextareaField
-                            label="Mô tả ngắn"
+                            label={t('input.labels.description')}
                             required
-                            placeholder="Nhập mô tả sự kiện"
+                            placeholder={t('input.placeholders.description')}
                             value={value.description}
                             error={errors.description}
                             maxLength={2000}
@@ -133,8 +135,8 @@ export default function EventInformationSection({
 
                     <Grid.Col span={12}>
                         <TipTapRichEditor
-                            label="Nội dung bài viết"
-                            placeholder="Nhập nội dung bài viết"
+                            label={t('input.labels.content')}
+                            placeholder={t('input.placeholders.content')}
                             value={value.content}
                             onChange={(nextValue) =>
                                 onChange('content', nextValue)

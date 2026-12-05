@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 
 import type {
@@ -9,10 +8,9 @@ import type {
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import AppButton from '@/shared/ui/actions/AppButton';
-import { Icon } from '@/shared/ui/icons/Icon';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import TempleEventForm from '@/features/admin/temple-event/components/TempleEventForm/TempleEventForm';
+import { useTranslation } from "@/shared/i18n";
 
 interface TempleEventShowProps {
     item: TempleEvent;
@@ -29,27 +27,19 @@ export default function TempleEventShow({
     eventStatuses,
     urls,
 }: TempleEventShowProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Chỉnh sửa sự kiện">
+        <AdminLayout title={t("layout.showEventTitle", { name: item.title })}>
             <Stack gap="md">
                 <PageHeader
-                    title="Chỉnh sửa sự kiện"
-                    description="Hiển thị đầy đủ thông tin chi tiết của một sự kiện, bao gồm tên sự kiện, danh mục, nội dung mô tả, thời gian tổ chức, địa điểm, hình ảnh và trạng thái hiển thị. Hỗ trợ người quản trị kiểm tra, theo dõi và nắm bắt toàn bộ thông tin sự kiện, phục vụ công tác quản lý và kiểm soát nội dung trên hệ thống."
+                    title={t("pageHeader.templeEventTitle", { name: item.title })}
+                    description={t("pageHeader.templeEventDescription")}
                     breadcrumbs={[
-                        { label: 'Quản trị' },
-                        { label: 'Sự kiện', href: urls.index },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.templeEvent"), href: urls.index },
                         { label: item.title },
                     ]}
-                    actions={
-                        <AppButton
-                            onClick={() => router.visit(urls.deleteConfirmation ?? urls.index)}
-                            leftSection={<Icon name="trash" size={17} />}
-                            variant="filled"
-                            color="red"
-                        >
-                            Xóa dữ liệu
-                        </AppButton>
-                    }
                 />
                 <TempleEventForm
                     item={item}

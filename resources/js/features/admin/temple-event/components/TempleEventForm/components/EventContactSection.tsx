@@ -2,7 +2,7 @@ import { Grid, Stack } from '@mantine/core';
 
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import TextField from '@/shared/ui/forms/TextField';
-
+import { useTranslation } from "@/shared/i18n";
 import type { TempleEventFormData, TempleEventFormChange } from '@/features/admin/temple-event/components/TempleEventForm/types';
 
 interface EventContactSectionProps {
@@ -16,17 +16,19 @@ export default function EventContactSection({
     errors,
     onChange,
 }: EventContactSectionProps) {
+    const { t } = useTranslation();
+
     return (
         <SectionCard
-            title="Thông tin liên hệ Ban tổ chức"
-            padding="md"
+            title={t("cards.contactTempleEvent")}
+            description={t("cards.contactTempleEventDescription")}
         >
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={{ base: 12, md: 4 }}>
                         <TextField
-                            label="Người liên hệ"
-                            placeholder="Nhập tên người liên hệ"
+                            label={t("input.labels.contactPerson")}
+                            placeholder={t("input.placeholders.contactPerson")}
                             value={value.contact_person}
                             error={errors.contact_person}
                             onChange={(event) =>
@@ -40,8 +42,8 @@ export default function EventContactSection({
 
                     <Grid.Col span={{ base: 12, md: 4 }}>
                         <TextField
-                            label="Số điện thoại"
-                            placeholder="Nhập số điện thoại"
+                            label={t("input.labels.contactPhone")}
+                            placeholder={t("input.placeholders.contactPhone")}
                             value={value.contact_phone}
                             error={errors.contact_phone}
                             onChange={(event) =>
@@ -55,8 +57,8 @@ export default function EventContactSection({
 
                     <Grid.Col span={{ base: 12, md: 4 }}>
                         <TextField
-                            label="Email"
-                            placeholder="Nhập email"
+                            label={t("input.labels.contactEmail")}
+                            placeholder={t("input.placeholders.contactEmail")}
                             value={value.contact_email}
                             error={errors.contact_email}
                             onChange={(event) =>

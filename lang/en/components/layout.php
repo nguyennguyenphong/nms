@@ -22,6 +22,7 @@ return [
         'eventsTitle' => 'Events',
         'eventsList' => 'Event List',
         'eventsCreate' => 'Create Event',
+        'showEventTitle' => 'Event: :name',
         'eventCategories' => 'Event Categories',
         'createeventCategories' => 'Create Event Category',
         'showEventCategoryTitle' => 'Event Category: :name',

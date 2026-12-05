@@ -22,6 +22,7 @@ return [
         'eventsTitle' => 'Sự kiện',
         'eventsList' => 'Danh sách sự kiện',
         'eventsCreate' => 'Tạo sự kiện',
+        'showEventTitle' => 'Sự kiện: :name',
         'eventCategories' => 'Danh mục sự kiện',
         'createeventCategories' => 'Tạo danh mục sự kiện',
         'showEventCategoryTitle' => 'Danh mục sự kiện: :name',

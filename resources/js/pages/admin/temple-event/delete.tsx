@@ -13,6 +13,7 @@ import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
+import { useTranslation } from "@/shared/i18n";
 
 interface TempleEventDeleteProps {
     item: TempleEvent;
@@ -23,6 +24,7 @@ export default function TempleEventDelete({
     item,
     urls,
 }: TempleEventDeleteProps) {
+    const { t } = useTranslation();
     const [confirmOpened, setConfirmOpened] = useState(false);
     const form = useForm({});
 
@@ -31,15 +33,15 @@ export default function TempleEventDelete({
     }
 
     return (
-        <AdminLayout title="Xóa sự kiện">
+        <AdminLayout title={t("layout.deleteEventTitle", { name: item.title })}>
             <Stack gap="md">
                 <PageHeader
-                    title="Xóa sự kiện"
-                    description="Xóa sự kiện không còn cần thiết khỏi hệ thống nhằm duy trì dữ liệu gọn gàng, chính xác và thuận tiện cho công tác quản lý. Trước khi thực hiện, cần kiểm tra và xác nhận thông tin sự kiện được lựa chọn để tránh xóa nhầm dữ liệu. Đối với cơ chế xóa mềm, sự kiện sau khi xóa sẽ được đánh dấu là đã xóa và có thể được khôi phục theo quyền hạn được cấp."
+                    title={t("pageHeader.deleteEventTitle", { name: item.title })}
+                    description={t("pageHeader.deleteEventDescription")}
                     breadcrumbs={[
-                        { label: 'Quản trị' },
-                        { label: 'Sự kiện', href: urls.index },
-                        { label: 'Xóa dữ liệu' },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.templeEvent"), href: urls.index },
+                        { label: item.title },
                     ]}
                 />
 
@@ -47,18 +49,18 @@ export default function TempleEventDelete({
                     <FeedbackAlert
                         color="red"
                         icon={<Icon name="alertTriangle" size={18} />}
-                        title={item.title}
+                        title={t("pageHeader.deleteEventTitle", { name: item.title })}
                     >
-                        Bạn có chắc chắn muốn xóa sự kiện này? Dữ liệu sẽ được đưa vào thùng rác (soft delete).
+                        {t("pageHeader.deleteEventDescription", { name: item.title })}
                     </FeedbackAlert>
                 </SectionCard>
 
                 <AppActions
-                    back={{ href: urls.index, label: 'Hủy bỏ' }}
+                    back={{ href: urls.index, label: t("actions.cancel") }}
                     save={false}
                     delete={{
                         show: true,
-                        label: 'Xác nhận xóa',
+                        label: t("actions.delete"),
                         loading: form.processing,
                         variant: 'filled',
                         onClick: () => setConfirmOpened(true),
@@ -68,10 +70,10 @@ export default function TempleEventDelete({
 
             <ConfirmDialog
                 opened={confirmOpened}
-                title="Xác nhận xóa sự kiện"
-                message="Bạn có chắc chắn muốn xóa sự kiện này? Hành động này có thể ảnh hưởng đến dữ liệu hiển thị."
-                confirmLabel="Xác nhận xóa"
-                cancelLabel="Hủy bỏ"
+                title={t("overlay.modal.deleteTitle")}
+                message={t("overlay.modal.deleteMessage", { name: item.title })}
+                confirmLabel={t("actions.delete")}
+                cancelLabel={t("actions.cancel")}
                 loading={form.processing}
                 onClose={() => setConfirmOpened(false)}
                 onConfirm={removeEvent}

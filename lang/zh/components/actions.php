@@ -20,4 +20,5 @@ return [
     'columnVisibility' => '列可见性',
     'resetColumns' => '重置列',
     'create' => '创建',
+    'appAction' => '应用操作',
 ];

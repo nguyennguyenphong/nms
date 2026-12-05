@@ -56,21 +56,21 @@ export default function TempleEventIndex({
     });
 
     return (
-        <AdminLayout title="Quản lý sự kiện">
+        <AdminLayout title={t("layout.sidebar.eventsList")}>
             <Stack gap="md">
                 <PageHeader
-                    title="Quản lý sự kiện"
-                    description="Quản lý toàn bộ thông tin sự kiện trên hệ thống, bao gồm việc tạo mới, cập nhật, theo dõi và kiểm soát nội dung sự kiện. Hỗ trợ tổ chức, phân loại, quản lý thời gian, địa điểm, hình ảnh và trạng thái hiển thị của sự kiện, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên website."
+                    title={t("pageHeader.templeEventTitle")}
+                    description={t("pageHeader.templeEventDescription")}
                     breadcrumbs={[
-                        { label: 'Quản trị' },
-                        { label: 'Sự kiện' },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.templeEvent") },
                     ]}
                     actions={
                         <AppButton
                             onClick={() => router.visit(urls.create)}
                             leftSection={<Icon name="plus" size={17} />}
                         >
-                            {t('actions.add')}
+                            {t('actions.create')}
                         </AppButton>
                     }
                 />

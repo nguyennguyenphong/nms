@@ -5,4 +5,6 @@ return [
     'draft' => 'Draft',
     'pending' => 'Pending',
     'shared' => 'Shared',
+    'active' => 'Active',
+    'hidden' => 'Hidden',
 ];

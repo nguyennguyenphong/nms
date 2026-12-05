@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 
 import type {
@@ -8,10 +7,9 @@ import type {
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import AppButton from '@/shared/ui/actions/AppButton';
-import { Icon } from '@/shared/ui/icons/Icon';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import TempleEventForm from '@/features/admin/temple-event/components/TempleEventForm/TempleEventForm';
+import { useTranslation } from "@/shared/i18n";
 
 interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
@@ -26,25 +24,19 @@ export default function TempleEventCreate({
     eventStatuses,
     urls,
 }: TempleEventCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm sự kiện">
+        <AdminLayout title={t("layout.sidebar.eventsCreate")}>
             <Stack gap="md">
                 <PageHeader
-                    title="Thêm sự kiện"
-                    description="Tạo mới sự kiện và thiết lập đầy đủ các thông tin cần thiết, bao gồm tên sự kiện, danh mục, nội dung mô tả, thời gian tổ chức, địa điểm, hình ảnh và các thông tin liên quan khác. Hỗ trợ chuẩn hóa dữ liệu ngay từ bước khởi tạo, đảm bảo thông tin sự kiện được lưu trữ đầy đủ, chính xác và sẵn sàng cho các hoạt động quản lý, cập nhật và hiển thị trên website."
+                    title={t("pageHeader.templeEventCreateTitle")}
+                    description={t("pageHeader.templeEventCreateDescription")}
                     breadcrumbs={[
-                        { label: 'Quản trị' },
-                        { label: 'Sự kiện', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.templeEvent"), href: urls.index },
+                        { label: t("pageHeader.breadcrumbs.createTempleEvent") },
                     ]}
-                    actions={
-                        <AppButton
-                            onClick={() => router.visit(urls.index)}
-                            leftSection={<Icon name="arrowLeft" size={17} />}
-                        >
-                            Quay lại danh sách
-                        </AppButton>
-                    }
                 />
                 <TempleEventForm
                     categories={categories}

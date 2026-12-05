@@ -4,7 +4,7 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 import DateField from '@/shared/ui/forms/DateField/DateField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import NumberField from '@/shared/ui/forms/NumberField';
-
+import { useTranslation } from "@/shared/i18n";
 import type { TempleEventFormData, TempleEventFormChange } from '@/features/admin/temple-event/components/TempleEventForm/types';
 
 interface EventScheduleSectionProps {
@@ -18,6 +18,7 @@ export default function EventScheduleSection({
     errors,
     onChange,
 }: EventScheduleSectionProps) {
+    const { t } = useTranslation();
     const handleCoordinateChange = (
         field: 'map_latitude' | 'map_longitude',
         nextValue: number | string,
@@ -32,14 +33,14 @@ export default function EventScheduleSection({
     };
 
     return (
-        <SectionCard title="Thời gian và địa điểm" padding="md">
+        <SectionCard title={t('cards.eventSchedule')} description={t('cards.eventScheduleDescription')}>
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <DateField
                             mode="datetime"
-                            label="Thời gian bắt đầu"
-                            placeholder="Chọn thời gian bắt đầu"
+                            label={t("input.labels.startDate")}
+                            placeholder={t("input.placeholders.startDate")}
                             value={value.start_date}
                             onChange={(nextValue) =>
                                 onChange('start_date', nextValue ?? '')
@@ -59,8 +60,8 @@ export default function EventScheduleSection({
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <DateField
                             mode="datetime"
-                            label="Thời gian kết thúc"
-                            placeholder="Chọn thời gian kết thúc"
+                            label={t("input.labels.endDate")}
+                            placeholder={t("input.placeholders.endDate")}
                             value={value.end_date}
                             onChange={(nextValue) =>
                                 onChange('end_date', nextValue ?? '')
@@ -79,9 +80,9 @@ export default function EventScheduleSection({
 
                     <Grid.Col span={12}>
                         <TextareaField
-                            label="Địa điểm tổ chức"
+                            label={t("input.labels.location")}
                             required
-                            placeholder="Nhập địa điểm tổ chức"
+                            placeholder={t("input.placeholders.location")}
                             value={value.location}
                             error={errors.location}
                             maxLength={3000}
@@ -96,8 +97,8 @@ export default function EventScheduleSection({
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
-                            label="Kinh độ"
-                            placeholder="Nhập kinh độ"
+                            label={t("input.labels.mapLatitude")}
+                            placeholder={t("input.placeholders.mapLatitude")}
                             value={value.map_latitude}
                             onChange={(nextValue) =>
                                 handleCoordinateChange(
@@ -111,8 +112,8 @@ export default function EventScheduleSection({
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
-                            label="Vĩ độ"
-                            placeholder="Nhập vĩ độ"
+                            label={t("input.labels.mapLongitude")}
+                            placeholder={t("input.placeholders.mapLongitude")}
                             value={value.map_longitude}
                             onChange={(nextValue) =>
                                 handleCoordinateChange(

@@ -49,8 +49,8 @@ function createEventCategoryAdditionalColumns() {
 			render: (category) => /* @__PURE__ */ jsx(StatusBadge, {
 				status: category.is_active ? "active" : "inactive",
 				labels: {
-					active: t("templeEventCategory.statusActive"),
-					inactive: t("templeEventCategory.statusHidden")
+					active: t("stats.active"),
+					inactive: t("stats.hidden")
 				}
 			})
 		},
@@ -378,4 +378,4 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 }
 export { EventCategoryIndex as default };
 
-//# sourceMappingURL=temple-event-category-DqYqQxiC.js.map
+//# sourceMappingURL=temple-event-category-CZm2BIFU.js.map

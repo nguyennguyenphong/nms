@@ -109,14 +109,14 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-Ba7LwuIN.js"),
 	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-C6lUp1CE.js"),
 	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-BrnATf2u.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-DIaQTrxe.js"),
-	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-qodiO4yv.js"),
-	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BEWOdPhC.js"),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-DaDvaIN3.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-CyH-H-p1.js"),
-	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-yzsAP09k.js"),
-	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-DqYqQxiC.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-BeVtJjfa.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-B2lj1RGP.js"),
+	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-CxgupO2o.js"),
+	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-DIlnC-18.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-D5VG0BQb.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-DuWuPMGs.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-rUxD3Ebd.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-CZm2BIFU.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-HAxijft3.js"),
 	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CCu6KU-Z.js")
 });
 var renderPage = (page) => createInertiaApp({

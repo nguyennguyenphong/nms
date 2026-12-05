@@ -1,6 +1,6 @@
 import { ActionIcon, Alert, Box, Button, Checkbox, ColorInput, Combobox, Divider, FileInput, Grid, Group, Input, Loader, Modal, NavLink, Paper, Popover, Progress, Stack, Tabs, TagsInput, Text, TextInput, ThemeIcon, Tooltip, UnstyledButton, useCombobox } from "@mantine/core";
-import { t as AppActions } from "./AppActions-2LnlOAfb.js";
-import { a as AppText, i as Icon, n as SelectField, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { t as AppActions } from "./AppActions-CBNzlKSH.js";
+import { a as AppText, c as useTranslation, i as Icon, n as SelectField, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { IconAlertCircle, IconCloudUpload, IconFile, IconFileCheck, IconFileUpload, IconFileX, IconLink, IconTrash, IconUpload, IconVideo, IconVolume, IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -2117,6 +2117,7 @@ function TipTapRichEditor({ value, defaultValue, onChange, onJsonChange, label, 
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx
 function EventInformationSection({ value, errors, categories, eventTypes, onChange }) {
+	const { t } = useTranslation();
 	const handleUploadFile = async (file, kind) => {
 		const formData = new FormData();
 		formData.append("file", file);
@@ -2129,8 +2130,8 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 		return (await response.json()).url;
 	};
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Thông tin sự kiện",
-		padding: "md",
+		title: t("labels.eventInformation"),
+		description: t("labels.eventInformationDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
 			gap: "md",
 			children: /* @__PURE__ */ jsxs(Grid, { children: [
@@ -2139,8 +2140,8 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 					children: /* @__PURE__ */ jsx(AppCombobox, {
 						required: true,
 						autoFocus: true,
-						label: "Danh mục sự kiện",
-						placeholder: "Chọn danh mục",
+						label: t("input.labels.eventCategory"),
+						placeholder: t("input.placeholders.eventCategory"),
 						data: categories.map((category) => ({
 							value: String(category.id),
 							label: category.event_category_name
@@ -2155,8 +2156,8 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(TextField, {
-						label: "Tên sự kiện",
-						placeholder: "Nhập tên sự kiện",
+						label: t("input.labels.eventName"),
+						placeholder: t("input.placeholders.eventName"),
 						required: true,
 						value: value.title,
 						error: errors.title,
@@ -2166,8 +2167,9 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(TextField, {
-						label: "Đường dẫn tĩnh (Slug)",
-						placeholder: "Để trống để tự động tạo",
+						label: t("input.labels.slug"),
+						placeholder: t("input.placeholders.slug"),
+						description: t("input.helptexts.slug"),
 						value: value.slug,
 						error: errors.slug,
 						onChange: (event) => onChange("slug", event.currentTarget.value)
@@ -2177,8 +2179,8 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 					span: 12,
 					children: /* @__PURE__ */ jsx(AppCombobox, {
 						required: true,
-						label: "Loại sự kiện",
-						placeholder: "Chọn loại sự kiện",
+						label: t("input.labels.eventType"),
+						placeholder: t("input.placeholders.eventType"),
 						data: eventTypes,
 						value: value.event_type || null,
 						error: errors.event_type,
@@ -2190,9 +2192,9 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(TextareaField, {
-						label: "Mô tả ngắn",
+						label: t("input.labels.description"),
 						required: true,
-						placeholder: "Nhập mô tả sự kiện",
+						placeholder: t("input.placeholders.description"),
 						value: value.description,
 						error: errors.description,
 						maxLength: 2e3,
@@ -2202,8 +2204,8 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(TipTapRichEditor, {
-						label: "Nội dung bài viết",
-						placeholder: "Nhập nội dung bài viết",
+						label: t("input.labels.content"),
+						placeholder: t("input.placeholders.content"),
 						value: value.content,
 						onChange: (nextValue) => onChange("content", nextValue),
 						error: errors.content,
@@ -2352,13 +2354,14 @@ function DateField(props) {
 DateField.displayName = "DateField";
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventScheduleSection.tsx
 function EventScheduleSection({ value, errors, onChange }) {
+	const { t } = useTranslation();
 	const handleCoordinateChange = (field, nextValue, fallback) => {
 		const parsedValue = Number(nextValue);
 		onChange(field, Number.isFinite(parsedValue) ? parsedValue : fallback);
 	};
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Thời gian và địa điểm",
-		padding: "md",
+		title: t("cards.eventSchedule"),
+		description: t("cards.eventScheduleDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
 			gap: "md",
 			children: /* @__PURE__ */ jsxs(Grid, { children: [
@@ -2369,8 +2372,8 @@ function EventScheduleSection({ value, errors, onChange }) {
 					},
 					children: /* @__PURE__ */ jsx(DateField, {
 						mode: "datetime",
-						label: "Thời gian bắt đầu",
-						placeholder: "Chọn thời gian bắt đầu",
+						label: t("input.labels.startDate"),
+						placeholder: t("input.placeholders.startDate"),
 						value: value.start_date,
 						onChange: (nextValue) => onChange("start_date", nextValue ?? ""),
 						error: errors.start_date,
@@ -2389,8 +2392,8 @@ function EventScheduleSection({ value, errors, onChange }) {
 					},
 					children: /* @__PURE__ */ jsx(DateField, {
 						mode: "datetime",
-						label: "Thời gian kết thúc",
-						placeholder: "Chọn thời gian kết thúc",
+						label: t("input.labels.endDate"),
+						placeholder: t("input.placeholders.endDate"),
 						value: value.end_date,
 						onChange: (nextValue) => onChange("end_date", nextValue ?? ""),
 						error: errors.end_date,
@@ -2405,9 +2408,9 @@ function EventScheduleSection({ value, errors, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(TextareaField, {
-						label: "Địa điểm tổ chức",
+						label: t("input.labels.location"),
 						required: true,
-						placeholder: "Nhập địa điểm tổ chức",
+						placeholder: t("input.placeholders.location"),
 						value: value.location,
 						error: errors.location,
 						maxLength: 3e3,
@@ -2420,8 +2423,8 @@ function EventScheduleSection({ value, errors, onChange }) {
 						md: 6
 					},
 					children: /* @__PURE__ */ jsx(NumberField, {
-						label: "Kinh độ",
-						placeholder: "Nhập kinh độ",
+						label: t("input.labels.mapLatitude"),
+						placeholder: t("input.placeholders.mapLatitude"),
 						value: value.map_latitude,
 						onChange: (nextValue) => handleCoordinateChange("map_latitude", nextValue, 9.015078095064544)
 					})
@@ -2432,8 +2435,8 @@ function EventScheduleSection({ value, errors, onChange }) {
 						md: 6
 					},
 					children: /* @__PURE__ */ jsx(NumberField, {
-						label: "Vĩ độ",
-						placeholder: "Nhập vĩ độ",
+						label: t("input.labels.mapLongitude"),
+						placeholder: t("input.placeholders.mapLongitude"),
 						value: value.map_longitude,
 						onChange: (nextValue) => handleCoordinateChange("map_longitude", nextValue, 105.1891105688582)
 					})
@@ -2444,9 +2447,10 @@ function EventScheduleSection({ value, errors, onChange }) {
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventContactSection.tsx
 function EventContactSection({ value, errors, onChange }) {
+	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Thông tin liên hệ Ban tổ chức",
-		padding: "md",
+		title: t("cards.contactTempleEvent"),
+		description: t("cards.contactTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
 			gap: "md",
 			children: /* @__PURE__ */ jsxs(Grid, { children: [
@@ -2456,8 +2460,8 @@ function EventContactSection({ value, errors, onChange }) {
 						md: 4
 					},
 					children: /* @__PURE__ */ jsx(TextField, {
-						label: "Người liên hệ",
-						placeholder: "Nhập tên người liên hệ",
+						label: t("input.labels.contactPerson"),
+						placeholder: t("input.placeholders.contactPerson"),
 						value: value.contact_person,
 						error: errors.contact_person,
 						onChange: (event) => onChange("contact_person", event.currentTarget.value)
@@ -2469,8 +2473,8 @@ function EventContactSection({ value, errors, onChange }) {
 						md: 4
 					},
 					children: /* @__PURE__ */ jsx(TextField, {
-						label: "Số điện thoại",
-						placeholder: "Nhập số điện thoại",
+						label: t("input.labels.contactPhone"),
+						placeholder: t("input.placeholders.contactPhone"),
 						value: value.contact_phone,
 						error: errors.contact_phone,
 						onChange: (event) => onChange("contact_phone", event.currentTarget.value)
@@ -2482,8 +2486,8 @@ function EventContactSection({ value, errors, onChange }) {
 						md: 4
 					},
 					children: /* @__PURE__ */ jsx(TextField, {
-						label: "Email",
-						placeholder: "Nhập email",
+						label: t("input.labels.contactEmail"),
+						placeholder: t("input.placeholders.contactEmail"),
 						value: value.contact_email,
 						error: errors.contact_email,
 						onChange: (event) => onChange("contact_email", event.currentTarget.value)
@@ -2495,13 +2499,14 @@ function EventContactSection({ value, errors, onChange }) {
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventConfigurationSection.tsx
 function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
+	const { t } = useTranslation();
 	const handleMaxParticipantsChange = (nextValue) => {
 		const parsed = typeof nextValue === "number" ? nextValue : Number(nextValue);
 		onChange("max_participants", Number.isFinite(parsed) ? parsed : 0);
 	};
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Cấu hình sự kiện",
-		padding: "md",
+		title: t("cards.configurationTempleEvent"),
+		description: t("cards.configurationTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
 			gap: "md",
 			children: /* @__PURE__ */ jsxs(Grid, { children: [
@@ -2511,9 +2516,9 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 						md: 6
 					},
 					children: /* @__PURE__ */ jsx(SelectField, {
-						label: "Trạng thái",
+						label: t("input.labels.eventStatus"),
 						required: true,
-						placeholder: "Chọn trạng thái",
+						placeholder: t("input.placeholders.eventStatus"),
 						data: eventStatuses,
 						value: value.status || null,
 						error: errors.status,
@@ -2527,8 +2532,8 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 						md: 6
 					},
 					children: /* @__PURE__ */ jsx(NumberField, {
-						label: "Số lượng người tham gia tối đa",
-						placeholder: "Nhập số lượng người tham gia tối đa",
+						label: t("input.labels.maxParticipants"),
+						placeholder: t("input.placeholders.maxParticipants"),
 						min: 0,
 						max: 1e5,
 						value: value.max_participants,
@@ -2538,7 +2543,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Mở cổng đăng ký tham gia sự kiện",
+						label: t("input.labels.requiresRegistration"),
 						checked: value.requires_registration,
 						onChange: (event) => onChange("requires_registration", event.currentTarget.checked)
 					})
@@ -2546,7 +2551,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Yêu cầu ban tổ chức phê duyệt đăng ký",
+						label: t("input.labels.requiresApproval"),
 						checked: value.requires_approval,
 						onChange: (event) => onChange("requires_approval", event.currentTarget.checked)
 					})
@@ -2554,7 +2559,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Công khai sự kiện",
+						label: t("input.labels.isPublic"),
 						checked: value.is_public,
 						onChange: (event) => onChange("is_public", event.currentTarget.checked)
 					})
@@ -2562,7 +2567,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Sự kiện nổi bật",
+						label: t("input.labels.isFeatured"),
 						checked: value.is_featured,
 						onChange: (event) => onChange("is_featured", event.currentTarget.checked)
 					})
@@ -2570,7 +2575,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Sự kiện tiêu điểm",
+						label: t("input.labels.isBreaking"),
 						checked: value.is_breaking,
 						onChange: (event) => onChange("is_breaking", event.currentTarget.checked)
 					})
@@ -2578,7 +2583,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Lặp lại định kỳ theo tháng",
+						label: t("input.labels.isRepeatedMonthly"),
 						checked: value.is_repeated,
 						onChange: (event) => onChange("is_repeated", event.currentTarget.checked)
 					})
@@ -2586,7 +2591,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Cho phép bình luận",
+						label: t("input.labels.allowComment"),
 						checked: value.allow_comment,
 						onChange: (event) => onChange("allow_comment", event.currentTarget.checked)
 					})
@@ -2594,7 +2599,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Cho phép chia sẻ",
+						label: t("input.labels.allowShare"),
 						checked: value.allow_share,
 						onChange: (event) => onChange("allow_share", event.currentTarget.checked)
 					})
@@ -2602,7 +2607,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Cho phép tải xuống",
+						label: t("input.labels.allowDownload"),
 						checked: value.allow_download,
 						onChange: (event) => onChange("allow_download", event.currentTarget.checked)
 					})
@@ -2610,7 +2615,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
 					children: /* @__PURE__ */ jsx(CheckboxField, {
-						label: "Cho phép in",
+						label: t("input.labels.allowPrint"),
 						checked: value.allow_print,
 						onChange: (event) => onChange("allow_print", event.currentTarget.checked)
 					})
@@ -2896,9 +2901,10 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventMediaSection.tsx
 function EventMediaSection({ value, onChange }) {
+	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Hình ảnh",
-		padding: "md",
+		title: t("cards.eventMedia"),
+		description: t("cards.eventMediaDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
 			gap: "md",
 			children: /* @__PURE__ */ jsxs(Grid, { children: [/* @__PURE__ */ jsx(Grid.Col, {
@@ -2914,8 +2920,8 @@ function EventMediaSection({ value, onChange }) {
 					maxFiles: 1,
 					maxTotalSize: 5242880,
 					multiple: false,
-					label: "Ảnh thumbnail",
-					description: "Chỉ chấp nhận PNG, JPG, WEBP. Tối đa 5 MB."
+					label: t("input.labels.thumbnail"),
+					description: t("input.helptexts.thumbnailEvent")
 				})
 			}), /* @__PURE__ */ jsx(Grid.Col, {
 				span: {
@@ -2930,8 +2936,8 @@ function EventMediaSection({ value, onChange }) {
 					maxFiles: 1,
 					maxTotalSize: 5242880,
 					multiple: false,
-					label: "Ảnh banner",
-					description: "Chỉ chấp nhận PNG, JPG, WEBP. Tối đa 5 MB."
+					label: t("input.labels.banner"),
+					description: t("input.helptexts.bannerEvent")
 				})
 			})] })
 		})
@@ -3085,9 +3091,10 @@ function SeoFields({ value, onChange, disabled = false, readOnly = false, errors
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventSeoSection.tsx
 function EventSeoSection({ value, errors, onChange }) {
+	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(SectionCard, {
-		title: "Tối ưu hóa SEO",
-		padding: "md",
+		title: t("cards.seoTitle"),
+		description: t("cards.seoDescription"),
 		children: /* @__PURE__ */ jsx(SeoFields, {
 			value,
 			onChange,
@@ -3163,6 +3170,7 @@ function useTempleEventForm({ item, actionUrl }) {
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/TempleEventForm.tsx
 function TempleEventForm({ item, categories, eventTypes, eventStatuses, indexUrl, actionUrl, deleteUrl }) {
+	const { t } = useTranslation();
 	const { form, submit } = useTempleEventForm({
 		item,
 		actionUrl
@@ -3216,12 +3224,20 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, indexUrl
 					errors: form.errors
 				}),
 				/* @__PURE__ */ jsx(AppActions, {
-					back: { href: indexUrl },
-					save: { loading: form.processing },
+					back: {
+						href: indexUrl,
+						label: t("actions.backToList")
+					},
+					save: {
+						loading: form.processing,
+						label: t("actions.save")
+					},
 					delete: item && deleteUrl ? {
 						show: true,
-						href: deleteUrl
-					} : false
+						href: deleteUrl,
+						label: t("actions.delete")
+					} : false,
+					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
 		})
@@ -3229,4 +3245,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, indexUrl
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-BuJEUmUP.js.map
+//# sourceMappingURL=TempleEventForm-fMbSgE5S.js.map

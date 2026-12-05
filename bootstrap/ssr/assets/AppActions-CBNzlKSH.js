@@ -1,7 +1,7 @@
 import { router } from "@inertiajs/react";
 import { Group, Paper } from "@mantine/core";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
-import { i as Icon } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { c as useTranslation, i as Icon } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { i as AppTooltip } from "./PageHeader-CzB0NSoe.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/actions/AppActions.tsx
@@ -14,6 +14,7 @@ function normalizeAction(prop, defaultShow) {
 	};
 }
 function AppActions({ back, save, delete: deleteAction, reference, scrollTop, position = "fixed", scrollTopLabel = "Scroll to top", extraLeftActions, extraRightActions, className = "" }) {
+	const { t } = useTranslation();
 	const backConfig = normalizeAction(back, true);
 	const saveConfig = normalizeAction(save, true);
 	const deleteConfig = normalizeAction(deleteAction, false);
@@ -49,7 +50,7 @@ function AppActions({ back, save, delete: deleteAction, reference, scrollTop, po
 	return /* @__PURE__ */ jsx(Paper, {
 		component: "footer",
 		role: "region",
-		"aria-label": "Thanh tác vụ",
+		"aria-label": t("actions.appAction"),
 		radius: position === "fixed" ? 0 : "md",
 		px: "lg",
 		py: "sm",
@@ -143,4 +144,4 @@ function AppActions({ back, save, delete: deleteAction, reference, scrollTop, po
 }
 export { AppActions as t };
 
-//# sourceMappingURL=AppActions-2LnlOAfb.js.map
+//# sourceMappingURL=AppActions-CBNzlKSH.js.map

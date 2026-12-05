@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
+import { useTranslation } from "@/shared/i18n";
 
 export interface AppActionItemConfig {
     show?: boolean;
@@ -61,6 +62,7 @@ export default function AppActions({
     extraRightActions,
     className = '',
 }: AppActionsProps) {
+    const { t } = useTranslation();
     const backConfig = normalizeAction(back, true);
     const saveConfig = normalizeAction(save, true);
     const deleteConfig = normalizeAction(deleteAction, false);
@@ -119,7 +121,7 @@ export default function AppActions({
         <Paper
             component="footer"
             role="region"
-            aria-label="Thanh tác vụ"
+            aria-label={t('actions.appAction')}
             radius={position === 'fixed' ? 0 : 'md'}
             px="lg"
             py="sm"

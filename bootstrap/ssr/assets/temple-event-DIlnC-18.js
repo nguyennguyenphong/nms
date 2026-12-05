@@ -9,89 +9,197 @@ import { t as DataTable } from "./DataTable-FMWyL2we.js";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
 // resources/js/features/admin/temple-event/components/createEventColumns.tsx
 function createEventColumns() {
+	const { t } = useTranslation();
 	return [{
 		accessor: "index",
-		title: "STT",
+		title: t("templeEvent.index"),
 		sortable: false,
 		toggleable: false,
 		render: (_event, index) => index + 1
 	}, {
 		accessor: "title",
-		title: "Tên sự kiện",
+		title: t("templeEvent.eventName"),
 		sortable: true,
 		toggleable: false,
 		render: (event) => event.title
 	}];
 }
 function createEventAdditionalColumns() {
+	const { t } = useTranslation();
 	return [
 		{
 			accessor: "slug",
-			title: "Đường dẫn tĩnh",
+			title: t("templeEvent.slug"),
 			sortable: true,
 			toggleable: true,
 			render: (event) => event.slug || "—"
 		},
 		{
-			accessor: "event_type",
-			title: "Loại sự kiện",
-			sortable: true,
-			toggleable: true,
-			defaultToggle: false,
-			render: (event) => event.event_type || "—"
-		},
-		{
 			accessor: "description",
-			title: "Mô tả",
+			title: t("templeEvent.description"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
 			render: (event) => event.description || "—"
 		},
 		{
-			accessor: "start_date",
-			title: "Ngày bắt đầu",
+			accessor: "event_type",
+			title: t("templeEvent.eventType"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.event_type || "—"
+		},
+		{
+			accessor: "location",
+			title: t("templeEvent.location"),
 			sortable: false,
 			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.location || "—"
+		},
+		{
+			accessor: "map_latitude",
+			title: t("templeEvent.mapLatitude"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.map_latitude || "—"
+		},
+		{
+			accessor: "map_longitude",
+			title: t("templeEvent.mapLongitude"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.map_longitude || "—"
+		},
+		{
+			accessor: "start_date",
+			title: t("templeEvent.startDate"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
 			render: (event) => event.start_date || "—"
 		},
 		{
 			accessor: "end_date",
-			title: "Ngày kết thúc",
+			title: t("templeEvent.endDate"),
 			sortable: false,
 			toggleable: true,
+			defaultToggle: false,
 			render: (event) => event.end_date || "—"
 		},
 		{
+			accessor: "requires_approval",
+			title: t("templeEvent.requiresApproval"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.requires_approval || "—"
+		},
+		{
+			accessor: "requires_registration",
+			title: t("templeEvent.requiresRegistration"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.requires_registration || "—"
+		},
+		{
+			accessor: "current_participants",
+			title: t("templeEvent.currentParticipants"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.current_participants || "—"
+		},
+		{
 			accessor: "max_participants",
-			title: "Số lượng người tham gia tối đa",
+			title: t("templeEvent.maxParticipants"),
 			sortable: false,
 			toggleable: true,
 			render: (event) => event.max_participants || "—"
 		},
 		{
-			accessor: "location",
-			title: "Địa điểm",
+			accessor: "is_public",
+			title: t("templeEvent.isPublic"),
 			sortable: false,
 			toggleable: true,
-			render: (event) => event.location || "—"
+			defaultToggle: false,
+			render: (event) => event.is_public || "—"
+		},
+		{
+			accessor: "is_featured",
+			title: t("templeEvent.isFeatured"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.is_featured || "—"
+		},
+		{
+			accessor: "is_breaking",
+			title: t("templeEvent.isBreaking"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.is_breaking || "—"
+		},
+		{
+			accessor: "is_repeated",
+			title: t("templeEvent.isRepeated"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.is_repeated || "—"
+		},
+		{
+			accessor: "allow_comment",
+			title: t("templeEvent.allowComment"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.allow_comment || "—"
+		},
+		{
+			accessor: "allow_share",
+			title: t("templeEvent.allowShare"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.allow_share || "—"
+		},
+		{
+			accessor: "allow_download",
+			title: t("templeEvent.allowDownload"),
+			sortable: false,
+			toggleable: true,
+			render: (event) => event.allow_download || "—"
+		},
+		{
+			accessor: "allow_print",
+			title: t("templeEvent.allowPrint"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => event.allow_print || "—"
 		},
 		{
 			accessor: "status",
-			title: "Trạng thái",
+			title: t("templeEvent.status"),
 			sortable: true,
 			toggleable: true,
 			render: (event) => /* @__PURE__ */ jsx(StatusBadge, {
 				status: event.status === "published" || event.status === "active" ? "active" : "inactive",
 				labels: {
-					active: "Hiển thị",
-					inactive: "Ẩn"
+					active: t("stats.active"),
+					inactive: t("stats.hidden")
 				}
 			})
 		},
 		{
 			accessor: "created_at",
-			title: "Ngày tạo",
+			title: t("templeEvent.createdAt"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
@@ -99,7 +207,7 @@ function createEventAdditionalColumns() {
 		},
 		{
 			accessor: "created_name",
-			title: "Người tạo",
+			title: t("templeEvent.createdBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -107,14 +215,14 @@ function createEventAdditionalColumns() {
 		},
 		{
 			accessor: "updated_at",
-			title: "Ngày cập nhật",
+			title: t("templeEvent.updatedAt"),
 			sortable: true,
 			toggleable: true,
 			render: (event) => event.updated_at_formatted
 		},
 		{
 			accessor: "updated_name",
-			title: "Người cập nhật",
+			title: t("templeEvent.updatedBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -122,7 +230,7 @@ function createEventAdditionalColumns() {
 		},
 		{
 			accessor: "actions",
-			title: "Thao tác",
+			title: t("templeEvent.actions"),
 			textAlign: "right",
 			toggleable: false,
 			render: (event) => /* @__PURE__ */ jsxs(Group, {
@@ -130,29 +238,29 @@ function createEventAdditionalColumns() {
 				gap: "xs",
 				wrap: "nowrap",
 				children: [/* @__PURE__ */ jsx(AppTooltip, {
-					label: "Chỉnh sửa",
+					label: t("overlay.tooltip.edit"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
-						title: "Chỉnh sửa",
+						title: t("actions.edit"),
 						onClick: () => router.visit(event.detail_url),
-						"aria-label": `Chỉnh sửa: ${event.title}`,
+						"aria-label": ` ${t("actions.edit")}: ${event.title}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "pencil",
 							size: 17
 						})
 					})
 				}), /* @__PURE__ */ jsx(AppTooltip, {
-					label: "Xóa",
+					label: t("overlay.tooltip.delete"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
 						color: "red",
-						title: "Xóa",
+						title: t("actions.delete"),
 						onClick: () => router.visit(event.delete_confirmation_url),
-						"aria-label": `Xóa: ${event.title}`,
+						"aria-label": ` ${t("actions.delete")}: ${event.title}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "trash",
 							size: 17
@@ -177,25 +285,25 @@ function EventTable({ events, filters, locale, search, fetching, hasActiveFilter
 		columns,
 		records: events.data,
 		idAccessor: "id",
-		storeColumnsKey: "admin-temple-event-columns-v1",
+		storeColumnsKey: "admin-temple-event-columns-v7",
 		minWidth: 720,
 		fetching,
-		emptyTitle: t("table.empty_title"),
-		emptyDescription: t("table.empty_description"),
+		emptyTitle: t("templeEvent.emptyTempleEventTitle"),
+		emptyDescription: t("templeEvent.emptyTempleEventDescription"),
 		search: {
 			value: search,
-			label: t("input.labels.search"),
-			placeholder: t("input.placeholder.search"),
-			buttonLabel: t("input.placeholder.search"),
+			label: t("templeEvent.search"),
+			placeholder: t("templeEvent.placeholderSearch"),
+			buttonLabel: t("actions.search"),
 			onChange: onSearchChange,
 			onSearch
 		},
 		hasActiveFilters,
-		clearFiltersLabel: "Xóa bộ lọc",
+		clearFiltersLabel: t("actions.resetFilters"),
 		onClearFilters,
 		columnVisibility: {
-			label: "Cấu hình cột",
-			resetLabel: "Khôi phục mặc định",
+			label: t("actions.columnVisibility"),
+			resetLabel: t("actions.resetColumns"),
 			columns: additionalColumns
 		},
 		sortStatus,
@@ -215,8 +323,8 @@ function EventTable({ events, filters, locale, search, fetching, hasActiveFilter
 				50,
 				100
 			],
-			recordsPerPageLabel: "Số dòng mỗi trang",
-			paginationText: ({ from, to, totalRecords }) => `Hiển thị ${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`
+			recordsPerPageLabel: t("templeEvent.perPage"),
+			paginationText: ({ from, to, totalRecords }) => `Hiển thị ${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeEvent.countLabel")}`
 		}
 	});
 }
@@ -232,7 +340,7 @@ function TempleEventStats({ totalEvents, totalActive, totalHidden, totalDeleted 
 		spacing: "md",
 		children: [
 			/* @__PURE__ */ jsx(StatCard, {
-				label: t("stats.total"),
+				label: t("templeEvent.totalEvents"),
 				value: totalEvents,
 				color: "blue",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -241,7 +349,7 @@ function TempleEventStats({ totalEvents, totalActive, totalHidden, totalDeleted 
 				})
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: t("stats.active"),
+				label: t("templeEvent.activeCount"),
 				value: totalActive,
 				color: "green",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -250,7 +358,7 @@ function TempleEventStats({ totalEvents, totalActive, totalHidden, totalDeleted 
 				})
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: t("stats.hidden"),
+				label: t("templeEvent.hiddenCount"),
 				value: totalHidden,
 				color: "gray",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -259,7 +367,7 @@ function TempleEventStats({ totalEvents, totalActive, totalHidden, totalDeleted 
 				})
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: t("stats.deleted"),
+				label: t("templeEvent.deletedCount"),
 				value: totalDeleted,
 				color: "red",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -362,21 +470,21 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 		currentPage: events.current_page
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: "Quản lý sự kiện",
+		title: t("layout.sidebar.eventsList"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: "Quản lý sự kiện",
-					description: "Quản lý toàn bộ thông tin sự kiện trên hệ thống, bao gồm việc tạo mới, cập nhật, theo dõi và kiểm soát nội dung sự kiện. Hỗ trợ tổ chức, phân loại, quản lý thời gian, địa điểm, hình ảnh và trạng thái hiển thị của sự kiện, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên website.",
-					breadcrumbs: [{ label: "Quản trị" }, { label: "Sự kiện" }],
+					title: t("pageHeader.templeEventTitle"),
+					description: t("pageHeader.templeEventDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.templeEvent") }],
 					actions: /* @__PURE__ */ jsx(AppButton, {
 						onClick: () => router.visit(urls.create),
 						leftSection: /* @__PURE__ */ jsx(Icon, {
 							name: "plus",
 							size: 17
 						}),
-						children: t("actions.add")
+						children: t("actions.create")
 					})
 				}),
 				/* @__PURE__ */ jsx(TempleEventStats, {
@@ -408,4 +516,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-BEWOdPhC.js.map
+//# sourceMappingURL=temple-event-DIlnC-18.js.map

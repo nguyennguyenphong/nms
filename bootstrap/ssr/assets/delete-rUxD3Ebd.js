@@ -2,7 +2,7 @@ import { useForm } from "@inertiajs/react";
 import { List, Stack } from "@mantine/core";
 import { useState } from "react";
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-CzB0NSoe.js";
-import { t as AppActions } from "./AppActions-2LnlOAfb.js";
+import { t as AppActions } from "./AppActions-CBNzlKSH.js";
 import { a as AppText, c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -89,4 +89,4 @@ function EventCategoryDelete({ item, events, urls }) {
 }
 export { EventCategoryDelete as default };
 
-//# sourceMappingURL=delete-yzsAP09k.js.map
+//# sourceMappingURL=delete-rUxD3Ebd.js.map

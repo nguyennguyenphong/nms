@@ -5,4 +5,6 @@ return [
     'draft' => 'Bản nháp',
     'pending' => 'Đang chờ duyệt',
     'shared' => 'Đã chia sẻ',
+    'active' => 'Đang hoạt động',
+    'hidden' => 'Đang ẩn',
 ];

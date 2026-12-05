@@ -36,6 +36,7 @@ export interface TempleEvent {
     contact_phone: string | null;
     contact_email: string | null;
     status: string;
+    current_participants: number | number;
     max_participants: number | null;
     requires_registration: boolean;
     requires_approval: boolean;

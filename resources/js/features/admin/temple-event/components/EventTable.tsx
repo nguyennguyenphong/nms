@@ -57,25 +57,25 @@ export default function EventTable({
             columns={columns}
             records={events.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-event-columns-v1"
+            storeColumnsKey="admin-temple-event-columns-v7"
             minWidth={720}
             fetching={fetching}
-            emptyTitle={t("table.empty_title")}
-            emptyDescription={t("table.empty_description")}
+            emptyTitle={t("templeEvent.emptyTempleEventTitle")}
+            emptyDescription={t("templeEvent.emptyTempleEventDescription")}
             search={{
                 value: search,
-                label: t("input.labels.search"),
-                placeholder: t("input.placeholder.search"),
-                buttonLabel: t("input.placeholder.search"),
+                label: t("templeEvent.search"),
+                placeholder: t("templeEvent.placeholderSearch"),
+                buttonLabel: t("actions.search"),
                 onChange: onSearchChange,
                 onSearch,
             }}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel="Xóa bộ lọc"
+            clearFiltersLabel={t("actions.resetFilters")}
             onClearFilters={onClearFilters}
             columnVisibility={{
-                label: 'Cấu hình cột',
-                resetLabel: 'Khôi phục mặc định',
+                label: t("actions.columnVisibility"),
+                resetLabel: t("actions.resetColumns"),
                 columns: additionalColumns,
             }}
             sortStatus={sortStatus}
@@ -92,9 +92,9 @@ export default function EventTable({
                 recordsPerPage: events.per_page,
                 onRecordsPerPageChange,
                 recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: 'Số dòng mỗi trang',
+                recordsPerPageLabel: t("templeEvent.perPage"),
                 paginationText: ({ from, to, totalRecords }) =>
-                    `Hiển thị ${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+                    `Hiển thị ${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeEvent.countLabel")}`,
             }}
         />
     );

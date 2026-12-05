@@ -1,7 +1,7 @@
 
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import SeoFields from '@/shared/ui/forms/SeoFields';
-
+import { useTranslation } from "@/shared/i18n";
 import type { TempleEventFormData } from '@/features/admin/temple-event/components/TempleEventForm/types';
 
 interface EventSeoSectionProps {
@@ -33,8 +33,9 @@ export default function EventSeoSection({
     errors,
     onChange,
 }: EventSeoSectionProps) {
+    const { t } = useTranslation();
     return (
-        <SectionCard title="Tối ưu hóa SEO" padding="md">
+        <SectionCard title={t('cards.seoTitle')} description={t('cards.seoDescription')}>
             <SeoFields
                 value={value}
                 onChange={onChange}

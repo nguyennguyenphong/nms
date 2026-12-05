@@ -21,6 +21,7 @@ export interface AdminTranslations {
         columnVisibility: string;
         resetColumns: string;
         create: string;
+        appAction: string;
     };
     cards: {
         totalNews: string;
@@ -51,6 +52,18 @@ export interface AdminTranslations {
         currentlyManagedMemorialTablets: string;
         templeEventCategoryFormTitle: string;
         templeEventCategoryFormDescription: string;
+        configurationTempleEvent: string;
+        configurationTempleEventDescription: string;
+        contactTempleEvent: string;
+        contactTempleEventDescription: string;
+        eventInformation: string;
+        eventInformationDescription: string;
+        eventMedia: string;
+        eventMediaDescription: string;
+        eventSchedule: string;
+        eventScheduleDescription: string;
+        seoTitle: string;
+        seoDescription: string;
     };
     input: {
         labels: {
@@ -67,6 +80,32 @@ export interface AdminTranslations {
             slug: string;
             description: string;
             active: string;
+            eventStatus: string;
+            maxParticipants: string;
+            requiresRegistration: string;
+            requiresApproval: string;
+            isPublic: string;
+            isFeatured: string;
+            isBreaking: string;
+            isRepeatedMonthly: string;
+            allowComment: string;
+            allowShare: string;
+            allowDownload: string;
+            allowPrint: string;
+            contactPerson: string;
+            contactPhone: string;
+            contactEmail: string;
+            eventCategory: string;
+            eventName: string;
+            eventType: string;
+            content: string;
+            thumbnail: string;
+            banner: string;
+            startDate: string;
+            endDate: string;
+            location: string;
+            mapLatitude: string;
+            mapLongitude: string;
         };
         placeholders: {
             email: string;
@@ -79,10 +118,26 @@ export interface AdminTranslations {
             slug: string;
             description: string;
             active: string;
+            eventStatus: string;
+            maxParticipants: string;
+            contactPerson: string;
+            contactPhone: string;
+            contactEmail: string;
+            eventCategory: string;
+            eventName: string;
+            eventType: string;
+            content: string;
+            startDate: string;
+            endDate: string;
+            location: string;
+            mapLatitude: string;
+            mapLongitude: string;
         };
         helptexts: {
             active: string;
             slug: string;
+            thumbnailEvent: string;
+            bannerEvent: string;
         };
     };
     layout: {
@@ -107,6 +162,7 @@ export interface AdminTranslations {
             eventsTitle: string;
             eventsList: string;
             eventsCreate: string;
+            showEventTitle: string;
             eventCategories: string;
             createeventCategories: string;
             showEventCategoryTitle: string;
@@ -220,10 +276,18 @@ export interface AdminTranslations {
         templeEventCategoryCreateDescription: string;
         templeEventCategoryDeleteTitle: string;
         templeEventCategoryDeleteDescription: string;
+        templeEventTitle: string;
+        templeEventDescription: string;
+        templeEventCreateTitle: string;
+        templeEventCreateDescription: string;
+        deleteEventTitle: string;
+        deleteEventDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
             createEventCategory: string;
+            templeEvent: string;
+            createTempleEvent: string;
         };
     };
     stats: {
@@ -231,6 +295,8 @@ export interface AdminTranslations {
         draft: string;
         pending: string;
         shared: string;
+        active: string;
+        hidden: string;
     };
     validation: {
         emailNotFound: string;
@@ -288,6 +354,46 @@ export interface AdminTranslations {
         memberRatioTitle: string;
         memberRatioDescription: string;
         members: string;
+    };
+    templeEvent: {
+        index: string;
+        eventName: string;
+        slug: string;
+        eventType: string;
+        description: string;
+        startDate: string;
+        endDate: string;
+        maxParticipants: string;
+        mapLatitude: string;
+        mapLongitude: string;
+        location: string;
+        currentParticipants: string;
+        requiresApproval: string;
+        requiresRegistration: string;
+        isPublic: string;
+        isFeatured: string;
+        isBreaking: string;
+        isRepeated: string;
+        allowComment: string;
+        allowShare: string;
+        allowDownload: string;
+        allowPrint: string;
+        status: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        emptyTempleEventTitle: string;
+        emptyTempleEventDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalEvents: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
     };
     templeEventCategory: {
         index: string;
