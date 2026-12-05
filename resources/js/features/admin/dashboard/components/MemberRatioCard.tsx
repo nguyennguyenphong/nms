@@ -5,13 +5,13 @@ import {
     Group,
     SimpleGrid,
     Stack,
-    Text,
     ThemeIcon,
-    Title,
 } from '@mantine/core';
 import { IconChartDonut } from '@tabler/icons-react';
-
+import { useTranslation } from "@/shared/i18n";
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+import AppText from '@/shared/ui/typography/AppText';
 
 interface MemberRatioCardProps {
     buddhists: number;
@@ -32,24 +32,25 @@ export default function MemberRatioCard({
     volunteers,
     subscribers,
 }: MemberRatioCardProps) {
+    const { t } = useTranslation();
     const segments = [
         {
-            label: 'Phật tử quy y',
+            label: t("dashboard.buddhists"),
             count: buddhists,
             color: '#206bc4',
         },
         {
-            label: 'Tăng chúng',
+            label: t("dashboard.monastics"),
             count: monastics,
             color: '#2fb344',
         },
         {
-            label: 'Tình nguyện viên',
+            label: t("dashboard.volunteers"),
             count: volunteers,
             color: '#f59f00',
         },
         {
-            label: 'Độc giả nhận tin',
+            label: t("dashboard.subscribers"),
             count: subscribers,
             color: '#15aabf',
         },
@@ -70,14 +71,14 @@ export default function MemberRatioCard({
             }))
         : [
             {
-                name: 'Chưa có dữ liệu',
+                name: t("dashboard.noData"),
                 value: 1,
                 color: 'gray.2',
             },
         ];
 
     return (
-        <SectionCard>
+        <SectionCard padding="xs">
             <Group
                 justify="space-between"
                 align="center"
@@ -96,18 +97,18 @@ export default function MemberRatioCard({
                     </ThemeIcon>
 
                     <div className="min-w-0">
-                        <Title order={4}>
-                            Cơ cấu thành viên & Tăng chúng
-                        </Title>
+                        <AppTitle order={4}>
+                            {t("dashboard.memberRatioTitle")}
+                        </AppTitle>
 
-                        <Text size="sm" c="dimmed">
-                            Tỷ lệ phân bổ các lực lượng Phật sự
-                        </Text>
+                        <AppText size="sm" c="dimmed">
+                            {t("dashboard.memberRatioDescription")}
+                        </AppText>
                     </div>
                 </div>
 
                 <Badge color="gray" variant="light" radius="xl">
-                    {numberFormat.format(total)} tổng số
+                    {numberFormat.format(total)} {t("dashboard.members")}
                 </Badge>
             </Group>
 
@@ -148,22 +149,22 @@ export default function MemberRatioCard({
                                         }}
                                     />
 
-                                    <Text
+                                    <AppText
                                         size="xs"
                                         c="dimmed"
                                         lineClamp={1}
                                     >
                                         {segment.label}
-                                    </Text>
+                                    </AppText>
                                 </Group>
 
-                                <Text size="sm" fw={700}>
+                                <AppText size="sm" fw={700}>
                                     {numberFormat.format(segment.count)}
-                                </Text>
+                                </AppText>
 
-                                <Text size="xs" c="dimmed">
+                                <AppText size="xs" c="dimmed">
                                     {percentFormat.format(percent)}%
-                                </Text>
+                                </AppText>
                             </Stack>
                         );
                     })}

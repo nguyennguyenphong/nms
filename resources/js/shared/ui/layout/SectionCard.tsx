@@ -16,7 +16,7 @@ export default function SectionCard({
     description,
     actions,
     children,
-    padding = 'lg',
+    padding = 'md',
     loading = false,
     skeleton,
 }: SectionCardProps) {

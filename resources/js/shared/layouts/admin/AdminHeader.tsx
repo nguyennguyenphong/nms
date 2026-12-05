@@ -69,7 +69,7 @@ export default function AdminHeader({
         <>
             <Group
                 h="100%"
-                px={{ base: 'md', md: 'xl' }}
+                px={{ base: 16, sm: 20, lg: 28, xl: 32 }}
                 gap="sm"
                 wrap="nowrap"
                 justify="space-between"

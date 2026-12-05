@@ -10,4 +10,5 @@ return [
     'save' => 'Save',
     'cancel' => 'Cancel',
     'confirm' => 'Confirm',
+    'viewAll' => 'View All',
 ];

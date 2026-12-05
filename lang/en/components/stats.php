@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'total' => 'Total',
-    'active' => 'Active',
-    'hidden' => 'Hidden',
-    'deleted' => 'Deleted',
+    'published' => 'Published',
+    'draft' => 'Draft',
+    'pending' => 'Pending',
+    'shared' => 'Shared',
 ];

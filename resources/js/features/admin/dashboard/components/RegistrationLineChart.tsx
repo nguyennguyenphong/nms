@@ -1,5 +1,6 @@
 import { LineChart } from '@mantine/charts';
 
+import { useTranslation } from "@/shared/i18n";
 import type { RegistrationPeriodData } from '@/features/admin/dashboard/types';
 
 interface RegistrationLineChartProps {
@@ -11,6 +12,7 @@ const countFormat = new Intl.NumberFormat('vi-VN');
 export default function RegistrationLineChart({
     data,
 }: RegistrationLineChartProps) {
+    const { t } = useTranslation();
     const chartData = data.categories.map((category, index) => ({
         category,
         users: data.users[index] ?? 0,
@@ -19,19 +21,19 @@ export default function RegistrationLineChart({
 
     return (
         <LineChart
-            aria-label="Biểu đồ số tài khoản và hồ sơ Phật tử đăng ký"
+            aria-label={t("dashboard.registrationLineChartLabel")}
             h={280}
             data={chartData}
             dataKey="category"
             series={[
                 {
                     name: 'users',
-                    label: 'Tài khoản người dùng',
+                    label: t("dashboard.registrationLineChartUsers"),
                     color: 'blue.6',
                 },
                 {
                     name: 'buddhists',
-                    label: 'Hồ sơ Phật tử',
+                    label: t("dashboard.registrationLineChartBuddhists"),
                     color: 'green.6',
                     strokeDasharray: '6 4',
                 },

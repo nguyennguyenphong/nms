@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'total' => '总计',
-    'active' => '显示中',
-    'hidden' => '已隐藏',
-    'deleted' => '已删除',
+    'published' => '已发布',
+    'draft' => '草稿',
+    'pending' => '待审核',
+    'shared' => '已分享',
 ];

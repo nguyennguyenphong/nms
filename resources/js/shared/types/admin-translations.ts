@@ -11,6 +11,35 @@ export interface AdminTranslations {
         save: string;
         cancel: string;
         confirm: string;
+        viewAll: string;
+    };
+    cards: {
+        totalNews: string;
+        publishedNews: string;
+        draftNews: string;
+        totalNewsViews: string;
+        averagePerNews: string;
+        totalComments: string;
+        pendingComments: string;
+        sharedNews: string;
+        totalNewsCategories: string;
+        categoriesManaged: string;
+        totalBuddhists: string;
+        listBuddhistTakeRefuge: string;
+        totalMonastics: string;
+        administeringMonastics: string;
+        totalEvents: string;
+        eventsRetreats: string;
+        totalSubscribers: string;
+        subscribersReceiveNotifications: string;
+        totalMedia: string;
+        imagesVideosAudios: string;
+        totalVolunteerTeams: string;
+        supportingVolunteers: string;
+        totalPrayerRequests: string;
+        onlineRegistrationForm: string;
+        totalMemorialTablets: string;
+        currentlyManagedMemorialTablets: string;
     };
     input: {
         labels: {
@@ -151,11 +180,18 @@ export interface AdminTranslations {
             messageLogout: string;
         };
     };
+    pageHeader: {
+        dashboardTitle: string;
+        dashboardDescription: string;
+        breadcrumbs: {
+            dashboard: string;
+        };
+    };
     stats: {
-        total: string;
-        active: string;
-        hidden: string;
-        deleted: string;
+        published: string;
+        draft: string;
+        pending: string;
+        shared: string;
     };
     validation: {
         emailNotFound: string;
@@ -170,5 +206,48 @@ export interface AdminTranslations {
         otpIncorrect: string;
         verifyOtpBeforeResetPassword: string;
         rateLimited: string;
+    };
+    dashboard: {
+        userRegistrationTitle: string;
+        userRegistrationDescription: string;
+        accountNewRegistration: string;
+        accountNewBuddhists: string;
+        accountAverageRegistration: string;
+        accountActiveRate: string;
+        last7Days: string;
+        last30Days: string;
+        last90Days: string;
+        last1Year: string;
+        perMonth: string;
+        perDay: string;
+        upcomingScheduleTitle: string;
+        upcomingScheduleDescription: string;
+        upcomingScheduleEmpty: string;
+        top10NewsTitle: string;
+        top10NewsDescription: string;
+        top10NewsEmpty: string;
+        top10NewsEmptyDescription: string;
+        newsStatusPublished: string;
+        newsStatusDraft: string;
+        newsStatusPending: string;
+        newsId: string;
+        newsTitle: string;
+        newsStatus: string;
+        newsPublishedAt: string;
+        newsViews: string;
+        registrationLineChartLabel: string;
+        registrationLineChartUsers: string;
+        registrationLineChartBuddhists: string;
+        recentActivityTitle: string;
+        recentActivityDescription: string;
+        noRecentActivity: string;
+        buddhists: string;
+        monastics: string;
+        volunteers: string;
+        subscribers: string;
+        noData: string;
+        memberRatioTitle: string;
+        memberRatioDescription: string;
+        members: string;
     };
 }

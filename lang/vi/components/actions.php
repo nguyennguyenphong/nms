@@ -10,4 +10,5 @@ return [
     'save' => 'Lưu',
     'cancel' => 'Hủy',
     'confirm' => 'Xác nhận',
+    'viewAll' => 'Xem tất cả',
 ];

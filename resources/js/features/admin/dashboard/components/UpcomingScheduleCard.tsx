@@ -1,5 +1,9 @@
-import { Badge, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Badge, Group, Stack } from '@mantine/core';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from '@/shared/i18n';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+import { AppText } from '@/shared/ui/typography/AppText';
+import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface ScheduleItem {
     id: string;
@@ -20,30 +24,32 @@ function formatDate(value: string) {
 }
 
 export default function UpcomingScheduleCard({ items }: UpcomingScheduleCardProps) {
+    const { t } = useTranslation();
+
     return (
-        <Paper withBorder radius="lg" p="md" className="bg-white">
+        <SectionCard>
             <Stack gap="md">
                 <div>
-                    <Title order={4}>Lịch hoạt động</Title>
-                    <Text size="sm" c="dimmed" mt={4}>Sự kiện và khóa tu đã lên lịch</Text>
+                    <AppTitle order={4}>{t('dashboard.upcomingScheduleTitle')}</AppTitle>
+                    <AppText size="sm" c="dimmed" mt={4}>{t('dashboard.upcomingScheduleDescription')}</AppText>
                 </div>
 
                 {items.length > 0 ? items.slice(0, 5).map((item) => (
                     <Group key={item.id} align="flex-start" wrap="nowrap">
                         <Icon name="calendarEvent" size={18} className="mt-1 shrink-0 text-blue-600" />
                         <Stack gap={4} className="min-w-0 flex-1">
-                            <Text size="sm" fw={600} lineClamp={2}>{item.title}</Text>
+                            <AppText size="sm" fw={600} lineClamp={2}>{item.title}</AppText>
                             <Badge variant="light" color="gray" w="fit-content">
                                 {formatDate(item.start)}
                             </Badge>
                         </Stack>
                     </Group>
                 )) : (
-                    <Text size="sm" c="dimmed" ta="center" py="md">
-                        Chưa có sự kiện hoặc khóa tu.
-                    </Text>
+                    <AppText size="sm" c="dimmed" ta="center" py="md">
+                        {t('dashboard.upcomingScheduleEmpty')}
+                    </AppText>
                 )}
             </Stack>
-        </Paper>
+        </SectionCard>
     );
 }

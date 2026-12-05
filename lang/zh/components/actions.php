@@ -10,4 +10,5 @@ return [
     'save' => '保存',
     'cancel' => '取消',
     'confirm' => '确认',
+    'viewAll' => '查看全部',
 ];

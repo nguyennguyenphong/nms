@@ -1,12 +1,17 @@
 <?php
 
 return [
+    // Components
     'actions' => require __DIR__.'/components/actions.php',
+    'cards' => require __DIR__.'/components/cards.php',
     'input' => require __DIR__.'/components/input.php',
     'layout' => require __DIR__.'/components/layout.php',
     'messages' => require __DIR__.'/components/messages.php',
     'notifications' => require __DIR__.'/components/notifications.php',
     'overlay' => require __DIR__.'/components/overlay.php',
+    'pageHeader' => require __DIR__.'/components/pageHeader.php',
     'stats' => require __DIR__.'/components/stats.php',
     'validation' => require __DIR__.'/components/validation.php',
+    // Pages
+    'dashboard' => require __DIR__.'/pages/dashboard.php',
 ];

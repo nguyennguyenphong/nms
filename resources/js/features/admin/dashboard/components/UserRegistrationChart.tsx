@@ -3,9 +3,7 @@ import {
     Skeleton,
     SimpleGrid,
     Stack,
-    Text,
     ThemeIcon,
-    Title,
 } from '@mantine/core';
 import { Icon } from '@/shared/ui/icons/Icon';
 import { lazy, Suspense, useState } from 'react';
@@ -17,6 +15,9 @@ import type {
 } from '@/features/admin/dashboard/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppButton from '@/shared/ui/actions/AppButton';
+import { useTranslation } from '@/shared/i18n';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+import { AppText } from '@/shared/ui/typography/AppText';
 
 const RegistrationLineChart = lazy(() => import('@/features/admin/dashboard/components/RegistrationLineChart'));
 
@@ -26,10 +27,10 @@ interface UserRegistrationChartProps {
 }
 
 const periods: Array<{ value: RegistrationPeriod; label: string }> = [
-    { value: '7d', label: '7 ngày' },
-    { value: '30d', label: '30 ngày' },
-    { value: '90d', label: '90 ngày' },
-    { value: '1y', label: '1 năm' },
+    { value: '7d', label: 'dashboard.last7Days' },
+    { value: '30d', label: 'dashboard.last30Days' },
+    { value: '90d', label: 'dashboard.last90Days' },
+    { value: '1y', label: 'dashboard.last1Year' },
 ];
 
 const countFormat = new Intl.NumberFormat('vi-VN');
@@ -41,12 +42,15 @@ export default function UserRegistrationChart({
     chart,
     summary,
 }: UserRegistrationChartProps) {
+    const { t } = useTranslation();
     const [period, setPeriod] = useState<RegistrationPeriod>('7d');
     const data = chart[period];
-    const averageUnit = period === '1y' ? '/ tháng' : '/ ngày';
+    const averageUnit = period === '1y'
+    ? t('dashboard.perMonth')
+    : t('dashboard.perDay');
 
     return (
-        <SectionCard>
+        <SectionCard padding="xs">
             <Group
                 justify="space-between"
                 align="center"
@@ -59,14 +63,14 @@ export default function UserRegistrationChart({
                         <Icon name="users" size={21} />
                     </ThemeIcon>
                     <div className="min-w-0">
-                        <Title order={4}>Số tài khoản đăng ký mới</Title>
-                        <Text size="sm" c="dimmed">
-                            Theo dõi tăng trưởng tài khoản thành viên và hồ sơ Phật tử
-                        </Text>
+                        <AppTitle order={4}>{t('dashboard.userRegistrationTitle')}</AppTitle>
+                        <AppText size="sm" c="dimmed">
+                            {t('dashboard.userRegistrationDescription')}
+                        </AppText>
                     </div>
                 </div>
 
-                <Group gap={4} role="group" aria-label="Khoảng thời gian thống kê">
+                <Group gap={4} role="group" aria-label={t('dashboard.userRegistrationTitle')}>
                     {periods.map((option) => (
                         <AppButton
                             key={option.value}
@@ -75,7 +79,7 @@ export default function UserRegistrationChart({
                             aria-pressed={period === option.value}
                             onClick={() => setPeriod(option.value)}
                         >
-                            {option.label}
+                            {t(option.label)}
                         </AppButton>
                     ))}
                 </Group>
@@ -90,28 +94,28 @@ export default function UserRegistrationChart({
 
                 <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
                     <Stack gap={2} className="text-center">
-                        <Text size="xs" c="dimmed">Tài khoản mới trong kỳ</Text>
-                        <Text fw={700} c="blue">
+                        <AppText size="xs" c="dimmed">{t("dashboard.accountNewRegistration")}</AppText>
+                        <AppText fw={700} c="blue">
                             {countFormat.format(data.total_users)}
-                        </Text>
+                        </AppText>
                     </Stack>
                     <Stack gap={2} className="text-center">
-                        <Text size="xs" c="dimmed">Phật tử quy y trong kỳ</Text>
-                        <Text fw={700} c="green">
+                        <AppText size="xs" c="dimmed">{t("dashboard.accountNewBuddhists")}</AppText>
+                        <AppText fw={700} c="green">
                             {countFormat.format(data.total_buddhists)}
-                        </Text>
+                        </AppText>
                     </Stack>
                     <Stack gap={2} className="text-center">
-                        <Text size="xs" c="dimmed">Đăng ký trung bình</Text>
-                        <Text fw={700}>
+                        <AppText size="xs" c="dimmed">{t("dashboard.accountAverageRegistration")}</AppText>
+                        <AppText fw={700}>
                             {averageFormat.format(data.avg)} {averageUnit}
-                        </Text>
+                        </AppText>
                     </Stack>
                     <Stack gap={2} className="text-center">
-                        <Text size="xs" c="dimmed">Tỷ lệ kích hoạt</Text>
-                        <Text fw={700} c="cyan">
+                        <AppText size="xs" c="dimmed">{t("dashboard.accountActiveRate")}</AppText>
+                        <AppText fw={700} c="cyan">
                             {averageFormat.format(summary.active_rate)}%
-                        </Text>
+                        </AppText>
                     </Stack>
                 </SimpleGrid>
             </Stack>

@@ -1,10 +1,12 @@
-import { Avatar, Badge, Group, ScrollArea, Stack, Text, Title } from '@mantine/core';
-import { IconActivity } from '@tabler/icons-react';
+import { Avatar, Badge, Group, ScrollArea, Stack } from '@mantine/core';
 import { Link } from '@inertiajs/react';
 
 import type { ActivityItem } from '@/features/admin/dashboard/types';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from "@/shared/i18n";
+import AppTitle from '@/shared/ui/typography/AppTitle';
+import { AppText } from '@/shared/ui/typography/AppText';
 
 interface RecentActivityCardProps {
     items: ActivityItem[];
@@ -22,25 +24,27 @@ export default function RecentActivityCard({
     items,
     viewAllUrl,
 }: RecentActivityCardProps) {
+    const { t } = useTranslation();
+
     return (
-        <SectionCard>
+        <SectionCard padding="xs">
             <Group justify="space-between" p="md" className="border-b border-slate-100">
                 <div className="flex min-w-0 items-center gap-3">
                     <Avatar color="blue" variant="light" radius="md" size="md">
                         <Icon name="activity" size={18} />
                     </Avatar>
                     <div className="min-w-0">
-                        <Title order={4}>Các hoạt động gần đây</Title>
-                        <Text size="sm" c="dimmed" lineClamp={1}>
-                            Nhật ký tác vụ biên tập, độc giả & hệ thống
-                        </Text>
+                        <AppTitle order={4}>{t("dashboard.recentActivityTitle")}</AppTitle>
+                        <AppText size="sm" c="dimmed" lineClamp={1}>
+                            {t("dashboard.recentActivityDescription")}
+                        </AppText>
                     </div>
                 </div>
                 <Link
                     className="shrink-0 text-sm font-medium text-blue-700 no-underline hover:underline"
                     href={viewAllUrl}
                 >
-                    Xem tất cả
+                    {t("actions.viewAll")}
                 </Link>
             </Group>
 
@@ -62,7 +66,7 @@ export default function RecentActivityCard({
                                     radius="xl"
                                     size="sm"
                                 >
-                                    <IconActivity size={15} />
+                                    <Icon name="activity" size={15} />
                                 </Avatar>
                                 <Stack gap={4} className="min-w-0 flex-1">
                                     <Group justify="space-between" gap="xs" wrap="nowrap">
@@ -74,9 +78,9 @@ export default function RecentActivityCard({
                                         >
                                             {item.type}
                                         </Badge>
-                                        <Text size="xs" c="dimmed" className="shrink-0">
+                                        <AppText size="xs" c="dimmed" className="shrink-0">
                                             {item.timeAgo}
-                                        </Text>
+                                        </AppText>
                                     </Group>
                                     {item.href ? (
                                         <Link
@@ -87,21 +91,21 @@ export default function RecentActivityCard({
                                             {item.title}
                                         </Link>
                                     ) : (
-                                        <Text size="sm" fw={600} lineClamp={2}>
+                                        <AppText size="sm" fw={600} lineClamp={2}>
                                             {item.title}
-                                        </Text>
+                                        </AppText>
                                     )}
-                                    <Text size="xs" c="dimmed" lineClamp={1}>
+                                    <AppText size="xs" c="dimmed" lineClamp={1}>
                                         {item.userName}
-                                    </Text>
+                                    </AppText>
                                 </Stack>
                             </Group>
                         ))}
                     </Stack>
                 ) : (
-                    <Text size="sm" c="dimmed" ta="center" py="xl">
-                        Chưa có ghi nhận hoạt động nào gần đây.
-                    </Text>
+                    <AppText size="sm" c="dimmed" ta="center" py="xl">
+                        {t("dashboard.noRecentActivity")}
+                    </AppText>
                 )}
             </ScrollArea>
         </SectionCard>

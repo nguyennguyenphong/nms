@@ -12,6 +12,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Inertia\Inertia;
+use Illuminate\Http\Request;
+use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -52,9 +54,11 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function ($request) {
+        $exceptions->render(function (Throwable $e, Request $request) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
             }
 
             if ($request->is('admin*') || $request->routeIs('admin.*')) {
@@ -66,15 +70,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (ThrottleRequestsException $e, $request) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Too many requests.'], 429);
+                return response()->json([
+                    'message' => 'Too many requests.',
+                ], 429);
             }
 
             if ($request->headers->has('X-Inertia')) {
                 return back()->with('toast', [
                     'type' => 'warning',
-                    'message' => $request->routeIs('admin.auth.login.post')
-                        ? __('admin.validation.rateLimited')
-                        : __('admin.validation.rateLimited'),
+                    'message' => __('admin.validation.rateLimited'),
                 ]);
             }
 
@@ -83,7 +87,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ])->toResponse($request)->setStatusCode(429);
         });
 
-        $exceptions->render(function (BusinessException $e, $request) {
+        $exceptions->render(function (
+            BusinessException $e,
+            Request $request
+        ) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),
@@ -101,7 +108,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ]);
         });
 
-        $exceptions->render(function (NotFoundException $e, $request) {
+        $exceptions->render(function (
+            NotFoundException $e,
+            Request $request
+        ) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => $e->getMessage(),

@@ -132,12 +132,6 @@ class DashboardController extends Controller
                         'delete' => 'bi-trash',
                         default => 'bi-activity',
                     },
-                    'color_class' => match ($log->getAction()) {
-                        'create' => 'bg-success-subtle text-success',
-                        'update' => 'bg-primary-subtle text-primary',
-                        'delete' => 'bg-danger-subtle text-danger',
-                        default => 'bg-info-subtle text-info',
-                    },
                     'badge_label' => 'Hệ thống',
                     'title' => $log->getDescription() ?: 'Thực hiện tác vụ trong hệ thống',
                     'link' => route('admin.activity-log.index'),
