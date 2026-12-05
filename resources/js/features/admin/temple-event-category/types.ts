@@ -108,3 +108,19 @@ export interface EventCategoryUrls {
     delete?: string;
     deleteConfirmation?: string;
 }
+
+export interface CategoryFormProps {
+    item?: EventCategory;
+    indexUrl: string;
+    actionUrl: string;
+    deleteUrl?: string;
+}
+
+export interface CategoryFormData {
+    event_category_name: string;
+    slug: string;
+    description: string;
+    is_active: boolean;
+    display_order: string;
+    version?: number;
+}

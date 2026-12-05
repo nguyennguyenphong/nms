@@ -27,4 +27,6 @@ return [
     'onlineRegistrationForm' => '在线登记表单',
     'totalMemorialTablets' => '牌位总数',
     'currentlyManagedMemorialTablets' => '寺院当前供奉管理的牌位',
+    'templeEventCategoryFormTitle' => '活动分类表单',
+    'templeEventCategoryFormDescription' => '为寺院创建或编辑活动分类。请填写必填字段并提交表单以保存分类。',
 ];

@@ -11,4 +11,13 @@ return [
     'cancel' => '取消',
     'confirm' => '确认',
     'viewAll' => '查看全部',
+    'backToList' => '返回列表',
+    'delete' => '删除',
+    'scrollToTop' => '滚动到顶部',
+    'edit' => '编辑',
+    'search' => '搜索',
+    'resetFilters' => '重置筛选',
+    'columnVisibility' => '列可见性',
+    'resetColumns' => '重置列',
+    'create' => '创建',
 ];

@@ -11,4 +11,13 @@ return [
     'cancel' => 'Cancel',
     'confirm' => 'Confirm',
     'viewAll' => 'View All',
+    'backToList' => 'Back to List',
+    'delete' => 'Delete',
+    'scrollToTop' => 'Scroll to Top',
+    'edit' => 'Edit',
+    'search' => 'Search',
+    'resetFilters' => 'Reset Filters',
+    'columnVisibility' => 'Column Visibility',
+    'resetColumns' => 'Reset Columns',
+    'create' => 'Create',
 ];

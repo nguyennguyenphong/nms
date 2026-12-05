@@ -23,6 +23,8 @@ return [
         'eventsList' => 'Event List',
         'eventsCreate' => 'Create Event',
         'eventCategories' => 'Event Categories',
+        'createeventCategories' => 'Create Event Category',
+        'showEventCategoryTitle' => 'Event Category: :name',
         'retreatsTitle' => 'Retreats',
         'retreatsList' => 'Retreat List',
         'retreatsCreate' => 'Create Retreat',

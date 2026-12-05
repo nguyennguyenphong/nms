@@ -3,31 +3,32 @@ import { List, Stack } from "@mantine/core";
 import { useState } from "react";
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-CzB0NSoe.js";
 import { t as AppActions } from "./AppActions-2LnlOAfb.js";
-import { a as AppText, i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { a as AppText, c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event-category/delete.tsx
-function EventCategoryDelete({ item, events, urls, labels }) {
+function EventCategoryDelete({ item, events, urls }) {
+	const { t } = useTranslation();
 	const [confirmOpened, setConfirmOpened] = useState(false);
 	const form = useForm({});
 	function removeCategory() {
 		form.delete(urls.delete);
 	}
 	return /* @__PURE__ */ jsxs(AdminLayout, {
-		title: labels.delete_title,
+		title: t("pageHeader.templeEventCategoryTitle", { name: item.event_category_name }),
 		children: [/* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: labels.delete_title,
-					description: labels.delete_description,
+					title: t("pageHeader.templeEventCategoryDeleteTitle", { name: item.event_category_name }),
+					description: t("pageHeader.templeEventCategoryDeleteDescription", { name: item.event_category_name }),
 					breadcrumbs: [
-						{ label: labels.admin_area },
+						{ label: t("pageHeader.breadcrumbs.dashboard") },
 						{
-							label: labels.title,
+							label: t("pageHeader.breadcrumbs.eventCategories"),
 							href: urls.index
 						},
-						{ label: labels.delete_title }
+						{ label: item.event_category_name }
 					]
 				}),
 				/* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsxs(Stack, {
@@ -38,13 +39,13 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 							name: "alertTriangle",
 							size: 18
 						}),
-						title: item.event_category_name,
-						children: labels.delete_warning
+						title: t("pageHeader.templeEventCategoryDeleteTitle", { name: item.event_category_name }),
+						children: t("pageHeader.templeEventCategoryDeleteDescription", { name: item.event_category_name })
 					}), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs(AppText, {
 						fw: 600,
 						mb: "xs",
 						children: [
-							labels.delete_events,
+							t("templeEventCategory.templeEventCategoryDeleteEvents", { name: item.event_category_name }),
 							" (",
 							events.length,
 							")"
@@ -55,30 +56,31 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 					}) : /* @__PURE__ */ jsx(AppText, {
 						size: "sm",
 						c: "dimmed",
-						children: labels.delete_empty
+						children: t("templeEventCategory.templeEventCategoryDeleteEmpty", { name: item.event_category_name })
 					})] })]
 				}) }),
 				/* @__PURE__ */ jsx(AppActions, {
 					back: {
 						href: urls.index,
-						label: labels.delete_cancel
+						label: t("actions.cancel")
 					},
 					save: false,
 					delete: {
 						show: true,
-						label: labels.delete_confirm,
+						label: t("actions.delete"),
 						loading: form.processing,
 						variant: "filled",
 						onClick: () => setConfirmOpened(true)
-					}
+					},
+					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
 		}), /* @__PURE__ */ jsx(ConfirmDialog, {
 			opened: confirmOpened,
-			title: labels.delete_title,
-			message: labels.delete_warning,
-			confirmLabel: labels.delete_confirm,
-			cancelLabel: labels.delete_cancel,
+			title: t("overlay.modal.deleteTitle"),
+			message: t("overlay.modal.deleteMessage", { name: item.event_category_name }),
+			confirmLabel: t("actions.delete"),
+			cancelLabel: t("actions.cancel"),
 			loading: form.processing,
 			onClose: () => setConfirmOpened(false),
 			onConfirm: removeCategory
@@ -87,4 +89,4 @@ function EventCategoryDelete({ item, events, urls, labels }) {
 }
 export { EventCategoryDelete as default };
 
-//# sourceMappingURL=delete-Dgj5Qrj9.js.map
+//# sourceMappingURL=delete-yzsAP09k.js.map

@@ -1,27 +1,27 @@
 import { Group } from '@mantine/core';
 import { router } from '@inertiajs/react';
 
-import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
+import type { EventCategory } from '@/features/admin/temple-event-category/types';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import { Icon } from '@/shared/ui/icons/Icon';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
+import { useTranslation } from "@/shared/i18n";
 
-export default function createEventCategoryColumns(
-    labels: EventCategoryLabels,
-): DataTableColumn<EventCategory>[] {
+export default function createEventCategoryColumns(): DataTableColumn<EventCategory>[] {
+    const { t } = useTranslation();
     return [
         {
             accessor: 'index',
-            title: labels.index,
+            title: t("templeEventCategory.index"),
             sortable: true,
             toggleable: false,
             render: (_category, index) => index + 1,
         },
         {
             accessor: 'event_category_name',
-            title: labels.name,
+            title: t("templeEventCategory.templeEventCategoryName"),
             sortable: true,
             toggleable: false,
             render: (category) => category.event_category_name,
@@ -29,42 +29,41 @@ export default function createEventCategoryColumns(
     ];
 }
 
-export function createEventCategoryAdditionalColumns(
-    labels: EventCategoryLabels,
-): DataTableColumn<EventCategory>[] {
+export function createEventCategoryAdditionalColumns(): DataTableColumn<EventCategory>[] {
+    const { t } = useTranslation();
     return [
         {
             accessor: 'slug',
-            title: labels.slug,
+            title: t("templeEventCategory.slug"),
             sortable: true,
             toggleable: true,
             render: (category) => category.slug || '—',
         },
         {
             accessor: 'display_order',
-            title: labels.display_order,
+            title: t("templeEventCategory.displayOrder"),
             textAlign: 'center',
             sortable: true,
             toggleable: true,
         },
         {
             accessor: 'is_active',
-            title: labels.status,
+            title: t("templeEventCategory.active"),
             sortable: true,
             toggleable: true,
             render: (category) => (
                 <StatusBadge
                     status={category.is_active ? 'active' : 'inactive'}
                     labels={{
-                        active: labels.status_active,
-                        inactive: labels.status_hidden,
+                        active: t("templeEventCategory.statusActive"),
+                        inactive: t("templeEventCategory.statusHidden"),
                     }}
                 />
             ),
         },
         {
             accessor: 'created_at',
-            title: labels.created_at,
+            title: t("templeEventCategory.createdAt"),
             sortable: true,
             toggleable: true,
             defaultToggle: false,
@@ -72,7 +71,7 @@ export function createEventCategoryAdditionalColumns(
         },
         {
             accessor: 'created_name',
-            title: labels.created_name,
+            title: t("templeEventCategory.createdBy"),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
@@ -80,14 +79,14 @@ export function createEventCategoryAdditionalColumns(
         },
         {
             accessor: 'updated_at',
-            title: labels.updated_at,
+            title: t("templeEventCategory.updatedAt"),
             sortable: true,
             toggleable: true,
             render: (category) => category.updated_at_formatted,
         },
         {
             accessor: 'updated_name',
-            title: labels.updated_name,
+            title: t("templeEventCategory.updatedBy"),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
@@ -95,29 +94,29 @@ export function createEventCategoryAdditionalColumns(
         },
         {
             accessor: 'actions',
-            title: labels.actions,
+            title: t("templeEventCategory.actions"),
             textAlign: 'right',
             toggleable: false,
             render: (category) => (
                 <Group justify="flex-end" gap="xs" wrap="nowrap">
-                    <AppTooltip label={labels.edit} position="top" withArrow>
+                    <AppTooltip label={t("overlay.tooltip.edit")} position="top" withArrow>
                         <AppActionIcon
                             variant="light"
-                            title={labels.edit}
+                            title={t("actions.edit")}
                             onClick={() => router.visit(category.detail_url)}
-                            aria-label={`${labels.edit}: ${category.event_category_name}`}
+                            aria-label={`${t("actions.edit")}: ${category.event_category_name}`}
                         >
                             <Icon name="pencil" size={17} />
                         </AppActionIcon>
                     </AppTooltip>
 
-                    <AppTooltip label={labels.delete} position="top" withArrow>
+                    <AppTooltip label={t("overlay.tooltip.delete")} position="top" withArrow>
                         <AppActionIcon
                             variant="light"
-                            title={labels.delete}
+                            title={t("actions.delete")}
                             onClick={() => router.visit(category.delete_confirmation_url)}
                             color="red"
-                            aria-label={`${labels.edit}: ${category.event_category_name}`}
+                            aria-label={`${t("actions.delete")}: ${category.event_category_name}`}
                         >
                             <Icon name="trash" size={17} />
                         </AppActionIcon>

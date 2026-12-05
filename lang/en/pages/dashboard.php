@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 return [
     'userRegistrationTitle' => 'Newly registered accounts',

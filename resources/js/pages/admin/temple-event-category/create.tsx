@@ -1,33 +1,32 @@
 import { Stack } from '@mantine/core';
 
 import CategoryForm from '@/features/admin/temple-event-category/components/CategoryForm';
-import type { EventCategoryLabels, EventCategoryUrls } from '@/features/admin/temple-event-category/types';
+import type { EventCategoryUrls } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { useTranslation } from "@/shared/i18n";
 
 interface EventCategoryCreateProps {
     urls: EventCategoryUrls & { store: string };
-    labels: EventCategoryLabels;
 }
 
 export default function EventCategoryCreate({
     urls,
-    labels,
 }: EventCategoryCreateProps) {
+    const { t } = useTranslation();
     return (
-        <AdminLayout title={labels.create_title}>
+        <AdminLayout title={t("layout.sidebar.createeventCategories")}>
             <Stack gap="md">
                 <PageHeader
-                    title={labels.create_title}
-                    description={labels.form_description}
+                    title={t("pageHeader.templeEventCategoryCreateTitle")}
+                    description={t("pageHeader.templeEventCategoryCreateDescription")}
                     breadcrumbs={[
-                        { label: labels.admin_area },
-                        { label: labels.title, href: urls.index },
-                        { label: labels.create_title },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.eventCategories"), href: urls.index },
+                        { label: t("pageHeader.breadcrumbs.createEventCategory") },
                     ]}
                 />
                 <CategoryForm
-                    labels={labels}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />

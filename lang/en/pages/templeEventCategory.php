@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => 'Index',
+    'templeEventCategoryName' => 'Event Category Name',
+    'slug' => 'Slug',
+    'displayOrder' => 'Display Order',
+    'active' => 'Active',
+    'statusActive' => 'Active',
+    'statusHidden' => 'Hidden',
+    'createdAt' => 'Created At',
+    'createdBy' => 'Created By',
+    'updatedAt' => 'Updated At',
+    'updatedBy' => 'Updated By',
+    'actions' => 'Actions',
+    'noRecordsFound' => 'No records found',
+    'emptyDescription' => 'There are no event categories available. Please add a new event category to get started.',
+    'search' => 'Search by name or slug',
+    'placeholderSearch' => 'Enter name or slug to search',
+    'perPage' => 'Records per page',
+    'countLabel' => 'event categories',
+    'totalCategories' => 'Total Categories',
+    'activeCount' => 'Active Categories',
+    'hiddenCount' => 'Hidden Categories',
+    'deletedCount' => 'Deleted Categories',
+    'templeEventCategoryDeleteEmpty' => 'There are no events associated with the event category ":name".',
+    'templeEventCategoryDeleteEvents' => 'Events associated with the event category ":name"',
+];

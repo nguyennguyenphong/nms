@@ -28,19 +28,25 @@
     "/build/assets/dashboard-BrnATf2u.js"
   ],
   "resources/js/features/admin/temple-event-category/components/CategoryForm.tsx": [
-    "/build/assets/CategoryForm-CmqHfqSl.js"
+    "/build/assets/CategoryForm-CP3304jt.js"
   ],
   "resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx": [
-    "/build/assets/temple-event-category-CVGK3ErG.js"
+    "/build/assets/temple-event-category-DqYqQxiC.js"
   ],
   "resources/js/features/admin/temple-event-category/components/TempleEventCategoryStats.tsx": [
-    "/build/assets/temple-event-category-CVGK3ErG.js"
+    "/build/assets/temple-event-category-DqYqQxiC.js"
   ],
   "resources/js/features/admin/temple-event-category/components/createEventCategoryColumns.tsx": [
-    "/build/assets/temple-event-category-CVGK3ErG.js"
+    "/build/assets/temple-event-category-DqYqQxiC.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/useCategoryForm.ts": [
+    "/build/assets/CategoryForm-CP3304jt.js"
   ],
   "resources/js/features/admin/temple-event-category/hooks/useTempleEventCategory.ts": [
-    "/build/assets/temple-event-category-CVGK3ErG.js"
+    "/build/assets/temple-event-category-DqYqQxiC.js"
+  ],
+  "resources/js/features/admin/temple-event-category/utils/categoryFormData.ts": [
+    "/build/assets/CategoryForm-CP3304jt.js"
   ],
   "resources/js/features/admin/temple-event/components/EventTable.tsx": [
     "/build/assets/temple-event-BEWOdPhC.js"
@@ -114,16 +120,16 @@
     "/build/assets/dashboard-BrnATf2u.js"
   ],
   "resources/js/pages/admin/temple-event-category/create.tsx": [
-    "/build/assets/create-BqlL-fuj.js"
+    "/build/assets/create-CyH-H-p1.js"
   ],
   "resources/js/pages/admin/temple-event-category/delete.tsx": [
-    "/build/assets/delete-Dgj5Qrj9.js"
+    "/build/assets/delete-yzsAP09k.js"
   ],
   "resources/js/pages/admin/temple-event-category/index.tsx": [
-    "/build/assets/temple-event-category-CVGK3ErG.js"
+    "/build/assets/temple-event-category-DqYqQxiC.js"
   ],
   "resources/js/pages/admin/temple-event-category/show.tsx": [
-    "/build/assets/show-Aop0lUZJ.js"
+    "/build/assets/show-BeVtJjfa.js"
   ],
   "resources/js/pages/admin/temple-event/create.tsx": [
     "/build/assets/create-DIaQTrxe.js"
@@ -259,7 +265,7 @@
     "/build/assets/TempleEventForm-BJ8fI1-G.css"
   ],
   "resources/js/shared/ui/forms/SwitchField.tsx": [
-    "/build/assets/CategoryForm-CmqHfqSl.js"
+    "/build/assets/CategoryForm-CP3304jt.js"
   ],
   "resources/js/shared/ui/forms/TextField.tsx": [
     "/build/assets/TextField-C8zZjeCH.js"

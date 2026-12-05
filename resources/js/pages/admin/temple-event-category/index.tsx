@@ -7,7 +7,6 @@ import useTempleEventCategory from '@/features/admin/temple-event-category/hooks
 import type {
     EventCategory,
     EventCategoryFilters,
-    EventCategoryLabels,
     EventCategoryUrls,
     PaginatedData,
 } from '@/features/admin/temple-event-category/types';
@@ -16,6 +15,7 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from "@/shared/i18n";
 
 interface EventCategoryIndexProps {
     categories: PaginatedData<EventCategory>;
@@ -25,8 +25,6 @@ interface EventCategoryIndexProps {
     totalDeletedData: number;
     filters: EventCategoryFilters;
     urls: EventCategoryUrls & { create: string };
-    labels: EventCategoryLabels;
-    back_to_list: EventCategoryLabels;
 }
 
 export default function EventCategoryIndex({
@@ -37,8 +35,8 @@ export default function EventCategoryIndex({
     totalDeletedData,
     filters,
     urls,
-    labels,
 }: EventCategoryIndexProps) {
+    const { t } = useTranslation();
     const { locale } = usePage().props;
     const index = useTempleEventCategory({
         filters,
@@ -47,28 +45,27 @@ export default function EventCategoryIndex({
     });
 
     return (
-        <AdminLayout title={labels.title}>
+        <AdminLayout title={t("layout.sidebar.eventCategories")}>
             <Stack gap="md">
                 <PageHeader
-                    title={labels.title}
-                    description={labels.description}
+                    title={t("pageHeader.templeEventCategoryTitle")}
+                    description={t("pageHeader.templeEventCategoryDescription")}
                     breadcrumbs={[
-                        { label: labels.admin_area },
-                        { label: labels.title },
+                        { label: t("pageHeader.breadcrumbs.dashboard") },
+                        { label: t("pageHeader.breadcrumbs.eventCategories") },
                     ]}
                     actions={
                         <AppButton
                             onClick={() => router.visit(urls.create)}
-                            aria-label={labels.create}
+                            aria-label={t("actions.create")}
                             leftSection={<Icon name="plus" size={17} />}
                         >
-                            {labels.create}
+                            {t("actions.create")}
                         </AppButton>
                     }
                 />
 
                 <TempleEventCategoryStats
-                    labels={labels}
                     locale={locale}
                     totalCategories={totalCategories}
                     totalActive={totalActive}
@@ -80,7 +77,6 @@ export default function EventCategoryIndex({
                     <EventCategoryTable
                         categories={categories}
                         filters={filters}
-                        labels={labels}
                         locale={locale}
                         search={index.search}
                         fetching={index.fetching}

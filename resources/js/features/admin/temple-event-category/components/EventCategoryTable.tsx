@@ -7,16 +7,15 @@ import createEventCategoryColumns, {
 import type {
     EventCategory,
     EventCategoryFilters,
-    EventCategoryLabels,
     EventCategorySortDirection,
     PaginatedData,
 } from '@/features/admin/temple-event-category/types';
 import DataTable from '@/shared/ui/data-display/DataTable';
+import { useTranslation } from "@/shared/i18n";
 
 interface EventCategoryTableProps {
     categories: PaginatedData<EventCategory>;
     filters: EventCategoryFilters;
-    labels: EventCategoryLabels;
     locale: string;
     search: string;
     fetching: boolean;
@@ -32,7 +31,6 @@ interface EventCategoryTableProps {
 export default function EventCategoryTable({
     categories,
     filters,
-    labels,
     locale,
     search,
     fetching,
@@ -44,10 +42,10 @@ export default function EventCategoryTable({
     onPageChange,
     onRecordsPerPageChange,
 }: EventCategoryTableProps) {
-    const columns = useMemo(() => createEventCategoryColumns(labels), [labels]);
+    const { t } = useTranslation();
+    const columns = useMemo(() => createEventCategoryColumns(), []);
     const additionalColumns = useMemo(
-        () => createEventCategoryAdditionalColumns(labels),
-        [labels],
+        () => createEventCategoryAdditionalColumns(), []
     );
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const sortStatus: DataTableSortStatus<EventCategory> = {
@@ -63,22 +61,22 @@ export default function EventCategoryTable({
             storeColumnsKey="admin-temple-event-category-columns-v4"
             minWidth={720}
             fetching={fetching}
-            emptyTitle={labels.empty_title}
-            emptyDescription={labels.empty_description}
+            emptyTitle={t("templeEventCategory.noRecordsFound")}
+            emptyDescription={t("templeEventCategory.emptyDescription")}
             search={{
                 value: search,
-                label: labels.search,
-                placeholder: labels.search_placeholder,
-                buttonLabel: labels.search,
+                label: t("templeEventCategory.search"),
+                placeholder: t("templeEventCategory.placeholderSearch"),
+                buttonLabel: t("actions.search"),
                 onChange: onSearchChange,
                 onSearch,
             }}
             hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={labels.reset}
+            clearFiltersLabel={t("actions.resetFilters")}
             onClearFilters={onClearFilters}
             columnVisibility={{
-                label: labels.column_visibility,
-                resetLabel: labels.reset_columns,
+                label: t("actions.columnVisibility"),
+                resetLabel: t("actions.resetColumns"),
                 columns: additionalColumns,
             }}
             sortStatus={sortStatus}
@@ -96,9 +94,9 @@ export default function EventCategoryTable({
                 recordsPerPage: categories.per_page,
                 onRecordsPerPageChange,
                 recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: labels.per_page,
+                recordsPerPageLabel: t("templeEventCategory.perPage"),
                 paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${labels.count_label}`,
+                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeEventCategory.countLabel")}`,
             }}
         />
     );

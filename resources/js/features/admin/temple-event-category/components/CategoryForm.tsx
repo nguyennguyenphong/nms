@@ -1,71 +1,33 @@
 import { Grid, Stack } from '@mantine/core';
-import { useForm } from '@inertiajs/react';
-import { useEffect } from 'react';
 import type { SyntheticEvent } from 'react';
 
-import type { EventCategory, EventCategoryLabels } from '@/features/admin/temple-event-category/types';
+import type { CategoryFormProps } from '@/features/admin/temple-event-category/types';
 import AppActions from '@/shared/ui/actions/AppActions';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import NumberField from '@/shared/ui/forms/NumberField';
-
-interface CategoryFormProps {
-    item?: EventCategory;
-    labels: EventCategoryLabels;
-    indexUrl: string;
-    actionUrl: string;
-    deleteUrl?: string;
-}
-
-interface CategoryFormData {
-    event_category_name: string;
-    slug: string;
-    description: string;
-    is_active: boolean;
-    display_order: string;
-    version?: number;
-}
-
-function getCategoryFormData(item?: EventCategory): CategoryFormData {
-    return {
-        event_category_name: item?.event_category_name ?? '',
-        slug: item?.slug ?? '',
-        description: item?.description ?? '',
-        is_active: item?.is_active ?? true,
-        display_order: item ? String(item.display_order) : '',
-        version: item?.version,
-    };
-}
+import { useTranslation } from "@/shared/i18n";
+import { useCategoryForm } from '@/features/admin/temple-event-category/hooks/useCategoryForm';
 
 export default function CategoryForm({
     item,
-    labels,
     indexUrl,
     actionUrl,
     deleteUrl,
 }: CategoryFormProps) {
-    const form = useForm<CategoryFormData>(getCategoryFormData(item));
-    const { setData, setDefaults } = form;
-
-    useEffect(() => {
-        if (!item) {
-            return;
-        }
-
-        const latestData = getCategoryFormData(item);
-
-        setData(latestData);
-        setDefaults(latestData);
-    }, [item?.version, setData, setDefaults]);
+    const { t } = useTranslation();
+    const form = useCategoryForm(item);
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
+
         if (item) {
             form.put(actionUrl);
             return;
         }
+
         form.post(actionUrl);
     }
 
@@ -73,15 +35,16 @@ export default function CategoryForm({
         <form onSubmit={submit}>
             <Stack gap="md">
                 <SectionCard
-                    title={labels.form_section}
+                    title={t("cards.templeEventCategoryFormTitle")}
+                    description={t("cards.templeEventCategoryFormDescription")}
                     padding="md"
                 >
                     <Stack gap="md">
                         <Grid>
                             <Grid.Col span={{ base: 12, md: 8 }}>
                                 <TextField
-                                    label={labels.name}
-                                    placeholder={labels.name_placeholder}
+                                    label={t("input.labels.templeEventCategoryName")}
+                                    placeholder={t("input.placeholders.templeEventCategoryName")}
                                     required
                                     autoFocus
                                     value={form.data.event_category_name}
@@ -91,8 +54,8 @@ export default function CategoryForm({
                             </Grid.Col>
                             <Grid.Col span={{ base: 12, md: 4 }}>
                                 <NumberField
-                                    label={labels.display_order}
-                                    placeholder={labels.display_order_placeholder}
+                                    label={t("input.labels.displayOrder")}
+                                    placeholder={t("input.placeholders.displayOrder")}
                                     min={1}
                                     max={9998}
                                     value={form.data.display_order}
@@ -102,18 +65,18 @@ export default function CategoryForm({
                             </Grid.Col>
                             <Grid.Col span={12}>
                                 <TextField
-                                    label={labels.slug}
-                                    placeholder={labels.slug_placeholder}
+                                    label={t("input.labels.slug")}
+                                    placeholder={t("input.placeholders.slug")}
                                     value={form.data.slug}
                                     error={form.errors.slug}
-                                    description={labels.slug_help}
+                                    description={t("input.helptexts.slug")}
                                     onChange={(event) => form.setData('slug', event.currentTarget.value)}
                                 />
                             </Grid.Col>
                             <Grid.Col span={12}>
                                 <TextareaField
-                                    label={labels.description_label}
-                                    placeholder={labels.description_placeholder}
+                                    label={t("input.labels.description")}
+                                    placeholder={t("input.placeholders.description")}
                                     value={form.data.description}
                                     error={form.errors.description}
                                     maxLength={2000}
@@ -122,8 +85,8 @@ export default function CategoryForm({
                             </Grid.Col>
                             <Grid.Col span={12}>
                                 <SwitchField
-                                    label={labels.active_label}
-                                    description={labels.active_help}
+                                    label={t("input.labels.active")}
+                                    description={t("input.helptexts.active")}
                                     checked={form.data.is_active}
                                     onChange={(event) => form.setData('is_active', event.currentTarget.checked)}
                                 />
@@ -132,14 +95,14 @@ export default function CategoryForm({
                     </Stack>
                 </SectionCard>
                 <AppActions
-                    back={{ href: indexUrl, label: labels.back_to_list }}
-                    save={{ loading: form.processing, label: labels.save }}
+                    back={{ href: indexUrl, label: t("actions.backToList") }}
+                    save={{ loading: form.processing, label: t("actions.save") }}
                     delete={
                         item && deleteUrl
-                            ? { show: true, href: deleteUrl, label: labels.delete }
+                            ? { show: true, href: deleteUrl, label: t("actions.delete") }
                             : false
                     }
-                    scrollTopLabel={labels.scroll_to_top}
+                    scrollTopLabel={t("actions.scrollToTop")}
                 />
             </Stack>
         </form>

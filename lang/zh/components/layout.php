@@ -23,6 +23,8 @@ return [
         'eventsList' => '活动列表',
         'eventsCreate' => '创建活动',
         'eventCategories' => '活动分类',
+        'createeventCategories' => '创建活动分类',
+        'showEventCategoryTitle' => '活动分类: :name',
         'retreatsTitle' => '禅修共修',
         'retreatsList' => '禅修列表',
         'retreatsCreate' => '创建禅修',

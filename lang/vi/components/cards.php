@@ -27,4 +27,6 @@ return [
     'onlineRegistrationForm' => 'Biểu mẫu đăng ký trực tuyến',
     'totalMemorialTablets' => 'Tổng số bài vị',
     'currentlyManagedMemorialTablets' => 'Bài vị hiện đang thờ phụng, quản lý tại tự viện',
+    'templeEventCategoryFormTitle' => 'Biểu mẫu danh mục sự kiện',
+    'templeEventCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục sự kiện cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
 ];

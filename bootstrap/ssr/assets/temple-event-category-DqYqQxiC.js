@@ -1,60 +1,62 @@
 import { router, usePage } from "@inertiajs/react";
 import { Group, SimpleGrid, Stack } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
-import { i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { n as StatusBadge, r as AppActionIcon, t as StatCard } from "./StatCard-Hzfu7Wnm.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-CzB0NSoe.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as DataTable } from "./DataTable-FMWyL2we.js";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
 // resources/js/features/admin/temple-event-category/components/createEventCategoryColumns.tsx
-function createEventCategoryColumns(labels) {
+function createEventCategoryColumns() {
+	const { t } = useTranslation();
 	return [{
 		accessor: "index",
-		title: labels.index,
+		title: t("templeEventCategory.index"),
 		sortable: true,
 		toggleable: false,
 		render: (_category, index) => index + 1
 	}, {
 		accessor: "event_category_name",
-		title: labels.name,
+		title: t("templeEventCategory.templeEventCategoryName"),
 		sortable: true,
 		toggleable: false,
 		render: (category) => category.event_category_name
 	}];
 }
-function createEventCategoryAdditionalColumns(labels) {
+function createEventCategoryAdditionalColumns() {
+	const { t } = useTranslation();
 	return [
 		{
 			accessor: "slug",
-			title: labels.slug,
+			title: t("templeEventCategory.slug"),
 			sortable: true,
 			toggleable: true,
 			render: (category) => category.slug || "—"
 		},
 		{
 			accessor: "display_order",
-			title: labels.display_order,
+			title: t("templeEventCategory.displayOrder"),
 			textAlign: "center",
 			sortable: true,
 			toggleable: true
 		},
 		{
 			accessor: "is_active",
-			title: labels.status,
+			title: t("templeEventCategory.active"),
 			sortable: true,
 			toggleable: true,
 			render: (category) => /* @__PURE__ */ jsx(StatusBadge, {
 				status: category.is_active ? "active" : "inactive",
 				labels: {
-					active: labels.status_active,
-					inactive: labels.status_hidden
+					active: t("templeEventCategory.statusActive"),
+					inactive: t("templeEventCategory.statusHidden")
 				}
 			})
 		},
 		{
 			accessor: "created_at",
-			title: labels.created_at,
+			title: t("templeEventCategory.createdAt"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
@@ -62,7 +64,7 @@ function createEventCategoryAdditionalColumns(labels) {
 		},
 		{
 			accessor: "created_name",
-			title: labels.created_name,
+			title: t("templeEventCategory.createdBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -70,14 +72,14 @@ function createEventCategoryAdditionalColumns(labels) {
 		},
 		{
 			accessor: "updated_at",
-			title: labels.updated_at,
+			title: t("templeEventCategory.updatedAt"),
 			sortable: true,
 			toggleable: true,
 			render: (category) => category.updated_at_formatted
 		},
 		{
 			accessor: "updated_name",
-			title: labels.updated_name,
+			title: t("templeEventCategory.updatedBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -85,7 +87,7 @@ function createEventCategoryAdditionalColumns(labels) {
 		},
 		{
 			accessor: "actions",
-			title: labels.actions,
+			title: t("templeEventCategory.actions"),
 			textAlign: "right",
 			toggleable: false,
 			render: (category) => /* @__PURE__ */ jsxs(Group, {
@@ -93,29 +95,29 @@ function createEventCategoryAdditionalColumns(labels) {
 				gap: "xs",
 				wrap: "nowrap",
 				children: [/* @__PURE__ */ jsx(AppTooltip, {
-					label: labels.edit,
+					label: t("overlay.tooltip.edit"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
-						title: labels.edit,
+						title: t("actions.edit"),
 						onClick: () => router.visit(category.detail_url),
-						"aria-label": `${labels.edit}: ${category.event_category_name}`,
+						"aria-label": `${t("actions.edit")}: ${category.event_category_name}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "pencil",
 							size: 17
 						})
 					})
 				}), /* @__PURE__ */ jsx(AppTooltip, {
-					label: labels.delete,
+					label: t("overlay.tooltip.delete"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
-						title: labels.delete,
+						title: t("actions.delete"),
 						onClick: () => router.visit(category.delete_confirmation_url),
 						color: "red",
-						"aria-label": `${labels.edit}: ${category.event_category_name}`,
+						"aria-label": `${t("actions.delete")}: ${category.event_category_name}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "trash",
 							size: 17
@@ -127,9 +129,10 @@ function createEventCategoryAdditionalColumns(labels) {
 	];
 }
 // resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx
-function EventCategoryTable({ categories, filters, labels, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
-	const columns = useMemo(() => createEventCategoryColumns(labels), [labels]);
-	const additionalColumns = useMemo(() => createEventCategoryAdditionalColumns(labels), [labels]);
+function EventCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
+	const { t } = useTranslation();
+	const columns = useMemo(() => createEventCategoryColumns(), []);
+	const additionalColumns = useMemo(() => createEventCategoryAdditionalColumns(), []);
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const sortStatus = {
 		columnAccessor: filters.sort_by,
@@ -142,22 +145,22 @@ function EventCategoryTable({ categories, filters, labels, locale, search, fetch
 		storeColumnsKey: "admin-temple-event-category-columns-v4",
 		minWidth: 720,
 		fetching,
-		emptyTitle: labels.empty_title,
-		emptyDescription: labels.empty_description,
+		emptyTitle: t("templeEventCategory.noRecordsFound"),
+		emptyDescription: t("templeEventCategory.emptyDescription"),
 		search: {
 			value: search,
-			label: labels.search,
-			placeholder: labels.search_placeholder,
-			buttonLabel: labels.search,
+			label: t("templeEventCategory.search"),
+			placeholder: t("templeEventCategory.placeholderSearch"),
+			buttonLabel: t("actions.search"),
 			onChange: onSearchChange,
 			onSearch
 		},
 		hasActiveFilters,
-		clearFiltersLabel: labels.reset,
+		clearFiltersLabel: t("actions.resetFilters"),
 		onClearFilters,
 		columnVisibility: {
-			label: labels.column_visibility,
-			resetLabel: labels.reset_columns,
+			label: t("actions.columnVisibility"),
+			resetLabel: t("actions.resetColumns"),
 			columns: additionalColumns
 		},
 		sortStatus,
@@ -177,13 +180,14 @@ function EventCategoryTable({ categories, filters, labels, locale, search, fetch
 				50,
 				100
 			],
-			recordsPerPageLabel: labels.per_page,
-			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${labels.count_label}`
+			recordsPerPageLabel: t("templeEventCategory.perPage"),
+			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeEventCategory.countLabel")}`
 		}
 	});
 }
 // resources/js/features/admin/temple-event-category/components/TempleEventCategoryStats.tsx
-function TempleEventCategoryStats({ labels, locale, totalCategories, totalActive, totalHidden, totalDeleted }) {
+function TempleEventCategoryStats({ locale, totalCategories, totalActive, totalHidden, totalDeleted }) {
+	const { t } = useTranslation();
 	return /* @__PURE__ */ jsxs(SimpleGrid, {
 		cols: {
 			base: 1,
@@ -193,7 +197,7 @@ function TempleEventCategoryStats({ labels, locale, totalCategories, totalActive
 		spacing: "md",
 		children: [
 			/* @__PURE__ */ jsx(StatCard, {
-				label: labels.total,
+				label: t("templeEventCategory.totalCategories"),
 				value: totalCategories,
 				color: "blue",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -203,7 +207,7 @@ function TempleEventCategoryStats({ labels, locale, totalCategories, totalActive
 				locale
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: labels.active_count,
+				label: t("templeEventCategory.activeCount"),
 				value: totalActive,
 				color: "green",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -213,7 +217,7 @@ function TempleEventCategoryStats({ labels, locale, totalCategories, totalActive
 				locale
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: labels.hidden_count,
+				label: t("templeEventCategory.hiddenCount"),
 				value: totalHidden,
 				color: "gray",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -223,7 +227,7 @@ function TempleEventCategoryStats({ labels, locale, totalCategories, totalActive
 				locale
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
-				label: labels.deleted_count,
+				label: t("templeEventCategory.deletedCount"),
 				value: totalDeleted,
 				color: "red",
 				icon: /* @__PURE__ */ jsx(Icon, {
@@ -317,7 +321,8 @@ function useTempleEventCategory({ filters, indexUrl, currentPage }) {
 	};
 }
 // resources/js/pages/admin/temple-event-category/index.tsx
-function EventCategoryIndex({ categories, totalCategories, totalActive, totalHidden, totalDeletedData, filters, urls, labels }) {
+function EventCategoryIndex({ categories, totalCategories, totalActive, totalHidden, totalDeletedData, filters, urls }) {
+	const { t } = useTranslation();
 	const { locale } = usePage().props;
 	const index = useTempleEventCategory({
 		filters,
@@ -325,26 +330,25 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 		currentPage: categories.current_page
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: labels.title,
+		title: t("layout.sidebar.eventCategories"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: labels.title,
-					description: labels.description,
-					breadcrumbs: [{ label: labels.admin_area }, { label: labels.title }],
+					title: t("pageHeader.templeEventCategoryTitle"),
+					description: t("pageHeader.templeEventCategoryDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.eventCategories") }],
 					actions: /* @__PURE__ */ jsx(AppButton, {
 						onClick: () => router.visit(urls.create),
-						"aria-label": labels.create,
+						"aria-label": t("actions.create"),
 						leftSection: /* @__PURE__ */ jsx(Icon, {
 							name: "plus",
 							size: 17
 						}),
-						children: labels.create
+						children: t("actions.create")
 					})
 				}),
 				/* @__PURE__ */ jsx(TempleEventCategoryStats, {
-					labels,
 					locale,
 					totalCategories,
 					totalActive,
@@ -356,7 +360,6 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 					children: /* @__PURE__ */ jsx(EventCategoryTable, {
 						categories,
 						filters,
-						labels,
 						locale,
 						search: index.search,
 						fetching: index.fetching,
@@ -375,4 +378,4 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 }
 export { EventCategoryIndex as default };
 
-//# sourceMappingURL=temple-event-category-CVGK3ErG.js.map
+//# sourceMappingURL=temple-event-category-DqYqQxiC.js.map

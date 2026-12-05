@@ -15,7 +15,7 @@ class TurnstileService
             'services.cloudflare.turnstile.secret_key'
         );
 
-        if (!$secretKey) {
+        if (! $secretKey) {
             Log::error('Cloudflare Turnstile secret key is missing.');
 
             return false;
@@ -33,7 +33,7 @@ class TurnstileService
                     ]
                 );
 
-            if (!$response->successful()) {
+            if (! $response->successful()) {
                 return false;
             }
 

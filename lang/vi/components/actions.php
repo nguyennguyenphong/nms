@@ -11,4 +11,13 @@ return [
     'cancel' => 'Hủy',
     'confirm' => 'Xác nhận',
     'viewAll' => 'Xem tất cả',
+    'backToList' => 'Quay lại danh sách',
+    'delete' => 'Xóa',
+    'scrollToTop' => 'Cuộn lên đầu trang',
+    'edit' => 'Chỉnh sửa',
+    'search' => 'Tìm kiếm',
+    'resetFilters' => 'Đặt lại bộ lọc',
+    'columnVisibility' => 'Hiển thị cột',
+    'resetColumns' => 'Đặt lại cột',
+    'create' => 'Tạo mới',
 ];

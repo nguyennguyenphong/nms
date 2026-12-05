@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => 'STT',
+    'templeEventCategoryName' => 'Tên danh mục sự kiện',
+    'slug' => 'Đường dẫn tĩnh (Slug)',
+    'displayOrder' => 'Thứ tự hiển thị',
+    'active' => 'Trạng thái kích hoạt',
+    'statusActive' => 'Hiển thị',
+    'statusHidden' => 'Ẩn',
+    'createdAt' => 'Ngày tạo',
+    'createdBy' => 'Người tạo',
+    'updatedAt' => 'Ngày cập nhật',
+    'updatedBy' => 'Người cập nhật',
+    'actions' => 'Thao tác',
+    'noRecordsFound' => 'Không tìm thấy bản ghi nào',
+    'emptyDescription' => 'Hiện chưa có danh mục sự kiện nào. Vui lòng thêm danh mục sự kiện mới để bắt đầu.',
+    'search' => 'Tìm kiếm theo tên hoặc đường dẫn tĩnh (slug)',
+    'placeholderSearch' => 'Nhập tên hoặc đường dẫn tĩnh (slug) để tìm kiếm',
+    'perPage' => 'Số bản ghi trên mỗi trang',
+    'countLabel' => 'danh mục sự kiện',
+    'totalCategories' => 'Tổng số danh mục',
+    'activeCount' => 'Danh mục đang hiển thị',
+    'hiddenCount' => 'Danh mục đang ẩn',
+    'deletedCount' => 'Danh mục đã xóa',
+    'templeEventCategoryDeleteEmpty' => 'Không có sự kiện nào liên quan đến danh mục sự kiện ":name".',
+    'templeEventCategoryDeleteEvents' => 'Các sự kiện liên quan đến danh mục sự kiện ":name"',
+];

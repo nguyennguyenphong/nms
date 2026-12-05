@@ -13,7 +13,7 @@ class ValidTurnstile implements ValidationRule
         mixed $value,
         Closure $fail
     ): void {
-        if (!is_string($value) || $value === '') {
+        if (! is_string($value) || $value === '') {
             $fail('Vui lòng xác minh bảo mật.');
 
             return;
@@ -27,7 +27,7 @@ class ValidTurnstile implements ValidationRule
 
         $service = app(TurnstileService::class);
 
-        if (!$service->verify(
+        if (! $service->verify(
             $value,
             request()->ip()
         )) {

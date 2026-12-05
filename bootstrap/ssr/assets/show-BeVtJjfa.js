@@ -1,27 +1,28 @@
 import { Stack } from "@mantine/core";
-import { t as CategoryForm } from "./CategoryForm-CmqHfqSl.js";
+import { t as CategoryForm } from "./CategoryForm-CP3304jt.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CzB0NSoe.js";
+import { c as useTranslation } from "./LanguageSwitcher-Dfh3BNa4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event-category/show.tsx
-function EventCategoryShow({ item, urls, labels }) {
+function EventCategoryShow({ item, urls }) {
+	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: labels.edit_title,
+		title: t("layout.sidebar.showEventCategoryTitle", { name: item.event_category_name }),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: labels.edit_title,
-				description: labels.form_description,
+				title: t("pageHeader.templeEventCategoryTitle", { name: item.event_category_name }),
+				description: t("pageHeader.templeEventCategoryDescription"),
 				breadcrumbs: [
-					{ label: labels.admin_area },
+					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
-						label: labels.title,
+						label: t("pageHeader.breadcrumbs.eventCategories"),
 						href: urls.index
 					},
 					{ label: item.event_category_name }
 				]
 			}), /* @__PURE__ */ jsx(CategoryForm, {
 				item,
-				labels,
 				indexUrl: urls.index,
 				actionUrl: urls.update,
 				deleteUrl: urls.deleteConfirmation
@@ -31,4 +32,4 @@ function EventCategoryShow({ item, urls, labels }) {
 }
 export { EventCategoryShow as default };
 
-//# sourceMappingURL=show-Aop0lUZJ.js.map
+//# sourceMappingURL=show-BeVtJjfa.js.map

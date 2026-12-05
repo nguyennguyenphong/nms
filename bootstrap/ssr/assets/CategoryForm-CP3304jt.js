@@ -1,16 +1,16 @@
 import { Grid, Stack, Switch } from "@mantine/core";
-import { useForm } from "@inertiajs/react";
-import { useEffect } from "react";
 import { t as AppActions } from "./AppActions-2LnlOAfb.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { n as TextareaField, t as NumberField } from "./NumberField-BgulJVbg.js";
-import { s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { c as useTranslation, s as SectionCard } from "./LanguageSwitcher-Dfh3BNa4.js";
+import { useEffect } from "react";
+import { useForm } from "@inertiajs/react";
 // resources/js/shared/ui/forms/SwitchField.tsx
 function SwitchField(props) {
 	return /* @__PURE__ */ jsx(Switch, { ...props });
 }
-// resources/js/features/admin/temple-event-category/components/CategoryForm.tsx
+// resources/js/features/admin/temple-event-category/utils/categoryFormData.ts
 function getCategoryFormData(item) {
 	return {
 		event_category_name: item?.event_category_name ?? "",
@@ -21,7 +21,8 @@ function getCategoryFormData(item) {
 		version: item?.version
 	};
 }
-function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
+// resources/js/features/admin/temple-event-category/hooks/useCategoryForm.ts
+function useCategoryForm(item) {
 	const form = useForm(getCategoryFormData(item));
 	const { setData, setDefaults } = form;
 	useEffect(() => {
@@ -34,6 +35,12 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 		setData,
 		setDefaults
 	]);
+	return form;
+}
+// resources/js/features/admin/temple-event-category/components/CategoryForm.tsx
+function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
+	const { t } = useTranslation();
+	const form = useCategoryForm(item);
 	function submit(event) {
 		event.preventDefault();
 		if (item) {
@@ -47,7 +54,8 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(SectionCard, {
-				title: labels.form_section,
+				title: t("cards.templeEventCategoryFormTitle"),
+				description: t("cards.templeEventCategoryFormDescription"),
 				padding: "md",
 				children: /* @__PURE__ */ jsx(Stack, {
 					gap: "md",
@@ -58,8 +66,8 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 								md: 8
 							},
 							children: /* @__PURE__ */ jsx(TextField, {
-								label: labels.name,
-								placeholder: labels.name_placeholder,
+								label: t("input.labels.templeEventCategoryName"),
+								placeholder: t("input.placeholders.templeEventCategoryName"),
 								required: true,
 								autoFocus: true,
 								value: form.data.event_category_name,
@@ -73,8 +81,8 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 								md: 4
 							},
 							children: /* @__PURE__ */ jsx(NumberField, {
-								label: labels.display_order,
-								placeholder: labels.display_order_placeholder,
+								label: t("input.labels.displayOrder"),
+								placeholder: t("input.placeholders.displayOrder"),
 								min: 1,
 								max: 9998,
 								value: form.data.display_order,
@@ -85,19 +93,19 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 						/* @__PURE__ */ jsx(Grid.Col, {
 							span: 12,
 							children: /* @__PURE__ */ jsx(TextField, {
-								label: labels.slug,
-								placeholder: labels.slug_placeholder,
+								label: t("input.labels.slug"),
+								placeholder: t("input.placeholders.slug"),
 								value: form.data.slug,
 								error: form.errors.slug,
-								description: labels.slug_help,
+								description: t("input.helptexts.slug"),
 								onChange: (event) => form.setData("slug", event.currentTarget.value)
 							})
 						}),
 						/* @__PURE__ */ jsx(Grid.Col, {
 							span: 12,
 							children: /* @__PURE__ */ jsx(TextareaField, {
-								label: labels.description_label,
-								placeholder: labels.description_placeholder,
+								label: t("input.labels.description"),
+								placeholder: t("input.placeholders.description"),
 								value: form.data.description,
 								error: form.errors.description,
 								maxLength: 2e3,
@@ -107,8 +115,8 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 						/* @__PURE__ */ jsx(Grid.Col, {
 							span: 12,
 							children: /* @__PURE__ */ jsx(SwitchField, {
-								label: labels.active_label,
-								description: labels.active_help,
+								label: t("input.labels.active"),
+								description: t("input.helptexts.active"),
 								checked: form.data.is_active,
 								onChange: (event) => form.setData("is_active", event.currentTarget.checked)
 							})
@@ -118,22 +126,22 @@ function CategoryForm({ item, labels, indexUrl, actionUrl, deleteUrl }) {
 			}), /* @__PURE__ */ jsx(AppActions, {
 				back: {
 					href: indexUrl,
-					label: labels.back_to_list
+					label: t("actions.backToList")
 				},
 				save: {
 					loading: form.processing,
-					label: labels.save
+					label: t("actions.save")
 				},
 				delete: item && deleteUrl ? {
 					show: true,
 					href: deleteUrl,
-					label: labels.delete
+					label: t("actions.delete")
 				} : false,
-				scrollTopLabel: labels.scroll_to_top
+				scrollTopLabel: t("actions.scrollToTop")
 			})]
 		})
 	});
 }
 export { CategoryForm as t };
 
-//# sourceMappingURL=CategoryForm-CmqHfqSl.js.map
+//# sourceMappingURL=CategoryForm-CP3304jt.js.map

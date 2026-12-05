@@ -1,11 +1,10 @@
 import { SimpleGrid } from '@mantine/core';
 
-import type { EventCategoryLabels } from '@/features/admin/temple-event-category/types';
 import { Icon } from '@/shared/ui/icons/Icon';
 import StatCard from '@/shared/ui/data-display/StatCard';
+import { useTranslation } from "@/shared/i18n";
 
 interface TempleEventCategoryStatsProps {
-    labels: EventCategoryLabels;
     locale: string;
     totalCategories: number;
     totalActive: number;
@@ -14,38 +13,38 @@ interface TempleEventCategoryStatsProps {
 }
 
 export default function TempleEventCategoryStats({
-    labels,
     locale,
     totalCategories,
     totalActive,
     totalHidden,
     totalDeleted,
 }: TempleEventCategoryStatsProps) {
+    const { t } = useTranslation();
     return (
         <SimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
             <StatCard
-                label={labels.total}
+                label={t("templeEventCategory.totalCategories")}
                 value={totalCategories}
                 color="blue"
                 icon={<Icon name="category" size={20} />}
                 locale={locale}
             />
             <StatCard
-                label={labels.active_count}
+                label={t("templeEventCategory.activeCount")}
                 value={totalActive}
                 color="green"
                 icon={<Icon name="eye" size={20} />}
                 locale={locale}
             />
             <StatCard
-                label={labels.hidden_count}
+                label={t("templeEventCategory.hiddenCount")}
                 value={totalHidden}
                 color="gray"
                 icon={<Icon name="eyeOff" size={20} />}
                 locale={locale}
             />
             <StatCard
-                label={labels.deleted_count}
+                label={t("templeEventCategory.deletedCount")}
                 value={totalDeleted}
                 color="red"
                 icon={<Icon name="trash" size={20} />}

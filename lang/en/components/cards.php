@@ -27,4 +27,6 @@ return [
     'onlineRegistrationForm' => 'Online registration form',
     'totalMemorialTablets' => 'Total Memorial Tablets',
     'currentlyManagedMemorialTablets' => 'Memorial tablets currently managed at the temple',
+    'templeEventCategoryFormTitle' => 'Event Category Form',
+    'templeEventCategoryFormDescription' => 'Create or edit an event category for the temple. Fill in the required fields and submit the form to save the category.',
 ];

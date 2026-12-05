@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => '序号',
+    'templeEventCategoryName' => '活动分类名称',
+    'slug' => '别名 (Slug)',
+    'displayOrder' => '显示顺序',
+    'active' => '启用状态',
+    'statusActive' => '显示',
+    'statusHidden' => '隐藏',
+    'createdAt' => '创建时间',
+    'createdBy' => '创建人',
+    'updatedAt' => '更新时间',
+    'updatedBy' => '更新人',
+    'actions' => '操作',
+    'noRecordsFound' => '未找到记录',
+    'emptyDescription' => '当前没有可用的活动分类。请添加新的活动分类以开始。',
+    'search' => '按名称或别名搜索',
+    'placeholderSearch' => '输入名称或别名进行搜索',
+    'perPage' => '每页记录数',
+    'countLabel' => '活动分类',
+    'totalCategories' => '总分类数',
+    'activeCount' => '启用分类数',
+    'hiddenCount' => '隐藏分类数',
+    'deletedCount' => '已删除分类数',
+    'templeEventCategoryDeleteEmpty' => '活动分类":name"没有关联的活动。',
+    'templeEventCategoryDeleteEvents' => '与活动分类":name"相关的活动',
+];

@@ -12,6 +12,15 @@ export interface AdminTranslations {
         cancel: string;
         confirm: string;
         viewAll: string;
+        backToList: string;
+        delete: string;
+        scrollToTop: string;
+        edit: string;
+        search: string;
+        resetFilters: string;
+        columnVisibility: string;
+        resetColumns: string;
+        create: string;
     };
     cards: {
         totalNews: string;
@@ -40,6 +49,8 @@ export interface AdminTranslations {
         onlineRegistrationForm: string;
         totalMemorialTablets: string;
         currentlyManagedMemorialTablets: string;
+        templeEventCategoryFormTitle: string;
+        templeEventCategoryFormDescription: string;
     };
     input: {
         labels: {
@@ -51,6 +62,11 @@ export interface AdminTranslations {
             otp: string;
             confirmPasswordNewPassword: string;
             confirmPasswordNewPasswordAgain: string;
+            templeEventCategoryName: string;
+            displayOrder: string;
+            slug: string;
+            description: string;
+            active: string;
         };
         placeholders: {
             email: string;
@@ -58,6 +74,15 @@ export interface AdminTranslations {
             otp: string;
             confirmPasswordNewPassword: string;
             confirmPasswordNewPasswordAgain: string;
+            templeEventCategoryName: string;
+            displayOrder: string;
+            slug: string;
+            description: string;
+            active: string;
+        };
+        helptexts: {
+            active: string;
+            slug: string;
         };
     };
     layout: {
@@ -83,6 +108,8 @@ export interface AdminTranslations {
             eventsList: string;
             eventsCreate: string;
             eventCategories: string;
+            createeventCategories: string;
+            showEventCategoryTitle: string;
             retreatsTitle: string;
             retreatsList: string;
             retreatsCreate: string;
@@ -174,17 +201,29 @@ export interface AdminTranslations {
         tooltip: {
             exitFullscreen: string;
             enterFullscreen: string;
+            edit: string;
+            delete: string;
         };
         modal: {
             titleLogout: string;
             messageLogout: string;
+            deleteTitle: string;
+            deleteMessage: string;
         };
     };
     pageHeader: {
         dashboardTitle: string;
         dashboardDescription: string;
+        templeEventCategoryTitle: string;
+        templeEventCategoryDescription: string;
+        templeEventCategoryCreateTitle: string;
+        templeEventCategoryCreateDescription: string;
+        templeEventCategoryDeleteTitle: string;
+        templeEventCategoryDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
+            eventCategories: string;
+            createEventCategory: string;
         };
     };
     stats: {
@@ -249,5 +288,31 @@ export interface AdminTranslations {
         memberRatioTitle: string;
         memberRatioDescription: string;
         members: string;
+    };
+    templeEventCategory: {
+        index: string;
+        templeEventCategoryName: string;
+        slug: string;
+        displayOrder: string;
+        active: string;
+        statusActive: string;
+        statusHidden: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCategories: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        templeEventCategoryDeleteEmpty: string;
+        templeEventCategoryDeleteEvents: string;
     };
 }

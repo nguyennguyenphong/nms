@@ -113,10 +113,10 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-qodiO4yv.js"),
 	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BEWOdPhC.js"),
 	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-DaDvaIN3.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-BqlL-fuj.js"),
-	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-Dgj5Qrj9.js"),
-	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-CVGK3ErG.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-Aop0lUZJ.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-CyH-H-p1.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-yzsAP09k.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-DqYqQxiC.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-BeVtJjfa.js"),
 	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CCu6KU-Z.js")
 });
 var renderPage = (page) => createInertiaApp({
