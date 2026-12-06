@@ -16,10 +16,6 @@ function report(metric: Metric) {
     };
 
     window.dispatchEvent(new CustomEvent('nms:web-vital', { detail }));
-
-    if (import.meta.env.DEV) {
-        console.info('[web-vitals]', detail);
-    }
 }
 
 export function reportWebVitals() {
