@@ -1,50 +1,67 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Enums;
 
 enum DisplayStatus: string
 {
-    case HIDDEN = 'hidden';
-    case VISIBLE = 'visible';
+    case ACTIVE = 'active';
+    case INACTIVE = 'inactive';
 
     public function label(): string
     {
-        return match ($this) {
-            self::HIDDEN => 'Ẩn',
-            self::VISIBLE => 'Hiển thị',
-        };
+        return __("admin::enums.display_status.{$this->value}");
     }
 
-    public function isVisible(): bool
+    public function isActive(): bool
     {
-        return $this === self::VISIBLE;
+        return $this === self::ACTIVE;
     }
 
-    public function isHidden(): bool
+    public function isInactive(): bool
     {
-        return $this === self::HIDDEN;
+        return $this === self::INACTIVE;
     }
 
-    public function badgeColor(): string
+    /**
+     * List array of raw values: ['active', 'inactive']
+     *
+     * @return array<int, string>
+     */
+    public static function values(): array
     {
-        return match ($this) {
-            self::HIDDEN => 'secondary',
-            self::VISIBLE => 'success',
-        };
+        return array_column(self::cases(), 'value');
     }
 
+    /**
+     * List array of key-value pairs for Blade/Form: ['active' => 'Kích hoạt', 'inactive' => 'Khóa']
+     *
+     * @return array<string, string>
+     */
     public static function options(): array
     {
-        return array_column(
-            array_map(
-                fn (self $status) => [
-                    'value' => $status->value,
-                    'label' => $status->label(),
-                ],
-                self::cases()
-            ),
-            'label',
-            'value'
+        $options = [];
+        foreach (self::cases() as $case) {
+            $options[$case->value] = $case->label();
+        }
+
+        return $options;
+    }
+
+    /**
+     * List array of objects for REST API / SPA Frontend: [['value' => 'active', 'label' => 'Kích hoạt'], ['value' => 'inactive', 'label' => 'Khóa']]
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    public static function toSelectArray(): array
+    {
+        return array_map(
+            fn (self $status): array => [
+                'value' => $status->value,
+                'label' => $status->label(),
+            ],
+            self::cases()
         );
     }
 }

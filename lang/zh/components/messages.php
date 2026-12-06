@@ -9,4 +9,11 @@ return [
     'verifyOtpSuccess' => '验证码正确，请设置新密码。',
     'doItAgain' => '请重新进行密码找回流程。',
     'changePasswordSuccess' => '密码修改成功，请使用新密码登录。',
+    'created' => '资源已成功创建。',
+    'error' => '发生错误，请稍后再试。',
+    'notFound' => '未找到请求的资源。',
+    'noChanges' => '资源未进行任何更改。',
+    'updated' => '资源已成功更新。',
+    'concurrency' => '资源已被其他用户修改，请刷新页面后重试。',
+    'deleted' => '资源已成功删除。',
 ];

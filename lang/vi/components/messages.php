@@ -9,4 +9,11 @@ return [
     'verifyOtpSuccess' => 'Mã OTP chính xác. Vui lòng đặt mật khẩu mới.',
     'doItAgain' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
     'changePasswordSuccess' => 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.',
+    'created' => 'Tài nguyên đã được tạo thành công.',
+    'error' => 'Đã xảy ra lỗi. Vui lòng thử lại sau.',
+    'notFound' => 'Không tìm thấy tài nguyên yêu cầu.',
+    'noChanges' => 'Không có thay đổi nào được thực hiện đối với tài nguyên.',
+    'updated' => 'Tài nguyên đã được cập nhật thành công.',
+    'concurrency' => 'Tài nguyên đã được sửa đổi bởi người dùng khác. Vui lòng làm mới trang và thử lại.',
+    'deleted' => 'Tài nguyên đã được xóa thành công.',
 ];

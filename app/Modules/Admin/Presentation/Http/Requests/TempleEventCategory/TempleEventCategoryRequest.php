@@ -36,24 +36,23 @@ class TempleEventCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'event_category_name.required' => 'Tên danh mục sự kiện không được để trống.',
-            'event_category_name.string' => 'Tên danh mục phải là một chuỗi ký tự hợp lệ.',
-            'event_category_name.min' => 'Tên danh mục sự kiện phải từ 5 ký tự trở lên.',
-            'event_category_name.max' => 'Tên danh mục sự kiện không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'slug.unique' => 'Đường dẫn tĩnh đã tồn tại trong hệ thống.',
-            'version.required' => 'Thiếu thông tin phiên bản dữ liệu. Vui lòng tải lại trang.',
-            'version.integer' => 'Phiên bản dữ liệu không hợp lệ.',
-            'version.min' => 'Phiên bản dữ liệu không hợp lệ.',
-            'is_active.required' => 'Trạng thái không được để trống.',
-            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
-            'is_active.in' => 'Trạng thái hoạt động được chọn không hợp lệ (chỉ nhận giá trị Kích hoạt hoặc Khóa).',
-            'display_order.integer' => 'Thứ tự hiển thị phải là một số nguyên hợp lệ.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
-            'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
-            'description.string' => 'Mô tả chi tiết phải là một chuỗi ký tự.',
-            'description.max' => 'Mô tả chi tiết không được vượt quá 2000 ký tự.',
+            'event_category_name.required' => trans('admin.validation.required'),
+            'event_category_name.string' => trans('admin.validation.string'),
+            'event_category_name.min' => trans('admin.validation.min5', ['min' => 5]),
+            'event_category_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
         ];
     }
 
@@ -105,37 +104,26 @@ class TempleEventCategoryRequest extends FormRequest
         ];
     }
 
-    private function storeFailedValidation(Validator $validator)
+    private function storeFailedValidation(Validator $validator): never
     {
-        $errorArray = $validator->errors()->all();
-        $message = ! empty($errorArray)
-            ? $errorArray[0]
-            : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $message,
-                ])
-        );
+        $this->throwValidationRedirect($validator, trans('admin.messages.error'));
     }
 
-    private function updateFailedValidation(Validator $validator)
+    private function updateFailedValidation(Validator $validator): never
     {
-        $errorArray = $validator->errors()->all();
-        $message = ! empty($errorArray)
-            ? $errorArray[0]
-            : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
+        $this->throwValidationRedirect($validator, trans('admin.messages.error'));
+    }
+
+    private function throwValidationRedirect(Validator $validator, string $fallbackMessage): never
+    {
+        $message = $validator->errors()->first() ?: $fallbackMessage;
 
         throw new HttpResponseException(
             redirect()->back()
                 ->withInput()
                 ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
+                ->with([
+                    'type' => 'error',
                     'message' => $message,
                 ])
         );

@@ -28,6 +28,17 @@ use Inertia\Response;
  */
 class TempleEventCategoryController extends Controller
 {
+    private const ALLOWED_SORTS = [
+        'event_category_name',
+        'slug',
+        'display_order',
+        'is_active',
+        'created_at',
+        'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateTempleEventCategoryUseCase $createTempleEventCategoryUseCase,
         private readonly GetAllTempleEventCategoryUseCase $getAllTempleEventCategoryUseCase,
@@ -38,9 +49,6 @@ class TempleEventCategoryController extends Controller
         private readonly TempleEventCategoryDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a paginated listing of temple event categories.
-     */
     public function index(Request $request): Response|JsonResponse
     {
         $isInertiaRequest = $request->header('X-Inertia') === 'true';
@@ -49,39 +57,7 @@ class TempleEventCategoryController extends Controller
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $allowedSorts = [
-            'event_category_name',
-            'slug',
-            'display_order',
-            'is_active',
-            'created_at',
-            'updated_at',
-        ];
-
-        $perPageOptions = [10, 25, 50, 100];
-
-        $requestedSortBy = $request->query('sort_by', 'updated_at');
-        $requestedSortDirection = $request->query('sort_dir', 'desc');
-        $requestedPerPage = $request->query('per_page', 10);
-        $requestedPage = $request->query('page', 1);
-
-        $sortBy = is_string($requestedSortBy)
-            && in_array($requestedSortBy, $allowedSorts, true)
-                ? $requestedSortBy
-                : 'updated_at';
-
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $sortBy,
-            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
-            'per_page' => is_numeric($requestedPerPage)
-                && in_array((int) $requestedPerPage, $perPageOptions, true)
-                    ? (int) $requestedPerPage
-                    : 10,
-            'page' => is_numeric($requestedPage)
-                ? max(1, (int) $requestedPage)
-                : 1,
-        ];
+        $filters = $this->resolveFilters($request);
 
         $paginator = $this->getAllTempleEventCategoryUseCase->execute($filters);
         $paginator->through(fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity));
@@ -99,13 +75,9 @@ class TempleEventCategoryController extends Controller
                 'index' => route('admin.temple-event-category.index'),
                 'create' => route('admin.temple-event-category.create'),
             ],
-            'labels' => trans('admin.temple_event_categories'),
         ]);
     }
 
-    /**
-     * Show the form for creating a new temple event category.
-     */
     public function create(): Response
     {
         return Inertia::render('admin/temple-event-category/create', [
@@ -113,159 +85,93 @@ class TempleEventCategoryController extends Controller
                 'index' => route('admin.temple-event-category.index'),
                 'store' => route('admin.temple-event-category.store'),
             ],
-            'labels' => trans('admin.temple_event_categories'),
         ]);
     }
 
-    /**
-     * Store a newly created temple event category in storage.
-     */
     public function store(TempleEventCategoryRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $entity = $this->createTempleEventCategoryUseCase->execute($data);
+            $entity = $this->createTempleEventCategoryUseCase->execute($request->validated());
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-event-category.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => trans('admin.components.message.success.created', ['resource' => 'danh mục sự kiện']),
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            Log::error('Failed to store temple event category', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => trans('admin.components.message.error.create_failed', ['resource' => 'danh mục sự kiện']),
-                ]);
+            $this->logError('Failed to store temple event category', $e);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display the specified temple event category detail/edit view (GET).
-     */
     public function detail(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
-            $viewModel = TempleEventCategoryViewModel::fromEntity($entity);
 
             return Inertia::render('admin/temple-event-category/show', [
-                'item' => $viewModel,
+                'item' => TempleEventCategoryViewModel::fromEntity($entity),
                 'urls' => [
                     'index' => route('admin.temple-event-category.index'),
                     'update' => route('admin.temple-event-category.update', $id),
                     'deleteConfirmation' => route('admin.temple-event-category.confirmDelete', $id),
                 ],
-                'labels' => trans('admin.temple_event_categories'),
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => trans('admin.components.message.error.not_found', ['resource' => 'danh mục sự kiện']),
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => trans('admin.components.message.error.load_failed', ['resource' => 'danh mục sự kiện']),
-                ]);
+            $this->logError('Failed to load temple event category detail', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Update the specified temple event category in storage with optimistic locking (PUT).
-     */
     public function update(TempleEventCategoryRequest $request, int $id): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $result = $this->updateTempleEventCategoryUseCase->execute($id, $data);
+            $result = $this->updateTempleEventCategoryUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
                     ->route('admin.temple-event-category.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-event-category.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => trans('admin.components.message.info.no_changes'),
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-event-category.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => trans('admin.components.message.success.updated', ['resource' => 'danh mục sự kiện']),
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => trans('admin.components.message.error.concurrency'),
-                ]);
+        } catch (ConcurrencyException) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục sự kiện hoặc danh mục đã bị xóa.',
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            Log::error('Failed to update temple event category', [
-                'id' => $id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi hệ thống khi cập nhật danh mục. Vui lòng thử lại sau.',
-                ]);
+            $this->logError('Failed to update temple event category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display confirmation screen before deleting the event category.
-     */
     public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventCategoryDetailUseCase->execute($id);
-            $viewModel = TempleEventCategoryViewModel::fromEntity($entity);
 
             $events = TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
                 ->orderBy('title')
-                ->get(['title', 'id'])
+                ->get(['id', 'title'])
                 ->map(fn (TempleEvent $event): array => [
                     'id' => $event->id,
                     'title' => $event->title,
@@ -273,65 +179,100 @@ class TempleEventCategoryController extends Controller
                 ->values();
 
             return Inertia::render('admin/temple-event-category/delete', [
-                'item' => $viewModel,
+                'item' => TempleEventCategoryViewModel::fromEntity($entity),
                 'events' => $events,
                 'urls' => [
                     'index' => route('admin.temple-event-category.index'),
                     'delete' => route('admin.temple-event-category.delete', $id),
                 ],
-                'labels' => trans('admin.temple_event_categories'),
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục sự kiện.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa danh mục.',
-                ]);
+            $this->logError('Failed to load delete confirmation for temple event category', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Soft delete the specified event category (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
             $this->deleteTempleEventCategoryUseCase->execute($id);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-event-category.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => trans('admin.components.message.success.deleted', ['resource' => 'danh mục sự kiện']),
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục sự kiện hoặc danh mục đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            Log::error('Failed to delete temple event category', [
-                'id' => $id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi hệ thống khi xóa danh mục. Vui lòng thử lại sau.',
-                ]);
+            $this->logError('Failed to delete temple event category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    /**
+     * @return array{search: mixed, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $requestedSortBy = $request->query('sort_by', 'updated_at');
+        $requestedSortDirection = $request->query('sort_dir', 'desc');
+        $requestedPerPage = $request->query('per_page', 10);
+        $requestedPage = $request->query('page', 1);
+
+        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, self::ALLOWED_SORTS, true)
+            ? $requestedSortBy
+            : 'updated_at';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        return [
+            'search' => $request->query('search'),
+            'sort_by' => $sortBy,
+            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
+            'per_page' => $perPage,
+            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.temple-event-category.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

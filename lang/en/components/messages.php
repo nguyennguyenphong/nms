@@ -9,4 +9,11 @@ return [
     'verifyOtpSuccess' => 'The OTP is correct. Please set a new password.',
     'doItAgain' => 'Please repeat the password recovery process.',
     'changePasswordSuccess' => 'Password changed successfully. Please log in with the new password.',
+    'created' => 'The resource has been created successfully.',
+    'error' => 'An error occurred. Please try again later.',
+    'notFound' => 'The requested resource was not found.',
+    'noChanges' => 'No changes were made to the resource.',
+    'updated' => 'The resource has been updated successfully.',
+    'concurrency' => 'The resource has been modified by another user. Please refresh the page and try again.',
+    'deleted' => 'The resource has been deleted successfully.',
 ];

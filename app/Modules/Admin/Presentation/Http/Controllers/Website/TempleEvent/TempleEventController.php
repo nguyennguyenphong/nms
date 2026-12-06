@@ -24,12 +24,28 @@ use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TempleEventController extends Controller
 {
+    private const ALLOWED_SORTS = [
+        'title',
+        'slug',
+        'status',
+        'start_date',
+        'end_date',
+        'created_at',
+        'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
+    private const STORAGE_PREFIX = 'storage/';
+
     public function __construct(
         private readonly CreateTempleEventUseCase $createTempleEventUseCase,
         private readonly GetAllTempleEventUseCase $getAllTempleEventUseCase,
@@ -49,41 +65,9 @@ class TempleEventController extends Controller
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $allowedSorts = [
-            'title',
-            'slug',
-            'status',
-            'start_date',
-            'end_date',
-            'created_at',
-            'updated_at',
-        ];
-        $perPageOptions = [10, 25, 50, 100];
-
-        $requestedSortBy = $request->query('sort_by', 'updated_at');
-        $requestedSortDirection = $request->query('sort_dir', 'desc');
-        $requestedPerPage = $request->query('per_page', 10);
-        $requestedPage = $request->query('page', 1);
-
-        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, $allowedSorts, true)
-            ? $requestedSortBy
-            : 'updated_at';
-
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $sortBy,
-            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
-            'per_page' => is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, $perPageOptions, true)
-                ? (int) $requestedPerPage
-                : 10,
-            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
-        ];
-
+        $filters = $this->resolveFilters($request);
         $paginator = $this->getAllTempleEventUseCase->execute($filters);
-        $events = $paginator->through(
-            fn ($entity) => TempleEventViewModel::fromEntity($entity)
-        );
-
+        $events = $paginator->through(fn ($entity) => TempleEventViewModel::fromEntity($entity));
         $stats = $this->service->getStats();
 
         return Inertia::render('admin/temple-event/index', [
@@ -102,14 +86,10 @@ class TempleEventController extends Controller
 
     public function create(): Response
     {
-        $categories = $this->getTempleEventCategoryUseCase->execute();
-        $categoriesViewModel = array_map(
-            fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity),
-            $categories
-        );
-
+        $categoriesViewModel = $this->getCategoryViewModels();
         $templeInfo = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
-        $contactRequired = ! $templeInfo || (blank($templeInfo->contact_person) && blank($templeInfo->phone) && blank($templeInfo->email));
+        $contactRequired = ! $templeInfo
+            || (blank($templeInfo->contact_person) && blank($templeInfo->phone) && blank($templeInfo->email));
 
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
@@ -132,16 +112,10 @@ class TempleEventController extends Controller
     {
         try {
             $entity = $this->getTempleEventDetailUseCase->execute($id);
-            $event = TempleEventViewModel::fromEntity($entity);
-            $categories = $this->getTempleEventCategoryUseCase->execute();
-            $categoriesViewModel = array_map(
-                fn ($cat) => TempleEventCategoryViewModel::fromEntity($cat),
-                $categories
-            );
 
             return Inertia::render('admin/temple-event/show', [
-                'item' => $event,
-                'categories' => $categoriesViewModel,
+                'item' => TempleEventViewModel::fromEntity($entity),
+                'categories' => $this->getCategoryViewModels(),
                 'eventTypes' => EventType::toSelectOptions(),
                 'eventStatuses' => EventStatus::toSelectOptions(),
                 'urls' => [
@@ -150,214 +124,90 @@ class TempleEventController extends Controller
                     'deleteConfirmation' => route('admin.temple-event.confirmDelete', $id),
                 ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy sự kiện hoặc sự kiện đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin sự kiện.',
-                ]);
+            $this->logError('Failed to load temple event detail', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
     public function store(TempleEventRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('thumbnail')) {
-            $path = MediaStorage::store($request->file('thumbnail'), 'temple-events');
-            $data['thumbnail'] = 'storage/'.$path;
-        } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
-            unset($data['thumbnail']);
-        }
-
-        if ($request->hasFile('banner')) {
-            $path = MediaStorage::store($request->file('banner'), 'temple-events');
-            $data['banner'] = 'storage/'.$path;
-        } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
-            unset($data['banner']);
-        }
+        $data = $this->prepareStoreMedia($request);
 
         try {
             $entity = $this->createTempleEventUseCase->execute($data);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-event.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo sự kiện thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo sự kiện: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to store temple event', $e);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function update(TempleEventRequest $request, int $id): RedirectResponse
     {
-        $data = $request->validated();
-
-        $existing = null;
-        try {
-            $existing = $this->getTempleEventDetailUseCase->execute($id);
-        } catch (\Throwable $e) {
-            // Handled downstream by updateUseCase if not found
-        }
-
-        // Handle thumbnail comparison: if same image, keep original; if different, save new
-        if ($request->hasFile('thumbnail')) {
-            $uploadedThumb = $request->file('thumbnail');
-            $existingThumb = $existing?->getThumbnail();
-            $isSameImage = false;
-
-            if (! empty($existingThumb)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingThumb), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedThumb->getRealPath()) === md5_file($diskPath)) {
-                    $isSameImage = true;
-                }
-            }
-
-            if ($isSameImage) {
-                $data['thumbnail'] = $existingThumb;
-            } else {
-                $path = MediaStorage::store($uploadedThumb, 'temple-events');
-                $data['thumbnail'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_thumbnail'] ?? false) {
-            $data['thumbnail'] = null;
-        } else {
-            if ($existing?->getThumbnail()) {
-                $data['thumbnail'] = $existing->getThumbnail();
-            } else {
-                unset($data['thumbnail']);
-            }
-        }
-
-        // Handle banner comparison: if same image, keep original; if different, save new
-        if ($request->hasFile('banner')) {
-            $uploadedBanner = $request->file('banner');
-            $existingBanner = $existing?->getBanner();
-            $isSameBanner = false;
-
-            if (! empty($existingBanner)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingBanner), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedBanner->getRealPath()) === md5_file($diskPath)) {
-                    $isSameBanner = true;
-                }
-            }
-
-            if ($isSameBanner) {
-                $data['banner'] = $existingBanner;
-            } else {
-                $path = MediaStorage::store($uploadedBanner, 'temple-events');
-                $data['banner'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_banner'] ?? false) {
-            $data['banner'] = null;
-        } else {
-            if ($existing?->getBanner()) {
-                $data['banner'] = $existing->getBanner();
-            } else {
-                unset($data['banner']);
-            }
-        }
+        $data = $this->prepareUpdateMedia($request, $id);
 
         try {
             $result = $this->updateTempleEventUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
                     ->route('admin.temple-event.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-event.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-event.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật sự kiện thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
+        } catch (ConcurrencyException) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy sự kiện hoặc sự kiện đã bị xóa.',
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật sự kiện: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to update temple event', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleEventDetailUseCase->execute($id);
-            $event = TempleEventViewModel::fromEntity($entity);
 
             return Inertia::render('admin/temple-event/delete', [
-                'item' => $event,
+                'item' => TempleEventViewModel::fromEntity($entity),
                 'urls' => [
                     'index' => route('admin.temple-event.index'),
                     'delete' => route('admin.temple-event.delete', $id),
                 ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy sự kiện.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa sự kiện.',
-                ]);
+            $this->logError('Failed to load delete confirmation for temple event', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
@@ -366,24 +216,187 @@ class TempleEventController extends Controller
         try {
             $this->deleteTempleEventUseCase->execute($id);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-event.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa sự kiện thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-event.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy sự kiện hoặc sự kiện đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return back()->with('toast', [
-                'type' => 'danger',
-                'message' => 'Đã xảy ra lỗi khi xóa sự kiện: '.$e->getMessage(),
-            ]);
+            $this->logError('Failed to delete temple event', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    /**
+     * @return array<int, TempleEventCategoryViewModel>
+     */
+    private function getCategoryViewModels(): array
+    {
+        return array_map(
+            fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity),
+            $this->getTempleEventCategoryUseCase->execute()
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function prepareStoreMedia(TempleEventRequest $request): array
+    {
+        $data = $request->validated();
+
+        foreach (['thumbnail', 'banner'] as $field) {
+            if ($request->hasFile($field)) {
+                $path = MediaStorage::store($request->file($field), 'temple-events');
+                $data[$field] = self::STORAGE_PREFIX.$path;
+            } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
+                unset($data[$field]);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function prepareUpdateMedia(TempleEventRequest $request, int $id): array
+    {
+        $data = $request->validated();
+        $existing = null;
+
+        try {
+            $existing = $this->getTempleEventDetailUseCase->execute($id);
+        } catch (\Throwable) {
+            // Handled downstream by updateUseCase if not found
+        }
+
+        $data['thumbnail'] = $this->resolveUpdatedMediaField(
+            $request,
+            $data,
+            'thumbnail',
+            'remove_thumbnail',
+            $existing?->getThumbnail()
+        );
+        $data['banner'] = $this->resolveUpdatedMediaField(
+            $request,
+            $data,
+            'banner',
+            'remove_banner',
+            $existing?->getBanner()
+        );
+
+        if ($data['thumbnail'] === null && ! array_key_exists('thumbnail', $data)) {
+            unset($data['thumbnail']);
+        }
+        if ($data['banner'] === null && ! array_key_exists('banner', $data)) {
+            unset($data['banner']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveUpdatedMediaField(
+        TempleEventRequest $request,
+        array $data,
+        string $field,
+        string $removeKey,
+        ?string $existingPath
+    ): ?string {
+        $resolvedPath = $existingPath;
+
+        if ($request->hasFile($field)) {
+            $uploaded = $request->file($field);
+
+            if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
+                $storedPath = MediaStorage::store($uploaded, 'temple-events');
+                $resolvedPath = self::STORAGE_PREFIX.$storedPath;
+            }
+        } elseif ($data[$removeKey] ?? false) {
+            $resolvedPath = null;
+        }
+
+        return $resolvedPath;
+    }
+
+    private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
+    {
+        if (empty($existingPath)) {
+            return false;
+        }
+
+        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $existingPath), '/');
+        $diskPath = Storage::disk('public')->path($cleanPath);
+
+        return file_exists($diskPath)
+            && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
+    }
+
+    /**
+     * @return array{search: mixed, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $requestedSortBy = $request->query('sort_by', 'updated_at');
+        $requestedSortDirection = $request->query('sort_dir', 'desc');
+        $requestedPerPage = $request->query('per_page', 10);
+        $requestedPage = $request->query('page', 1);
+
+        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, self::ALLOWED_SORTS, true)
+            ? $requestedSortBy
+            : 'updated_at';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        return [
+            'search' => $request->query('search'),
+            'sort_by' => $sortBy,
+            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
+            'per_page' => $perPage,
+            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.temple-event.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

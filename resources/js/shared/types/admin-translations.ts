@@ -270,6 +270,13 @@ export interface AdminTranslations {
         verifyOtpSuccess: string;
         doItAgain: string;
         changePasswordSuccess: string;
+        created: string;
+        error: string;
+        notFound: string;
+        noChanges: string;
+        updated: string;
+        concurrency: string;
+        deleted: string;
     };
     notifications: {
         success: string;
@@ -397,6 +404,21 @@ export interface AdminTranslations {
         characters: string;
         richTextEditorNotReadyTitle: string;
         richTextEditorNotReady: string;
+        required: string;
+        string: string;
+        min5: string;
+        max255: string;
+        integer: string;
+        min1: string;
+        boolean: string;
+        max9998: string;
+        max2000: string;
+        exists: string;
+        afterOrEqual: string;
+        email: string;
+        image: string;
+        mimes: string;
+        max5120: string;
     };
     dashboard: {
         userRegistrationTitle: string;
