@@ -9,15 +9,22 @@
         "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
         "dev": "vite",
         "i18n:generate": "node scripts/generate-admin-translations.mjs",
-        "i18n:check": "node scripts/generate-admin-translations.mjs --check"
+        "i18n:check": "node scripts/generate-admin-translations.mjs --check",
+        "lint": "eslint resources/js",
+        "lint:fix": "eslint resources/js --fix"
     },
     "devDependencies": {
+        "@babel/core": "^8.1.5",
+        "@babel/eslint-parser": "^8.1.5",
+        "@eslint/js": "^10.0.1",
         "@inertiajs/vite": "^3.11.0",
         "@tailwindcss/vite": "^4.0.0",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.0",
         "concurrently": "^10.0.3",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "globals": "^17.15.0",
         "laravel-vite-plugin": "^3.1",
         "tailwindcss": "^4.0.0",
         "typescript": "^7.0.2",
