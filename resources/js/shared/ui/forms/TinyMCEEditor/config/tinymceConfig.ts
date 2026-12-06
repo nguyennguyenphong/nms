@@ -66,6 +66,6 @@ export function getTinyMceInitConfig(options: {
         convert_urls: false,
         relative_urls: false,
         content_style:
-            'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.6; } img { max-width: 100%; height: auto; }',
+            'body { font-family: Arial, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.6; } img { max-width: 100%; height: auto; }',
     };
 }

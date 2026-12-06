@@ -2,7 +2,6 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
-use App\Models\TempleInfo;
 use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
