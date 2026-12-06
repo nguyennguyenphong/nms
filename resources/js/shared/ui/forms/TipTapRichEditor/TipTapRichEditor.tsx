@@ -25,6 +25,7 @@ import { AppText } from '@/shared/ui/typography/AppText';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from "@/shared/i18n";
 
 export default function TipTapRichEditor({
     value,
@@ -54,6 +55,7 @@ export default function TipTapRichEditor({
     onReady,
     className,
 }: TipTapRichEditorProps) {
+    const { t } = useTranslation();
     const imageInputRef = useRef<HTMLInputElement>(null);
     const pdfInputRef = useRef<HTMLInputElement>(null);
     const audioInputRef = useRef<HTMLInputElement>(null);
@@ -223,7 +225,7 @@ const insertAudio = useCallback(async (file: File) => {
 
     const insertYoutube = useCallback(() => {
         if (!editor) return;
-        const url = window.prompt('Nhập URL video YouTube:');
+        const url = window.prompt(t('actions.insertYoutube') + ' (https://www.youtube.com/watch?v=...)');
         if (!url) return;
 
         editor.chain().focus().setYoutubeVideo({
@@ -254,9 +256,9 @@ const insertAudio = useCallback(async (file: File) => {
                     <FeedbackAlert
                         color="blue"
                         icon={<Icon name="infoCircle" size={18} />}
-                        title="Trình soạn thảo chưa sẵn sàng"
+                        title={t("validation.richTextEditorNotReadyTitle")}
                     >
-                        Trình soạn thảo đang khởi tạo. Vui lòng đợi trong giây lát và thử lại.
+                        {t("validation.richTextEditorNotReady")}
                     </FeedbackAlert>
                 </SectionCard>
             </Stack>
@@ -343,16 +345,16 @@ const insertAudio = useCallback(async (file: File) => {
             {showFooter && (
                 <Group justify="space-between">
                     <AppText size="xs" c="dimmed">
-                        {readOnly ? 'Chế độ chỉ đọc' : disabled ? 'Đã khóa chỉnh sửa' : 'Trình soạn thảo nội dung'}
+                        {readOnly ? t('input.labels.readOnly') : disabled ? t('input.labels.disabled') : t('input.labels.richTextEditor')}
                     </AppText>
 
                     <Group gap="md">
                         {showWordCount && (
-                            <AppText size="xs" c="dimmed">{wordCount} từ</AppText>
+                            <AppText size="xs" c="dimmed">{wordCount} {t('input.labels.words')}</AppText>
                         )}
                         {showCharacterCount && (
                             <AppText size="xs" c={maxLength && characterCount >= maxLength ? 'red' : 'dimmed'}>
-                                {characterCount}{maxLength ? ` / ${maxLength}` : ''} ký tự
+                                {characterCount}{maxLength ? ` / ${maxLength}` : ''} {t('input.labels.characters')}
                             </AppText>
                         )}
                     </Group>
@@ -374,7 +376,7 @@ const insertAudio = useCallback(async (file: File) => {
             />
 
             <Box display="none">
-                <button type="button" onClick={insertYoutube}>Insert YouTube</button>
+                <button type="button" onClick={insertYoutube}>{t('actions.insertYoutube')}</button>
             </Box>
         </Stack>
     );

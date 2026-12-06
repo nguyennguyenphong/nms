@@ -2,6 +2,7 @@ import {
     useEffect,
     useState,
 } from 'react';
+import { usePage } from '@inertiajs/react';
 
 import {
     Input,
@@ -18,6 +19,7 @@ import {
     YearPickerInput,
 } from '@mantine/dates';
 
+import { getDateLocaleConfig } from '@/shared/i18n/dateLocale';
 import type {
     DateFieldProps,
     DateFieldValue,
@@ -35,6 +37,7 @@ function DateField(props: DateFieldProps) {
         readOnly,
         clearable,
         placeholder,
+        locale,
         value,
         defaultValue,
         onChange,
@@ -42,6 +45,10 @@ function DateField(props: DateFieldProps) {
         style,
         name,
     } = props;
+
+    const pageProps = usePage().props as { locale?: string };
+    const effectiveLocale = locale ?? pageProps.locale ?? 'vi';
+    const localeConfig = getDateLocaleConfig(effectiveLocale);
 
     const [internalValue, setInternalValue] =
         useState<DateFieldValue>(defaultValue ?? null);
@@ -76,13 +83,14 @@ function DateField(props: DateFieldProps) {
         readOnly,
         clearable,
         placeholder,
+        locale: localeConfig.dayjsLocale,
         className,
         style,
     };
 
     switch (mode) {
-            case 'time': {
-                if (props.mode !== 'time') {
+        case 'time': {
+            if (props.mode !== 'time') {
                 return null;
             }
 
@@ -110,7 +118,7 @@ function DateField(props: DateFieldProps) {
                             <TextInput
                                 name={name}
                                 value={currentValue ?? ''}
-                                placeholder={placeholder ?? 'Select time'}
+                                placeholder={placeholder ?? localeConfig.timePlaceholder}
                                 disabled={disabled}
                                 readOnly
                                 rightSection={
@@ -149,6 +157,7 @@ function DateField(props: DateFieldProps) {
 
             return (
                 <DateTimePicker
+                    valueFormat={localeConfig.dateTimeFormat}
                     {...dateTimePickerProps}
                     {...commonProps}
                     name={name}
@@ -217,6 +226,7 @@ function DateField(props: DateFieldProps) {
 
             return (
                 <DatePickerInput
+                    valueFormat={localeConfig.dateFormat}
                     {...datePickerProps}
                     {...commonProps}
                     name={name}

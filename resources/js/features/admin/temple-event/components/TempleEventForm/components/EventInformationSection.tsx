@@ -48,7 +48,7 @@ export default function EventInformationSection({
     };
 
     return (
-        <SectionCard title={t('labels.eventInformation')} description={t('labels.eventInformationDescription')}>
+        <SectionCard title={t('cards.eventInformation')} description={t('cards.eventInformationDescription')}>
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={12}>

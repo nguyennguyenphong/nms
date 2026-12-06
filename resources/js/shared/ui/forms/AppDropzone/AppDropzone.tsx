@@ -1,25 +1,13 @@
 import {
-    ActionIcon,
     Box,
     Group,
     Stack,
-    Text,
     ThemeIcon,
-    Tooltip,
 } from '@mantine/core';
 
 import {
     Dropzone as MantineDropzone,
 } from '@mantine/dropzone';
-
-import {
-    IconCloudUpload,
-    IconFile,
-    IconFileCheck,
-    IconFileX,
-    IconTrash,
-    IconUpload,
-} from '@tabler/icons-react';
 
 import {
     useState,
@@ -40,39 +28,36 @@ import {
     isDuplicateFile,
 } from '@/shared/ui/forms/AppDropzone/AppDropzone.utils';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import { useTranslation } from "@/shared/i18n";
+import { Icon } from '@/shared/ui/icons/Icon';
+import AppText from '@/shared/ui/typography/AppText';
+import Tooltip from '@/shared/ui/overlays/Tooltip';
+import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 
 function AppDropzone({
     value,
     onChange,
-
     accept,
-
     maxSize = APP_DROPZONE_DEFAULTS.maxSize,
     maxFiles = APP_DROPZONE_DEFAULTS.maxFiles,
     maxTotalSize = APP_DROPZONE_DEFAULTS.maxTotalSize,
-
     multiple = APP_DROPZONE_DEFAULTS.multiple,
     disabled = false,
     loading = false,
     readOnly = false,
-
     preventDuplicates = APP_DROPZONE_DEFAULTS.preventDuplicates,
-
     label = 'Tệp đính kèm',
     description,
     placeholder,
-
     error,
-
     showFileList = true,
     showFileSize = true,
-
     validator,
     onReject,
     onRemove,
-
     className,
 }: AppDropzoneProps) {
+    const { t } = useTranslation();
     const [rejectionMessages, setRejectionMessages] = useState<string[]>([]);
 
     const effectiveMaxFiles = multiple ? maxFiles : 1;
@@ -112,7 +97,7 @@ function AppDropzone({
                     multiple ? nextFiles : value,
                 )
             ) {
-                rejected.push(`${file.name}: Tệp đã tồn tại.`);
+                rejected.push(`${file.name}: ${t('validation.duplicateFile')}`);
                 return;
             }
 
@@ -121,7 +106,7 @@ function AppDropzone({
                 nextFiles.length >= effectiveMaxFiles
             ) {
                 rejected.push(
-                    `${file.name}: Đã đạt số lượng tệp tối đa.`,
+                    `${file.name}: ${t('validation.maxFilesReached')}`,
                 );
                 return;
             }
@@ -130,7 +115,7 @@ function AppDropzone({
                 nextTotalSize + file.size > maxTotalSize
             ) {
                 rejected.push(
-                    `${file.name}: Vượt quá dung lượng tổng cho phép.`,
+                    `${file.name}: ${t('validation.maxTotalSizeExceeded')}`,
                 );
                 return;
             }
@@ -195,37 +180,37 @@ function AppDropzone({
                         color="blue"
                         size="lg"
                     >
-                        <IconFile size={18} />
+                        <Icon name="file" size={18} />
                     </ThemeIcon>
 
                     <Stack gap={2} style={{ minWidth: 0 }}>
-                        <Text
+                        <AppText
                             size="sm"
                             fw={500}
                             truncate
                         >
                             {file.name}
-                        </Text>
+                        </AppText>
 
                         {showFileSize && (
-                            <Text size="xs" c="dimmed">
+                            <AppText size="xs" c="dimmed">
                                 {formatFileSize(file.size)}
-                            </Text>
+                            </AppText>
                         )}
                     </Stack>
                 </Group>
 
                 {!readOnly && (
-                    <Tooltip label="Xóa tệp">
-                        <ActionIcon
+                    <Tooltip label={t("overlay.tooltip.delete")}>
+                        <AppActionIcon
                             variant="subtle"
                             color="red"
                             onClick={() => handleRemove(file)}
                             disabled={disabled || loading}
-                            aria-label={`Xóa ${file.name}`}
+                            aria-label={t("actions.delete")}
                         >
-                            <IconTrash size={17} />
-                        </ActionIcon>
+                            <Icon name="trash" size={17} />
+                        </AppActionIcon>
                     </Tooltip>
                 )}
             </Group>
@@ -235,9 +220,9 @@ function AppDropzone({
     return (
         <Stack gap="sm" className={className}>
             {label && (
-                <Text size="sm" fw={500}>
+                <AppText size="sm" fw={500}>
                     {label}
-                </Text>
+                </AppText>
             )}
 
             <MantineDropzone
@@ -274,7 +259,7 @@ function AppDropzone({
                             variant="light"
                             color="blue"
                         >
-                            <IconCloudUpload size={28} />
+                            <Icon name="cloudUpload" size={28} />
                         </ThemeIcon>
                     </MantineDropzone.Accept>
 
@@ -285,7 +270,7 @@ function AppDropzone({
                             variant="light"
                             color="red"
                         >
-                            <IconFileX size={28} />
+                            <Icon name="fileX" size={28} />
                         </ThemeIcon>
                     </MantineDropzone.Reject>
 
@@ -296,47 +281,50 @@ function AppDropzone({
                             variant="light"
                             color="gray"
                         >
-                            <IconUpload size={28} />
+                            <Icon name="upload" size={28} />
                         </ThemeIcon>
                     </MantineDropzone.Idle>
 
                     <Box>
-                        <Text size="sm" fw={600} ta="center">
+                        <AppText size="sm" fw={600} ta="center">
                             {placeholder ??
-                                'Kéo thả tệp vào đây hoặc nhấn để chọn'}
-                        </Text>
+                                t('input.labels.dropzonePlaceholder')}
+                        </AppText>
 
-                        <Text
+                        <AppText
                             size="xs"
                             c="dimmed"
                             ta="center"
                             mt={5}
                         >
                             {description ??
-                                `Tối đa ${maxFiles} tệp, mỗi tệp ${formatFileSize(maxSize)}`}
-                        </Text>
+                                t('input.labels.dropzoneDescription', {
+                                    maxFiles,
+                                    maxSize: formatFileSize(maxSize),
+                                })}
+                        </AppText>
                     </Box>
                 </Group>
             </MantineDropzone>
 
             {error && (
-                <Text size="xs" c="red">
+                <AppText size="xs" c="red">
                     {error}
-                </Text>
+                </AppText>
             )}
 
             {rejectionMessages.length > 0 && (
                 <Stack gap={4}>
                     {rejectionMessages.map((message, index) => (
                         <Group key={`${message}-${index}`} gap={6}>
-                            <IconFileX
+                            <Icon name="fileX"
                                 size={14}
                                 color="var(--mantine-color-red-6)"
                             />
 
-                            <Text size="xs" c="red">
+                            <AppText size="xs" c="red">
                                 {message}
-                            </Text>
+                            </AppText>
                         </Group>
                     ))}
                 </Stack>
@@ -346,33 +334,33 @@ function AppDropzone({
                 <Stack gap="xs">
                     <Group justify="space-between">
                         <Group gap={6}>
-                            <IconFileCheck
+                            <Icon name="fileCheck"
                                 size={16}
                                 color="var(--mantine-color-green-6)"
                             />
 
-                            <Text size="sm" fw={500}>
-                                Tệp đã chọn
-                            </Text>
+                            <AppText size="sm" fw={500}>
+                                {t('input.labels.filesSelected')}
+                            </AppText>
                         </Group>
 
-                        <Text size="xs" c="dimmed">
+                        <AppText size="xs" c="dimmed">
                             {value.length}/{effectiveMaxFiles}
-                        </Text>
+                        </AppText>
                     </Group>
 
                     {value.map(renderFile)}
 
                     {maxTotalSize !== undefined && (
                         <Group justify="space-between">
-                            <Text size="xs" c="dimmed">
-                                Dung lượng đã sử dụng
-                            </Text>
+                            <AppText size="xs" c="dimmed">
+                                {t('input.labels.totalSizeFile')}
+                            </AppText>
 
-                            <Text size="xs" c="dimmed">
+                            <AppText size="xs" c="dimmed">
                                 {formatFileSize(totalSize)} /{' '}
                                 {formatFileSize(maxTotalSize)}
-                            </Text>
+                            </AppText>
                         </Group>
                     )}
                 </Stack>

@@ -13,4 +13,13 @@ return [
     'otpIncorrect' => 'The OTP code you entered is incorrect.',
     'verifyOtpBeforeResetPassword' => 'Please verify the OTP code before resetting your password.',
     'rateLimited' => 'You are performing actions too quickly. Please wait a moment and try again.',
+    'duplicateFile' => 'File already exists.',
+    'maxFilesReached' => 'Maximum number of files reached.',
+    'maxTotalSizeExceeded' => 'Total file size exceeds the allowed limit.',
+    'lengthOptimal' => 'Length is optimal.',
+    'lengthTooShort' => 'Length is too short.',
+    'lengthTooLong' => 'Length is too long.',
+    'characters' => 'characters',
+    'richTextEditorNotReadyTitle' => 'Rich Text Editor Not Ready',
+    'richTextEditorNotReady' => 'The rich text editor is still initializing. Please wait a moment and try again.',
 ];

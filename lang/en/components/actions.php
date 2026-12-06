@@ -21,4 +21,5 @@ return [
     'resetColumns' => 'Reset Columns',
     'create' => 'Create',
     'appAction' => 'App Actions',
+    'insertYoutube' => 'Insert YouTube Video',
 ];

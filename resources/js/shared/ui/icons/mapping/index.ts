@@ -89,6 +89,11 @@ import {
     IconSearch,
     IconMinimize,
     IconLockCheck,
+    IconCloudUpload,
+    IconFile,
+    IconFileCheck,
+    IconFileX,
+    IconUpload,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -182,4 +187,9 @@ export const iconMap = {
     search: IconSearch,
     minimize: IconMinimize,
     lockCheck: IconLockCheck,
+    cloudUpload: IconCloudUpload,
+    file: IconFile,
+    fileCheck: IconFileCheck,
+    fileX: IconFileX,
+    upload: IconUpload,
 } as const;

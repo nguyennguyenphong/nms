@@ -16,10 +16,10 @@ import {
     SEO_LIMITS,
     getSeoLengthStatus,
 } from '@/shared/ui/forms/SeoFields/SeoFields.utils';
-import { Icon } from '@/shared/ui/icons/Icon';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import AppText from '@/shared/ui/typography/AppText';
+import { useTranslation } from "@/shared/i18n";
 
 function SeoFields({
     value,
@@ -29,6 +29,7 @@ function SeoFields({
     errors = {},
     showCharacterCount = true,
 }: SeoFieldsProps) {
+    const { t } = useTranslation();
     const updateField = useCallback(
         <K extends keyof SeoFieldsValue>(
             field: K,
@@ -74,13 +75,13 @@ function SeoFields({
     ) => {
         switch (status) {
             case 'optimal':
-                return 'Độ dài phù hợp';
+                return t("validation.lengthOptimal");
 
             case 'long':
-                return 'Vượt quá độ dài khuyến nghị';
+                return t("validation.lengthTooLong");
 
             default:
-                return 'Nội dung còn ngắn';
+                return t("validation.lengthTooShort");
         }
     };
 
@@ -98,9 +99,9 @@ function SeoFields({
         <>
             <Stack gap="md">
                 <TextField
-                    label="Meta Title"
-                    description="Tiêu đề hiển thị trên kết quả tìm kiếm."
-                    placeholder="Nhập tiêu đề SEO..."
+                    label={t("input.labels.metaTitle")}
+                    description={t("input.helptexts.metaTitle")}
+                    placeholder={t("input.placeholders.metaTitle")}
                     value={value.meta_title}
                     onChange={(event) =>
                         updateField(
@@ -128,16 +129,16 @@ function SeoFields({
                             </AppText>
 
                             <AppText size="xs" c="dimmed">
-                                {value.meta_title.length}/60 ký tự
+                                {value.meta_title.length}/{SEO_LIMITS.title.max} {t("validation.characters")}
                             </AppText>
                         </Group>
                     </Stack>
                 )}
 
                 <TextField
-                    label="Meta Slug"
-                    description="Đường dẫn thân thiện với công cụ tìm kiếm."
-                    placeholder="duong-dan-bai-viet"
+                    label={t("input.labels.metaSlug")}
+                    description={t("input.helptexts.metaSlug")}
+                    placeholder={t("input.placeholders.metaSlug")}
                     value={value.meta_slug}
                     onChange={(event) =>
                         updateField(
@@ -151,9 +152,9 @@ function SeoFields({
                 />
 
                 <TextareaField
-                    label="Meta Description"
-                    description="Mô tả ngắn gọn nội dung bài viết."
-                    placeholder="Nhập mô tả SEO..."
+                    label={t("input.labels.metaDescription")}
+                    description={t("input.helptexts.metaDescription")}
+                    placeholder={t("input.placeholders.metaDescription")}
                     value={value.meta_description}
                     onChange={(event) =>
                         updateField(
@@ -183,16 +184,16 @@ function SeoFields({
                             </AppText>
 
                             <AppText size="xs" c="dimmed">
-                                {value.meta_description.length}/160 ký tự
+                                {value.meta_description.length}/{SEO_LIMITS.description.max} {t("validation.characters")}
                             </AppText>
                         </Group>
                     </Stack>
                 )}
 
                 <TagsInput
-                    label="Meta Keywords"
-                    description="Nhập từ khóa và nhấn Enter để thêm."
-                    placeholder="Nhập từ khóa..."
+                    label={t("input.labels.metaKeywords")}
+                    description={t("input.helptexts.metaKeywords")}
+                    placeholder={t("input.placeholders.metaKeywords")}
                     value={value.meta_keywords}
                     onChange={(keywords) =>
                         updateField('meta_keywords', keywords)
@@ -205,10 +206,9 @@ function SeoFields({
                 />
 
                 <TextField
-                    label="Canonical URL"
-                    description="URL chuẩn được công cụ tìm kiếm ưu tiên lập chỉ mục."
-                    placeholder="https://example.com/bai-viet"
-                    leftSection={<Icon name="world" size={16} />}
+                    label={t("input.labels.canonicalUrl")}
+                    description={t("input.helptexts.canonicalUrl")}
+                    placeholder={t("input.placeholders.canonicalUrl")}
                     value={value.canonical_url}
                     onChange={(event) =>
                         updateField(

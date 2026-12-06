@@ -13,4 +13,13 @@ return [
     'otpIncorrect' => '您输入的验证码不正确。',
     'verifyOtpBeforeResetPassword' => '重置密码前请先验证验证码。',
     'rateLimited' => '您的操作过于频繁，请稍后再试。',
+    'duplicateFile' => '文件已存在。',
+    'maxFilesReached' => '已达到最大文件数量。',
+    'maxTotalSizeExceeded' => '总文件大小超过允许的限制。',
+    'lengthOptimal' => '长度适中。',
+    'lengthTooShort' => '长度过短。',
+    'lengthTooLong' => '长度过长。',
+    'characters' => '字符',
+    'richTextEditorNotReadyTitle' => '富文本编辑器未准备好',
+    'richTextEditorNotReady' => '富文本编辑器仍在初始化中，请稍等片刻再试。',
 ];

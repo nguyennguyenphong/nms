@@ -8,6 +8,7 @@ import {
     type WeekPickerInputProps,
     type YearPickerInputProps,
 } from '@mantine/dates';
+import type { SupportedLocale } from '@/shared/types/admin';
 
 export type DateFieldMode =
     | 'time'
@@ -32,6 +33,7 @@ export interface DateFieldBaseProps {
     clearable?: boolean;
 
     placeholder?: string;
+    locale?: SupportedLocale;
 
     value?: DateFieldValue;
     defaultValue?: DateFieldValue;
@@ -87,3 +89,4 @@ export type DateFieldProps =
             'value' | 'defaultValue' | 'onChange'
         >;
     });
+    

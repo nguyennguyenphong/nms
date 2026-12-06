@@ -13,4 +13,13 @@ return [
     'otpIncorrect' => 'Mã OTP bạn nhập không chính xác.',
     'verifyOtpBeforeResetPassword' => 'Vui lòng xác thực mã OTP trước khi đặt lại mật khẩu.',
     'rateLimited' => 'Bạn thao tác quá nhanh. Vui lòng đợi một lát và thử lại.',
+    'duplicateFile' => 'Tệp đã tồn tại.',
+    'maxFilesReached' => 'Đã đạt số lượng tệp tối đa.',
+    'maxTotalSizeExceeded' => 'Dung lượng tổng của tệp vượt quá giới hạn cho phép.',
+    'lengthOptimal' => 'Độ dài phù hợp.',
+    'lengthTooShort' => 'Độ dài quá ngắn.',
+    'lengthTooLong' => 'Độ dài quá dài.',
+    'characters' => 'ký tự',
+    'richTextEditorNotReadyTitle' => 'Trình soạn thảo nội dung chưa sẵn sàng',
+    'richTextEditorNotReady' => 'Trình soạn thảo nội dung đang khởi tạo. Vui lòng đợi trong giây lát và thử lại.',
 ];

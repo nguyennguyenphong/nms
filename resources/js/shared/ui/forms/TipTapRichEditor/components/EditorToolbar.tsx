@@ -2,7 +2,6 @@ import { useState } from 'react';
 import SelectField from '@/shared/ui/forms/SelectField';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 import {
-    ActionIcon,
     ColorInput,
     Divider,
     Group,
@@ -14,6 +13,8 @@ import EditorInsertModal, {
 } from '@/shared/ui/forms/TipTapRichEditor/components/EditorInsertModal';
 import { Icon } from '@/shared/ui/icons/Icon';
 import type { ImageAlign } from '@/shared/ui/forms/TipTapRichEditor/extensions/FigureImage';
+import { useTranslation } from "@/shared/i18n";
+import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 
 interface EditorToolbarProps {
     editor: Editor;
@@ -42,6 +43,13 @@ interface ToolProps {
     children: React.ReactNode;
 }
 
+interface BlockOptionItem {
+    value: string;
+    label: string;
+    fontSize: string;
+    fontWeight: number;
+}
+
 function Tool({
     label,
     active,
@@ -51,7 +59,7 @@ function Tool({
 }: ToolProps) {
     return (
         <Tooltip label={label} withArrow>
-            <ActionIcon
+            <AppActionIcon
                 type="button"
                 variant={active ? 'light' : 'subtle'}
                 color={active ? 'blue' : 'gray'}
@@ -60,20 +68,24 @@ function Tool({
                 size="lg"
             >
                 {children}
-            </ActionIcon>
+            </AppActionIcon>
         </Tooltip>
     );
 }
 
-const BLOCK_OPTIONS = [
-    { value: 'paragraph', label: 'Đoạn văn' },
-    { value: 'h1', label: 'Tiêu đề 1' },
-    { value: 'h2', label: 'Tiêu đề 2' },
-    { value: 'h3', label: 'Tiêu đề 3' },
-    { value: 'h4', label: 'Tiêu đề 4' },
-    { value: 'h5', label: 'Tiêu đề 5' },
-    { value: 'h6', label: 'Tiêu đề 6' },
+const BLOCK_OPTIONS: BlockOptionItem[] = [
+    { value: 'paragraph', label: 'Đoạn văn', fontSize: '14px', fontWeight: 400 },
+    { value: 'h1', label: 'Tiêu đề 1', fontSize: '28px', fontWeight: 700 },
+    { value: 'h2', label: 'Tiêu đề 2', fontSize: '24px', fontWeight: 700 },
+    { value: 'h3', label: 'Tiêu đề 3', fontSize: '20px', fontWeight: 600 },
+    { value: 'h4', label: 'Tiêu đề 4', fontSize: '17px', fontWeight: 600 },
+    { value: 'h5', label: 'Tiêu đề 5', fontSize: '15px', fontWeight: 600 },
+    { value: 'h6', label: 'Tiêu đề 6', fontSize: '13px', fontWeight: 600 },
 ];
+
+const BLOCK_OPTION_MAP = new Map<string, BlockOptionItem>(
+    BLOCK_OPTIONS.map((item) => [item.value, item]),
+);
 
 const FONT_OPTIONS = [
     'Arial',
@@ -133,6 +145,7 @@ export default function EditorToolbar({
     onEmoji,
     maxFileSizeMb,
 }: EditorToolbarProps) {
+    const { t } = useTranslation();
     const full = mode === 'full';
 
     const currentBlock = getCurrentBlockValue(editor);
@@ -334,14 +347,14 @@ export default function EditorToolbar({
         <>
             <Group gap={4} wrap="wrap" p="xs">
                 <Tool
-                    label="Hoàn tác"
+                    label={t('overlay.tooltip.undo')}
                     disabled={!editor.can().undo()}
                     onClick={() => editor.chain().focus().undo().run()}
                 >
                     <Icon name="arrowBackUp" size={17} />
                 </Tool>
                 <Tool
-                    label="Làm lại"
+                    label={t('overlay.tooltip.redo')}
                     disabled={!editor.can().redo()}
                     onClick={() => editor.chain().focus().redo().run()}
                 >
@@ -351,13 +364,13 @@ export default function EditorToolbar({
                 {full && (
                     <>
                         <Tool
-                            label="Xóa định dạng"
+                            label={t('overlay.tooltip.clearFormatting')}
                             onClick={handleClearFormatting}
                         >
                             <Icon name="clearFormatting" size={17} />
                         </Tool>
                         <Tool
-                            label="Hiển thị ký tự ẩn"
+                            label={t('overlay.tooltip.showInvisibleCharacters')}
                             active={showInvisible}
                             onClick={handleToggleInvisibleCharacters}
                         >
@@ -370,10 +383,29 @@ export default function EditorToolbar({
 
                 <SelectField
                     size="xs"
-                    w={125}
+                    w={155}
                     allowDeselect={false}
+                    maxDropdownHeight={320}
                     value={currentBlock}
-                    data={BLOCK_OPTIONS}
+                    data={BLOCK_OPTIONS.map(({ value, label }) => ({ value, label }))}
+                    renderOption={({ option, checked }) => {
+                        const meta = BLOCK_OPTION_MAP.get(option.value);
+                        return (
+                            <Group
+                                justify="space-between"
+                                wrap="nowrap"
+                                gap="xs"
+                                style={{
+                                    fontSize: meta?.fontSize ?? '14px',
+                                    fontWeight: meta?.fontWeight ?? 400,
+                                    lineHeight: 1.25,
+                                }}
+                            >
+                                <span>{option.label}</span>
+                                {checked && <span>✓</span>}
+                            </Group>
+                        );
+                    }}
                     onChange={(value) => {
                         if (value === 'paragraph') {
                             editor.chain().focus().setParagraph().run();
@@ -382,13 +414,7 @@ export default function EditorToolbar({
                                 .chain()
                                 .focus()
                                 .setHeading({
-                                    level: Number(value.slice(1)) as
-                                        | 1
-                                        | 2
-                                        | 3
-                                        | 4
-                                        | 5
-                                        | 6,
+                                    level: Number(value.slice(1)) as 1 | 2 | 3 | 4 | 5 | 6,
                                 })
                                 .run();
                         }
@@ -397,11 +423,26 @@ export default function EditorToolbar({
 
                 <SelectField
                     size="xs"
-                    w={130}
+                    w={150}
                     searchable
                     allowDeselect={false}
+                    maxDropdownHeight={300}
                     value={currentFont}
                     data={FONT_OPTIONS}
+                    renderOption={({ option, checked }) => (
+                        <Group
+                            justify="space-between"
+                            wrap="nowrap"
+                            gap="xs"
+                            style={{
+                                fontFamily: option.value,
+                                fontSize: '13px',
+                            }}
+                        >
+                            <span>{option.label}</span>
+                            {checked && <span>✓</span>}
+                        </Group>
+                    )}
                     onChange={(font) => {
                         if (font) editor.chain().focus().setFontFamily(font).run();
                     }}
@@ -419,7 +460,7 @@ export default function EditorToolbar({
                 />
 
                 {full && (
-                    <Tooltip label="Giãn dòng" withArrow>
+                    <Tooltip label={t('overlay.tooltip.lineHeight')} withArrow>
                         <div>
                             <SelectField
                                 size="xs"
@@ -443,28 +484,28 @@ export default function EditorToolbar({
                 <Divider orientation="vertical" />
 
                 <Tool
-                    label="In đậm"
+                    label={t('overlay.tooltip.bold')}
                     active={editor.isActive('bold')}
                     onClick={() => editor.chain().focus().toggleBold().run()}
                 >
                     <Icon name="bold" size={17} />
                 </Tool>
                 <Tool
-                    label="In nghiêng"
+                    label={t('overlay.tooltip.italic')}
                     active={editor.isActive('italic')}
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                 >
                     <Icon name="italic" size={17} />
                 </Tool>
                 <Tool
-                    label="Gạch chân"
+                    label={t('overlay.tooltip.underline')}
                     active={editor.isActive('underline')}
                     onClick={() => editor.chain().focus().toggleUnderline().run()}
                 >
                     <Icon name="underline" size={17} />
                 </Tool>
                 <Tool
-                    label="Gạch ngang"
+                    label={t('overlay.tooltip.strike')}
                     active={editor.isActive('strike')}
                     onClick={() => editor.chain().focus().toggleStrike().run()}
                 >
@@ -474,7 +515,7 @@ export default function EditorToolbar({
                 {full && (
                     <>
                         <Tool
-                            label="Chỉ số trên"
+                            label={t('overlay.tooltip.superscript')}
                             active={editor.isActive('superscript')}
                             onClick={() =>
                                 editor.chain().focus().toggleSuperscript().run()
@@ -483,7 +524,7 @@ export default function EditorToolbar({
                             <Icon name="superscript" size={17} />
                         </Tool>
                         <Tool
-                            label="Chỉ số dưới"
+                            label={t('overlay.tooltip.subscript')}
                             active={editor.isActive('subscript')}
                             onClick={() =>
                                 editor.chain().focus().toggleSubscript().run()
@@ -492,7 +533,7 @@ export default function EditorToolbar({
                             <Icon name="subscript" size={17} />
                         </Tool>
                         <Tool
-                            label="Highlight"
+                            label={t('overlay.tooltip.highlight')}
                             active={editor.isActive('highlight')}
                             onClick={() =>
                                 editor.chain().focus().toggleHighlight().run()
@@ -505,7 +546,7 @@ export default function EditorToolbar({
 
                 <Divider orientation="vertical" />
 
-                <Tooltip label="Màu chữ">
+                <Tooltip label={t('overlay.tooltip.color')}>
                     <ColorInput
                         size="xs"
                         w={86}
@@ -529,7 +570,7 @@ export default function EditorToolbar({
                 </Tooltip>
 
                 {full && (
-                    <Tooltip label="Màu nền">
+                    <Tooltip label={t('overlay.tooltip.backgroundColor')}>
                         <ColorInput
                             size="xs"
                             w={86}
@@ -560,7 +601,7 @@ export default function EditorToolbar({
                 <Divider orientation="vertical" />
 
                 <Tool
-                    label="Căn trái"
+                    label={t('overlay.tooltip.alignLeft')}
                     active={editor.isActive({ textAlign: 'left' })}
                     onClick={() =>
                         editor.chain().focus().setTextAlign('left').run()
@@ -569,7 +610,7 @@ export default function EditorToolbar({
                     <Icon name="alignLeft" size={17} />
                 </Tool>
                 <Tool
-                    label="Căn giữa"
+                    label={t('overlay.tooltip.alignCenter')}
                     active={editor.isActive({ textAlign: 'center' })}
                     onClick={() =>
                         editor.chain().focus().setTextAlign('center').run()
@@ -578,7 +619,7 @@ export default function EditorToolbar({
                     <Icon name="alignCenter" size={17} />
                 </Tool>
                 <Tool
-                    label="Căn phải"
+                    label={t('overlay.tooltip.alignRight')}
                     active={editor.isActive({ textAlign: 'right' })}
                     onClick={() =>
                         editor.chain().focus().setTextAlign('right').run()
@@ -588,7 +629,7 @@ export default function EditorToolbar({
                 </Tool>
                 {full && (
                     <Tool
-                        label="Căn đều"
+                        label={t('overlay.tooltip.alignJustified')}
                         active={editor.isActive({ textAlign: 'justify' })}
                         onClick={() =>
                             editor.chain().focus().setTextAlign('justify').run()
@@ -601,7 +642,7 @@ export default function EditorToolbar({
                 <Divider orientation="vertical" />
 
                 <Tool
-                    label="Danh sách"
+                    label={t('overlay.tooltip.bulletList')}
                     active={editor.isActive('bulletList')}
                     onClick={() =>
                         editor.chain().focus().toggleBulletList().run()
@@ -610,7 +651,7 @@ export default function EditorToolbar({
                     <Icon name="list" size={17} />
                 </Tool>
                 <Tool
-                    label="Danh sách đánh số"
+                    label={t('overlay.tooltip.orderedList')}
                     active={editor.isActive('orderedList')}
                     onClick={() =>
                         editor.chain().focus().toggleOrderedList().run()
@@ -622,7 +663,7 @@ export default function EditorToolbar({
                 {full && (
                     <>
                         <Tool
-                            label="Danh sách công việc"
+                            label={t('overlay.tooltip.taskList')}
                             active={editor.isActive('taskList')}
                             onClick={() =>
                                 editor.chain().focus().toggleTaskList().run()
@@ -631,7 +672,7 @@ export default function EditorToolbar({
                             <Icon name="checkbox" size={17} />
                         </Tool>
                         <Tool
-                            label="Trích dẫn"
+                            label={t('overlay.tooltip.blockquote')}
                             active={editor.isActive('blockquote')}
                             onClick={() =>
                                 editor.chain().focus().toggleBlockquote().run()
@@ -640,7 +681,7 @@ export default function EditorToolbar({
                             <Icon name="blockquote" size={17} />
                         </Tool>
                         <Tool
-                            label="Khối mã"
+                            label={t('overlay.tooltip.codeBlock')}
                             active={editor.isActive('codeBlock')}
                             onClick={() =>
                                 editor.chain().focus().toggleCodeBlock().run()
@@ -649,7 +690,7 @@ export default function EditorToolbar({
                             <Icon name='code' size={17} />
                         </Tool>
                         <Tool
-                            label="Khối thu gọn"
+                            label={t('overlay.tooltip.details')}
                             active={editor.isActive('details')}
                             onClick={() =>
                                 editor.chain().focus().setDetails().run()
@@ -658,7 +699,7 @@ export default function EditorToolbar({
                             <Icon name="layoutSidebarRightCollapse" size={17} />
                         </Tool>
                         <Tool
-                            label="Đường phân cách"
+                            label={t('overlay.tooltip.horizontalRule')}
                             onClick={() =>
                                 editor.chain().focus().setHorizontalRule().run()
                             }
@@ -671,7 +712,7 @@ export default function EditorToolbar({
                 <Divider orientation="vertical" />
 
                 <Tool
-                    label="Liên kết"
+                    label={t('overlay.tooltip.link')}
                     active={editor.isActive('link')}
                     onClick={() => setModalKind('link')}
                 >
@@ -680,52 +721,52 @@ export default function EditorToolbar({
 
                 {full && (
                     <>
-                        <Tool label="Chèn ảnh" onClick={onImage}>
+                        <Tool label={t('overlay.tooltip.image')} onClick={onImage}>
                             <Icon name="photo" size={17} />
                         </Tool>
                         {isAnyImageSelected && (
                             <>
                                 <Divider orientation="vertical" />
                                 <Tool
-                                    label="Sửa mô tả ảnh (Alt)"
+                                    label={t('overlay.tooltip.imageAlt')}
                                     onClick={handleEditImageAlt}
                                 >
                                     <Icon name="typography" size={17} />
                                 </Tool>
                                 {isFigureActive && (
                                     <Tool
-                                        label="Sửa chú thích ảnh (Caption)"
+                                        label={t('overlay.tooltip.imageCaption')}
                                         onClick={handleEditImageCaption}
                                     >
                                         <Icon name="fileText" size={17} />
                                     </Tool>
                                 )}
                                 <Tool
-                                    label="Ảnh căn trái"
+                                    label={t('overlay.tooltip.imageAlignLeft')}
                                     onClick={() => handleSetImageAlign('left')}
                                 >
                                     <Icon name="alignLeft" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Ảnh căn giữa"
+                                    label={t('overlay.tooltip.imageAlignCenter')}
                                     onClick={() => handleSetImageAlign('center')}
                                 >
                                     <Icon name="alignCenter" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Ảnh căn phải"
+                                    label={t('overlay.tooltip.imageAlignRight')}
                                     onClick={() => handleSetImageAlign('right')}
                                 >
                                     <Icon name="alignRight" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Ảnh rộng 100%"
+                                    label={t('overlay.tooltip.imageAlignFull')}
                                     onClick={() => handleSetImageAlign('full')}
                                 >
                                     <Icon name="maximize" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Xóa ảnh"
+                                    label={t('overlay.tooltip.imageDelete')}
                                     onClick={() =>
                                         editor.chain().focus().deleteSelection().run()
                                     }
@@ -736,7 +777,7 @@ export default function EditorToolbar({
                         )}
 
                         <Tool
-                            label="Chèn âm thanh"
+                            label={t('overlay.tooltip.audio')}
                             onClick={() => {
                                 if (onAudio) onAudio();
                                 else setModalKind('audio');
@@ -745,7 +786,7 @@ export default function EditorToolbar({
                             <Icon name="volume" size={17} />
                         </Tool>
                         <Tool
-                            label="Nhúng Video"
+                            label={t('overlay.tooltip.videoEmbedding')}
                             onClick={() => {
                                 if (onVideoEmbed) onVideoEmbed();
                                 else setModalKind('video');
@@ -753,11 +794,11 @@ export default function EditorToolbar({
                         >
                             <Icon name="video" size={17} />
                         </Tool>
-                        <Tool label="Chèn PDF" onClick={onPdf}>
+                        <Tool label={t('overlay.tooltip.pdf')} onClick={onPdf}>
                             <Icon name="fileTypePdf" size={17} />
                         </Tool>
                         <Tool
-                            label="Đính kèm tệp"
+                            label={t('overlay.tooltip.attachment')}
                             onClick={() => {
                                 if (onAttachment) onAttachment();
                                 else setModalKind('attachment');
@@ -766,7 +807,7 @@ export default function EditorToolbar({
                             <Icon name="paperclip" size={17} />
                         </Tool>
                         <Tool
-                            label="Chèn bảng"
+                            label={t('overlay.tooltip.table')}
                             onClick={() =>
                                 editor
                                     .chain()
@@ -785,55 +826,55 @@ export default function EditorToolbar({
                             <>
                                 <Divider orientation="vertical" />
                                 <Tool
-                                    label="Thêm cột sau"
+                                    label={t('overlay.tooltip.columnInsertRight')}
                                     onClick={() => editor.chain().focus().addColumnAfter().run()}
                                 >
                                     <Icon name="columnInsertRight" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Thêm cột trước"
+                                    label={t('overlay.tooltip.columnInsertLeft')}
                                     onClick={() => editor.chain().focus().addColumnBefore().run()}
                                 >
                                     <Icon name="columnInsertLeft" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Xóa cột"
+                                    label={t('overlay.tooltip.columnRemove')}
                                     onClick={() => editor.chain().focus().deleteColumn().run()}
                                 >
                                     <Icon name="columnRemove" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Thêm dòng sau"
+                                    label={t('overlay.tooltip.rowInsertBelow')}
                                     onClick={() => editor.chain().focus().addRowAfter().run()}
                                 >
                                     <Icon name="rowInsertBottom" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Thêm dòng trước"
+                                    label={t('overlay.tooltip.rowInsertAbove')}
                                     onClick={() => editor.chain().focus().addRowBefore().run()}
                                 >
                                     <Icon name="rowInsertTop" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Xóa dòng"
+                                    label={t('overlay.tooltip.rowRemove')}
                                     onClick={() => editor.chain().focus().deleteRow().run()}
                                 >
                                     <Icon name="rowRemove" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Gộp / Tách ô"
+                                    label={t('overlay.tooltip.mergeOrSplit')}
                                     onClick={() => editor.chain().focus().mergeOrSplit().run()}
                                 >
                                     <Icon name="gitPullRequest" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Bật/tắt hàng tiêu đề"
+                                    label={t('overlay.tooltip.toggleHeaderRow')}
                                     onClick={() => editor.chain().focus().toggleHeaderRow().run()}
                                 >
                                     <Icon name="tableRow" size={17} />
                                 </Tool>
                                 <Tool
-                                    label="Xóa bảng"
+                                    label={t('overlay.tooltip.deleteTable')}
                                     onClick={() => editor.chain().focus().deleteTable().run()}
                                 >
                                     <Icon name="trash" size={17} />
@@ -841,22 +882,22 @@ export default function EditorToolbar({
                             </>
                         )}
                         {onMath && (
-                            <Tool label="Công thức toán" onClick={onMath}>
+                            <Tool label={t('overlay.tooltip.math')} onClick={onMath}>
                                 <Icon name="math" size={17} />
                             </Tool>
                         )}
                         {onMention && (
-                            <Tool label="Nhắc đến (@)" onClick={onMention}>
+                            <Tool label={t('overlay.tooltip.mention')} onClick={onMention}>
                                 <Icon name="at" size={17} />
                             </Tool>
                         )}
                         <Tool
-                            label="Ký tự đặc biệt"
+                            label={t('overlay.tooltip.specialCharacter')}
                             onClick={onSpecialCharacter}
                         >
                             <Icon name="typography" size={17} />
                         </Tool>
-                        <Tool label="Emoji" onClick={onEmoji}>
+                        <Tool label={t('overlay.tooltip.emoji')} onClick={onEmoji}>
                             <Icon name="moodSmile" size={17} />
                         </Tool>
                     </>

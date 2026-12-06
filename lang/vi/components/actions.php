@@ -21,4 +21,5 @@ return [
     'resetColumns' => 'Đặt lại cột',
     'create' => 'Tạo mới',
     'appAction' => 'Thanh tác vụ ứng dụng',
+    'insertYoutube' => 'Chèn video YouTube',
 ];
