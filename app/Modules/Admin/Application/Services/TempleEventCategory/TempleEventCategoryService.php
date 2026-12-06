@@ -53,17 +53,9 @@ class TempleEventCategoryService
     }
 
     /**
-     * Find category by unique public code.
+     * Find category by ID.
      */
     public function findById(int $id): TempleEventCategoryEntity
-    {
-        return $this->repository->findById($id);
-    }
-
-    /**
-     * Alias for findById for backwards compatibility.
-     */
-    public function getByCode(int $id): ?TempleEventCategoryEntity
     {
         return $this->repository->findById($id);
     }
@@ -78,8 +70,6 @@ class TempleEventCategoryService
             if (empty($displayOrder) || $displayOrder <= 0) {
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
-
-            $id = ! empty($dto->id) ? $dto->id : null;
 
             $modelInstance = new TempleEventCategoryModel;
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->event_category_name;
@@ -190,40 +180,5 @@ class TempleEventCategoryService
             || (int) $entity->getDisplayOrder() !== $displayOrder
             || (string) $entity->getDescription() !== (string) $dto->description
             || (string) $entity->getSlug() !== (string) $slug;
-    }
-
-    public function getTotalTempleEventCategory(): int
-    {
-        return $this->repository->getTotalTempleEventCategory();
-    }
-
-    public function getActiveTempleEventCategory(): int
-    {
-        return $this->repository->getActiveTempleEventCategory();
-    }
-
-    public function getInActiveTempleEventCategory(): int
-    {
-        return $this->repository->getInActiveTempleEventCategory();
-    }
-
-    public function getHiddenTempleEventCategory(): int
-    {
-        return $this->repository->getHiddenTempleEventCategory();
-    }
-
-    public function getTotalCategories(): int
-    {
-        return $this->getTotalTempleEventCategory();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->repository->getTotalDeletedData();
-    }
-
-    public function getTotalHiddenData(): int
-    {
-        return $this->getHiddenTempleEventCategory();
     }
 }

@@ -7,7 +7,7 @@ import type {
     EventCategorySortDirection,
 } from '@/features/admin/temple-event-category/types';
 
-interface useTempleEventCategoryProps {
+interface UseTempleEventCategoryProps {
     filters: EventCategoryFilters;
     indexUrl: string;
     currentPage: number;
@@ -30,7 +30,7 @@ export default function useTempleEventCategory({
     filters,
     indexUrl,
     currentPage,
-}: useTempleEventCategoryProps) {
+}: UseTempleEventCategoryProps) {
     const [prevFilters, setPrevFilters] = useState({
         search: filters.search,
         perPage: filters.per_page,

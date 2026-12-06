@@ -126,12 +126,6 @@ class DashboardController extends Controller
             $rawLogs = $this->activityLogService->getAll();
             foreach (array_slice($rawLogs, 0, 20) as $log) {
                 $activities[] = [
-                    'icon' => match ($log->getAction()) {
-                        'create' => 'bi-plus-circle',
-                        'update' => 'bi-pencil-square',
-                        'delete' => 'bi-trash',
-                        default => 'bi-activity',
-                    },
                     'badge_label' => 'Hệ thống',
                     'title' => $log->getDescription() ?: 'Thực hiện tác vụ trong hệ thống',
                     'link' => route('admin.activity-log.index'),
@@ -145,8 +139,6 @@ class DashboardController extends Controller
 
         foreach (array_slice($allNews, 0, 10) as $n) {
             $activities[] = [
-                'icon' => 'bi-newspaper',
-                'color_class' => 'bg-primary-subtle text-primary',
                 'badge_label' => 'Tin tức',
                 'title' => 'Đăng tải bài viết: '.$n->getTitle(),
                 'link' => route('admin.temple-news.detail', $n->getId()),
@@ -157,8 +149,6 @@ class DashboardController extends Controller
 
         foreach (array_slice($allComments, 0, 8) as $cm) {
             $activities[] = [
-                'icon' => 'bi-chat-dots',
-                'color_class' => 'bg-warning-subtle text-warning-emphasis',
                 'badge_label' => 'Bình luận',
                 'title' => 'Độc giả gửi bình luận: "'.Str::limit($cm->getContent() ?: '', 45).'"',
                 'link' => route('admin.comment.list'),
@@ -170,8 +160,6 @@ class DashboardController extends Controller
         foreach (array_slice($rawEvents, 0, 6) as $ev) {
             if ($ev->getCreatedAt()) {
                 $activities[] = [
-                    'icon' => 'bi-calendar-event',
-                    'color_class' => 'bg-success-subtle text-success',
                     'badge_label' => 'Sự kiện',
                     'title' => 'Lên lịch sự kiện Phật sự: '.$ev->getTitle(),
                     'link' => route('admin.temple-event.detail', $ev->getId()),
@@ -331,59 +319,9 @@ class DashboardController extends Controller
             $total7dBuddhists += $bCount;
         }
 
-        // 2. Last 30 Days (6 intervals of 5 days)
-        $labels30d = [];
-        $seriesUsers30d = [];
-        $seriesBuddhists30d = [];
-        $total30dUsers = 0;
-        $total30dBuddhists = 0;
-
-        for ($i = 5; $i >= 0; $i--) {
-            $startDate = $now->copy()->subDays(($i + 1) * 5 - 1);
-            $endDate = $now->copy()->subDays($i * 5);
-            $label = $startDate->format('d/m').' - '.$endDate->format('d/m');
-
-            $uCount = 0;
-            $bCount = 0;
-            for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
-                $key = $d->format('Y-m-d');
-                $uCount += ($usersByDay[$key] ?? 0);
-                $bCount += ($buddhistsByDay[$key] ?? 0);
-            }
-
-            $labels30d[] = $label;
-            $seriesUsers30d[] = $uCount;
-            $seriesBuddhists30d[] = $bCount;
-            $total30dUsers += $uCount;
-            $total30dBuddhists += $bCount;
-        }
-
-        // 3. Last 90 Days (6 intervals of 15 days)
-        $labels90d = [];
-        $seriesUsers90d = [];
-        $seriesBuddhists90d = [];
-        $total90dUsers = 0;
-        $total90dBuddhists = 0;
-
-        for ($i = 5; $i >= 0; $i--) {
-            $startDate = $now->copy()->subDays(($i + 1) * 15 - 1);
-            $endDate = $now->copy()->subDays($i * 15);
-            $label = $startDate->format('d/m').' - '.$endDate->format('d/m');
-
-            $uCount = 0;
-            $bCount = 0;
-            for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
-                $key = $d->format('Y-m-d');
-                $uCount += ($usersByDay[$key] ?? 0);
-                $bCount += ($buddhistsByDay[$key] ?? 0);
-            }
-
-            $labels90d[] = $label;
-            $seriesUsers90d[] = $uCount;
-            $seriesBuddhists90d[] = $bCount;
-            $total90dUsers += $uCount;
-            $total90dBuddhists += $bCount;
-        }
+        // 2. Last 30 Days (6 intervals of 5 days) & 3. Last 90 Days (6 intervals of 15 days)
+        $chart30d = $this->aggregateIntervalBuckets($now, $usersByDay, $buddhistsByDay, 6, 5);
+        $chart90d = $this->aggregateIntervalBuckets($now, $usersByDay, $buddhistsByDay, 6, 15);
 
         // 4. Last 1 Year (12 months)
         $labels1y = [];
@@ -423,22 +361,8 @@ class DashboardController extends Controller
                     'total_buddhists' => $total7dBuddhists,
                     'avg' => round($total7dUsers / 7, 1),
                 ],
-                '30d' => [
-                    'categories' => $labels30d,
-                    'users' => $seriesUsers30d,
-                    'buddhists' => $seriesBuddhists30d,
-                    'total_users' => $total30dUsers,
-                    'total_buddhists' => $total30dBuddhists,
-                    'avg' => round($total30dUsers / 30, 1),
-                ],
-                '90d' => [
-                    'categories' => $labels90d,
-                    'users' => $seriesUsers90d,
-                    'buddhists' => $seriesBuddhists90d,
-                    'total_users' => $total90dUsers,
-                    'total_buddhists' => $total90dBuddhists,
-                    'avg' => round($total90dUsers / 90, 1),
-                ],
+                '30d' => $chart30d,
+                '90d' => $chart90d,
                 '1y' => [
                     'categories' => $labels1y,
                     'users' => $seriesUsers1y,
@@ -451,10 +375,58 @@ class DashboardController extends Controller
             'summary' => [
                 'total_users' => $totalUsers,
                 'this_week' => $total7dUsers,
-                'this_month' => $total30dUsers,
+                'this_month' => $chart30d['total_users'],
                 'active_rate' => $activeRate,
                 'verified_rate' => $verifiedRate,
             ],
+        ];
+    }
+
+    /**
+     * Aggregate daily user and buddhist counts into equal-sized day buckets.
+     */
+    protected function aggregateIntervalBuckets(
+        Carbon $now,
+        array $usersByDay,
+        array $buddhistsByDay,
+        int $bucketCount,
+        int $daysPerBucket
+    ): array {
+        $labels = [];
+        $seriesUsers = [];
+        $seriesBuddhists = [];
+        $totalUsers = 0;
+        $totalBuddhists = 0;
+
+        for ($i = $bucketCount - 1; $i >= 0; $i--) {
+            $startDate = $now->copy()->subDays(($i + 1) * $daysPerBucket - 1);
+            $endDate = $now->copy()->subDays($i * $daysPerBucket);
+            $label = $startDate->format('d/m').' - '.$endDate->format('d/m');
+
+            $uCount = 0;
+            $bCount = 0;
+            for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
+                $key = $d->format('Y-m-d');
+                $uCount += ($usersByDay[$key] ?? 0);
+                $bCount += ($buddhistsByDay[$key] ?? 0);
+            }
+
+            $labels[] = $label;
+            $seriesUsers[] = $uCount;
+            $seriesBuddhists[] = $bCount;
+            $totalUsers += $uCount;
+            $totalBuddhists += $bCount;
+        }
+
+        $totalDays = $bucketCount * $daysPerBucket;
+
+        return [
+            'categories' => $labels,
+            'users' => $seriesUsers,
+            'buddhists' => $seriesBuddhists,
+            'total_users' => $totalUsers,
+            'total_buddhists' => $totalBuddhists,
+            'avg' => round($totalUsers / $totalDays, 1),
         ];
     }
 }

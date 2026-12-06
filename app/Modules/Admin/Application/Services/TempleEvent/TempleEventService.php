@@ -8,13 +8,11 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryIn
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TempleEventService
@@ -46,7 +44,6 @@ class TempleEventService
                 ? (int) $dto->content_setting['sort_order']
                 : ((int) ContentSetting::where('content_type', TempleEventModel::class)->max('sort_order') + 1);
 
-            $id = ! empty($dto->id) ? $dto->id : null;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
                 : generate_unique_slug(new TempleEventModel, $dto->title);

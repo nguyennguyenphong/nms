@@ -2,8 +2,8 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
+use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
-use App\Modules\Admin\Domain\Enums\TempleEventType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -155,7 +155,7 @@ class TempleEventRequest extends BaseFormRequest
             'slug' => 'nullable|string|max:255',
             'description' => 'required|string',
             'content' => 'required|string',
-            'event_type' => ['required', Rule::enum(TempleEventType::class)],
+            'event_type' => ['required', Rule::enum(EventType::class)],
             'status' => [
                 'required',
                 Rule::enum(PublicationStatus::class)->only([
@@ -201,7 +201,7 @@ class TempleEventRequest extends BaseFormRequest
             'slug' => 'nullable|string|max:255',
             'description' => 'required|string',
             'content' => 'required|string',
-            'event_type' => ['required', Rule::enum(TempleEventType::class)],
+            'event_type' => ['required', Rule::enum(EventType::class)],
             'status' => [
                 'required',
                 Rule::enum(PublicationStatus::class)->only([

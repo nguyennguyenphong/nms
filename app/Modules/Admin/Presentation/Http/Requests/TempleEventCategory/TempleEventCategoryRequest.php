@@ -14,7 +14,8 @@ class TempleEventCategoryRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void {
+    protected function prepareForValidation(): void
+    {
         $this->merge([
             'event_category_name' => $this->event_category_name,
             'slug' => $this->slug,
@@ -66,6 +67,7 @@ class TempleEventCategoryRequest extends FormRequest
 
         $this->storeFailedValidation($validator);
     }
+
     private function storeRules(): array
     {
         return [
