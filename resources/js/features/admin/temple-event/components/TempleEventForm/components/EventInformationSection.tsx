@@ -24,28 +24,6 @@ export default function EventInformationSection({
     onChange,
 }: EventInformationSectionProps) {
     const { t } = useTranslation();
-    const handleUploadFile = async (
-        file: File,
-        kind: string,
-    ): Promise<string> => {
-        const formData = new FormData();
-
-        formData.append('file', file);
-        formData.append('type', kind);
-
-        const response = await fetch('/api/media/upload', {
-            method: 'POST',
-            body: formData,
-        });
-
-        if (!response.ok) {
-            throw new Error('Tải tệp lên thất bại');
-        }
-
-        const data: { url: string } = await response.json();
-
-        return data.url;
-    };
 
     return (
         <SectionCard title={t('cards.eventInformation')} description={t('cards.eventInformationDescription')}>
@@ -148,7 +126,7 @@ export default function EventInformationSection({
                             showFooter
                             showWordCount
                             showCharacterCount
-                            onUploadFile={handleUploadFile}
+                            uploadContext="temple-events"
                         />
                     </Grid.Col>
                 </Grid>

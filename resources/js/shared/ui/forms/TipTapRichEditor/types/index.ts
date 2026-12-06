@@ -45,6 +45,8 @@ export interface TipTapRichEditorProps {
         file: File,
         kind: 'image' | 'audio' | 'video' | 'attachment',
     ) => Promise<string>;
+    uploadUrl?: string;
+    uploadContext?: string;
     onUploadError?: (error: unknown) => void;
     onReady?: (editor: Editor) => void;
     className?: string;

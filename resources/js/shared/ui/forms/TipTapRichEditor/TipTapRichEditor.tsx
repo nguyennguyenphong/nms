@@ -1,3 +1,5 @@
+import { uploadEditorFile } from '@/shared/ui/forms/TipTapRichEditor/utils/uploadEditorFile';
+import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Box,
@@ -51,6 +53,8 @@ export default function TipTapRichEditor({
     onImageUpload,
     onFileUpload,
     onUploadFile,
+    uploadUrl,
+    uploadContext,
     onUploadError,
     onReady,
     className,
@@ -107,7 +111,7 @@ export default function TipTapRichEditor({
     const resolveUploadedUrl = useCallback(
         async (
             file: File,
-            kind: 'image' | 'audio' | 'attachment',
+            kind: 'image' | 'audio' | 'video' | 'attachment',
         ): Promise<string> => {
             if (kind === 'image' && onImageUpload) {
                 return await onImageUpload(file);
@@ -122,11 +126,9 @@ export default function TipTapRichEditor({
                 return await onUploadFile(file, kind);
             }
 
-            throw new Error(
-                'Chưa cấu hình hàm tải tệp lên (onImageUpload / onFileUpload / onUploadFile).',
-            );
+            return await uploadEditorFile(file, kind, uploadUrl, uploadContext);
         },
-        [onImageUpload, onFileUpload, onUploadFile],
+        [onImageUpload, onFileUpload, onUploadFile, uploadUrl, uploadContext],
     );
 
     const insertImage = useCallback(async (file: File) => {
@@ -213,6 +215,15 @@ const insertAudio = useCallback(async (file: File) => {
                 await handler(file);
             } catch (uploadError) {
                 console.error('[TipTapRichEditor] Upload failed:', uploadError);
+                const message =
+                    uploadError instanceof Error
+                        ? uploadError.message
+                        : 'Tải tệp lên thất bại. Vui lòng thử lại.';
+                notifications.show({
+                    title: t('notifications.error'),
+                    message,
+                    color: 'red',
+                });
                 if (onUploadError) {
                     onUploadError(uploadError);
                 }
@@ -300,7 +311,7 @@ const insertAudio = useCallback(async (file: File) => {
                             onImage={() => imageInputRef.current?.click()}
                             onPdf={() => pdfInputRef.current?.click()}
                             onAudio={() => audioInputRef.current?.click()}
-                            onUploadFile={onUploadFile}
+                            onUploadFile={resolveUploadedUrl}
                             onSpecialCharacter={() => setSpecialCharacterOpened(true)}
                             onEmoji={() => setEmojiOpened(true)}
                         />

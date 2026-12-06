@@ -114,7 +114,7 @@ export function createTipTapExtensions(
         }),
 
         TextAlign.configure({
-            types: ['heading', 'paragraph'],
+            types: ['heading', 'paragraph', 'image'],
             alignments: ['left', 'center', 'right', 'justify'],
         }),
 

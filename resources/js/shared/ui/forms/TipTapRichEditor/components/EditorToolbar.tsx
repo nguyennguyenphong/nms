@@ -603,27 +603,39 @@ export default function EditorToolbar({
                 <Tool
                     label={t('overlay.tooltip.alignLeft')}
                     active={editor.isActive({ textAlign: 'left' })}
-                    onClick={() =>
-                        editor.chain().focus().setTextAlign('left').run()
-                    }
+                    onClick={() => {
+                        if (isImageActive || isFigureActive) {
+                            handleSetImageAlign('left');
+                            return;
+                        }
+                        editor.chain().focus().setTextAlign('left').run();
+                    }}
                 >
                     <Icon name="alignLeft" size={17} />
                 </Tool>
                 <Tool
                     label={t('overlay.tooltip.alignCenter')}
                     active={editor.isActive({ textAlign: 'center' })}
-                    onClick={() =>
-                        editor.chain().focus().setTextAlign('center').run()
-                    }
+                    onClick={() => {
+                        if (isImageActive || isFigureActive) {
+                            handleSetImageAlign('center');
+                            return;
+                        }
+                        editor.chain().focus().setTextAlign('center').run();
+                    }}
                 >
                     <Icon name="alignCenter" size={17} />
                 </Tool>
                 <Tool
                     label={t('overlay.tooltip.alignRight')}
                     active={editor.isActive({ textAlign: 'right' })}
-                    onClick={() =>
-                        editor.chain().focus().setTextAlign('right').run()
-                    }
+                    onClick={() => {
+                        if (isImageActive || isFigureActive) {
+                            handleSetImageAlign('right');
+                            return;
+                        }
+                        editor.chain().focus().setTextAlign('right').run();
+                    }}
                 >
                     <Icon name="alignRight" size={17} />
                 </Tool>
