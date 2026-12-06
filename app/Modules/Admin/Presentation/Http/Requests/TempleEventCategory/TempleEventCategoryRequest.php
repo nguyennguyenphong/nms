@@ -14,7 +14,16 @@ class TempleEventCategoryRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void {}
+    protected function prepareForValidation(): void {
+        $this->merge([
+            'event_category_name' => $this->event_category_name,
+            'slug' => $this->slug,
+            'is_active' => $this->is_active,
+            'display_order' => $this->display_order,
+            'description' => $this->description,
+            'version' => $this->version,
+        ]);
+    }
 
     public function rules(): array
     {
@@ -47,13 +56,16 @@ class TempleEventCategoryRequest extends FormRequest
         ];
     }
 
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        return $this->isUpdateRequest()
-            ? $this->updateFailedValidation($validator)
-            : $this->storeFailedValidation($validator);
-    }
+        if ($this->isUpdateRequest()) {
+            $this->updateFailedValidation($validator);
 
+            return;
+        }
+
+        $this->storeFailedValidation($validator);
+    }
     private function storeRules(): array
     {
         return [
@@ -94,7 +106,9 @@ class TempleEventCategoryRequest extends FormRequest
     private function storeFailedValidation(Validator $validator)
     {
         $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = ! empty($errorArray)
+            ? $errorArray[0]
+            : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
 
         throw new HttpResponseException(
             redirect()->back()
@@ -110,7 +124,9 @@ class TempleEventCategoryRequest extends FormRequest
     private function updateFailedValidation(Validator $validator)
     {
         $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = ! empty($errorArray)
+            ? $errorArray[0]
+            : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
 
         throw new HttpResponseException(
             redirect()->back()

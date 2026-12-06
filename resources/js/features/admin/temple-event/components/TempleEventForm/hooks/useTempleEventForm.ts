@@ -1,5 +1,4 @@
-
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
 import type { SyntheticEvent } from 'react';
 
@@ -20,13 +19,20 @@ export default function useTempleEventForm({
     );
 
     const { setData, setDefaults } = form;
+    const itemRef = useRef(item);
 
     useEffect(() => {
-        if (!item) {
+        itemRef.current = item;
+    }, [item]);
+
+    useEffect(() => {
+        const currentItem = itemRef.current;
+
+        if (!currentItem) {
             return;
         }
 
-        const latestData = getTempleEventFormData(item);
+        const latestData = getTempleEventFormData(currentItem);
 
         setData(latestData);
         setDefaults(latestData);

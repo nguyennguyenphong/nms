@@ -62,7 +62,9 @@ class TempleEventRequest extends BaseFormRequest
     protected function failedValidation(Validator $validator)
     {
         $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = ! empty($errorArray)
+            ? $errorArray[0]
+            : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
 
         throw new HttpResponseException(
             redirect()->back()

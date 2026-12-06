@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type {
     EventCategoryFilters,
@@ -31,14 +31,25 @@ export default function useTempleEventCategory({
     indexUrl,
     currentPage,
 }: useTempleEventCategoryProps) {
+    const [prevFilters, setPrevFilters] = useState({
+        search: filters.search,
+        perPage: filters.per_page,
+    });
     const [search, setSearch] = useState(filters.search ?? '');
     const [perPage, setPerPage] = useState(String(filters.per_page));
     const [fetching, setFetching] = useState(false);
 
-    useEffect(() => {
+    if (
+        prevFilters.search !== filters.search ||
+        prevFilters.perPage !== filters.per_page
+    ) {
+        setPrevFilters({
+            search: filters.search,
+            perPage: filters.per_page,
+        });
         setSearch(filters.search ?? '');
         setPerPage(String(filters.per_page));
-    }, [filters.search, filters.per_page]);
+    }
 
     function visitIndex(
         overrides: Partial<{

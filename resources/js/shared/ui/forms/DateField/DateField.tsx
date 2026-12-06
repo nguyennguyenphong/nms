@@ -1,7 +1,4 @@
-import {
-    useEffect,
-    useState,
-} from 'react';
+import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
 
 import {
@@ -50,20 +47,21 @@ function DateField(props: DateFieldProps) {
     const effectiveLocale = locale ?? pageProps.locale ?? 'vi';
     const localeConfig = getDateLocaleConfig(effectiveLocale);
 
+    const [prevDefaultValue, setPrevDefaultValue] =
+        useState<DateFieldValue | undefined>(defaultValue);
     const [internalValue, setInternalValue] =
         useState<DateFieldValue>(defaultValue ?? null);
 
     const [timePickerOpened, setTimePickerOpened] =
         useState(false);
 
+    if (value === undefined && defaultValue !== prevDefaultValue) {
+        setPrevDefaultValue(defaultValue);
+        setInternalValue(defaultValue ?? null);
+    }
+
     const currentValue =
         value !== undefined ? value : internalValue;
-
-    useEffect(() => {
-        if (value === undefined && defaultValue !== undefined) {
-            setInternalValue(defaultValue);
-        }
-    }, [defaultValue, value]);
 
     const handleChange = (nextValue: DateFieldValue) => {
         if (value === undefined) {

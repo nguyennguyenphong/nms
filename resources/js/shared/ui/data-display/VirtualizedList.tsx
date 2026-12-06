@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/incompatible-library */
+
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef, type ReactNode } from 'react';
 

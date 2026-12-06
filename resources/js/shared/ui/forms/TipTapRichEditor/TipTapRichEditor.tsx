@@ -233,7 +233,7 @@ const insertAudio = useCallback(async (file: File) => {
             width: 640,
             height: 360,
         }).run();
-    }, [editor]);
+    }, [editor, t]);
 
     const navigateToHeading = useCallback((id: string) => {
         const target = editor?.view.dom.querySelector<HTMLElement>(

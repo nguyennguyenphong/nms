@@ -1,9 +1,6 @@
 import { useMemo } from 'react';
 import type { DataTableSortStatus } from 'mantine-datatable';
 
-import createEventColumns, {
-    createEventAdditionalColumns,
-} from '@/features/admin/temple-event/components/createEventColumns';
 import type {
     PaginatedData,
     TempleEvent,
@@ -12,6 +9,7 @@ import type {
 } from '@/features/admin/temple-event/types';
 import DataTable from '@/shared/ui/data-display/DataTable';
 import { useTranslation } from '@/shared/i18n';
+import { useEventColumns, useEventAdditionalColumns } from '@/features/admin/temple-event/hooks';
 
 interface EventTableProps {
     events: PaginatedData<TempleEvent>;
@@ -42,8 +40,8 @@ export default function EventTable({
     onPageChange,
     onRecordsPerPageChange,
 }: EventTableProps) {
-    const columns = useMemo(() => createEventColumns(), []);
-    const additionalColumns = useMemo(() => createEventAdditionalColumns(), []);
+    const columns = useEventColumns();
+    const additionalColumns = useEventAdditionalColumns();
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const { t } = useTranslation();
 

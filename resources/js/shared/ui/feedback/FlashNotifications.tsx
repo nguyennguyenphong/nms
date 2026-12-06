@@ -39,12 +39,29 @@ export default function FlashNotifications() {
 
         lastFlash.current = flashKey;
 
+        const title =
+            flash.type === 'success'
+                ? successTitle
+                : flash.type === 'warning'
+                  ? warningTitle
+                  : flash.type === 'error'
+                    ? errorTitle
+                    : flash.type === 'info'
+                      ? infoTitle
+                      : defaultTitle;
+
         notifications.show({
-            title: flash.type === 'success' ? successTitle : flash.type === 'warning' ? warningTitle : flash.type === 'error' ? errorTitle : flash.type === 'info' ? infoTitle : defaultTitle,
+            title,
             message: flash.message,
             color: notificationColors[flash.type] ?? 'blue',
         });
-    }, [flash.type, flash.message, successTitle, defaultTitle]);
-
-    return null;
+    }, [
+        flash.type,
+        flash.message,
+        successTitle,
+        warningTitle,
+        errorTitle,
+        infoTitle,
+        defaultTitle,
+    ]);
 }

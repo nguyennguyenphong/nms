@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     Alert,
     Button,
@@ -130,24 +130,37 @@ export default function EditorInsertModal({
     onUploadFile,
     maxFileSizeMb,
 }: EditorInsertModalProps) {
-    const [activeTab, setActiveTab] = useState<'url' | 'file'>('url');
-    const [url, setUrl] = useState('');
-    const [label, setLabel] = useState('');
+    const canUploadFile = kind !== null && kind !== 'link' && Boolean(onUploadFile);
+
+    const [prevSessionKey, setPrevSessionKey] = useState(
+        `${opened ? '1' : '0'}|${kind ?? ''}|${initialUrl}|${initialLabel}|${canUploadFile ? '1' : '0'}`,
+    );
+    const [activeTab, setActiveTab] = useState<'url' | 'file'>(
+        canUploadFile ? 'file' : 'url',
+    );
+    const [url, setUrl] = useState(
+        initialUrl || (kind === 'link' ? 'https://' : ''),
+    );
+    const [label, setLabel] = useState(initialLabel);
     const [openInNewTab, setOpenInNewTab] = useState(true);
     const [file, setFile] = useState<File | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
-    useEffect(() => {
-        if (!opened || !kind) return;
-        setUrl(initialUrl || (kind === 'link' ? 'https://' : ''));
-        setLabel(initialLabel);
-        setOpenInNewTab(true);
-        setFile(null);
-        setError(null);
-        setSubmitting(false);
-        setActiveTab(kind !== 'link' && onUploadFile ? 'file' : 'url');
-    }, [opened, kind, initialUrl, initialLabel, onUploadFile]);
+    const sessionKey = `${opened ? '1' : '0'}|${kind ?? ''}|${initialUrl}|${initialLabel}|${canUploadFile ? '1' : '0'}`;
+
+    if (sessionKey !== prevSessionKey) {
+        setPrevSessionKey(sessionKey);
+        if (opened && kind) {
+            setUrl(initialUrl || (kind === 'link' ? 'https://' : ''));
+            setLabel(initialLabel);
+            setOpenInNewTab(true);
+            setFile(null);
+            setError(null);
+            setSubmitting(false);
+            setActiveTab(kind !== 'link' && onUploadFile ? 'file' : 'url');
+        }
+    }
 
     const meta = kind ? KIND_META[kind] : null;
     const sizeLimitMb = maxFileSizeMb ?? meta?.defaultMaxMb ?? 25;
@@ -166,8 +179,6 @@ export default function EditorInsertModal({
     }, [kind]);
 
     if (!kind || !meta) return null;
-
-    const canUploadFile = kind !== 'link' && Boolean(onUploadFile);
 
     const validateFile = (selected: File | null): string | null => {
         if (!selected) return 'Vui lòng chọn một tệp từ máy tính.';

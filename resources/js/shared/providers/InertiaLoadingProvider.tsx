@@ -2,7 +2,6 @@ import { router } from '@inertiajs/react';
 import {
     createContext,
     useEffect,
-    useLayoutEffect,
     useRef,
     useState,
     type ReactNode,
@@ -18,19 +17,15 @@ interface InertiaLoadingProviderProps {
 export default function InertiaLoadingProvider({
     children,
 }: InertiaLoadingProviderProps) {
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(
+        () => typeof document !== 'undefined' && document.readyState !== 'complete',
+    );
     const [activeButtonId, setActiveButtonId] = useState<string | null>(null);
     const pendingButtonId = useRef<string | null>(null);
 
-    useLayoutEffect(() => {
-        if (document.readyState !== 'complete') {
-            setLoading(true);
-        }
-
-        document.getElementById('initial-page-loader')?.remove();
-    }, []);
-
     useEffect(() => {
+        document.getElementById('initial-page-loader')?.remove();
+
         let initialDocumentLoaded = document.readyState === 'complete';
         let activeVisits = 0;
 
@@ -79,9 +74,7 @@ export default function InertiaLoadingProvider({
         document.addEventListener('click', handleClick, true);
         document.addEventListener('submit', handleSubmit, true);
 
-        if (initialDocumentLoaded) {
-            setLoading(false);
-        } else {
+        if (!initialDocumentLoaded) {
             window.addEventListener('load', handleDocumentLoad, { once: true });
         }
 

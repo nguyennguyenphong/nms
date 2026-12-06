@@ -9,7 +9,7 @@ import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import NumberField from '@/shared/ui/forms/NumberField';
 import { useTranslation } from "@/shared/i18n";
-import { useCategoryForm } from '@/features/admin/temple-event-category/hooks/useCategoryForm';
+import { useCategoryForm } from '@/features/admin/temple-event-category/hooks';
 
 export default function CategoryForm({
     item,
