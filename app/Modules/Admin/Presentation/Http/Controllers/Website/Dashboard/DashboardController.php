@@ -56,26 +56,7 @@ class DashboardController extends Controller
     {
         // 1. Fetch Core News & Editorial Data
         $allNews = $this->templeNewsService->getAll();
-        $totalNews = count($allNews);
-
-        $publishedNewsCount = 0;
-        $draftNewsCount = 0;
-        $totalNewsViews = 0;
-        $totalShares = 0;
-
-        foreach ($allNews as $newsItem) {
-            $status = strtolower((string) $newsItem->getStatus());
-            if ($status === 'published') {
-                $publishedNewsCount++;
-            } elseif ($status === 'draft') {
-                $draftNewsCount++;
-            }
-
-            $totalNewsViews += $newsItem->getViewCount();
-            $totalShares += $newsItem->getShareCount();
-        }
-
-        $avgViews = $totalNews > 0 ? (int) round($totalNewsViews / $totalNews) : 0;
+        $newsMetrics = $this->computeNewsMetrics($allNews);
 
         // 2. Fetch the most viewed news.
         $topViewedNews = $this->templeNewsService->getPaginated([
@@ -93,15 +74,10 @@ class DashboardController extends Controller
         // 4. Comments & Moderation
         $allComments = $this->commentService->getAll();
         $totalComments = count($allComments);
-        $pendingCommentsCount = 0;
-        foreach ($allComments as $c) {
-            if (! $c->getIsApproved()) {
-                $pendingCommentsCount++;
-            }
-        }
+        $pendingCommentsCount = $this->countPendingComments($allComments);
+
         // 5. Media Assets
-        $allMedia = $this->templeMediaService->getAll();
-        $totalMedia = count($allMedia);
+        $totalMedia = count($this->templeMediaService->getAll());
 
         // 6. Community & Subscribers
         $subscriberCounts = $this->emailSubscriberService->getCounts();
@@ -120,67 +96,7 @@ class DashboardController extends Controller
         $userRegistrationData = $this->computeUserRegistrationChartData($allUsers, $rawBuddhists);
 
         // 9. Build Recent Activities feed
-        $activities = [];
-
-        try {
-            $rawLogs = $this->activityLogService->getAll();
-            foreach (array_slice($rawLogs, 0, 20) as $log) {
-                $activities[] = [
-                    'badge_label' => 'Hệ thống',
-                    'title' => $log->getDescription() ?: 'Thực hiện tác vụ trong hệ thống',
-                    'link' => route('admin.activity-log.index'),
-                    'user_name' => 'Quản trị viên',
-                    'time' => $log->getCreatedAt() ?: now(),
-                ];
-            }
-        } catch (\Throwable $e) {
-            // Graceful fallback
-        }
-
-        foreach (array_slice($allNews, 0, 10) as $n) {
-            $activities[] = [
-                'badge_label' => 'Tin tức',
-                'title' => 'Đăng tải bài viết: '.$n->getTitle(),
-                'link' => route('admin.temple-news.detail', $n->getId()),
-                'user_name' => $n->getCreatedName() ?: 'Ban Biên Tập',
-                'time' => $n->getCreatedAt() ?: now(),
-            ];
-        }
-
-        foreach (array_slice($allComments, 0, 8) as $cm) {
-            $activities[] = [
-                'badge_label' => 'Bình luận',
-                'title' => 'Độc giả gửi bình luận: "'.Str::limit($cm->getContent() ?: '', 45).'"',
-                'link' => route('admin.comment.list'),
-                'user_name' => $cm->getCreatedName() ?: 'Phật tử độc giả',
-                'time' => $cm->getCreatedAt() ?: now(),
-            ];
-        }
-
-        foreach (array_slice($rawEvents, 0, 6) as $ev) {
-            if ($ev->getCreatedAt()) {
-                $activities[] = [
-                    'badge_label' => 'Sự kiện',
-                    'title' => 'Lên lịch sự kiện Phật sự: '.$ev->getTitle(),
-                    'link' => route('admin.temple-event.detail', $ev->getId()),
-                    'user_name' => 'Ban Trị Sự',
-                    'time' => $ev->getCreatedAt(),
-                ];
-            }
-        }
-
-        usort($activities, function ($a, $b) {
-            $tA = $a['time'] instanceof Carbon ? $a['time']->timestamp : 0;
-            $tB = $b['time'] instanceof Carbon ? $b['time']->timestamp : 0;
-
-            return $tB <=> $tA;
-        });
-
-        $recentActivities = array_map(function ($item) {
-            $item['time_ago'] = ($item['time'] instanceof Carbon) ? $item['time']->diffForHumans() : 'Vừa xong';
-
-            return $item;
-        }, array_slice($activities, 0, 15));
+        $recentActivities = $this->buildRecentActivities($allNews, $allComments, $rawEvents);
 
         $toNewsRow = static fn (TempleNewsEntity $news): array => [
             'id' => $news->getId(),
@@ -196,12 +112,12 @@ class DashboardController extends Controller
 
         return Inertia::render('admin/dashboard/index', [
             'dashboard' => [
-                'totalNews' => $totalNews,
-                'publishedNewsCount' => $publishedNewsCount,
-                'draftNewsCount' => $draftNewsCount,
-                'totalNewsViews' => $totalNewsViews,
-                'averageViews' => $avgViews,
-                'totalShares' => $totalShares,
+                'totalNews' => $newsMetrics['total'],
+                'publishedNewsCount' => $newsMetrics['published'],
+                'draftNewsCount' => $newsMetrics['draft'],
+                'totalNewsViews' => $newsMetrics['views'],
+                'averageViews' => $newsMetrics['average_views'],
+                'totalShares' => $newsMetrics['shares'],
                 'totalCategories' => $totalCategories,
                 'totalComments' => $totalComments,
                 'pendingCommentsCount' => $pendingCommentsCount,
@@ -218,46 +134,166 @@ class DashboardController extends Controller
             'topNews' => $topViewedNews->getCollection()->map($toNewsRow)->values()->all(),
             'userRegistrationData' => $userRegistrationData,
             'activityLogUrl' => route('admin.activity-log.index'),
-            'quickActions' => [
-                [
-                    'key' => 'history',
-                    'label' => 'Lịch sử hình thành',
-                    'href' => route('admin.temple-history-timeline.list'),
-                ],
-                [
-                    'key' => 'abbot',
-                    'label' => 'Tiểu sử trụ trì',
-                    'href' => route('admin.temple-abbot.create'),
-                ],
-                [
-                    'key' => 'event',
-                    'label' => 'Sự kiện & Lễ hội',
-                    'href' => route('admin.temple-event.create'),
-                ],
-                [
-                    'key' => 'news',
-                    'label' => 'Tin tức/Bài viết',
-                    'href' => route('admin.temple-news.create'),
-                ],
-                [
-                    'key' => 'scripture',
-                    'label' => 'Tài liệu/Kinh sách',
-                    'href' => route('admin.temple-scripture.create'),
-                ],
-                [
-                    'key' => 'user',
-                    'label' => 'Người dùng',
-                    'href' => route('admin.user.create'),
-                ],
-            ],
-            'recentActivities' => array_map(static fn (array $activity): array => [
-                'type' => $activity['badge_label'],
-                'title' => $activity['title'],
-                'userName' => $activity['user_name'],
-                'timeAgo' => $activity['time_ago'],
-                'href' => $activity['link'] ?? null,
-            ], $recentActivities),
+            'quickActions' => $this->getQuickActions(),
+            'recentActivities' => $recentActivities,
         ]);
+    }
+
+    /**
+     * Compute aggregate metrics for news articles.
+     */
+    protected function computeNewsMetrics(array $allNews): array
+    {
+        $total = count($allNews);
+        $published = 0;
+        $draft = 0;
+        $views = 0;
+        $shares = 0;
+
+        foreach ($allNews as $newsItem) {
+            $status = strtolower((string) $newsItem->getStatus());
+            if ($status === 'published') {
+                $published++;
+            } elseif ($status === 'draft') {
+                $draft++;
+            }
+
+            $views += $newsItem->getViewCount();
+            $shares += $newsItem->getShareCount();
+        }
+
+        return [
+            'total' => $total,
+            'published' => $published,
+            'draft' => $draft,
+            'views' => $views,
+            'shares' => $shares,
+            'average_views' => $total > 0 ? (int) round($views / $total) : 0,
+        ];
+    }
+
+    /**
+     * Count unapproved comments awaiting moderation.
+     */
+    protected function countPendingComments(array $allComments): int
+    {
+        $pending = 0;
+        foreach ($allComments as $comment) {
+            if (! $comment->getIsApproved()) {
+                $pending++;
+            }
+        }
+
+        return $pending;
+    }
+
+    /**
+     * Build and sort the recent activities feed from logs, news, comments, and events.
+     */
+    protected function buildRecentActivities(array $allNews, array $allComments, array $rawEvents): array
+    {
+        $activities = [];
+
+        try {
+            $rawLogs = $this->activityLogService->getAll();
+            foreach (array_slice($rawLogs, 0, 20) as $log) {
+                $activities[] = [
+                    'badge_label' => 'Hệ thống',
+                    'title' => $log->getDescription() ?: 'Thực hiện tác vụ trong hệ thống',
+                    'link' => route('admin.activity-log.index'),
+                    'user_name' => 'Quản trị viên',
+                    'time' => $log->getCreatedAt() ?: now(),
+                ];
+            }
+        } catch (\Throwable) {
+            // Graceful fallback
+        }
+
+        foreach (array_slice($allNews, 0, 10) as $newsItem) {
+            $activities[] = [
+                'badge_label' => 'Tin tức',
+                'title' => 'Đăng tải bài viết: '.$newsItem->getTitle(),
+                'link' => route('admin.temple-news.detail', $newsItem->getId()),
+                'user_name' => $newsItem->getCreatedName() ?: 'Ban Biên Tập',
+                'time' => $newsItem->getCreatedAt() ?: now(),
+            ];
+        }
+
+        foreach (array_slice($allComments, 0, 8) as $comment) {
+            $activities[] = [
+                'badge_label' => 'Bình luận',
+                'title' => 'Độc giả gửi bình luận: "'.Str::limit($comment->getContent() ?: '', 45).'"',
+                'link' => route('admin.comment.list'),
+                'user_name' => $comment->getCreatedName() ?: 'Phật tử độc giả',
+                'time' => $comment->getCreatedAt() ?: now(),
+            ];
+        }
+
+        foreach (array_slice($rawEvents, 0, 6) as $event) {
+            if ($event->getCreatedAt()) {
+                $activities[] = [
+                    'badge_label' => 'Sự kiện',
+                    'title' => 'Lên lịch sự kiện Phật sự: '.$event->getTitle(),
+                    'link' => route('admin.temple-event.detail', $event->getId()),
+                    'user_name' => 'Ban Trị Sự',
+                    'time' => $event->getCreatedAt(),
+                ];
+            }
+        }
+
+        usort($activities, static function (array $a, array $b): int {
+            $tA = $a['time'] instanceof Carbon ? $a['time']->timestamp : 0;
+            $tB = $b['time'] instanceof Carbon ? $b['time']->timestamp : 0;
+
+            return $tB <=> $tA;
+        });
+
+        return array_map(static fn (array $activity): array => [
+            'type' => $activity['badge_label'],
+            'title' => $activity['title'],
+            'userName' => $activity['user_name'],
+            'timeAgo' => ($activity['time'] instanceof Carbon) ? $activity['time']->diffForHumans() : 'Vừa xong',
+            'href' => $activity['link'] ?? null,
+        ], array_slice($activities, 0, 15));
+    }
+
+    /**
+     * Return quick action links for the dashboard.
+     */
+    protected function getQuickActions(): array
+    {
+        return [
+            [
+                'key' => 'history',
+                'label' => 'Lịch sử hình thành',
+                'href' => route('admin.temple-history-timeline.list'),
+            ],
+            [
+                'key' => 'abbot',
+                'label' => 'Tiểu sử trụ trì',
+                'href' => route('admin.temple-abbot.create'),
+            ],
+            [
+                'key' => 'event',
+                'label' => 'Sự kiện & Lễ hội',
+                'href' => route('admin.temple-event.create'),
+            ],
+            [
+                'key' => 'news',
+                'label' => 'Tin tức/Bài viết',
+                'href' => route('admin.temple-news.create'),
+            ],
+            [
+                'key' => 'scripture',
+                'label' => 'Tài liệu/Kinh sách',
+                'href' => route('admin.temple-scripture.create'),
+            ],
+            [
+                'key' => 'user',
+                'label' => 'Người dùng',
+                'href' => route('admin.user.create'),
+            ],
+        ];
     }
 
     /**

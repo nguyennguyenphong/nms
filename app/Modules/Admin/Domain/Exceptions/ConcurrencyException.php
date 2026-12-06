@@ -39,7 +39,7 @@ class ConcurrencyException extends Exception
 
         return redirect()->back()
             ->withInput()
-            ->with('toast', [
+            ->with([
                 'type' => 'error',
                 'message' => $this->getMessage(),
             ]);

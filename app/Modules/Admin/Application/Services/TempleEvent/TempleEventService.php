@@ -8,11 +8,13 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryIn
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TempleEventService
@@ -144,55 +146,14 @@ class TempleEventService
                 ? (int) $dto->content_setting['sort_order']
                 : ($currentSetting['sort_order'] ?? 1);
 
-            $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($titleChanged || empty($dto->slug)) {
-                $modelInstance = TempleEventModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->title);
-                } else {
-                    $slug = Str::slug($dto->title);
-                }
-            } else {
-                $slug = $existing->getSlug();
-            }
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
 
             if (! $this->hasChanges($existing, $dto, $sortOrder, $slug)) {
                 return new UpdateResult($existing, false);
             }
 
-            $thumbnail = $existing->getThumbnail();
-            if ($dto->remove_thumbnail) {
-                if ($thumbnail) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $thumbnail = null;
-            } elseif ($dto->thumbnail !== null) {
-                if ($thumbnail && $thumbnail !== $dto->thumbnail) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $thumbnail = $dto->thumbnail;
-            }
-
-            $banner = $existing->getBanner();
-            if ($dto->remove_banner) {
-                if ($banner) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $banner = null;
-            } elseif ($dto->banner !== null) {
-                if ($banner && $banner !== $dto->banner) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $banner = $dto->banner;
-            }
+            $thumbnail = $this->resolveMediaField($existing->getThumbnail(), $dto->thumbnail, (bool) $dto->remove_thumbnail);
+            $banner = $this->resolveMediaField($existing->getBanner(), $dto->banner, (bool) $dto->remove_banner);
 
             $entity = TempleEventEntity::update(
                 id: $existing->getId(),
@@ -257,6 +218,55 @@ class TempleEventService
 
             return new UpdateResult($this->repository->findById($dto->id), true);
         });
+    }
+
+    private function resolveSlugForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): string
+    {
+        $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug($dto->slug);
+        }
+
+        if ($titleChanged || empty($dto->slug)) {
+            $modelInstance = TempleEventModel::where('id', $dto->id)->first();
+
+            return $modelInstance
+                ? generate_unique_slug($modelInstance, $dto->title)
+                : Str::slug($dto->title);
+        }
+
+        return $existing->getSlug();
+    }
+
+    private function resolveMediaField(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
+    {
+        if ($shouldRemove) {
+            $this->deletePublicStorageFile($existingPath);
+
+            return null;
+        }
+
+        if ($newPath !== null) {
+            if ($existingPath && $existingPath !== $newPath) {
+                $this->deletePublicStorageFile($existingPath);
+            }
+
+            return $newPath;
+        }
+
+        return $existingPath;
+    }
+
+    private function deletePublicStorageFile(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        $cleanPath = ltrim(str_replace('storage/', '', $path), '/');
+        Storage::disk('public')->delete($cleanPath);
     }
 
     public function delete(int $id): bool
