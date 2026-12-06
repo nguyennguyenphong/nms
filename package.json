@@ -47,6 +47,7 @@
         "@mantine/tiptap": "^9.8.3",
         "@tabler/icons-react": "^3.54.0",
         "@tanstack/react-virtual": "^3.14.31",
+        "@tinymce/tinymce-react": "^6.3.1",
         "@tiptap/core": "^3.35.1",
         "@tiptap/extension-audio": "^3.35.1",
         "@tiptap/extension-character-count": "^3.35.1",

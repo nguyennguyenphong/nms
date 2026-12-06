@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
+use App\Models\TempleInfo;
 use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -149,6 +150,8 @@ class TempleEventRequest extends BaseFormRequest
 
     private function storeRules(): array
     {
+        $contactRule = $this->hasTempleInfoContact() ? 'nullable' : 'required';
+
         return [
             'event_category_id' => 'required|integer|exists:temple_event_categories,id',
             'title' => 'required|string|min:5|max:255',
@@ -171,9 +174,9 @@ class TempleEventRequest extends BaseFormRequest
             'requires_approval' => 'nullable|boolean',
             'requires_registration' => 'nullable|boolean',
             'max_participants' => 'nullable|integer|min:1',
-            'contact_person' => 'required|string',
-            'contact_phone' => 'required|string',
-            'contact_email' => 'required|email',
+            'contact_person' => "{$contactRule}|string",
+            'contact_phone' => "{$contactRule}|string",
+            'contact_email' => "{$contactRule}|email",
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'banner' => $this->hasFile('banner') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'content_setting' => 'nullable|array',
@@ -195,6 +198,8 @@ class TempleEventRequest extends BaseFormRequest
 
     private function updateRules(): array
     {
+        $contactRule = $this->hasTempleInfoContact() ? 'nullable' : 'required';
+
         return [
             'event_category_id' => 'required|integer|exists:temple_event_categories,id',
             'title' => 'required|string|min:5|max:255',
@@ -217,9 +222,9 @@ class TempleEventRequest extends BaseFormRequest
             'requires_approval' => 'nullable|boolean',
             'requires_registration' => 'nullable|boolean',
             'max_participants' => 'nullable|integer|min:1',
-            'contact_person' => 'required|string',
-            'contact_phone' => 'required|string',
-            'contact_email' => 'required|email',
+            'contact_person' => "{$contactRule}|string",
+            'contact_phone' => "{$contactRule}|string",
+            'contact_email' => "{$contactRule}|email",
             'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'banner' => $this->hasFile('banner') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
             'remove_thumbnail' => 'nullable|boolean',
@@ -243,6 +248,8 @@ class TempleEventRequest extends BaseFormRequest
 
     private function storeMessages(): array
     {
+        $contactRule = $this->hasTempleInfoContact() ? 'nullable' : 'required';
+
         return [
             'event_category_id.required' => 'Vui lòng chọn danh mục sự kiện.',
             'event_category_id.exists' => 'Danh mục sự kiện được chọn không hợp lệ.',
@@ -278,6 +285,8 @@ class TempleEventRequest extends BaseFormRequest
 
     private function updateMessages(): array
     {
+        $contactRule = $this->hasTempleInfoContact() ? 'nullable' : 'required';
+
         return [
             'event_category_id.required' => 'Vui lòng chọn danh mục sự kiện.',
             'event_category_id.exists' => 'Danh mục sự kiện được chọn không hợp lệ.',

@@ -3,6 +3,7 @@ import { Stack } from '@mantine/core';
 import type {
     EventStatusOption,
     EventTypeOption,
+    TempleContact,
     TempleEventCategoryOption,
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
@@ -15,6 +16,7 @@ interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
+    defaultContact?: TempleContact[];
     urls: TempleEventUrls & { store: string };
 }
 
@@ -22,6 +24,7 @@ export default function TempleEventCreate({
     categories,
     eventTypes,
     eventStatuses,
+    defaultContact,
     urls,
 }: TempleEventCreateProps) {
     const { t } = useTranslation();
@@ -42,6 +45,7 @@ export default function TempleEventCreate({
                     categories={categories}
                     eventTypes={eventTypes}
                     eventStatuses={eventStatuses}
+                    defaultContact={defaultContact}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />

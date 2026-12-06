@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Application\Services\TempleEvent;
 
 use App\Models\ContentSetting;
 use App\Models\TempleEvent as TempleEventModel;
+use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
@@ -50,6 +51,8 @@ class TempleEventService
                 ? Str::slug($dto->slug)
                 : generate_unique_slug(new TempleEventModel, $dto->title);
 
+            $contact = $this->resolveContactInfo($dto);
+
             $entity = TempleEventEntity::create(
                 event_category_id: $dto->event_category_id,
                 title: $dto->title,
@@ -67,9 +70,9 @@ class TempleEventService
                 max_participants: $dto->max_participants,
                 current_participants: $dto->current_participants,
                 status: $dto->status,
-                contact_person: $dto->contact_person,
-                contact_phone: $dto->contact_phone,
-                contact_email: $dto->contact_email,
+                contact_person: $contact['contact_person'],
+                contact_phone: $contact['contact_phone'],
+                contact_email: $contact['contact_email'],
                 view_count: 0,
                 thumbnail: $dto->thumbnail,
                 banner: $dto->banner,
@@ -173,9 +176,9 @@ class TempleEventService
                 max_participants: $dto->max_participants,
                 current_participants: $dto->current_participants,
                 status: $dto->status,
-                contact_person: $dto->contact_person,
-                contact_phone: $dto->contact_phone,
-                contact_email: $dto->contact_email,
+                contact_person: $contact['contact_person'],
+                contact_phone: $contact['contact_phone'],
+                contact_email: $contact['contact_email'],
                 view_count: $dto->view_count,
                 thumbnail: $thumbnail,
                 banner: $banner,
@@ -218,6 +221,30 @@ class TempleEventService
 
             return new UpdateResult($this->repository->findById($dto->id), true);
         });
+    }
+
+    private function resolveContactInfo(TempleEventDTO $dto): array
+    {
+        $info = null;
+        $getInfo = static function () use (&$info): ?TempleInfo {
+            if ($info === null) {
+                $info = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+            }
+
+            return $info;
+        };
+
+        return [
+            'contact_person' => filled($dto->contact_person)
+                ? $dto->contact_person
+                : $getInfo()?->contact_person,
+            'contact_phone' => filled($dto->contact_phone)
+                ? $dto->contact_phone
+                : $getInfo()?->phone,
+            'contact_email' => filled($dto->contact_email)
+                ? $dto->contact_email
+                : $getInfo()?->email,
+        ];
     }
 
     private function resolveSlugForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): string

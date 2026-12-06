@@ -14,6 +14,12 @@ export interface EventTypeOption {
     label: string;
 }
 
+export interface TempleContact {
+    contact_person: string;
+    contact_phone: string;
+    contact_email: string;
+}
+
 export interface EventStatusOption {
     value: string;
     label: string;

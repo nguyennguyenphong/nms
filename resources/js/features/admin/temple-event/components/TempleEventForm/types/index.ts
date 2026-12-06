@@ -3,6 +3,7 @@ import type {
     EventStatusOption,
     TempleEvent,
     TempleEventCategoryOption,
+    TempleContact,
 } from '@/features/admin/temple-event/types';
 
 import type { InertiaFormProps } from '@inertiajs/react';
@@ -14,6 +15,7 @@ export interface TempleEventFormProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
+    defaultContact?: TempleContact[];
     indexUrl: string;
     actionUrl: string;
     deleteUrl?: string;

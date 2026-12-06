@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
+use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
@@ -107,10 +108,19 @@ class TempleEventController extends Controller
             $categories
         );
 
+        $templeInfo = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+        $contactRequired = ! $templeInfo || (blank($templeInfo->contact_person) && blank($templeInfo->phone) && blank($templeInfo->email));
+
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
             'eventTypes' => EventType::toSelectOptions(),
             'eventStatuses' => EventStatus::toSelectOptions(),
+            'defaultContact' => [
+                'contact_person' => $templeInfo?->contact_person ?? '',
+                'contact_phone' => $templeInfo?->phone ?? '',
+                'contact_email' => $templeInfo?->email ?? '',
+            ],
+            'contactRequired' => $contactRequired,
             'urls' => [
                 'index' => route('admin.temple-event.index'),
                 'store' => route('admin.temple-event.store'),

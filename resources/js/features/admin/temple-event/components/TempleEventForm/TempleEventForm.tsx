@@ -18,6 +18,7 @@ export default function TempleEventForm({
     categories,
     eventTypes,
     eventStatuses,
+    defaultContact,
     indexUrl,
     actionUrl,
     deleteUrl,

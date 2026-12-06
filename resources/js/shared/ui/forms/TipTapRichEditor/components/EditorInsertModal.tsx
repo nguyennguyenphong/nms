@@ -198,6 +198,7 @@ export default function EditorInsertModal({
 
     const handleUrlSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        e.stopPropagation();
         const cleaned = url.trim();
         if (!cleaned) {
             setError('Vui lòng nhập địa chỉ URL.');
@@ -220,6 +221,7 @@ export default function EditorInsertModal({
 
     const handleFileSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        e.stopPropagation();
         if (!onUploadFile || kind === 'link') return;
         const validationError = validateFile(file);
         if (validationError || !file) {
