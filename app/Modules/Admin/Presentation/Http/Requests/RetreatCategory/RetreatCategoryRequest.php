@@ -36,12 +36,14 @@ class RetreatCategoryRequest extends BaseFormRequest
         $categoryId = $this->isUpdateRequest() ? $this->route('id') : null;
 
         $rules = [
-            'retreat_category_name' => 'required|string|min:2|max:255',
+            'retreat_category_name' => 'required|string|min:5|max:255',
             'slug' => [
                 'nullable',
                 'string',
                 'max:255',
-                Rule::unique('retreat_categories', 'slug')->ignore($categoryId),
+                Rule::unique('retreat_categories', 'slug')
+                    ->ignore($categoryId)
+                    ->whereNull('deleted_at'),
             ],
             'display_order' => 'nullable|integer|min:1|max:9998',
             'is_active' => 'required|boolean',
@@ -59,7 +61,8 @@ class RetreatCategoryRequest extends BaseFormRequest
     {
         return [
             'retreat_category_name.required' => trans('admin.validation.required'),
-            'retreat_category_name.min' => trans('admin.validation.min2', ['min' => 2]),
+            'retreat_category_name.string' => trans('admin.validation.string'),
+            'retreat_category_name.min' => trans('admin.validation.min5', ['min' => 5]),
             'retreat_category_name.max' => trans('admin.validation.max255', ['max' => 255]),
             'slug.string' => trans('admin.validation.string'),
             'slug.max' => trans('admin.validation.max255', ['max' => 255]),
@@ -69,6 +72,7 @@ class RetreatCategoryRequest extends BaseFormRequest
             'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
             'is_active.required' => trans('admin.validation.required'),
             'is_active.boolean' => trans('admin.validation.boolean'),
+            'description.string' => trans('admin.validation.string'),
             'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
         ];
     }

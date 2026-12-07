@@ -95,7 +95,7 @@ export default function useRetreatCategoryAdditionalColumns({
                                 title={t('actions.edit')}
                                 onClick={() => onEdit(category)}
                             >
-                                <Icon name="edit" size={16} />
+                                <Icon name="pencil" size={16} />
                             </AppActionIcon>
                         </AppTooltip>
                         <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>

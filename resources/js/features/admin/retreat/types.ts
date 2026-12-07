@@ -109,7 +109,7 @@ export interface RetreatFormData {
     remove_thumbnail: boolean;
     remove_banner: boolean;
     remove_avatar: boolean;
-    version?: number;
+    version: number;
 }
 
 export interface RetreatFormProps {

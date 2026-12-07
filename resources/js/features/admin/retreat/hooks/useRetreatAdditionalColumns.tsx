@@ -149,7 +149,7 @@ export default function useRetreatAdditionalColumns({
                                 title={t('actions.edit')}
                                 onClick={() => onEdit(retreat)}
                             >
-                                <Icon name="edit" size={16} />
+                                <Icon name="pencil" size={16} />
                             </AppActionIcon>
                         </AppTooltip>
                         <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>

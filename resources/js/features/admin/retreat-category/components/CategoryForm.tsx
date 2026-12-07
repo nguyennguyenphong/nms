@@ -50,7 +50,7 @@ export default function CategoryForm({
                                 placeholder={t('retreatCategory.namePlaceholder')}
                                 required
                                 autoFocus
-                                minLength={2}
+                                minLength={5}
                                 maxLength={255}
                                 value={form.data.retreat_category_name}
                                 error={form.errors.retreat_category_name}

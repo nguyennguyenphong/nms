@@ -69,7 +69,7 @@ function MediaFieldWithPreview({
                 {...APP_DROPZONE_PRESETS.image}
                 multiple={false}
                 maxFiles={1}
-                value={mediaValue instanceof File ? mediaValue : null}
+                value={mediaValue instanceof File ? [mediaValue] : []}
                 error={error}
                 onChange={(nextValue) => {
                     const nextFile = Array.isArray(nextValue) ? (nextValue[0] ?? null) : nextValue;

@@ -29,7 +29,7 @@ export default function RetreatStats({
                 label={t('retreat.totalRetreats')}
                 value={totalRetreats}
                 color="blue"
-                icon={<Icon name="calendar" size={20} />}
+                icon={<Icon name="category" size={20} />}
                 locale={locale}
             />
             <StatCard
