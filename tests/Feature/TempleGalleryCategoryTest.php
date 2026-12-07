@@ -31,7 +31,7 @@ test('index page lists gallery categories successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Hình Ảnh Khóa Tu');
     $response->assertSee('TGC-TEST-001');
-});
+})->group('legacy-blade');
 
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.temple-gallery-category.create'));
@@ -40,7 +40,7 @@ test('create page renders successfully', function () {
     $response->assertSee('Tạo danh mục bộ sưu tập');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
     $response->assertDontSee('confirmDelete');
-});
+})->group('legacy-blade');
 
 test('store action creates root category and records audit observer', function () {
     $payload = [
@@ -79,7 +79,7 @@ test('store action creates root category and records audit observer', function (
         ->exists();
 
     expect($logExists)->toBeTrue();
-});
+})->group('legacy-blade');
 
 test('store and update action stores cover image in temple-gallery-category/cover-image directory', function () {
     Storage::fake('public');
@@ -219,7 +219,7 @@ test('update action updates updater and reflects in detail view', function () {
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee('admin_creator');
     $detailResponse->assertSee('admin_updater');
-});
+})->group('legacy-blade');
 
 test('confirmDelete page renders delete confirmation view with DELETE PERMANENT and warning alerts', function () {
     $parent = TempleGalleryCategory::create([
@@ -261,7 +261,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT 
     $response->assertSee('Album Con Thuộc Cha');
     $response->assertSee('DELETE PERMANENT');
     $response->assertSee('Xác nhận xóa danh mục');
-});
+})->group('legacy-blade');
 
 test('destroy action soft deletes category', function () {
     $cat = TempleGalleryCategory::create([

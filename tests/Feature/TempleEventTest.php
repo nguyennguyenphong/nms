@@ -47,17 +47,24 @@ test('index page lists events successfully', function () {
 
     $response = $this->get(route('admin.temple-event.index'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Khóa Tu Một Ngày An Lạc');
-    $response->assertSee('Chánh điện Chùa Long Khánh');
+    $response->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/index')
+            ->where('events.data.0.title', 'Khóa Tu Một Ngày An Lạc')
+            ->where('events.data.0.location', 'Chánh điện Chùa Long Khánh')
+        );
 });
 
 test('create page renders successfully without showing audit storage information', function () {
     $response = $this->get(route('admin.temple-event.create'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Thêm mới sự kiện và lễ hội');
-    $response->assertDontSee('Thông tin lưu trữ hệ thống');
+    $response->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/create')
+            ->missing('item')
+            ->has('categories')
+            ->has('urls.store')
+        );
 });
 
 test('store action creates a new event with a database ID and version 1', function () {
@@ -333,10 +340,12 @@ test('detail page renders event details and displays audit storage information',
 
     $response = $this->get(route('admin.temple-event.detail', $event->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Lễ Vu Lan Báo Hiếu');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee($event->id);
+    $response->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/show')
+            ->where('item.id', $event->id)
+            ->where('item.title', 'Lễ Vu Lan Báo Hiếu')
+        );
 });
 
 test('update action increments version and persists modifications', function () {
@@ -507,9 +516,8 @@ test('update action aborts when version mismatch occurs (optimistic locking)', f
         ->put(route('admin.temple-event.update', $event->id), $stalePayload);
 
     $response->assertRedirect(route('admin.temple-event.detail', $event->id));
-    $response->assertSessionHas('toast', function ($toast) {
-        return $toast['type'] === 'danger' && str_contains($toast['message'], 'phiên khác');
-    });
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 
     $event->refresh();
     expect($event->version)->toBe(3);
@@ -536,10 +544,13 @@ test('confirmDelete page renders delete confirmation view', function () {
 
     $response = $this->get(route('admin.temple-event.confirmDelete', $event->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Xác nhận xóa sự kiện');
-    $response->assertSee($event->title);
-    $response->assertSee('DELETE PERMANENT');
+    $response->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/delete')
+            ->where('item.id', $event->id)
+            ->where('item.title', $event->title)
+            ->has('urls.delete')
+        );
 });
 
 test('destroy action soft deletes the event successfully', function () {
@@ -806,11 +817,11 @@ test('event form renders preference reference modal with category details', func
 
     $response = $this->get(route('admin.temple-event.detail', $event->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Dữ liệu tham chiếu');
-    $response->assertSee('Khóa Tu Phật Giáo');
-    $response->assertSee('TEC-TEST-001');
-    $response->assertSee('data-bs-toggle="modal"', false);
+    $response->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/show')
+            ->where('categories.0.event_category_name', 'Khóa Tu Phật Giáo')
+        );
 });
 
 test('category select in event form excludes hidden categories', function () {
@@ -823,9 +834,12 @@ test('category select in event form excludes hidden categories', function () {
     ]);
 
     $responseCreate = $this->get(route('admin.temple-event.create'));
-    $responseCreate->assertStatus(200);
-    $responseCreate->assertSee('Khóa Tu Phật Giáo');
-    $responseCreate->assertDontSee('Danh Mục Đã Bị Ẩn');
+    $responseCreate->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/create')
+            ->has('categories', 1)
+            ->where('categories.0.event_category_name', 'Khóa Tu Phật Giáo')
+        );
 
     $event = TempleEvent::create([
         'event_category_id' => $this->category->id,
@@ -845,9 +859,12 @@ test('category select in event form excludes hidden categories', function () {
     ]);
 
     $responseEdit = $this->get(route('admin.temple-event.detail', $event->id));
-    $responseEdit->assertStatus(200);
-    $responseEdit->assertSee('Khóa Tu Phật Giáo');
-    $responseEdit->assertDontSee('Danh Mục Đã Bị Ẩn');
+    $responseEdit->assertStatus(200)
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-event/show')
+            ->has('categories', 1)
+            ->where('categories.0.event_category_name', 'Khóa Tu Phật Giáo')
+        );
 });
 
 test('index datatable search filters across all table columns', function () {
@@ -908,66 +925,86 @@ test('index datatable search filters across all table columns', function () {
     // 1. Search by primary ID
     $this->get(route('admin.temple-event.index', ['search' => (string) $event1->id]))
         ->assertOk()
-        ->assertSee('Đại Lễ Phật Đản Đặc Biệt')
-        ->assertDontSee('Khóa Tu Tuổi Trẻ An Lạc');
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+        );
 
     // 2. Search by title
     $this->get(route('admin.temple-event.index', ['search' => 'Phật Đản Đặc Biệt']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 3. Search by category ID / category name
     $this->get(route('admin.temple-event.index', ['search' => (string) $catSpecial->id]))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+        );
 
     $this->get(route('admin.temple-event.index', ['search' => 'Chuyên Đề Đặc Biệt']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 4. Search by location
     $this->get(route('admin.temple-event.index', ['search' => 'Quảng Trường Bồ Đề']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 5. Search by status (Vietnamese display label & raw status)
     $this->get(route('admin.temple-event.index', ['search' => 'Công khai']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     $this->get(route('admin.temple-event.index', ['search' => 'Lưu nháp']))
         ->assertOk()
-        ->assertSee((string) $event2->id)
-        ->assertDontSee((string) $event1->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event2->id)
+            ->has('events.data', 1)
+        );
 
     // 6. Search by creator username
     $this->get(route('admin.temple-event.index', ['search' => 'eventcreator']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 7. Search by updater username
     $this->get(route('admin.temple-event.index', ['search' => 'eventupdater']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 8. Search by date (15/05/2026 for start_date)
     $this->get(route('admin.temple-event.index', ['search' => '15/05/2026']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 
     // 9. Search by view_count
     $this->get(route('admin.temple-event.index', ['search' => '777']))
         ->assertOk()
-        ->assertSee((string) $event1->id)
-        ->assertDontSee((string) $event2->id);
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event1->id)
+            ->has('events.data', 1)
+        );
 });
 
 test('index datatable returns structured json response when requested via ajax or json', function () {

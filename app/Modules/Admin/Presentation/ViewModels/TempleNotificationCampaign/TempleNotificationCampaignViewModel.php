@@ -92,9 +92,9 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
                 'cancelled' => 'secondary',
                 default => 'warning',
             },
-            'created_at_formatted' => format_datetime($this->created_at),
-            'updated_at_formatted' => format_datetime($this->updated_at),
-            'scheduled_at_formatted' => format_datetime($this->scheduled_at),
+            'created_at_formatted' => formatDatetime($this->created_at),
+            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'scheduled_at_formatted' => formatDatetime($this->scheduled_at),
             'detail_url' => route('admin.temple-notification-campaign.detail', $this->id),
         ]);
     }

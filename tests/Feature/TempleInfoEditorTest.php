@@ -45,7 +45,7 @@ test('temple info form removes slug input and configures full editor for two val
         ->assertSee('data-max-image-size-bytes="10485760"', false)
         ->assertSee('data-accepted-image-types="jpg,jpeg,png,gif,webp"', false)
         ->assertSee('Tối đa 2 ảnh; mỗi ảnh không quá 10 MB', false);
-});
+})->group('legacy-blade');
 
 test('store generates internal slug and allows empty direction fields', function () {
     $this->post(route('admin.temple-info.store'), ($this->validPayload)())

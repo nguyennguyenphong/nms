@@ -219,17 +219,21 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     private function applyRelationConditions($q, string $search): void
     {
         $q->orWhereHas('category', function ($categoryQuery) use ($search): void {
-            $this->applyIdCondition($categoryQuery, trim($search, '%'));
-            $categoryQuery->orWhere('event_category_name', 'like', $search)
-                ->orWhere('slug', 'like', $search);
+            $categoryQuery->where(function ($subQuery) use ($search): void {
+                $subQuery->where('event_category_name', 'like', $search)
+                    ->orWhere('slug', 'like', $search);
+                $this->applyIdCondition($subQuery, trim($search, '%'), true);
+            });
         });
 
         foreach (['creator', 'updater'] as $relation) {
             $q->orWhereHas($relation, function ($userQuery) use ($search): void {
-                $userQuery->where('username', 'like', $search)
-                    ->orWhere('email', 'like', $search)
-                    ->orWhere('phone', 'like', $search);
-                $this->applyIdCondition($userQuery, trim($search, '%'));
+                $userQuery->where(function ($subQuery) use ($search): void {
+                    $subQuery->where('username', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search);
+                    $this->applyIdCondition($subQuery, trim($search, '%'), true);
+                });
             });
         }
     }
@@ -329,10 +333,14 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         return $pattern;
     }
 
-    private function applyIdCondition($query, string $candidate): void
+    private function applyIdCondition($query, string $candidate, bool $useOr = false): void
     {
         if (is_numeric($candidate)) {
-            $query->where('id', (int) $candidate);
+            if ($useOr) {
+                $query->orWhere('id', (int) $candidate);
+            } else {
+                $query->where('id', (int) $candidate);
+            }
         }
     }
 

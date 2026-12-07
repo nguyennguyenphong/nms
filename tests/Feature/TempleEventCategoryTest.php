@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
@@ -32,7 +33,8 @@ test('index page lists event categories successfully', function () {
             ->component('admin/temple-event-category/index')
             ->where('categories.data.0.event_category_name', 'Lễ Hội Phật Giáo')
             ->where('categories.data.0.id', $category->id)
-            ->where('categories.data.0.delete_confirmation_url', route('admin.temple-event-category.confirmDelete', $category->id))
+            ->has('urls.index')
+            ->has('urls.create')
         );
 });
 
@@ -45,18 +47,19 @@ test('index returns an Inertia response for XMLHttpRequest visits', function () 
         'version' => 1,
     ]);
 
+    $inertiaVersion = app(HandleInertiaRequests::class)->version(request()) ?? '';
+
     $response = $this->withHeaders([
         'X-Inertia' => 'true',
+        'X-Inertia-Version' => $inertiaVersion,
         'X-Requested-With' => 'XMLHttpRequest',
         'Accept' => 'text/html, application/xhtml+xml',
     ])->get(route('admin.temple-event-category.index'));
 
     $response->assertOk()
         ->assertHeader('X-Inertia', 'true')
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/temple-event-category/index')
-            ->where('categories.data.0.id', $category->id)
-        );
+        ->assertJsonPath('component', 'admin/temple-event-category/index')
+        ->assertJsonPath('props.categories.data.0.id', $category->id);
 });
 
 test('create page renders successfully', function () {
@@ -65,7 +68,7 @@ test('create page renders successfully', function () {
     $response->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/temple-event-category/create')
-            ->where('labels.create_title', 'Tạo danh mục sự kiện')
+            ->has('urls.index')
             ->has('urls.store')
         );
 });
@@ -225,9 +228,8 @@ test('update action fails with optimistic lock conflict when version is stale', 
 
     $response = $this->put(route('admin.temple-event-category.update', $category->id), $payload);
 
-    $response->assertSessionHas('toast');
-    $toast = session('toast');
-    expect($toast['type'])->toBe('danger');
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 
     $category->refresh();
     expect($category->event_category_name)->toBe('Lễ Cầu An Đầu Năm');
@@ -346,7 +348,7 @@ test('index search filters categories by their supported fields', function () {
     $cat2->saveQuietly();
 
     foreach ([
-        'TEC-FIND-AAA',
+        'khoa-tu-mua-he',
         'tu học hè',
         '15',
         'creatoruser',
@@ -396,8 +398,8 @@ test('index sorts categories by selected column and paginates results', function
     $response->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/temple-event-category/index')
-            ->where('filters.sort_by', 'slug')
-            ->where('filters.sort_dir', 'desc')
+            ->where('filters.sortBy', 'slug')
+            ->where('filters.sortDir', 'desc')
             ->where('categories.current_page', 2)
             ->where('categories.per_page', 10)
             ->where('categories.total', 11)
@@ -416,8 +418,8 @@ test('index normalizes unsupported table query parameters', function () {
 
     $response->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters.sort_by', 'display_order')
-            ->where('filters.sort_dir', 'asc')
+            ->where('filters.sortBy', 'updatedAt')
+            ->where('filters.sortDir', 'desc')
             ->where('categories.per_page', 10)
             ->where('categories.current_page', 1)
         );
@@ -441,23 +443,16 @@ test('index datatable returns structured json response when requested via ajax',
             'data' => [
                 '*' => [
                     'id',
-                    'id',
                     'slug',
                     'event_category_name',
                     'description',
                     'is_active',
-                    'is_active_label',
-                    'is_active_badge',
                     'display_order',
                     'version',
-                    'created_name',
-                    'updated_name',
                     'created_at',
                     'updated_at',
-                    'created_at_formatted',
-                    'updated_at_formatted',
-                    'detail_url',
-                    'delete_url',
+                    'creator_name',
+                    'updater_name',
                 ],
             ],
             'meta' => [
@@ -474,7 +469,7 @@ test('index datatable returns structured json response when requested via ajax',
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event-category.detail', $response->json('data.0.id')));
+    expect($response->json('data.0.slug'))->toBe('danh-muc-json');
 });
 
 test('index returns json for ajax requests without the Inertia protocol header', function () {

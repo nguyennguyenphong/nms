@@ -44,14 +44,14 @@ test('index page lists charity activities successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Chương trình phát quà từ thiện Vu Lan');
-});
+})->group('legacy-blade');
 
 test('create page displays successfully', function () {
     $response = $this->get(route('admin.charity-activity.create'));
 
     $response->assertStatus(200);
     $response->assertSee('Tạo hoạt động mới');
-});
+})->group('legacy-blade');
 
 test('store action creates a new charity activity and redirects to edit page', function () {
     $payload = [
@@ -139,7 +139,7 @@ test('edit page displays existing charity activity', function () {
     $response->assertSee('construction');
     $response->assertSee('Xây dựng');
     $response->assertSee('value="1"', false);
-});
+})->group('legacy-blade');
 
 test('update action updates charity activity and increments version', function () {
     $activity = CharityActivity::create([
@@ -350,7 +350,7 @@ test('confirmDelete page displays confirmation view', function () {
     $response->assertStatus(200);
     $response->assertSee('Xác nhận xóa hoạt động');
     $response->assertSee('Hoạt động cần xóa');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes charity activity and records activity log', function () {
     $activity = CharityActivity::create([
@@ -572,7 +572,7 @@ test('store action creates content_setting and binds properly on edit page', fun
     $editResponse->assertSee('Mô tả SEO chi tiết về chương trình');
     $editResponse->assertSee('tu thien, phat qua, chua long khanh');
     $editResponse->assertSee('value="7"', false);
-});
+})->group('legacy-blade');
 
 test('update action updates content_setting and detects changes', function () {
     $activity = CharityActivity::create([
@@ -1053,4 +1053,4 @@ test('donation fund select in charity activity form excludes hidden funds', func
     $responseDetail->assertStatus(200);
     $responseDetail->assertSee('Quỹ Hoạt Động Thiện Nguyện');
     $responseDetail->assertDontSee('Quỹ Cứu Trợ Đã Bị Ẩn');
-});
+})->group('legacy-blade');

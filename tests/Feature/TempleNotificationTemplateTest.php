@@ -51,7 +51,7 @@ test('template index and create screens render with responsive controls', functi
         ->assertSee('name="name"', false)
         ->assertSee('name="email_content"', false)
         ->assertSee('name="variables"', false);
-});
+})->group('legacy-blade');
 
 test('store creates a template, normalizes variables, generates slug, and logs activity', function () {
     $response = $this->post(
@@ -136,7 +136,7 @@ test('show and update screens persist nullable content and template status', fun
         ->and($template->variables)->toBeNull()
         ->and($template->is_active)->toBeFalse()
         ->and($template->updated_by)->toBe($this->user->id);
-});
+})->group('legacy-blade');
 
 test('updating an unchanged template reports that no data changed', function () {
     $payload = validNotificationTemplatePayload();
@@ -213,4 +213,4 @@ test('delete confirmation shows campaign references and soft deletes the templat
         ->where('model_type', TempleNotificationTemplate::class)
         ->where('record_id', $template->id)
         ->exists())->toBeTrue();
-});
+})->group('legacy-blade');

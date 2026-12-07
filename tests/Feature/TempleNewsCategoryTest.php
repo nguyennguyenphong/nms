@@ -30,7 +30,7 @@ test('index page lists news categories successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Tin Phật Sự');
     $response->assertSee('TNC-TEST-001');
-});
+})->group('legacy-blade');
 
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.temple-news-category.create'));
@@ -39,7 +39,7 @@ test('create page renders successfully', function () {
     $response->assertSee('Tạo danh mục tin tức');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
     $response->assertDontSee('confirmDelete');
-});
+})->group('legacy-blade');
 
 test('store action creates a new news category and records audit observer', function () {
     $payload = [
@@ -146,7 +146,7 @@ test('detail page renders successfully via get request', function () {
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
     $response->assertSee(route('admin.temple-news-category.confirmDelete', $category->id));
-});
+})->group('legacy-blade');
 
 test('update action modifies category and increments optimistic locking version', function () {
     $category = TempleNewsCategory::create([
@@ -261,7 +261,7 @@ test('confirm delete page displays associated news before deletion', function ()
     $response->assertSee('Bài viết tin tức phật sự đầu xuân');
     $response->assertSee('NEWS-TEST-001');
     $response->assertSee('Danh mục này đang chứa');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes category and cascades to associated news', function () {
     $category = TempleNewsCategory::create([
@@ -381,7 +381,7 @@ test('index datatable search filters across all table columns', function () {
     $this->get(route('admin.temple-news-category.index', ['search' => '%&*0']))
         ->assertOk()
         ->assertSee('Không tìm thấy dữ liệu phù hợp');
-});
+})->group('legacy-blade');
 
 test('index datatable returns structured json response when requested via ajax', function () {
     TempleNewsCategory::create([

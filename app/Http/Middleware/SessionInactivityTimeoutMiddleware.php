@@ -44,7 +44,7 @@ class SessionInactivityTimeoutMiddleware
             $request->session()->regenerateToken();
             $request->session()->put('locale', $locale);
 
-            $message = __('admin.login.session_expired');
+            $message = __('admin.messages.sessionExpired');
 
             if ($request->expectsJson()) {
                 return response()->json([

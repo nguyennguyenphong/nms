@@ -92,7 +92,7 @@ test('temple gallery domain entity methods return valid properties', function ()
     expect($entity->getTitle())->toBe('Khóa Tu Mùa Hè');
     expect($entity->getGalleryCategoryId())->toBe(3);
     expect($entity->getCategoryName())->toBe('Khóa Tu');
-    expect($entity->getEventDate()->format('d-m-Y'))->toBe('2026-07-10');
+    expect($entity->getEventDate()->format('d-m-Y'))->toBe('10-07-2026');
     expect($entity->getLocation())->toBe('Khuôn viên chùa');
     expect($entity->getPhotographer())->toBe('Phật tử Tâm Thiện');
     expect($entity->getStatus())->toBe('published');

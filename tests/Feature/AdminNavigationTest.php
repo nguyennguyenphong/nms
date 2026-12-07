@@ -10,7 +10,7 @@ it('shares the translated nested legacy navigation with admin pages', function (
             ->has('admin.navigation', 6)
             ->where('admin.navigation.0.label', 'Không gian làm việc')
             ->where('admin.navigation.0.items.0.href', route('admin.dashboard.index'))
-            ->where('admin.navigation.1.items.0.label', 'Sự kiện và Lễ hội')
+            ->where('admin.navigation.1.items.0.label', 'Sự kiện')
             ->where('admin.navigation.1.items.0.children.0.label', 'Danh sách sự kiện')
             ->where('admin.navigation.1.items.0.children.0.href', route('admin.temple-event.index'))
             ->where('admin.navigation.1.items.0.children.2.href', route('admin.temple-event-category.index'))

@@ -44,7 +44,7 @@ test('index page lists scriptures successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Kinh Trường Bộ (Digha Nikaya)');
     $response->assertSee('TS-TEST-001');
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query format=json', function () {
     TempleScripture::create([
@@ -75,7 +75,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertSee('Thêm kinh sách mới');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
     $response->assertDontSee('confirmDelete');
-});
+})->group('legacy-blade');
 
 test('store action creates a new scripture with a database ID and version 1 and records audit observer', function () {
     $payload = [
@@ -187,7 +187,7 @@ test('detail page renders successfully for existing scripture with audit', funct
     $response->assertSee('TS-TEST-002');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $scripture = TempleScripture::create([
@@ -318,7 +318,7 @@ test('confirm delete page renders delete confirmation with DELETE PERMANENT phra
     $response->assertSee('Kinh Chuẩn Bị Xóa');
     $response->assertSee('TS-TEST-006');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes scripture and records audit observer', function () {
     $scripture = TempleScripture::create([
@@ -365,4 +365,4 @@ test('category select in scripture form excludes hidden categories', function ()
     $response->assertStatus(200);
     $response->assertSee('Kinh Tạng Nikaya');
     $response->assertDontSee('Danh Mục Kinh Sách Bị Ẩn');
-});
+})->group('legacy-blade');

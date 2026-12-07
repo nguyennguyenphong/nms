@@ -50,7 +50,7 @@ test('index page lists campaigns successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Chiến dịch Vu Lan 2026');
-});
+})->group('legacy-blade');
 
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.temple-notification-campaign.create'));
@@ -65,7 +65,7 @@ test('create page renders successfully', function () {
     $response->assertSee('name="template_id"', false);
     $response->assertSee('id="campaign-channel" class="form-select" disabled x-bind:value="channel"', false);
     expect(preg_match('/<option value="none"\s+selected\b/', $response->getContent()))->toBe(1);
-});
+})->group('legacy-blade');
 
 test('store derives the campaign channel from its selected template', function () {
     $smsTemplate = TempleNotificationTemplate::create([
@@ -163,7 +163,7 @@ test('store requires campaign description and limits sanitized content to three 
         ->assertSee('Nội dung chiến dịch.')
         ->assertDontSee('onerror')
         ->assertDontSee('<script');
-});
+})->group('legacy-blade');
 
 test('campaign details are read-only and show reference data with a back button', function () {
     $campaign = TempleNotificationCampaign::create([
@@ -196,7 +196,7 @@ test('campaign details are read-only and show reference data with a back button'
         ->assertNotFound();
 
     expect($campaign->fresh()->title)->toBe('Chiến dịch Khóa Tu Mùa Hè');
-});
+})->group('legacy-blade');
 
 test('store requires a template and schedule data when scheduled', function () {
     $response = $this->post(route('admin.temple-notification-campaign.store'), [
@@ -535,7 +535,7 @@ test('store rejects a soft-deleted template', function () {
     ]);
 
     $response->assertSessionHasErrors(['template_id']);
-});
+})->group('legacy-blade');
 
 test('store rejects inactive templates', function () {
     $this->template->update(['is_active' => false]);

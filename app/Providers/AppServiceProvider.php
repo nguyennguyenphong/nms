@@ -36,10 +36,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Standard website date & time directives
         Blade::directive('datetime', function ($expression) {
-            return "<?php echo format_datetime($expression); ?>";
+            return "<?php echo formatDatetime($expression); ?>";
         });
         Blade::directive('date', function ($expression) {
-            return "<?php echo format_date($expression); ?>";
+            return "<?php echo formatDate($expression); ?>";
         });
 
         // Auto-generate empty slugs globally for all Eloquent models

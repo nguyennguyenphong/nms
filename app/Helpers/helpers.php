@@ -50,7 +50,7 @@ if (! function_exists('generateSlug')) {
     }
 }
 
-if (! function_exists('format_datetime')) {
+if (! function_exists('formatDatetime')) {
     /**
      * Format any date-time value to the standard website datetime format (dd-mm-yyyy HH:mm).
      */
@@ -60,7 +60,7 @@ if (! function_exists('format_datetime')) {
     }
 }
 
-if (! function_exists('format_date')) {
+if (! function_exists('formatDate')) {
     /**
      * Format any date value to the standard website date format (dd-mm-yyyy).
      */

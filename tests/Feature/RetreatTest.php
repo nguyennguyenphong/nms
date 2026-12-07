@@ -41,7 +41,7 @@ test('index page lists retreats successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu An Lạc Tháng 10');
     $response->assertSee((string) $retreat->id);
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     TempleRetreat::create([
@@ -104,7 +104,7 @@ test('create page renders successfully with categories', function () {
     $response->assertStatus(200);
     $response->assertSee('Thêm khóa tu mới');
     $response->assertSee('Khóa Tu Học Đạo');
-});
+})->group('legacy-blade');
 
 test('store action creates a new retreat', function () {
     $payload = [
@@ -216,7 +216,7 @@ test('detail page renders successfully for existing retreat', function () {
     $response->assertSee('Khóa Tu Chi Tiết');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee($this->user->username);
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $start = now()->addDays(3)->setSecond(0);
@@ -364,7 +364,7 @@ test('confirmDelete page renders successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu Xác Nhận Xóa');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('destroy action soft-deletes retreat safely', function () {
     $retreat = TempleRetreat::create([

@@ -28,7 +28,7 @@ test('index page lists scripture categories successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Kinh Tạng Nikaya');
     $response->assertSee('TSC-TEST-001');
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query format=json', function () {
     TempleScriptureCategory::create([
@@ -58,7 +58,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertSee('Tạo danh mục kinh sách');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
     $response->assertDontSee('confirmDelete');
-});
+})->group('legacy-blade');
 
 test('store action creates a new scripture category and records audit observer', function () {
     $payload = [
@@ -164,7 +164,7 @@ test('detail page renders successfully via get request', function () {
     $response->assertSee('TSC-TEST-002');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
-});
+})->group('legacy-blade');
 
 test('update action modifies category and records audit observer', function () {
     $category = TempleScriptureCategory::create([
@@ -285,7 +285,7 @@ test('confirm delete page renders successfully with confirmation warning', funct
     $response->assertSee('Kinh Tiểu Bộ');
     $response->assertSee('TSC-TEST-006');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes category and unlinks child categories and records audit observer', function () {
     $category = TempleScriptureCategory::create([

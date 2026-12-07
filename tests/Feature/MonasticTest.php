@@ -55,7 +55,7 @@ test('admin monastic index and create screens render and edit route resolves its
     $monastic = ($this->createMonastic)();
     $this->get(route('admin.monastic.detail', $monastic->id))->assertOk()
         ->assertSee('Cập nhật thông tin tăng ni');
-});
+})->group('legacy-blade');
 
 test('store validates and saves monastic profile and avatar', function () {
     $this->post(route('admin.monastic.store'), ($this->validPayload)())
@@ -169,7 +169,7 @@ test('public directory shows only published monastics currently residing at the 
         ->assertSee('Đang cư trú')
         ->assertDontSee('Đã chuyển đi')
         ->assertDontSee('Chưa công khai');
-});
+})->group('legacy-blade');
 
 test('admin list search and pagination use validated query values', function () {
     ($this->createMonastic)(['dharma_name' => 'Thích Tịnh Không']);
@@ -189,7 +189,7 @@ test('admin list search and pagination use validated query values', function () 
         'per_page' => '999999',
         'sort_by' => 'unknown_column',
     ]))->assertOk();
-});
+})->group('legacy-blade');
 
 test('admin monastic datatable returns the shared JSON payload with filtered totals', function () {
     $matched = ($this->createMonastic)(['dharma_name' => 'Thích Tịnh Không']);
@@ -272,7 +272,7 @@ test('delete confirmation requires the explicit archive phrase and deletion soft
 
     expect(Monastic::query()->find($monastic->id))->toBeNull()
         ->and(Monastic::withTrashed()->find($monastic->id))->not->toBeNull();
-});
+})->group('legacy-blade');
 
 test('selecting a replacement avatar takes precedence over the remove flag', function () {
     $oldPath = UploadedFile::fake()->image('current.jpg', 240, 240)->store('monastics', 'public');
@@ -374,4 +374,4 @@ test('datatable search and public view support extended monastic fields and fact
         ->assertSee('Tổ Sư Ấn Quang')
         ->assertSee('Cao đẳng Phật học')
         ->assertSee('Năm 2014');
-});
+})->group('legacy-blade');

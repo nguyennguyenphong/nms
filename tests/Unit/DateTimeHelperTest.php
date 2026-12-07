@@ -51,8 +51,8 @@ class DateTimeHelperTest extends TestCase
 
     public function test_global_helper_functions(): void
     {
-        $this->assertSame('25-10-2026 14:30', format_datetime('2026-10-25 14:30:00'));
-        $this->assertSame('25-10-2026', format_date('2026-10-25 14:30:00'));
+        $this->assertSame('25-10-2026 14:30', formatDatetime('2026-10-25 14:30:00'));
+        $this->assertSame('25-10-2026', formatDate('2026-10-25 14:30:00'));
         $this->assertSame('14:30', formatTime('2026-10-25 14:30:00'));
         $this->assertNotEmpty(currentDatetime());
         $this->assertMatchesRegularExpression('/^\d{2}\-\d{2}\-\d{4}\s\d{2}:\d{2}$/', currentDatetime());

@@ -106,8 +106,8 @@ class TempleScriptureViewModel implements JsonSerializable
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'created_at_formatted' => format_datetime($this->created_at),
-            'updated_at_formatted' => format_datetime($this->updated_at),
+            'created_at_formatted' => formatDatetime($this->created_at),
+            'updated_at_formatted' => formatDatetime($this->updated_at),
             'detail_url' => $this->id ? route('admin.temple-scripture.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-scripture.delete', $this->id) : null,
         ];

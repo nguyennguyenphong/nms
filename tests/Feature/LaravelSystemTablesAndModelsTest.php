@@ -207,6 +207,7 @@ test('JobBatch model can be created and provides status helper methods', functio
     $batchId = (string) Str::uuid();
 
     $batch = JobBatch::create([
+        'id' => $batchId,
         'name' => 'Import Batch',
         'total_jobs' => 10,
         'pending_jobs' => 10,
@@ -254,7 +255,11 @@ test('FailedJob model can be created and queried', function () {
 });
 
 test('application jobs support Bus::batch dispatching into job_batches table', function () {
-    config(['queue.default' => 'database']);
+    config([
+        'queue.default' => 'database',
+        'queue.connections.database.connection' => config('database.default'),
+        'queue.batching.database' => config('database.default'),
+    ]);
 
     $batch = Bus::batch([
         new LogActivityJob(['action' => 'batch_test_1']),

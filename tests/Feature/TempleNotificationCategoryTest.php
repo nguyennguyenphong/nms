@@ -54,7 +54,7 @@ test('confirm delete page previews campaigns and child categories', function () 
         ->assertSee('Danh mục con')
         ->assertSee('chiến dịch thông báo')
         ->assertSee('danh mục cha');
-});
+})->group('legacy-blade');
 
 test('create and edit forms offer only eligible parent categories', function () {
     $root = TempleNotificationCategory::create([
@@ -105,7 +105,7 @@ test('create and edit forms offer only eligible parent categories', function () 
         ->assertViewHas('parentCategories', function ($categories) use ($otherRoot) {
             return collect($categories)->pluck('id')->all() === [$otherRoot->id];
         });
-});
+})->group('legacy-blade');
 
 test('category forms render the shared Bootstrap icon picker with common icons', function () {
     $response = $this->get(route('admin.temple-notification-category.create'));
@@ -118,7 +118,7 @@ test('category forms render the shared Bootstrap icon picker with common icons',
         ->assertSee('WhatsApp');
 
     expect($response->getContent())->toContain('&quot;maxOptions&quot;:null');
-});
+})->group('legacy-blade');
 
 test('delete soft deletes category campaigns and detaches child categories', function () {
     $category = TempleNotificationCategory::create([

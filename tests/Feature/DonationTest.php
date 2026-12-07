@@ -36,7 +36,7 @@ test('index page lists donations successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Nguyễn Văn A');
-});
+})->group('legacy-blade');
 
 test('create page renders successfully without showing audit storage information', function () {
     $response = $this->get(route('admin.donation.create'));
@@ -44,7 +44,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertStatus(200);
     $response->assertSee('Ghi nhận công đức cúng dường');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
-});
+})->group('legacy-blade');
 
 test('store action creates a new donation and records activity log', function () {
     $payload = [
@@ -297,7 +297,7 @@ test('detail page renders successfully with donation information', function () {
     $response->assertStatus(200);
     $response->assertSee('Nguyễn Thị Cúc');
     $response->assertSee('DON-DETAIL-001');
-});
+})->group('legacy-blade');
 
 test('index datatable returns structured json response when requested via ajax or format query', function () {
     Donation::create([

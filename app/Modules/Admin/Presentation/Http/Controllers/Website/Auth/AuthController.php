@@ -25,10 +25,8 @@ class AuthController extends Controller
             if (auth()->guard('admin')->check()) {
                 $this->authService->logout();
             }
-            session()->with([
-                'type' => 'warning',
-                'message' => __('admin.messages.sessionExpired'),
-            ]);
+            session()->flash('type', 'warning');
+            session()->flash('message', __('admin.messages.sessionExpired'));
         }
 
         if (auth()->guard('admin')->check()) {

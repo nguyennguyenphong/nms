@@ -29,7 +29,7 @@ test('index page lists dharma voice categories successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Kinh Trung Bộ');
     $response->assertSee('DVC-TEST-001');
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     DharmaVoiceCategory::create([
@@ -76,7 +76,7 @@ test('create page renders successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Danh mục pháp âm');
-});
+})->group('legacy-blade');
 
 test('store action creates a new dharma voice category', function () {
     $payload = [
@@ -202,7 +202,7 @@ test('detail page renders successfully for existing dharma voice category', func
     $response->assertSee('Khóa Niệm Phật');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee($this->user->username);
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $category = DharmaVoiceCategory::create([
@@ -317,7 +317,7 @@ test('confirm delete page renders preview of child dharma voices', function () {
     $response->assertSee('Danh Mục Có Bài Giảng');
     $response->assertSee('Bài Giảng Thuộc Danh Mục');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes category and cascades to child voices', function () {
     $category = DharmaVoiceCategory::create([

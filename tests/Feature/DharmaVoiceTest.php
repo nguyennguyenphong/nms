@@ -47,7 +47,7 @@ test('index page lists dharma voices successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Bài Giảng Về Vô Thường');
     $response->assertSee('DV-LIST-001');
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     DharmaVoice::create([
@@ -109,7 +109,7 @@ test('create page renders successfully without audit sections', function () {
     $response->assertSee('Thêm bài giảng pháp âm mới');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('data-editor-mode="basic"', false);
-});
+})->group('legacy-blade');
 
 test('store action creates a new dharma voice with a database ID and slug', function () {
     $payload = [
@@ -224,7 +224,7 @@ test('detail page renders successfully for existing dharma voice with audit info
     $response->assertSee('DV-DETAIL-001');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee($this->user->username);
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $voice = DharmaVoice::create([
@@ -346,7 +346,7 @@ test('confirm delete page renders delete confirmation with DELETE PERMANENT', fu
     $response->assertStatus(200);
     $response->assertSee('Bài Giảng Sắp Bị Xóa');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('delete action soft deletes voice', function () {
     $voice = DharmaVoice::create([
@@ -430,7 +430,7 @@ test('category select in dharma voice form excludes hidden categories', function
     $responseEdit->assertStatus(200);
     $responseEdit->assertSee('Kinh Nikaya');
     $responseEdit->assertDontSee('Danh Mục Pháp Âm Đã Bị Ẩn');
-});
+})->group('legacy-blade');
 
 test('store action supports custom monastic speaker name when monastic has no account', function () {
     $payload = [
@@ -513,7 +513,7 @@ test('create page renders monastic account selection radio options with default 
     $response->assertSee("hasAccount: '0'", false);
     $response->assertSee('name="monastic_name"', false);
     $response->assertSee('name="has_account"', false);
-});
+})->group('legacy-blade');
 
 test('create page renders empty monastics warning message when no monastic exists', function () {
     // Delete any monastic records to ensure empty state
@@ -523,7 +523,7 @@ test('create page renders empty monastics warning message when no monastic exist
 
     $response->assertStatus(200);
     $response->assertSee('Không có tài khoản tăng đoàn', false);
-});
+})->group('legacy-blade');
 
 test('create page renders monastic options when monastics exist in database', function () {
     $monastic = Monastic::create([
@@ -540,7 +540,7 @@ test('create page renders monastic options when monastics exist in database', fu
     $response->assertStatus(200);
     $response->assertSee('Thích Thiện Nhã');
     $response->assertSee((string) $monastic->id);
-});
+})->group('legacy-blade');
 
 test('update action replaces uploaded media_file with new uploaded media_file', function () {
     Storage::fake('public');
@@ -602,4 +602,4 @@ test('store action creates dharma voice without media_url or media_file', functi
     // Verify detail page loads without TypeError
     $detailResponse = $this->get(route('admin.dharma-voice.detail', $voice->id));
     $detailResponse->assertStatus(200);
-});
+})->group('legacy-blade');

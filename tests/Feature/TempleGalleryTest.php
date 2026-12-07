@@ -41,7 +41,7 @@ test('gallery index page lists galleries correctly', function () {
     $response->assertStatus(200);
     $response->assertSee('Đại Lễ Phật Đản PL.2570');
     $response->assertSee('TGL-INDEX-001');
-});
+})->group('legacy-blade');
 
 test('gallery create page loads active categories', function () {
     $response = $this->get(route('admin.temple-gallery.create'));
@@ -49,7 +49,7 @@ test('gallery create page loads active categories', function () {
     $response->assertStatus(200);
     $response->assertSee('Tạo bộ sưu tập hình ảnh');
     $response->assertSee('Lễ Hội Phật Giáo');
-});
+})->group('legacy-blade');
 
 test('gallery store action creates gallery with a unique slug and database ID', function () {
     $payload = [
@@ -93,7 +93,7 @@ test('gallery store action creates gallery with a unique slug and database ID', 
         ->exists();
 
     expect($logExists)->toBeTrue();
-});
+})->group('legacy-blade');
 
 test('gallery update checks optimistic locking version', function () {
     $admin1 = User::factory()->create(['username' => 'photographer_creator']);
@@ -144,7 +144,7 @@ test('gallery update checks optimistic locking version', function () {
     $detailResponse->assertStatus(200);
     $detailResponse->assertSee('photographer_creator');
     $detailResponse->assertSee('editor_updater');
-});
+})->group('legacy-blade');
 
 test('gallery form renders preference reference modal with category details', function () {
     $gallery = TempleGallery::create([
@@ -163,7 +163,7 @@ test('gallery form renders preference reference modal with category details', fu
     $response->assertSee('Dữ liệu tham chiếu');
     $response->assertSee($this->category->gallery_category_name);
     $response->assertSee('data-bs-toggle="modal"', false);
-});
+})->group('legacy-blade');
 
 test('gallery confirmDelete page renders delete confirmation view', function () {
     $gallery = TempleGallery::create([
@@ -182,7 +182,7 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
     $response->assertSee('Xác nhận xóa bộ sưu tập');
     $response->assertSee($gallery->title);
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('gallery destroy action soft deletes the gallery', function () {
     $gallery = TempleGallery::create([

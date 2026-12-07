@@ -40,7 +40,7 @@ test('index page lists news successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Đại Lễ Vu Lan Báo Hiếu PL.2568');
-});
+})->group('legacy-blade');
 
 test('index datatable returns structured json response when requested via ajax or query format=json', function () {
     TempleNews::create([
@@ -73,7 +73,7 @@ test('create page renders successfully without showing audit storage information
     $response->assertStatus(200);
     $response->assertSee('Đăng bài viết tin tức mới');
     $response->assertDontSee('Thông tin lưu trữ hệ thống');
-});
+})->group('legacy-blade');
 
 test('store action creates a new news article with a database ID and version 1', function () {
     $payload = [
@@ -216,7 +216,7 @@ test('detail page renders successfully for existing news article with audit', fu
     $response->assertStatus(200);
     $response->assertSee('Ý Nghĩa Ngày Rằm Tháng Giêng');
     $response->assertSee('Thông tin lưu trữ hệ thống');
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $news = TempleNews::create([
@@ -442,7 +442,7 @@ test('confirmDelete page renders delete confirmation view with DELETE PERMANENT'
     $response->assertStatus(200);
     $response->assertSee('DELETE PERMANENT');
     $response->assertSee('Bài Viết Chuẩn Bị Xóa');
-});
+})->group('legacy-blade');
 
 test('destroy action soft deletes the news article successfully', function () {
     $news = TempleNews::create([
@@ -476,7 +476,7 @@ test('category select in news form excludes hidden categories', function () {
     $response->assertStatus(200);
     $response->assertSee('Tin Tức Phật Sự');
     $response->assertDontSee('Danh Mục Đã Ẩn');
-});
+})->group('legacy-blade');
 
 test('store action validates video_url must be a valid url', function () {
     $payload = [

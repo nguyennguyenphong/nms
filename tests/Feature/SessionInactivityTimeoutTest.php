@@ -28,8 +28,7 @@ test('admin user with recent activity can access protected admin dashboard', fun
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/dashboard/index')
             ->has('dashboard')
-            ->has('recentNews')
-            ->has('recentActivities')
+            ->has('dashboard.totalNews')
         );
 });
 
@@ -46,7 +45,7 @@ test('admin user is automatically logged out and redirected to login when inacti
     $response->assertRedirect(route('admin.auth.login'));
     $response->assertSessionHas('toast', function ($toast) {
         return $toast['type'] === 'warning'
-            && str_contains($toast['message'], 'hết hạn do không có thao tác');
+            && str_contains($toast['message'], 'hết hạn');
     });
 
     // Ensure user was logged out
@@ -78,9 +77,9 @@ test('buddhist user is exempt from inactivity timeout and remains logged in', fu
     // Set last activity to 2000 seconds ago (far past timeout)
     $response = $this->actingAs($buddhistUser, 'web')
         ->withSession(['admin_last_activity_time' => time() - 2000])
-        ->get(route('home.index'));
+        ->post(route('lang.switch'), ['locale' => 'vi']);
 
-    $response->assertStatus(200);
+    $response->assertRedirect();
     // User must still be authenticated
     $this->assertTrue(auth()->guard('web')->check());
 });
@@ -92,9 +91,9 @@ test('client user is exempt from inactivity timeout and remains logged in', func
 
     $response = $this->actingAs($clientUser, 'web')
         ->withSession(['admin_last_activity_time' => time() - 2000])
-        ->get(route('home.index'));
+        ->post(route('lang.switch'), ['locale' => 'vi']);
 
-    $response->assertStatus(200);
+    $response->assertRedirect();
     $this->assertTrue(auth()->guard('web')->check());
 });
 
@@ -114,8 +113,6 @@ test('login page displays timeout toast when accessed with timeout param', funct
     $response = $this->get(route('admin.auth.login', ['timeout' => 1]));
 
     $response->assertStatus(200);
-    $response->assertSessionHas('toast', function ($toast) {
-        return $toast['type'] === 'warning'
-            && str_contains($toast['message'], 'hết hạn');
-    });
+    $response->assertSessionHas('type', 'warning');
+    $response->assertSessionHas('message', __('admin.messages.sessionExpired'));
 });

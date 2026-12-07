@@ -27,14 +27,14 @@ test('index page lists donation funds successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Quỹ Xây Chánh Điện');
-});
+})->group('legacy-blade');
 
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.donation-fund.create'));
 
     $response->assertStatus(200);
     $response->assertSee('Tạo mới quỹ cúng dường');
-});
+})->group('legacy-blade');
 
 test('store action creates a new donation fund and records activity log', function () {
     $payload = [
@@ -87,7 +87,7 @@ test('detail page renders successfully', function () {
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee('Xóa');
     $response->assertSee(route('admin.donation-fund.confirmDelete', $fund->id));
-});
+})->group('legacy-blade');
 
 test('update action updates donation fund and records activity log', function () {
     $fund = DonationFund::create([
@@ -229,7 +229,7 @@ test('confirm delete page renders preview of fund and related donations', functi
     $response->assertStatus(200);
     $response->assertSee('Quỹ Sắp Xóa');
     $response->assertSee('Phật Tử Nguyễn Văn A');
-});
+})->group('legacy-blade');
 
 test('destroy action soft deletes donation fund and records activity log', function () {
     $fund = DonationFund::create([

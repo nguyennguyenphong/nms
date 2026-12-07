@@ -47,8 +47,8 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
         };
         $this->status_label = $this->is_active ? 'Đang hoạt động' : 'Tạm ngưng';
         $this->status_badge = $this->is_active ? 'success' : 'secondary';
-        $this->created_at_formatted = format_datetime($this->created_at);
-        $this->updated_at_formatted = format_datetime($this->updated_at);
+        $this->created_at_formatted = formatDatetime($this->created_at);
+        $this->updated_at_formatted = formatDatetime($this->updated_at);
     }
 
     public static function fromEntity($entity): self

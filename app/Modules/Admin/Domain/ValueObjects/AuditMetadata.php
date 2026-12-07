@@ -27,9 +27,9 @@ final readonly class AuditMetadata
             : $createdBy;
 
         return new self(
-            deletedAt: $attributes['deleted_at'] instanceof Carbon ? $attributes['deleted_at'] : null,
-            createdAt: $attributes['created_at'] instanceof Carbon ? $attributes['created_at'] : null,
-            updatedAt: $attributes['updated_at'] instanceof Carbon ? $attributes['updated_at'] : null,
+            deletedAt: ($attributes['deleted_at'] ?? null) instanceof Carbon ? $attributes['deleted_at'] : null,
+            createdAt: ($attributes['created_at'] ?? null) instanceof Carbon ? $attributes['created_at'] : null,
+            updatedAt: ($attributes['updated_at'] ?? null) instanceof Carbon ? $attributes['updated_at'] : null,
             createdBy: $createdBy,
             updatedBy: $updatedBy,
         );

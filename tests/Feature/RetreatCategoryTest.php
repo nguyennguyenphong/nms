@@ -28,7 +28,7 @@ test('index page lists retreat categories successfully', function () {
     $response->assertStatus(200);
     $response->assertSee('Khóa Tu Mùa Hè');
     $response->assertSee('RC-TEST-001');
-});
+})->group('legacy-blade');
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     RetreatCategory::create([
@@ -75,7 +75,7 @@ test('create page renders successfully', function () {
 
     $response->assertStatus(200);
     $response->assertSee('Danh mục khóa tu');
-});
+})->group('legacy-blade');
 
 test('store action creates a new retreat category', function () {
     $payload = [
@@ -114,7 +114,7 @@ test('detail page renders successfully for existing retreat category', function 
     $response->assertSee('Khóa Tu Bát Quan Trai');
     $response->assertSee('Thông tin lưu trữ hệ thống');
     $response->assertSee($this->user->username);
-});
+})->group('legacy-blade');
 
 test('update action detects unchanged data and returns info toast', function () {
     $category = RetreatCategory::create([
@@ -227,7 +227,7 @@ test('confirmDelete page displays cascade warnings when retreat category contain
     $response->assertSee('Danh mục đang chứa khóa tu!');
     $response->assertSee('Khóa Tu Mùa Thu 2026');
     $response->assertSee('DELETE PERMANENT');
-});
+})->group('legacy-blade');
 
 test('destroy action soft-deletes retreat category and cascades to child retreats', function () {
     $category = RetreatCategory::create([

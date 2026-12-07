@@ -10,7 +10,7 @@ class RetreatCategory
 
     private string $retreat_category_name;
 
-    private int $display_order;
+    private ?int $display_order;
 
     private bool $is_active;
 
@@ -35,7 +35,7 @@ class RetreatCategory
     public function __construct(
         int $id,
         string $retreat_category_name,
-        int $display_order,
+        ?int $display_order,
         bool $is_active,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -123,7 +123,7 @@ class RetreatCategory
         return $this->retreat_category_name;
     }
 
-    public function getDisplayOrder(): int
+    public function getDisplayOrder(): ?int
     {
         return $this->display_order;
     }
