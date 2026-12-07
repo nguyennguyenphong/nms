@@ -3,6 +3,7 @@
 return [
     'index' => 'Index',
     'eventName' => 'Event Name',
+    'eventCategory' => 'Event Category',
     'slug' => 'Slug',
     'eventType' => 'Event Type',
     'description' => 'Description',

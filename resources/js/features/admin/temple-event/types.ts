@@ -28,6 +28,8 @@ export interface EventStatusOption {
 export interface TempleEvent {
     id: number;
     event_category_id: number | null;
+    category_name: string | null;
+    category_url: string | null;
     title: string;
     slug: string | null;
     event_type: string | null;

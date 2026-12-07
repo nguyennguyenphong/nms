@@ -7,7 +7,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 function TempleEventShow({ item, categories, eventTypes, eventStatuses, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.showEventTitle", { name: item.title }),
+		title: t("layout.sidebar.showEventTitle", { name: item.title }),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
@@ -35,4 +35,4 @@ function TempleEventShow({ item, categories, eventTypes, eventStatuses, urls }) 
 }
 export { TempleEventShow as default };
 
-//# sourceMappingURL=show-uBRM_QU9.js.map
+//# sourceMappingURL=show-YgwQdrvp.js.map

@@ -15,7 +15,7 @@ export default function EventCategoryCreate({
 }: EventCategoryCreateProps) {
     const { t } = useTranslation();
     return (
-        <AdminLayout title={t("layout.sidebar.createeventCategories")}>
+        <AdminLayout title={t("layout.sidebar.createEventCategories")}>
             <Stack gap="md">
                 <PageHeader
                     title={t("pageHeader.templeEventCategoryCreateTitle")}

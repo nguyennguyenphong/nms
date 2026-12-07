@@ -189,7 +189,7 @@ export interface AdminTranslations {
             eventsCreate: string;
             showEventTitle: string;
             eventCategories: string;
-            createeventCategories: string;
+            createEventCategories: string;
             showEventCategoryTitle: string;
             retreatsTitle: string;
             retreatsList: string;
@@ -468,6 +468,7 @@ export interface AdminTranslations {
     templeEvent: {
         index: string;
         eventName: string;
+        eventCategory: string;
         slug: string;
         eventType: string;
         description: string;

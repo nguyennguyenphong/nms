@@ -1,5 +1,5 @@
-import { router, usePage } from "@inertiajs/react";
-import { Group, SimpleGrid, Stack } from "@mantine/core";
+import { Link, router, usePage } from "@inertiajs/react";
+import { Anchor, Group, SimpleGrid, Stack } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { t as DataTable } from "./DataTable-IKwUrW-R.js";
 import { c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-vm2HBr4h.js";
@@ -13,6 +13,20 @@ import { t as AppButton } from "./AppButton-BB_1XIsg.js";
 function useEventAdditionalColumns() {
 	const { t } = useTranslation();
 	return [
+		{
+			accessor: "category_name",
+			title: t("templeEvent.eventCategory"),
+			sortable: false,
+			toggleable: true,
+			render: (event) => event.category_name && event.category_url ? /* @__PURE__ */ jsx(Anchor, {
+				component: Link,
+				href: event.category_url,
+				size: "sm",
+				fw: 500,
+				onClick: (e) => e.stopPropagation(),
+				children: event.category_name
+			}) : event.category_name || "—"
+		},
 		{
 			accessor: "slug",
 			title: t("templeEvent.slug"),
@@ -537,4 +551,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-CddSCgsI.js.map
+//# sourceMappingURL=temple-event-CPQ9EE2n.js.map

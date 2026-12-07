@@ -1,5 +1,5 @@
-import { Group } from '@mantine/core';
-import { router } from '@inertiajs/react';
+import { Anchor, Group } from '@mantine/core';
+import { Link, router } from '@inertiajs/react';
 
 import type { TempleEvent } from '@/features/admin/temple-event/types';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
@@ -12,6 +12,26 @@ import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent>[] {
     const { t } = useTranslation();
     return [
+        {
+            accessor: 'category_name',
+            title: t("templeEvent.eventCategory"),
+            sortable: false,
+            toggleable: true,
+            render: (event) =>
+                event.category_name && event.category_url ? (
+                    <Anchor
+                        component={Link}
+                        href={event.category_url}
+                        size="sm"
+                        fw={500}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {event.category_name}
+                    </Anchor>
+                ) : (
+                    event.category_name || '—'
+                ),
+        },
         {
             accessor: 'slug',
             title: t("templeEvent.slug"),

@@ -24,7 +24,7 @@ return [
         'eventsCreate' => 'Tạo sự kiện',
         'showEventTitle' => 'Sự kiện: :name',
         'eventCategories' => 'Danh mục sự kiện',
-        'createeventCategories' => 'Tạo danh mục sự kiện',
+        'createEventCategories' => 'Tạo danh mục sự kiện',
         'showEventCategoryTitle' => 'Danh mục sự kiện: :name',
         'retreatsTitle' => 'Khóa tu',
         'retreatsList' => 'Danh sách khóa tu',

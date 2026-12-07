@@ -24,7 +24,7 @@ return [
         'eventsCreate' => 'Create Event',
         'showEventTitle' => 'Event: :name',
         'eventCategories' => 'Event Categories',
-        'createeventCategories' => 'Create Event Category',
+        'createEventCategories' => 'Create Event Category',
         'showEventCategoryTitle' => 'Event Category: :name',
         'retreatsTitle' => 'Retreats',
         'retreatsList' => 'Retreat List',

@@ -3,6 +3,7 @@
 return [
     'index' => '序号',
     'eventName' => '活动名称',
+    'eventCategory' => '活动分类',
     'slug' => '别名 (Slug)',
     'eventType' => '活动类型',
     'description' => '描述',

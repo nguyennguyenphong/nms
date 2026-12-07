@@ -30,7 +30,7 @@ export default function TempleEventShow({
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={t("layout.showEventTitle", { name: item.title })}>
+        <AdminLayout title={t("layout.sidebar.showEventTitle", { name: item.title })}>
             <Stack gap="md">
                 <PageHeader
                     title={t("pageHeader.templeEventTitle", { name: item.title })}

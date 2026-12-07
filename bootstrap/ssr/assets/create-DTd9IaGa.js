@@ -7,7 +7,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 function EventCategoryCreate({ urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.sidebar.createeventCategories"),
+		title: t("layout.sidebar.createEventCategories"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
@@ -30,4 +30,4 @@ function EventCategoryCreate({ urls }) {
 }
 export { EventCategoryCreate as default };
 
-//# sourceMappingURL=create-BsuYzajM.js.map
+//# sourceMappingURL=create-DTd9IaGa.js.map
