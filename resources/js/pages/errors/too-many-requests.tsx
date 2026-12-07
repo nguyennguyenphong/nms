@@ -1,48 +1,62 @@
-import { Head } from '@inertiajs/react';
-import { Container, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core';
-import { IconArrowLeft, IconClockExclamation } from '@tabler/icons-react';
-import { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { IconClockExclamation, IconRefresh } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
 
+import ErrorPageLayout, { type BaseErrorPageProps } from '@/features/errors/components/ErrorPageLayout';
+import { useTranslation } from '@/shared/i18n';
 import AppButton from '@/shared/ui/actions/AppButton';
 
-interface TooManyRequestsPageProps {
+interface TooManyRequestsPageProps extends BaseErrorPageProps {
     retryAfter: number;
 }
 
-export default function TooManyRequestsPage({ retryAfter }: TooManyRequestsPageProps) {
-    const [loading, setLoading] = useState(false);
+export default function TooManyRequestsPage({
+    retryAfter,
+    ...props
+}: TooManyRequestsPageProps) {
+    const { t } = useTranslation();
+    const [remainingSeconds, setRemainingSeconds] = useState(
+        Math.max(0, Number.isFinite(retryAfter) ? retryAfter : 60),
+    );
+    const [retrying, setRetrying] = useState(false);
+
+    useEffect(() => {
+        if (remainingSeconds <= 0) {
+            return undefined;
+        }
+
+        const timer = window.setInterval(() => {
+            setRemainingSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
+
+        return () => window.clearInterval(timer);
+    }, [remainingSeconds]);
 
     return (
-        <>
-            <Head title="Quá nhiều yêu cầu" />
-
-            <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-                <Container size="sm" className="w-full">
-                    <Paper withBorder radius="xl" p={{ base: 'lg', sm: 'xl' }} shadow="sm">
-                        <Stack align="center" gap="md" ta="center">
-                            <ThemeIcon size={56} radius="xl" color="orange" variant="light">
-                                <IconClockExclamation size={30} />
-                            </ThemeIcon>
-                            <div>
-                                <Title order={1} size="h2">Vui lòng thử lại sau</Title>
-                                <Text c="dimmed" mt="sm">
-                                    Bạn đã gửi quá nhiều yêu cầu. Hãy đợi khoảng {retryAfter} giây rồi thử lại.
-                                </Text>
-                            </div>
-                            <AppButton
-                                leftSection={<IconArrowLeft size={17} />}
-                                loading={loading}
-                                onClick={() => {
-                                    setLoading(true);
-                                    window.history.back();
-                                }}
-                            >
-                                Quay lại
-                            </AppButton>
-                        </Stack>
-                    </Paper>
-                </Container>
-            </main>
-        </>
+        <ErrorPageLayout
+            {...props}
+            status={429}
+            color="orange"
+            icon={<IconClockExclamation size={32} />}
+            headTitle={t('errors.429.headTitle')}
+            title={t('errors.429.title')}
+            description={t('errors.429.description', { seconds: remainingSeconds })}
+            primaryAction={
+                <AppButton
+                    color="orange"
+                    leftSection={<IconRefresh size={17} />}
+                    disabled={remainingSeconds > 0}
+                    loading={retrying}
+                    onClick={() => {
+                        setRetrying(true);
+                        router.reload();
+                    }}
+                >
+                    {remainingSeconds > 0
+                        ? t('errors.actions.retryIn', { seconds: remainingSeconds })
+                        : t('errors.actions.retry')}
+                </AppButton>
+            }
+        />
     );
 }

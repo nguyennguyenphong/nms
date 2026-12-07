@@ -28,5 +28,5 @@ Route::prefix(config('admin.prefix', 'admin'))
     });
 
 Route::fallback(function () {
-    return response()->view('errors.404', [], 404);
+    abort(404);
 });

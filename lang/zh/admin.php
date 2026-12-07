@@ -4,6 +4,7 @@ return [
     // Components
     'actions' => require __DIR__.'/components/actions.php',
     'cards' => require __DIR__.'/components/cards.php',
+    'errors' => require __DIR__.'/components/errors.php',
     'input' => require __DIR__.'/components/input.php',
     'layout' => require __DIR__.'/components/layout.php',
     'messages' => require __DIR__.'/components/messages.php',
