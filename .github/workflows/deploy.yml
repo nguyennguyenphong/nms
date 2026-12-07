@@ -1,10 +1,11 @@
 name: NMS Production Deployment
 
 on:
-  workflow_run:
-    workflows: ["NMS Container Build, Scan & Publish"]
-    types: [completed]
-    branches: [main, master]
+  # Temporarily disabled while developing locally; re-enable to auto-deploy after main builds.
+  # workflow_run:
+  #   workflows: ["NMS Container Build, Scan & Publish"]
+  #   types: [completed]
+  #   branches: [main, master]
   workflow_dispatch:
 
 concurrency:
