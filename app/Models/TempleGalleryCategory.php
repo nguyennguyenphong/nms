@@ -129,9 +129,9 @@ class TempleGalleryCategory extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->gallery_category_name)) {
-                $model->slug = generate_unique_slug($model, $model->gallery_category_name);
+                $model->slug = generateSlug($model, $model->gallery_category_name);
             } elseif (! empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->slug);
+                $model->slug = generateSlug($model, $model->slug);
             }
 
             if (empty($model->version)) {
@@ -141,9 +141,9 @@ class TempleGalleryCategory extends Model
 
         static::updating(function (Model $model) {
             if ($model->isDirty('slug') && ! empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->slug);
+                $model->slug = generateSlug($model, $model->slug);
             } elseif ($model->isDirty('gallery_category_name') && (empty($model->slug) || ! $model->isDirty('slug'))) {
-                $model->slug = generate_unique_slug($model, $model->gallery_category_name);
+                $model->slug = generateSlug($model, $model->gallery_category_name);
             }
         });
     }

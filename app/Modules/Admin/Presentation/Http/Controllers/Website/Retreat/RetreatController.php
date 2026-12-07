@@ -72,7 +72,7 @@ class RetreatController extends Controller
         $totalDeletedRetreats = $this->service->getTotalDeletedRetreats();
         $totalHiddenEvents = $this->service->getTotalHiddenRetreats();
         $totalOngoingRetreats = $this->service->getTotalOngoingRetreats();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         $categories = $this->getAllCategoryUseCase->execute([], false);
         $categoriesViewModel = array_map(

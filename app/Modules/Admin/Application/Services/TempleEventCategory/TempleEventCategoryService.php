@@ -68,7 +68,7 @@ class TempleEventCategoryService
         return DB::transaction(function () use ($dto): TempleEventCategoryEntity {
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->event_category_name;
-            $slug = generate_unique_slug(new TempleEventCategoryModel, $slugSource);
+            $slug = generateSlug(new TempleEventCategoryModel, $slugSource);
 
             $entity = TempleEventCategoryEntity::create(
                 event_category_name: $dto->event_category_name,
@@ -173,14 +173,14 @@ class TempleEventCategoryService
         if ($slugManuallyChanged) {
             $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
 
-            return generate_unique_slug($modelInstance, $dto->slug);
+            return generateSlug($modelInstance, $dto->slug);
         }
 
         if ($nameChanged || empty($dto->slug)) {
             $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
 
             return $modelInstance
-                ? generate_unique_slug($modelInstance, $dto->event_category_name)
+                ? generateSlug($modelInstance, $dto->event_category_name)
                 : Str::slug($dto->event_category_name);
         }
 

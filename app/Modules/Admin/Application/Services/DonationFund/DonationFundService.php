@@ -130,7 +130,7 @@ class DonationFundService
                 $slug = Str::slug($dto->slug);
             } elseif ($nameChanged || empty($existingModel->getSlug()) || empty($dto->slug)) {
                 $modelInstance = DonationFundModel::where('id', $dto->id)->first();
-                $slug = $modelInstance ? generate_unique_slug($modelInstance, $dto->fund_name) : Str::slug($dto->fund_name);
+                $slug = $modelInstance ? generateSlug($modelInstance, $dto->fund_name) : Str::slug($dto->fund_name);
             } else {
                 $slug = $existingModel->getSlug();
             }

@@ -25,22 +25,16 @@ class MediaHelper
      */
     public static function formatMediaUrl(?string $path): ?string
     {
-        if (empty($path)) {
-            return null;
-        }
-
-        $path = trim($path);
+        $path = trim($path ?? '');
 
         if ($path === '') {
             return null;
         }
 
-        // Preserve external URLs.
         if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
         }
 
-        // Normalize path.
         $clean = ltrim($path, '/');
 
         if (! str_starts_with($clean, self::STORAGE_PREFIX)) {

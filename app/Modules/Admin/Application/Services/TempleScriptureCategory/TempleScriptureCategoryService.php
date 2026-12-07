@@ -42,7 +42,7 @@ class TempleScriptureCategoryService
             $modelInstance = new TempleScriptureCategory;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
-                : generate_unique_slug($modelInstance, $dto->scripture_category_name);
+                : generateSlug($modelInstance, $dto->scripture_category_name);
 
             $entity = TempleScriptureCategoryEntity::create(
                 parent_id: $dto->parent_id,
@@ -87,7 +87,7 @@ class TempleScriptureCategoryService
             } elseif ($nameChanged || empty($dto->slug)) {
                 $modelInstance = TempleScriptureCategory::where('id', $dto->id)->first();
                 if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->scripture_category_name);
+                    $slug = generateSlug($modelInstance, $dto->scripture_category_name);
                 } else {
                     $slug = Str::slug($dto->scripture_category_name);
                 }

@@ -49,7 +49,7 @@ class UpdateDharmaVoiceCategoryUseCase
         } elseif ($nameChanged) {
             $modelInstance = DharmaVoiceCategory::where('id', $existing->getId())->first();
             if ($modelInstance) {
-                $newSlug = generate_unique_slug($modelInstance, $newName);
+                $newSlug = generateSlug($modelInstance, $newName);
             } else {
                 $newSlug = Str::slug($newName);
             }

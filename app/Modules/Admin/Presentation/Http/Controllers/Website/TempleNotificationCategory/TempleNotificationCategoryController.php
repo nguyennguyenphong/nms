@@ -58,7 +58,7 @@ class TempleNotificationCategoryController extends Controller
         $totalActive = $this->service->getActiveTempleNotificationCategory();
         $totalHidden = $this->service->getHiddenTempleNotificationCategory();
         $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.temple-notification-category.index', [
             'items' => $paginator,

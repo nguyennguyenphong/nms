@@ -64,7 +64,7 @@ class TempleEventCategoryController extends Controller
 
         $stats = $this->service->getStats();
 
-        return Inertia::render('admin/temple-event-category/index', [
+        $response = [
             'categories' => $paginator,
             'totalCategories' => $stats['total'],
             'totalActive' => $stats['active'],
@@ -75,7 +75,11 @@ class TempleEventCategoryController extends Controller
                 'index' => route('admin.temple-event-category.index'),
                 'create' => route('admin.temple-event-category.create'),
             ],
-        ]);
+        ];
+
+        dd($response);
+
+        return Inertia::render('admin/temple-event-category/index', $response);
     }
 
     public function create(): Response

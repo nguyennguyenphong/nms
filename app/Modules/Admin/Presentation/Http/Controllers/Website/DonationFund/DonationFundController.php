@@ -74,7 +74,7 @@ class DonationFundController extends Controller
         $totalActive = $this->service->getActiveFunds();
         $totalHidden = $this->service->getHiddenFunds();
         $totalDeletedFunds = $this->service->getTotalDeletedFunds();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.donation-fund.index', [
             'items' => $items,

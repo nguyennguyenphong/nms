@@ -10,66 +10,67 @@ class TempleEventCategoryViewModel implements JsonSerializable
     public function __construct(
         public readonly int $id,
         public readonly ?string $slug,
-        public readonly string $event_category_name,
+        public readonly string $eventCategoryName,
         public readonly ?string $description,
-        public readonly bool $is_active,
-        public readonly int $display_order,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
         public readonly int $version,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
     ) {}
 
+    /**
+     * Create a view model instance from a domain entity.
+     *
+     * @param  TempleEventCategoryEntity  $entity  The domain entity.
+     * @return self The view model instance.
+     */
     public static function fromEntity(TempleEventCategoryEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
             slug: $entity->getSlug(),
-            event_category_name: $entity->getEventCategoryName(),
+            eventCategoryName: $entity->getEventCategoryName(),
             description: $entity->getDescription(),
-            is_active: $entity->getIsActive(),
-            display_order: $entity->getDisplayOrder(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
             version: $entity->getVersion(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            createdAt: $entity->getCreatedAt()->toDateTimeString(),
+            updatedAt: $entity->getUpdatedAt()->toDateTimeString(),
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
         );
     }
 
+    /**
+     * Convert the view model to an array representation.
+     *
+     * @return array The array representation of the view model.
+     */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
             'slug' => $this->slug,
-            'event_category_name' => $this->event_category_name,
+            'event_category_name' => $this->eventCategoryName,
             'description' => $this->description,
-            'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
-            'is_active_badge' => $this->is_active ? 'success' : 'danger',
-            'display_order' => $this->display_order,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => format_datetime($this->created_at),
-            'updated_at_formatted' => format_datetime($this->updated_at),
-            'detail_url' => $this->id ? route('admin.temple-event-category.detail', $this->id) : null,
-            'delete_confirmation_url' => $this->id ? route('admin.temple-event-category.confirmDelete', $this->id) : null,
-            'delete_url' => $this->id ? route('admin.temple-event-category.delete', $this->id) : null,
+            'created_at' => formatDatetime($this->createdAt),
+            'updated_at' => formatDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 
+    /**
+     * Specify data which should be serialized to JSON.
+     *
+     * @return array The data to be serialized.
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

@@ -105,13 +105,13 @@ class DonationFund extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->fund_name)) {
-                $model->slug = generate_unique_slug($model, $model->fund_name);
+                $model->slug = generateSlug($model, $model->fund_name);
             }
         });
 
         static::updating(function (Model $model) {
             if ($model->isDirty('fund_name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->fund_name);
+                $model->slug = generateSlug($model, $model->fund_name);
             }
         });
     }

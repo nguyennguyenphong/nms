@@ -61,7 +61,7 @@ class DharmaVoiceController extends Controller
         $totalVoices = $this->service->getTotalVoices();
         $totalDeletedData = $this->service->getTotalDeletedData();
         $totalHiddenData = $this->service->getTotalHiddenData();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         $categories = $this->getAllCategoryUseCase->execute([], false);
         $categoriesViewModel = array_map(

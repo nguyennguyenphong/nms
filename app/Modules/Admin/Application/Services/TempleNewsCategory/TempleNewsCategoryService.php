@@ -72,7 +72,7 @@ class TempleNewsCategoryService
             $modelInstance = new TempleNewsCategoryModel;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
-                : generate_unique_slug($modelInstance, $dto->news_category_name);
+                : generateSlug($modelInstance, $dto->news_category_name);
 
             $entity = TempleNewsCategoryEntity::create(
                 news_category_name: $dto->news_category_name,
@@ -113,7 +113,7 @@ class TempleNewsCategoryService
             } elseif ($nameChanged || empty($dto->slug)) {
                 $modelInstance = TempleNewsCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->news_category_name);
+                    $slug = generateSlug($modelInstance, $dto->news_category_name);
                 } else {
                     $slug = Str::slug($dto->news_category_name);
                 }

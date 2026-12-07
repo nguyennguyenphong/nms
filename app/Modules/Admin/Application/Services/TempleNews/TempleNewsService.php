@@ -36,8 +36,8 @@ class TempleNewsService
 
             $id = ! empty($dto->id) ? $dto->id : null;
             $slug = ! empty($dto->slug)
-                ? generate_unique_slug(new TempleNewsModel, $dto->slug)
-                : generate_unique_slug(new TempleNewsModel, $dto->title);
+                ? generateSlug(new TempleNewsModel, $dto->slug)
+                : generateSlug(new TempleNewsModel, $dto->title);
 
             $entity = TempleNewsEntity::create(
                 category_id: $dto->category_id,
@@ -131,9 +131,9 @@ class TempleNewsService
             $modelInstance = TempleNewsModel::where('id', $dto->id)->first() ?? new TempleNewsModel;
 
             if ($slugManuallyChanged) {
-                $slug = generate_unique_slug($modelInstance, $dto->slug);
+                $slug = generateSlug($modelInstance, $dto->slug);
             } elseif ($titleChanged || empty($dto->slug)) {
-                $slug = generate_unique_slug($modelInstance, $dto->title);
+                $slug = generateSlug($modelInstance, $dto->title);
             } else {
                 $slug = $existing->getSlug();
             }

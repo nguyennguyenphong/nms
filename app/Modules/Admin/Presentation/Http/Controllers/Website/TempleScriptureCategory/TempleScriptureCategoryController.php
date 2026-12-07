@@ -62,7 +62,7 @@ class TempleScriptureCategoryController extends Controller
         $totalActive = $this->service->getActiveTempleScriptureCategory();
         $totalHidden = $this->service->getHiddenTempleScriptureCategory();
         $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.temple-scripture-category.index', [
             'items' => $paginator,

@@ -73,7 +73,7 @@ class TempleGalleryCategoryController extends Controller
             'deleted' => $this->service->getTotalDeletedData(),
         ];
 
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
         $totalCategories = $statistics['total'];
         $totalActive = $statistics['active'];
         $totalHidden = $statistics['hidden'];

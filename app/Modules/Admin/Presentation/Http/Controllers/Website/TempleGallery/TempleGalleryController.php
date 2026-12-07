@@ -70,7 +70,7 @@ class TempleGalleryController extends Controller
             fn ($entity) => TempleGalleryViewModel::fromEntity($entity)
         );
 
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         $totalGalleries = $this->getTotalGalleryUseCase->execute();
         $totalPublished = $this->getTotalPublishedGalleryUseCase->execute();

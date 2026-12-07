@@ -156,7 +156,7 @@ class TempleScriptureCategory extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->scripture_category_name)) {
-                $model->slug = generate_unique_slug($model, $model->scripture_category_name);
+                $model->slug = generateSlug($model, $model->scripture_category_name);
             } elseif (! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             }
@@ -166,7 +166,7 @@ class TempleScriptureCategory extends Model
             if ($model->isDirty('slug') && ! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             } elseif ($model->isDirty('scripture_category_name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->scripture_category_name);
+                $model->slug = generateSlug($model, $model->scripture_category_name);
             }
         });
     }

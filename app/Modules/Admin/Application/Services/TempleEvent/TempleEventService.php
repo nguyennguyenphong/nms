@@ -48,7 +48,7 @@ class TempleEventService
             $sortOrder = $this->resolveSortOrderForCreate($dto);
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
-                : generate_unique_slug(new TempleEventModel, $dto->title);
+                : generateSlug(new TempleEventModel, $dto->title);
 
             $contact = $this->resolveContactInfo($dto);
 
@@ -303,7 +303,7 @@ class TempleEventService
             $modelInstance = TempleEventModel::where('id', $dto->id)->first();
 
             return $modelInstance
-                ? generate_unique_slug($modelInstance, $dto->title)
+                ? generateSlug($modelInstance, $dto->title)
                 : Str::slug($dto->title);
         }
 

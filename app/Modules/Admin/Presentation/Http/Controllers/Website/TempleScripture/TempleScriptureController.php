@@ -62,7 +62,7 @@ class TempleScriptureController extends Controller
         $totalDeletedData = $service->getTotalDeletedData();
         $totalHiddenData = $service->getTotalHiddenData();
         $totalDownloads = $service->getTotalDownloads();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.temple-scripture.index', [
             'templeScriptures' => $paginator,

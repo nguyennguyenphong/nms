@@ -119,13 +119,13 @@ class TempleAbbot extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->dharma_name)) {
-                $model->slug = generate_unique_slug($model, $model->dharma_name);
+                $model->slug = generateSlug($model, $model->dharma_name);
             }
         });
 
         static::updating(function (Model $model) {
             if ($model->isDirty('dharma_name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->dharma_name);
+                $model->slug = generateSlug($model, $model->dharma_name);
             }
         });
     }

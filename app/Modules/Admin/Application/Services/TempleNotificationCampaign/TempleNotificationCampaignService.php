@@ -110,7 +110,7 @@ class TempleNotificationCampaignService
             } elseif ($nameChanged || empty($dto->slug)) {
                 $modelInstance = TempleNotificationCampaignModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->title);
+                    $slug = generateSlug($modelInstance, $dto->title);
                 } else {
                     $slug = Str::slug($dto->title);
                 }

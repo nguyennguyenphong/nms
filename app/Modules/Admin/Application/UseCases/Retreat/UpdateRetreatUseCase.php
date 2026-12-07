@@ -42,7 +42,7 @@ class UpdateRetreatUseCase
         } elseif ($nameChanged || empty($data['slug'])) {
             $modelInstance = TempleRetreat::where('id', $existing->getId())->first();
             if ($modelInstance) {
-                $slug = generate_unique_slug($modelInstance, $retreatName);
+                $slug = generateSlug($modelInstance, $retreatName);
             } else {
                 $slug = Str::slug($retreatName);
             }

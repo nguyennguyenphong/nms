@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-if (! function_exists('generate_unique_slug')) {
+if (! function_exists('generateSlug')) {
     /**
      * Automatically generate a unique slug for the Model.
      * Safely considers soft-deleted records to prevent unique constraint integrity violations in database.
@@ -15,7 +15,7 @@ if (! function_exists('generate_unique_slug')) {
      * @param  string  $source  Source value used to generate the slug (e.g., $model->title)
      * @param  string  $slugColumn  Name of the column storing the slug in the database (default is 'slug')
      */
-    function generate_unique_slug(Model $model, string $source, string $slugColumn = 'slug'): string
+    function generateSlug(Model $model, string $source, string $slugColumn = 'slug'): string
     {
         $slug = Str::slug($source);
         if ($slug === '') {
@@ -54,7 +54,7 @@ if (! function_exists('format_datetime')) {
     /**
      * Format any date-time value to the standard website datetime format (dd-mm-yyyy HH:mm).
      */
-    function format_datetime(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function formatDatetime(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
         return DateTimeHelper::formatDateTime($value, $fallback);
     }
@@ -64,37 +64,37 @@ if (! function_exists('format_date')) {
     /**
      * Format any date value to the standard website date format (dd-mm-yyyy).
      */
-    function format_date(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function formatDate(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
         return DateTimeHelper::formatDate($value, $fallback);
     }
 }
 
-if (! function_exists('format_time')) {
+if (! function_exists('formatTime')) {
     /**
      * Format any time value to the standard website time format (HH:mm).
      */
-    function format_time(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
+    function formatTime(DateTimeInterface|string|null $value, ?string $fallback = '-'): string
     {
         return DateTimeHelper::formatTime($value, $fallback);
     }
 }
 
-if (! function_exists('current_datetime')) {
+if (! function_exists('currentDatetime')) {
     /**
      * Get current datetime formatted with standard website format (dd-mm-yyyy HH:mm).
      */
-    function current_datetime(): string
+    function currentDatetime(): string
     {
         return DateTimeHelper::currentDateTime();
     }
 }
 
-if (! function_exists('format_media_url')) {
+if (! function_exists('formatMediaUrl')) {
     /**
      * Format a media path into a usable URL.
      */
-    function format_media_url(?string $path): ?string
+    function formatMediaUrl(?string $path): ?string
     {
         return MediaHelper::formatMediaUrl($path);
     }

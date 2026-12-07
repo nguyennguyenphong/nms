@@ -51,8 +51,8 @@ class TempleGalleryCategoryService
 
             $modelInstance = new TempleGalleryCategoryModel;
             $slug = ! empty($dto->slug)
-                ? generate_unique_slug($modelInstance, $dto->slug)
-                : generate_unique_slug($modelInstance, $dto->gallery_category_name);
+                ? generateSlug($modelInstance, $dto->slug)
+                : generateSlug($modelInstance, $dto->gallery_category_name);
 
             $depthLevel = $this->calculateDepthLevel($dto->parent_id);
 
@@ -98,9 +98,9 @@ class TempleGalleryCategoryService
             $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
 
             if ($slugManuallyChanged) {
-                $slug = generate_unique_slug($modelInstance, $dto->slug);
+                $slug = generateSlug($modelInstance, $dto->slug);
             } elseif ($nameChanged || empty($dto->slug)) {
-                $slug = generate_unique_slug($modelInstance, $dto->gallery_category_name);
+                $slug = generateSlug($modelInstance, $dto->gallery_category_name);
             } else {
                 $slug = $existing->getSlug();
             }

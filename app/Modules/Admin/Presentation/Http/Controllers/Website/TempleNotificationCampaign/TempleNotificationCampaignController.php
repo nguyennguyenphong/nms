@@ -66,7 +66,7 @@ class TempleNotificationCampaignController extends Controller
         $totalCampaigns = $this->service->getTotalCampaigns();
         $totalDeletedData = $this->service->getTotalDeletedData();
         $totalDraftData = $this->service->getTotalDraftData();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         $categories = TempleNotificationCategory::query()
             ->where('is_active', true)

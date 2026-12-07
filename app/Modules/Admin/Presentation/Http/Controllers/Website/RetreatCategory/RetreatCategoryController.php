@@ -66,7 +66,7 @@ class RetreatCategoryController extends Controller
         $totalActive = $this->service->getTotalActiveCategories();
         $totalDeletedCategories = $this->service->getTotalDeletedCategories();
         $totalHiddenCategories = $this->service->getTotalHiddenCategories();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.retreat-category.index', [
             'items' => $paginator,

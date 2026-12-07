@@ -228,9 +228,9 @@ class TempleEvent extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->title)) {
-                $model->slug = generate_unique_slug($model, $model->title);
+                $model->slug = generateSlug($model, $model->title);
             } elseif (! empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->slug);
+                $model->slug = generateSlug($model, $model->slug);
             }
 
             if (empty($model->version)) {
@@ -240,9 +240,9 @@ class TempleEvent extends Model
 
         static::updating(function (Model $model) {
             if ($model->isDirty('slug') && ! empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->slug);
+                $model->slug = generateSlug($model, $model->slug);
             } elseif ($model->isDirty('title') && (empty($model->slug) || ! $model->isDirty('slug'))) {
-                $model->slug = generate_unique_slug($model, $model->title);
+                $model->slug = generateSlug($model, $model->title);
             }
         });
     }

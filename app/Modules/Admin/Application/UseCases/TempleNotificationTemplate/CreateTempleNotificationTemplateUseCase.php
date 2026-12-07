@@ -22,8 +22,8 @@ class CreateTempleNotificationTemplateUseCase
         $userId = Auth::guard('admin')->id() ?? Auth::id();
         $dto = CreateTempleNotificationTemplateDTO::fromArray($data, $userId ? (int) $userId : null);
         $slug = $dto->slug !== null
-            ? generate_unique_slug(new TempleNotificationTemplateModel, $dto->slug)
-            : generate_unique_slug(new TempleNotificationTemplateModel, $dto->name);
+            ? generateSlug(new TempleNotificationTemplateModel, $dto->slug)
+            : generateSlug(new TempleNotificationTemplateModel, $dto->name);
 
         $channel = $dto->channel;
         $subject = $channel === 'email' ? $dto->subject : null;

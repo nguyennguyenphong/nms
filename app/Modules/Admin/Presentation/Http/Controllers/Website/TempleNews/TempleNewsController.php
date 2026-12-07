@@ -62,7 +62,7 @@ class TempleNewsController extends Controller
             fn ($entity) => TempleNewsViewModel::fromEntity($entity)
         );
 
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         $totalNews = $this->getTotalNewsUseCase->execute();
         $totalDeletedNews = $this->getTotalDeletedNewsUseCase->execute();

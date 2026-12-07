@@ -28,9 +28,9 @@ class UpdateTempleNotificationTemplateUseCase
             && Str::slug($data['slug']) !== $existing->getSlug();
 
         if ($slugManuallyChanged) {
-            $slug = generate_unique_slug($model, $data['slug']);
+            $slug = generateSlug($model, $data['slug']);
         } elseif ($nameChanged || empty($data['slug'] ?? null)) {
-            $slug = generate_unique_slug($model, $name);
+            $slug = generateSlug($model, $name);
         } else {
             $slug = $existing->getSlug();
         }

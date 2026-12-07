@@ -51,8 +51,8 @@ class TempleGalleryService
                 : ($this->repository->getMaxDisplayOrder() + 1);
 
             $slug = ! empty($dto->slug)
-                ? generate_unique_slug(new TempleGalleryModel, $dto->slug)
-                : generate_unique_slug(new TempleGalleryModel, $dto->title);
+                ? generateSlug(new TempleGalleryModel, $dto->slug)
+                : generateSlug(new TempleGalleryModel, $dto->title);
 
             $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
 
@@ -124,9 +124,9 @@ class TempleGalleryService
 
             $slug = $existing->getSlug();
             if (! empty($dto->slug) && $dto->slug !== $existing->getSlug()) {
-                $slug = generate_unique_slug(new TempleGalleryModel, $dto->slug, $existing->getId());
+                $slug = generateSlug(new TempleGalleryModel, $dto->slug, $existing->getId());
             } elseif (! empty($dto->title) && $dto->title !== $existing->getTitle() && empty($dto->slug)) {
-                $slug = generate_unique_slug(new TempleGalleryModel, $dto->title, $existing->getId());
+                $slug = generateSlug(new TempleGalleryModel, $dto->title, $existing->getId());
             }
 
             if (! $this->hasChanges($existing, $dto, $slug)) {

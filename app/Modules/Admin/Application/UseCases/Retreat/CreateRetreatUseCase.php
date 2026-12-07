@@ -24,7 +24,7 @@ class CreateRetreatUseCase
 
         $slug = ! empty($data['slug'])
             ? Str::slug($data['slug'])
-            : (! empty($data['retreat_name']) ? generate_unique_slug(new TempleRetreat, $data['retreat_name']) : null);
+            : (! empty($data['retreat_name']) ? generateSlug(new TempleRetreat, $data['retreat_name']) : null);
 
         $entity = RetreatEntity::create(
             retreat_category_id: isset($data['retreat_category_id']) ? (int) $data['retreat_category_id'] : null,

@@ -63,7 +63,7 @@ class UpdateDharmaVoiceUseCase
         } elseif ($titleChanged) {
             $modelInstance = DharmaVoice::where('id', $existing->getId())->first();
             if ($modelInstance) {
-                $slug = generate_unique_slug($modelInstance, $title);
+                $slug = generateSlug($modelInstance, $title);
             } else {
                 $slug = Str::slug($title);
             }

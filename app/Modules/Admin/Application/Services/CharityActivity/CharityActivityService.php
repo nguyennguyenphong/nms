@@ -150,7 +150,7 @@ class CharityActivityService
             } elseif ($titleChanged) {
                 $modelInstance = CharityActivityModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->title);
+                    $slug = generateSlug($modelInstance, $dto->title);
                 } else {
                     $slug = Str::slug($dto->title);
                 }
@@ -500,7 +500,7 @@ class CharityActivityService
             } elseif ($createIfMissing) {
                 $newTag = TempleTag::create([
                     'name' => $tagItem,
-                    'slug' => generate_unique_slug(new TempleTag, $tagItem),
+                    'slug' => generateSlug(new TempleTag, $tagItem),
                     'created_by' => $userId,
                     'updated_by' => $userId,
                 ]);

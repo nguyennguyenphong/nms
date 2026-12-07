@@ -66,7 +66,7 @@ class TempleNewsCategoryController extends Controller
         $totalActive = $this->service->getActiveTempleNewsCategory();
         $totalHidden = $this->service->getHiddenTempleNewsCategory();
         $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.temple-news-category.index', [
             'items' => $paginator,

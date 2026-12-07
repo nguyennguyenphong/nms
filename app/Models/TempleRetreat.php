@@ -224,7 +224,7 @@ class TempleRetreat extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->retreat_name)) {
-                $model->slug = generate_unique_slug($model, $model->retreat_name);
+                $model->slug = generateSlug($model, $model->retreat_name);
             } elseif (! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             }
@@ -238,7 +238,7 @@ class TempleRetreat extends Model
             if ($model->isDirty('slug') && ! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             } elseif ($model->isDirty('retreat_name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->retreat_name);
+                $model->slug = generateSlug($model, $model->retreat_name);
             }
         });
     }

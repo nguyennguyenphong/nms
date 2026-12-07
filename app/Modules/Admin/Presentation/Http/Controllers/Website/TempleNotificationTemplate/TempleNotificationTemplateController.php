@@ -41,7 +41,7 @@ class TempleNotificationTemplateController extends Controller
         $filters = $this->filters($request);
         $items = $this->getAllUseCase->execute($filters)
             ->through(fn ($entity) => TempleNotificationTemplateViewModel::fromEntity($entity));
-        $currentTime = current_datetime();
+        $currentTime = currentDatetime();
 
         return view('pages.admin.temple-notification-template.index', [
             'items' => $items,

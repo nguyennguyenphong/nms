@@ -162,7 +162,7 @@ class CharityActivity extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->title)) {
-                $model->slug = generate_unique_slug($model, $model->title);
+                $model->slug = generateSlug($model, $model->title);
             }
 
             if (empty($model->version)) {
@@ -172,7 +172,7 @@ class CharityActivity extends Model
 
         static::updating(function (Model $model) {
             if ($model->isDirty('title') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->title);
+                $model->slug = generateSlug($model, $model->title);
             }
         });
     }

@@ -172,13 +172,13 @@ class TempleInfo extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->name)) {
-                $model->slug = generate_unique_slug($model, $model->name);
+                $model->slug = generateSlug($model, $model->name);
             }
         });
 
         static::updating(function (Model $model) {
             if ($model->isDirty('name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->name);
+                $model->slug = generateSlug($model, $model->name);
             }
         });
     }

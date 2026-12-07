@@ -126,7 +126,7 @@ class TempleNewsCategory extends Model
 
         static::creating(function (Model $model) {
             if (empty($model->slug) && ! empty($model->news_category_name)) {
-                $model->slug = generate_unique_slug($model, $model->news_category_name);
+                $model->slug = generateSlug($model, $model->news_category_name);
             }
         });
     }

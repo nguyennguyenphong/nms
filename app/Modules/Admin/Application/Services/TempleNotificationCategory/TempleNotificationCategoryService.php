@@ -57,7 +57,7 @@ class TempleNotificationCategoryService
             $modelInstance = new TempleNotificationCategoryModel;
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
-                : generate_unique_slug($modelInstance, $dto->notification_category_name);
+                : generateSlug($modelInstance, $dto->notification_category_name);
 
             $entity = TempleNotificationCategoryEntity::create(
                 parent_id: $dto->parent_id,
@@ -114,7 +114,7 @@ class TempleNotificationCategoryService
             } elseif ($nameChanged || empty($dto->slug)) {
                 $modelInstance = TempleNotificationCategoryModel::where('id', $dto->id)->first();
                 if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->notification_category_name);
+                    $slug = generateSlug($modelInstance, $dto->notification_category_name);
                 } else {
                     $slug = Str::slug($dto->notification_category_name);
                 }

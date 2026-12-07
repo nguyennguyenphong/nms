@@ -166,7 +166,7 @@ class TempleNotificationCategory extends Model
         static::creating(function (Model $model) {
 
             if (empty($model->slug) && ! empty($model->notification_category_name)) {
-                $model->slug = generate_unique_slug($model, $model->notification_category_name);
+                $model->slug = generateSlug($model, $model->notification_category_name);
             } elseif (! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             }
@@ -180,7 +180,7 @@ class TempleNotificationCategory extends Model
             if ($model->isDirty('slug') && ! empty($model->slug)) {
                 $model->slug = Str::slug($model->slug);
             } elseif ($model->isDirty('notification_category_name') && empty($model->slug)) {
-                $model->slug = generate_unique_slug($model, $model->notification_category_name);
+                $model->slug = generateSlug($model, $model->notification_category_name);
             }
         });
     }
