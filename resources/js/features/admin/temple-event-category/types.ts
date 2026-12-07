@@ -1,44 +1,43 @@
 export type EventCategorySortBy =
-    | 'event_category_name'
+    | 'eventCategoryName'
     | 'slug'
-    | 'display_order'
-    | 'is_active'
-    | 'updated_at'
-    | 'created_at';
+    | 'displayOrder'
+    | 'isActive'
+    | 'createdAt'
+    | 'updatedAt';
 
 export type EventCategorySortDirection = 'asc' | 'desc';
 
 export interface EventCategoryFilters {
     search: string | null;
-    sort_by: EventCategorySortBy;
-    sort_dir: EventCategorySortDirection;
-    per_page: number;
+    sortBy: EventCategorySortBy;
+    sortDir: EventCategorySortDirection;
+    perPage: number;
 }
 
 export interface EventCategory {
     id: number;
-    slug: string | null;
-    event_category_name: string;
+    slug: string;
+    eventCategoryName: string;
     description: string | null;
-    is_active: boolean;
-    is_active_label: string;
-    display_order: number;
+    isActive: boolean;
+    displayOrder: number;
     version: number;
-    created_at_formatted: string;
-    updated_at_formatted: string;
-    created_name: string | null;
-    updated_name: string | null;
+    createdAt: string;
+    updatedAt: string;
+    createdBy: string | null;
+    updatedBy: string | null;
     detail_url: string;
     delete_confirmation_url: string;
     delete_url: string;
 }
 
 export interface PaginatedData<T> {
-    current_page: number;
+    currentPage: number;
     data: T[];
     from: number | null;
-    last_page: number;
-    per_page: number;
+    lastPage: number;
+    perPage: number;
     to: number | null;
     total: number;
 }
@@ -60,10 +59,10 @@ export interface CategoryFormProps {
 }
 
 export interface CategoryFormData {
-    event_category_name: string;
+    eventCategoryName: string;
     slug: string;
     description: string;
-    is_active: boolean;
-    display_order: string;
+    isActive: boolean;
+    displayOrder: string;
     version?: number;
 }

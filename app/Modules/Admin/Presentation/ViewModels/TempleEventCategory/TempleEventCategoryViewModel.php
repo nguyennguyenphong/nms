@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleEventCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
@@ -17,18 +19,17 @@ class TempleEventCategoryViewModel implements JsonSerializable
         public readonly int $version,
         public readonly string $createdAt,
         public readonly string $updatedAt,
-        public readonly ?int $createdBy,
-        public readonly ?int $updatedBy,
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
     ) {}
 
-    /**
-     * Create a view model instance from a domain entity.
-     *
-     * @param  TempleEventCategoryEntity  $entity  The domain entity.
-     * @return self The view model instance.
-     */
-    public static function fromEntity(TempleEventCategoryEntity $entity): self
-    {
+    public static function fromEntity(
+        TempleEventCategoryEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             slug: $entity->getSlug(),
@@ -37,17 +38,15 @@ class TempleEventCategoryViewModel implements JsonSerializable
             isActive: $entity->getIsActive(),
             displayOrder: $entity->getDisplayOrder(),
             version: $entity->getVersion(),
-            createdAt: $entity->getCreatedAt()->toDateTimeString(),
-            updatedAt: $entity->getUpdatedAt()->toDateTimeString(),
-            createdBy: $entity->getCreatedBy(),
-            updatedBy: $entity->getUpdatedBy(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
     }
 
     /**
-     * Convert the view model to an array representation.
-     *
-     * @return array The array representation of the view model.
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
@@ -59,17 +58,15 @@ class TempleEventCategoryViewModel implements JsonSerializable
             'is_active' => $this->isActive,
             'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'created_at' => formatDatetime($this->createdAt),
-            'updated_at' => formatDatetime($this->updatedAt),
-            'created_by' => $this->createdBy,
-            'updated_by' => $this->updatedBy,
+            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
+            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
         ];
     }
 
     /**
-     * Specify data which should be serialized to JSON.
-     *
-     * @return array The data to be serialized.
+     * @return array<string, mixed>
      */
     public function jsonSerialize(): array
     {

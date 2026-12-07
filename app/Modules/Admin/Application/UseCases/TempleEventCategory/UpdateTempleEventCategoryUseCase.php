@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleEventCategory;
 
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
@@ -10,15 +12,19 @@ use Illuminate\Support\Facades\Auth;
 class UpdateTempleEventCategoryUseCase
 {
     public function __construct(
-        protected readonly TempleEventCategoryService $service
+        private readonly TempleEventCategoryService $service
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
+        $authId = Auth::id();
         $dto = TempleEventCategoryDTO::forUpdate(
             id: $id,
             data: $data,
-            userId: Auth::id() ? (int) Auth::id() : null,
+            userId: $authId !== null ? (int) $authId : null,
         );
 
         return $this->service->update($dto);

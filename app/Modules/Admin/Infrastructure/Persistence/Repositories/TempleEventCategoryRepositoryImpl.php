@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleEventCategory as TempleEventCategoryModel;
@@ -8,61 +10,85 @@ use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategory
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepositoryInterface
 {
-    protected TempleEventCategoryModel $model;
+    private const CONCURRENCY_MESSAGE = 'Data has been updated by another session. Please reload and try again.';
 
-    public function __construct(TempleEventCategoryModel $model)
-    {
-        $this->model = $model;
-    }
+    private const ALLOWED_SORTS = [
+        'id',
+        'event_category_name',
+        'slug',
+        'display_order',
+        'is_active',
+        'created_at',
+        'updated_at',
+        'created_by',
+        'updated_by',
+    ];
 
+    public function __construct(
+        protected TempleEventCategoryModel $model
+    ) {}
+
+    /**
+     * @return array<int, TempleEventCategoryEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleEventCategoryModel> $models */
-        $models = $this->model->newQuery()->orderByDesc('updated_at')->orderByDesc('id')
+        $models = $this->model->newQuery()
+            ->with(['creator', 'updater'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->get();
 
         return $models
-            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model))
             ->all();
     }
 
+    /**
+     * @return array<int, TempleEventCategoryEntity>
+     */
     public function getActive(): array
     {
         /** @var Collection<int, TempleEventCategoryModel> $models */
-        $models = $this->model->newQuery()->where('is_active', true)->orderByDesc('updated_at')
+        $models = $this->model->newQuery()
+            ->with(['creator', 'updater'])
+            ->where('is_active', true)
+            ->orderByDesc('updated_at')
             ->get();
 
         return $models
-            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleEventCategoryModel $model): TempleEventCategoryEntity => $this->mapToEntity($model))
             ->all();
     }
 
     public function create(TempleEventCategoryEntity $entity): TempleEventCategoryEntity
     {
+        $audit = $entity->getAudit();
         $attributes = [
             'slug' => $entity->getSlug(),
             'event_category_name' => $entity->getEventCategoryName(),
             'description' => $entity->getDescription(),
             'is_active' => $entity->getIsActive(),
             'display_order' => $entity->getDisplayOrder(),
-            'version' => $entity->getVersion() ?: 1,
-            'created_by' => $entity->getCreatedBy(),
-            'updated_by' => $entity->getUpdatedBy(),
+            'version' => $entity->getVersion(),
+            'created_by' => $audit->getCreatedBy(),
+            'updated_by' => $audit->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getId())) {
+        if ($entity->getId() > 0) {
             $attributes['id'] = $entity->getId();
         }
 
         $model = $this->model->create($attributes);
+        $model->loadMissing(['creator', 'updater']);
 
         return $this->mapToEntity($model);
     }
@@ -95,10 +121,8 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
+        if ($dbVersion !== $expectedVersion) {
+            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
         }
 
         $model->fill([
@@ -108,7 +132,7 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
             'is_active' => $entity->getIsActive(),
             'display_order' => $entity->getDisplayOrder(),
             'version' => $dbVersion + 1,
-            'updated_by' => $entity->getUpdatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
         $model->save();
         $model->loadMissing(['creator', 'updater']);
@@ -126,108 +150,32 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $rawSearch = trim((string) $filters['search']);
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
-            $search = '%'.$escapedSearch.'%';
-
-            $query->where(function ($q) use ($search, $rawSearch) {
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('event_category_name', 'like', $search)
-                    ->orWhere('slug', 'like', $search)
-                    ->orWhere('description', 'like', $search)
-                    ->orWhere('display_order', 'like', $search)
-                    ->orWhere('created_at', 'like', $search)
-                    ->orWhere('updated_at', 'like', $search);
-
-                $normalized = Str::lower($rawSearch);
-                $ascii = Str::ascii($normalized);
-
-                if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-                    $q->orWhere('is_active', true);
-                } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-                    $q->orWhere('is_active', false);
-                }
-
-                $this->applyUserRelationSearch($q, 'creator', $search);
-                $this->applyUserRelationSearch($q, 'updater', $search);
-
-                try {
-                    if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[3];
-                        $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
-                        $formattedDate = "{$year}-{$month}-{$day}{$time}";
-
-                        $q->orWhere('created_at', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDate.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $formattedDm = "-{$month}-{$day}";
-
-                        $q->orWhere('created_at', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDm.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
-                        $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[2];
-                        $formattedMy = "{$year}-{$month}";
-
-                        $q->orWhere('created_at', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedMy.'%');
-                    }
-                } catch (\Throwable) {
-                }
-            });
+            $this->applySearchFilter($query, (string) $filters['search']);
         }
 
-        $allowedSorts = [
-            'id',
-            'event_category_name',
-            'slug',
-            'display_order',
-            'is_active',
-            'created_at',
-            'updated_at',
-            'created_by',
-            'updated_by',
-        ];
+        $this->applySorting($query, $filters);
 
-        $sortBy = $filters['sort_by'] ?? 'updated_at';
-        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
+        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
+        $page = max(1, (int) ($filters['page'] ?? 1));
 
-        if (! in_array($sortBy, $allowedSorts, true)) {
-            $sortBy = 'updated_at';
-            $sortDir = 'desc';
-        }
-
-        $query->orderBy($sortBy, $sortDir);
-
-        // Stable ordering for records with identical sort values.
-        if ($sortBy !== 'id') {
-            $query->orderByDesc('id');
-        }
-
-        $perPage = (int) ($filters['per_page'] ?? 10);
-        $page = (int) ($filters['page'] ?? 1);
-
-        return $query->paginate($perPage, ['*'], 'page', $page > 0 ? $page : 1)
-            ->through(fn (TempleEventCategoryModel $m) => $this->mapToEntity($m));
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (TempleEventCategoryModel $m): TempleEventCategoryEntity => $this->mapToEntity($m));
     }
 
     public function findByDisplayOrder(int $displayOrder): ?TempleEventCategoryEntity
     {
-        $m = $this->model->query()->where('display_order', $displayOrder)->first();
+        $m = $this->model->query()
+            ->with(['creator', 'updater'])
+            ->where('display_order', $displayOrder)
+            ->first();
 
         return $m ? $this->mapToEntity($m) : null;
     }
@@ -244,19 +192,27 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
 
     public function getActiveTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', true)->count();
+        return $this->countByActiveStatus(true);
     }
 
     public function getInActiveTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', false)->count();
+        return $this->countByActiveStatus(false);
     }
 
     public function getHiddenTempleEventCategory(): int
     {
-        return $this->model->query()->where('is_active', false)->count();
+        return $this->countByActiveStatus(false);
     }
 
+    public function getTotalDeletedData(): int
+    {
+        return $this->model->query()->onlyTrashed()->count();
+    }
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
     public function getStats(): array
     {
         $row = $this->model->query()
@@ -277,43 +233,129 @@ class TempleEventCategoryRepositoryImpl implements TempleEventCategoryRepository
         ];
     }
 
-    private function applyUserRelationSearch($query, string $relation, string $search): void
+    private function countByActiveStatus(bool $isActive): int
     {
-        $query->orWhereHas($relation, function ($userQuery) use ($search): void {
-            $userQuery->where('username', 'like', $search)
-                ->orWhere('email', 'like', $search)
-                ->orWhere('phone', 'like', $search)
-                ->orWhere(function ($idQuery) use ($search): void {
-                    $searchId = trim($search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                });
+        return $this->model->query()->where('is_active', $isActive)->count();
+    }
+
+    private function applySearchFilter(Builder $query, string $rawSearchInput): void
+    {
+        $rawSearch = trim($rawSearchInput);
+        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
+        $search = '%'.$escapedSearch.'%';
+
+        $query->where(function (Builder $q) use ($search, $rawSearch): void {
+            if (is_numeric($rawSearch)) {
+                $q->where('id', (int) $rawSearch);
+            }
+
+            $q->orWhere('event_category_name', 'like', $search)
+                ->orWhere('slug', 'like', $search)
+                ->orWhere('description', 'like', $search)
+                ->orWhere('display_order', 'like', $search)
+                ->orWhere('created_at', 'like', $search)
+                ->orWhere('updated_at', 'like', $search);
+
+            $this->applyStatusFilter($q, $rawSearch);
+            $this->applyUserRelationSearch($q, 'creator', $search, $rawSearch);
+            $this->applyUserRelationSearch($q, 'updater', $search, $rawSearch);
+            $this->applyDateFilter($q, $rawSearch);
         });
     }
 
-    public function getTotalDeletedData(): int
+    private function applyStatusFilter(Builder $query, string $rawSearch): void
     {
-        return $this->model->query()->onlyTrashed()->count();
+        $normalized = Str::lower($rawSearch);
+        $ascii = Str::ascii($normalized);
+
+        if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
+            $query->orWhere('is_active', true);
+        } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
+            $query->orWhere('is_active', false);
+        }
+    }
+
+    private function applyUserRelationSearch(Builder $query, string $relation, string $search, string $rawSearch): void
+    {
+        $query->orWhereHas($relation, function (Builder $userQuery) use ($search, $rawSearch): void {
+            $userQuery->where('username', 'like', $search)
+                ->orWhere('email', 'like', $search)
+                ->orWhere('phone', 'like', $search);
+
+            if (is_numeric($rawSearch)) {
+                $userQuery->orWhere('id', (int) $rawSearch);
+            }
+        });
+    }
+
+    private function applyDateFilter(Builder $query, string $rawSearch): void
+    {
+        $pattern = $this->extractDatePattern($rawSearch);
+        if ($pattern === null) {
+            return;
+        }
+
+        $likePattern = '%'.$pattern.'%';
+        $query->orWhere('created_at', 'like', $likePattern)
+            ->orWhere('updated_at', 'like', $likePattern);
+    }
+
+    private function extractDatePattern(string $rawSearch): ?string
+    {
+        $pattern = null;
+
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
+            $pattern = "{$matches[3]}-{$month}-{$day}{$time}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $pattern = "-{$month}-{$day}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
+            $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $pattern = "{$matches[2]}-{$month}";
+        }
+
+        return $pattern;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applySorting(Builder $query, array $filters): void
+    {
+        $sortBy = (string) ($filters['sort_by'] ?? 'updated_at');
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
+
+        if (! in_array($sortBy, self::ALLOWED_SORTS, true)) {
+            $sortBy = 'updated_at';
+            $sortDir = 'desc';
+        }
+
+        $query->orderBy($sortBy, $sortDir);
+
+        if ($sortBy !== 'id') {
+            $query->orderByDesc('id');
+        }
     }
 
     private function mapToEntity(TempleEventCategoryModel $m): TempleEventCategoryEntity
     {
-        return new TempleEventCategoryEntity(
-            id: $m->id,
-            slug: $m->slug,
-            event_category_name: $m->event_category_name,
-            description: $m->description,
-            is_active: $m->is_active ? true : false,
-            display_order: $m->display_order,
-            version: $m->version ?? 1,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->id,
-            updated_name: $m->updater?->username ?? $m->updater?->id,
-        );
+        return TempleEventCategoryEntity::reconstitute([
+            'id' => (int) $m->id,
+            'slug' => $m->slug,
+            'event_category_name' => (string) $m->event_category_name,
+            'description' => $m->description,
+            'is_active' => (bool) $m->is_active,
+            'display_order' => (int) $m->display_order,
+            'version' => (int) ($m->version ?? 1),
+            'deleted_at' => $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
+            'created_at' => $m->created_at ? Carbon::parse($m->created_at) : null,
+            'updated_at' => $m->updated_at ? Carbon::parse($m->updated_at) : null,
+            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
+            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+        ]);
     }
 }

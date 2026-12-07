@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleEventCategory;
 
 use App\Models\TempleEvent;
@@ -25,6 +27,9 @@ class TempleEventCategoryService
         protected TempleEventCategoryRepositoryInterface $repository
     ) {}
 
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
     public function getStats(): array
     {
         return Cache::remember(
@@ -34,11 +39,17 @@ class TempleEventCategoryService
         );
     }
 
+    /**
+     * @return array<int, TempleEventCategoryEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @return array<int, TempleEventCategoryEntity>
+     */
     public function getActive(): array
     {
         return $this->repository->getActive();
@@ -46,6 +57,8 @@ class TempleEventCategoryService
 
     /**
      * Retrieve paginated categories based on filters.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
@@ -67,21 +80,26 @@ class TempleEventCategoryService
     {
         return DB::transaction(function () use ($dto): TempleEventCategoryEntity {
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
-            $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->event_category_name;
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : (string) $dto->eventCategoryName;
             $slug = generateSlug(new TempleEventCategoryModel, $slugSource);
 
             $entity = TempleEventCategoryEntity::create(
-                event_category_name: $dto->event_category_name,
-                description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                slug: $slug,
-                version: 1
+                eventCategoryName: (string) $dto->eventCategoryName,
+                options: [
+                    'description' => $dto->description,
+                    'is_active' => (bool) ($dto->isActive ?? true),
+                    'display_order' => $displayOrder,
+                    'slug' => $slug,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'version' => 1,
+                ]
             );
 
-            return $this->repository->create($entity);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
         });
     }
 
@@ -91,7 +109,7 @@ class TempleEventCategoryService
     public function update(TempleEventCategoryDTO $dto): UpdateResult
     {
         return DB::transaction(function () use ($dto): UpdateResult {
-            $existingEntity = $this->repository->findById($dto->id);
+            $existingEntity = $this->repository->findById((int) $dto->id);
 
             if (! $existingEntity) {
                 throw new NotFoundException('Temple event category record not found.');
@@ -104,18 +122,18 @@ class TempleEventCategoryService
                 return new UpdateResult($existingEntity, false);
             }
 
-            $entity = TempleEventCategoryEntity::update(
-                id: $existingEntity->getId(),
-                event_category_name: $dto->event_category_name,
+            $existingEntity->applyUpdate(
+                eventCategoryName: (string) $dto->eventCategoryName,
                 description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                updated_by: $dto->updated_by,
+                isActive: (bool) $dto->isActive,
+                displayOrder: $displayOrder,
                 slug: $slug,
-                version: $dto->version
+                updatedBy: $dto->updatedBy,
+                version: $dto->version !== null ? (int) $dto->version : null,
             );
 
-            $updated = $this->repository->update($entity);
+            $updated = $this->repository->update($existingEntity);
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -137,16 +155,19 @@ class TempleEventCategoryService
             TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
                 ->get()
-                ->each(fn (TempleEvent $event) => $event->delete());
+                ->each(fn (TempleEvent $event): ?bool => $event->delete());
 
-            return $this->repository->delete($id);
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
         });
     }
 
     private function resolveDisplayOrderForCreate(TempleEventCategoryDTO $dto): int
     {
-        if (! empty($dto->display_order) && $dto->display_order > 0) {
-            return (int) $dto->display_order;
+        if (! empty($dto->displayOrder) && (int) $dto->displayOrder > 0) {
+            return (int) $dto->displayOrder;
         }
 
         return (int) $this->repository->getMaxDisplayOrder() + 1;
@@ -156,35 +177,33 @@ class TempleEventCategoryService
         TempleEventCategoryEntity $existingEntity,
         TempleEventCategoryDTO $dto
     ): int {
-        if (! empty($dto->display_order) && $dto->display_order > 0) {
-            return (int) $dto->display_order;
+        if (! empty($dto->displayOrder) && (int) $dto->displayOrder > 0) {
+            return (int) $dto->displayOrder;
         }
 
-        return (int) $existingEntity->getDisplayOrder();
+        return $existingEntity->getDisplayOrder();
     }
 
     private function resolveSlugForUpdate(
         TempleEventCategoryEntity $existingEntity,
         TempleEventCategoryDTO $dto
     ): string {
-        $nameChanged = trim($existingEntity->getEventCategoryName()) !== trim($dto->event_category_name);
-        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
+        $nameChanged = trim($existingEntity->getEventCategoryName()) !== trim((string) $dto->eventCategoryName);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existingEntity->getSlug();
+
+        $slug = $existingEntity->getSlug() ?? '';
 
         if ($slugManuallyChanged) {
-            $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
-
-            return generateSlug($modelInstance, $dto->slug);
+            $modelInstance = TempleEventCategoryModel::query()->where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
+            $slug = generateSlug($modelInstance, (string) $dto->slug);
+        } elseif ($nameChanged || empty($dto->slug)) {
+            $modelInstance = TempleEventCategoryModel::query()->where('id', $dto->id)->first();
+            $slug = $modelInstance
+                ? generateSlug($modelInstance, (string) $dto->eventCategoryName)
+                : Str::slug((string) $dto->eventCategoryName);
         }
 
-        if ($nameChanged || empty($dto->slug)) {
-            $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
-
-            return $modelInstance
-                ? generateSlug($modelInstance, $dto->event_category_name)
-                : Str::slug($dto->event_category_name);
-        }
-
-        return $existingEntity->getSlug();
+        return $slug;
     }
 
     /**
@@ -194,12 +213,12 @@ class TempleEventCategoryService
         TempleEventCategoryEntity $entity,
         TempleEventCategoryDTO $dto,
         int $displayOrder,
-        ?string $slug
+        string $slug
     ): bool {
-        return trim($entity->getEventCategoryName()) !== trim($dto->event_category_name)
-            || $entity->getIsActive() !== $dto->is_active
-            || (int) $entity->getDisplayOrder() !== $displayOrder
+        return trim($entity->getEventCategoryName()) !== trim((string) $dto->eventCategoryName)
+            || $entity->getIsActive() !== (bool) $dto->isActive
+            || $entity->getDisplayOrder() !== $displayOrder
             || (string) $entity->getDescription() !== (string) $dto->description
-            || (string) $entity->getSlug() !== (string) $slug;
+            || (string) $entity->getSlug() !== $slug;
     }
 }

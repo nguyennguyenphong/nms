@@ -1,130 +1,160 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
-use Carbon\Carbon;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
+use InvalidArgumentException;
 
 /**
  * Domain entity representing a temple event category.
  */
 class TempleEventCategory
 {
-    private int $id;
+    private const MAX_NAME_LENGTH = 255;
 
-    private ?string $slug;
+    private const MAX_SLUG_LENGTH = 255;
 
-    private string $event_category_name;
-
-    private ?string $description;
-
-    private bool $is_active;
-
-    private int $display_order;
-
-    private int $version;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    public function __construct(
-        int $id,
-        ?string $slug,
-        string $event_category_name,
-        ?string $description,
-        bool $is_active,
-        int $display_order,
-        int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+    private function __construct(
+        private int $id,
+        private ?string $slug,
+        private string $eventCategoryName,
+        private ?string $description,
+        private bool $isActive,
+        private int $displayOrder,
+        private int $version = 1,
+        private AuditMetadata $audit = new AuditMetadata,
     ) {
-        $this->id = $id;
-        $this->slug = $slug;
-        $this->event_category_name = $event_category_name;
-        $this->description = $description;
-        $this->is_active = $is_active;
-        $this->display_order = $display_order;
-        $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->validate();
     }
 
     /**
-     * Create a new entity instance for creation.
+     * Create a new domain entity instance before persistence.
+     *
+     * @param  array<string, mixed>  $options
      */
     public static function create(
-        ?string $event_category_name,
-        ?string $description,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $slug = null,
-        int $version = 1
+        string $eventCategoryName,
+        array $options = [],
     ): self {
         return new self(
             id: 0,
-            slug: $slug,
-            event_category_name: $event_category_name,
-            description: $description,
-            is_active: $is_active,
-            display_order: $display_order,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            slug: self::normalizeNullableString(
+                isset($options['slug']) ? (string) $options['slug'] : null
+            ),
+            eventCategoryName: trim($eventCategoryName),
+            description: self::normalizeNullableString(
+                isset($options['description']) ? (string) $options['description'] : null
+            ),
+            isActive: (bool) ($options['is_active'] ?? true),
+            displayOrder: (int) ($options['display_order'] ?? 1),
+            version: (int) ($options['version'] ?? 1),
+            audit: AuditMetadata::fromArray($options),
         );
     }
 
     /**
-     * Create an updated entity instance.
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
      */
-    public static function update(
-        int $id,
-        ?string $event_category_name,
-        ?string $description,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $updated_by,
-        ?string $slug = null,
-        int $version = 1
-    ): self {
+    public static function reconstitute(array $attributes): self
+    {
         return new self(
-            id: $id,
-            slug: $slug,
-            event_category_name: $event_category_name,
-            description: $description,
-            is_active: $is_active,
-            display_order: $display_order,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
+            id: (int) ($attributes['id'] ?? 0),
+            slug: isset($attributes['slug']) ? (string) $attributes['slug'] : null,
+            eventCategoryName: (string) ($attributes['event_category_name'] ?? ''),
+            description: isset($attributes['description']) ? (string) $attributes['description'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 1),
+            version: (int) ($attributes['version'] ?? 1),
+            audit: AuditMetadata::fromArray($attributes),
         );
+    }
+
+    /**
+     * Apply updates to the category while preserving identity and audit info.
+     */
+    public function applyUpdate(
+        string $eventCategoryName,
+        ?string $description,
+        bool $isActive,
+        int $displayOrder,
+        ?string $slug = null,
+        ?int $updatedBy = null,
+        ?int $version = null,
+    ): void {
+        $this->eventCategoryName = trim($eventCategoryName);
+        $this->description = self::normalizeNullableString($description);
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
+        $this->slug = self::normalizeNullableString($slug);
+
+        if ($updatedBy !== null || $this->audit->getCreatedBy() !== null) {
+            $this->audit = new AuditMetadata(
+                deletedAt: $this->audit->getDeletedAt(),
+                createdAt: $this->audit->getCreatedAt(),
+                updatedAt: $this->audit->getUpdatedAt(),
+                createdBy: $this->audit->getCreatedBy(),
+                updatedBy: $updatedBy ?? $this->audit->getUpdatedBy(),
+            );
+        }
+
+        if ($version !== null) {
+            $this->version = $version;
+        }
+
+        $this->validate();
+    }
+
+    public function activate(): void
+    {
+        $this->isActive = true;
+    }
+
+    public function deactivate(): void
+    {
+        $this->isActive = false;
+    }
+
+    public function isTrashed(): bool
+    {
+        return $this->audit->getDeletedAt() !== null;
+    }
+
+    private function validate(): void
+    {
+        if ($this->eventCategoryName === '') {
+            throw new InvalidArgumentException('Temple event category name must not be empty.');
+        }
+
+        if (mb_strlen($this->eventCategoryName) > self::MAX_NAME_LENGTH) {
+            throw new InvalidArgumentException(
+                sprintf('Temple event category name must not exceed %d characters.', self::MAX_NAME_LENGTH)
+            );
+        }
+
+        if ($this->slug !== null && mb_strlen($this->slug) > self::MAX_SLUG_LENGTH) {
+            throw new InvalidArgumentException(
+                sprintf('Temple event category slug must not exceed %d characters.', self::MAX_SLUG_LENGTH)
+            );
+        }
+
+        if ($this->version < 1) {
+            throw new InvalidArgumentException('Version must be greater than or equal to 1.');
+        }
+    }
+
+    private static function normalizeNullableString(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 
     public function getId(): int
@@ -139,7 +169,7 @@ class TempleEventCategory
 
     public function getEventCategoryName(): string
     {
-        return $this->event_category_name;
+        return $this->eventCategoryName;
     }
 
     public function getDescription(): ?string
@@ -149,12 +179,12 @@ class TempleEventCategory
 
     public function getIsActive(): bool
     {
-        return $this->is_active;
+        return $this->isActive;
     }
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getVersion(): int
@@ -162,38 +192,8 @@ class TempleEventCategory
         return $this->version;
     }
 
-    public function getDeletedAt(): ?Carbon
+    public function getAudit(): AuditMetadata
     {
-        return $this->deleted_at;
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->created_at;
-    }
-
-    public function getUpdatedAt(): ?Carbon
-    {
-        return $this->updated_at;
-    }
-
-    public function getCreatedBy(): ?int
-    {
-        return $this->created_by;
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->updated_by;
-    }
-
-    public function getCreatedName(): ?string
-    {
-        return $this->created_name;
-    }
-
-    public function getUpdatedName(): ?string
-    {
-        return $this->updated_name;
+        return $this->audit;
     }
 }
