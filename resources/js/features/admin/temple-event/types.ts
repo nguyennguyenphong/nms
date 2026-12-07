@@ -44,6 +44,8 @@ export interface TempleEvent {
     content: string | null;
     start_date: string | null;
     end_date: string | null;
+    start_date_formatted?: string;
+    end_date_formatted?: string;
     location: string | null;
     map_latitude: number | null;
     map_longitude: number | null;

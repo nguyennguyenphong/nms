@@ -40,4 +40,5 @@ return [
     'activeCount' => 'Sự kiện đang hoạt động',
     'hiddenCount' => 'Sự kiện ẩn',
     'deletedCount' => 'Sự kiện đã xóa',
+    'tags' => 'Thẻ',
 ];

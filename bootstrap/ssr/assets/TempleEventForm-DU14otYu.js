@@ -929,8 +929,11 @@ function EventScheduleSection({ value, errors, onChange }) {
 						error: errors.start_date,
 						required: true,
 						dateTimePickerProps: {
-							valueFormat: "DD-MM-YYYY HH:mm",
-							timePickerProps: { format: "24h" },
+							valueFormat: "YYYY-MM-DD HH:mm:ss",
+							timePickerProps: {
+								format: "24h",
+								withSeconds: true
+							},
 							clearable: true
 						}
 					})
@@ -949,8 +952,11 @@ function EventScheduleSection({ value, errors, onChange }) {
 						error: errors.end_date,
 						required: true,
 						dateTimePickerProps: {
-							valueFormat: "DD-MM-YYYY HH:mm",
-							timePickerProps: { format: "24h" },
+							valueFormat: "YYYY-MM-DD HH:mm:ss",
+							timePickerProps: {
+								format: "24h",
+								withSeconds: true
+							},
 							clearable: true
 						}
 					})
@@ -1830,4 +1836,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultC
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-tVp0Uwf_.js.map
+//# sourceMappingURL=TempleEventForm-DU14otYu.js.map

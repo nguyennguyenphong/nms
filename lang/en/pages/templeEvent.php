@@ -40,5 +40,5 @@ return [
     'activeCount' => 'Active Events',
     'hiddenCount' => 'Hidden Events',
     'deletedCount' => 'Deleted Events',
-
+    'tags' => 'Tags',
 ];

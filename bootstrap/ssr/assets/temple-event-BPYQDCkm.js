@@ -140,7 +140,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.start_date || "—"
+			render: (event) => event.start_date_formatted || event.start_date || "—"
 		},
 		{
 			accessor: "end_date",
@@ -148,7 +148,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.end_date || "—"
+			render: (event) => event.end_date_formatted || event.end_date || "—"
 		},
 		{
 			accessor: "requires_approval",
@@ -451,7 +451,7 @@ function EventTable({ events, filters, locale, search, fetching, hasActiveFilter
 		columns,
 		records: events.data,
 		idAccessor: "id",
-		storeColumnsKey: "admin-temple-event-columns-v7",
+		storeColumnsKey: "admin-temple-event-columns-v9",
 		minWidth: 720,
 		fetching,
 		emptyTitle: t("templeEvent.emptyTempleEventTitle"),
@@ -600,4 +600,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-CHyniy47.js.map
+//# sourceMappingURL=temple-event-BPYQDCkm.js.map

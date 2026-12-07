@@ -40,4 +40,5 @@ return [
     'activeCount' => '活动中',
     'hiddenCount' => '隐藏活动',
     'deletedCount' => '已删除活动',
+    'tags' => '标签',
 ];

@@ -124,7 +124,7 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
             sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (event) => event.start_date || '—',
+            render: (event) => event.start_date_formatted || event.start_date || '—',
         },
         {
             accessor: 'end_date',
@@ -132,7 +132,7 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
             sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (event) => event.end_date || '—',
+            render: (event) => event.end_date_formatted || event.end_date || '—',
         },
         {
             accessor: 'requires_approval',

@@ -56,7 +56,7 @@ export default function EventTable({
             columns={columns}
             records={events.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-event-columns-v7"
+            storeColumnsKey="admin-temple-event-columns-v9"
             minWidth={720}
             fetching={fetching}
             emptyTitle={t("templeEvent.emptyTempleEventTitle")}

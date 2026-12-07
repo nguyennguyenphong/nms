@@ -549,6 +549,7 @@ export interface AdminTranslations {
         activeCount: string;
         hiddenCount: string;
         deletedCount: string;
+        tags: string;
     };
     templeEventCategory: {
         index: string;
