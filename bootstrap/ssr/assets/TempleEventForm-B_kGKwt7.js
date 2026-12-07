@@ -1,6 +1,6 @@
-import { ActionIcon, Box, Combobox, Grid, Group, Input, Loader, Popover, Progress, Skeleton, Stack, TagsInput, Text, TextInput, ThemeIcon, useCombobox, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, Box, Combobox, Grid, Group, Image, Input, Loader, Popover, Progress, Skeleton, Stack, TagsInput, Text, TextInput, ThemeIcon, useCombobox, useMantineColorScheme } from "@mantine/core";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
-import { a as AppText, i as Icon, n as SelectField, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
+import { a as AppText, i as Icon, n as SelectField, s as SectionCard$1 } from "./LanguageSwitcher-CBPFjzMr.js";
 import { IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -674,7 +674,7 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx
 function EventInformationSection({ value, errors, categories, eventTypes, availableTags = [], onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard, {
+	return /* @__PURE__ */ jsx(SectionCard$1, {
 		title: t("cards.eventInformation"),
 		description: t("cards.eventInformationDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -924,7 +924,7 @@ function EventScheduleSection({ value, errors, onChange }) {
 		const parsedValue = Number(nextValue);
 		onChange(field, Number.isFinite(parsedValue) ? parsedValue : fallback);
 	};
-	return /* @__PURE__ */ jsx(SectionCard, {
+	return /* @__PURE__ */ jsx(SectionCard$1, {
 		title: t("cards.eventSchedule"),
 		description: t("cards.eventScheduleDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1013,7 +1013,7 @@ function EventScheduleSection({ value, errors, onChange }) {
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventContactSection.tsx
 function EventContactSection({ value, errors, required = false, onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard, {
+	return /* @__PURE__ */ jsx(SectionCard$1, {
 		title: t("cards.contactTempleEvent"),
 		description: t("cards.contactTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1072,7 +1072,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 		const parsed = typeof nextValue === "number" ? nextValue : Number(nextValue);
 		onChange("max_participants", Number.isFinite(parsed) ? parsed : 0);
 	};
-	return /* @__PURE__ */ jsx(SectionCard, {
+	return /* @__PURE__ */ jsx(SectionCard$1, {
 		title: t("cards.configurationTempleEvent"),
 		description: t("cards.configurationTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1291,7 +1291,7 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 		onRemove?.(file);
 		setRejectionMessages([]);
 	};
-	const renderFile = (file) => /* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsxs(Group, {
+	const renderFile = (file) => /* @__PURE__ */ jsx(SectionCard$1, { children: /* @__PURE__ */ jsxs(Group, {
 		justify: "space-between",
 		wrap: "nowrap",
 		children: [/* @__PURE__ */ jsxs(Group, {
@@ -1489,7 +1489,80 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 	});
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventMediaSection.tsx
-function EventMediaSection({ value, onChange }) {
+function resolveExistingUrl(path) {
+	if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("/")) return path;
+	return `/${path}`;
+}
+function MediaFieldWithPreview({ field, removeField, mediaValue, label, description, error, onChange }) {
+	const { t } = useTranslation();
+	const objectUrl = useMemo(() => mediaValue instanceof File ? URL.createObjectURL(mediaValue) : null, [mediaValue]);
+	useEffect(() => {
+		return () => {
+			if (objectUrl) URL.revokeObjectURL(objectUrl);
+		};
+	}, [objectUrl]);
+	const previewUrl = mediaValue instanceof File ? objectUrl : typeof mediaValue === "string" && mediaValue.trim() !== "" ? resolveExistingUrl(mediaValue) : null;
+	const handleClear = () => {
+		onChange(field, null);
+		if (typeof mediaValue === "string") onChange(removeField, true);
+	};
+	return /* @__PURE__ */ jsxs(Stack, {
+		gap: "sm",
+		children: [/* @__PURE__ */ jsx(AppDropzone, {
+			value: mediaValue instanceof File ? [mediaValue] : [],
+			onChange: (files) => {
+				const nextFile = files[0] ?? null;
+				onChange(field, nextFile);
+				if (nextFile) onChange(removeField, false);
+			},
+			accept: APP_DROPZONE_PRESETS.image.accept,
+			maxSize: 5242880,
+			maxFiles: 1,
+			maxTotalSize: 5242880,
+			multiple: false,
+			label,
+			description,
+			error,
+			showFileList: false
+		}), previewUrl && /* @__PURE__ */ jsxs(Box, {
+			className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
+			children: [/* @__PURE__ */ jsx(Image, {
+				src: previewUrl,
+				alt: label,
+				radius: "md",
+				h: 180,
+				w: "100%",
+				fit: "cover"
+			}), /* @__PURE__ */ jsxs(Group, {
+				justify: "space-between",
+				align: "center",
+				mt: "xs",
+				px: 4,
+				children: [/* @__PURE__ */ jsx(Text, {
+					size: "xs",
+					c: "dimmed",
+					truncate: true,
+					className: "max-w-[85%]",
+					children: mediaValue instanceof File ? mediaValue.name : mediaValue
+				}), /* @__PURE__ */ jsx(AppTooltip, {
+					label: t("actions.delete"),
+					position: "top",
+					withArrow: true,
+					children: /* @__PURE__ */ jsx(ActionIcon, {
+						variant: "light",
+						color: "red",
+						size: "sm",
+						radius: "xl",
+						"aria-label": `${t("actions.delete")} ${label}`,
+						onClick: handleClear,
+						children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+					})
+				})]
+			})]
+		})]
+	});
+}
+function EventMediaSection({ value, errors = {}, onChange }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.eventMedia"),
@@ -1501,32 +1574,28 @@ function EventMediaSection({ value, onChange }) {
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(AppDropzone, {
-					value: value.thumbnail ? [value.thumbnail] : [],
-					onChange: (files) => onChange("thumbnail", files[0] ?? null),
-					accept: APP_DROPZONE_PRESETS.image.accept,
-					maxSize: 5242880,
-					maxFiles: 1,
-					maxTotalSize: 5242880,
-					multiple: false,
+				children: /* @__PURE__ */ jsx(MediaFieldWithPreview, {
+					field: "thumbnail",
+					removeField: "remove_thumbnail",
+					mediaValue: value.thumbnail,
 					label: t("input.labels.thumbnail"),
-					description: t("input.helptexts.thumbnailEvent")
+					description: t("input.helptexts.thumbnailEvent"),
+					error: errors.thumbnail,
+					onChange
 				})
 			}), /* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(AppDropzone, {
-					value: value.banner ? [value.banner] : [],
-					onChange: (files) => onChange("banner", files[0] ?? null),
-					accept: APP_DROPZONE_PRESETS.image.accept,
-					maxSize: 5242880,
-					maxFiles: 1,
-					maxTotalSize: 5242880,
-					multiple: false,
+				children: /* @__PURE__ */ jsx(MediaFieldWithPreview, {
+					field: "banner",
+					removeField: "remove_banner",
+					mediaValue: value.banner,
 					label: t("input.labels.banner"),
-					description: t("input.helptexts.bannerEvent")
+					description: t("input.helptexts.bannerEvent"),
+					error: errors.banner,
+					onChange
 				})
 			})] })
 		})
@@ -1690,7 +1759,7 @@ function SeoFields({ value, onChange, disabled = false, readOnly = false, errors
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventSeoSection.tsx
 function EventSeoSection({ value, errors, onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard, {
+	return /* @__PURE__ */ jsx(SectionCard$1, {
 		title: t("cards.seoTitle"),
 		description: t("cards.seoDescription"),
 		children: /* @__PURE__ */ jsx(SeoFields, {
@@ -1731,6 +1800,8 @@ function getTempleEventFormData(item, defaultContact) {
 		allow_print: item?.allow_print ?? false,
 		thumbnail: item?.thumbnail ?? null,
 		banner: item?.banner ?? null,
+		remove_thumbnail: false,
+		remove_banner: false,
 		meta_title: item?.meta_title ?? "",
 		meta_slug: item?.meta_slug ?? "",
 		meta_description: item?.meta_description ?? "",
@@ -1823,6 +1894,7 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, availabl
 				}),
 				/* @__PURE__ */ jsx(EventMediaSection, {
 					value: form.data,
+					errors: form.errors,
 					onChange: form.setData
 				}),
 				/* @__PURE__ */ jsx(EventSeoSection, {
@@ -1863,4 +1935,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, availabl
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-JxT59mAS.js.map
+//# sourceMappingURL=TempleEventForm-B_kGKwt7.js.map

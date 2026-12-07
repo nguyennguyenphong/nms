@@ -611,8 +611,9 @@ test('store action handles thumbnail and banner upload successfully', function (
     $response->assertRedirect(route('admin.temple-event.detail', $event->id));
     expect($event->thumbnail)->not->toBeNull();
     expect($event->banner)->not->toBeNull();
-    expect($event->thumbnail)->toStartWith('storage/temple-events/');
-    expect($event->banner)->toStartWith('storage/temple-events/');
+    $datePath = now()->format('Y/m/d');
+    expect($event->thumbnail)->toStartWith("storage/{$datePath}/");
+    expect($event->banner)->toStartWith("storage/{$datePath}/");
 
     $thumbDiskPath = str_replace('storage/', '', $event->thumbnail);
     $bannerDiskPath = str_replace('storage/', '', $event->banner);

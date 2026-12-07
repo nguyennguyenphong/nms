@@ -36,6 +36,8 @@ export function getTempleEventFormData(
         allow_print: item?.allow_print ?? false,
         thumbnail: item?.thumbnail ?? null,
         banner: item?.banner ?? null,
+        remove_thumbnail: false,
+        remove_banner: false,
         meta_title: item?.meta_title ?? '',
         meta_slug: item?.meta_slug ?? '',
         meta_description: item?.meta_description ?? '',

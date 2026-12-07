@@ -72,6 +72,7 @@ export default function TempleEventForm({
 
                 <EventMediaSection
                     value={form.data}
+                    errors={form.errors}
                     onChange={form.setData}
                 />
 

@@ -51,8 +51,10 @@ export interface TempleEventFormData {
     allow_share: boolean;
     allow_download: boolean;
     allow_print: boolean;
-    thumbnail: File | null;
-    banner: File | null;
+    thumbnail: File | string | null;
+    banner: File | string | null;
+    remove_thumbnail: boolean;
+    remove_banner: boolean;
     meta_title: string;
     meta_slug: string;
     meta_description: string;
