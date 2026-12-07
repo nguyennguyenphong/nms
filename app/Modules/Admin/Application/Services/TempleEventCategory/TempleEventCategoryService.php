@@ -9,6 +9,7 @@ use App\Models\TempleEventCategory as TempleEventCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
+use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -150,6 +151,7 @@ class TempleEventCategoryService
 
             $deleted = $this->repository->delete($id);
             Cache::forget(self::STATS_CACHE_KEY);
+            Cache::forget(TempleEventService::STATS_CACHE_KEY);
 
             return $deleted;
         });

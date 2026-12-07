@@ -7,8 +7,8 @@ Route::prefix('temple-event-category')->as('temple-event-category.')->group(func
     Route::get('', [TempleEventCategoryController::class, 'index'])->name('index');
     Route::get('create', [TempleEventCategoryController::class, 'create'])->name('create');
     Route::post('', [TempleEventCategoryController::class, 'store'])->name('store');
-    Route::get('{id}', [TempleEventCategoryController::class, 'detail'])->name('detail');
-    Route::put('{id}', [TempleEventCategoryController::class, 'update'])->name('update');
-    Route::get('{id}/delete', [TempleEventCategoryController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::delete('{id}', [TempleEventCategoryController::class, 'destroy'])->name('delete');
+    Route::get('{id}', [TempleEventCategoryController::class, 'detail'])->whereNumber('id')->name('detail');
+    Route::put('{id}', [TempleEventCategoryController::class, 'update'])->whereNumber('id')->name('update');
+    Route::get('{id}/delete', [TempleEventCategoryController::class, 'confirmDelete'])->whereNumber('id')->name('confirmDelete');
+    Route::delete('{id}', [TempleEventCategoryController::class, 'destroy'])->whereNumber('id')->name('delete');
 });

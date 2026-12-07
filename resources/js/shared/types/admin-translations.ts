@@ -419,6 +419,8 @@ export interface AdminTranslations {
         image: string;
         mimes: string;
         max5120: string;
+        max20: string;
+        max50: string;
     };
     dashboard: {
         userRegistrationTitle: string;
