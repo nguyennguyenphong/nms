@@ -66,6 +66,52 @@ export interface AdminTranslations {
         seoTitle: string;
         seoDescription: string;
     };
+    errors: {
+        "401": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        "403": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        "404": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        "405": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        "429": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        "500": {
+            headTitle: string;
+            title: string;
+            description: string;
+        };
+        actions: {
+            goBack: string;
+            goHome: string;
+            goDashboard: string;
+            login: string;
+            retry: string;
+            retryIn: string;
+            reload: string;
+        };
+        labels: {
+            errorCode: string;
+            requestId: string;
+            allowedMethods: string;
+        };
+    };
     input: {
         labels: {
             email: string;

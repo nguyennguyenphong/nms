@@ -13,4 +13,71 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --animate-lotus-float: lotus-float 5.5s ease-in-out infinite;
+    --animate-dharma-spin: dharma-spin 36s linear infinite;
+    --animate-bell-sway: bell-sway 4.5s ease-in-out infinite;
+    --animate-incense-rise: incense-rise 4s ease-in-out infinite;
+    --animate-halo-breathe: halo-breathe 6s ease-in-out infinite;
+}
+
+@keyframes lotus-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes dharma-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes bell-sway {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(2.5deg);
+    }
+    75% {
+        transform: rotate(-2.5deg);
+    }
+}
+
+@keyframes incense-rise {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translateY(0px) scaleY(1);
+    }
+    50% {
+        opacity: 0.9;
+        transform: translateY(-5px) scaleY(1.06);
+    }
+}
+
+@keyframes halo-breathe {
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 0.85;
+        transform: scale(1.04);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-lotus-float,
+    .animate-dharma-spin,
+    .animate-bell-sway,
+    .animate-incense-rise,
+    .animate-halo-breathe {
+        animation: none !important;
+    }
 }

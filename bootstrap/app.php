@@ -7,13 +7,13 @@ use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
+use App\Support\Http\ErrorResponseRenderer;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -68,25 +68,6 @@ return Application::configure(basePath: dirname(__DIR__))
             abort(403, 'Unauthorized action.');
         });
 
-        $exceptions->render(function (ThrottleRequestsException $e, $request) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Too many requests.',
-                ], 429);
-            }
-
-            if ($request->headers->has('X-Inertia')) {
-                return back()->with('toast', [
-                    'type' => 'warning',
-                    'message' => __('admin.validation.rateLimited'),
-                ]);
-            }
-
-            return Inertia::render('errors/too-many-requests', [
-                'retryAfter' => (int) ($e->getHeaders()['Retry-After'] ?? 60),
-            ])->toResponse($request)->setStatusCode(429);
-        });
-
         $exceptions->render(function (
             BusinessException $e,
             Request $request
@@ -119,6 +100,10 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             abort(404);
+        });
+
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            return app(ErrorResponseRenderer::class)->render($response, $exception, $request);
         });
 
         $exceptions->report(function (Throwable $e) {
