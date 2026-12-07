@@ -153,9 +153,7 @@ class RetreatController extends Controller
 
     public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-
+        return $this->withLoadedRetreat($id, function ($entity) use ($id): Response {
             return Inertia::render('admin/retreat/show', [
                 'item' => RetreatViewModel::fromEntity($entity),
                 'categories' => $this->getCategoryViewModels(),
@@ -166,13 +164,7 @@ class RetreatController extends Controller
                     'deleteConfirmation' => route('admin.retreat.confirmDelete', $id),
                 ],
             ]);
-        } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load retreat detail', $e, ['id' => $id]);
-
-            return $this->redirectIndexWithError(trans('admin.messages.error'));
-        }
+        }, 'Failed to load retreat detail');
     }
 
     public function update(RetreatRequest $request, int $id): RedirectResponse
@@ -223,9 +215,7 @@ class RetreatController extends Controller
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-
+        return $this->withLoadedRetreat($id, function ($entity) use ($id): Response {
             return Inertia::render('admin/retreat/delete', [
                 'item' => RetreatViewModel::fromEntity($entity),
                 'urls' => [
@@ -233,13 +223,25 @@ class RetreatController extends Controller
                     'delete' => route('admin.retreat.delete', $id),
                 ],
             ]);
-        } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load delete confirmation for retreat', $e, ['id' => $id]);
+        }, 'Failed to load delete confirmation for retreat');
+    }
 
-            return $this->redirectIndexWithError(trans('admin.messages.error'));
+    /**
+     * @param  callable(mixed): Response  $onLoaded
+     */
+    private function withLoadedRetreat(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+            $result = $onLoaded($entity);
+        } catch (NotFoundException) {
+            $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+            $result = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
+
+        return $result;
     }
 
     public function destroy(int $id): RedirectResponse

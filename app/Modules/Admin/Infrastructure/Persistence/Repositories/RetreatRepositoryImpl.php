@@ -100,6 +100,17 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             );
         }
 
+        $affected = $this->model->query()
+            ->where('id', $model->id)
+            ->where('version', $dbVersion)
+            ->update(['version' => $dbVersion + 1]);
+
+        if ($affected === 0) {
+            throw new ConcurrencyException(
+                'Data has been updated by another session. Please reload and try again.'
+            );
+        }
+
         $model->fill([
             'retreat_category_id' => $entity->getRetreatCategoryId(),
             'retreat_name' => $entity->getRetreatName(),
@@ -140,121 +151,7 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $rawSearch = trim((string) $filters['search']);
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
-            $search = '%'.$escapedSearch.'%';
-
-            $query->where(function ($q) use ($search, $rawSearch) {
-                // 1. Direct text columns
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('retreat_name', 'like', $search)
-                    ->orWhere('slug', 'like', $search)
-                    ->orWhere('description', 'like', $search)
-                    ->orWhere('content', 'like', $search);
-
-                // 2. Numeric columns
-                if (is_numeric($rawSearch)) {
-                    $num = is_float($rawSearch + 0) ? (float) $rawSearch : (int) $rawSearch;
-                    $q->orWhere('fee_amount', $num)
-                        ->orWhere('max_participants', (int) $rawSearch)
-                        ->orWhere('current_participants', (int) $rawSearch);
-                }
-
-                // 3. Category relationship
-                $q->orWhereHas('category', function ($catQuery) use ($search) {
-                    $catQuery->where('retreat_category_name', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        })
-                        ->orWhere('slug', 'like', $search);
-                });
-
-                // 4. Status mapping (Vietnamese & English)
-                $normalized = Str::lower($rawSearch);
-                $ascii = Str::ascii($normalized);
-
-                if (str_contains($normalized, 'công khai') || str_contains($ascii, 'cong khai') || str_contains($ascii, 'active') || str_contains($ascii, 'published')) {
-                    $q->orWhere('status', 'published')->orWhere('status', 'active');
-                } elseif (str_contains($normalized, 'lưu nháp') || str_contains($ascii, 'nhap') || str_contains($ascii, 'draft')) {
-                    $q->orWhere('status', 'draft');
-                } elseif (str_contains($normalized, 'đang diễn ra') || str_contains($ascii, 'dien ra') || str_contains($ascii, 'ongoing')) {
-                    $q->orWhere('status', 'ongoing');
-                } elseif (str_contains($normalized, 'hoàn thành') || str_contains($ascii, 'hoan thanh') || str_contains($ascii, 'completed')) {
-                    $q->orWhere('status', 'completed');
-                } elseif (str_contains($normalized, 'đã hủy') || str_contains($ascii, 'da huy') || str_contains($ascii, 'cancelled')) {
-                    $q->orWhere('status', 'cancelled');
-                }
-
-                // 5. Audit relationships (creator & updater)
-                $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
-                    $creatorQuery->where('name', 'like', $search)
-                        ->orWhere('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
-
-                $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
-                    $updaterQuery->where('name', 'like', $search)
-                        ->orWhere('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
-
-                // 6. Date format variations (d-m-Y, d-m-Y, d/m, m/Y, d-m-Y H:i)
-                try {
-                    if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[3];
-                        $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
-                        $formattedDate = "{$year}-{$month}-{$day}{$time}";
-
-                        $q->orWhere('start_time', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('end_time', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDate.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $formattedDm = "-{$month}-{$day}";
-
-                        $q->orWhere('start_time', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('end_time', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDm.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
-                        $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[2];
-                        $formattedMy = "{$year}-{$month}";
-
-                        $q->orWhere('start_time', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('end_time', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedMy.'%');
-                    }
-                } catch (\Throwable) {
-                }
-            });
+            $this->applySearchFilter($query, (string) $filters['search']);
         }
 
         if (! empty($filters['retreat_category_id'])) {
@@ -265,23 +162,153 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             $query->where('status', $filters['status']);
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
-
-        $allowedSorts = [
-            'id', 'retreat_name', 'slug', 'start_time', 'end_time', 'max_participants', 'fee_amount', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by',
-        ];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
+        $this->applySorting($query, $filters);
 
         $perPage = (int) ($filters['per_page'] ?? 10);
-        $page = (int) ($filters['page'] ?? 1);
+        $page = max(1, (int) ($filters['page'] ?? 1));
 
-        return $query->paginate($perPage, ['*'], 'page', $page > 0 ? $page : 1)
-            ->through(fn (TempleRetreatModel $m) => $this->mapToEntity($m));
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (TempleRetreatModel $m): RetreatEntity => $this->mapToEntity($m));
+    }
+
+    private function applySearchFilter($query, string $rawSearchInput): void
+    {
+        $rawSearch = trim($rawSearchInput);
+        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
+        $search = '%'.$escapedSearch.'%';
+
+        $query->where(function ($q) use ($search, $rawSearch): void {
+            $this->applyDirectAndNumericConditions($q, $search, $rawSearch);
+            $this->applyRelationConditions($q, $search, $rawSearch);
+            $this->applyStatusConditions($q, $rawSearch);
+            $this->applyDateConditions($q, $rawSearch);
+        });
+    }
+
+    private function applyDirectAndNumericConditions($q, string $search, string $rawSearch): void
+    {
+        if (is_numeric($rawSearch)) {
+            $num = is_float($rawSearch + 0) ? (float) $rawSearch : (int) $rawSearch;
+            $q->where('id', (int) $rawSearch)
+                ->orWhere('fee_amount', $num)
+                ->orWhere('max_participants', (int) $rawSearch)
+                ->orWhere('current_participants', (int) $rawSearch);
+        }
+
+        $q->orWhere('retreat_name', 'like', $search)
+            ->orWhere('slug', 'like', $search)
+            ->orWhere('description', 'like', $search)
+            ->orWhere('content', 'like', $search);
+    }
+
+    private function applyRelationConditions($q, string $search, string $rawSearch): void
+    {
+        $q->orWhereHas('category', function ($catQuery) use ($search, $rawSearch): void {
+            $catQuery->where(function ($sub) use ($search, $rawSearch): void {
+                $sub->where('retreat_category_name', 'like', $search)
+                    ->orWhere('slug', 'like', $search);
+
+                if (is_numeric($rawSearch)) {
+                    $sub->orWhere('id', (int) $rawSearch);
+                }
+            });
+        });
+
+        foreach (['creator', 'updater'] as $relation) {
+            $q->orWhereHas($relation, function ($userQuery) use ($search, $rawSearch): void {
+                $userQuery->where(function ($sub) use ($search, $rawSearch): void {
+                    $sub->where('username', 'like', $search)
+                        ->orWhere('email', 'like', $search)
+                        ->orWhere('phone', 'like', $search);
+
+                    if (is_numeric($rawSearch)) {
+                        $sub->orWhere('id', (int) $rawSearch);
+                    }
+                });
+            });
+        }
+    }
+
+    private function applyStatusConditions($q, string $rawSearch): void
+    {
+        $normalized = Str::lower($rawSearch);
+        $ascii = Str::ascii($normalized);
+
+        $statusKeywords = [
+            'published' => ['công khai', 'cong khai', 'active', 'published'],
+            'draft' => ['lưu nháp', 'nhap', 'draft'],
+            'ongoing' => ['đang diễn ra', 'dien ra', 'ongoing'],
+            'completed' => ['hoàn thành', 'hoan thanh', 'completed'],
+            'cancelled' => ['đã hủy', 'da huy', 'cancelled', 'canceled'],
+        ];
+
+        foreach ($statusKeywords as $status => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($normalized, $keyword) || str_contains($ascii, $keyword)) {
+                    $q->orWhere('status', $status);
+
+                    return;
+                }
+            }
+        }
+    }
+
+    private function applyDateConditions($q, string $rawSearch): void
+    {
+        $datePattern = $this->extractDatePattern($rawSearch);
+        if ($datePattern === null) {
+            return;
+        }
+
+        $like = '%'.$datePattern.'%';
+        $q->orWhere('start_time', 'like', $like)
+            ->orWhere('end_time', 'like', $like)
+            ->orWhere('created_at', 'like', $like)
+            ->orWhere('updated_at', 'like', $like);
+    }
+
+    private function extractDatePattern(string $rawSearch): ?string
+    {
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m)) {
+            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
+            $time = ! empty($m[4]) ? ' '.$m[4] : '';
+
+            return "{$m[3]}-{$month}-{$day}{$time}";
+        }
+
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m)) {
+            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
+
+            return "-{$month}-{$day}";
+        }
+
+        if (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m)) {
+            $month = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+
+            return "{$m[2]}-{$month}";
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applySorting($query, array $filters): void
+    {
+        $sortBy = $filters['sort_by'] ?? 'id';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
+
+        $allowedSorts = [
+            'id', 'retreat_name', 'slug', 'start_time', 'end_time',
+            'max_participants', 'fee_amount', 'status', 'created_at',
+            'updated_at', 'created_by', 'updated_by',
+        ];
+
+        $column = in_array($sortBy, $allowedSorts, true) ? $sortBy : 'id';
+        $query->orderBy($column, $sortDir);
     }
 
     public function getTotalRetreats(): int
