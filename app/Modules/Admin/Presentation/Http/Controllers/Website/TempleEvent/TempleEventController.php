@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 use App\Http\Controllers\Controller;
 use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
+use App\Modules\Admin\Application\Services\TempleEvent\TempleEventMediaHelper;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\DeleteTempleEventUseCase;
@@ -20,13 +21,10 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleEvent\TempleEventRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleEvent\TempleEventViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel;
-use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,8 +42,6 @@ class TempleEventController extends Controller
 
     private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
-    private const STORAGE_PREFIX = 'storage/';
-
     public function __construct(
         private readonly CreateTempleEventUseCase $createTempleEventUseCase,
         private readonly GetAllTempleEventUseCase $getAllTempleEventUseCase,
@@ -55,6 +51,7 @@ class TempleEventController extends Controller
         private readonly GetTempleEventCategoryUseCase $getTempleEventCategoryUseCase,
         private readonly TempleEventService $service,
         private readonly TempleEventDataTableService $dataTableService,
+        private readonly TempleEventMediaHelper $mediaHelper,
     ) {}
 
     public function index(Request $request): Response|JsonResponse
@@ -248,18 +245,7 @@ class TempleEventController extends Controller
      */
     private function prepareStoreMedia(TempleEventRequest $request): array
     {
-        $data = $request->validated();
-
-        foreach (['thumbnail', 'banner'] as $field) {
-            if ($request->hasFile($field)) {
-                $path = MediaStorage::store($request->file($field), 'temple-events');
-                $data[$field] = self::STORAGE_PREFIX.$path;
-            } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
-                unset($data[$field]);
-            }
-        }
-
-        return $data;
+        return $this->mediaHelper->prepareStorePayload($request);
     }
 
     /**
@@ -267,7 +253,6 @@ class TempleEventController extends Controller
      */
     private function prepareUpdateMedia(TempleEventRequest $request, int $id): array
     {
-        $data = $request->validated();
         $existing = null;
 
         try {
@@ -276,68 +261,11 @@ class TempleEventController extends Controller
             // Handled downstream by updateUseCase if not found
         }
 
-        $data['thumbnail'] = $this->resolveUpdatedMediaField(
+        return $this->mediaHelper->prepareUpdatePayload(
             $request,
-            $data,
-            'thumbnail',
-            'remove_thumbnail',
-            $existing?->getThumbnail()
-        );
-        $data['banner'] = $this->resolveUpdatedMediaField(
-            $request,
-            $data,
-            'banner',
-            'remove_banner',
+            $existing?->getThumbnail(),
             $existing?->getBanner()
         );
-
-        if ($data['thumbnail'] === null && ! array_key_exists('thumbnail', $data)) {
-            unset($data['thumbnail']);
-        }
-        if ($data['banner'] === null && ! array_key_exists('banner', $data)) {
-            unset($data['banner']);
-        }
-
-        return $data;
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function resolveUpdatedMediaField(
-        TempleEventRequest $request,
-        array $data,
-        string $field,
-        string $removeKey,
-        ?string $existingPath
-    ): ?string {
-        $resolvedPath = $existingPath;
-
-        if ($request->hasFile($field)) {
-            $uploaded = $request->file($field);
-
-            if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
-                $storedPath = MediaStorage::store($uploaded, 'temple-events');
-                $resolvedPath = self::STORAGE_PREFIX.$storedPath;
-            }
-        } elseif ($data[$removeKey] ?? false) {
-            $resolvedPath = null;
-        }
-
-        return $resolvedPath;
-    }
-
-    private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
-    {
-        if (empty($existingPath)) {
-            return false;
-        }
-
-        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $existingPath), '/');
-        $diskPath = Storage::disk('public')->path($cleanPath);
-
-        return file_exists($diskPath)
-            && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
     }
 
     /**
