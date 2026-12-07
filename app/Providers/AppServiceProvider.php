@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Admin\Infrastructure\Listeners\AuditableModelSubscriber;
+use App\Modules\Admin\Infrastructure\Listeners\SecurityEventSubscriber;
 use App\Modules\Admin\Infrastructure\Providers\AdminServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('date', function ($expression) {
             return "<?php echo formatDate($expression); ?>";
         });
+
+        // Automatically record enterprise ActivityLog & SecurityLog events
+        Event::subscribe(SecurityEventSubscriber::class);
+        Event::subscribe(AuditableModelSubscriber::class);
 
         // Auto-generate empty slugs globally for all Eloquent models
         Event::listen('eloquent.saving: *', function ($event, $payload) {

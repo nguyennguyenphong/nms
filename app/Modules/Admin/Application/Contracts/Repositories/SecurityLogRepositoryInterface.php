@@ -16,4 +16,9 @@ interface SecurityLogRepositoryInterface
     public function update(SecurityLogEntity $entity): SecurityLogEntity;
 
     public function delete(int $id): bool;
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function save(array $data): void;
 }

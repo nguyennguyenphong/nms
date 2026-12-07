@@ -55,19 +55,46 @@ class ActivityLog extends Model
      */
     protected $fillable = [
         'user_id',
+        'username_snapshot',
+        'role_code_snapshot',
+        'impersonated_by',
+        'module',
+        'subsystem',
         'action',
+        'severity',
         'model_type',
         'model_name',
+        'table_name',
         'record_id',
+        'target_summary',
         'loggable_type',
         'loggable_id',
         'description',
         'old_values',
         'new_values',
+        'diff_data',
+        'changed_fields',
         'ip_address',
+        'ip_country',
         'user_agent',
+        'client_type',
+        'session_id',
+        'device_id',
+        'request_id',
+        'trace_id',
+        'span_id',
+        'method',
+        'url',
+        'query_params',
+        'status_code',
+        'duration_ms',
         'status',
+        'is_security_event',
         'error_message',
+        'stack_trace',
+        'reason',
+        'approved_by',
+        'metadata',
     ];
 
     /**
@@ -79,9 +106,18 @@ class ActivityLog extends Model
     {
         return [
             'user_id' => 'integer',
+            'impersonated_by' => 'integer',
+            'approved_by' => 'integer',
             'loggable_id' => 'integer',
-            'old_values' => 'array', // Automatically cast JSON string to PHP array
-            'new_values' => 'array', // Automatically cast JSON string to PHP array
+            'old_values' => 'array',
+            'new_values' => 'array',
+            'diff_data' => 'array',
+            'changed_fields' => 'array',
+            'query_params' => 'array',
+            'metadata' => 'array',
+            'status_code' => 'integer',
+            'duration_ms' => 'integer',
+            'is_security_event' => 'boolean',
             'status' => 'integer',
             'created_at' => 'datetime',
         ];
@@ -99,7 +135,23 @@ class ActivityLog extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, ActivityLog>
+     */
+    public function impersonator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'impersonated_by');
+    }
+
+    /**
+     * @return BelongsTo<User, ActivityLog>
+     */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     /**

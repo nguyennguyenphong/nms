@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuditRequestContextMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SessionInactivityTimeoutMiddleware;
 use App\Http\Middleware\SetLocale;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withEvents(discover: [])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            AuditRequestContextMiddleware::class,
             SetLocale::class,
             SessionInactivityTimeoutMiddleware::class,
             HandleInertiaRequests::class,
