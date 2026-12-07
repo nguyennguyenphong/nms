@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\RichEditor;
 
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
+use App\Modules\Admin\Domain\Exceptions\MediaStorageException;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Modules\Admin\Domain\Exceptions\MediaStorageException;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Filesystem\FilesystemAdapter;
 
 class RichEditorUploadService
 {
-
     /**
      * @var array{slug: string, name: string, path: string, description: string}
      */

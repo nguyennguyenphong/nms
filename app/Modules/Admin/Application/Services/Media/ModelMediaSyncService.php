@@ -9,9 +9,9 @@ use App\Models\TempleMediaFolder;
 use App\Models\TempleModelHasMedia;
 use App\Modules\Admin\Infrastructure\Jobs\SyncModelMediaJob;
 use App\Support\Media\HtmlMediaExtractor;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Filesystem\FilesystemAdapter;
 
 class ModelMediaSyncService
 {
