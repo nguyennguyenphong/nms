@@ -72,6 +72,14 @@ class TempleEvent
 
     private ?string $category_name;
 
+    /**
+     * @var list<array{id: int, name: string, slug: string}>
+     */
+    private array $tags;
+
+    /**
+     * @param  list<array{id: int, name: string, slug: string}>  $tags
+     */
     public function __construct(
         int $id,
         int $event_category_id,
@@ -106,6 +114,7 @@ class TempleEvent
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $category_name = null,
+        array $tags = [],
     ) {
         $this->id = $id;
         $this->event_category_id = $event_category_id;
@@ -140,6 +149,7 @@ class TempleEvent
         $this->created_name = $created_name;
         $this->updated_name = $updated_name;
         $this->category_name = $category_name;
+        $this->tags = $tags;
     }
 
     public static function create(
@@ -429,5 +439,13 @@ class TempleEvent
     public function getCategoryName(): ?string
     {
         return $this->category_name;
+    }
+
+    /**
+     * @return list<array{id: int, name: string, slug: string}>
+     */
+    public function getTags(): array
+    {
+        return $this->tags;
     }
 }

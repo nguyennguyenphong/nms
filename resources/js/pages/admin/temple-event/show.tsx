@@ -6,6 +6,7 @@ import type {
     TempleEvent,
     TempleEventCategoryOption,
     TempleEventUrls,
+    TempleTagOption,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -17,6 +18,7 @@ interface TempleEventShowProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
+    availableTags?: TempleTagOption[];
     urls: TempleEventUrls & { update: string; deleteConfirmation: string };
 }
 
@@ -25,6 +27,7 @@ export default function TempleEventShow({
     categories,
     eventTypes,
     eventStatuses,
+    availableTags,
     urls,
 }: TempleEventShowProps) {
     const { t } = useTranslation();
@@ -46,6 +49,7 @@ export default function TempleEventShow({
                     categories={categories}
                     eventTypes={eventTypes}
                     eventStatuses={eventStatuses}
+                    availableTags={availableTags}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}

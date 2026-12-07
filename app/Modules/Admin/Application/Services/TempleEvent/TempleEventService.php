@@ -9,6 +9,7 @@ use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
+use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -27,6 +28,7 @@ class TempleEventService
         protected TempleEventContentSettingHelper $contentSettingHelper,
         protected TempleEventChangeDetector $changeDetector,
         protected TempleEventMediaHelper $mediaHelper,
+        protected ModelTagSyncService $tagSyncService,
     ) {}
 
     /**
@@ -98,6 +100,13 @@ class TempleEventService
                     sortOrder: $sortOrder,
                     isCreate: true
                 );
+            }
+
+            if ($dto->tags !== null && $dto->tags !== []) {
+                $createdModel = TempleEventModel::query()->find($created->getId());
+                if ($createdModel) {
+                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->created_by);
+                }
             }
 
             $this->mediaHelper->dispatchSync(
@@ -191,6 +200,13 @@ class TempleEventService
                     sortOrder: $sortOrder,
                     isCreate: false
                 );
+            }
+
+            if ($dto->tags !== null) {
+                $updatedModel = TempleEventModel::query()->find($existing->getId());
+                if ($updatedModel) {
+                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updated_by);
+                }
             }
 
             $this->mediaHelper->dispatchSync(

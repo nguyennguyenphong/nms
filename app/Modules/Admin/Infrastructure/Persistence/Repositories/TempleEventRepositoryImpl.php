@@ -13,7 +13,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 {
-    private const RELATIONS = ['creator', 'updater', 'category', 'contentSetting'];
+    private const RELATIONS = ['creator', 'updater', 'category', 'contentSetting', 'tags'];
 
     protected TempleEventModel $model;
 
@@ -241,6 +241,13 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             created_name: $m->creator?->username ?? $m->creator?->name,
             updated_name: $m->updater?->username ?? $m->updater?->name,
             category_name: $m->category?->event_category_name,
+            tags: $m->relationLoaded('tags')
+                ? $m->tags->map(static fn ($tag): array => [
+                    'id' => (int) $tag->id,
+                    'name' => (string) $tag->name,
+                    'slug' => (string) $tag->slug,
+                ])->values()->all()
+                : [],
         );
     }
 

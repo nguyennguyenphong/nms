@@ -1,5 +1,5 @@
 import { Link, router, usePage } from "@inertiajs/react";
-import { Anchor, Group, SimpleGrid, Stack } from "@mantine/core";
+import { Anchor, Badge, Group, SimpleGrid, Stack } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { t as DataTable } from "./DataTable-DI3b7r_i.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
@@ -26,6 +26,27 @@ function useEventAdditionalColumns() {
 				onClick: (e) => e.stopPropagation(),
 				children: event.category_name
 			}) : event.category_name || "—"
+		},
+		{
+			accessor: "tags",
+			title: t("templeEvent.tags"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => {
+				const tags = event.tags ?? [];
+				if (tags.length === 0) return "—";
+				return /* @__PURE__ */ jsx(Group, {
+					gap: 4,
+					wrap: "wrap",
+					children: tags.map((tag) => /* @__PURE__ */ jsx(Badge, {
+						size: "xs",
+						variant: "light",
+						color: "gray",
+						children: tag.name
+					}, tag.id))
+				});
+			}
 		},
 		{
 			accessor: "slug",
@@ -551,4 +572,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-nKKBKJ6v.js.map
+//# sourceMappingURL=temple-event-BEV0E5b9.js.map

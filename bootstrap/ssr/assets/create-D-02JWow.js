@@ -1,10 +1,10 @@
 import { Stack } from "@mantine/core";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
-import { t as TempleEventForm } from "./TempleEventForm-CFeZWaD4.js";
+import { t as TempleEventForm } from "./TempleEventForm-JxT59mAS.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event/create.tsx
-function TempleEventCreate({ categories, eventTypes, eventStatuses, defaultContact, contactRequired, urls }) {
+function TempleEventCreate({ categories, eventTypes, eventStatuses, availableTags, defaultContact, contactRequired, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
 		title: t("layout.sidebar.eventsCreate"),
@@ -25,6 +25,7 @@ function TempleEventCreate({ categories, eventTypes, eventStatuses, defaultConta
 				categories,
 				eventTypes,
 				eventStatuses,
+				availableTags,
 				defaultContact,
 				contactRequired,
 				indexUrl: urls.index,
@@ -35,4 +36,4 @@ function TempleEventCreate({ categories, eventTypes, eventStatuses, defaultConta
 }
 export { TempleEventCreate as default };
 
-//# sourceMappingURL=create-DLemuGoy.js.map
+//# sourceMappingURL=create-D-02JWow.js.map

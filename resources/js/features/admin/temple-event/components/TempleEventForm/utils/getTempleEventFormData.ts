@@ -41,6 +41,7 @@ export function getTempleEventFormData(
         meta_description: item?.meta_description ?? '',
         meta_keywords: item?.meta_keywords ?? [],
         canonical_url: item?.canonical_url ?? '',
+        tags: item?.tag_names ?? item?.tags?.map((tag) => tag.name) ?? [],
         version: item?.version,
     };
 }

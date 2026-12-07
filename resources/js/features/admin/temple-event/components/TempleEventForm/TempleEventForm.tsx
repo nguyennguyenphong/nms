@@ -18,6 +18,7 @@ export default function TempleEventForm({
     categories,
     eventTypes,
     eventStatuses,
+    availableTags,
     defaultContact,
     contactRequired,
     indexUrl,
@@ -45,6 +46,7 @@ export default function TempleEventForm({
                     errors={form.errors}
                     categories={categories}
                     eventTypes={eventTypes}
+                    availableTags={availableTags}
                     onChange={form.setData}
                 />
 

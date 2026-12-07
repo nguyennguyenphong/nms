@@ -85,6 +85,13 @@ class TempleEventQueryHelper
                 });
             });
         }
+
+        $q->orWhereHas('tags', function (Builder $tagQuery) use ($search): void {
+            $tagQuery->where(function (Builder $subQuery) use ($search): void {
+                $subQuery->whereLike('name', $search, caseSensitive: false)
+                    ->orWhereLike('slug', $search, caseSensitive: false);
+            });
+        });
     }
 
     private function applyEnumTextConditions(Builder $q, string $rawSearch): void

@@ -4,6 +4,7 @@ import type {
     TempleEvent,
     TempleEventCategoryOption,
     TempleContact,
+    TempleTagOption,
 } from '@/features/admin/temple-event/types';
 
 import type { InertiaFormProps } from '@inertiajs/react';
@@ -15,6 +16,7 @@ export interface TempleEventFormProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
+    availableTags?: TempleTagOption[];
     defaultContact?: TempleContact;
     contactRequired?: boolean;
     indexUrl: string;
@@ -56,5 +58,6 @@ export interface TempleEventFormData {
     meta_description: string;
     meta_keywords: string[];
     canonical_url: string;
+    tags: string[];
     version?: number;
 }

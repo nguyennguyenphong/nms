@@ -25,6 +25,12 @@ export interface EventStatusOption {
     label: string;
 }
 
+export interface TempleTagOption {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 export interface TempleEvent {
     id: number;
     event_category_id: number | null;
@@ -63,6 +69,8 @@ export interface TempleEvent {
     meta_description: string | null;
     meta_keywords: string[] | null;
     canonical_url: string | null;
+    tags?: TempleTagOption[];
+    tag_names?: string[];
     version: number;
     created_name: string | null;
     updated_name: string | null;

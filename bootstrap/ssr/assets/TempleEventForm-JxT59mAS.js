@@ -672,7 +672,7 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 	});
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx
-function EventInformationSection({ value, errors, categories, eventTypes, onChange }) {
+function EventInformationSection({ value, errors, categories, eventTypes, availableTags = [], onChange }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.eventInformation"),
@@ -732,6 +732,20 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 						error: errors.event_type,
 						onChange: (nextValue) => onChange("event_type", nextValue ?? ""),
 						searchable: true,
+						clearable: true
+					})
+				}),
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: 12,
+					children: /* @__PURE__ */ jsx(TagsInput, {
+						label: t("templeEvent.tags"),
+						placeholder: t("templeEvent.tagsPlaceholder"),
+						description: t("templeEvent.tagsHelpText"),
+						data: availableTags.map((tag) => tag.name),
+						value: value.tags,
+						error: errors.tags,
+						onChange: (nextTags) => onChange("tags", nextTags),
+						splitChars: [","],
 						clearable: true
 					})
 				}),
@@ -1722,6 +1736,7 @@ function getTempleEventFormData(item, defaultContact) {
 		meta_description: item?.meta_description ?? "",
 		meta_keywords: item?.meta_keywords ?? [],
 		canonical_url: item?.canonical_url ?? "",
+		tags: item?.tag_names ?? item?.tags?.map((tag) => tag.name) ?? [],
 		version: item?.version
 	};
 }
@@ -1768,7 +1783,7 @@ function useTempleEventForm({ item, defaultContact, actionUrl }) {
 	};
 }
 // resources/js/features/admin/temple-event/components/TempleEventForm/TempleEventForm.tsx
-function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultContact, contactRequired, indexUrl, actionUrl, deleteUrl }) {
+function TempleEventForm({ item, categories, eventTypes, eventStatuses, availableTags, defaultContact, contactRequired, indexUrl, actionUrl, deleteUrl }) {
 	const { t } = useTranslation();
 	const isContactRequired = contactRequired ?? (!item && !defaultContact?.contact_person?.trim() && !defaultContact?.contact_phone?.trim() && !defaultContact?.contact_email?.trim());
 	const { form, submit } = useTempleEventForm({
@@ -1786,6 +1801,7 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultC
 					errors: form.errors,
 					categories,
 					eventTypes,
+					availableTags,
 					onChange: form.setData
 				}),
 				/* @__PURE__ */ jsx(EventScheduleSection, {
@@ -1847,4 +1863,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultC
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-CFeZWaD4.js.map
+//# sourceMappingURL=TempleEventForm-JxT59mAS.js.map

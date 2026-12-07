@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -142,6 +143,17 @@ class TempleEvent extends Model
     public function contentSetting(): MorphOne
     {
         return $this->morphOne(ContentSetting::class, 'content');
+    }
+
+    /**
+     * Get all polymorphic tags associated with this event.
+     *
+     * @return MorphToMany<TempleTag, TempleEvent>
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(TempleTag::class, 'taggable', 'taggables', 'taggable_id', 'tag_id')
+            ->withTimestamps();
     }
 
     /**

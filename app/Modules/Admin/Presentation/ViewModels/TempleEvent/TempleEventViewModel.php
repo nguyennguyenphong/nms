@@ -43,7 +43,8 @@ class TempleEventViewModel implements JsonSerializable
         public readonly ?string $created_name = null,
         public readonly ?string $updated_name = null,
         public readonly ?string $category_name = null,
-        public readonly ?string $category_id = null
+        public readonly ?string $category_id = null,
+        public readonly array $tags = [],
     ) {}
 
     public static function fromEntity(TempleEventEntity $entity): self
@@ -82,7 +83,8 @@ class TempleEventViewModel implements JsonSerializable
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             category_name: $entity->getCategoryName(),
-            category_id: $entity->getEventCategoryId()
+            category_id: $entity->getEventCategoryId(),
+            tags: $entity->getTags(),
         );
     }
 
@@ -148,6 +150,8 @@ class TempleEventViewModel implements JsonSerializable
             'updated_at_formatted' => formatDatetime($this->updated_at),
             'category_name' => $this->category_name,
             'category_id' => $this->category_id,
+            'tags' => $this->tags,
+            'tag_names' => array_map(static fn (array $tag): string => $tag['name'], $this->tags),
             'detail_url' => $this->id ? route('admin.temple-event.detail', $this->id) : null,
             'category_url' => $this->category_id ? route('admin.temple-event-category.detail', $this->category_id) : null,
             'delete_confirmation_url' => $this->id ? route('admin.temple-event.confirmDelete', $this->id) : null,

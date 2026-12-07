@@ -1,4 +1,4 @@
-import { Grid, Stack } from '@mantine/core';
+import { Grid, Stack, TagsInput } from '@mantine/core';
 
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
@@ -13,6 +13,7 @@ interface EventInformationSectionProps {
     errors: Partial<Record<keyof TempleEventFormData, string>>;
     categories: TempleEventFormProps['categories'];
     eventTypes: TempleEventFormProps['eventTypes'];
+    availableTags?: TempleEventFormProps['availableTags'];
     onChange: TempleEventFormChange;
 }
 
@@ -21,6 +22,7 @@ export default function EventInformationSection({
     errors,
     categories,
     eventTypes,
+    availableTags = [],
     onChange,
 }: EventInformationSectionProps) {
     const { t } = useTranslation();
@@ -91,6 +93,20 @@ export default function EventInformationSection({
                                 onChange('event_type', nextValue ?? '')
                             }
                             searchable
+                            clearable
+                        />
+                    </Grid.Col>
+
+                    <Grid.Col span={12}>
+                        <TagsInput
+                            label={t('templeEvent.tags')}
+                            placeholder={t('templeEvent.tagsPlaceholder')}
+                            description={t('templeEvent.tagsHelpText')}
+                            data={availableTags.map((tag) => tag.name)}
+                            value={value.tags}
+                            error={errors.tags}
+                            onChange={(nextTags) => onChange('tags', nextTags)}
+                            splitChars={[',']}
                             clearable
                         />
                     </Grid.Col>

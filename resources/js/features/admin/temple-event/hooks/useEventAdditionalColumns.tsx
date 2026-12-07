@@ -1,4 +1,4 @@
-import { Anchor, Group } from '@mantine/core';
+import { Anchor, Badge, Group } from '@mantine/core';
 import { Link, router } from '@inertiajs/react';
 
 import type { TempleEvent } from '@/features/admin/temple-event/types';
@@ -31,6 +31,29 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
                 ) : (
                     event.category_name || '—'
                 ),
+        },
+        {
+            accessor: 'tags',
+            title: t('templeEvent.tags'),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (event) => {
+                const tags = event.tags ?? [];
+                if (tags.length === 0) {
+                    return '—';
+                }
+
+                return (
+                    <Group gap={4} wrap="wrap">
+                        {tags.map((tag) => (
+                            <Badge key={tag.id} size="xs" variant="light" color="gray">
+                                {tag.name}
+                            </Badge>
+                        ))}
+                    </Group>
+                );
+            },
         },
         {
             accessor: 'slug',

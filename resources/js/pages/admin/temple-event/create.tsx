@@ -6,6 +6,7 @@ import type {
     TempleContact,
     TempleEventCategoryOption,
     TempleEventUrls,
+    TempleTagOption,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -16,6 +17,7 @@ interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
+    availableTags?: TempleTagOption[];
     defaultContact?: TempleContact;
     contactRequired?: boolean;
     urls: TempleEventUrls & { store: string };
@@ -25,6 +27,7 @@ export default function TempleEventCreate({
     categories,
     eventTypes,
     eventStatuses,
+    availableTags,
     defaultContact,
     contactRequired,
     urls,
@@ -47,6 +50,7 @@ export default function TempleEventCreate({
                     categories={categories}
                     eventTypes={eventTypes}
                     eventStatuses={eventStatuses}
+                    availableTags={availableTags}
                     defaultContact={defaultContact}
                     contactRequired={contactRequired}
                     indexUrl={urls.index}

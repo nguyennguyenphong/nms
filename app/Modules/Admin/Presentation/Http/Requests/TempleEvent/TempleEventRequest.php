@@ -67,6 +67,10 @@ class TempleEventRequest extends BaseFormRequest
                 'remove_thumbnail' => $this->normalizeBooleanInput($this->input('remove_thumbnail', false)),
                 'remove_banner' => $this->normalizeBooleanInput($this->input('remove_banner', false)),
             ]);
+
+            if ($this->header('X-Inertia') && ! $this->has('tags')) {
+                $this->merge(['tags' => []]);
+            }
         }
     }
 
@@ -99,6 +103,8 @@ class TempleEventRequest extends BaseFormRequest
             'contact_email' => "{$contactRule}|email|max:50",
             'thumbnail' => $this->mediaRule('thumbnail'),
             'banner' => $this->mediaRule('banner'),
+            'tags' => 'nullable|array',
+            'tags.*' => 'required|string|max:100',
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:1',
             'content_setting.notification_method' => 'nullable|string|max:30|in:none,email,sms',

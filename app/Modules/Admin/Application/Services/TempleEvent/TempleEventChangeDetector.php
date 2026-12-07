@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\TempleEvent;
 
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
+use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use Carbon\Carbon;
 
@@ -12,6 +13,7 @@ class TempleEventChangeDetector
 {
     public function __construct(
         private readonly TempleEventContentSettingHelper $contentSettingHelper,
+        private readonly ModelTagSyncService $tagSyncService,
     ) {}
 
     public function hasChanges(TempleEventEntity $entity, TempleEventDTO $dto, int $sortOrder, string $slug): bool
@@ -19,7 +21,8 @@ class TempleEventChangeDetector
         return $this->hasCoreFieldsChanged($entity, $dto, $slug)
             || $this->hasDateOrContactChanged($entity, $dto)
             || $this->hasMediaChanged($entity, $dto)
-            || $this->contentSettingHelper->hasChanged($entity, $dto, $sortOrder);
+            || $this->contentSettingHelper->hasChanged($entity, $dto, $sortOrder)
+            || $this->tagSyncService->hasChanged($entity->getTags(), $dto->tags);
     }
 
     private function hasCoreFieldsChanged(TempleEventEntity $entity, TempleEventDTO $dto, string $slug): bool

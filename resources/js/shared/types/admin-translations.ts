@@ -515,6 +515,9 @@ export interface AdminTranslations {
         index: string;
         eventName: string;
         eventCategory: string;
+        tags: string;
+        tagsPlaceholder: string;
+        tagsHelpText: string;
         slug: string;
         eventType: string;
         description: string;

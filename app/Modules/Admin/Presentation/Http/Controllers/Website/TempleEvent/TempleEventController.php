@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
 use App\Models\TempleInfo;
+use App\Models\TempleTag;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventMediaHelper;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
@@ -92,6 +93,7 @@ class TempleEventController extends Controller
             'categories' => $categoriesViewModel,
             'eventTypes' => EventType::toSelectOptions(),
             'eventStatuses' => EventStatus::toSelectOptions(),
+            'availableTags' => $this->getAvailableTags(),
             'defaultContact' => [
                 'contact_person' => $templeInfo?->contact_person ?? '',
                 'contact_phone' => $templeInfo?->phone ?? '',
@@ -115,6 +117,7 @@ class TempleEventController extends Controller
                 'categories' => $this->getCategoryViewModels(),
                 'eventTypes' => EventType::toSelectOptions(),
                 'eventStatuses' => EventStatus::toSelectOptions(),
+                'availableTags' => $this->getAvailableTags(),
                 'urls' => [
                     'index' => route('admin.temple-event.index'),
                     'update' => route('admin.temple-event.update', $id),
@@ -238,6 +241,23 @@ class TempleEventController extends Controller
             fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity),
             $this->getTempleEventCategoryUseCase->execute(false)
         );
+    }
+
+    /**
+     * @return list<array{id: int, name: string, slug: string}>
+     */
+    private function getAvailableTags(): array
+    {
+        return TempleTag::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(static fn (TempleTag $tag): array => [
+                'id' => (int) $tag->id,
+                'name' => (string) $tag->name,
+                'slug' => (string) $tag->slug,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

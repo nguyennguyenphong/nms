@@ -35,7 +35,8 @@ class TempleEventDTO
         public readonly ?bool $remove_thumbnail = null,
         public readonly ?bool $remove_banner = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        private readonly string $operation = 'create',
+        public readonly ?array $tags = null,
     ) {}
 
     /** Build the DTO for the create workflow. */
@@ -67,7 +68,10 @@ class TempleEventDTO
             created_by: $userId,
             updated_by: $userId,
             content_setting: $data['content_setting'] ?? null,
-            id: null, operation: 'create');
+            id: null,
+            operation: 'create',
+            tags: isset($data['tags']) && is_array($data['tags']) ? $data['tags'] : null,
+        );
     }
 
     /** Build the DTO for the update workflow. */
@@ -101,7 +105,10 @@ class TempleEventDTO
             remove_banner: (bool) ($data['remove_banner'] ?? false),
             version: isset($data['version']) ? (int) $data['version'] : 1,
             updated_by: $userId,
-            content_setting: $data['content_setting'] ?? null, operation: 'update');
+            content_setting: $data['content_setting'] ?? null,
+            operation: 'update',
+            tags: array_key_exists('tags', $data) && is_array($data['tags']) ? $data['tags'] : null,
+        );
     }
 
     public function toArray(): array

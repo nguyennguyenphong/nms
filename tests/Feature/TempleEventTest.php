@@ -4,6 +4,7 @@ use App\Models\ActivityLog;
 use App\Models\ContentSetting;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
+use App\Models\TempleTag;
 use App\Models\User;
 use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
@@ -1150,5 +1151,78 @@ test('seo meta_slug and canonical_url are persisted on create and update and og_
         ->assertInertia(fn ($page) => $page
             ->where('item.meta_slug', 'duong-dan-seo-moi')
             ->where('item.canonical_url', 'https://example.test/su-kien/duong-dan-seo-moi')
+        );
+});
+
+test('temple event syncs tags through temple_tags and taggables across create update and search', function () {
+    $existingTag = TempleTag::create([
+        'name' => 'Phật Đản',
+        'slug' => 'phat-dan',
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
+    ]);
+
+    $this->get(route('admin.temple-event.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('availableTags', 1)
+            ->where('availableTags.0.name', 'Phật Đản')
+        );
+
+    $this->post(route('admin.temple-event.store'), [
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại lễ gắn thẻ tag chuẩn',
+        'description' => 'Mô tả sự kiện có tag',
+        'content' => '<p>Nội dung sự kiện có tag</p>',
+        'event_type' => EventType::BuddhaBirthday->value,
+        'location' => 'Chánh điện',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => EventStatus::PUBLISHED->value,
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'tags@temple.test',
+        'tags' => [$existingTag->name, 'Vu Lan'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $event = TempleEvent::query()->latest('id')->firstOrFail();
+    $event->load('tags');
+
+    expect($event->tags->pluck('name')->sort()->values()->all())->toBe(['Phật Đản', 'Vu Lan']);
+    expect(TempleTag::query()->where('name', 'Vu Lan')->exists())->toBeTrue();
+
+    // Search by tag name on index
+    $this->get(route('admin.temple-event.index', ['search' => 'Vu Lan']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('events.data.0.id', $event->id)
+            ->has('events.data', 1)
+        );
+
+    // Update tags: replace with single new tag
+    $this->put(route('admin.temple-event.update', $event->id), [
+        'event_category_id' => $this->category->id,
+        'title' => 'Đại lễ gắn thẻ tag chuẩn',
+        'description' => 'Mô tả sự kiện có tag',
+        'content' => '<p>Nội dung sự kiện có tag</p>',
+        'event_type' => EventType::BuddhaBirthday->value,
+        'location' => 'Chánh điện',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => EventStatus::PUBLISHED->value,
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'tags@temple.test',
+        'tags' => ['Thiền Tập'],
+        'version' => $event->version,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $event->refresh()->load('tags');
+    expect($event->tags->pluck('name')->all())->toBe(['Thiền Tập']);
+
+    $this->get(route('admin.temple-event.detail', $event->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('item.tag_names', ['Thiền Tập'])
         );
 });
