@@ -31,8 +31,8 @@ return new class extends Migration
                 $table->string('tiktok_url', 255)->nullable();
                 $table->string('zalo_url', 255)->nullable();
                 $table->text('map_embedded')->nullable()->comment('Google Maps embed link or coordinates');
-                $table->decimal('map_longitude', 18, 2)->nullable();
-                $table->decimal('map_latitude', 18, 2)->nullable();
+                $table->decimal('map_latitude', 18, 15)->nullable()->change();
+                $table->decimal('map_longitude', 18, 15)->nullable()->change();
                 $table->string('future_direction_title', 255)->nullable();
                 $table->text('orientation_content')->nullable();
                 $table->string('orientation_slogan', 255)->nullable();
