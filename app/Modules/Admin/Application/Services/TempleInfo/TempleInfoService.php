@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Storage;
 
 class TempleInfoService
 {
+    private const STORAGE_PREFIX = 'storage/';
+
     public function __construct(
         protected TempleInfoRepositoryInterface $repository
     ) {}
@@ -32,7 +34,7 @@ class TempleInfoService
      */
     public function create(TempleInfoDTO $dto): TempleInfoEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return DB::transaction(function () use ($dto): TempleInfoEntity {
             // Business Rule: Restrict creation if the system record has already been initialized
             if ($this->repository->hasRecord()) {
                 throw new BusinessException('Temple information record already exists. Use update instead.');
@@ -75,13 +77,13 @@ class TempleInfoService
     }
 
     /**
-     * Summary of update
+     * Update the single temple configuration.
      *
-     * @return mixed|UpdateResult
+     * @throws NotFoundException
      */
     public function update(TempleInfoDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return DB::transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->get();
 
             if (! $existingEntity) {
@@ -93,7 +95,7 @@ class TempleInfoService
             }
 
             $oldLogoPath = $existingEntity->getLogo();
-            $logoPath = $dto->logo !== '' ? $dto->logo : null;
+            $logoPath = $this->normalizeLogoPath($dto->logo);
 
             $entity = TempleInfoEntity::update(
                 id: $existingEntity->getId(),
@@ -129,32 +131,55 @@ class TempleInfoService
             );
 
             $updated = $this->repository->update($entity);
-
-            if ($oldLogoPath && $oldLogoPath !== $logoPath) {
-                $oldStoragePath = ltrim(str_replace('storage/', '', $oldLogoPath), '/');
-
-                DB::afterCommit(static function () use ($oldStoragePath): void {
-                    $disk = Storage::disk('public');
-                    if ($disk->exists($oldStoragePath)) {
-                        $disk->delete($oldStoragePath);
-                    }
-                });
-            }
+            $this->scheduleOldLogoDeletion($oldLogoPath, $logoPath);
 
             return new UpdateResult($updated, true);
         });
     }
 
     /**
-     * Summary of hasChanges
+     * Check if the temple has contact information.
      */
+    public function hasContactInformation(): bool
+    {
+        return $this->repository->hasContactInformation();
+    }
+
+    private function normalizeLogoPath(?string $logo): ?string
+    {
+        return ($logo !== null && $logo !== '') ? $logo : null;
+    }
+
+    private function scheduleOldLogoDeletion(?string $oldLogoPath, ?string $newLogoPath): void
+    {
+        if (! $oldLogoPath || $oldLogoPath === $newLogoPath) {
+            return;
+        }
+
+        $oldStoragePath = ltrim(str_replace(self::STORAGE_PREFIX, '', $oldLogoPath), '/');
+
+        DB::afterCommit(static function () use ($oldStoragePath): void {
+            $disk = Storage::disk('public');
+            if ($disk->exists($oldStoragePath)) {
+                $disk->delete($oldStoragePath);
+            }
+        });
+    }
+
     private function hasChanges(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
     {
-        $logoPath = $dto->logo !== '' ? $dto->logo : null;
-        $existingLogoPath = $entity->getLogo() !== '' ? $entity->getLogo() : null;
+        $logoPath = $this->normalizeLogoPath($dto->logo);
+        $existingLogoPath = $this->normalizeLogoPath($entity->getLogo());
 
         return $existingLogoPath !== $logoPath
-            || $entity->getName() !== $dto->name
+            || $this->hasBasicInfoChanged($entity, $dto)
+            || $this->hasContactAndSocialChanged($entity, $dto)
+            || $this->hasOrientationAndBankChanged($entity, $dto);
+    }
+
+    private function hasBasicInfoChanged(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
+    {
+        return $entity->getName() !== $dto->name
             || $entity->getSlug() !== $dto->slug
             || $entity->getAddress() !== $dto->address
             || $entity->getFoundingYear() !== $dto->founding_year
@@ -162,20 +187,28 @@ class TempleInfoService
             || $entity->getHistory() !== $dto->history
             || $entity->getOpenHours() !== $dto->open_hours
             || $entity->getCloseHours() !== $dto->close_hours
-            || $entity->getPhone() !== $dto->phone
-            || $entity->getEmail() !== $dto->email
             || $entity->getSlogan() !== $dto->slogan
+            || $entity->getMapEmbedded() !== $dto->map_embedded
+            || $entity->getMapLatitude() !== $dto->map_latitude
+            || $entity->getMapLongitude() !== $dto->map_longitude;
+    }
+
+    private function hasContactAndSocialChanged(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
+    {
+        return $entity->getPhone() !== $dto->phone
+            || $entity->getEmail() !== $dto->email
+            || $entity->getContactPerson() !== $dto->contact_person
             || $entity->getFacebookUrl() !== $dto->facebook_url
             || $entity->getYoutubeUrl() !== $dto->youtube_url
             || $entity->getTikTokUrl() !== $dto->tiktok_url
-            || $entity->getMapEmbedded() !== $dto->map_embedded
-            || $entity->getMapLatitude() !== $dto->map_latitude
-            || $entity->getMapLongitude() !== $dto->map_longitude
-            || $entity->getFutureDirectionTitle() !== $dto->future_direction_title
+            || $entity->getZaloUrl() !== $dto->zalo_url;
+    }
+
+    private function hasOrientationAndBankChanged(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
+    {
+        return $entity->getFutureDirectionTitle() !== $dto->future_direction_title
             || $entity->getOrientationContent() !== $dto->orientation_content
             || $entity->getOrientationSlogan() !== $dto->orientation_slogan
-            || $entity->getContactPerson() !== $dto->contact_person
-            || $entity->getZaloUrl() !== $dto->zalo_url
             || $entity->getBankAccountName() !== $dto->bank_account_name
             || $entity->getBankAccountNumber() !== $dto->bank_account_number
             || $entity->getBankName() !== $dto->bank_name

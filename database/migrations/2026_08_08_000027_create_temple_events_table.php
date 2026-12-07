@@ -31,9 +31,9 @@ return new class extends Migration
                 $table->unsignedInteger('current_participants')->default(0)->comment('Denormalized cache, kept in sync by application/trigger');
                 $table->string('status', 50)->default('draft'); // draft, published, hidden
                 $table->unsignedInteger('version')->default(1);
-                $table->string('contact_person', 255)->nullable();
+                $table->string('contact_person', 50)->nullable();
                 $table->string('contact_phone', 20)->nullable();
-                $table->string('contact_email', 255)->nullable();
+                $table->string('contact_email', 50)->nullable();
                 $table->unsignedInteger('view_count')->default(0);
                 $table->string('thumbnail', 255)->nullable();
                 $table->string('banner', 255)->nullable();

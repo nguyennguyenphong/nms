@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -50,9 +51,9 @@ class TempleEventRequest extends BaseFormRequest
         }
     }
 
-    public function rules(): array
+    public function rules(TempleInfoService $templeInfoService): array
     {
-        $contactRule = $this->hasTempleInfoContact() ? 'nullable' : 'required';
+        $contactRule = $templeInfoService->hasContactInformation() ? 'nullable' : 'required';
 
         $rules = [
             'event_category_id' => 'required|integer|exists:temple_event_categories,id',
@@ -68,17 +69,17 @@ class TempleEventRequest extends BaseFormRequest
                     PublicationStatus::PUBLISHED,
                 ]),
             ],
-            'location' => 'required|string',
+            'location' => 'nullable|string',
             'map_latitude' => 'nullable|numeric',
             'map_longitude' => 'nullable|numeric',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
             'requires_approval' => 'nullable|boolean',
             'requires_registration' => 'nullable|boolean',
-            'max_participants' => 'nullable|integer|min:1',
-            'contact_person' => "{$contactRule}|string",
-            'contact_phone' => "{$contactRule}|string",
-            'contact_email' => "{$contactRule}|email",
+            'max_participants' => 'nullable|integer|min:0',
+            'contact_person' => "{$contactRule}|string|max:50",
+            'contact_phone' => "{$contactRule}|string|max:20",
+            'contact_email' => "{$contactRule}|email|max:50",
             'thumbnail' => $this->mediaRule('thumbnail'),
             'banner' => $this->mediaRule('banner'),
             'content_setting' => 'nullable|array',
@@ -125,9 +126,12 @@ class TempleEventRequest extends BaseFormRequest
             'end_date.required' => trans('admin.validation.required'),
             'end_date.after_or_equal' => trans('admin.validation.afterOrEqual'),
             'contact_person.required' => trans('admin.validation.required'),
+            'contact_person.max' => trans('admin.validation.max50', ['max' => 50]),
             'contact_phone.required' => trans('admin.validation.required'),
+            'constact_phone.max' => trans('admin.validation.max20', ['max' => 20]),
             'contact_email.required' => trans('admin.validation.required'),
             'contact_email.email' => trans('admin.validation.email'),
+            'contact_email.max' => trans('admin.validation.max50', ['max' => 50]),
             'thumbnail.image' => trans('admin.validation.image'),
             'thumbnail.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
             'thumbnail.max' => trans('admin.validation.max5120', ['max' => 5120]),

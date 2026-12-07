@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Presentation\ViewModels\TempleEvent;
 
+use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use JsonSerializable;
 
 class TempleEventViewModel implements JsonSerializable
@@ -43,7 +44,7 @@ class TempleEventViewModel implements JsonSerializable
         public readonly ?string $category_id = null
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleEventEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
@@ -79,7 +80,7 @@ class TempleEventViewModel implements JsonSerializable
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             category_name: $entity->getCategoryName(),
-            category_id: $entity->getCategoryId()
+            category_id: $entity->getEventCategoryId()
         );
     }
 

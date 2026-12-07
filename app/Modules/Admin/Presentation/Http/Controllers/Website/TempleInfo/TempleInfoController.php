@@ -10,10 +10,15 @@ use App\Modules\Admin\Presentation\Http\Requests\TempleInfo\TempleInfoRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleInfo\TempleInfoViewModel;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class TempleInfoController extends Controller
 {
+    private const STORAGE_PREFIX = 'storage/';
+
+    private const MEDIA_DIRECTORY = 'temple-info';
+
     public function __construct(
         private readonly CreateTempleInfoUseCase $createTempleInfoUseCase,
         private readonly GetTempleInfoUseCase $getTempleInfoUseCase,
@@ -26,8 +31,6 @@ class TempleInfoController extends Controller
     public function index()
     {
         $entity = $this->getTempleInfoUseCase->execute();
-
-        // If data is available, map it to the ViewModel; otherwise, return null.
         $templeInfo = $entity ? TempleInfoViewModel::fromEntity($entity) : null;
 
         return view('pages.admin.temple-info.index', [
@@ -36,80 +39,89 @@ class TempleInfoController extends Controller
     }
 
     /**
-     * Handling new creation when there is no system data (the first time you click submit)
+     * Handling new creation when there is no system data (the first time you click submit).
      */
     public function store(TempleInfoRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = 'storage/'.MediaStorage::store($request->file('logo'), 'temple-info');
+            $data['logo'] = self::STORAGE_PREFIX.MediaStorage::store($request->file('logo'), self::MEDIA_DIRECTORY);
         }
 
         $this->createTempleInfoUseCase->execute($data);
 
         return redirect()
             ->route('admin.temple-info.index')
-            ->with('toast', [
+            ->with([
                 'type' => 'success',
-                'message' => 'Tạo mới thông tin thành công.',
+                'message' => trans('admin.messages.created'),
             ]);
     }
 
     /**
-     * Handling updates (Subsequent submit clicks - Use PUT)
+     * Handling updates (Subsequent submit clicks - Use PUT).
      */
     public function update(TempleInfoRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
-
         $existing = $this->getTempleInfoUseCase->execute();
         $oldLogo = $existing?->getLogo();
 
-        if ($request->boolean('logo_removed')) {
-            $data['logo'] = '';
-        } elseif ($request->hasFile('logo')) {
-            $uploadedLogo = $request->file('logo');
-            $isSameLogo = false;
-
-            if ($oldLogo) {
-                $cleanPath = ltrim(str_replace('storage/', '', $oldLogo), '/');
-                $disk = Storage::disk('public');
-
-                if ($disk->exists($cleanPath)) {
-                    $existingLogoPath = $disk->path($cleanPath);
-                    $uploadedHash = md5_file($uploadedLogo->getRealPath());
-                    $existingHash = md5_file($existingLogoPath);
-
-                    $isSameLogo = $uploadedHash !== false
-                        && $existingHash !== false
-                        && hash_equals($existingHash, $uploadedHash);
-                }
-            }
-
-            $data['logo'] = $isSameLogo
-                ? $oldLogo
-                : 'storage/'.MediaStorage::store($uploadedLogo, 'temple-info');
-        } else {
-            $data['logo'] = $oldLogo ?? '';
-        }
-
+        $data['logo'] = $this->resolveLogoForUpdate($request, $oldLogo);
         $result = $this->updateTempleInfoUseCase->execute($id, $data);
-
-        if (! $result->isDirty) {
-            return redirect()
-                ->route('admin.temple-info.index')
-                ->with('toast', [
-                    'type' => 'info',
-                    'message' => 'Không có dữ liệu nào thay đổi.',
-                ]);
-        }
 
         return redirect()
             ->route('admin.temple-info.index')
-            ->with('toast', [
-                'type' => 'success',
-                'message' => 'Cập nhật thông tin thành công.',
+            ->with([
+                'type' => $result->isDirty ? 'success' : 'info',
+                'message' => $result->isDirty
+                    ? trans('admin.messages.updated')
+                    : trans('admin.messages.noChanges'),
             ]);
+    }
+
+    private function resolveLogoForUpdate(TempleInfoRequest $request, ?string $oldLogo): string
+    {
+        $resolvedLogo = $oldLogo ?? '';
+
+        if ($request->boolean('logo_removed')) {
+            $resolvedLogo = '';
+        } elseif ($request->hasFile('logo')) {
+            $uploadedLogo = $request->file('logo');
+            $isSameLogo = $uploadedLogo instanceof UploadedFile
+                && $this->isSameLogoFile($uploadedLogo, $oldLogo);
+
+            if (! $isSameLogo) {
+                $resolvedLogo = self::STORAGE_PREFIX.MediaStorage::store($uploadedLogo, self::MEDIA_DIRECTORY);
+            }
+        }
+
+        return $resolvedLogo;
+    }
+
+    /**
+     * Check if the uploaded logo file is the same as the existing one.
+     */
+    private function isSameLogoFile(UploadedFile $uploadedLogo, ?string $oldLogo): bool
+    {
+        if (! $oldLogo) {
+            return false;
+        }
+
+        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $oldLogo), '/');
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($cleanPath)) {
+            return false;
+        }
+
+        $existingLogoPath = $disk->path($cleanPath);
+        $uploadedHash = md5_file($uploadedLogo->getRealPath());
+        $existingHash = md5_file($existingLogoPath);
+
+        return $uploadedHash !== false
+            && $existingHash !== false
+            && hash_equals($existingHash, $uploadedHash);
     }
 }

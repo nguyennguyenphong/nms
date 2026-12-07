@@ -21,4 +21,6 @@ interface TempleInfoRepositoryInterface
     public function get(): ?TempleInfo;
 
     public function hasRecord(): bool;
+
+    public function hasContactInformation(): bool;
 }

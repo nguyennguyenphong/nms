@@ -166,161 +166,191 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $rawSearch = trim((string) $filters['search']);
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
-            $search = '%'.$escapedSearch.'%';
-
-            $query->where(function ($q) use ($search, $rawSearch) {
-                // 1. Direct text columns
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('title', 'like', $search)
-                    ->orWhere('slug', 'like', $search)
-                    ->orWhere('description', 'like', $search)
-                    ->orWhere('content', 'like', $search)
-                    ->orWhere('location', 'like', $search)
-                    ->orWhere('contact_person', 'like', $search)
-                    ->orWhere('contact_phone', 'like', $search)
-                    ->orWhere('contact_email', 'like', $search)
-                    ->orWhere('start_date', 'like', $search)
-                    ->orWhere('end_date', 'like', $search)
-                    ->orWhere('created_at', 'like', $search)
-                    ->orWhere('updated_at', 'like', $search);
-
-                // 2. Numeric columns (View count, Participants)
-                if (is_numeric($rawSearch)) {
-                    $q->orWhere('view_count', (int) $rawSearch)
-                        ->orWhere('max_participants', (int) $rawSearch)
-                        ->orWhere('current_participants', (int) $rawSearch);
-                }
-
-                // 3. Category relationship (Mã danh mục, Tên danh mục)
-                $q->orWhereHas('category', function ($categoryQuery) use ($search) {
-                    $categoryQuery->where(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    })
-                        ->orWhere('event_category_name', 'like', $search)
-                        ->orWhere('slug', 'like', $search);
-                });
-
-                // 4. Status (Both raw English and Vietnamese display text)
-                $normalized = Str::lower($rawSearch);
-                $ascii = Str::ascii($normalized);
-
-                if (str_contains($normalized, 'công khai') || str_contains($ascii, 'cong khai') || str_contains($ascii, 'published') || str_contains($ascii, 'public')) {
-                    $q->orWhere('status', 'published');
-                } elseif (str_contains($normalized, 'đang diễn ra') || str_contains($ascii, 'dang dien ra') || str_contains($ascii, 'ongoing')) {
-                    $q->orWhere('status', 'ongoing');
-                } elseif (str_contains($normalized, 'hoàn thành') || str_contains($ascii, 'hoan thanh') || str_contains($ascii, 'completed') || str_contains($ascii, 'done')) {
-                    $q->orWhere('status', 'completed');
-                } elseif (str_contains($normalized, 'đã hủy') || str_contains($ascii, 'da huy') || str_contains($ascii, 'cancelled') || str_contains($ascii, 'canceled')) {
-                    $q->orWhere('status', 'cancelled');
-                } elseif (str_contains($normalized, 'lưu nháp') || str_contains($ascii, 'luu nhap') || str_contains($normalized, 'nháp') || str_contains($ascii, 'nhap') || str_contains($ascii, 'draft')) {
-                    $q->orWhere('status', 'draft');
-                }
-
-                // 5. Event Type (Raw and Vietnamese text)
-                if (str_contains($normalized, 'lễ hội') || str_contains($ascii, 'le hoi') || str_contains($ascii, 'festival')) {
-                    $q->orWhere('event_type', 'festival');
-                } elseif (str_contains($normalized, 'nghi lễ') || str_contains($ascii, 'nghi le') || str_contains($ascii, 'ceremony')) {
-                    $q->orWhere('event_type', 'ceremony');
-                } elseif (str_contains($normalized, 'thuyết pháp') || str_contains($ascii, 'thuyet phap') || str_contains($ascii, 'teaching')) {
-                    $q->orWhere('event_type', 'teaching');
-                } elseif (str_contains($normalized, 'khóa tu') || str_contains($ascii, 'khoa tu') || str_contains($ascii, 'retreat')) {
-                    $q->orWhere('event_type', 'retreat');
-                } elseif (str_contains($normalized, 'hành hương') || str_contains($ascii, 'hanh huong') || str_contains($ascii, 'pilgrimage')) {
-                    $q->orWhere('event_type', 'pilgrimage');
-                } elseif (str_contains($normalized, 'thiền định') || str_contains($ascii, 'thien dinh') || str_contains($ascii, 'meditation')) {
-                    $q->orWhere('event_type', 'meditation');
-                } elseif (str_contains($normalized, 'tụng kinh') || str_contains($ascii, 'tung kinh') || str_contains($ascii, 'chanting')) {
-                    $q->orWhere('event_type', 'chanting');
-                }
-
-                // 6. Creator and Updater relationships
-                $q->orWhereHas('creator', function ($creatorQuery) use ($search) {
-                    $creatorQuery->where('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
-
-                $q->orWhereHas('updater', function ($updaterQuery) use ($search) {
-                    $updaterQuery->where('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search)
-                        ->orWhere(function ($idQuery) use ($search): void {
-                            $searchId = trim((string) $search, '%');
-                            if (is_numeric($searchId)) {
-                                $idQuery->where('id', (int) $searchId);
-                            }
-                        });
-                });
-
-                // 7. Date format variations (d-m-Y, d-m-Y, d/m, m/Y, d-m-Y H:i)
-                try {
-                    if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[3];
-                        $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
-                        $formattedDate = "{$year}-{$month}-{$day}{$time}";
-
-                        $q->orWhere('start_date', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('end_date', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedDate.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDate.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
-                        $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
-                        $formattedDm = "-{$month}-{$day}";
-
-                        $q->orWhere('start_date', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('end_date', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedDm.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedDm.'%');
-                    } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
-                        $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
-                        $year = $matches[2];
-                        $formattedMy = "{$year}-{$month}";
-
-                        $q->orWhere('start_date', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('end_date', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('created_at', 'like', '%'.$formattedMy.'%')
-                            ->orWhere('updated_at', 'like', '%'.$formattedMy.'%');
-                    }
-                } catch (\Throwable) {
-                }
-            });
+            $this->applySearchFilter($query, (string) $filters['search']);
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
-
-        $allowedSorts = [
-            'id', 'id', 'title', 'location', 'event_type', 'start_date', 'end_date', 'status', 'view_count', 'created_by', 'updated_by', 'created_at', 'updated_at',
-        ];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
+        $this->applySorting($query, $filters);
 
         $perPage = (int) ($filters['per_page'] ?? 10);
 
         return $query->paginate($perPage)
             ->through(fn (TempleEventModel $m) => $this->mapToEntity($m));
+    }
+
+    private function applySearchFilter($query, string $rawSearchInput): void
+    {
+        $rawSearch = trim($rawSearchInput);
+        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
+        $search = '%'.$escapedSearch.'%';
+
+        $query->where(function ($q) use ($search, $rawSearch): void {
+            $this->applyDirectAndNumericConditions($q, $search, $rawSearch);
+            $this->applyRelationConditions($q, $search);
+            $this->applyEnumTextConditions($q, $rawSearch);
+            $this->applyDateConditions($q, $rawSearch);
+        });
+    }
+
+    private function applyDirectAndNumericConditions($q, string $search, string $rawSearch): void
+    {
+        $this->applyIdCondition($q, $rawSearch);
+
+        $q->orWhere('title', 'like', $search)
+            ->orWhere('slug', 'like', $search)
+            ->orWhere('description', 'like', $search)
+            ->orWhere('content', 'like', $search)
+            ->orWhere('location', 'like', $search)
+            ->orWhere('contact_person', 'like', $search)
+            ->orWhere('contact_phone', 'like', $search)
+            ->orWhere('contact_email', 'like', $search)
+            ->orWhere('start_date', 'like', $search)
+            ->orWhere('end_date', 'like', $search)
+            ->orWhere('created_at', 'like', $search)
+            ->orWhere('updated_at', 'like', $search);
+
+        if (is_numeric($rawSearch)) {
+            $numericValue = (int) $rawSearch;
+            $q->orWhere('view_count', $numericValue)
+                ->orWhere('max_participants', $numericValue)
+                ->orWhere('current_participants', $numericValue);
+        }
+    }
+
+    private function applyRelationConditions($q, string $search): void
+    {
+        $q->orWhereHas('category', function ($categoryQuery) use ($search): void {
+            $this->applyIdCondition($categoryQuery, trim($search, '%'));
+            $categoryQuery->orWhere('event_category_name', 'like', $search)
+                ->orWhere('slug', 'like', $search);
+        });
+
+        foreach (['creator', 'updater'] as $relation) {
+            $q->orWhereHas($relation, function ($userQuery) use ($search): void {
+                $userQuery->where('username', 'like', $search)
+                    ->orWhere('email', 'like', $search)
+                    ->orWhere('phone', 'like', $search);
+                $this->applyIdCondition($userQuery, trim($search, '%'));
+            });
+        }
+    }
+
+    private function applyEnumTextConditions($q, string $rawSearch): void
+    {
+        $normalized = Str::lower($rawSearch);
+        $ascii = Str::ascii($normalized);
+
+        $matchedStatus = $this->resolveStatusFromKeyword($normalized, $ascii);
+        if ($matchedStatus !== null) {
+            $q->orWhere('status', $matchedStatus);
+        }
+
+        $matchedEventType = $this->resolveEventTypeFromKeyword($normalized, $ascii);
+        if ($matchedEventType !== null) {
+            $q->orWhere('event_type', $matchedEventType);
+        }
+    }
+
+    private function resolveStatusFromKeyword(string $normalized, string $ascii): ?string
+    {
+        $statusKeywords = [
+            'published' => ['công khai', 'cong khai', 'published', 'public'],
+            'ongoing' => ['đang diễn ra', 'dang dien ra', 'ongoing'],
+            'completed' => ['hoàn thành', 'hoan thanh', 'completed', 'done'],
+            'cancelled' => ['đã hủy', 'da huy', 'cancelled', 'canceled'],
+            'draft' => ['lưu nháp', 'luu nhap', 'nháp', 'nhap', 'draft'],
+        ];
+
+        return $this->matchKeywordGroup($statusKeywords, $normalized, $ascii);
+    }
+
+    private function resolveEventTypeFromKeyword(string $normalized, string $ascii): ?string
+    {
+        $eventTypeKeywords = [
+            'festival' => ['lễ hội', 'le hoi', 'festival'],
+            'ceremony' => ['nghi lễ', 'nghi le', 'ceremony'],
+            'teaching' => ['thuyết pháp', 'thuyet phap', 'teaching'],
+            'retreat' => ['khóa tu', 'khoa tu', 'retreat'],
+            'pilgrimage' => ['hành hương', 'hanh huong', 'pilgrimage'],
+            'meditation' => ['thiền định', 'thien dinh', 'meditation'],
+            'chanting' => ['tụng kinh', 'tung kinh', 'chanting'],
+        ];
+
+        return $this->matchKeywordGroup($eventTypeKeywords, $normalized, $ascii);
+    }
+
+    /**
+     * @param  array<string, list<string>>  $groups
+     */
+    private function matchKeywordGroup(array $groups, string $normalized, string $ascii): ?string
+    {
+        foreach ($groups as $value => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($normalized, $keyword) || str_contains($ascii, $keyword)) {
+                    return $value;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function applyDateConditions($q, string $rawSearch): void
+    {
+        $datePattern = $this->extractFormattedDatePattern($rawSearch);
+        if ($datePattern === null) {
+            return;
+        }
+
+        $likePattern = '%'.$datePattern.'%';
+        $q->orWhere('start_date', 'like', $likePattern)
+            ->orWhere('end_date', 'like', $likePattern)
+            ->orWhere('created_at', 'like', $likePattern)
+            ->orWhere('updated_at', 'like', $likePattern);
+    }
+
+    private function extractFormattedDatePattern(string $rawSearch): ?string
+    {
+        $pattern = null;
+
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
+            $pattern = "{$matches[3]}-{$month}-{$day}{$time}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $pattern = "-{$month}-{$day}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
+            $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $pattern = "{$matches[2]}-{$month}";
+        }
+
+        return $pattern;
+    }
+
+    private function applyIdCondition($query, string $candidate): void
+    {
+        if (is_numeric($candidate)) {
+            $query->where('id', (int) $candidate);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applySorting($query, array $filters): void
+    {
+        $sortBy = $filters['sort_by'] ?? 'id';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
+
+        $allowedSorts = [
+            'id', 'title', 'location', 'event_type', 'start_date', 'end_date',
+            'status', 'view_count', 'created_by', 'updated_by', 'created_at', 'updated_at',
+        ];
+
+        $column = in_array($sortBy, $allowedSorts, true) ? $sortBy : 'id';
+        $query->orderBy($column, $sortDir);
     }
 
     public function getStats(): array

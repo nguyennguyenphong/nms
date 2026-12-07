@@ -37,4 +37,6 @@ return [
     'image' => 'This field must be an image.',
     'mimes' => 'This field must be a file of type: :mimes.',
     'max5120' => 'This field must not exceed :max kilobytes.',
+    'max20' => 'This field must not exceed :max characters.',
+    'max50' => 'This field must not exceed :max characters.',
 ];

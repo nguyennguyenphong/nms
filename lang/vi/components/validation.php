@@ -37,4 +37,6 @@ return [
     'image' => 'Trường này phải là một hình ảnh.',
     'mimes' => 'Trường này phải là một tệp có định dạng: :mimes.',
     'max5120' => 'Trường này không được vượt quá :max kilobytes.',
+    'max20' => 'Trường này không được vượt quá :max ký tự.',
+    'max50' => 'Trường này không được vượt quá :max ký tự.',
 ];

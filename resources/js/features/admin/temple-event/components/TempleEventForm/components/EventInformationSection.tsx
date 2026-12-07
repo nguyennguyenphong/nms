@@ -38,6 +38,7 @@ export default function EventInformationSection({
                             data={categories.map((category) => ({
                                 value: String(category.id),
                                 label: category.event_category_name,
+                                disabled: !category.is_active,
                             }))}
                             value={value.event_category_id || null}
                             error={errors.event_category_id}

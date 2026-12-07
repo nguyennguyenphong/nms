@@ -22,6 +22,8 @@ class TempleEventService
 {
     public const STATS_CACHE_KEY = 'temple_event_stats';
 
+    private const STORAGE_PREFIX = 'storage/';
+
     public function __construct(
         protected TempleEventRepositoryInterface $repository
     ) {}
@@ -42,11 +44,8 @@ class TempleEventService
 
     public function create(TempleEventDTO $dto): TempleEventEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $sortOrder = (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0)
-                ? (int) $dto->content_setting['sort_order']
-                : ((int) ContentSetting::where('content_type', TempleEventModel::class)->max('sort_order') + 1);
-
+        return DB::transaction(function () use ($dto): TempleEventEntity {
+            $sortOrder = $this->resolveSortOrderForCreate($dto);
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
                 : generate_unique_slug(new TempleEventModel, $dto->title);
@@ -85,33 +84,12 @@ class TempleEventService
             $created = $this->repository->create($entity);
 
             if ($dto->content_setting) {
-                $settingData = $dto->content_setting;
-                $settingSlug = ($slug ?: Str::slug($dto->title)).'-settings';
-
-                ContentSetting::updateOrCreate(
-                    [
-                        'content_type' => TempleEventModel::class,
-                        'content_id' => $created->getId(),
-                    ],
-                    [
-                        'status' => $dto->status === 'published' ? 'published' : 'draft',
-                        'sort_order' => $sortOrder,
-                        'is_public' => $settingData['is_public'] ?? true,
-                        'is_featured' => $settingData['is_featured'] ?? false,
-                        'is_breaking' => $settingData['is_breaking'] ?? false,
-                        'is_repeated' => $settingData['is_repeated'] ?? false,
-                        'allow_comment' => $settingData['allow_comment'] ?? true,
-                        'allow_share' => $settingData['allow_share'] ?? true,
-                        'allow_download' => $settingData['allow_download'] ?? false,
-                        'allow_print' => $settingData['allow_print'] ?? false,
-                        'notification_method' => $settingData['notification_method'] ?? 'none',
-                        'slug' => $settingSlug,
-                        'meta_title' => $settingData['meta_title'] ?? null,
-                        'meta_description' => $settingData['meta_description'] ?? null,
-                        'meta_keywords' => $settingData['meta_keywords'] ?? null,
-                        'created_by' => $dto->created_by,
-                        'updated_by' => $dto->updated_by,
-                    ]
+                $this->syncContentSetting(
+                    dto: $dto,
+                    contentId: $created->getId(),
+                    slug: ($slug ?: Str::slug($dto->title)).'-settings',
+                    sortOrder: $sortOrder,
+                    isCreate: true
                 );
             }
 
@@ -131,7 +109,7 @@ class TempleEventService
 
     public function update(TempleEventDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return DB::transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
@@ -144,11 +122,8 @@ class TempleEventService
                 );
             }
 
-            $currentSetting = $existing->getContentSetting();
-            $sortOrder = (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0)
-                ? (int) $dto->content_setting['sort_order']
-                : ($currentSetting['sort_order'] ?? 1);
-
+            $contact = $this->resolveContactInfo($dto);
+            $sortOrder = $this->resolveSortOrderForUpdate($existing, $dto);
             $slug = $this->resolveSlugForUpdate($existing, $dto);
 
             if (! $this->hasChanges($existing, $dto, $sortOrder, $slug)) {
@@ -187,35 +162,15 @@ class TempleEventService
                 version: $dto->version
             );
 
-            $updated = $this->repository->update($entity);
+            $this->repository->update($entity);
 
             if ($dto->content_setting) {
-                $settingData = $dto->content_setting;
-                $settingSlug = ($slug ?: $existing->getSlug()).'-settings';
-
-                ContentSetting::updateOrCreate(
-                    [
-                        'content_type' => TempleEventModel::class,
-                        'content_id' => $existing->getId(),
-                    ],
-                    [
-                        'status' => $dto->status === 'published' ? 'published' : 'draft',
-                        'sort_order' => $sortOrder,
-                        'is_public' => $settingData['is_public'] ?? false,
-                        'is_featured' => $settingData['is_featured'] ?? false,
-                        'is_breaking' => $settingData['is_breaking'] ?? false,
-                        'is_repeated' => $settingData['is_repeated'] ?? false,
-                        'allow_comment' => $settingData['allow_comment'] ?? false,
-                        'allow_share' => $settingData['allow_share'] ?? false,
-                        'allow_download' => $settingData['allow_download'] ?? false,
-                        'allow_print' => $settingData['allow_print'] ?? false,
-                        'notification_method' => $settingData['notification_method'] ?? 'none',
-                        'slug' => $settingSlug,
-                        'meta_title' => $settingData['meta_title'] ?? null,
-                        'meta_description' => $settingData['meta_description'] ?? null,
-                        'meta_keywords' => $settingData['meta_keywords'] ?? null,
-                        'updated_by' => $dto->updated_by,
-                    ]
+                $this->syncContentSetting(
+                    dto: $dto,
+                    contentId: $existing->getId(),
+                    slug: ($slug ?: $existing->getSlug()).'-settings',
+                    sortOrder: $sortOrder,
+                    isCreate: false
                 );
             }
 
@@ -223,82 +178,9 @@ class TempleEventService
         });
     }
 
-    private function resolveContactInfo(TempleEventDTO $dto): array
-    {
-        $info = null;
-        $getInfo = static function () use (&$info): ?TempleInfo {
-            if ($info === null) {
-                $info = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
-            }
-
-            return $info;
-        };
-
-        return [
-            'contact_person' => filled($dto->contact_person)
-                ? $dto->contact_person
-                : $getInfo()?->contact_person,
-            'contact_phone' => filled($dto->contact_phone)
-                ? $dto->contact_phone
-                : $getInfo()?->phone,
-            'contact_email' => filled($dto->contact_email)
-                ? $dto->contact_email
-                : $getInfo()?->email,
-        ];
-    }
-
-    private function resolveSlugForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): string
-    {
-        $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
-        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
-
-        if ($slugManuallyChanged) {
-            return Str::slug($dto->slug);
-        }
-
-        if ($titleChanged || empty($dto->slug)) {
-            $modelInstance = TempleEventModel::where('id', $dto->id)->first();
-
-            return $modelInstance
-                ? generate_unique_slug($modelInstance, $dto->title)
-                : Str::slug($dto->title);
-        }
-
-        return $existing->getSlug();
-    }
-
-    private function resolveMediaField(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
-    {
-        if ($shouldRemove) {
-            $this->deletePublicStorageFile($existingPath);
-
-            return null;
-        }
-
-        if ($newPath !== null) {
-            if ($existingPath && $existingPath !== $newPath) {
-                $this->deletePublicStorageFile($existingPath);
-            }
-
-            return $newPath;
-        }
-
-        return $existingPath;
-    }
-
-    private function deletePublicStorageFile(?string $path): void
-    {
-        if (! $path) {
-            return;
-        }
-
-        $cleanPath = ltrim(str_replace('storage/', '', $path), '/');
-        Storage::disk('public')->delete($cleanPath);
-    }
-
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $event = $this->repository->findById($id);
 
             if ($event->getContentSetting()) {
@@ -326,11 +208,145 @@ class TempleEventService
         return $this->repository->getTotalHiddenEvents();
     }
 
+    private function resolveSortOrderForCreate(TempleEventDTO $dto): int
+    {
+        if (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0) {
+            return (int) $dto->content_setting['sort_order'];
+        }
+
+        return (int) ContentSetting::where('content_type', TempleEventModel::class)->max('sort_order') + 1;
+    }
+
+    private function resolveSortOrderForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): int
+    {
+        if (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0) {
+            return (int) $dto->content_setting['sort_order'];
+        }
+
+        $currentSetting = $existing->getContentSetting();
+
+        return (int) ($currentSetting['sort_order'] ?? 1);
+    }
+
+    private function syncContentSetting(
+        TempleEventDTO $dto,
+        int $contentId,
+        string $slug,
+        int $sortOrder,
+        bool $isCreate
+    ): void {
+        $settingData = $dto->content_setting ?? [];
+
+        $payload = [
+            'status' => $dto->status === 'published' ? 'published' : 'draft',
+            'sort_order' => $sortOrder,
+            'is_public' => $settingData['is_public'] ?? $isCreate,
+            'is_featured' => $settingData['is_featured'] ?? false,
+            'is_breaking' => $settingData['is_breaking'] ?? false,
+            'is_repeated' => $settingData['is_repeated'] ?? false,
+            'allow_comment' => $settingData['allow_comment'] ?? $isCreate,
+            'allow_share' => $settingData['allow_share'] ?? $isCreate,
+            'allow_download' => $settingData['allow_download'] ?? false,
+            'allow_print' => $settingData['allow_print'] ?? false,
+            'notification_method' => $settingData['notification_method'] ?? 'none',
+            'slug' => $slug,
+            'meta_title' => $settingData['meta_title'] ?? null,
+            'meta_description' => $settingData['meta_description'] ?? null,
+            'meta_keywords' => $settingData['meta_keywords'] ?? null,
+            'updated_by' => $dto->updated_by,
+        ];
+
+        if ($isCreate) {
+            $payload['created_by'] = $dto->created_by;
+        }
+
+        ContentSetting::updateOrCreate(
+            [
+                'content_type' => TempleEventModel::class,
+                'content_id' => $contentId,
+            ],
+            $payload
+        );
+    }
+
+    /**
+     * @return array{contact_person: mixed, contact_phone: mixed, contact_email: mixed}
+     */
+    private function resolveContactInfo(TempleEventDTO $dto): array
+    {
+        $info = null;
+        $getInfo = static function () use (&$info): ?TempleInfo {
+            if ($info === null) {
+                $info = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+            }
+
+            return $info;
+        };
+
+        return [
+            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->contact_person,
+            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->phone,
+            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->email,
+        ];
+    }
+
+    private function resolveSlugForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): string
+    {
+        $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug($dto->slug);
+        }
+
+        if ($titleChanged || empty($dto->slug)) {
+            $modelInstance = TempleEventModel::where('id', $dto->id)->first();
+
+            return $modelInstance
+                ? generate_unique_slug($modelInstance, $dto->title)
+                : Str::slug($dto->title);
+        }
+
+        return $existing->getSlug();
+    }
+
+    private function resolveMediaField(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
+    {
+        $resolvedPath = $existingPath;
+
+        if ($shouldRemove) {
+            $this->deletePublicStorageFile($existingPath);
+            $resolvedPath = null;
+        } elseif ($newPath !== null) {
+            if ($existingPath && $existingPath !== $newPath) {
+                $this->deletePublicStorageFile($existingPath);
+            }
+            $resolvedPath = $newPath;
+        }
+
+        return $resolvedPath;
+    }
+
+    private function deletePublicStorageFile(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $path), '/');
+        Storage::disk('public')->delete($cleanPath);
+    }
+
     private function hasChanges(TempleEventEntity $entity, TempleEventDTO $dto, int $sortOrder, string $slug): bool
     {
-        $esc = $entity->getContentSetting() ?? [];
-        $dsc = $dto->content_setting ?? [];
+        return $this->hasCoreFieldsChanged($entity, $dto, $slug)
+            || $this->hasDateOrContactChanged($entity, $dto)
+            || $this->hasMediaChanged($entity, $dto)
+            || $this->hasContentSettingChanged($entity, $dto, $sortOrder);
+    }
 
+    private function hasCoreFieldsChanged(TempleEventEntity $entity, TempleEventDTO $dto, string $slug): bool
+    {
         return $entity->getEventCategoryId() !== $dto->event_category_id
             || $entity->getTitle() !== $dto->title
             || $entity->getSlug() !== $slug
@@ -341,15 +357,39 @@ class TempleEventService
             || $entity->getLocation() !== $dto->location
             || $entity->getMapLatitude() !== $dto->map_latitude
             || $entity->getMapLongitude() !== $dto->map_longitude
-            || ($dto->start_date && (! $entity->getStartDate() || ! $entity->getStartDate()->eq(Carbon::parse($dto->start_date))))
-            || ($dto->end_date && (! $entity->getEndDate() || ! $entity->getEndDate()->eq(Carbon::parse($dto->end_date))))
             || $entity->getRequiresApproval() !== $dto->requires_approval
             || $entity->getRequiresRegistration() !== $dto->requires_registration
-            || $entity->getMaxParticipants() !== $dto->max_participants
+            || $entity->getMaxParticipants() !== $dto->max_participants;
+    }
+
+    private function hasDateOrContactChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
+    {
+        $startChanged = $dto->start_date
+            && (! $entity->getStartDate() || ! $entity->getStartDate()->eq(Carbon::parse($dto->start_date)));
+        $endChanged = $dto->end_date
+            && (! $entity->getEndDate() || ! $entity->getEndDate()->eq(Carbon::parse($dto->end_date)));
+
+        return $startChanged
+            || $endChanged
             || $entity->getContactPerson() !== $dto->contact_person
             || $entity->getContactPhone() !== $dto->contact_phone
-            || $entity->getContactEmail() !== $dto->contact_email
-            || (int) ($esc['sort_order'] ?? 1) !== $sortOrder
+            || $entity->getContactEmail() !== $dto->contact_email;
+    }
+
+    private function hasMediaChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
+    {
+        return ($dto->remove_thumbnail && ! empty($entity->getThumbnail()))
+            || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
+            || ($dto->remove_banner && ! empty($entity->getBanner()))
+            || ($dto->banner !== null && $entity->getBanner() !== $dto->banner);
+    }
+
+    private function hasContentSettingChanged(TempleEventEntity $entity, TempleEventDTO $dto, int $sortOrder): bool
+    {
+        $esc = $entity->getContentSetting() ?? [];
+        $dsc = $dto->content_setting ?? [];
+
+        return (int) ($esc['sort_order'] ?? 1) !== $sortOrder
             || ($esc['notification_method'] ?? 'none') !== ($dsc['notification_method'] ?? 'none')
             || (bool) ($esc['is_public'] ?? true) !== (bool) ($dsc['is_public'] ?? true)
             || (bool) ($esc['is_featured'] ?? false) !== (bool) ($dsc['is_featured'] ?? false)
@@ -358,10 +398,6 @@ class TempleEventService
             || (bool) ($esc['allow_comment'] ?? true) !== (bool) ($dsc['allow_comment'] ?? true)
             || (bool) ($esc['allow_share'] ?? true) !== (bool) ($dsc['allow_share'] ?? true)
             || (bool) ($esc['allow_download'] ?? false) !== (bool) ($dsc['allow_download'] ?? false)
-            || ($dto->remove_thumbnail && ! empty($entity->getThumbnail()))
-            || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
-            || ($dto->remove_banner && ! empty($entity->getBanner()))
-            || ($dto->banner !== null && $entity->getBanner() !== $dto->banner)
             || ($esc['meta_title'] ?? '') !== ($dsc['meta_title'] ?? '')
             || ($esc['meta_description'] ?? '') !== ($dsc['meta_description'] ?? '')
             || ($esc['meta_keywords'] ?? '') !== ($dsc['meta_keywords'] ?? '');

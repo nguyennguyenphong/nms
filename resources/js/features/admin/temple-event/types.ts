@@ -74,6 +74,7 @@ export interface TempleEvent {
 export interface TempleEventCategoryOption {
     id: number;
     event_category_name: string;
+    is_active: boolean;
 }
 
 export interface TempleEventFilters {

@@ -65,15 +65,10 @@ class TempleEventCategoryService
      */
     public function create(TempleEventCategoryDTO $dto): TempleEventCategoryEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            }
-
-            $modelInstance = new TempleEventCategoryModel;
+        return DB::transaction(function () use ($dto): TempleEventCategoryEntity {
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->event_category_name;
-            $slug = generate_unique_slug($modelInstance, $slugSource);
+            $slug = generate_unique_slug(new TempleEventCategoryModel, $slugSource);
 
             $entity = TempleEventCategoryEntity::create(
                 event_category_name: $dto->event_category_name,
@@ -95,33 +90,15 @@ class TempleEventCategoryService
      */
     public function update(TempleEventCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return DB::transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById($dto->id);
 
             if (! $existingEntity) {
                 throw new NotFoundException('Temple event category record not found.');
             }
 
-            $displayOrder = (! empty($dto->display_order) && $dto->display_order > 0)
-                ? $dto->display_order
-                : $existingEntity->getDisplayOrder();
-
-            $nameChanged = trim($existingEntity->getEventCategoryName()) !== trim($dto->event_category_name);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
-
-            if ($slugManuallyChanged) {
-                $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
-                $slug = generate_unique_slug($modelInstance, $dto->slug);
-            } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generate_unique_slug($modelInstance, $dto->event_category_name);
-                } else {
-                    $slug = Str::slug($dto->event_category_name);
-                }
-            } else {
-                $slug = $existingEntity->getSlug();
-            }
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existingEntity, $dto);
+            $slug = $this->resolveSlugForUpdate($existingEntity, $dto);
 
             if (! $this->hasChanges($existingEntity, $dto, $displayOrder, $slug)) {
                 return new UpdateResult($existingEntity, false);
@@ -149,7 +126,7 @@ class TempleEventCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
             if (! $entity) {
@@ -164,6 +141,50 @@ class TempleEventCategoryService
 
             return $this->repository->delete($id);
         });
+    }
+
+    private function resolveDisplayOrderForCreate(TempleEventCategoryDTO $dto): int
+    {
+        if (! empty($dto->display_order) && $dto->display_order > 0) {
+            return (int) $dto->display_order;
+        }
+
+        return (int) $this->repository->getMaxDisplayOrder() + 1;
+    }
+
+    private function resolveDisplayOrderForUpdate(
+        TempleEventCategoryEntity $existingEntity,
+        TempleEventCategoryDTO $dto
+    ): int {
+        if (! empty($dto->display_order) && $dto->display_order > 0) {
+            return (int) $dto->display_order;
+        }
+
+        return (int) $existingEntity->getDisplayOrder();
+    }
+
+    private function resolveSlugForUpdate(
+        TempleEventCategoryEntity $existingEntity,
+        TempleEventCategoryDTO $dto
+    ): string {
+        $nameChanged = trim($existingEntity->getEventCategoryName()) !== trim($dto->event_category_name);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
+
+        if ($slugManuallyChanged) {
+            $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first() ?? new TempleEventCategoryModel;
+
+            return generate_unique_slug($modelInstance, $dto->slug);
+        }
+
+        if ($nameChanged || empty($dto->slug)) {
+            $modelInstance = TempleEventCategoryModel::where('id', $dto->id)->first();
+
+            return $modelInstance
+                ? generate_unique_slug($modelInstance, $dto->event_category_name)
+                : Str::slug($dto->event_category_name);
+        }
+
+        return $existingEntity->getSlug();
     }
 
     /**
