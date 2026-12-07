@@ -20,31 +20,42 @@ class RichEditorUploadRequest extends FormRequest
     {
         $kind = (string) $this->input('kind', 'image');
 
+        $audioMaxKb = (int) config('media.audio.max_size', 30720);
+        $videoMaxKb = (int) config('media.video.max_size', 102400);
+        $documentMaxKb = (int) config('media.document.max_size', 20480);
+        $imageMaxKb = (int) config('media.image.max_size', 10240);
+
         $fileRules = match ($kind) {
             'audio' => [
                 'required',
                 'file',
-                'max:10240',
+                'max:'.$audioMaxKb,
                 'mimetypes:audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm',
+            ],
+            'video' => [
+                'required',
+                'file',
+                'max:'.$videoMaxKb,
+                'mimetypes:video/mp4,video/webm,video/ogg,video/quicktime',
             ],
             'attachment' => [
                 'required',
                 'file',
-                'max:10240',
+                'max:'.$documentMaxKb,
                 'mimes:pdf,doc,docx,xls,xlsx,txt',
             ],
             default => [
                 'required',
                 'file',
                 'image',
-                'max:5120',
+                'max:'.$imageMaxKb,
                 'mimes:jpeg,jpg,png,webp,gif',
             ],
         };
 
         return [
             'file' => $fileRules,
-            'kind' => ['nullable', 'string', 'in:image,audio,attachment'],
+            'kind' => ['nullable', 'string', 'in:image,audio,video,attachment'],
             'context' => ['nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
         ];
     }

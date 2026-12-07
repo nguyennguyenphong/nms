@@ -55,8 +55,16 @@ return [
         'max_files' => env('MEDIA_VIDEO_MAX_FILES', 1),
         'max_size' => env('MEDIA_VIDEO_MAX_SIZE', 102400),
         'path' => env('MEDIA_VIDEO_PATH', 'videos'),
-        'mimes' => ['mp4'],
-        'mime_types' => ['video/mp4'],
+        'mimes' => ['mp4', 'mov', 'webm', 'ogg'],
+        'mime_types' => ['video/mp4', 'video/quicktime', 'video/webm', 'video/ogg'],
+    ],
+
+    'audio' => [
+        'max_files' => env('MEDIA_AUDIO_MAX_FILES', 2),
+        'max_size' => env('MEDIA_AUDIO_MAX_SIZE', 30720),
+        'path' => env('MEDIA_AUDIO_PATH', 'audios'),
+        'mimes' => ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'webm'],
+        'mime_types' => ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/aac', 'audio/webm'],
     ],
 
     /*

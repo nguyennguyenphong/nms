@@ -20,5 +20,7 @@ export interface TinyMCEEditorProps {
     uploadContext?: string;
     onImageUpload?: (file: File) => Promise<string>;
     onUploadError?: (error: unknown) => void;
+    numberImage?: number;
+    maxMediaFiles?: number;
     className?: string;
 }

@@ -52,12 +52,24 @@ export interface AdminNavigationGroup {
     items: AdminNavigationItem[];
 }
 
+export interface AdminMediaConfig {
+    imageMaxFiles: number;
+    imageMaxSizeKb: number;
+    documentMaxFiles: number;
+    documentMaxSizeKb: number;
+    videoMaxFiles: number;
+    videoMaxSizeKb: number;
+    audioMaxFiles: number;
+    audioMaxSizeKb: number;
+}
+
 export interface AdminSharedProps extends Record<string, unknown> {
     locale: SupportedLocale;
     localeOptions: LocaleOption[];
     translations: {
         admin: AdminTranslations;
     };
+    mediaConfig?: AdminMediaConfig;
     admin: {
         user: {
             username: string;

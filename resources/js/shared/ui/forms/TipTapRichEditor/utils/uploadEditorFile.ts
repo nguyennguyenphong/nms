@@ -12,6 +12,7 @@ export interface EditorUploadResponse {
 const DEFAULT_UPLOAD_URL = '/admin/rich-editor/upload';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 function resolveDefaultUploadUrl(): string {
     if (typeof window === 'undefined') {
@@ -31,8 +32,18 @@ function getCsrfToken(): string {
     return meta?.content ?? '';
 }
 
-function validateFileBeforeUpload(file: File, kind: EditorUploadKind): void {
-    const maxBytes = kind === 'image' ? MAX_IMAGE_BYTES : MAX_MEDIA_BYTES;
+function validateFileBeforeUpload(
+    file: File,
+    kind: EditorUploadKind,
+    maxBytesOverride?: number,
+): void {
+    const defaultMaxBytes =
+        kind === 'image'
+            ? MAX_IMAGE_BYTES
+            : kind === 'video'
+              ? MAX_VIDEO_BYTES
+              : MAX_MEDIA_BYTES;
+    const maxBytes = maxBytesOverride ?? defaultMaxBytes;
     if (file.size > maxBytes) {
         const maxMb = Math.round(maxBytes / (1024 * 1024));
         throw new Error(`Dung lượng tệp vượt quá giới hạn ${maxMb}MB.`);
@@ -48,8 +59,9 @@ export async function uploadEditorFile(
     kind: EditorUploadKind,
     uploadUrl: string = resolveDefaultUploadUrl(),
     context?: string,
+    maxBytesOverride?: number,
 ): Promise<string> {
-    validateFileBeforeUpload(file, kind);
+    validateFileBeforeUpload(file, kind, maxBytesOverride);
 
     const formData = new FormData();
     formData.append('file', file);

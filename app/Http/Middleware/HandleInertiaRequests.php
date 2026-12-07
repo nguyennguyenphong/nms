@@ -86,6 +86,16 @@ class HandleInertiaRequests extends Middleware
             'translations' => [
                 'admin' => trans('admin'),
             ],
+            'mediaConfig' => [
+                'imageMaxFiles' => (int) config('media.image.max_files', 15),
+                'imageMaxSizeKb' => (int) config('media.image.max_size', 10240),
+                'documentMaxFiles' => (int) config('media.document.max_files', 3),
+                'documentMaxSizeKb' => (int) config('media.document.max_size', 20480),
+                'videoMaxFiles' => (int) config('media.video.max_files', 1),
+                'videoMaxSizeKb' => (int) config('media.video.max_size', 102400),
+                'audioMaxFiles' => (int) config('media.audio.max_files', 2),
+                'audioMaxSizeKb' => (int) config('media.audio.max_size', 30720),
+            ],
             'admin' => [
                 'user' => $adminUser ? [
                     'username' => $adminUser->username,

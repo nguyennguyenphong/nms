@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import {
     Box,
     Input,
@@ -7,20 +7,42 @@ import {
     Text,
     useMantineColorScheme,
 } from '@mantine/core';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslation } from '@/shared/i18n';
 import { getTinyMceInitConfig } from '@/shared/ui/forms/TinyMCEEditor/config/tinymceConfig';
 import { useTinyMceScript } from '@/shared/ui/forms/TinyMCEEditor/hooks/useTinyMceScript';
 import type { TinyMCEEditorProps } from '@/shared/ui/forms/TinyMCEEditor/types';
-import { uploadTinyMceImage } from '@/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile';
+import {
+    DEFAULT_MEDIA_CONFIG,
+    openTinyMceFilePicker,
+    type TinyMCEFilePickerCallback,
+    type TinyMCEFilePickerMeta,
+    type TinyMCEUploadValidationContext,
+    uploadTinyMceImage,
+} from '@/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile';
 
 interface TinyMCEInstance {
     id: string;
     getContent: () => string;
     setContent: (html: string) => void;
+    insertContent: (html: string) => void;
     on: (event: string, callback: () => void) => void;
     remove: () => void;
     mode?: { set: (mode: 'design' | 'readonly') => void };
+    ui?: {
+        registry: {
+            addButton: (
+                name: string,
+                spec: {
+                    text?: string;
+                    icon?: string;
+                    tooltip?: string;
+                    onAction: () => void;
+                },
+            ) => void;
+        };
+    };
 }
 
 interface TinyMCEGlobal {
@@ -48,9 +70,12 @@ export default function TinyMCEEditor({
     uploadContext,
     onImageUpload,
     onUploadError,
+    numberImage,
+    maxMediaFiles = 3,
     className,
 }: TinyMCEEditorProps) {
     const { t } = useTranslation();
+    const { mediaConfig: sharedMediaConfig } = usePage().props;
     const { colorScheme } = useMantineColorScheme();
     const isDark = colorScheme === 'dark';
     const textareaId = useId();
@@ -58,13 +83,20 @@ export default function TinyMCEEditor({
     const hostRef = useRef<HTMLTextAreaElement | null>(null);
     const editorRef = useRef<TinyMCEInstance | null>(null);
     const latestValueRef = useRef(value ?? defaultValue ?? '');
+    const uploadedImageBytesRef = useRef(0);
     const isReadOnlyMode = disabled || readOnly;
     const readOnlyRef = useRef(isReadOnlyMode);
+
+    const mediaConfig = sharedMediaConfig ?? DEFAULT_MEDIA_CONFIG;
+
     const callbacksRef = useRef({
         onChange,
         onImageUpload,
         onUploadError,
         errorTitle: t('notifications.error'),
+        numberImage,
+        maxMediaFiles,
+        mediaConfig,
     });
 
     const [mounted, setMounted] = useState(false);
@@ -83,8 +115,19 @@ export default function TinyMCEEditor({
             onImageUpload,
             onUploadError,
             errorTitle: t('notifications.error'),
+            numberImage,
+            maxMediaFiles,
+            mediaConfig,
         };
-    }, [onChange, onImageUpload, onUploadError, t]);
+    }, [
+        onChange,
+        onImageUpload,
+        onUploadError,
+        t,
+        numberImage,
+        maxMediaFiles,
+        mediaConfig,
+    ]);
 
     const { ready, loadError, isGplSource } = useTinyMceScript(apiKey);
 
@@ -105,6 +148,17 @@ export default function TinyMCEEditor({
         if (existingInstance) {
             existingInstance.remove();
         }
+
+        const buildValidationContext = (): TinyMCEUploadValidationContext => ({
+            getEditorHtml: () => editorRef.current?.getContent() ?? '',
+            numberImage: callbacksRef.current.numberImage,
+            maxMediaFiles: callbacksRef.current.maxMediaFiles,
+            mediaConfig: callbacksRef.current.mediaConfig,
+            getUploadedImageBytes: () => uploadedImageBytesRef.current,
+            addUploadedImageBytes: (bytes: number) => {
+                uploadedImageBytesRef.current += bytes;
+            },
+        });
 
         const config = {
             ...getTinyMceInitConfig({
@@ -130,8 +184,52 @@ export default function TinyMCEEditor({
                     onImageUpload: callbacksRef.current.onImageUpload,
                     onUploadError: callbacksRef.current.onUploadError,
                     errorTitle: callbacksRef.current.errorTitle,
+                    validation: buildValidationContext(),
                 }),
+            file_picker_callback: (
+                callback: TinyMCEFilePickerCallback,
+                _value: string,
+                meta: TinyMCEFilePickerMeta,
+            ) => {
+                openTinyMceFilePicker({
+                    callback,
+                    meta,
+                    uploadUrl,
+                    uploadContext,
+                    onImageUpload: callbacksRef.current.onImageUpload,
+                    onUploadError: callbacksRef.current.onUploadError,
+                    errorTitle: callbacksRef.current.errorTitle,
+                    validation: buildValidationContext(),
+                });
+            },
             setup: (editor: TinyMCEInstance) => {
+                editor.ui?.registry.addButton('uploadpdf', {
+                    icon: 'new-document',
+                    text: 'PDF',
+                    tooltip: 'Tải lên tệp PDF',
+                    onAction: () => {
+                        openTinyMceFilePicker({
+                            meta: { filetype: 'file' },
+                            uploadUrl,
+                            uploadContext,
+                            onUploadError: callbacksRef.current.onUploadError,
+                            errorTitle: callbacksRef.current.errorTitle,
+                            validation: buildValidationContext(),
+                            callback: (url, meta) => {
+                                const label = meta?.text || 'Tải xuống PDF';
+                                const safeHref = url.replace(/"/g, '&quot;');
+                                const safeText = label
+                                    .replace(/&/g, '&amp;')
+                                    .replace(/</g, '&lt;')
+                                    .replace(/>/g, '&gt;');
+                                editor.insertContent(
+                                    `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeText}</a>`,
+                                );
+                            },
+                        });
+                    },
+                });
+
                 editor.on('init', () => {
                     if (disposed) {
                         return;
