@@ -30,21 +30,6 @@ export default function EventInformationSection({
             <Stack gap="md">
                 <Grid>
                     <Grid.Col span={12}>
-                        <TinyMCEEditor
-                            label={t('input.labels.content')}
-                            placeholder={t('input.placeholders.content')}
-                            value={value.content}
-                            onChange={(nextValue) =>
-                                onChange('content', nextValue)
-                            }
-                            error={errors.content}
-                            toolbar="full"
-                            minHeight={450}
-                            required
-                            uploadContext="temple-events"
-                        />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
                         <AppCombobox
                             required
                             autoFocus
@@ -124,6 +109,22 @@ export default function EventInformationSection({
                                     event.currentTarget.value,
                                 )
                             }
+                        />
+                    </Grid.Col>
+
+                    <Grid.Col span={12}>
+                        <TinyMCEEditor
+                            label={t('input.labels.content')}
+                            placeholder={t('input.placeholders.content')}
+                            value={value.content}
+                            onChange={(nextValue) =>
+                                onChange('content', nextValue)
+                            }
+                            error={errors.content}
+                            toolbar="full"
+                            minHeight={450}
+                            required
+                            uploadContext="temple-events"
                         />
                     </Grid.Col>
                 </Grid>
