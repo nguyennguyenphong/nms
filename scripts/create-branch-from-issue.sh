@@ -33,6 +33,11 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v node >/dev/null 2>&1; then
+  echo -e "${RED}❌ Error: Node.js is not installed (required for JSON & slug parsing).${NC}"
+  exit 1
+fi
+
 # Check GitHub CLI authentication
 if ! gh auth status >/dev/null 2>&1; then
   echo -e "${YELLOW}⚠️  You are not authenticated with GitHub CLI.${NC}"
@@ -52,7 +57,11 @@ fi
 
 # Ensure main branch is up to date with origin
 echo -e "\n${BLUE}⏳ Pulling latest changes from origin/main...${NC}"
-git pull origin main --quiet || true
+if ! git pull --ff-only origin main --quiet; then
+  echo -e "${RED}❌ Error: Failed to fast-forward 'main' from 'origin/main'.${NC}"
+  echo -e "${YELLOW}Please resolve sync issues on 'main' before creating a new branch.${NC}"
+  exit 1
+fi
 
 # 3. Check git working directory status
 if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
@@ -156,6 +165,7 @@ slug=$(node -e '
 ' "$selected_title")
 
 # Standard branch name: <issue_number>-<slug>
+slug="${slug:-task}"
 default_branch="${selected_number}-${slug}"
 
 echo -e "\n${BLUE}Recommended branch name:${NC} ${GREEN}${BOLD}${default_branch}${NC}"
@@ -163,7 +173,7 @@ read -r -p "Press [Enter] to accept, or enter custom branch name: " custom_branc
 branch_name="${custom_branch:-$default_branch}"
 
 # Sanitize branch name
-branch_name=$(echo "$branch_name" | tr ' ' '-' | sed 's/--*/-/g')
+branch_name=$(echo "$branch_name" | tr ' ' '-' | sed -E 's/[^a-zA-Z0-9._\/-]+/-/g; s/--*/-/g; s/^-+//; s/-+$//')
 
 # 5. Create and switch to local branch
 echo -e "\n${BLUE}⏳ Creating and checking out branch '${BOLD}${branch_name}${NC}${BLUE}'...${NC}"
@@ -207,7 +217,7 @@ Closes #${selected_number}
 Work in progress for issue **#${selected_number}**: **${selected_title}**
 
 - **Goal:** Implement and verify functionality required by the issue.
-- **Scope:** Full-stack changes covering database, backend business logic, and Blade templates.
+- **Scope:** Full-stack changes covering database, backend DDD/Clean Architecture, and Inertia + React (TypeScript / Mantine) frontend.
 
 ---
 
@@ -223,20 +233,20 @@ Work in progress for issue **#${selected_number}**: **${selected_title}**
 ---
 
 ## 🏛️ Architectural & Engineering Standards
-- [ ] **ORM-First:** Eloquent models and explicit relationships used (no raw SQL queries).
-- [ ] **Dual Identifier Pattern:** Internal auto-increment \`id\` protected, external \`code\` exposed for URLs/APIs.
-- [ ] **Audit Columns:** Maintained \`created_by\`, \`updated_by\`, \`created_at\`, \`updated_at\`.
-- [ ] **Soft Deletes:** Preserved logical deletion via \`deleted_at IS NULL\` checks.
+- [ ] **Layered Architecture:** Follows Controller → UseCase → Service → Repository → Model/Observer conventions.
+- [ ] **Identifiers & Routing:** Uses primary \`id\` and unique \`slug\` safely (including SoftDeletes considerations).
+- [ ] **Audit & Optimistic Locking:** Maintains \`created_by\`, \`updated_by\`, \`created_at\`, \`updated_at\`, and \`version\` checks.
+- [ ] **Soft Deletes:** Preserves logical deletion via \`deleted_at IS NULL\` checks.
 - [ ] **Mass-Assignment Security:** Strict \`\$fillable\` whitelist configured (no unintended attribute leaks).
 - [ ] **Input Validation:** Handled via dedicated Laravel \`FormRequest\` classes (never \`request()->all()\`).
-- [ ] **Transactions:** Atomic \`DB::beginTransaction()\` / \`DB::commit()\` for state mutations.
+- [ ] **Transactions:** Atomic \`DB::transaction(...)\` for state mutations.
 
 ---
 
 ## 🧪 Testing & Quality Assurance
-- [ ] **Automated Tests:** Unit / Feature test cases added or updated in \`tests/\` (Pest / PHPUnit).
-- [ ] **Code Formatting:** Laravel Pint executed without syntax or style errors (\`./vendor/bin/pint --test\`).
-- [ ] **Frontend Build:** Production assets compiled cleanly (\`npm run build\`).
+- [ ] **Automated Tests:** Unit / Feature test cases added or updated in \`tests/\` (\`php artisan test --compact\`).
+- [ ] **Code Formatting:** Laravel Pint executed without syntax or style errors (\`vendor/bin/pint --format agent\`).
+- [ ] **Frontend Checks:** TypeScript & ESLint clean (\`npx tsc --noEmit\`, \`npm run lint\`) and production build passes (\`npm run build\`).
 - [ ] **Security Audits:** Composer & NPM vulnerability scans executed (\`composer audit\`, \`npm audit\`).
 
 ---
@@ -263,6 +273,7 @@ EOF
   fi
 
   pr_url=$(gh pr create \
+    --base main \
     --title "$pr_title" \
     --body "$pr_body" \
     --head "$branch_name" \
@@ -274,7 +285,7 @@ EOF
   else
     # Fallback if pr create needs manual intervention or web prompt
     echo -e "${YELLOW}Opening GitHub CLI Pull Request creation interface...${NC}"
-    gh pr create --title "$pr_title" --body "$pr_body" --head "$branch_name" "${extra_args[@]}" || true
+    gh pr create --base main --title "$pr_title" --body "$pr_body" --head "$branch_name" "${extra_args[@]}" || true
   fi
 fi
 
