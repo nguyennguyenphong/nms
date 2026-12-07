@@ -10,7 +10,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleEventCategoryRepo
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -111,10 +110,6 @@ class TempleEventCategoryService
         return DB::transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById((int) $dto->id);
 
-            if (! $existingEntity) {
-                throw new NotFoundException('Temple event category record not found.');
-            }
-
             $displayOrder = $this->resolveDisplayOrderForUpdate($existingEntity, $dto);
             $slug = $this->resolveSlugForUpdate($existingEntity, $dto);
 
@@ -146,10 +141,6 @@ class TempleEventCategoryService
     {
         return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
-
-            if (! $entity) {
-                throw new NotFoundException('Temple event category not found.');
-            }
 
             // Cascade soft delete to associated events
             TempleEvent::query()

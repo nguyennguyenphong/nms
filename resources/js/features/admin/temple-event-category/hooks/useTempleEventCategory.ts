@@ -1,7 +1,16 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
+import {
+    buildCategoryActionUrls,
+    DEFAULT_PER_PAGE,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
+    isColumnAccessor,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/temple-event-category/constants';
 import type {
+    EventCategory,
     EventCategoryFilters,
     EventCategorySortBy,
     EventCategorySortDirection,
@@ -13,19 +22,6 @@ interface UseTempleEventCategoryProps {
     currentPage: number;
 }
 
-const sortableColumns = new Set<string>([
-    'event_category_name',
-    'slug',
-    'display_order',
-    'is_active',
-    'updated_at',
-    'created_at',
-]);
-
-function isSortableColumn(value: string): value is EventCategorySortBy {
-    return sortableColumns.has(value);
-}
-
 export default function useTempleEventCategory({
     filters,
     indexUrl,
@@ -33,92 +29,126 @@ export default function useTempleEventCategory({
 }: UseTempleEventCategoryProps) {
     const [prevFilters, setPrevFilters] = useState({
         search: filters.search,
-        perPage: filters.per_page,
+        perPage: filters.perPage,
     });
     const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.per_page));
+    const [perPage, setPerPage] = useState(String(filters.perPage));
     const [fetching, setFetching] = useState(false);
 
     if (
         prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.per_page
+        prevFilters.perPage !== filters.perPage
     ) {
         setPrevFilters({
             search: filters.search,
-            perPage: filters.per_page,
+            perPage: filters.perPage,
         });
         setSearch(filters.search ?? '');
-        setPerPage(String(filters.per_page));
+        setPerPage(String(filters.perPage));
     }
 
-    function visitIndex(
-        overrides: Partial<{
-            search: string;
-            sort_by: EventCategorySortBy;
-            sort_dir: EventCategorySortDirection;
-            per_page: number;
-            page: number;
-        }> = {},
-        replace = false,
-    ) {
-        router.get(
-            indexUrl,
-            {
-                search,
-                sort_by: filters.sort_by,
-                sort_dir: filters.sort_dir,
-                per_page: Number(perPage),
-                page: currentPage,
-                ...overrides,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace,
-                onStart: () => setFetching(true),
-                onFinish: () => setFetching(false),
-            },
-        );
-    }
+    const visitIndex = useCallback(
+        (
+            overrides: Partial<{
+                search: string;
+                sortBy: EventCategorySortBy;
+                sortDir: EventCategorySortDirection;
+                perPage: number;
+                page: number;
+            }> = {},
+            replace = false,
+        ) => {
+            router.get(
+                indexUrl,
+                {
+                    search: overrides.search ?? search,
+                    sortBy: overrides.sortBy ?? filters.sortBy,
+                    sortDir: overrides.sortDir ?? filters.sortDir,
+                    perPage: overrides.perPage ?? Number(perPage),
+                    page: overrides.page ?? currentPage,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace,
+                    onStart: () => setFetching(true),
+                    onFinish: () => setFetching(false),
+                },
+            );
+        },
+        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
+    );
 
-    function searchCategories() {
+    const searchCategories = useCallback(() => {
         visitIndex({ search, page: 1 }, true);
-    }
+    }, [visitIndex, search]);
 
-    function resetFilters() {
+    const resetFilters = useCallback(() => {
         setSearch('');
-        setPerPage('10');
-        visitIndex({
-            search: '',
-            sort_by: 'updated_at',
-            sort_dir: 'desc',
-            per_page: 10,
-            page: 1,
-        }, true);
-    }
+        setPerPage(String(DEFAULT_PER_PAGE));
+        visitIndex(
+            {
+                search: '',
+                sortBy: DEFAULT_SORT_BY,
+                sortDir: DEFAULT_SORT_DIR,
+                perPage: DEFAULT_PER_PAGE,
+                page: 1,
+            },
+            true,
+        );
+    }, [visitIndex]);
 
-    function changeSort(sortBy: string, direction: EventCategorySortDirection) {
-        if (!isSortableColumn(sortBy)) {
-            return;
-        }
+    const changeSort = useCallback(
+        (accessor: string, direction: EventCategorySortDirection) => {
+            if (!isColumnAccessor(accessor)) {
+                return;
+            }
 
-        visitIndex({
-            sort_by: sortBy,
-            sort_dir: direction,
-            page: 1,
-        });
-    }
+            visitIndex({
+                sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
+                sortDir: direction,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
 
-    function changeRecordsPerPage(value: number) {
-        setPerPage(String(value));
-        visitIndex({ per_page: value, page: 1 });
-    }
+    const changePage = useCallback(
+        (page: number) => {
+            visitIndex({ page });
+        },
+        [visitIndex],
+    );
+
+    const changeRecordsPerPage = useCallback(
+        (value: number) => {
+            setPerPage(String(value));
+            visitIndex({ perPage: value, page: 1 });
+        },
+        [visitIndex],
+    );
+
+    const navigateToDetail = useCallback(
+        (category: EventCategory) => {
+            const { detailUrl } = buildCategoryActionUrls(indexUrl, category.id);
+            router.visit(detailUrl);
+        },
+        [indexUrl],
+    );
+
+    const navigateToDelete = useCallback(
+        (category: EventCategory) => {
+            const { deleteConfirmationUrl } = buildCategoryActionUrls(indexUrl, category.id);
+            router.visit(deleteConfirmationUrl);
+        },
+        [indexUrl],
+    );
 
     const hasActiveFilters =
         Boolean(search.trim() || filters.search?.trim()) ||
-        filters.sort_by !== 'updated_at' ||
-        filters.sort_dir !== 'desc' ||
-        Number(perPage) !== 10;
+        filters.sortBy !== DEFAULT_SORT_BY ||
+        filters.sortDir !== DEFAULT_SORT_DIR ||
+        Number(perPage) !== DEFAULT_PER_PAGE;
 
     return {
         search,
@@ -129,7 +159,9 @@ export default function useTempleEventCategory({
         searchCategories,
         resetFilters,
         changeSort,
-        changePage: (page: number) => visitIndex({ page }),
+        changePage,
         changeRecordsPerPage,
+        navigateToDetail,
+        navigateToDelete,
     };
 }

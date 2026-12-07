@@ -74,8 +74,6 @@ class TempleEventCategoryController extends Controller
             fn (TempleEventCategoryEntity $entity): TempleEventCategoryViewModel => $this->mapEntityToViewModel($entity, $userNames)
         );
 
-        dd($paginator);
-
         $stats = $this->service->getStats();
 
         return Inertia::render('admin/temple-event-category/index', [
@@ -242,9 +240,6 @@ class TempleEventCategoryController extends Controller
         return $result;
     }
 
-    /**
-     * @return array{search: mixed, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
-     */
     /**
      * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
      */

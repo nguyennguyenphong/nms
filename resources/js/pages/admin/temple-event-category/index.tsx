@@ -10,12 +10,12 @@ import type {
     EventCategoryUrls,
     PaginatedData,
 } from '@/features/admin/temple-event-category/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
-import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
-import { useTranslation } from "@/shared/i18n";
+import SectionCard from '@/shared/ui/layout/SectionCard';
+import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface EventCategoryIndexProps {
     categories: PaginatedData<EventCategory>;
@@ -45,22 +45,22 @@ export default function EventCategoryIndex({
     });
 
     return (
-        <AdminLayout title={t("layout.sidebar.eventCategories")}>
+        <AdminLayout title={t('layout.sidebar.eventCategories')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t("pageHeader.templeEventCategoryTitle")}
-                    description={t("pageHeader.templeEventCategoryDescription")}
+                    title={t('pageHeader.templeEventCategoryTitle')}
+                    description={t('pageHeader.templeEventCategoryDescription')}
                     breadcrumbs={[
-                        { label: t("pageHeader.breadcrumbs.dashboard") },
-                        { label: t("pageHeader.breadcrumbs.eventCategories") },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.eventCategories') },
                     ]}
                     actions={
                         <AppButton
                             onClick={() => router.visit(urls.create)}
-                            aria-label={t("actions.create")}
+                            aria-label={t('actions.create')}
                             leftSection={<Icon name="plus" size={17} />}
                         >
-                            {t("actions.create")}
+                            {t('actions.create')}
                         </AppButton>
                     }
                 />
@@ -87,6 +87,8 @@ export default function EventCategoryIndex({
                         onSortChange={index.changeSort}
                         onPageChange={index.changePage}
                         onRecordsPerPageChange={index.changeRecordsPerPage}
+                        onEdit={index.navigateToDetail}
+                        onDelete={index.navigateToDelete}
                     />
                 </SectionCard>
             </Stack>

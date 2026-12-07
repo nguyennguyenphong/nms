@@ -6,6 +6,14 @@ export type EventCategorySortBy =
     | 'createdAt'
     | 'updatedAt';
 
+export type EventCategoryColumnAccessor =
+    | 'event_category_name'
+    | 'slug'
+    | 'display_order'
+    | 'is_active'
+    | 'created_at'
+    | 'updated_at';
+
 export type EventCategorySortDirection = 'asc' | 'desc';
 
 export interface EventCategoryFilters {
@@ -13,31 +21,37 @@ export interface EventCategoryFilters {
     sortBy: EventCategorySortBy;
     sortDir: EventCategorySortDirection;
     perPage: number;
+    page: number;
 }
 
+/**
+ * Matches App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel::toArray()
+ */
 export interface EventCategory {
     id: number;
-    slug: string;
-    eventCategoryName: string;
+    slug: string | null;
+    event_category_name: string;
     description: string | null;
-    isActive: boolean;
-    displayOrder: number;
+    is_active: boolean;
+    display_order: number;
     version: number;
-    createdAt: string;
-    updatedAt: string;
-    createdBy: string | null;
-    updatedBy: string | null;
-    detail_url: string;
-    delete_confirmation_url: string;
-    delete_url: string;
+    created_at: string | null;
+    updated_at: string | null;
+    creator_name: string | null;
+    updater_name: string | null;
+}
+
+export interface RelatedEventSummary {
+    id: number;
+    title: string;
 }
 
 export interface PaginatedData<T> {
-    currentPage: number;
+    current_page: number;
     data: T[];
     from: number | null;
-    lastPage: number;
-    perPage: number;
+    last_page: number;
+    per_page: number;
     to: number | null;
     total: number;
 }
@@ -58,11 +72,14 @@ export interface CategoryFormProps {
     deleteUrl?: string;
 }
 
+/**
+ * Matches App\Modules\Admin\Presentation\Http\Requests\TempleEventCategory\TempleEventCategoryRequest
+ */
 export interface CategoryFormData {
-    eventCategoryName: string;
+    event_category_name: string;
     slug: string;
     description: string;
-    isActive: boolean;
-    displayOrder: string;
+    is_active: boolean;
+    display_order: string;
     version?: number;
 }

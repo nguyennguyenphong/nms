@@ -3,7 +3,7 @@ import createServer from "@inertiajs/react/server";
 import { renderToString } from "react-dom/server";
 import { Center, Loader, MantineProvider, Overlay, Stack, Text, createTheme } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
-import { createContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useEffect, useMemo, useRef, useState } from "react";
 import { DatesProvider } from "@mantine/dates";
 import "dayjs/locale/en.js";
 import "dayjs/locale/vi.js";
@@ -95,14 +95,11 @@ function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "b
 // resources/js/shared/providers/InertiaLoadingProvider.tsx
 var InertiaLoadingButtonContext = createContext(null);
 function InertiaLoadingProvider({ children }) {
-	const [loading, setLoading] = useState(false);
+	const [loading, setLoading] = useState(() => typeof document !== "undefined" && document.readyState !== "complete");
 	const [activeButtonId, setActiveButtonId] = useState(null);
 	const pendingButtonId = useRef(null);
-	useLayoutEffect(() => {
-		if (document.readyState !== "complete") setLoading(true);
-		document.getElementById("initial-page-loader")?.remove();
-	}, []);
 	useEffect(() => {
+		document.getElementById("initial-page-loader")?.remove();
 		let initialDocumentLoaded = document.readyState === "complete";
 		let activeVisits = 0;
 		const handleDocumentLoad = () => {
@@ -132,8 +129,7 @@ function InertiaLoadingProvider({ children }) {
 		});
 		document.addEventListener("click", handleClick, true);
 		document.addEventListener("submit", handleSubmit, true);
-		if (initialDocumentLoaded) setLoading(false);
-		else window.addEventListener("load", handleDocumentLoad, { once: true });
+		if (!initialDocumentLoaded) window.addEventListener("load", handleDocumentLoad, { once: true });
 		return () => {
 			removeStartListener();
 			removeFinishListener();
@@ -163,19 +159,19 @@ function AppProviders({ locale = "vi", children }) {
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-COFKSmIK.js"),
-	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-jN3_Gna8.js"),
-	"./pages/admin/auth/login.tsx": () => import("./assets/login-CICFE1bj.js"),
-	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-C1lHaMF_.js"),
-	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-DgohIdHW.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-BbXVDQs3.js"),
-	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-dQfINNNU.js"),
-	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-DFJ4RYBE.js"),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-DgGwqGAC.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-CDdsRkb9.js"),
-	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-CvDMRjFW.js"),
-	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-iiCzo066.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-_KiasQPp.js"),
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-CudjLSkv.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-C6yWiUju.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-BLXu3M8T.js"),
+	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-Ch5Wr5S2.js"),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-CGyG1r3q.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-Bq6SwGbH.js"),
+	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-C4vOfAV4.js"),
+	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BefGUSYR.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-DboVVR_C.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-GXebIt90.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-DeHVYbKy.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-C4myF_4I.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-BNk3m69i.js"),
 	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CCu6KU-Z.js")
 });
 var renderPage = (page) => createInertiaApp({

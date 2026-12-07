@@ -14,18 +14,6 @@ class TempleEventCategoryRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void
-    {
-        $this->merge([
-            'event_category_name' => $this->event_category_name,
-            'slug' => $this->slug,
-            'is_active' => $this->is_active,
-            'display_order' => $this->display_order,
-            'description' => $this->description,
-            'version' => $this->version,
-        ]);
-    }
-
     public function rules(): array
     {
         return $this->isUpdateRequest()

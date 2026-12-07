@@ -5,6 +5,7 @@ import { useState } from 'react';
 import type {
     EventCategory,
     EventCategoryUrls,
+    RelatedEventSummary,
 } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppActions from '@/shared/ui/actions/AppActions';
@@ -18,7 +19,7 @@ import { useTranslation } from "@/shared/i18n";
 
 interface EventCategoryDeleteProps {
     item: EventCategory;
-    events: Array<{ id: number; title: string }>;
+    events: RelatedEventSummary[];
     urls: EventCategoryUrls & { delete: string };
 }
 
