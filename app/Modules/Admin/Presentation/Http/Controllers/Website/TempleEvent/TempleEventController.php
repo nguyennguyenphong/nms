@@ -3,9 +3,9 @@
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
-use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\DeleteTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetAllTempleEventUseCase;
@@ -53,8 +53,6 @@ class TempleEventController extends Controller
 
     private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
 
-    private const STORAGE_PREFIX = 'storage/';
-
     public function __construct(
         private readonly CreateTempleEventUseCase $createTempleEventUseCase,
         private readonly GetAllTempleEventUseCase $getAllTempleEventUseCase,
@@ -64,6 +62,7 @@ class TempleEventController extends Controller
         private readonly GetTempleEventCategoryUseCase $getTempleEventCategoryUseCase,
         private readonly TempleEventService $service,
         private readonly TempleEventDataTableService $dataTableService,
+        private readonly TempleInfoService $templeInfoService,
     ) {}
 
     public function index(Request $request): Response|JsonResponse
@@ -102,18 +101,18 @@ class TempleEventController extends Controller
     public function create(): Response
     {
         $categoriesViewModel = $this->getCategoryViewModels();
-        $templeInfo = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+        $templeInfo = $this->templeInfoService->get();
         $contactRequired = ! $templeInfo
-            || (blank($templeInfo->contact_person) && blank($templeInfo->phone) && blank($templeInfo->email));
+            || (blank($templeInfo->getContactPerson()) && blank($templeInfo->getPhone()) && blank($templeInfo->getEmail()));
 
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
             'eventTypes' => EventType::toSelectOptions(),
             'eventStatuses' => EventStatus::toSelectOptions(),
             'defaultContact' => [
-                'contact_person' => $templeInfo?->contact_person ?? '',
-                'contact_phone' => $templeInfo?->phone ?? '',
-                'contact_email' => $templeInfo?->email ?? '',
+                'contact_person' => $templeInfo?->getContactPerson() ?? '',
+                'contact_phone' => $templeInfo?->getPhone() ?? '',
+                'contact_email' => $templeInfo?->getEmail() ?? '',
             ],
             'contactRequired' => $contactRequired,
             'urls' => [
@@ -150,7 +149,8 @@ class TempleEventController extends Controller
 
     public function store(TempleEventRequest $request): RedirectResponse
     {
-        $data = $this->prepareStoreMedia($request);
+        $uploadedFiles = [];
+        $data = $this->prepareStoreMedia($request, $uploadedFiles);
 
         try {
             $entity = $this->createTempleEventUseCase->execute($data);
@@ -162,8 +162,10 @@ class TempleEventController extends Controller
                     'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $this->logError('Failed to store temple event', $e);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -173,10 +175,15 @@ class TempleEventController extends Controller
 
     public function update(TempleEventRequest $request, int $id): RedirectResponse
     {
-        $data = $this->prepareUpdateMedia($request, $id);
+        $uploadedFiles = [];
+        $data = $this->prepareUpdateMedia($request, $id, $uploadedFiles);
 
         try {
             $result = $this->updateTempleEventUseCase->execute($id, $data);
+
+            if (! $result->isDirty) {
+                $this->cleanupUploadedFiles($uploadedFiles);
+            }
 
             $response = $result->isDirty
                 ? redirect()
@@ -192,12 +199,16 @@ class TempleEventController extends Controller
                         'message' => trans('admin.messages.noChanges'),
                     ]);
         } catch (ConcurrencyException) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectBackWithError($e->getMessage());
         } catch (NotFoundException) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
+            $this->cleanupUploadedFiles($uploadedFiles);
             $this->logError('Failed to update temple event', $e, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -259,16 +270,19 @@ class TempleEventController extends Controller
     }
 
     /**
+     * @param  list<string>  $uploadedFiles
      * @return array<string, mixed>
      */
-    private function prepareStoreMedia(TempleEventRequest $request): array
+    private function prepareStoreMedia(TempleEventRequest $request, array &$uploadedFiles): array
     {
         $data = $request->validated();
 
         foreach (['thumbnail', 'banner'] as $field) {
             if ($request->hasFile($field)) {
                 $path = MediaStorage::store($request->file($field), 'temple-events');
-                $data[$field] = self::STORAGE_PREFIX.$path;
+                $publicUrl = MediaStorage::toPublicUrl($path);
+                $data[$field] = $publicUrl;
+                $uploadedFiles[] = $publicUrl;
             } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
                 unset($data[$field]);
             }
@@ -278,9 +292,10 @@ class TempleEventController extends Controller
     }
 
     /**
+     * @param  list<string>  $uploadedFiles
      * @return array<string, mixed>
      */
-    private function prepareUpdateMedia(TempleEventRequest $request, int $id): array
+    private function prepareUpdateMedia(TempleEventRequest $request, int $id, array &$uploadedFiles): array
     {
         $data = $request->validated();
         $existing = null;
@@ -296,14 +311,16 @@ class TempleEventController extends Controller
             $data,
             'thumbnail',
             'remove_thumbnail',
-            $existing?->getThumbnail()
+            $existing?->getThumbnail(),
+            $uploadedFiles
         );
         $data['banner'] = $this->resolveUpdatedMediaField(
             $request,
             $data,
             'banner',
             'remove_banner',
-            $existing?->getBanner()
+            $existing?->getBanner(),
+            $uploadedFiles
         );
 
         if ($data['thumbnail'] === null && ! array_key_exists('thumbnail', $data)) {
@@ -318,13 +335,15 @@ class TempleEventController extends Controller
 
     /**
      * @param  array<string, mixed>  $data
+     * @param  list<string>  $uploadedFiles
      */
     private function resolveUpdatedMediaField(
         TempleEventRequest $request,
         array $data,
         string $field,
         string $removeKey,
-        ?string $existingPath
+        ?string $existingPath,
+        array &$uploadedFiles
     ): ?string {
         $resolvedPath = $existingPath;
 
@@ -333,7 +352,8 @@ class TempleEventController extends Controller
 
             if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
                 $storedPath = MediaStorage::store($uploaded, 'temple-events');
-                $resolvedPath = self::STORAGE_PREFIX.$storedPath;
+                $resolvedPath = MediaStorage::toPublicUrl($storedPath);
+                $uploadedFiles[] = $resolvedPath;
             }
         } elseif ($data[$removeKey] ?? false) {
             $resolvedPath = null;
@@ -342,13 +362,23 @@ class TempleEventController extends Controller
         return $resolvedPath;
     }
 
+    /**
+     * @param  list<string>  $uploadedFiles
+     */
+    private function cleanupUploadedFiles(array $uploadedFiles): void
+    {
+        foreach ($uploadedFiles as $path) {
+            MediaStorage::deletePublicUrl($path);
+        }
+    }
+
     private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
     {
-        if (empty($existingPath)) {
+        $cleanPath = MediaStorage::cleanPublicPath($existingPath);
+        if ($cleanPath === null) {
             return false;
         }
 
-        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $existingPath), '/');
         $diskPath = Storage::disk('public')->path($cleanPath);
 
         return file_exists($diskPath)

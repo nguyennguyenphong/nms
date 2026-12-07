@@ -3,8 +3,8 @@
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
+use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
-use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -21,6 +21,7 @@ class TempleEventRequest extends BaseFormRequest
         'allow_comment',
         'allow_share',
         'allow_download',
+        'allow_print',
     ];
 
     private const IMAGE_MIMES = 'jpeg,jpg,png,webp,gif';
@@ -54,24 +55,24 @@ class TempleEventRequest extends BaseFormRequest
     public function rules(TempleInfoService $templeInfoService): array
     {
         $contactRule = $templeInfoService->hasContactInformation() ? 'nullable' : 'required';
+        $eventId = $this->isUpdateRequest() ? $this->route('id') : null;
 
         $rules = [
             'event_category_id' => 'required|integer|exists:temple_event_categories,id',
-            'title' => 'required|string|min:5|max:255',
-            'slug' => 'nullable|string|max:255',
+            'title' => 'required|string|min:5|max:500',
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('temple_events', 'slug')->ignore($eventId),
+            ],
             'description' => 'required|string',
             'content' => 'required|string',
             'event_type' => ['required', Rule::enum(EventType::class)],
-            'status' => [
-                'required',
-                Rule::enum(PublicationStatus::class)->only([
-                    PublicationStatus::DRAFT,
-                    PublicationStatus::PUBLISHED,
-                ]),
-            ],
-            'location' => 'nullable|string',
-            'map_latitude' => 'nullable|numeric',
-            'map_longitude' => 'nullable|numeric',
+            'status' => ['required', Rule::enum(EventStatus::class)],
+            'location' => 'nullable|string|max:255',
+            'map_latitude' => 'nullable|numeric|between:-90,90',
+            'map_longitude' => 'nullable|numeric|between:-180,180',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'requires_approval' => 'nullable|boolean',
@@ -92,6 +93,7 @@ class TempleEventRequest extends BaseFormRequest
             'content_setting.allow_comment' => 'nullable|boolean',
             'content_setting.allow_share' => 'nullable|boolean',
             'content_setting.allow_download' => 'nullable|boolean',
+            'content_setting.allow_print' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:255',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
@@ -117,18 +119,16 @@ class TempleEventRequest extends BaseFormRequest
             'title.min' => trans('admin.validation.min5', ['min' => 5]),
             'slug.string' => trans('admin.validation.string'),
             'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
             'description.required' => trans('admin.validation.required'),
             'content.required' => trans('admin.validation.required'),
             'event_type.required' => trans('admin.validation.required'),
             'status.required' => trans('admin.validation.required'),
-            'location.required' => trans('admin.validation.required'),
-            'start_date.required' => trans('admin.validation.required'),
-            'end_date.required' => trans('admin.validation.required'),
             'end_date.after_or_equal' => trans('admin.validation.afterOrEqual'),
             'contact_person.required' => trans('admin.validation.required'),
             'contact_person.max' => trans('admin.validation.max50', ['max' => 50]),
             'contact_phone.required' => trans('admin.validation.required'),
-            'constact_phone.max' => trans('admin.validation.max20', ['max' => 20]),
+            'contact_phone.max' => trans('admin.validation.max20', ['max' => 20]),
             'contact_email.required' => trans('admin.validation.required'),
             'contact_email.email' => trans('admin.validation.email'),
             'contact_email.max' => trans('admin.validation.max50', ['max' => 50]),

@@ -1742,6 +1742,7 @@ function useTempleEventForm({ item, actionUrl }) {
 		setData(latestData);
 		setDefaults(latestData);
 	}, [
+		item?.id,
 		item?.version,
 		setData,
 		setDefaults
@@ -1836,4 +1837,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultC
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-DU14otYu.js.map
+//# sourceMappingURL=TempleEventForm-xZCR8Lf7.js.map

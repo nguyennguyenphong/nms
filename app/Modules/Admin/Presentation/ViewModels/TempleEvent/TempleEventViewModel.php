@@ -23,7 +23,7 @@ class TempleEventViewModel implements JsonSerializable
         public readonly string $description,
         public readonly string $content,
         public readonly string $eventType,
-        public readonly string $location,
+        public readonly ?string $location,
         public readonly ?float $mapLatitude,
         public readonly ?float $mapLongitude,
         public readonly string $startDate,

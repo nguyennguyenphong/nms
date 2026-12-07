@@ -4,28 +4,28 @@ namespace App\Modules\Admin\Application\Services\TempleEvent;
 
 use App\Models\ContentSetting;
 use App\Models\TempleEvent as TempleEventModel;
-use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
+use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TempleEventService
 {
     public const STATS_CACHE_KEY = 'temple_event_stats';
 
-    private const STORAGE_PREFIX = 'storage/';
-
     public function __construct(
-        protected TempleEventRepositoryInterface $repository
+        protected TempleEventRepositoryInterface $repository,
+        protected TempleInfoService $templeInfoService,
     ) {}
 
     public function getStats(): array
@@ -275,18 +275,18 @@ class TempleEventService
     private function resolveContactInfo(TempleEventDTO $dto): array
     {
         $info = null;
-        $getInfo = static function () use (&$info): ?TempleInfo {
+        $getInfo = function () use (&$info): ?TempleInfoEntity {
             if ($info === null) {
-                $info = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+                $info = $this->templeInfoService->get();
             }
 
             return $info;
         };
 
         return [
-            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->contact_person,
-            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->phone,
-            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->email,
+            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->getContactPerson(),
+            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->getPhone(),
+            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->getEmail(),
         ];
     }
 
@@ -315,11 +315,11 @@ class TempleEventService
         $resolvedPath = $existingPath;
 
         if ($shouldRemove) {
-            $this->deletePublicStorageFile($existingPath);
+            $this->scheduleMediaDeletion($existingPath);
             $resolvedPath = null;
         } elseif ($newPath !== null) {
             if ($existingPath && $existingPath !== $newPath) {
-                $this->deletePublicStorageFile($existingPath);
+                $this->scheduleMediaDeletion($existingPath);
             }
             $resolvedPath = $newPath;
         }
@@ -327,14 +327,15 @@ class TempleEventService
         return $resolvedPath;
     }
 
-    private function deletePublicStorageFile(?string $path): void
+    private function scheduleMediaDeletion(?string $path): void
     {
         if (! $path) {
             return;
         }
 
-        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $path), '/');
-        Storage::disk('public')->delete($cleanPath);
+        DB::afterCommit(static function () use ($path): void {
+            MediaStorage::deletePublicUrl($path);
+        });
     }
 
     private function hasChanges(TempleEventEntity $entity, TempleEventDTO $dto, int $sortOrder, string $slug): bool
@@ -364,16 +365,24 @@ class TempleEventService
 
     private function hasDateOrContactChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
     {
-        $startChanged = $dto->start_date
-            && (! $entity->getStartDate() || ! $entity->getStartDate()->eq(Carbon::parse($dto->start_date)));
-        $endChanged = $dto->end_date
-            && (! $entity->getEndDate() || ! $entity->getEndDate()->eq(Carbon::parse($dto->end_date)));
-
-        return $startChanged
-            || $endChanged
+        return $this->hasDateChanged($entity->getStartDate(), $dto->start_date)
+            || $this->hasDateChanged($entity->getEndDate(), $dto->end_date)
             || $entity->getContactPerson() !== $dto->contact_person
             || $entity->getContactPhone() !== $dto->contact_phone
             || $entity->getContactEmail() !== $dto->contact_email;
+    }
+
+    private function hasDateChanged(?Carbon $existing, ?string $incoming): bool
+    {
+        if ($existing === null && empty($incoming)) {
+            return false;
+        }
+
+        if ($existing === null || empty($incoming)) {
+            return true;
+        }
+
+        return ! $existing->eq(Carbon::parse($incoming));
     }
 
     private function hasMediaChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
@@ -398,6 +407,7 @@ class TempleEventService
             || (bool) ($esc['allow_comment'] ?? true) !== (bool) ($dsc['allow_comment'] ?? true)
             || (bool) ($esc['allow_share'] ?? true) !== (bool) ($dsc['allow_share'] ?? true)
             || (bool) ($esc['allow_download'] ?? false) !== (bool) ($dsc['allow_download'] ?? false)
+            || (bool) ($esc['allow_print'] ?? false) !== (bool) ($dsc['allow_print'] ?? false)
             || ($esc['meta_title'] ?? '') !== ($dsc['meta_title'] ?? '')
             || ($esc['meta_description'] ?? '') !== ($dsc['meta_description'] ?? '')
             || ($esc['meta_keywords'] ?? '') !== ($dsc['meta_keywords'] ?? '');

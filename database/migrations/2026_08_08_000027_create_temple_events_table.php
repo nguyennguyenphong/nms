@@ -21,8 +21,8 @@ return new class extends Migration
                 $table->longText('content');
                 $table->string('event_type', 50)->default('other');
                 $table->string('location', 255);
-                $table->decimal('map_latitude', 18, 15)->nullable()->change();
-                $table->decimal('map_longitude', 18, 15)->nullable()->change();
+                $table->decimal('map_latitude', 18, 15)->nullable();
+                $table->decimal('map_longitude', 18, 15)->nullable();
                 $table->dateTime('start_date');
                 $table->dateTime('end_date');
                 $table->boolean('requires_approval')->default(false)->comment('Whether registration requires manual approval');

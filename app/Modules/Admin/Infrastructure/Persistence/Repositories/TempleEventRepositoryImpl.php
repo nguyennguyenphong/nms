@@ -27,8 +27,8 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     {
         /** @var Collection<int, TempleEventModel> $models */
         $models = $this->model
-            ->with(self::RELATIONS)
             ->newQuery()
+            ->with(self::RELATIONS)
             ->orderByDesc('updated_at')
             ->get();
 
@@ -353,7 +353,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         $sortDir = ($filters['sort_dir'] ?? 'desc') === 'desc' ? 'desc' : 'asc';
 
         $allowedSorts = [
-            'id', 'title', 'location', 'event_type', 'start_date', 'end_date',
+            'id', 'title', 'slug', 'location', 'event_type', 'start_date', 'end_date',
             'status', 'view_count', 'created_by', 'updated_by', 'created_at', 'updated_at',
         ];
 
@@ -401,8 +401,8 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             map_longitude: $m->map_longitude,
             start_date: $m->start_date ? Carbon::parse($m->start_date) : null,
             end_date: $m->end_date ? Carbon::parse($m->end_date) : null,
-            requires_approval: true,
-            requires_registration: true,
+            requires_approval: (bool) $m->requires_approval,
+            requires_registration: (bool) $m->requires_registration,
             max_participants: $m->max_participants,
             current_participants: $m->current_participants,
             status: $m->status,
@@ -437,7 +437,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
     public function getTotalActiveEvents(): int
     {
-        return $this->model->query()->where('status', '==', 'published')->count();
+        return $this->model->query()->where('status', 'published')->count();
     }
 
     public function getTotalDeletedEvents(): int

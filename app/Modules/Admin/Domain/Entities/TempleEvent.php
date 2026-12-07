@@ -20,15 +20,15 @@ class TempleEvent
 
     private string $event_type;
 
-    private string $location;
+    private ?string $location;
 
     private ?float $map_latitude;
 
     private ?float $map_longitude;
 
-    private Carbon $start_date;
+    private ?Carbon $start_date;
 
-    private Carbon $end_date;
+    private ?Carbon $end_date;
 
     private bool $requires_approval;
 
@@ -88,11 +88,11 @@ class TempleEvent
         string $description,
         string $content,
         string $event_type,
-        string $location,
+        ?string $location,
         ?float $map_latitude,
         ?float $map_longitude,
-        Carbon $start_date,
-        Carbon $end_date,
+        ?Carbon $start_date,
+        ?Carbon $end_date,
         bool $requires_approval,
         bool $requires_registration,
         ?int $max_participants,
@@ -311,7 +311,7 @@ class TempleEvent
         return $this->event_type;
     }
 
-    public function getLocation(): string
+    public function getLocation(): ?string
     {
         return $this->location;
     }
@@ -326,12 +326,12 @@ class TempleEvent
         return $this->map_longitude;
     }
 
-    public function getStartDate(): Carbon
+    public function getStartDate(): ?Carbon
     {
         return $this->start_date;
     }
 
-    public function getEndDate(): Carbon
+    public function getEndDate(): ?Carbon
     {
         return $this->end_date;
     }
