@@ -360,14 +360,14 @@ class CharityActivityService
             return true;
         }
 
-        $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('Y-m-d') : null;
-        $dtoStart = $dto->start_date ? Carbon::parse($dto->start_date)->format('Y-m-d') : null;
+        $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('d-m-Y') : null;
+        $dtoStart = $dto->start_date ? Carbon::parse($dto->start_date)->format('d-m-Y') : null;
         if ($existingStart !== $dtoStart) {
             return true;
         }
 
-        $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('Y-m-d') : null;
-        $dtoEnd = $dto->end_date ? Carbon::parse($dto->end_date)->format('Y-m-d') : null;
+        $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('d-m-Y') : null;
+        $dtoEnd = $dto->end_date ? Carbon::parse($dto->end_date)->format('d-m-Y') : null;
         if ($existingEnd !== $dtoEnd) {
             return true;
         }

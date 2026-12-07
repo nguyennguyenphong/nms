@@ -50,7 +50,7 @@ class TempleGalleryViewModel implements JsonSerializable
             content: $entity->getContent(),
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
-            event_date: $entity->getEventDate()?->format('Y-m-d'),
+            event_date: $entity->getEventDate()?->format('d-m-Y'),
             location: $entity->getLocation(),
             photographer: $entity->getPhotographer(),
             status: $entity->getStatus(),

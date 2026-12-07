@@ -246,11 +246,11 @@ class DonationFundService
         ?Carbon $startDate,
         ?Carbon $endDate
     ): bool {
-        $entityStartDate = $entity->getStartDate() ? Carbon::parse($entity->getStartDate())->format('Y-m-d') : null;
-        $dtoStartDate = $startDate ? $startDate->format('Y-m-d') : null;
+        $entityStartDate = $entity->getStartDate() ? Carbon::parse($entity->getStartDate())->format('d-m-Y') : null;
+        $dtoStartDate = $startDate ? $startDate->format('d-m-Y') : null;
 
-        $entityEndDate = $entity->getEndDate() ? Carbon::parse($entity->getEndDate())->format('Y-m-d') : null;
-        $dtoEndDate = $endDate ? $endDate->format('Y-m-d') : null;
+        $entityEndDate = $entity->getEndDate() ? Carbon::parse($entity->getEndDate())->format('d-m-Y') : null;
+        $dtoEndDate = $endDate ? $endDate->format('d-m-Y') : null;
 
         $entityGoal = $entity->getGoalAmount();
         $dtoGoal = $dto->goal_amount;

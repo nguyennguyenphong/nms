@@ -310,7 +310,7 @@ class DashboardController extends Controller
         foreach ($allUsers as $user) {
             $created = $user->getCreatedAt();
             if ($created) {
-                $dayKey = $created->format('Y-m-d');
+                $dayKey = $created->format('d-m-Y');
                 $usersByDay[$dayKey] = ($usersByDay[$dayKey] ?? 0) + 1;
             }
             if ($user->getUserStatus()) {
@@ -325,7 +325,7 @@ class DashboardController extends Controller
         foreach ($allBuddhists as $buddhist) {
             $created = $buddhist->getCreatedAt();
             if ($created) {
-                $dayKey = $created->format('Y-m-d');
+                $dayKey = $created->format('d-m-Y');
                 $buddhistsByDay[$dayKey] = ($buddhistsByDay[$dayKey] ?? 0) + 1;
             }
         }
@@ -343,7 +343,7 @@ class DashboardController extends Controller
 
         for ($i = 6; $i >= 0; $i--) {
             $date = $now->copy()->subDays($i);
-            $dayKey = $date->format('Y-m-d');
+            $dayKey = $date->format('d-m-Y');
             $label = $date->format('d/m');
             $uCount = $usersByDay[$dayKey] ?? 0;
             $bCount = $buddhistsByDay[$dayKey] ?? 0;
@@ -375,7 +375,7 @@ class DashboardController extends Controller
             $startOfMonth = $monthDate->copy()->startOfMonth();
             $endOfMonth = $monthDate->copy()->endOfMonth();
             for ($d = $startOfMonth->copy(); $d->lte($endOfMonth); $d->addDay()) {
-                $key = $d->format('Y-m-d');
+                $key = $d->format('d-m-Y');
                 $uCount += ($usersByDay[$key] ?? 0);
                 $bCount += ($buddhistsByDay[$key] ?? 0);
             }
@@ -442,7 +442,7 @@ class DashboardController extends Controller
             $uCount = 0;
             $bCount = 0;
             for ($d = $startDate->copy(); $d->lte($endDate); $d->addDay()) {
-                $key = $d->format('Y-m-d');
+                $key = $d->format('d-m-Y');
                 $uCount += ($usersByDay[$key] ?? 0);
                 $bCount += ($buddhistsByDay[$key] ?? 0);
             }

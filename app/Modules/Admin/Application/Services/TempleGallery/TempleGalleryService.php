@@ -307,8 +307,8 @@ class TempleGalleryService
 
     private function hasChanges(TempleGalleryEntity $entity, TempleGalleryDTO $dto, string $slug): bool
     {
-        $existingEventDate = $entity->getEventDate()?->format('Y-m-d');
-        $dtoEventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date)->format('Y-m-d') : null;
+        $existingEventDate = $entity->getEventDate()?->format('d-m-Y');
+        $dtoEventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date)->format('d-m-Y') : null;
 
         return $entity->getGalleryCategoryId() !== $dto->gallery_category_id
             || $entity->getTitle() !== $dto->title

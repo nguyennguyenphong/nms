@@ -516,7 +516,7 @@ test('store action accepts valid video_url', function () {
 });
 
 test('store action validates published_at must be greater than current time', function () {
-    $pastDate = now()->subHour()->format('Y-m-d H:i:s');
+    $pastDate = now()->subHour()->format('d-m-Y H:i:s');
 
     $payload = [
         'category_id' => $this->category->id,
@@ -537,7 +537,7 @@ test('store action validates published_at must be greater than current time', fu
 });
 
 test('store action accepts valid future published_at date', function () {
-    $futureDate = now()->addDays(2)->format('Y-m-d H:i:s');
+    $futureDate = now()->addDays(2)->format('d-m-Y H:i:s');
 
     $payload = [
         'category_id' => $this->category->id,
@@ -589,7 +589,7 @@ test('update action validates video_url and published_at changes', function () {
         'summary' => 'Tóm tắt bài viết',
         'content' => '<p>Nội dung</p>',
         'status' => 'published',
-        'published_at' => now()->subDay()->format('Y-m-d H:i:s'),
+        'published_at' => now()->subDay()->format('d-m-Y H:i:s'),
         'version' => 1,
     ]);
 
@@ -602,7 +602,7 @@ test('update action validates video_url and published_at changes', function () {
         'summary' => 'Tóm tắt bài viết mới',
         'content' => '<p>Nội dung</p>',
         'status' => 'published',
-        'published_at' => $news->published_at->format('Y-m-d H:i:s'),
+        'published_at' => $news->published_at->format('d-m-Y H:i:s'),
         'version' => 1,
     ]);
 

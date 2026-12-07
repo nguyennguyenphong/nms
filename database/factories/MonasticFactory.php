@@ -34,8 +34,8 @@ class MonasticFactory extends Factory
             'is_published' => true,
             'is_deceased' => false,
             'date_of_death' => null,
-            'ordination_date' => $ordinationDate->format('Y-m-d'),
-            'precept_date' => $preceptDate->format('Y-m-d'),
+            'ordination_date' => $ordinationDate->format('d-m-Y'),
+            'precept_date' => $preceptDate->format('d-m-Y'),
             'education_level' => 'Cử nhân Phật học',
             'biography' => $this->faker->paragraph(),
         ];
