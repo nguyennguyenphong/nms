@@ -3,6 +3,8 @@
 namespace App\Modules\Admin\Presentation\ViewModels\TempleEvent;
 
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
+use App\Modules\Admin\Domain\Enums\EventStatus;
+use App\Modules\Admin\Domain\Enums\EventType;
 use JsonSerializable;
 
 class TempleEventViewModel implements JsonSerializable
@@ -16,8 +18,8 @@ class TempleEventViewModel implements JsonSerializable
         public readonly string $content,
         public readonly string $event_type,
         public readonly string $location,
-        public readonly ?int $map_latitude,
-        public readonly ?int $map_longitude,
+        public readonly ?float $map_latitude,
+        public readonly ?float $map_longitude,
         public readonly string $start_date,
         public readonly string $end_date,
         public readonly bool $requires_approval,
@@ -86,6 +88,14 @@ class TempleEventViewModel implements JsonSerializable
 
     public function toArray(): array
     {
+        $contentSetting = $this->content_setting ?? [];
+        $rawKeywords = $contentSetting['meta_keywords'] ?? null;
+        $metaKeywords = match (true) {
+            is_array($rawKeywords) => array_values(array_filter(array_map('strval', $rawKeywords))),
+            is_string($rawKeywords) && trim($rawKeywords) !== '' => array_values(array_filter(array_map('trim', explode(',', $rawKeywords)))),
+            default => [],
+        };
+
         return [
             'id' => $this->id,
             'event_category_id' => $this->event_category_id,
@@ -94,37 +104,42 @@ class TempleEventViewModel implements JsonSerializable
             'description' => $this->description,
             'content' => $this->content,
             'event_type' => $this->event_type,
-            'event_type_label' => match ($this->event_type) {
-                'festival' => 'Lễ hội',
-                'ceremony' => 'Nghi lễ',
-                'teaching' => 'Thuyết pháp',
-                'retreat' => 'Khóa tu',
-                'pilgrimage' => 'Hành hương',
-                'meditation' => 'Thiền định',
-                'chanting' => 'Tụng kinh',
-                default => 'Khác',
-            },
+            'event_type_label' => EventType::tryFrom($this->event_type)?->label() ?? EventType::Other->label(),
             'location' => $this->location,
+            'map_latitude' => $this->map_latitude,
+            'map_longitude' => $this->map_longitude,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'start_date_formatted' => formatDatetime($this->start_date),
             'end_date_formatted' => formatDatetime($this->end_date),
+            'requires_approval' => $this->requires_approval,
+            'requires_registration' => $this->requires_registration,
+            'max_participants' => $this->max_participants,
+            'current_participants' => $this->current_participants,
             'status' => $this->status,
-            'status_label' => match ($this->status) {
-                'published' => 'Công khai',
-                'ongoing' => 'Đang diễn ra',
-                'completed' => 'Hoàn thành',
-                'cancelled' => 'Đã hủy',
-                default => 'Lưu nháp',
-            },
-            'status_badge' => match ($this->status) {
-                'published' => 'success',
-                'ongoing' => 'info',
-                'completed' => 'secondary',
-                'cancelled' => 'danger',
-                default => 'warning',
-            },
+            'status_label' => EventStatus::tryFrom($this->status)?->label() ?? EventStatus::DRAFT->label(),
+            'status_badge' => EventStatus::tryFrom($this->status)?->badge() ?? EventStatus::DRAFT->badge(),
+            'contact_person' => $this->contact_person,
+            'contact_phone' => $this->contact_phone,
+            'contact_email' => $this->contact_email,
             'view_count' => $this->view_count ?? 0,
+            'thumbnail' => $this->thumbnail,
+            'banner' => $this->banner,
+            'version' => $this->version,
+            'content_setting' => $this->content_setting,
+            'is_public' => (bool) ($contentSetting['is_public'] ?? false),
+            'is_featured' => (bool) ($contentSetting['is_featured'] ?? false),
+            'is_breaking' => (bool) ($contentSetting['is_breaking'] ?? false),
+            'is_repeated' => (bool) ($contentSetting['is_repeated'] ?? false),
+            'allow_comment' => (bool) ($contentSetting['allow_comment'] ?? false),
+            'allow_share' => (bool) ($contentSetting['allow_share'] ?? false),
+            'allow_download' => (bool) ($contentSetting['allow_download'] ?? false),
+            'allow_print' => (bool) ($contentSetting['allow_print'] ?? false),
+            'meta_title' => $contentSetting['meta_title'] ?? null,
+            'meta_slug' => $contentSetting['meta_slug'] ?? null,
+            'meta_description' => $contentSetting['meta_description'] ?? null,
+            'meta_keywords' => $metaKeywords,
+            'canonical_url' => $contentSetting['canonical_url'] ?? null,
             'created_name' => $this->created_name ?? '-',
             'updated_name' => $this->updated_name ?? '-',
             'created_at' => $this->created_at,
@@ -135,6 +150,7 @@ class TempleEventViewModel implements JsonSerializable
             'category_id' => $this->category_id,
             'detail_url' => $this->id ? route('admin.temple-event.detail', $this->id) : null,
             'category_url' => $this->category_id ? route('admin.temple-event-category.detail', $this->category_id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.temple-event.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-event.delete', $this->id) : null,
         ];
     }

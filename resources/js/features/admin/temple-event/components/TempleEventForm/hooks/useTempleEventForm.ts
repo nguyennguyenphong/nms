@@ -44,11 +44,15 @@ export default function useTempleEventForm({
         event.preventDefault();
 
         if (item) {
-            form.put(actionUrl, { preserveScroll: true });
+            form.transform((data) => ({
+                ...data,
+                _method: 'put',
+            }));
+            form.post(actionUrl, { preserveScroll: true, forceFormData: true });
             return;
         }
 
-        form.post(actionUrl, { preserveScroll: true });
+        form.post(actionUrl, { preserveScroll: true, forceFormData: true });
     }
 
     return {

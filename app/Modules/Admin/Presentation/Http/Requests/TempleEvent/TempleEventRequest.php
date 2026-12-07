@@ -3,9 +3,10 @@
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
+use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
-use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
@@ -41,6 +42,24 @@ class TempleEventRequest extends BaseFormRequest
             ]);
         }
 
+        if ($this->has('content') && is_string($this->input('content'))) {
+            $this->merge([
+                'content' => app(HtmlContentSanitizer::class)->sanitize($this->input('content'), 'full'),
+            ]);
+        }
+
+        if ($this->has('requires_approval')) {
+            $this->merge([
+                'requires_approval' => $this->normalizeBooleanInput($this->input('requires_approval', false)),
+            ]);
+        }
+
+        if ($this->has('requires_registration')) {
+            $this->merge([
+                'requires_registration' => $this->normalizeBooleanInput($this->input('requires_registration', false)),
+            ]);
+        }
+
         $this->prepareContentSetting();
 
         if ($this->isUpdateRequest()) {
@@ -56,19 +75,17 @@ class TempleEventRequest extends BaseFormRequest
         $contactRule = $templeInfoService->hasContactInformation() ? 'nullable' : 'required';
 
         $rules = [
-            'event_category_id' => 'required|integer|exists:temple_event_categories,id',
+            'event_category_id' => [
+                'required',
+                'integer',
+                Rule::exists('temple_event_categories', 'id')->whereNull('deleted_at'),
+            ],
             'title' => 'required|string|min:5|max:255',
             'slug' => 'nullable|string|max:255',
             'description' => 'required|string',
             'content' => 'required|string',
             'event_type' => ['required', Rule::enum(EventType::class)],
-            'status' => [
-                'required',
-                Rule::enum(PublicationStatus::class)->only([
-                    PublicationStatus::DRAFT,
-                    PublicationStatus::PUBLISHED,
-                ]),
-            ],
+            'status' => ['required', Rule::enum(EventStatus::class)],
             'location' => 'nullable|string',
             'map_latitude' => 'nullable|numeric',
             'map_longitude' => 'nullable|numeric',
@@ -92,9 +109,12 @@ class TempleEventRequest extends BaseFormRequest
             'content_setting.allow_comment' => 'nullable|boolean',
             'content_setting.allow_share' => 'nullable|boolean',
             'content_setting.allow_download' => 'nullable|boolean',
+            'content_setting.allow_print' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
+            'content_setting.meta_slug' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:255',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
+            'content_setting.canonical_url' => 'nullable|string|max:255',
         ];
 
         if ($this->isUpdateRequest()) {
@@ -128,7 +148,7 @@ class TempleEventRequest extends BaseFormRequest
             'contact_person.required' => trans('admin.validation.required'),
             'contact_person.max' => trans('admin.validation.max50', ['max' => 50]),
             'contact_phone.required' => trans('admin.validation.required'),
-            'constact_phone.max' => trans('admin.validation.max20', ['max' => 20]),
+            'contact_phone.max' => trans('admin.validation.max20', ['max' => 20]),
             'contact_email.required' => trans('admin.validation.required'),
             'contact_email.email' => trans('admin.validation.email'),
             'contact_email.max' => trans('admin.validation.max50', ['max' => 50]),
@@ -175,13 +195,44 @@ class TempleEventRequest extends BaseFormRequest
 
     private function prepareContentSetting(): void
     {
-        if (! $this->has('content_setting')) {
-            return;
-        }
+        $flatSettingKeys = [
+            ...self::BOOLEAN_SETTING_FIELDS,
+            'allow_print',
+            'meta_title',
+            'meta_slug',
+            'meta_description',
+            'meta_keywords',
+            'canonical_url',
+        ];
 
         $setting = $this->input('content_setting');
         if (! is_array($setting)) {
-            return;
+            $hasFlatSetting = false;
+            foreach ($flatSettingKeys as $key) {
+                if ($this->has($key)) {
+                    $hasFlatSetting = true;
+                    break;
+                }
+            }
+
+            if (! $hasFlatSetting) {
+                return;
+            }
+
+            $setting = [];
+            foreach ($flatSettingKeys as $key) {
+                if ($this->has($key)) {
+                    $setting[$key] = $this->input($key);
+                }
+            }
+        }
+
+        if (isset($setting['meta_keywords']) && is_array($setting['meta_keywords'])) {
+            $keywords = array_filter(array_map(
+                static fn (mixed $item): string => trim((string) $item),
+                $setting['meta_keywords'],
+            ));
+            $setting['meta_keywords'] = implode(', ', $keywords);
         }
 
         if (! $this->isUpdateRequest() && empty($setting['slug'])) {
@@ -189,7 +240,7 @@ class TempleEventRequest extends BaseFormRequest
             $setting['slug'] = Str::slug((string) $baseForSlug).'-settings';
         }
 
-        foreach (self::BOOLEAN_SETTING_FIELDS as $field) {
+        foreach ([...self::BOOLEAN_SETTING_FIELDS, 'allow_print'] as $field) {
             $setting[$field] = $this->normalizeBooleanInput($setting[$field] ?? false);
         }
 

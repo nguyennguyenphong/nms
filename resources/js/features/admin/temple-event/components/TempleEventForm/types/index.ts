@@ -16,6 +16,7 @@ export interface TempleEventFormProps {
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
     defaultContact?: TempleContact;
+    contactRequired?: boolean;
     indexUrl: string;
     actionUrl: string;
     deleteUrl?: string;

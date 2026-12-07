@@ -239,7 +239,7 @@ class TempleEventController extends Controller
     {
         return array_map(
             fn ($entity) => TempleEventCategoryViewModel::fromEntity($entity),
-            $this->getTempleEventCategoryUseCase->execute()
+            $this->getTempleEventCategoryUseCase->execute(false)
         );
     }
 

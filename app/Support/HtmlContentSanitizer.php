@@ -24,7 +24,7 @@ class HtmlContentSanitizer
     /**
      * @var array<int, string>
      */
-    private const FULL_ONLY_ELEMENTS = ['figcaption', 'iframe', 'img', 'oembed'];
+    private const FULL_ONLY_ELEMENTS = ['audio', 'details', 'figcaption', 'iframe', 'img', 'oembed', 'source', 'summary', 'video'];
 
     /**
      * @var array<string, array<int, string>>
@@ -32,6 +32,8 @@ class HtmlContentSanitizer
     private const ALLOWED_ATTRIBUTES = [
         '*' => ['class', 'style', 'title'],
         'a' => ['href', 'target', 'rel'],
+        'audio' => ['src', 'controls', 'preload'],
+        'details' => ['open'],
         'div' => ['data-oembed-url'],
         'img' => ['src', 'alt', 'width', 'height'],
         'iframe' => ['src', 'width', 'height', 'allow', 'allowfullscreen', 'frameborder', 'loading', 'referrerpolicy'],
@@ -39,8 +41,10 @@ class HtmlContentSanitizer
         'li' => ['value'],
         'oembed' => ['url'],
         'ol' => ['start', 'reversed', 'type'],
+        'source' => ['src', 'type'],
         'td' => ['colspan', 'rowspan', 'scope'],
         'th' => ['colspan', 'rowspan', 'scope'],
+        'video' => ['src', 'controls', 'width', 'height', 'poster', 'preload'],
     ];
 
     /**
@@ -184,7 +188,7 @@ class HtmlContentSanitizer
                 } else {
                     $node->setAttribute('style', $style);
                 }
-            } elseif (in_array($name, ['href', 'src'], true) && ! $this->isSafeUrl($attribute->value)) {
+            } elseif (in_array($name, ['href', 'src', 'poster'], true) && ! $this->isSafeUrl($attribute->value)) {
                 $node->removeAttributeNode($attribute);
             } elseif (in_array($name, ['data-oembed-url', 'url'], true) && ! $this->isSafeMediaUrl($attribute->value)) {
                 $node->removeAttributeNode($attribute);
@@ -192,6 +196,8 @@ class HtmlContentSanitizer
                 && ! preg_match('/^\d{1,4}$/', $attribute->value)) {
                 $node->removeAttributeNode($attribute);
             } elseif ($name === 'type' && $tag === 'ol' && ! in_array($attribute->value, ['1', 'a', 'A', 'i', 'I'], true)) {
+                $node->removeAttributeNode($attribute);
+            } elseif ($name === 'type' && $tag === 'source' && ! preg_match('/^(video|audio)\/[a-zA-Z0-9.+-]+$/', $attribute->value)) {
                 $node->removeAttributeNode($attribute);
             } elseif ($name === 'class') {
                 $node->setAttribute('class', preg_replace('/[^a-zA-Z0-9 _-]/', '', $attribute->value) ?? '');

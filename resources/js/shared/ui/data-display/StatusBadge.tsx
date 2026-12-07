@@ -8,22 +8,26 @@ interface StatusBadgeProps extends Omit<BadgeProps, 'color' | 'children'> {
 const statusColors: Record<string, string> = {
     active: 'green',
     approved: 'green',
+    archived: 'gray',
     draft: 'gray',
     error: 'red',
     inactive: 'gray',
     pending: 'yellow',
     published: 'blue',
     rejected: 'red',
+    scheduled: 'cyan',
 };
 
 const defaultLabels: Record<string, string> = {
     active: 'Đang hoạt động',
     approved: 'Đã duyệt',
+    archived: 'Đã lưu trữ',
     draft: 'Bản nháp',
     inactive: 'Ngừng hoạt động',
     pending: 'Chờ xử lý',
     published: 'Đã xuất bản',
     rejected: 'Từ chối',
+    scheduled: 'Đã lên lịch',
 };
 
 export default function StatusBadge({

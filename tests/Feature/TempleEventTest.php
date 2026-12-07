@@ -5,6 +5,8 @@ use App\Models\ContentSetting;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
 use App\Models\User;
+use App\Modules\Admin\Domain\Enums\EventStatus;
+use App\Modules\Admin\Domain\Enums\EventType;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -824,7 +826,7 @@ test('event form renders preference reference modal with category details', func
         );
 });
 
-test('category select in event form excludes hidden categories', function () {
+test('category select in event form includes hidden categories as inactive', function () {
     $hiddenCategory = TempleEventCategory::create([
         'event_category_name' => 'Danh Mục Đã Bị Ẩn',
         'slug' => 'danh-muc-da-bi-an',
@@ -837,8 +839,9 @@ test('category select in event form excludes hidden categories', function () {
     $responseCreate->assertStatus(200)
         ->assertInertia(fn ($page) => $page
             ->component('admin/temple-event/create')
-            ->has('categories', 1)
-            ->where('categories.0.event_category_name', 'Khóa Tu Phật Giáo')
+            ->has('categories', 2)
+            ->where('categories.0.id', $hiddenCategory->id)
+            ->where('categories.0.is_active', false)
         );
 
     $event = TempleEvent::create([
@@ -862,8 +865,9 @@ test('category select in event form excludes hidden categories', function () {
     $responseEdit->assertStatus(200)
         ->assertInertia(fn ($page) => $page
             ->component('admin/temple-event/show')
-            ->has('categories', 1)
-            ->where('categories.0.event_category_name', 'Khóa Tu Phật Giáo')
+            ->has('categories', 2)
+            ->where('categories.0.id', $hiddenCategory->id)
+            ->where('categories.0.is_active', false)
         );
 });
 
@@ -959,15 +963,15 @@ test('index datatable search filters across all table columns', function () {
             ->has('events.data', 1)
         );
 
-    // 5. Search by status (Vietnamese display label & raw status)
-    $this->get(route('admin.temple-event.index', ['search' => 'Công khai']))
+    // 5. Search by status (localized display label & raw status)
+    $this->get(route('admin.temple-event.index', ['search' => EventStatus::PUBLISHED->label()]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('events.data.0.id', $event1->id)
             ->has('events.data', 1)
         );
 
-    $this->get(route('admin.temple-event.index', ['search' => 'Lưu nháp']))
+    $this->get(route('admin.temple-event.index', ['search' => EventStatus::DRAFT->label()]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('events.data.0.id', $event2->id)
@@ -1067,9 +1071,9 @@ test('index datatable returns structured json response when requested via ajax o
         ]);
 
     expect($response->json('data.0.id'))->toBe($event->id);
-    expect($response->json('data.0.status_label'))->toBe('Công khai');
-    expect($response->json('data.0.status_badge'))->toBe('success');
-    expect($response->json('data.0.event_type_label'))->toBe('Lễ hội');
+    expect($response->json('data.0.status_label'))->toBe(EventStatus::PUBLISHED->label());
+    expect($response->json('data.0.status_badge'))->toBe(EventStatus::PUBLISHED->badge());
+    expect($response->json('data.0.event_type_label'))->toBe(EventType::Festival->label());
     expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event.detail', $event->id));
 
     // Test search via JSON

@@ -33,7 +33,16 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
             sortable: true,
             toggleable: true,
             defaultToggle: false,
-            render: (event) => event.event_type || '—',
+            render: (event) => {
+                if (!event.event_type) {
+                    return '—';
+                }
+
+                const key = `templeEvent.eventTypes.${event.event_type}`;
+                const translated = t(key);
+
+                return translated !== key ? translated : event.event_type;
+            },
         },
         {
             accessor: 'location',
@@ -159,6 +168,7 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
             title: t("templeEvent.allowDownload"),
             sortable: false,
             toggleable: true,
+            defaultToggle: false,
             render: (event) => event.allow_download || '—',
         },
         {
@@ -176,10 +186,14 @@ export default function useEventAdditionalColumns(): DataTableColumn<TempleEvent
             toggleable: true,
             render: (event) => (
                 <StatusBadge
-                    status={event.status === 'published' || event.status === 'active' ? 'active' : 'inactive'}
+                    status={event.status}
                     labels={{
-                        active: t("stats.active"),
-                        inactive: t("stats.hidden"),
+                        draft: t("templeEvent.eventStatuses.draft"),
+                        pending: t("templeEvent.eventStatuses.pending"),
+                        scheduled: t("templeEvent.eventStatuses.scheduled"),
+                        published: t("templeEvent.eventStatuses.published"),
+                        rejected: t("templeEvent.eventStatuses.rejected"),
+                        archived: t("templeEvent.eventStatuses.archived"),
                     }}
                 />
             ),

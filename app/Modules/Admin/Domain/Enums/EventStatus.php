@@ -11,7 +11,30 @@ enum EventStatus: string
     case REJECTED = 'rejected';
     case ARCHIVED = 'archived';
 
-    public function label(): string
+    public function label(?string $locale = null): string
+    {
+        $key = 'admin.templeEvent.eventStatuses.'.$this->value;
+        $translated = __($key, [], $locale);
+
+        if (is_string($translated) && $translated !== $key) {
+            return $translated;
+        }
+
+        return $this->defaultLabel();
+    }
+
+    public function badge(): string
+    {
+        return match ($this) {
+            self::PUBLISHED => 'success',
+            self::SCHEDULED => 'info',
+            self::PENDING => 'warning',
+            self::REJECTED => 'danger',
+            self::DRAFT, self::ARCHIVED => 'secondary',
+        };
+    }
+
+    private function defaultLabel(): string
     {
         return match ($this) {
             self::DRAFT => 'Bản nháp',
@@ -54,12 +77,12 @@ enum EventStatus: string
     public function description(): string
     {
         return match ($this) {
-            self::DRAFT => 'Tin tức đang được soạn thảo và chưa gửi duyệt.',
-            self::PENDING => 'Tin tức đã được gửi và đang chờ người có thẩm quyền phê duyệt.',
-            self::SCHEDULED => 'Tin tức đã được phê duyệt và thiết lập thời gian xuất bản.',
-            self::PUBLISHED => 'Tin tức đã được xuất bản và hiển thị trên website.',
-            self::REJECTED => 'Tin tức không được phê duyệt và cần được chỉnh sửa hoặc xử lý lại.',
-            self::ARCHIVED => 'Tin tức đã được lưu trữ và không còn được hiển thị công khai.',
+            self::DRAFT => 'Sự kiện đang được soạn thảo và chưa gửi duyệt.',
+            self::PENDING => 'Sự kiện đã được gửi và đang chờ người có thẩm quyền phê duyệt.',
+            self::SCHEDULED => 'Sự kiện đã được phê duyệt và thiết lập thời gian xuất bản.',
+            self::PUBLISHED => 'Sự kiện đã được xuất bản và hiển thị trên website.',
+            self::REJECTED => 'Sự kiện không được phê duyệt và cần được chỉnh sửa hoặc xử lý lại.',
+            self::ARCHIVED => 'Sự kiện đã được lưu trữ và không còn được hiển thị công khai.',
         };
     }
 

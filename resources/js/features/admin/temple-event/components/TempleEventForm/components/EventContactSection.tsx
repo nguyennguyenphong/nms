@@ -8,12 +8,14 @@ import type { TempleEventFormData, TempleEventFormChange } from '@/features/admi
 interface EventContactSectionProps {
     value: TempleEventFormData;
     errors: Partial<Record<keyof TempleEventFormData, string>>;
+    required?: boolean;
     onChange: TempleEventFormChange;
 }
 
 export default function EventContactSection({
     value,
     errors,
+    required = false,
     onChange,
 }: EventContactSectionProps) {
     const { t } = useTranslation();
@@ -29,6 +31,7 @@ export default function EventContactSection({
                         <TextField
                             label={t("input.labels.contactPerson")}
                             placeholder={t("input.placeholders.contactPerson")}
+                            required={required}
                             value={value.contact_person}
                             error={errors.contact_person}
                             onChange={(event) =>
@@ -44,6 +47,7 @@ export default function EventContactSection({
                         <TextField
                             label={t("input.labels.contactPhone")}
                             placeholder={t("input.placeholders.contactPhone")}
+                            required={required}
                             value={value.contact_phone}
                             error={errors.contact_phone}
                             onChange={(event) =>
@@ -59,6 +63,7 @@ export default function EventContactSection({
                         <TextField
                             label={t("input.labels.contactEmail")}
                             placeholder={t("input.placeholders.contactEmail")}
+                            required={required}
                             value={value.contact_email}
                             error={errors.contact_email}
                             onChange={(event) =>

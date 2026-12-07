@@ -17,6 +17,7 @@ interface TempleEventCreateProps {
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
     defaultContact?: TempleContact;
+    contactRequired?: boolean;
     urls: TempleEventUrls & { store: string };
 }
 
@@ -25,6 +26,7 @@ export default function TempleEventCreate({
     eventTypes,
     eventStatuses,
     defaultContact,
+    contactRequired,
     urls,
 }: TempleEventCreateProps) {
     const { t } = useTranslation();
@@ -46,6 +48,7 @@ export default function TempleEventCreate({
                     eventTypes={eventTypes}
                     eventStatuses={eventStatuses}
                     defaultContact={defaultContact}
+                    contactRequired={contactRequired}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />

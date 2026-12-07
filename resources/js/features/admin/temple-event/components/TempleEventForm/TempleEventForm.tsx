@@ -19,11 +19,18 @@ export default function TempleEventForm({
     eventTypes,
     eventStatuses,
     defaultContact,
+    contactRequired,
     indexUrl,
     actionUrl,
     deleteUrl,
 }: TempleEventFormProps) {
     const { t } = useTranslation();
+    const isContactRequired =
+        contactRequired ??
+        (!item &&
+            !defaultContact?.contact_person?.trim() &&
+            !defaultContact?.contact_phone?.trim() &&
+            !defaultContact?.contact_email?.trim());
     const { form, submit } = useTempleEventForm({
         item,
         defaultContact,
@@ -50,6 +57,7 @@ export default function TempleEventForm({
                 <EventContactSection
                     value={form.data}
                     errors={form.errors}
+                    required={isContactRequired}
                     onChange={form.setData}
                 />
 
