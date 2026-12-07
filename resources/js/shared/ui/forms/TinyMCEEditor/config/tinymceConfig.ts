@@ -41,10 +41,11 @@ export function getTinyMceInitConfig(options: {
     menubar: boolean;
     readOnly: boolean;
     isDark: boolean;
+    useGplLicense?: boolean;
 }) {
     return {
         target: options.target,
-        license_key: 'gpl',
+        ...(options.useGplLicense !== false ? { license_key: 'gpl' } : {}),
         menubar: options.menubar,
         plugins: TINYMCE_FREE_PLUGINS,
         toolbar: TINYMCE_TOOLBARS[options.toolbar],

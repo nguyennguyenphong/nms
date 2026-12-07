@@ -1,17 +1,41 @@
 import { useEffect, useState } from 'react';
 
-let tinyMceLoadPromise: Promise<void> | null = null;
+const JSDELIVR_TINYMCE_GPL_URL =
+    'https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js';
 
-function resolveTinyMceApiKey(explicitKey?: string): string {
-    if (explicitKey && explicitKey.trim() !== '') {
-        return explicitKey.trim();
+let tinyMceLoadPromise: Promise<void> | null = null;
+let loadedSourceType: 'cloud' | 'gpl' = 'gpl';
+
+function resolveTinyMceSource(explicitKey?: string): {
+    src: string;
+    sourceType: 'cloud' | 'gpl';
+} {
+    const customScriptUrl = import.meta.env.VITE_TINYMCE_SCRIPT_URL as
+        | string
+        | undefined;
+    if (customScriptUrl && customScriptUrl.trim() !== '') {
+        return { src: customScriptUrl.trim(), sourceType: 'gpl' };
     }
 
-    const envKey = import.meta.env.VITE_TINYMCE_API_KEY as string | undefined;
-    return envKey && envKey.trim() !== '' ? envKey.trim() : 'no-api-key';
+    const candidateKey =
+        explicitKey?.trim() ||
+        (import.meta.env.VITE_TINYMCE_API_KEY as string | undefined)?.trim() ||
+        '';
+
+    if (candidateKey !== '' && candidateKey !== 'no-api-key') {
+        return {
+            src: `https://cdn.tiny.cloud/1/${encodeURIComponent(candidateKey)}/tinymce/7/tinymce.min.js`,
+            sourceType: 'cloud',
+        };
+    }
+
+    return {
+        src: JSDELIVR_TINYMCE_GPL_URL,
+        sourceType: 'gpl',
+    };
 }
 
-function loadTinyMceScript(apiKey: string): Promise<void> {
+function loadTinyMceScript(src: string, sourceType: 'cloud' | 'gpl'): Promise<void> {
     if (typeof window === 'undefined') {
         return Promise.resolve();
     }
@@ -24,15 +48,35 @@ function loadTinyMceScript(apiKey: string): Promise<void> {
         return tinyMceLoadPromise;
     }
 
+    loadedSourceType = sourceType;
     tinyMceLoadPromise = new Promise<void>((resolve, reject) => {
+        const existingScript = document.querySelector<HTMLScriptElement>(
+            `script[data-tinymce-loader="true"]`,
+        );
+
+        if (existingScript) {
+            existingScript.addEventListener('load', () => resolve(), { once: true });
+            existingScript.addEventListener(
+                'error',
+                () => {
+                    tinyMceLoadPromise = null;
+                    reject(new Error('Không thể tải TinyMCE từ CDN.'));
+                },
+                { once: true },
+            );
+            return;
+        }
+
         const script = document.createElement('script');
-        script.src = `https://cdn.tiny.cloud/1/${encodeURIComponent(apiKey)}/tinymce/7/tinymce.min.js`;
+        script.src = src;
         script.referrerPolicy = 'origin';
         script.async = true;
+        script.dataset.tinymceLoader = 'true';
         script.onload = () => resolve();
         script.onerror = () => {
             tinyMceLoadPromise = null;
-            reject(new Error('Không thể tải TinyMCE từ CDN.'));
+            script.remove();
+            reject(new Error('Không thể tải TinyMCE. Vui lòng kiểm tra kết nối mạng hoặc cấu hình script.'));
         };
         document.head.appendChild(script);
     });
@@ -48,12 +92,14 @@ export function useTinyMceScript(explicitApiKey?: string) {
     const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (ready) return;
+        if (ready) {
+            return;
+        }
 
-        const apiKey = resolveTinyMceApiKey(explicitApiKey);
+        const { src, sourceType } = resolveTinyMceSource(explicitApiKey);
         let cancelled = false;
 
-        loadTinyMceScript(apiKey)
+        loadTinyMceScript(src, sourceType)
             .then(() => {
                 if (!cancelled) {
                     setReady(true);
@@ -74,5 +120,9 @@ export function useTinyMceScript(explicitApiKey?: string) {
         };
     }, [explicitApiKey, ready]);
 
-    return { ready, loadError };
+    return {
+        ready,
+        loadError,
+        isGplSource: loadedSourceType === 'gpl',
+    };
 }

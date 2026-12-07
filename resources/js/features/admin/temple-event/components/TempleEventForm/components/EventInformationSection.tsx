@@ -4,9 +4,9 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
-import TipTapRichEditor from '@/shared/ui/forms/TipTapRichEditor';
 import { useTranslation } from "@/shared/i18n";
 import type { TempleEventFormChange, TempleEventFormData, TempleEventFormProps } from '@/features/admin/temple-event/components/TempleEventForm/types';
+import TinyMCEEditor from '@/shared/ui/forms/TinyMCEEditor';
 
 interface EventInformationSectionProps {
     value: TempleEventFormData;
@@ -29,6 +29,21 @@ export default function EventInformationSection({
         <SectionCard title={t('cards.eventInformation')} description={t('cards.eventInformationDescription')}>
             <Stack gap="md">
                 <Grid>
+                    <Grid.Col span={12}>
+                        <TinyMCEEditor
+                            label={t('input.labels.content')}
+                            placeholder={t('input.placeholders.content')}
+                            value={value.content}
+                            onChange={(nextValue) =>
+                                onChange('content', nextValue)
+                            }
+                            error={errors.content}
+                            toolbar="full"
+                            minHeight={450}
+                            required
+                            uploadContext="temple-events"
+                        />
+                    </Grid.Col>
                     <Grid.Col span={12}>
                         <AppCombobox
                             required
@@ -109,25 +124,6 @@ export default function EventInformationSection({
                                     event.currentTarget.value,
                                 )
                             }
-                        />
-                    </Grid.Col>
-
-                    <Grid.Col span={12}>
-                        <TipTapRichEditor
-                            label={t('input.labels.content')}
-                            placeholder={t('input.placeholders.content')}
-                            value={value.content}
-                            onChange={(nextValue) =>
-                                onChange('content', nextValue)
-                            }
-                            error={errors.content}
-                            toolbar="full"
-                            minHeight={450}
-                            required
-                            showFooter
-                            showWordCount
-                            showCharacterCount
-                            uploadContext="temple-events"
                         />
                     </Grid.Col>
                 </Grid>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
     Box,
     Input,
@@ -15,6 +15,7 @@ import type { TinyMCEEditorProps } from '@/shared/ui/forms/TinyMCEEditor/types';
 import { uploadTinyMceImage } from '@/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile';
 
 interface TinyMCEInstance {
+    id: string;
     getContent: () => string;
     setContent: (html: string) => void;
     on: (event: string, callback: () => void) => void;
@@ -24,6 +25,7 @@ interface TinyMCEInstance {
 
 interface TinyMCEGlobal {
     init: (config: Record<string, unknown>) => Promise<TinyMCEInstance[]>;
+    get?: (id: string) => TinyMCEInstance | null;
 }
 
 export default function TinyMCEEditor({
@@ -51,37 +53,70 @@ export default function TinyMCEEditor({
     const { t } = useTranslation();
     const { colorScheme } = useMantineColorScheme();
     const isDark = colorScheme === 'dark';
+    const textareaId = useId();
 
     const hostRef = useRef<HTMLTextAreaElement | null>(null);
     const editorRef = useRef<TinyMCEInstance | null>(null);
-    const onChangeRef = useRef(onChange);
-    const initialContentRef = useRef(value ?? defaultValue ?? '');
+    const latestValueRef = useRef(value ?? defaultValue ?? '');
+    const isReadOnlyMode = disabled || readOnly;
+    const readOnlyRef = useRef(isReadOnlyMode);
+    const callbacksRef = useRef({
+        onChange,
+        onImageUpload,
+        onUploadError,
+        errorTitle: t('notifications.error'),
+    });
+
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
-        onChangeRef.current = onChange;
-    }, [onChange]);
-
-    const { ready, loadError } = useTinyMceScript(apiKey);
+        latestValueRef.current = value ?? defaultValue ?? '';
+    }, [value, defaultValue]);
 
     useEffect(() => {
-        if (!ready || !hostRef.current) return;
+        readOnlyRef.current = isReadOnlyMode;
+    }, [isReadOnlyMode]);
 
-        const tinymce = (window as unknown as { tinymce?: TinyMCEGlobal })
-            .tinymce;
-        if (!tinymce) return;
+    useEffect(() => {
+        callbacksRef.current = {
+            onChange,
+            onImageUpload,
+            onUploadError,
+            errorTitle: t('notifications.error'),
+        };
+    }, [onChange, onImageUpload, onUploadError, t]);
+
+    const { ready, loadError, isGplSource } = useTinyMceScript(apiKey);
+
+    useEffect(() => {
+        if (!ready || !hostRef.current) {
+            return;
+        }
+
+        const tinymce = (window as unknown as { tinymce?: TinyMCEGlobal }).tinymce;
+        if (!tinymce) {
+            return;
+        }
 
         let disposed = false;
+        const targetEl = hostRef.current;
+
+        const existingInstance = tinymce.get?.(targetEl.id);
+        if (existingInstance) {
+            existingInstance.remove();
+        }
 
         const config = {
             ...getTinyMceInitConfig({
-                target: hostRef.current,
+                target: targetEl,
                 placeholder,
                 toolbar,
                 minHeight,
                 maxHeight,
                 menubar,
-                readOnly: disabled || readOnly,
+                readOnly: readOnlyRef.current,
                 isDark,
+                useGplLicense: isGplSource,
             }),
             images_upload_handler: (blobInfo: {
                 blob: () => Blob;
@@ -92,64 +127,80 @@ export default function TinyMCEEditor({
                     filename: blobInfo.filename(),
                     uploadUrl,
                     uploadContext,
-                    onImageUpload,
-                    onUploadError,
-                    errorTitle: t('notifications.error'),
+                    onImageUpload: callbacksRef.current.onImageUpload,
+                    onUploadError: callbacksRef.current.onUploadError,
+                    errorTitle: callbacksRef.current.errorTitle,
                 }),
             setup: (editor: TinyMCEInstance) => {
                 editor.on('init', () => {
-                    if (disposed) return;
-                    if (initialContentRef.current) {
-                        editor.setContent(initialContentRef.current);
+                    if (disposed) {
+                        return;
                     }
+                    if (latestValueRef.current) {
+                        editor.setContent(latestValueRef.current);
+                    }
+                    setMounted(true);
                 });
 
-                editor.on('change input undo redo', () => {
-                    onChangeRef.current?.(editor.getContent());
+                editor.on('change input undo redo blur', () => {
+                    if (!disposed) {
+                        callbacksRef.current.onChange?.(editor.getContent());
+                    }
                 });
             },
         };
 
         void tinymce.init(config).then((editors) => {
+            const initializedEditor = editors[0] ?? null;
             if (disposed) {
-                editors.forEach((ed) => ed.remove());
+                initializedEditor?.remove();
                 return;
             }
-            editorRef.current = editors[0] ?? null;
+            editorRef.current = initializedEditor;
         });
 
         return () => {
             disposed = true;
+            setMounted(false);
             if (editorRef.current) {
                 editorRef.current.remove();
                 editorRef.current = null;
+            } else if (targetEl.id) {
+                tinymce.get?.(targetEl.id)?.remove();
             }
         };
     }, [
         ready,
         isDark,
+        isGplSource,
         toolbar,
         minHeight,
         maxHeight,
         menubar,
         placeholder,
-        disabled,
-        readOnly,
         uploadUrl,
         uploadContext,
-        onImageUpload,
-        onUploadError,
-        t,
     ]);
 
     useEffect(() => {
         const editor = editorRef.current;
-        if (!editor || value === undefined) return;
+        if (!editor || !mounted) {
+            return;
+        }
+
+        editor.mode?.set(isReadOnlyMode ? 'readonly' : 'design');
+    }, [isReadOnlyMode, mounted]);
+
+    useEffect(() => {
+        const editor = editorRef.current;
+        if (!editor || !mounted || value === undefined) {
+            return;
+        }
 
         if (value !== editor.getContent()) {
             editor.setContent(value);
         }
-    }, [value]);
+    }, [value, mounted]);
 
     return (
         <Input.Wrapper
@@ -160,7 +211,7 @@ export default function TinyMCEEditor({
             className={className}
         >
             <Stack gap={6} mt={4}>
-                {!ready && !loadError && (
+                {!mounted && !loadError && (
                     <Skeleton height={minHeight} radius="md" />
                 )}
 
@@ -170,10 +221,19 @@ export default function TinyMCEEditor({
                     </Text>
                 )}
 
-                <Box style={{ display: ready ? 'block' : 'none' }}>
+                <Box
+                    style={{
+                        display: loadError ? 'none' : 'block',
+                        visibility: mounted ? 'visible' : 'hidden',
+                        height: mounted ? 'auto' : 0,
+                        overflow: mounted ? 'visible' : 'hidden',
+                    }}
+                >
                     <textarea
+                        id={textareaId}
                         ref={hostRef}
                         defaultValue={value ?? defaultValue}
+                        style={{ width: '100%', minHeight }}
                     />
                 </Box>
             </Stack>
