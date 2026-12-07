@@ -10,6 +10,7 @@ use App\Modules\Admin\Domain\Enums\EventType;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -1085,4 +1086,69 @@ test('index datatable returns structured json response when requested via ajax o
     $emptyResponse = $this->getJson(route('admin.temple-event.index', ['search' => 'NON-EXISTING-CODE-XYZ']));
     $emptyResponse->assertOk();
     expect($emptyResponse->json('recordsFiltered'))->toBe(0);
+});
+
+test('seo meta_slug and canonical_url are persisted on create and update and og_image column is dropped', function () {
+    expect(Schema::hasColumn('content_settings', 'og_image'))->toBeFalse();
+
+    $this->post(route('admin.temple-event.store'), [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện kiểm tra SEO Slug và Canonical',
+        'description' => 'Mô tả kiểm tra SEO',
+        'content' => '<p>Nội dung kiểm tra SEO</p>',
+        'event_type' => EventType::Ceremony->value,
+        'location' => 'Chánh điện',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => EventStatus::PUBLISHED->value,
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'seo@temple.test',
+        'meta_title' => 'SEO Title Ban Đầu',
+        'meta_slug' => 'duong-dan-seo-ban-dau',
+        'meta_description' => 'SEO Desc Ban Đầu',
+        'meta_keywords' => ['phat giao', 'su kien'],
+        'canonical_url' => 'https://example.test/su-kien/duong-dan-seo-ban-dau',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $event = TempleEvent::query()->latest('id')->firstOrFail();
+    $setting = ContentSetting::query()
+        ->where('content_type', TempleEvent::class)
+        ->where('content_id', $event->id)
+        ->firstOrFail();
+
+    expect($setting->slug)->toBe('duong-dan-seo-ban-dau');
+    expect($setting->canonical_url)->toBe('https://example.test/su-kien/duong-dan-seo-ban-dau');
+
+    $this->put(route('admin.temple-event.update', $event->id), [
+        'event_category_id' => $this->category->id,
+        'title' => 'Sự kiện kiểm tra SEO Slug và Canonical',
+        'description' => 'Mô tả kiểm tra SEO',
+        'content' => '<p>Nội dung kiểm tra SEO</p>',
+        'event_type' => EventType::Ceremony->value,
+        'location' => 'Chánh điện',
+        'start_date' => now()->addDays(1)->toDateTimeString(),
+        'end_date' => now()->addDays(2)->toDateTimeString(),
+        'status' => EventStatus::PUBLISHED->value,
+        'contact_person' => 'Ban Tri Khách',
+        'contact_phone' => '0901234567',
+        'contact_email' => 'seo@temple.test',
+        'meta_title' => 'SEO Title Mới',
+        'meta_slug' => 'duong-dan-seo-moi',
+        'meta_description' => 'SEO Desc Mới',
+        'meta_keywords' => ['phat giao'],
+        'canonical_url' => 'https://example.test/su-kien/duong-dan-seo-moi',
+        'version' => $event->version,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $setting->refresh();
+    expect($setting->slug)->toBe('duong-dan-seo-moi');
+    expect($setting->canonical_url)->toBe('https://example.test/su-kien/duong-dan-seo-moi');
+
+    $this->get(route('admin.temple-event.detail', $event->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('item.meta_slug', 'duong-dan-seo-moi')
+            ->where('item.canonical_url', 'https://example.test/su-kien/duong-dan-seo-moi')
+        );
 });

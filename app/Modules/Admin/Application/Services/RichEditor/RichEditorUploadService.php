@@ -43,7 +43,7 @@ class RichEditorUploadService
     /**
      * @return array<string, mixed>
      */
-    public function store(UploadedFile $file, string $kind = 'image'): array
+    public function store(UploadedFile $file, string $kind = 'image', ?string $context = null): array
     {
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('public');
@@ -65,7 +65,7 @@ class RichEditorUploadService
 
         $this->mediaSyncService->registerUploadedMedia(
             relativePath: $storedPath,
-            folderConfig: self::RICH_EDITOR_FOLDER,
+            folderConfig: $this->resolveFolderConfig($context),
             actorId: $actorId !== null ? (int) $actorId : null,
             originalName: $file->getClientOriginalName(),
         );
@@ -77,6 +77,28 @@ class RichEditorUploadService
             'size' => (int) ($file->getSize() ?: 0),
             'mime_type' => (string) ($file->getMimeType() ?: 'application/octet-stream'),
             'kind' => $kind,
+        ];
+    }
+
+    /**
+     * @return array{slug: string, name: string, path: string, description: string}
+     */
+    private function resolveFolderConfig(?string $context): array
+    {
+        if (! is_string($context) || trim($context) === '') {
+            return self::RICH_EDITOR_FOLDER;
+        }
+
+        $slug = Str::slug($context);
+        if ($slug === '') {
+            return self::RICH_EDITOR_FOLDER;
+        }
+
+        return [
+            'slug' => 'rich-editor-'.$slug,
+            'name' => 'Rich Editor ('.$slug.')',
+            'path' => 'rich-editor/'.$slug,
+            'description' => 'Media tải lên từ trình soạn thảo ('.$slug.')',
         ];
     }
 }

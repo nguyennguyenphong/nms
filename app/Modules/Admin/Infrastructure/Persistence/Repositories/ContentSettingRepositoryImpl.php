@@ -67,7 +67,6 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             'slug' => $entity->getSlug(),
             'meta_description' => $entity->getMetaDescription(),
             'meta_keywords' => $entity->getMetaKeywords(),
-            'og_image' => $entity->getOgImage(),
             'canonical_url' => $entity->getCanonicalUrl(),
             'created_by' => $entity->getCreatedBy(),
             'updated_by' => $entity->getUpdatedBy(),
@@ -107,7 +106,6 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             'slug' => $entity->getSlug(),
             'meta_description' => $entity->getMetaDescription(),
             'meta_keywords' => $entity->getMetaKeywords(),
-            'og_image' => $entity->getOgImage(),
             'canonical_url' => $entity->getCanonicalUrl(),
             'updated_by' => $entity->getUpdatedBy(),
         ]);
@@ -147,7 +145,6 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             slug: $m->slug,
             meta_description: $m->meta_description,
             meta_keywords: $m->meta_keywords ?? null,
-            og_image: $m->og_image ?? null,
             canonical_url: $m->canonical_url ?? null,
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,

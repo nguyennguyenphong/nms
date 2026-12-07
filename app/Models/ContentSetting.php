@@ -32,7 +32,6 @@ use Illuminate\Support\Facades\App;
  * @property string|null $meta_title
  * @property string|null $meta_description
  * @property string|null $meta_keywords
- * @property string|null $og_image
  * @property string|null $canonical_url
  * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
@@ -79,7 +78,6 @@ class ContentSetting extends Model
         'meta_title',
         'meta_description',
         'meta_keywords',
-        'og_image',
         'canonical_url',
         'created_by',
         'updated_by',
@@ -198,7 +196,6 @@ class ContentSetting extends Model
             'title' => $this->meta_title ?: $fallbackTitle,
             'description' => $this->meta_description ?: substr(strip_tags($fallbackDesc), 0, 160),
             'keywords' => $this->meta_keywords,
-            'og_image' => $this->og_image,
             'canonical' => $this->canonical_url ?: url($this->slug),
         ];
     }

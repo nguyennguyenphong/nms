@@ -69,7 +69,6 @@ class CharityActivityViewModel implements JsonSerializable
                 slug: $cs['slug'] ?? '',
                 meta_description: $cs['meta_description'] ?? null,
                 meta_keywords: $cs['meta_keywords'] ?? null,
-                og_image: $cs['og_image'] ?? null,
                 canonical_url: $cs['canonical_url'] ?? null,
                 deleted_at: null,
                 created_by: null,

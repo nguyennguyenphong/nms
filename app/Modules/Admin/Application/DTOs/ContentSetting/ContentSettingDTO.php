@@ -23,7 +23,6 @@ class ContentSettingDTO
         public readonly ?string $meta_title,
         public readonly ?string $meta_description,
         public readonly ?string $meta_keywords,
-        public readonly ?string $og_image,
         public readonly ?string $canonical_url,
         public readonly ?int $updated_by,
         public readonly ?int $created_by = null,
@@ -52,7 +51,6 @@ class ContentSettingDTO
             meta_title: $data['meta_title'] ?? null,
             meta_description: $data['meta_description'] ?? null,
             meta_keywords: $data['meta_keywords'] ?? null,
-            og_image: $data['og_image'] ?? null,
             canonical_url: $data['canonical_url'] ?? null,
             created_by: $userId,
             updated_by: $userId, operation: 'create');
@@ -80,7 +78,6 @@ class ContentSettingDTO
             meta_title: $data['meta_title'] ?? null,
             meta_description: $data['meta_description'] ?? null,
             meta_keywords: $data['meta_keywords'] ?? null,
-            og_image: $data['og_image'] ?? null,
             canonical_url: $data['canonical_url'] ?? null,
             updated_by: $userId, operation: 'update');
     }
@@ -114,7 +111,6 @@ class ContentSettingDTO
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'meta_keywords' => $this->meta_keywords,
-            'og_image' => $this->og_image,
             'canonical_url' => $this->canonical_url,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
@@ -141,7 +137,6 @@ class ContentSettingDTO
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'meta_keywords' => $this->meta_keywords,
-            'og_image' => $this->og_image,
             'canonical_url' => $this->canonical_url,
             'updated_by' => $this->updated_by,
         ];

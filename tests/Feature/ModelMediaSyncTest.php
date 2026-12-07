@@ -166,3 +166,23 @@ test('media sync preserves Y/m/d paths and never deletes historical records in t
     expect(TempleMedia::query()->count())->toBe(4);
     expect(TempleModelHasMedia::query()->where('model_type', TempleEvent::class)->where('model_id', $event->id)->count())->toBe(4);
 });
+
+test('rich editor upload endpoint stores video and records it in temple_media', function () {
+    Storage::fake('public');
+
+    $video = UploadedFile::fake()->create('dharma-talk.mp4', 3400, 'video/mp4');
+
+    $response = $this->postJson(route('admin.rich-editor.upload'), [
+        'file' => $video,
+        'kind' => 'video',
+        'context' => 'temple_event',
+    ]);
+
+    $response->assertCreated()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.kind', 'video');
+
+    $storedPath = $response->json('data.path');
+    Storage::disk('public')->assertExists($storedPath);
+    expect(TempleMedia::query()->where('path', $storedPath)->exists())->toBeTrue();
+});

@@ -31,7 +31,6 @@ return new class extends Migration
                 $table->string('slug', 255);
                 $table->string('meta_description', 500)->nullable();
                 $table->string('meta_keywords', 255)->nullable();
-                $table->string('og_image', 255)->nullable();
                 $table->string('canonical_url', 255)->nullable();
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();

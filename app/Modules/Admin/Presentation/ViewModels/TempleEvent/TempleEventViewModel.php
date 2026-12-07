@@ -136,7 +136,7 @@ class TempleEventViewModel implements JsonSerializable
             'allow_download' => (bool) ($contentSetting['allow_download'] ?? false),
             'allow_print' => (bool) ($contentSetting['allow_print'] ?? false),
             'meta_title' => $contentSetting['meta_title'] ?? null,
-            'meta_slug' => $contentSetting['meta_slug'] ?? null,
+            'meta_slug' => $contentSetting['slug'] ?? $contentSetting['meta_slug'] ?? null,
             'meta_description' => $contentSetting['meta_description'] ?? null,
             'meta_keywords' => $metaKeywords,
             'canonical_url' => $contentSetting['canonical_url'] ?? null,

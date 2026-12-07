@@ -45,7 +45,6 @@ class ContentSettingService
             meta_title: $data['meta_title'] ?? null,
             meta_description: $data['meta_description'] ?? null,
             meta_keywords: $data['meta_keywords'] ?? null,
-            og_image: $data['og_image'] ?? null,
             canonical_url: $data['canonical_url'] ?? null,
             created_by: $data['created_by'],
             updated_by: $data['updated_by']
@@ -78,7 +77,6 @@ class ContentSettingService
             meta_title: $data['meta_title'] ?? null,
             meta_description: $data['meta_description'] ?? null,
             meta_keywords: $data['meta_keywords'] ?? null,
-            og_image: $data['og_image'] ?? null,
             canonical_url: $data['canonical_url'] ?? null,
             updated_by: $data['updated_by']
         );
@@ -106,7 +104,6 @@ class ContentSettingService
             || trim((string) $setting->getMetaTitle()) !== trim((string) ($data['meta_title'] ?? ''))
             || trim((string) $setting->getMetaDescription()) !== trim((string) ($data['meta_description'] ?? ''))
             || trim((string) $setting->getMetaKeywords()) !== trim((string) ($data['meta_keywords'] ?? ''))
-            || trim((string) $setting->getOgImage()) !== trim((string) ($data['og_image'] ?? ''))
             || trim((string) $setting->getCanonicalUrl()) !== trim((string) ($data['canonical_url'] ?? ''));
     }
 }

@@ -8,6 +8,7 @@ use App\Models\ContentSetting;
 use App\Models\TempleEvent as TempleEventModel;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
+use Illuminate\Support\Str;
 
 class TempleEventContentSettingHelper
 {
@@ -39,6 +40,12 @@ class TempleEventContentSettingHelper
         bool $isCreate
     ): void {
         $settingData = $dto->content_setting ?? [];
+        $resolvedSlug = ! empty($settingData['meta_slug'])
+            ? Str::slug((string) $settingData['meta_slug'])
+            : $slug;
+        $canonicalUrl = ! empty($settingData['canonical_url'])
+            ? trim((string) $settingData['canonical_url'])
+            : null;
 
         $payload = [
             'status' => $dto->status === 'published' ? 'published' : 'draft',
@@ -52,10 +59,11 @@ class TempleEventContentSettingHelper
             'allow_download' => $settingData['allow_download'] ?? false,
             'allow_print' => $settingData['allow_print'] ?? false,
             'notification_method' => $settingData['notification_method'] ?? 'none',
-            'slug' => $slug,
+            'slug' => $resolvedSlug,
             'meta_title' => $settingData['meta_title'] ?? null,
             'meta_description' => $settingData['meta_description'] ?? null,
             'meta_keywords' => $settingData['meta_keywords'] ?? null,
+            'canonical_url' => $canonicalUrl,
             'updated_by' => $dto->updated_by,
         ];
 
@@ -83,6 +91,7 @@ class TempleEventContentSettingHelper
     {
         $esc = $entity->getContentSetting() ?? [];
         $dsc = $dto->content_setting ?? [];
+        $expectedSlug = ! empty($dsc['meta_slug']) ? Str::slug((string) $dsc['meta_slug']) : ($esc['slug'] ?? '');
 
         return (int) ($esc['sort_order'] ?? 1) !== $sortOrder
             || ($esc['notification_method'] ?? 'none') !== ($dsc['notification_method'] ?? 'none')
@@ -94,8 +103,10 @@ class TempleEventContentSettingHelper
             || (bool) ($esc['allow_share'] ?? true) !== (bool) ($dsc['allow_share'] ?? true)
             || (bool) ($esc['allow_download'] ?? false) !== (bool) ($dsc['allow_download'] ?? false)
             || (bool) ($esc['allow_print'] ?? false) !== (bool) ($dsc['allow_print'] ?? false)
+            || ($esc['slug'] ?? '') !== $expectedSlug
             || ($esc['meta_title'] ?? '') !== ($dsc['meta_title'] ?? '')
             || ($esc['meta_description'] ?? '') !== ($dsc['meta_description'] ?? '')
-            || ($esc['meta_keywords'] ?? '') !== ($dsc['meta_keywords'] ?? '');
+            || ($esc['meta_keywords'] ?? '') !== ($dsc['meta_keywords'] ?? '')
+            || ($esc['canonical_url'] ?? '') !== ($dsc['canonical_url'] ?? '');
     }
 }

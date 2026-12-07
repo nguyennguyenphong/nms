@@ -42,8 +42,6 @@ class ContentSetting
 
     private ?string $meta_keywords;
 
-    private ?string $og_image;
-
     private ?string $canonical_url;
 
     private ?Carbon $deleted_at;
@@ -79,7 +77,6 @@ class ContentSetting
         string $slug,
         ?string $meta_description,
         ?string $meta_keywords,
-        ?string $og_image,
         ?string $canonical_url,
         ?Carbon $deleted_at,
         ?Carbon $created_at,
@@ -107,7 +104,6 @@ class ContentSetting
         $this->slug = $slug;
         $this->meta_description = $meta_description;
         $this->meta_keywords = $meta_keywords;
-        $this->og_image = $og_image;
         $this->canonical_url = $canonical_url;
         $this->deleted_at = $deleted_at;
         $this->created_at = $created_at;
@@ -136,7 +132,6 @@ class ContentSetting
         ?string $slug,
         ?string $meta_description,
         ?string $meta_keywords,
-        ?string $og_image,
         ?string $canonical_url,
         ?int $created_by,
         ?int $updated_by
@@ -160,7 +155,6 @@ class ContentSetting
             $slug,
             $meta_description,
             $meta_keywords,
-            $og_image,
             $canonical_url,
             null,
             null,
@@ -189,7 +183,6 @@ class ContentSetting
         ?string $slug,
         ?string $meta_description,
         ?string $meta_keywords,
-        ?string $og_image,
         ?string $canonical_url,
         ?int $updated_by
     ): self {
@@ -212,7 +205,6 @@ class ContentSetting
             $slug,
             $meta_description,
             $meta_keywords,
-            $og_image,
             $canonical_url,
             null,
             null,
@@ -310,11 +302,6 @@ class ContentSetting
     public function getMetaKeyWords(): ?string
     {
         return $this->meta_keywords;
-    }
-
-    public function getOgImage(): ?string
-    {
-        return $this->og_image;
     }
 
     public function getCanonicalUrl(): ?string
