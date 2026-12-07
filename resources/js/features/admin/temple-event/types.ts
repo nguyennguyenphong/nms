@@ -1,11 +1,12 @@
 export type TempleEventSortBy =
     | 'title'
     | 'slug'
+    | 'eventType'
+    | 'startDate'
+    | 'endDate'
     | 'status'
-    | 'start_date'
-    | 'end_date'
-    | 'created_at'
-    | 'updated_at';
+    | 'createdAt'
+    | 'updatedAt';
 
 export type TempleEventSortDirection = 'asc' | 'desc';
 
@@ -25,9 +26,17 @@ export interface EventStatusOption {
     label: string;
 }
 
+export interface TempleTagOption {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 export interface TempleEvent {
     id: number;
     event_category_id: number | null;
+    category_name: string | null;
+    category_url: string | null;
     title: string;
     slug: string | null;
     event_type: string | null;
@@ -61,6 +70,8 @@ export interface TempleEvent {
     meta_description: string | null;
     meta_keywords: string[] | null;
     canonical_url: string | null;
+    tags?: TempleTagOption[];
+    tag_names?: string[];
     version: number;
     created_name: string | null;
     updated_name: string | null;
@@ -79,9 +90,9 @@ export interface TempleEventCategoryOption {
 
 export interface TempleEventFilters {
     search: string | null;
-    sort_by: TempleEventSortBy;
-    sort_dir: TempleEventSortDirection;
-    per_page: number;
+    sortBy: TempleEventSortBy;
+    sortDir: TempleEventSortDirection;
+    perPage: number;
     page: number;
 }
 

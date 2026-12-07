@@ -3,6 +3,7 @@
 return [
     'index' => 'STT',
     'eventName' => 'Tên sự kiện',
+    'eventCategory' => 'Danh mục sự kiện',
     'slug' => 'Đường dẫn tĩnh (Slug)',
     'eventType' => 'Loại sự kiện',
     'description' => 'Mô tả',

@@ -3,7 +3,7 @@ import { SimpleGrid, Stack } from "@mantine/core";
 import { useMemo } from "react";
 import { a as useEventCategoryAdditionalColumns, i as useEventCategoryColumns, n as PER_PAGE_OPTIONS, r as QUERY_TO_SORT_ACCESSOR, t as useTempleEventCategory } from "./hooks-BghT7Udk.js";
 import { c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-vm2HBr4h.js";
-import { t as DataTable } from "./DataTable-IKwUrW-R.js";
+import { t as DataTable } from "./DataTable-DR1tlYFM.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as StatCard } from "./StatCard-CsbYFy22.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-D7BxKBo6.js";
@@ -178,4 +178,4 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 }
 export { EventCategoryIndex as default };
 
-//# sourceMappingURL=temple-event-category-C4myF_4I.js.map
+//# sourceMappingURL=temple-event-category-BpXWi69Y.js.map

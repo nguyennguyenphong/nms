@@ -45,7 +45,19 @@ enum EventType: string
     case Announcement = 'announcement';
     case Other = 'other';
 
-    public function label(): string
+    public function label(?string $locale = null): string
+    {
+        $key = 'admin.stats.'.$this->value;
+        $translated = __($key, [], $locale);
+
+        if (is_string($translated) && $translated !== $key) {
+            return $translated;
+        }
+
+        return $this->defaultLabel();
+    }
+
+    private function defaultLabel(): string
     {
         return match ($this) {
             self::Festival => 'Lễ hội Phật giáo',

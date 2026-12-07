@@ -1,6 +1,6 @@
 import { Badge, Stack } from "@mantine/core";
 import { Link } from "@inertiajs/react";
-import { t as DataTable } from "./DataTable-IKwUrW-R.js";
+import { t as DataTable } from "./DataTable-DR1tlYFM.js";
 import { a as AppText, c as useTranslation, i as Icon, o as AppTitle, s as SectionCard } from "./LanguageSwitcher-vm2HBr4h.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/TopNewsTable.tsx
@@ -112,4 +112,4 @@ function TopNewsTable({ items }) {
 }
 export { TopNewsTable as default };
 
-//# sourceMappingURL=TopNewsTable-CHZlyEpd.js.map
+//# sourceMappingURL=TopNewsTable-Bwyk27kN.js.map

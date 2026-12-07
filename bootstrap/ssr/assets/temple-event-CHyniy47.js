@@ -1,18 +1,87 @@
-import { router, usePage } from "@inertiajs/react";
-import { Group, SimpleGrid, Stack } from "@mantine/core";
-import { useMemo, useState } from "react";
-import { t as DataTable } from "./DataTable-IKwUrW-R.js";
+import { Link, router, usePage } from "@inertiajs/react";
+import { Anchor, Badge, Group, SimpleGrid, Stack } from "@mantine/core";
+import { useCallback, useMemo, useState } from "react";
+import { t as DataTable } from "./DataTable-DR1tlYFM.js";
 import { c as useTranslation, i as Icon, s as SectionCard } from "./LanguageSwitcher-vm2HBr4h.js";
 import { t as AppActionIcon } from "./AppActionIcon-BsPu5myP.js";
-import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-D7BxKBo6.js";
 import { t as StatusBadge } from "./StatusBadge-DkCPRJvF.js";
+import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-D7BxKBo6.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as StatCard } from "./StatCard-CsbYFy22.js";
 import { t as AppButton } from "./AppButton-BB_1XIsg.js";
+// resources/js/features/admin/temple-event/constants.ts
+var DEFAULT_SORT_BY = "updatedAt";
+var DEFAULT_SORT_DIR = "desc";
+var SORT_ACCESSOR_TO_QUERY = {
+	title: "title",
+	slug: "slug",
+	event_type: "eventType",
+	eventType: "eventType",
+	start_date: "startDate",
+	startDate: "startDate",
+	end_date: "endDate",
+	endDate: "endDate",
+	status: "status",
+	created_at: "createdAt",
+	createdAt: "createdAt",
+	updated_at: "updatedAt",
+	updatedAt: "updatedAt"
+};
+var QUERY_TO_COLUMN_ACCESSOR = {
+	title: "title",
+	slug: "slug",
+	eventType: "event_type",
+	startDate: "start_date",
+	endDate: "end_date",
+	status: "status",
+	createdAt: "created_at",
+	updatedAt: "updated_at"
+};
 // resources/js/features/admin/temple-event/hooks/useEventAdditionalColumns.tsx
 function useEventAdditionalColumns() {
 	const { t } = useTranslation();
+	const renderBooleanBadge = (flag) => /* @__PURE__ */ jsx(Badge, {
+		variant: "light",
+		size: "sm",
+		color: flag ? "teal" : "gray",
+		children: flag ? t("stats.yes") : t("stats.no")
+	});
 	return [
+		{
+			accessor: "category_name",
+			title: t("templeEvent.eventCategory"),
+			sortable: false,
+			toggleable: true,
+			render: (event) => event.category_name && event.category_url ? /* @__PURE__ */ jsx(Anchor, {
+				component: Link,
+				href: event.category_url,
+				size: "sm",
+				fw: 500,
+				onClick: (e) => e.stopPropagation(),
+				children: event.category_name
+			}) : event.category_name || "—"
+		},
+		{
+			accessor: "tags",
+			title: t("templeEvent.tags"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (event) => {
+				const tags = event.tags ?? [];
+				if (tags.length === 0) return "—";
+				return /* @__PURE__ */ jsx(Group, {
+					gap: 4,
+					wrap: "wrap",
+					children: tags.map((tag) => /* @__PURE__ */ jsx(Badge, {
+						size: "xs",
+						variant: "light",
+						color: "gray",
+						children: tag.name
+					}, tag.id))
+				});
+			}
+		},
 		{
 			accessor: "slug",
 			title: t("templeEvent.slug"),
@@ -34,7 +103,12 @@ function useEventAdditionalColumns() {
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.event_type || "—"
+			render: (event) => {
+				if (!event.event_type) return "—";
+				const key = `stats.${event.event_type}`;
+				const translated = t(key);
+				return translated !== key ? translated : event.event_type;
+			}
 		},
 		{
 			accessor: "location",
@@ -50,7 +124,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.map_latitude || "—"
+			render: (event) => event.map_latitude ?? "—"
 		},
 		{
 			accessor: "map_longitude",
@@ -58,7 +132,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.map_longitude || "—"
+			render: (event) => event.map_longitude ?? "—"
 		},
 		{
 			accessor: "start_date",
@@ -82,7 +156,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.requires_approval || "—"
+			render: (event) => renderBooleanBadge(event.requires_approval)
 		},
 		{
 			accessor: "requires_registration",
@@ -90,7 +164,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.requires_registration || "—"
+			render: (event) => renderBooleanBadge(event.requires_registration)
 		},
 		{
 			accessor: "current_participants",
@@ -98,14 +172,14 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.current_participants || "—"
+			render: (event) => event.current_participants ?? "—"
 		},
 		{
 			accessor: "max_participants",
 			title: t("templeEvent.maxParticipants"),
 			sortable: false,
 			toggleable: true,
-			render: (event) => event.max_participants || "—"
+			render: (event) => event.max_participants ?? "—"
 		},
 		{
 			accessor: "is_public",
@@ -113,7 +187,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.is_public || "—"
+			render: (event) => renderBooleanBadge(event.is_public)
 		},
 		{
 			accessor: "is_featured",
@@ -121,7 +195,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.is_featured || "—"
+			render: (event) => renderBooleanBadge(event.is_featured)
 		},
 		{
 			accessor: "is_breaking",
@@ -129,7 +203,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.is_breaking || "—"
+			render: (event) => renderBooleanBadge(event.is_breaking)
 		},
 		{
 			accessor: "is_repeated",
@@ -137,7 +211,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.is_repeated || "—"
+			render: (event) => renderBooleanBadge(event.is_repeated)
 		},
 		{
 			accessor: "allow_comment",
@@ -145,7 +219,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.allow_comment || "—"
+			render: (event) => renderBooleanBadge(event.allow_comment)
 		},
 		{
 			accessor: "allow_share",
@@ -153,14 +227,14 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.allow_share || "—"
+			render: (event) => renderBooleanBadge(event.allow_share)
 		},
 		{
 			accessor: "allow_download",
 			title: t("templeEvent.allowDownload"),
 			sortable: false,
 			toggleable: true,
-			render: (event) => event.allow_download || "—"
+			render: (event) => renderBooleanBadge(event.allow_download)
 		},
 		{
 			accessor: "allow_print",
@@ -168,7 +242,7 @@ function useEventAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (event) => event.allow_print || "—"
+			render: (event) => renderBooleanBadge(event.allow_print)
 		},
 		{
 			accessor: "status",
@@ -176,10 +250,14 @@ function useEventAdditionalColumns() {
 			sortable: true,
 			toggleable: true,
 			render: (event) => /* @__PURE__ */ jsx(StatusBadge, {
-				status: event.status === "published" || event.status === "active" ? "active" : "inactive",
+				status: event.status,
 				labels: {
-					active: t("stats.active"),
-					inactive: t("stats.hidden")
+					draft: t("stats.draft"),
+					pending: t("stats.pending"),
+					scheduled: t("stats.scheduled"),
+					published: t("stats.published"),
+					rejected: t("stats.rejected"),
+					archived: t("stats.archived")
 				}
 			})
 		},
@@ -275,42 +353,29 @@ function useEventColumns() {
 	}];
 }
 // resources/js/features/admin/temple-event/hooks/useTempleEvent.ts
-var sortableColumns = /* @__PURE__ */ new Set([
-	"title",
-	"slug",
-	"status",
-	"start_date",
-	"end_date",
-	"created_at",
-	"updated_at"
-]);
-function isSortableColumn(value) {
-	return sortableColumns.has(value);
-}
 function useTempleEvent({ filters, indexUrl, currentPage }) {
 	const [prevFilters, setPrevFilters] = useState({
 		search: filters.search,
-		perPage: filters.per_page
+		perPage: filters.perPage
 	});
 	const [search, setSearch] = useState(filters.search ?? "");
-	const [perPage, setPerPage] = useState(String(filters.per_page));
+	const [perPage, setPerPage] = useState(String(filters.perPage));
 	const [fetching, setFetching] = useState(false);
-	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.per_page) {
+	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.perPage) {
 		setPrevFilters({
 			search: filters.search,
-			perPage: filters.per_page
+			perPage: filters.perPage
 		});
 		setSearch(filters.search ?? "");
-		setPerPage(String(filters.per_page));
+		setPerPage(String(filters.perPage));
 	}
-	function visitIndex(overrides = {}, replace = false) {
+	const visitIndex = useCallback((overrides = {}, replace = false) => {
 		router.get(indexUrl, {
-			search,
-			sort_by: filters.sort_by,
-			sort_dir: filters.sort_dir,
-			per_page: Number(perPage),
-			page: currentPage,
-			...overrides
+			search: overrides.search ?? search,
+			sortBy: overrides.sortBy ?? filters.sortBy,
+			sortDir: overrides.sortDir ?? filters.sortDir,
+			perPage: overrides.perPage ?? Number(perPage),
+			page: overrides.page ?? currentPage
 		}, {
 			preserveState: true,
 			preserveScroll: true,
@@ -318,45 +383,53 @@ function useTempleEvent({ filters, indexUrl, currentPage }) {
 			onStart: () => setFetching(true),
 			onFinish: () => setFetching(false)
 		});
-	}
-	function searchEvents() {
+	}, [
+		indexUrl,
+		search,
+		filters.sortBy,
+		filters.sortDir,
+		perPage,
+		currentPage
+	]);
+	const searchEvents = useCallback(() => {
 		visitIndex({
 			search,
 			page: 1
 		}, true);
-	}
-	function resetFilters() {
+	}, [visitIndex, search]);
+	const resetFilters = useCallback(() => {
 		setSearch("");
-		setPerPage("10");
+		setPerPage(String(10));
 		visitIndex({
 			search: "",
-			sort_by: "updated_at",
-			sort_dir: "desc",
-			per_page: 10,
+			sortBy: DEFAULT_SORT_BY,
+			sortDir: DEFAULT_SORT_DIR,
+			perPage: 10,
 			page: 1
 		}, true);
-	}
-	function changeSort(sortBy, direction) {
-		if (!isSortableColumn(sortBy)) return;
+	}, [visitIndex]);
+	const changeSort = useCallback((accessor, direction) => {
+		const sortBy = SORT_ACCESSOR_TO_QUERY[accessor];
+		if (!sortBy) return;
 		visitIndex({
-			sort_by: sortBy,
-			sort_dir: direction,
+			sortBy,
+			sortDir: direction,
 			page: 1
 		});
-	}
-	function changeRecordsPerPage(value) {
+	}, [visitIndex]);
+	const changeRecordsPerPage = useCallback((value) => {
 		setPerPage(String(value));
 		visitIndex({
-			per_page: value,
+			perPage: value,
 			page: 1
 		});
-	}
+	}, [visitIndex]);
 	return {
 		search,
 		setSearch,
 		perPage,
 		fetching,
-		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || filters.sort_by !== "updated_at" || filters.sort_dir !== "desc" || Number(perPage) !== 10,
+		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || filters.sortBy !== "updatedAt" || filters.sortDir !== "desc" || Number(perPage) !== 10,
 		searchEvents,
 		resetFilters,
 		changeSort,
@@ -371,8 +444,8 @@ function EventTable({ events, filters, locale, search, fetching, hasActiveFilter
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const { t } = useTranslation();
 	const sortStatus = {
-		columnAccessor: filters.sort_by,
-		direction: filters.sort_dir
+		columnAccessor: QUERY_TO_COLUMN_ACCESSOR[filters.sortBy] ?? "updated_at",
+		direction: filters.sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
 		columns,
@@ -527,4 +600,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-BefGUSYR.js.map
+//# sourceMappingURL=temple-event-CHyniy47.js.map

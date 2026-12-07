@@ -8,7 +8,7 @@ var numberFormat = new Intl.NumberFormat("vi-VN");
 var MetricCard = lazy(() => import("./MetricCard-K659D_kr.js"));
 var MemberRatioCard = lazy(() => import("./MemberRatioCard-DeJNi2rv.js"));
 var RecentActivityCard = lazy(() => import("./RecentActivityCard-CUQ2rAYL.js"));
-var TopNewsTable = lazy(() => import("./TopNewsTable-CHZlyEpd.js"));
+var TopNewsTable = lazy(() => import("./TopNewsTable-Bwyk27kN.js"));
 var UserRegistrationChart = lazy(() => import("./UserRegistrationChart-D4uqks3t.js"));
 function Dashboard({ dashboard, topNews, recentActivities, activityLogUrl, userRegistrationData }) {
 	const { t } = useTranslation();
@@ -136,4 +136,4 @@ function Dashboard({ dashboard, topNews, recentActivities, activityLogUrl, userR
 }
 export { Dashboard as default };
 
-//# sourceMappingURL=dashboard-CGyG1r3q.js.map
+//# sourceMappingURL=dashboard-WRUlV94r.js.map

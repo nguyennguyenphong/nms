@@ -6,8 +6,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
-import { notifications } from "@mantine/notifications";
 import { useForm, usePage } from "@inertiajs/react";
+import { notifications } from "@mantine/notifications";
 import { DatePickerInput, DateTimePicker, QuarterPickerInput, TimePicker, WeekPickerInput, YearPickerInput } from "@mantine/dates";
 import { n as getDateLocaleConfig } from "../ssr.js";
 import { t as CheckboxField } from "./CheckboxField-DTc8U9Ry.js";
@@ -164,32 +164,37 @@ function AppCombobox({ data, value, defaultValue = null, onChange, searchable = 
 }
 // resources/js/shared/ui/forms/TinyMCEEditor/config/tinymceConfig.ts
 var TINYMCE_FREE_PLUGINS = [
+	"accordion",
 	"advlist",
-	"autolink",
-	"lists",
-	"link",
-	"image",
-	"charmap",
-	"preview",
 	"anchor",
-	"searchreplace",
-	"visualblocks",
+	"autolink",
+	"autosave",
+	"charmap",
 	"code",
-	"fullscreen",
-	"insertdatetime",
-	"media",
-	"table",
-	"help",
-	"wordcount",
-	"emoticons",
 	"codesample",
+	"directionality",
+	"emoticons",
+	"fullscreen",
+	"help",
+	"image",
+	"insertdatetime",
+	"link",
+	"lists",
+	"media",
+	"nonbreaking",
+	"pagebreak",
+	"preview",
 	"quickbars",
-	"directionality"
+	"searchreplace",
+	"table",
+	"visualblocks",
+	"visualchars",
+	"wordcount"
 ];
 var TINYMCE_TOOLBARS = {
 	basic: "undo redo | bold italic underline | bullist numlist | link removeformat",
-	standard: "undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image table | removeformat code fullscreen",
-	full: "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media table codesample emoticons charmap | searchreplace preview code fullscreen help"
+	standard: "undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image uploadpdf table | removeformat code fullscreen",
+	full: "undo redo restoredraft | blocks fontfamily fontsize lineheight | bold italic underline strikethrough subscript superscript | forecolor backcolor removeformat | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media uploadpdf table accordion blockquote hr nonbreaking pagebreak | codesample emoticons charmap insertdatetime anchor | ltr rtl | searchreplace visualblocks visualchars preview code fullscreen help"
 };
 function getTinyMceInitConfig(options) {
 	return {
@@ -199,17 +204,27 @@ function getTinyMceInitConfig(options) {
 		plugins: TINYMCE_FREE_PLUGINS,
 		toolbar: TINYMCE_TOOLBARS[options.toolbar],
 		toolbar_mode: "sliding",
+		contextmenu: "link image table",
 		placeholder: options.placeholder,
 		min_height: options.minHeight,
 		...options.maxHeight ? { max_height: options.maxHeight } : {},
+		resize: true,
 		readonly: options.readOnly,
 		skin: options.isDark ? "oxide-dark" : "oxide",
 		content_css: options.isDark ? "dark" : "default",
 		automatic_uploads: true,
-		file_picker_types: "image media",
+		paste_data_images: true,
+		file_picker_types: "file image media",
 		image_advtab: true,
 		image_caption: true,
+		link_default_target: "_blank",
+		link_assume_external_targets: true,
+		autosave_ask_before_unload: false,
+		autosave_interval: "30s",
+		autosave_retention: "20m",
 		quickbars_selection_toolbar: "bold italic | quicklink h2 h3 blockquote quickimage quicktable",
+		quickbars_insert_toolbar: "quickimage quicktable hr pagebreak",
+		font_size_formats: "12px 14px 15px 16px 18px 20px 24px 28px 32px 36px",
 		branding: false,
 		promotion: false,
 		convert_urls: false,
@@ -288,6 +303,7 @@ function useTinyMceScript(explicitApiKey) {
 var DEFAULT_UPLOAD_URL = "/admin/rich-editor/upload";
 var MAX_IMAGE_BYTES = 5242880;
 var MAX_MEDIA_BYTES = 0xa00000;
+var MAX_VIDEO_BYTES = 52428800;
 function resolveDefaultUploadUrl() {
 	if (typeof window === "undefined") return DEFAULT_UPLOAD_URL;
 	const firstSegment = window.location.pathname.split("/").filter(Boolean)[0];
@@ -297,16 +313,16 @@ function getCsrfToken() {
 	if (typeof document === "undefined") return "";
 	return document.querySelector("meta[name=\"csrf-token\"]")?.content ?? "";
 }
-function validateFileBeforeUpload(file, kind) {
-	const maxBytes = kind === "image" ? MAX_IMAGE_BYTES : MAX_MEDIA_BYTES;
+function validateFileBeforeUpload(file, kind, maxBytesOverride) {
+	const maxBytes = maxBytesOverride ?? (kind === "image" ? MAX_IMAGE_BYTES : kind === "video" ? MAX_VIDEO_BYTES : MAX_MEDIA_BYTES);
 	if (file.size > maxBytes) {
 		const maxMb = Math.round(maxBytes / 1048576);
 		throw new Error(`Dung lượng tệp vượt quá giới hạn ${maxMb}MB.`);
 	}
 	if (kind === "image" && file.type === "image/svg+xml") throw new Error("Không hỗ trợ tải lên tệp SVG vì lý do bảo mật.");
 }
-async function uploadEditorFile(file, kind, uploadUrl = resolveDefaultUploadUrl(), context) {
-	validateFileBeforeUpload(file, kind);
+async function uploadEditorFile(file, kind, uploadUrl = resolveDefaultUploadUrl(), context, maxBytesOverride) {
+	validateFileBeforeUpload(file, kind, maxBytesOverride);
 	const formData = new FormData();
 	formData.append("file", file);
 	formData.append("kind", kind);
@@ -333,38 +349,137 @@ async function uploadEditorFile(file, kind, uploadUrl = resolveDefaultUploadUrl(
 	return url;
 }
 // resources/js/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile.ts
+var DEFAULT_MEDIA_CONFIG = {
+	imageMaxFiles: 15,
+	imageMaxSizeKb: 10240,
+	documentMaxFiles: 3,
+	documentMaxSizeKb: 20480,
+	videoMaxFiles: 1,
+	videoMaxSizeKb: 102400,
+	audioMaxFiles: 2,
+	audioMaxSizeKb: 30720
+};
+function resolveAcceptAttribute(filetype) {
+	if (filetype === "image") return "image/*";
+	if (filetype === "media") return "video/mp4,video/webm,video/ogg,video/quicktime,audio/mpeg,audio/mp3,audio/wav,.mp4,.webm,.ogg,.mov,.mp3,.wav";
+	return "application/pdf,.pdf";
+}
+function resolveUploadKind(filetype, file) {
+	if (filetype === "image") return "image";
+	if (filetype === "media") return file.type.startsWith("audio/") ? "audio" : "video";
+	return "attachment";
+}
+function countEditorMediaAndImages(html) {
+	if (typeof DOMParser === "undefined" || !html) return {
+		imageCount: 0,
+		mediaCount: 0
+	};
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	return {
+		imageCount: doc.querySelectorAll("img").length,
+		mediaCount: doc.querySelectorAll("video, audio").length + Array.from(doc.querySelectorAll("a[href]")).filter((anchor) => {
+			const href = (anchor.getAttribute("href") ?? "").toLowerCase();
+			return /\.pdf(\?|$|#)/.test(href);
+		}).length
+	};
+}
+function resolveMaxBytesForKind(kind, mediaConfig) {
+	if (kind === "image") return mediaConfig.imageMaxSizeKb * 1024;
+	if (kind === "video") return mediaConfig.videoMaxSizeKb * 1024;
+	if (kind === "audio") return mediaConfig.audioMaxSizeKb * 1024;
+	return mediaConfig.documentMaxSizeKb * 1024;
+}
+function formatSizeMb(bytes) {
+	return `${Math.round(bytes / 1048576 * 10) / 10}MB`;
+}
+function validateBeforeTinyMceUpload(file, kind, validation) {
+	const { imageCount, mediaCount } = countEditorMediaAndImages(validation.getEditorHtml());
+	const singleFileMaxBytes = resolveMaxBytesForKind(kind, validation.mediaConfig);
+	if (kind === "image") {
+		const effectiveMaxImages = validation.numberImage ?? validation.mediaConfig.imageMaxFiles;
+		if (effectiveMaxImages <= 0 || imageCount + 1 > effectiveMaxImages) throw new Error(`Chỉ được phép chọn tối đa ${effectiveMaxImages} hình ảnh.`);
+		if (file.size > singleFileMaxBytes) throw new Error(`Dung lượng mỗi hình ảnh không được vượt quá ${formatSizeMb(singleFileMaxBytes)}.`);
+		const totalImageBudgetBytes = effectiveMaxImages * singleFileMaxBytes;
+		if (validation.getUploadedImageBytes() + file.size > totalImageBudgetBytes) throw new Error(`Tổng dung lượng hình ảnh vượt quá giới hạn ${formatSizeMb(totalImageBudgetBytes)} (${effectiveMaxImages} ảnh × ${formatSizeMb(singleFileMaxBytes)}).`);
+		return singleFileMaxBytes;
+	}
+	if (mediaCount + 1 > validation.maxMediaFiles) throw new Error(`Chỉ được phép tải lên tối đa ${validation.maxMediaFiles} tệp PDF, video hoặc âm thanh.`);
+	if (file.size > singleFileMaxBytes) throw new Error(`Dung lượng tệp vượt quá giới hạn ${formatSizeMb(singleFileMaxBytes)}.`);
+	return singleFileMaxBytes;
+}
+function showUploadErrorNotification(errorTitle, error, fallbackMessage, onUploadError) {
+	const message = error instanceof Error ? error.message : fallbackMessage;
+	notifications.show({
+		title: errorTitle,
+		message,
+		color: "red"
+	});
+	onUploadError?.(error);
+}
 async function uploadTinyMceImage(options) {
 	const file = new File([options.blob], options.filename || "image.png", { type: options.blob.type || "image/png" });
 	try {
-		if (options.onImageUpload) return await options.onImageUpload(file);
-		return await uploadEditorFile(file, "image", options.uploadUrl, options.uploadContext);
+		const maxBytes = validateBeforeTinyMceUpload(file, "image", options.validation);
+		const url = options.onImageUpload ? await options.onImageUpload(file) : await uploadEditorFile(file, "image", options.uploadUrl, options.uploadContext, maxBytes);
+		options.validation.addUploadedImageBytes(file.size);
+		return url;
 	} catch (error) {
-		const message = error instanceof Error ? error.message : "Tải ảnh lên thất bại. Vui lòng thử lại.";
-		notifications.show({
-			title: options.errorTitle,
-			message,
-			color: "red"
-		});
-		options.onUploadError?.(error);
+		showUploadErrorNotification(options.errorTitle, error, "Tải ảnh lên thất bại. Vui lòng thử lại.", options.onUploadError);
 		throw error;
 	}
 }
+function openTinyMceFilePicker(options) {
+	const input = document.createElement("input");
+	input.type = "file";
+	input.accept = resolveAcceptAttribute(options.meta.filetype);
+	input.onchange = async () => {
+		const file = input.files?.[0];
+		if (!file) return;
+		const kind = resolveUploadKind(options.meta.filetype, file);
+		try {
+			const maxBytes = validateBeforeTinyMceUpload(file, kind, options.validation);
+			const url = kind === "image" && options.onImageUpload ? await options.onImageUpload(file) : await uploadEditorFile(file, kind, options.uploadUrl, options.uploadContext, maxBytes);
+			if (kind === "image") options.validation.addUploadedImageBytes(file.size);
+			if (options.meta.filetype === "image") {
+				options.callback(url, { alt: file.name });
+				return;
+			}
+			if (options.meta.filetype === "media") {
+				options.callback(url, { title: file.name });
+				return;
+			}
+			options.callback(url, {
+				text: file.name,
+				title: file.name
+			});
+		} catch (error) {
+			showUploadErrorNotification(options.errorTitle, error, "Tải tệp lên thất bại. Vui lòng thử lại.", options.onUploadError);
+		}
+	};
+	input.click();
+}
 // resources/js/shared/ui/forms/TinyMCEEditor/TinyMCEEditor.tsx
-function TinyMCEEditor({ label, description, placeholder, value, defaultValue = "", onChange, error, required = false, disabled = false, readOnly = false, toolbar = "full", minHeight = 420, maxHeight, menubar = true, apiKey, uploadUrl, uploadContext, onImageUpload, onUploadError, className }) {
+function TinyMCEEditor({ label, description, placeholder, value, defaultValue = "", onChange, error, required = false, disabled = false, readOnly = false, toolbar = "full", minHeight = 420, maxHeight, menubar = true, apiKey, uploadUrl, uploadContext, onImageUpload, onUploadError, numberImage, maxMediaFiles = 3, className }) {
 	const { t } = useTranslation();
+	const { mediaConfig: sharedMediaConfig } = usePage().props;
 	const { colorScheme } = useMantineColorScheme();
 	const isDark = colorScheme === "dark";
 	const textareaId = useId();
 	const hostRef = useRef(null);
 	const editorRef = useRef(null);
 	const latestValueRef = useRef(value ?? defaultValue ?? "");
+	const uploadedImageBytesRef = useRef(0);
 	const isReadOnlyMode = disabled || readOnly;
 	const readOnlyRef = useRef(isReadOnlyMode);
+	const mediaConfig = sharedMediaConfig ?? DEFAULT_MEDIA_CONFIG;
 	const callbacksRef = useRef({
 		onChange,
 		onImageUpload,
 		onUploadError,
-		errorTitle: t("notifications.error")
+		errorTitle: t("notifications.error"),
+		numberImage,
+		maxMediaFiles,
+		mediaConfig
 	});
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => {
@@ -378,13 +493,19 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 			onChange,
 			onImageUpload,
 			onUploadError,
-			errorTitle: t("notifications.error")
+			errorTitle: t("notifications.error"),
+			numberImage,
+			maxMediaFiles,
+			mediaConfig
 		};
 	}, [
 		onChange,
 		onImageUpload,
 		onUploadError,
-		t
+		t,
+		numberImage,
+		maxMediaFiles,
+		mediaConfig
 	]);
 	const { ready, loadError, isGplSource } = useTinyMceScript(apiKey);
 	useEffect(() => {
@@ -395,6 +516,16 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 		const targetEl = hostRef.current;
 		const existingInstance = tinymce.get?.(targetEl.id);
 		if (existingInstance) existingInstance.remove();
+		const buildValidationContext = () => ({
+			getEditorHtml: () => editorRef.current?.getContent() ?? "",
+			numberImage: callbacksRef.current.numberImage,
+			maxMediaFiles: callbacksRef.current.maxMediaFiles,
+			mediaConfig: callbacksRef.current.mediaConfig,
+			getUploadedImageBytes: () => uploadedImageBytesRef.current,
+			addUploadedImageBytes: (bytes) => {
+				uploadedImageBytesRef.current += bytes;
+			}
+		});
 		const config = {
 			...getTinyMceInitConfig({
 				target: targetEl,
@@ -414,9 +545,43 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 				uploadContext,
 				onImageUpload: callbacksRef.current.onImageUpload,
 				onUploadError: callbacksRef.current.onUploadError,
-				errorTitle: callbacksRef.current.errorTitle
+				errorTitle: callbacksRef.current.errorTitle,
+				validation: buildValidationContext()
 			}),
+			file_picker_callback: (callback, _value, meta) => {
+				openTinyMceFilePicker({
+					callback,
+					meta,
+					uploadUrl,
+					uploadContext,
+					onImageUpload: callbacksRef.current.onImageUpload,
+					onUploadError: callbacksRef.current.onUploadError,
+					errorTitle: callbacksRef.current.errorTitle,
+					validation: buildValidationContext()
+				});
+			},
 			setup: (editor) => {
+				editor.ui?.registry.addButton("uploadpdf", {
+					icon: "new-document",
+					text: "PDF",
+					tooltip: "Tải lên tệp PDF",
+					onAction: () => {
+						openTinyMceFilePicker({
+							meta: { filetype: "file" },
+							uploadUrl,
+							uploadContext,
+							onUploadError: callbacksRef.current.onUploadError,
+							errorTitle: callbacksRef.current.errorTitle,
+							validation: buildValidationContext(),
+							callback: (url, meta) => {
+								const label = meta?.text || "Tải xuống PDF";
+								const safeHref = url.replace(/"/g, "&quot;");
+								const safeText = label.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+								editor.insertContent(`<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeText}</a>`);
+							}
+						});
+					}
+				});
 				editor.on("init", () => {
 					if (disposed) return;
 					if (latestValueRef.current) editor.setContent(latestValueRef.current);
@@ -516,20 +681,6 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 			children: /* @__PURE__ */ jsxs(Grid, { children: [
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: 12,
-					children: /* @__PURE__ */ jsx(TinyMCEEditor, {
-						label: t("input.labels.content"),
-						placeholder: t("input.placeholders.content"),
-						value: value.content,
-						onChange: (nextValue) => onChange("content", nextValue),
-						error: errors.content,
-						toolbar: "full",
-						minHeight: 450,
-						required: true,
-						uploadContext: "temple-events"
-					})
-				}),
-				/* @__PURE__ */ jsx(Grid.Col, {
-					span: 12,
 					children: /* @__PURE__ */ jsx(AppCombobox, {
 						required: true,
 						autoFocus: true,
@@ -593,6 +744,20 @@ function EventInformationSection({ value, errors, categories, eventTypes, onChan
 						error: errors.description,
 						maxLength: 2e3,
 						onChange: (event) => onChange("description", event.currentTarget.value)
+					})
+				}),
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: 12,
+					children: /* @__PURE__ */ jsx(TinyMCEEditor, {
+						label: t("input.labels.content"),
+						placeholder: t("input.placeholders.content"),
+						value: value.content,
+						onChange: (nextValue) => onChange("content", nextValue),
+						error: errors.content,
+						toolbar: "full",
+						minHeight: 450,
+						required: true,
+						uploadContext: "temple-events"
 					})
 				})
 			] })
@@ -1665,4 +1830,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, defaultC
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-CWDuymUL.js.map
+//# sourceMappingURL=TempleEventForm-tVp0Uwf_.js.map

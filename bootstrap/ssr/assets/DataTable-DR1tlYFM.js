@@ -1,4 +1,4 @@
-import { Center, Checkbox, Group, Popover, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { Center, Checkbox, Divider, Group, Popover, ScrollArea, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { DataTable as DataTable$1, useDataTableColumns } from "mantine-datatable";
 import clsx from "clsx";
 import { IconAdjustmentsHorizontal, IconFilterX, IconInbox, IconSearch } from "@tabler/icons-react";
@@ -49,37 +49,57 @@ function DataTableToolbar({ search, hasActiveFilters, clearFiltersLabel, onClear
 				withArrow: true,
 				shadow: "md",
 				withinPortal: true,
+				middlewares: {
+					flip: true,
+					shift: { padding: 8 }
+				},
 				children: [/* @__PURE__ */ jsx(Popover.Target, { children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(AppButton, {
 					type: "button",
 					variant: "default",
 					leftSection: /* @__PURE__ */ jsx(IconAdjustmentsHorizontal, { size: 16 }),
 					children: columnVisibility.label
-				}) }) }), /* @__PURE__ */ jsx(Popover.Dropdown, { children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "xs",
-					children: [
-						/* @__PURE__ */ jsx(Text, {
-							size: "sm",
-							fw: 600,
-							children: columnVisibility.label
-						}),
-						columnsToggle.filter((column) => column.toggleable).map((column) => /* @__PURE__ */ jsx(Checkbox, {
-							label: columnVisibility.labels?.[column.accessor] ?? column.accessor,
-							checked: column.toggled,
-							onChange: (event) => onToggleColumn(column.accessor, event.currentTarget.checked)
-						}, column.accessor)),
-						/* @__PURE__ */ jsx(AppButton, {
-							type: "button",
-							variant: "subtle",
-							size: "xs",
-							onClick: onResetColumns,
-							leftSection: /* @__PURE__ */ jsx(Icon, {
-								name: "refresh",
-								size: 16
+				}) }) }), /* @__PURE__ */ jsx(Popover.Dropdown, {
+					miw: 240,
+					maw: "calc(100vw - 24px)",
+					p: "sm",
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "xs",
+						children: [
+							/* @__PURE__ */ jsx(Text, {
+								size: "sm",
+								fw: 600,
+								children: columnVisibility.label
 							}),
-							children: columnVisibility.resetLabel
-						})
-					]
-				}) })]
+							/* @__PURE__ */ jsx(Divider, {}),
+							/* @__PURE__ */ jsx(ScrollArea.Autosize, {
+								mah: 280,
+								type: "auto",
+								offsetScrollbars: true,
+								children: /* @__PURE__ */ jsx(Stack, {
+									gap: "xs",
+									py: 2,
+									children: columnsToggle.filter((column) => column.toggleable).map((column) => /* @__PURE__ */ jsx(Checkbox, {
+										label: columnVisibility.labels?.[column.accessor] ?? column.accessor,
+										checked: column.toggled,
+										onChange: (event) => onToggleColumn(column.accessor, event.currentTarget.checked)
+									}, column.accessor))
+								})
+							}),
+							/* @__PURE__ */ jsx(Divider, {}),
+							/* @__PURE__ */ jsx(AppButton, {
+								type: "button",
+								variant: "subtle",
+								size: "xs",
+								onClick: onResetColumns,
+								leftSection: /* @__PURE__ */ jsx(Icon, {
+									name: "refresh",
+									size: 16
+								}),
+								children: columnVisibility.resetLabel
+							})
+						]
+					})
+				})]
 			})]
 		})]
 	});
@@ -187,4 +207,4 @@ function DataTable({ columns, records, idAccessor, storeColumnsKey, minHeight = 
 }
 export { DataTable as t };
 
-//# sourceMappingURL=DataTable-IKwUrW-R.js.map
+//# sourceMappingURL=DataTable-DR1tlYFM.js.map

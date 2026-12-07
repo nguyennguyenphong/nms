@@ -5,6 +5,8 @@ use App\Models\ContentSetting;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;
 use App\Models\User;
+use App\Modules\Admin\Domain\Enums\EventStatus;
+use App\Modules\Admin\Domain\Enums\EventType;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -1067,9 +1069,9 @@ test('index datatable returns structured json response when requested via ajax o
         ]);
 
     expect($response->json('data.0.id'))->toBe($event->id);
-    expect($response->json('data.0.status_label'))->toBe('Công khai');
-    expect($response->json('data.0.status_badge'))->toBe('success');
-    expect($response->json('data.0.event_type_label'))->toBe('Lễ hội');
+    expect($response->json('data.0.status_label'))->toBe(EventStatus::PUBLISHED->label());
+    expect($response->json('data.0.status_badge'))->toBe(EventStatus::PUBLISHED->badge());
+    expect($response->json('data.0.event_type_label'))->toBe(EventType::Festival->label());
     expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-event.detail', $event->id));
 
     // Test search via JSON

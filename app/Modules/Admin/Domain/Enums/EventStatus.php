@@ -11,7 +11,30 @@ enum EventStatus: string
     case REJECTED = 'rejected';
     case ARCHIVED = 'archived';
 
-    public function label(): string
+    public function label(?string $locale = null): string
+    {
+        $key = 'admin.stats.'.$this->value;
+        $translated = __($key, [], $locale);
+
+        if (is_string($translated) && $translated !== $key) {
+            return $translated;
+        }
+
+        return $this->defaultLabel();
+    }
+
+    public function badge(): string
+    {
+        return match ($this) {
+            self::PUBLISHED => 'success',
+            self::SCHEDULED => 'info',
+            self::PENDING => 'warning',
+            self::REJECTED => 'danger',
+            self::DRAFT, self::ARCHIVED => 'secondary',
+        };
+    }
+
+    private function defaultLabel(): string
     {
         return match ($this) {
             self::DRAFT => 'Bản nháp',
