@@ -31,14 +31,14 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
     }
 
     return (
-        <AdminLayout title={t('retreat.deleteTitle')}>
+        <AdminLayout title={t('pageHeader.deleteRetreatTitle')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t('retreat.deleteTitle')}
-                    description={t('retreat.deleteDescription', { name: item.retreat_name })}
+                    title={t('pageHeader.deleteRetreatTitle')}
+                    description={t('pageHeader.deleteRetreatDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsList'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.retreat'), href: urls.index },
                         { label: item.retreat_name },
                     ]}
                 />
@@ -48,9 +48,9 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
                         <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
-                            title={t('retreat.deleteTitle')}
+                            title={t('pageHeader.deleteRetreatTitle')}
                         >
-                            {t('retreat.deleteDescription', { name: item.retreat_name })}
+                            {t('pageHeader.deleteRetreatDescription')}
                         </FeedbackAlert>
                         <AppText size="sm" c="dimmed">
                             {t('retreat.retreatName')}: <strong>{item.retreat_name}</strong>

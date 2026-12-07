@@ -69,6 +69,7 @@ function MediaFieldWithPreview({
                 {...APP_DROPZONE_PRESETS.image}
                 multiple={false}
                 maxFiles={1}
+                showFileList={false}
                 value={mediaValue instanceof File ? [mediaValue] : []}
                 error={error}
                 onChange={(nextValue) => {
@@ -90,7 +91,7 @@ function MediaFieldWithPreview({
                 >
                     <Group justify="space-between" mb={6} wrap="nowrap">
                         <Text size="xs" c="dimmed" truncate>
-                            {mediaValue instanceof File ? mediaValue.name : t('input.labels.currentImage')}
+                            {mediaValue instanceof File ? mediaValue.name : mediaValue}
                         </Text>
                         <Tooltip label={t('actions.delete')} position="top">
                             <ActionIcon
@@ -129,8 +130,8 @@ export default function RetreatMediaSection({
 
     return (
         <SectionCard
-            title={t('retreat.mediaSection')}
-            description={t('retreat.mediaSectionDescription')}
+            title={t('cards.retreatMedia')}
+            description={t('cards.retreatMediaDescription')}
         >
             <Stack gap="md">
                 <Grid>
@@ -139,8 +140,8 @@ export default function RetreatMediaSection({
                             field="thumbnail"
                             removeField="remove_thumbnail"
                             mediaValue={value.thumbnail}
-                            label={t('retreat.thumbnail')}
-                            description={t('input.placeholders.thumbnail')}
+                            label={t('input.labels.thumbnail')}
+                            description={t('input.helptexts.thumbnailEvent')}
                             error={errors?.thumbnail}
                             onChange={onChange}
                         />
@@ -151,8 +152,8 @@ export default function RetreatMediaSection({
                             field="banner"
                             removeField="remove_banner"
                             mediaValue={value.banner}
-                            label={t('retreat.banner')}
-                            description={t('input.placeholders.banner')}
+                            label={t('input.labels.banner')}
+                            description={t('input.helptexts.bannerEvent')}
                             error={errors?.banner}
                             onChange={onChange}
                         />
@@ -163,8 +164,8 @@ export default function RetreatMediaSection({
                             field="avatar"
                             removeField="remove_avatar"
                             mediaValue={value.avatar}
-                            label={t('retreat.avatar')}
-                            description={t('input.placeholders.thumbnail')}
+                            label={t('input.labels.avatar')}
+                            description={t('input.helptexts.thumbnailEvent')}
                             error={errors?.avatar}
                             onChange={onChange}
                         />

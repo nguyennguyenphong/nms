@@ -18,14 +18,14 @@ export default function RetreatCategoryShow({ item, urls }: RetreatCategoryShowP
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={item.retreat_category_name}>
+        <AdminLayout title={t('layout.sidebar.showRetreatCategoryTitle', { name: item.retreat_category_name })}>
             <Stack gap="md">
                 <PageHeader
-                    title={item.retreat_category_name}
-                    description={t('retreatCategory.formDescription')}
+                    title={t('pageHeader.retreatCategoryTitle')}
+                    description={t('pageHeader.retreatCategoryDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsCategories'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.retreatCategories'), href: urls.index },
                         { label: item.retreat_category_name },
                     ]}
                 />

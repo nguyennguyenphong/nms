@@ -27,14 +27,14 @@ export default function RetreatShow({
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={item.retreat_name}>
+        <AdminLayout title={t('layout.sidebar.showRetreatTitle', { name: item.retreat_name })}>
             <Stack gap="md">
                 <PageHeader
-                    title={item.retreat_name}
-                    description={item.description ?? t('retreat.pageDescription')}
+                    title={t('pageHeader.retreatTitle')}
+                    description={t('pageHeader.retreatDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsList'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.retreat'), href: urls.index },
                         { label: item.retreat_name },
                     ]}
                 />

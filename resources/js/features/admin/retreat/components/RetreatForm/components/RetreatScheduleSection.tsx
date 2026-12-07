@@ -24,8 +24,8 @@ export default function RetreatScheduleSection({
 
     return (
         <SectionCard
-            title={t('retreat.scheduleSection')}
-            description={t('retreat.scheduleSectionDescription')}
+            title={t('cards.retreatSchedule')}
+            description={t('cards.retreatScheduleDescription')}
         >
             <Stack gap="md">
                 <Grid>
@@ -33,8 +33,8 @@ export default function RetreatScheduleSection({
                         <DateField
                             mode="datetime"
                             required
-                            label={t('retreat.startTime')}
-                            placeholder="YYYY-MM-DD HH:mm:ss"
+                            label={t('input.labels.startDate')}
+                            placeholder={t('input.placeholders.startDate')}
                             value={value.start_time || null}
                             error={errors?.start_time}
                             onChange={(nextValue) => onChange('start_time', nextValue ?? '')}
@@ -53,8 +53,8 @@ export default function RetreatScheduleSection({
                         <DateField
                             mode="datetime"
                             required
-                            label={t('retreat.endTime')}
-                            placeholder="YYYY-MM-DD HH:mm:ss"
+                            label={t('input.labels.endDate')}
+                            placeholder={t('input.placeholders.endDate')}
                             value={value.end_time || null}
                             error={errors?.end_time}
                             onChange={(nextValue) => onChange('end_time', nextValue ?? '')}
@@ -72,8 +72,8 @@ export default function RetreatScheduleSection({
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
                             required
-                            label={t('retreat.feeAmount')}
-                            placeholder={t('retreat.feeAmountPlaceholder')}
+                            label={t('input.labels.feeAmount')}
+                            placeholder={t('input.placeholders.feeAmount')}
                             min={0}
                             value={value.fee_amount}
                             error={errors?.fee_amount}
@@ -83,8 +83,8 @@ export default function RetreatScheduleSection({
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
-                            label={t('retreat.maxParticipants')}
-                            placeholder={t('retreat.maxParticipantsPlaceholder')}
+                            label={t('input.labels.maxParticipants')}
+                            placeholder={t('input.placeholders.maxParticipants')}
                             min={0}
                             value={value.max_participants ?? ''}
                             error={errors?.max_participants}

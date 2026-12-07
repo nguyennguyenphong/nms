@@ -50,11 +50,11 @@ export default function RetreatIndex({
         <AdminLayout title={t('layout.sidebar.retreatsList')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t('retreat.title')}
-                    description={t('retreat.pageDescription')}
+                    title={t('pageHeader.retreatTitle')}
+                    description={t('pageHeader.retreatDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsList') },
+                        { label: t('pageHeader.breadcrumbs.retreat') },
                     ]}
                     actions={
                         <AppButton

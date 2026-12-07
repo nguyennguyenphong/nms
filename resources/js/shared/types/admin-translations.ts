@@ -23,6 +23,7 @@ export interface AdminTranslations {
         create: string;
         appAction: string;
         insertYoutube: string;
+        update: string;
     };
     cards: {
         totalNews: string;
@@ -65,6 +66,14 @@ export interface AdminTranslations {
         eventScheduleDescription: string;
         seoTitle: string;
         seoDescription: string;
+        retreatCategoryFormTitle: string;
+        retreatCategoryFormDescription: string;
+        retreatInformation: string;
+        retreatInformationDescription: string;
+        retreatSchedule: string;
+        retreatScheduleDescription: string;
+        retreatMedia: string;
+        retreatMediaDescription: string;
     };
     errors: {
         "401": {
@@ -123,6 +132,7 @@ export interface AdminTranslations {
             confirmPasswordNewPassword: string;
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
+            retreatCategoryName: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -145,9 +155,14 @@ export interface AdminTranslations {
             eventCategory: string;
             eventName: string;
             eventType: string;
+            retreatCategory: string;
+            retreatName: string;
+            retreatStatus: string;
+            feeAmount: string;
             content: string;
             thumbnail: string;
             banner: string;
+            avatar: string;
             startDate: string;
             endDate: string;
             location: string;
@@ -175,6 +190,7 @@ export interface AdminTranslations {
             confirmPasswordNewPassword: string;
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
+            retreatCategoryName: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -187,6 +203,10 @@ export interface AdminTranslations {
             eventCategory: string;
             eventName: string;
             eventType: string;
+            retreatCategory: string;
+            retreatName: string;
+            retreatStatus: string;
+            feeAmount: string;
             content: string;
             startDate: string;
             endDate: string;
@@ -240,7 +260,10 @@ export interface AdminTranslations {
             retreatsTitle: string;
             retreatsList: string;
             retreatsCreate: string;
+            showRetreatTitle: string;
             retreatsCategories: string;
+            createRetreatCategories: string;
+            showRetreatCategoryTitle: string;
             dharmaVoicesTitle: string;
             dharmaVoicesList: string;
             dharmaVoicesCreate: string;
@@ -412,12 +435,28 @@ export interface AdminTranslations {
         templeEventCreateDescription: string;
         deleteEventTitle: string;
         deleteEventDescription: string;
+        retreatCategoryTitle: string;
+        retreatCategoryDescription: string;
+        retreatCategoryCreateTitle: string;
+        retreatCategoryCreateDescription: string;
+        retreatCategoryDeleteTitle: string;
+        retreatCategoryDeleteDescription: string;
+        retreatTitle: string;
+        retreatDescription: string;
+        retreatCreateTitle: string;
+        retreatCreateDescription: string;
+        deleteRetreatTitle: string;
+        deleteRetreatDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
             createEventCategory: string;
             templeEvent: string;
             createTempleEvent: string;
+            retreatCategories: string;
+            createRetreatCategory: string;
+            retreat: string;
+            createRetreat: string;
         };
     };
     stats: {

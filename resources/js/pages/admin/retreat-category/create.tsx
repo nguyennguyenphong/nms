@@ -14,15 +14,15 @@ export default function RetreatCategoryCreate({ urls }: RetreatCategoryCreatePro
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={t('retreatCategory.createTitle')}>
+        <AdminLayout title={t('layout.sidebar.createRetreatCategories')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t('retreatCategory.createTitle')}
-                    description={t('retreatCategory.createDescription')}
+                    title={t('pageHeader.retreatCategoryCreateTitle')}
+                    description={t('pageHeader.retreatCategoryCreateDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsCategories'), href: urls.index },
-                        { label: t('retreatCategory.createTitle') },
+                        { label: t('pageHeader.breadcrumbs.retreatCategories'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.createRetreatCategory') },
                     ]}
                 />
 

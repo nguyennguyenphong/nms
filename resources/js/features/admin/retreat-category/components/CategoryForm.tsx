@@ -39,15 +39,15 @@ export default function CategoryForm({
         <form onSubmit={submit} noValidate>
             <Stack gap="md">
                 <SectionCard
-                    title={t('retreatCategory.formTitle')}
-                    description={t('retreatCategory.formDescription')}
+                    title={t('cards.retreatCategoryFormTitle')}
+                    description={t('cards.retreatCategoryFormDescription')}
                     padding="md"
                 >
                     <Grid>
                         <Grid.Col span={{ base: 12, md: 8 }}>
                             <TextField
-                                label={t('retreatCategory.retreatCategoryName')}
-                                placeholder={t('retreatCategory.namePlaceholder')}
+                                label={t('input.labels.retreatCategoryName')}
+                                placeholder={t('input.placeholders.retreatCategoryName')}
                                 required
                                 autoFocus
                                 minLength={5}
@@ -64,8 +64,8 @@ export default function CategoryForm({
                         </Grid.Col>
                         <Grid.Col span={{ base: 12, md: 4 }}>
                             <NumberField
-                                label={t('retreatCategory.displayOrder')}
-                                placeholder={t('retreatCategory.displayOrderPlaceholder')}
+                                label={t('input.labels.displayOrder')}
+                                placeholder={t('input.placeholders.displayOrder')}
                                 min={1}
                                 max={9998}
                                 value={form.data.display_order}
@@ -80,8 +80,8 @@ export default function CategoryForm({
                         </Grid.Col>
                         <Grid.Col span={12}>
                             <TextField
-                                label={t('retreatCategory.slug')}
-                                placeholder={t('retreatCategory.slugPlaceholder')}
+                                label={t('input.labels.slug')}
+                                placeholder={t('input.placeholders.slug')}
                                 maxLength={255}
                                 value={form.data.slug}
                                 error={form.errors.slug}

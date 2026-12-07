@@ -15,6 +15,18 @@ return [
     'templeEventCreateDescription' => 'Fill out the form below to create a new event for the temple. Provide the necessary details, including event name, description, date, time, location, and any other relevant information to ensure the event is properly organized and easily accessible for attendees.',
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
+    'retreatCategoryTitle' => 'Retreat Categories',
+    'retreatCategoryDescription' => 'Manage retreat categories for the temple. Create, edit, and organize categories to ensure retreats are properly classified and easily accessible.',
+    'retreatCategoryCreateTitle' => 'Create Retreat Category',
+    'retreatCategoryCreateDescription' => 'Fill out the form below to create a new retreat category for the temple. Provide a name, slug, description, and display order to ensure the category is properly organized and easily accessible for future retreats.',
+    'retreatCategoryDeleteTitle' => 'Delete Retreat Category',
+    'retreatCategoryDeleteDescription' => 'Are you sure you want to delete the retreat category ":name"? This action cannot be undone. All retreats associated with this category will be affected. Please confirm your decision before proceeding.',
+    'retreatTitle' => 'Retreat Management',
+    'retreatDescription' => 'Manage all retreat information on the system, including creating, updating, tracking, and controlling retreat content. Support organizing, categorizing, managing schedules, fees, participant limits, images, and display status of retreats, ensuring information is centrally managed, accurate, and consistent across the website.',
+    'retreatCreateTitle' => 'Create Retreat',
+    'retreatCreateDescription' => 'Fill out the form below to create a new retreat for the temple. Provide the necessary details, including retreat name, description, program content, start and end times, fee, and media to ensure the retreat is properly organized and easily accessible for participants.',
+    'deleteRetreatTitle' => 'Delete Retreat',
+    'deleteRetreatDescription' => 'Deleting a retreat that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected retreat information to avoid accidental deletion. For soft delete mechanisms, the retreat will be marked as deleted and can be restored based on the granted permissions.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -22,5 +34,9 @@ return [
         'createEventCategory' => 'Create Event Category',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'retreatCategories' => 'Retreat Categories',
+        'createRetreatCategory' => 'Create Retreat Category',
+        'retreat' => 'Retreats',
+        'createRetreat' => 'Create Retreat',
     ],
 ];

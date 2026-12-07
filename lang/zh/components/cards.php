@@ -41,4 +41,12 @@ return [
     'eventScheduleDescription' => '提供活动的时间表和地点详情，包括开始和结束日期、时间以及其他相关信息。这将帮助参与者规划他们的参与，并确保他们拥有必要的信息以成功参加活动。',
     'seoTitle' => 'SEO优化',
     'seoDescription' => '通过提供相关的关键字、元描述和其他与SEO相关的信息来优化活动的搜索引擎排名。这将有助于提高活动在搜索引擎结果中的可见性，并吸引更多参与者参加活动。',
+    'retreatCategoryFormTitle' => '禅修分类表单',
+    'retreatCategoryFormDescription' => '为寺院创建或编辑禅修分类。请填写必填字段并提交表单以保存分类。',
+    'retreatInformation' => '禅修信息',
+    'retreatInformationDescription' => '提供有关禅修的详细信息，包括禅修名称、分类、简短描述和详细课程内容。',
+    'retreatSchedule' => '时间、费用与名额',
+    'retreatScheduleDescription' => '设置开始和结束时间、参与费用（免费填0）及最大参与人数。',
+    'retreatMedia' => '禅修媒体',
+    'retreatMediaDescription' => '上传和管理禅修的缩略图、横幅和头像图片。',
 ];

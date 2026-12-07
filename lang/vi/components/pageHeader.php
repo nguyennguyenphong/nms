@@ -15,6 +15,18 @@ return [
     'templeEventCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một sự kiện mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên sự kiện, mô tả, ngày, giờ, địa điểm và bất kỳ thông tin liên quan nào khác để đảm bảo sự kiện được tổ chức đúng cách và dễ dàng truy cập cho người tham dự.',
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'retreatCategoryTitle' => 'Danh mục khóa tu',
+    'retreatCategoryDescription' => 'Quản lý danh mục khóa tu cho chùa. Tạo, chỉnh sửa và tổ chức các danh mục để đảm bảo các khóa tu được phân loại đúng cách, dễ dàng tìm kiếm và truy cập.',
+    'retreatCategoryCreateTitle' => 'Tạo danh mục khóa tu',
+    'retreatCategoryCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một danh mục khóa tu mới cho chùa. Cung cấp tên, slug, mô tả và thứ tự hiển thị để đảm bảo danh mục được tổ chức đúng cách và dễ dàng truy cập cho các khóa tu trong tương lai.',
+    'retreatCategoryDeleteTitle' => 'Xóa danh mục khóa tu',
+    'retreatCategoryDeleteDescription' => 'Bạn có chắc chắn muốn xóa danh mục khóa tu ":name"? Hành động này không thể hoàn tác. Tất cả các khóa tu liên quan đến danh mục này sẽ bị ảnh hưởng. Vui lòng xác nhận quyết định của bạn trước khi tiếp tục.',
+    'retreatTitle' => 'Quản lý khóa tu',
+    'retreatDescription' => 'Quản lý tất cả thông tin khóa tu trên hệ thống, bao gồm tạo, cập nhật, theo dõi và kiểm soát nội dung khóa tu. Hỗ trợ tổ chức, phân loại, quản lý thời gian, chi phí, số lượng học viên, hình ảnh và trạng thái hiển thị của các khóa tu, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên toàn bộ trang web.',
+    'retreatCreateTitle' => 'Tạo khóa tu',
+    'retreatCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một khóa tu mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên khóa tu, mô tả, nội dung chương trình, thời gian bắt đầu/kết thúc, chi phí và hình ảnh để đảm bảo khóa tu được tổ chức đúng cách và dễ dàng truy cập cho học viên.',
+    'deleteRetreatTitle' => 'Xóa khóa tu',
+    'deleteRetreatDescription' => 'Xóa một khóa tu không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin khóa tu đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, khóa tu sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -22,5 +34,9 @@ return [
         'createEventCategory' => 'Tạo danh mục sự kiện',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'retreatCategories' => 'Danh mục khóa tu',
+        'createRetreatCategory' => 'Tạo danh mục khóa tu',
+        'retreat' => 'Khóa tu',
+        'createRetreat' => 'Tạo khóa tu',
     ],
 ];

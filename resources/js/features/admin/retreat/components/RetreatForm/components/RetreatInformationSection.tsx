@@ -31,8 +31,8 @@ export default function RetreatInformationSection({
 
     return (
         <SectionCard
-            title={t('retreat.infoSection')}
-            description={t('retreat.infoSectionDescription')}
+            title={t('cards.retreatInformation')}
+            description={t('cards.retreatInformationDescription')}
         >
             <Stack gap="md">
                 <Grid>
@@ -40,8 +40,8 @@ export default function RetreatInformationSection({
                         <AppCombobox
                             required
                             autoFocus
-                            label={t('retreat.retreatCategory')}
-                            placeholder={t('retreat.retreatCategoryPlaceholder')}
+                            label={t('input.labels.retreatCategory')}
+                            placeholder={t('input.placeholders.retreatCategory')}
                             data={categories.map((category) => ({
                                 value: String(category.id),
                                 label: category.retreat_category_name,
@@ -58,8 +58,8 @@ export default function RetreatInformationSection({
                     <Grid.Col span={{ base: 12, md: 4 }}>
                         <AppCombobox
                             required
-                            label={t('retreat.status')}
-                            placeholder={t('retreat.statusPlaceholder')}
+                            label={t('input.labels.retreatStatus')}
+                            placeholder={t('input.placeholders.retreatStatus')}
                             data={retreatStatuses}
                             value={value.status || null}
                             error={errors.status}
@@ -70,8 +70,8 @@ export default function RetreatInformationSection({
                     <Grid.Col span={12}>
                         <TextField
                             required
-                            label={t('retreat.retreatName')}
-                            placeholder={t('retreat.retreatNamePlaceholder')}
+                            label={t('input.labels.retreatName')}
+                            placeholder={t('input.placeholders.retreatName')}
                             minLength={3}
                             maxLength={255}
                             value={value.retreat_name}
@@ -82,8 +82,8 @@ export default function RetreatInformationSection({
 
                     <Grid.Col span={12}>
                         <TextField
-                            label={t('retreat.slug')}
-                            placeholder={t('retreat.slugPlaceholder')}
+                            label={t('input.labels.slug')}
+                            placeholder={t('input.placeholders.slug')}
                             maxLength={255}
                             value={value.slug}
                             error={errors.slug}
@@ -94,8 +94,8 @@ export default function RetreatInformationSection({
 
                     <Grid.Col span={12}>
                         <TextareaField
-                            label={t('retreat.description')}
-                            placeholder={t('retreat.descriptionPlaceholder')}
+                            label={t('input.labels.description')}
+                            placeholder={t('input.placeholders.description')}
                             value={value.description}
                             error={errors.description}
                             onChange={(event) => onChange('description', event.currentTarget.value)}
@@ -105,7 +105,7 @@ export default function RetreatInformationSection({
                     <Grid.Col span={12}>
                         <TinyMCEEditor
                             required
-                            label={t('retreat.content')}
+                            label={t('input.labels.content')}
                             value={value.content}
                             error={errors.content}
                             onChange={(html) => onChange('content', html)}

@@ -24,15 +24,15 @@ export default function RetreatCreate({
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={t('retreat.createTitle')}>
+        <AdminLayout title={t('layout.sidebar.retreatsCreate')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t('retreat.createTitle')}
-                    description={t('retreat.createDescription')}
+                    title={t('pageHeader.retreatCreateTitle')}
+                    description={t('pageHeader.retreatCreateDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsList'), href: urls.index },
-                        { label: t('retreat.createTitle') },
+                        { label: t('pageHeader.breadcrumbs.retreat'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.createRetreat') },
                     ]}
                 />
 

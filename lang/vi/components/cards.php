@@ -41,4 +41,12 @@ return [
     'eventScheduleDescription' => 'Cung cấp lịch trình và chi tiết địa điểm cho sự kiện, bao gồm ngày bắt đầu và kết thúc, thời gian và bất kỳ thông tin liên quan nào khác. Điều này sẽ giúp người tham dự lên kế hoạch tham gia và đảm bảo họ có thông tin cần thiết để tham dự sự kiện thành công.',
     'seoTitle' => 'Tối ưu hóa SEO',
     'seoDescription' => 'Tối ưu hóa cho các công cụ tìm kiếm bằng cách cung cấp các từ khóa liên quan, mô tả meta và các thông tin liên quan đến SEO khác. Điều này sẽ giúp cải thiện khả năng hiển thị của sự kiện trong kết quả tìm kiếm.',
+    'retreatCategoryFormTitle' => 'Biểu mẫu danh mục khóa tu',
+    'retreatCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục khóa tu cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
+    'retreatInformation' => 'Thông tin khóa tu',
+    'retreatInformationDescription' => 'Cung cấp thông tin chi tiết về khóa tu, bao gồm tên khóa tu, danh mục, mô tả ngắn và nội dung chương trình tu học.',
+    'retreatSchedule' => 'Lịch trình, Chi phí & Số lượng',
+    'retreatScheduleDescription' => 'Thiết lập thời gian bắt đầu và kết thúc, chi phí tham dự (nhập 0 nếu miễn phí) và giới hạn số lượng học viên.',
+    'retreatMedia' => 'Tài nguyên đa phương tiện khóa tu',
+    'retreatMediaDescription' => 'Tải lên và quản lý ảnh thu nhỏ, ảnh bìa và ảnh đại diện cho khóa tu.',
 ];

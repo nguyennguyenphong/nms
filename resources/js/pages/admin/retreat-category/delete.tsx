@@ -37,14 +37,14 @@ export default function RetreatCategoryDelete({
     }
 
     return (
-        <AdminLayout title={t('retreatCategory.deleteTitle')}>
+        <AdminLayout title={t('pageHeader.retreatCategoryDeleteTitle')}>
             <Stack gap="md">
                 <PageHeader
-                    title={t('retreatCategory.deleteTitle')}
-                    description={t('retreatCategory.deleteDescription', { name: item.retreat_category_name })}
+                    title={t('pageHeader.retreatCategoryDeleteTitle')}
+                    description={t('pageHeader.retreatCategoryDeleteDescription', { name: item.retreat_category_name })}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
-                        { label: t('layout.sidebar.retreatsCategories'), href: urls.index },
+                        { label: t('pageHeader.breadcrumbs.retreatCategories'), href: urls.index },
                         { label: item.retreat_category_name },
                     ]}
                 />
@@ -54,9 +54,9 @@ export default function RetreatCategoryDelete({
                         <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
-                            title={t('retreatCategory.deleteTitle')}
+                            title={t('pageHeader.retreatCategoryDeleteTitle')}
                         >
-                            {t('retreatCategory.deleteDescription', { name: item.retreat_category_name })}
+                            {t('pageHeader.retreatCategoryDeleteDescription', { name: item.retreat_category_name })}
                         </FeedbackAlert>
                         <div>
                             <AppText fw={600} mb="xs">
