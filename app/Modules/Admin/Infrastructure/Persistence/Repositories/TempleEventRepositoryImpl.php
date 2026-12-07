@@ -195,18 +195,18 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     {
         $this->applyIdCondition($q, $rawSearch);
 
-        $q->orWhere('title', 'like', $search)
-            ->orWhere('slug', 'like', $search)
-            ->orWhere('description', 'like', $search)
-            ->orWhere('content', 'like', $search)
-            ->orWhere('location', 'like', $search)
-            ->orWhere('contact_person', 'like', $search)
-            ->orWhere('contact_phone', 'like', $search)
-            ->orWhere('contact_email', 'like', $search)
-            ->orWhere('start_date', 'like', $search)
-            ->orWhere('end_date', 'like', $search)
-            ->orWhere('created_at', 'like', $search)
-            ->orWhere('updated_at', 'like', $search);
+        $q->orWhereLike('title', $search, caseSensitive: false)
+            ->orWhereLike('slug', $search, caseSensitive: false)
+            ->orWhereLike('description', $search, caseSensitive: false)
+            ->orWhereLike('content', $search, caseSensitive: false)
+            ->orWhereLike('location', $search, caseSensitive: false)
+            ->orWhereLike('contact_person', $search, caseSensitive: false)
+            ->orWhereLike('contact_phone', $search, caseSensitive: false)
+            ->orWhereLike('contact_email', $search, caseSensitive: false)
+            ->orWhereLike('start_date', $search, caseSensitive: false)
+            ->orWhereLike('end_date', $search, caseSensitive: false)
+            ->orWhereLike('created_at', $search, caseSensitive: false)
+            ->orWhereLike('updated_at', $search, caseSensitive: false);
 
         if (is_numeric($rawSearch)) {
             $numericValue = (int) $rawSearch;
@@ -220,8 +220,8 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     {
         $q->orWhereHas('category', function ($categoryQuery) use ($search): void {
             $categoryQuery->where(function ($subQuery) use ($search): void {
-                $subQuery->where('event_category_name', 'like', $search)
-                    ->orWhere('slug', 'like', $search);
+                $subQuery->whereLike('event_category_name', $search, caseSensitive: false)
+                    ->orWhereLike('slug', $search, caseSensitive: false);
                 $this->applyIdCondition($subQuery, trim($search, '%'), true);
             });
         });
@@ -229,9 +229,9 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         foreach (['creator', 'updater'] as $relation) {
             $q->orWhereHas($relation, function ($userQuery) use ($search): void {
                 $userQuery->where(function ($subQuery) use ($search): void {
-                    $subQuery->where('username', 'like', $search)
-                        ->orWhere('email', 'like', $search)
-                        ->orWhere('phone', 'like', $search);
+                    $subQuery->whereLike('username', $search, caseSensitive: false)
+                        ->orWhereLike('email', $search, caseSensitive: false)
+                        ->orWhereLike('phone', $search, caseSensitive: false);
                     $this->applyIdCondition($subQuery, trim($search, '%'), true);
                 });
             });

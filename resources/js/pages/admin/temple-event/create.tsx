@@ -16,7 +16,7 @@ interface TempleEventCreateProps {
     categories: TempleEventCategoryOption[];
     eventTypes: EventTypeOption[];
     eventStatuses: EventStatusOption[];
-    defaultContact?: TempleContact[];
+    defaultContact?: TempleContact;
     urls: TempleEventUrls & { store: string };
 }
 

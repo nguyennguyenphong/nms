@@ -7,15 +7,17 @@ import { getTempleEventFormData } from '@/features/admin/temple-event/components
 
 interface UseTempleEventFormOptions {
     item: TempleEventFormProps['item'];
+    defaultContact?: TempleEventFormProps['defaultContact'];
     actionUrl: TempleEventFormProps['actionUrl'];
 }
 
 export default function useTempleEventForm({
     item,
+    defaultContact,
     actionUrl,
 }: UseTempleEventFormOptions) {
     const form = useForm<TempleEventFormData>(
-        getTempleEventFormData(item),
+        getTempleEventFormData(item, defaultContact),
     );
 
     const { setData, setDefaults } = form;
@@ -42,11 +44,11 @@ export default function useTempleEventForm({
         event.preventDefault();
 
         if (item) {
-            form.put(actionUrl);
+            form.put(actionUrl, { preserveScroll: true });
             return;
         }
 
-        form.post(actionUrl);
+        form.post(actionUrl, { preserveScroll: true });
     }
 
     return {

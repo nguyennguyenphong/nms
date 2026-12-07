@@ -1,8 +1,9 @@
-import type { TempleEvent } from '@/features/admin/temple-event/types';
+import type { TempleContact, TempleEvent } from '@/features/admin/temple-event/types';
 import type { TempleEventFormData } from '@/features/admin/temple-event/components/TempleEventForm/types';
 
 export function getTempleEventFormData(
     item?: TempleEvent,
+    defaultContact?: TempleContact,
 ): TempleEventFormData {
     return {
         event_category_id: item?.event_category_id
@@ -18,9 +19,9 @@ export function getTempleEventFormData(
         location: item?.location ?? '',
         map_latitude: item?.map_latitude ?? 9.015078095064544,
         map_longitude: item?.map_longitude ?? 105.1891105688582,
-        contact_person: item?.contact_person ?? '',
-        contact_phone: item?.contact_phone ?? '',
-        contact_email: item?.contact_email ?? '',
+        contact_person: item?.contact_person ?? defaultContact?.contact_person ?? '',
+        contact_phone: item?.contact_phone ?? defaultContact?.contact_phone ?? '',
+        contact_email: item?.contact_email ?? defaultContact?.contact_email ?? '',
         status: item?.status ?? 'published',
         max_participants: item?.max_participants ?? 0,
         requires_registration: item?.requires_registration ?? false,

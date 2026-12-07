@@ -26,6 +26,7 @@ export default function TempleEventForm({
     const { t } = useTranslation();
     const { form, submit } = useTempleEventForm({
         item,
+        defaultContact,
         actionUrl,
     });
 
