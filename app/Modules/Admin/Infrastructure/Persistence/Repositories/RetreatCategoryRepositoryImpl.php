@@ -29,8 +29,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
     {
         /** @var Collection<int, RetreatCategoryModel> $models */
         $models = $this->model
-            ->with(['creator', 'updater'])
             ->newQuery()
+            ->with(['creator', 'updater'])
             ->orderByDesc('updated_at')
             ->get();
 
@@ -45,6 +45,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         $attributes = [
             'slug' => method_exists($entity, 'getSlug') ? $entity->getSlug() : null,
             'retreat_category_name' => $entity->getRetreatCategoryName(),
+            'description' => $entity->getDescription(),
             'display_order' => $entity->getDisplayOrder(),
             'is_active' => $entity->getIsActive(),
             'version' => 1,
@@ -97,6 +98,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
         $model->fill([
             'retreat_category_name' => $entity->getRetreatCategoryName(),
+            'description' => $entity->getDescription(),
             'slug' => $entity->getSlug(),
             'display_order' => $entity->getDisplayOrder(),
             'is_active' => $entity->getIsActive(),
@@ -136,6 +138,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
                     }
                 })
                     ->orWhere('retreat_category_name', 'like', $search)
+                    ->orWhere('description', 'like', $search)
                     ->orWhere('slug', 'like', $search)
                     ->orWhere('display_order', 'like', $search)
                     ->orWhere('created_at', 'like', $search)
@@ -211,7 +214,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         $sortBy = $filters['sort_by'] ?? 'display_order';
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
-        $allowedSorts = ['id', 'id', 'retreat_category_name', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+        $allowedSorts = ['id', 'retreat_category_name', 'slug', 'display_order', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by'];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
@@ -262,6 +265,26 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         return $this->model->query()->where('is_active', false)->count();
     }
 
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ')
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+        ];
+    }
+
     private function mapToEntity(RetreatCategoryModel $m): RetreatCategoryEntity
     {
         return new RetreatCategoryEntity(
@@ -277,7 +300,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
             updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
             slug: $m->slug,
-            version: (int) ($m->version ?? 1)
+            version: (int) ($m->version ?? 1),
+            description: $m->description,
         );
     }
 }

@@ -16,6 +16,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('slug', 255)->nullable();
                 $table->string('retreat_category_name', 255);
+                $table->text('description')->nullable();
                 $table->integer('display_order')->default(1);
                 $table->boolean('is_active')->default(true);
                 $table->unsignedInteger('version')->default(1);

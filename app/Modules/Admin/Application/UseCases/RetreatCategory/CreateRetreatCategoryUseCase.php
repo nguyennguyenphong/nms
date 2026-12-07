@@ -34,7 +34,8 @@ class CreateRetreatCategoryUseCase
             is_active: filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
             created_by: $userId ? (int) $userId : null,
             updated_by: $userId ? (int) $userId : null,
-            slug: $slug
+            slug: $slug,
+            description: isset($data['description']) ? (string) $data['description'] : null,
         );
 
         return $this->service->create($entity);

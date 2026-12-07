@@ -33,4 +33,9 @@ interface RetreatCategoryRepositoryInterface
     public function getTotalDeletedCategories(): int;
 
     public function getTotalHiddenCategories(): int;
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array;
 }

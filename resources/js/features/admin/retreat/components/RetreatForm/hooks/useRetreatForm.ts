@@ -1,0 +1,59 @@
+import { useForm } from '@inertiajs/react';
+import type { SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
+
+import { getRetreatFormData } from '@/features/admin/retreat/components/RetreatForm/utils/getRetreatFormData';
+import type {
+    RetreatFormData,
+    RetreatFormProps,
+} from '@/features/admin/retreat/types';
+
+interface UseRetreatFormOptions {
+    item: RetreatFormProps['item'];
+    actionUrl: RetreatFormProps['actionUrl'];
+}
+
+export default function useRetreatForm({
+    item,
+    actionUrl,
+}: UseRetreatFormOptions) {
+    const form = useForm<RetreatFormData>(getRetreatFormData(item));
+    const { setData, setDefaults } = form;
+    const itemRef = useRef(item);
+
+    useEffect(() => {
+        itemRef.current = item;
+    }, [item]);
+
+    useEffect(() => {
+        const currentItem = itemRef.current;
+
+        if (!currentItem) {
+            return;
+        }
+
+        const latestData = getRetreatFormData(currentItem);
+        setData(latestData);
+        setDefaults(latestData);
+    }, [item?.id, item?.version, setData, setDefaults]);
+
+    function submit(event: SyntheticEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (item) {
+            form.put(actionUrl, {
+                preserveScroll: true,
+            });
+            return;
+        }
+
+        form.post(actionUrl, {
+            preserveScroll: true,
+        });
+    }
+
+    return {
+        form,
+        submit,
+    };
+}

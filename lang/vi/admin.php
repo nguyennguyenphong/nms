@@ -15,6 +15,8 @@ return [
     'validation' => require __DIR__.'/components/validation.php',
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
+    'retreat' => require __DIR__.'/pages/retreat.php',
+    'retreatCategory' => require __DIR__.'/pages/retreatCategory.php',
     'templeEvent' => require __DIR__.'/pages/templeEvent.php',
     'templeEventCategory' => require __DIR__.'/pages/templeEventCategory.php',
 ];

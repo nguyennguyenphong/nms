@@ -4,18 +4,34 @@ namespace App\Modules\Admin\Application\Services\RetreatCategory;
 
 use App\Models\TempleRetreat as TempleRetreatModel;
 use App\Modules\Admin\Application\Contracts\Repositories\RetreatCategoryRepositoryInterface;
+use App\Modules\Admin\Application\Services\Retreat\RetreatService;
 use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class RetreatCategoryService
 {
+    public const STATS_CACHE_KEY = 'retreat_category_stats';
+
     protected RetreatCategoryRepositoryInterface $repository;
 
     public function __construct(RetreatCategoryRepositoryInterface $repository)
     {
         $this->repository = $repository;
+    }
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
     }
 
     /** @return RetreatCategoryEntity[] */
@@ -38,10 +54,14 @@ class RetreatCategoryService
                 is_active: $entity->getIsActive(),
                 created_by: $entity->getCreatedBy(),
                 updated_by: $entity->getUpdatedBy(),
-                slug: $entity->getSlug()
+                slug: $entity->getSlug(),
+                description: $entity->getDescription(),
             );
 
-            return $this->repository->create($entityToSave);
+            $created = $this->repository->create($entityToSave);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
         });
     }
 
@@ -66,10 +86,14 @@ class RetreatCategoryService
                 is_active: $entity->getIsActive(),
                 updated_by: $entity->getUpdatedBy(),
                 slug: $entity->getSlug(),
-                version: $entity->getVersion()
+                version: $entity->getVersion(),
+                description: $entity->getDescription(),
             );
 
-            return $this->repository->update($entityToSave);
+            $updated = $this->repository->update($entityToSave);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $updated;
         });
     }
 
@@ -90,9 +114,16 @@ class RetreatCategoryService
             }
 
             // Cascade soft delete to associated retreats safely
-            TempleRetreatModel::where('retreat_category_id', $entity->getId())->delete();
+            TempleRetreatModel::query()
+                ->where('retreat_category_id', $entity->getId())
+                ->get()
+                ->each(fn (TempleRetreatModel $retreat): ?bool => $retreat->delete());
 
-            return $this->repository->delete($id);
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+            Cache::forget(RetreatService::STATS_CACHE_KEY);
+
+            return $deleted;
         });
     }
 

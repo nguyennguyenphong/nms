@@ -36,11 +36,13 @@ class UpdateRetreatCategoryUseCase
             : $existing->getDisplayOrder();
         $newActive = filter_var($data['is_active'] ?? $existing->getIsActive(), FILTER_VALIDATE_BOOLEAN);
         $newSlug = ! empty($data['slug']) ? Str::slug($data['slug']) : ($existing->getSlug() ?: Str::slug($newName));
+        $newDescription = array_key_exists('description', $data) ? $data['description'] : $existing->getDescription();
 
         $isDirty = trim($existing->getRetreatCategoryName()) !== $newName
             || (int) $existing->getDisplayOrder() !== $newOrder
             || $existing->getIsActive() !== $newActive
-            || (string) $existing->getSlug() !== (string) $newSlug;
+            || (string) $existing->getSlug() !== (string) $newSlug
+            || (string) ($existing->getDescription() ?? '') !== (string) ($newDescription ?? '');
 
         if (! $isDirty) {
             return new UpdateResult($existing, false);
@@ -55,7 +57,8 @@ class UpdateRetreatCategoryUseCase
             is_active: $newActive,
             updated_by: $userId ? (int) $userId : null,
             slug: $newSlug,
-            version: $expectedVersion
+            version: $expectedVersion,
+            description: $newDescription,
         );
 
         $updated = $this->service->update($entity);

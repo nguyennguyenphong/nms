@@ -19,6 +19,7 @@ class RetreatCategory extends Model
     protected $fillable = [
         'slug',
         'retreat_category_name',
+        'description',
         'display_order',
         'is_active',
         'version',

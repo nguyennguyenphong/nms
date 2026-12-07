@@ -31,8 +31,8 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
     {
         /** @var Collection<int, TempleRetreatModel> $models */
         $models = $this->model
-            ->with(self::RELATIONS)
             ->newQuery()
+            ->with(self::RELATIONS)
             ->orderByDesc('updated_at')
             ->get();
 
@@ -269,7 +269,7 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'retreat_name', 'start_time', 'end_time', 'max_participants', 'fee_amount', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by',
+            'id', 'retreat_name', 'slug', 'start_time', 'end_time', 'max_participants', 'fee_amount', 'status', 'created_at', 'updated_at', 'created_by', 'updated_by',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -307,6 +307,30 @@ class RetreatRepositoryImpl implements RetreatRepositoryInterface
             ->where('start_time', '<=', $now)
             ->where('end_time', '>=', $now)
             ->count();
+    }
+
+    public function getStats(): array
+    {
+        $now = now()->toDateTimeString();
+
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = \'published\' THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = \'draft\' THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted,
+                COUNT(CASE WHEN deleted_at IS NULL AND start_time <= ? AND end_time >= ? THEN 1 END) as ongoing
+            ', [$now, $now])
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+            'ongoing' => (int) ($row->ongoing ?? 0),
+        ];
     }
 
     private function mapToEntity(TempleRetreatModel $m): RetreatEntity

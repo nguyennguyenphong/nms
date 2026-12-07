@@ -27,4 +27,9 @@ interface RetreatRepositoryInterface
     public function getTotalHiddenRetreats(): int;
 
     public function getTotalOngoingRetreats(): int;
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, ongoing: int}
+     */
+    public function getStats(): array;
 }

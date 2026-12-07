@@ -30,6 +30,8 @@ class RetreatCategory
 
     private ?string $slug;
 
+    private ?string $description;
+
     private int $version;
 
     public function __construct(
@@ -45,7 +47,8 @@ class RetreatCategory
         ?string $created_name = null,
         ?string $updated_name = null,
         ?string $slug = null,
-        int $version = 1
+        int $version = 1,
+        ?string $description = null,
     ) {
         $this->id = $id;
         $this->retreat_category_name = $retreat_category_name;
@@ -60,6 +63,7 @@ class RetreatCategory
         $this->updated_name = $updated_name;
         $this->slug = $slug;
         $this->version = $version;
+        $this->description = $description;
     }
 
     public static function create(
@@ -68,7 +72,8 @@ class RetreatCategory
         ?bool $is_active,
         ?int $created_by,
         ?int $updated_by,
-        ?string $slug = null
+        ?string $slug = null,
+        ?string $description = null,
     ): self {
         return new self(
             0,
@@ -83,7 +88,8 @@ class RetreatCategory
             null,
             null,
             $slug,
-            1
+            1,
+            $description,
         );
     }
 
@@ -94,7 +100,8 @@ class RetreatCategory
         ?bool $is_active,
         ?int $updated_by,
         ?string $slug = null,
-        int $version = 1
+        int $version = 1,
+        ?string $description = null,
     ): self {
         return new self(
             $id,
@@ -109,7 +116,8 @@ class RetreatCategory
             null,
             null,
             $slug,
-            $version
+            $version,
+            $description,
         );
     }
 
@@ -121,6 +129,11 @@ class RetreatCategory
     public function getRetreatCategoryName(): string
     {
         return $this->retreat_category_name;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
     }
 
     public function getDisplayOrder(): ?int
