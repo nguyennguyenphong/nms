@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - name: Check out full history
         uses: actions/checkout@v6
@@ -66,6 +67,7 @@ jobs:
 
     permissions:
       contents: read
+      pull-requests: read
       security-events: write
       actions: read
 
