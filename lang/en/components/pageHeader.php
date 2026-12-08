@@ -27,6 +27,12 @@ return [
     'templeEventCreateDescription' => 'Fill out the form below to create a new event for the temple. Provide the necessary details, including event name, description, date, time, location, and any other relevant information to ensure the event is properly organized and easily accessible for attendees.',
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
+    'templeGalleryCategoryTitle' => 'Gallery Categories',
+    'templeGalleryCategoryDescription' => 'Manage gallery categories for the temple, supporting up to 3 hierarchy levels, cover images, and display order to keep collections well organized.',
+    'templeGalleryCategoryCreateTitle' => 'Create Gallery Category',
+    'templeGalleryCategoryCreateDescription' => 'Fill out the form below to create a new gallery category for the temple. Select a parent category if applicable, and provide a name, slug, cover image, and display order.',
+    'templeGalleryCategoryDeleteTitle' => 'Delete Gallery Category',
+    'templeGalleryCategoryDeleteDescription' => 'Are you sure you want to delete the gallery category ":name"? Direct child categories will be unlinked to root. Please review related items before confirming.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -38,5 +44,7 @@ return [
         'createNewsCategory' => 'Create News Category',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'galleryCategories' => 'Gallery Categories',
+        'createGalleryCategory' => 'Create Gallery Category',
     ],
 ];

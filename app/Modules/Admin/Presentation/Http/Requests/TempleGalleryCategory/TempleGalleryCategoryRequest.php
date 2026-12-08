@@ -1,158 +1,67 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleGalleryCategory;
 
-use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Support\Str;
+use App\Modules\Admin\Presentation\Http\Requests\Concerns\AbstractCategoryRequest;
 
-class TempleGalleryCategoryRequest extends BaseFormRequest
+class TempleGalleryCategoryRequest extends AbstractCategoryRequest
 {
-    public function authorize(): bool
+    private const IMAGE_MIMES = 'jpeg,jpg,png,webp,gif';
+
+    private const MAX_IMAGE_KB = 5120;
+
+    protected function nameField(): string
     {
-        return true;
+        return 'gallery_category_name';
+    }
+
+    protected function tableName(): string
+    {
+        return 'temple_gallery_categories';
     }
 
     protected function prepareForValidation(): void
     {
-        if ($this->isUpdateRequest()) {
-            $this->updatePrepareForValidation();
+        parent::prepareForValidation();
 
-            return;
-        }
-
-        $this->storePrepareForValidation();
+        $this->normalizeBooleanInputs(['is_active', 'remove_cover_image']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $rules = parent::rules();
+        $rules['parent_id'] = 'nullable|integer|exists:temple_gallery_categories,id';
+        $rules['cover_image'] = $this->hasFile('cover_image')
+            ? 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_IMAGE_KB
+            : 'nullable|string';
+
+        if ($this->isUpdateRequest()) {
+            $rules['remove_cover_image'] = 'nullable|boolean';
+        }
+
+        return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateMessages()
-            : $this->storeMessages();
-    }
-
-    protected function failedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function storePrepareForValidation(): void
-    {
-        if ($this->has('slug')) {
-            $slug = trim((string) $this->input('slug'));
-            $this->merge([
-                'slug' => $slug !== '' ? Str::slug($slug) : null,
-            ]);
-        }
-    }
-
-    private function updatePrepareForValidation(): void
-    {
-        if ($this->has('slug')) {
-            $slug = trim((string) $this->input('slug'));
-            $this->merge([
-                'slug' => $slug !== '' ? Str::slug($slug) : null,
-            ]);
-        }
-
-        $this->merge([
-            'remove_cover_image' => $this->normalizeBooleanInput($this->input('remove_cover_image', false)),
-        ]);
-    }
-
-    private function storeRules(): array
-    {
         return [
-            'parent_id' => 'nullable|integer|exists:temple_gallery_categories,id',
-            'gallery_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
+            ...parent::messages(),
+            'parent_id.integer' => trans('admin.validation.integer'),
+            'parent_id.exists' => trans('admin.validation.exists'),
+            'cover_image.file' => trans('admin.validation.image'),
+            'cover_image.image' => trans('admin.validation.image'),
+            'cover_image.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
+            'cover_image.max' => trans('admin.validation.maxFileSize', ['max' => '5MB']),
+            'cover_image.string' => trans('admin.validation.string'),
+            'remove_cover_image.boolean' => trans('admin.validation.boolean'),
         ];
-    }
-
-    private function updateRules(): array
-    {
-        return [
-            'parent_id' => 'nullable|integer|exists:temple_gallery_categories,id',
-            'gallery_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'cover_image' => $this->hasFile('cover_image') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-            'remove_cover_image' => 'nullable|boolean',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'version' => 'required|integer',
-        ];
-    }
-
-    private function storeMessages(): array
-    {
-        return [
-            'parent_id.exists' => 'Danh mục cha được chọn không tồn tại trong hệ thống.',
-            'gallery_category_name.required' => 'Tên danh mục bộ sưu tập không được để trống.',
-            'gallery_category_name.string' => 'Tên danh mục bộ sưu tập phải là chuỗi ký tự.',
-            'gallery_category_name.min' => 'Tên danh mục bộ sưu tập phải từ 3 ký tự trở lên.',
-            'gallery_category_name.max' => 'Tên danh mục bộ sưu tập không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'description.max' => 'Mô tả không được vượt quá 2000 ký tự.',
-            'cover_image.image' => 'Ảnh bìa danh mục phải là tệp hình ảnh.',
-            'cover_image.mimes' => 'Ảnh bìa danh mục phải có định dạng: jpeg, jpg, png, webp, gif.',
-            'cover_image.max' => 'Dung lượng ảnh bìa danh mục không được vượt quá 5MB.',
-            'is_active.required' => 'Trạng thái hoạt động không được để trống.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
-            'display_order.min' => 'Thứ tự hiển thị phải từ 1 trở lên.',
-            'display_order.max' => 'Thứ tự hiển thị không được vượt quá 9998.',
-        ];
-    }
-
-    private function updateMessages(): array
-    {
-        return [
-            'parent_id.exists' => 'Danh mục cha được chọn không tồn tại trong hệ thống.',
-            'gallery_category_name.required' => 'Tên danh mục bộ sưu tập không được để trống.',
-            'gallery_category_name.string' => 'Tên danh mục bộ sưu tập phải là chuỗi ký tự.',
-            'gallery_category_name.min' => 'Tên danh mục bộ sưu tập phải từ 3 ký tự trở lên.',
-            'gallery_category_name.max' => 'Tên danh mục bộ sưu tập không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'description.max' => 'Mô tả không được vượt quá 2000 ký tự.',
-            'cover_image.image' => 'Ảnh bìa danh mục phải là tệp hình ảnh.',
-            'cover_image.mimes' => 'Ảnh bìa danh mục phải có định dạng: jpeg, jpg, png, webp, gif.',
-            'cover_image.max' => 'Dung lượng ảnh bìa danh mục không được vượt quá 5MB.',
-            'is_active.required' => 'Trạng thái hoạt động không được để trống.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
-            'display_order.min' => 'Thứ tự hiển thị phải từ 1 trở lên.',
-            'display_order.max' => 'Thứ tự hiển thị không được vượt quá 9998.',
-            'version.required' => 'Thiếu thông tin phiên bản dữ liệu (version).',
-            'version.integer' => 'Phiên bản dữ liệu phải là số nguyên.',
-        ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

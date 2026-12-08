@@ -25,6 +25,7 @@ return [
     'required' => 'This field is required.',
     'string' => 'This field must be a string.',
     'min5' => 'This field must be at least :min characters long.',
+    'min3' => 'This field must be at least :min characters long.',
     'max255' => 'This field must not exceed :max characters.',
     'integer' => 'This field must be an integer.',
     'min1' => 'This field must be at least :min.',

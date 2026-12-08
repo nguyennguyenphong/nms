@@ -27,6 +27,12 @@ return [
     'templeEventCreateDescription' => '填写以下表格以为寺庙创建新的活动。提供必要的详细信息，包括活动名称、描述、日期、时间、地点以及任何其他相关信息，以确保活动得到正确组织并便于参与者访问。',
     'deleteEventTitle' => '删除活动',
     'deleteEventDescription' => '从系统中删除不再需要的活动有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选活动的信息，以避免意外删除。对于软删除机制，活动将被标记为已删除，并可以根据授予的权限进行恢复。',
+    'templeGalleryCategoryTitle' => '图库分类',
+    'templeGalleryCategoryDescription' => '管理寺院的图库分类，支持最多3级层级结构、封面图片及显示顺序，帮助有序组织相册内容。',
+    'templeGalleryCategoryCreateTitle' => '创建图库分类',
+    'templeGalleryCategoryCreateDescription' => '填写以下表单以为寺院创建新的图库分类。选择父级分类（如适用），并填写名称、别名、封面图片和显示顺序。',
+    'templeGalleryCategoryDeleteTitle' => '删除图库分类',
+    'templeGalleryCategoryDeleteDescription' => '您确定要删除图库分类":name"吗？直属子分类将转为根分类。请在确认前检查相关信息。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -38,5 +44,7 @@ return [
         'createNewsCategory' => '创建新闻分类',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'galleryCategories' => '图库分类',
+        'createGalleryCategory' => '创建图库分类',
     ],
 ];

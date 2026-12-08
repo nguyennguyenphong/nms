@@ -19,4 +19,5 @@ return [
     'templeEventCategory' => require __DIR__.'/pages/templeEventCategory.php',
     'dharmaVoiceCategory' => require __DIR__.'/pages/dharmaVoiceCategory.php',
     'templeNewsCategory' => require __DIR__.'/pages/templeNewsCategory.php',
+    'templeGalleryCategory' => require __DIR__.'/pages/templeGalleryCategory.php',
 ];

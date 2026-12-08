@@ -59,6 +59,8 @@ return [
         'showNewsCategoryTitle' => 'News Category: :name',
         'mediaTitle' => 'Photo Gallery',
         'galleryCategories' => 'Gallery Categories',
+        'createGalleryCategories' => 'Create Gallery Category',
+        'showGalleryCategoryTitle' => 'Gallery Category: :name',
         'galleryList' => 'Gallery List',
         'galleryCreate' => 'Create Gallery',
         'notificationsTitle' => 'Notifications',
