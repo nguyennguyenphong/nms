@@ -8,7 +8,25 @@ import {
     type LoaderProps as MantineLoaderProps,
 } from '@mantine/core';
 
-import { useTranslation } from '@/shared/i18n';
+const DEFAULT_LOADING_MESSAGES = {
+    vi: 'Đang tải dữ liệu...',
+    en: 'Loading data...',
+    zh: '正在加载数据...',
+} as const;
+
+function getDefaultLoadingMessage(): string {
+    if (typeof document === 'undefined') {
+        return DEFAULT_LOADING_MESSAGES.vi;
+    }
+
+    const locale = document.documentElement.lang.toLowerCase().split(/[-_]/)[0];
+
+    if (locale === 'en' || locale === 'zh' || locale === 'vi') {
+        return DEFAULT_LOADING_MESSAGES[locale];
+    }
+
+    return DEFAULT_LOADING_MESSAGES.vi;
+}
 
 export interface AppLoadingOverlayProps extends MantineLoaderProps {
     visible?: boolean;
@@ -23,13 +41,11 @@ export default function LoadingOverlay({
     message,
     ...props
 }: AppLoadingOverlayProps) {
-    const { t } = useTranslation();
-
     if (!visible) {
         return null;
     }
 
-    const resolvedMessage = message === undefined ? t('feedback.loading') : message;
+    const resolvedMessage = message === undefined ? getDefaultLoadingMessage() : message;
 
     return (
         <Overlay
