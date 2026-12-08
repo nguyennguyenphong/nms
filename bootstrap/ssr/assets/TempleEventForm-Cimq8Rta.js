@@ -1,7 +1,7 @@
 import { ActionIcon, Box, Grid, Group, Image, Input, Popover, Progress, Stack, TagsInput, Text, TextInput } from "@mantine/core";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
 import { a as AppText, n as SelectField, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
-import { i as AppCombobox, n as APP_DROPZONE_PRESETS, r as TinyMCEEditor, t as AppDropzone } from "./AppDropzone-1rwKDjoU.js";
+import { i as AppCombobox, n as APP_DROPZONE_PRESETS, r as TinyMCEEditor, t as AppDropzone } from "./AppDropzone-BrwrnY1p.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
@@ -981,4 +981,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, availabl
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-CWPC2_T5.js.map
+//# sourceMappingURL=TempleEventForm-Cimq8Rta.js.map

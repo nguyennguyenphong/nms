@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { i as DharmaVoiceForm } from "./components-BBpNyOFe.js";
+import { i as DharmaVoiceForm } from "./components-BEgJW3Zu.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -36,4 +36,4 @@ function DharmaVoiceShow({ item, categories, monastics, mediaTypes, statuses, ur
 }
 export { DharmaVoiceShow as default };
 
-//# sourceMappingURL=show-D8mVsqn1.js.map
+//# sourceMappingURL=show-Dawypg55.js.map

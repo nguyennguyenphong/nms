@@ -88,18 +88,12 @@ class DharmaVoiceController extends Controller
 
         return Inertia::render('admin/dharma-voice/index', [
             'voices' => $paginator,
-            'categories' => $this->getCategoryViewModels(),
-            'mediaTypes' => DharmaVoiceMediaType::toSelectOptions(),
-            'statuses' => PublicationStatus::toSelectOptions(),
             'totalVoices' => $stats['total'],
             'totalActive' => $stats['active'],
             'totalHidden' => $stats['hidden'],
             'totalDeletedData' => $stats['deleted'],
             'filters' => [
                 'search' => $filters['search'],
-                'categoryId' => $filters['category_id'],
-                'type' => $filters['type'],
-                'status' => $filters['status'],
                 'sortBy' => $filters['sortBy'],
                 'sortDir' => $filters['sortDir'],
                 'perPage' => $filters['perPage'],

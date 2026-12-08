@@ -20,6 +20,8 @@ export default function DharmaVoiceConfigSection({
 }: DharmaVoiceConfigSectionProps) {
     const { t } = useTranslation();
 
+    const showDuration = form.data.type !== 'text';
+
     return (
         <SectionCard
             title={t('cards.dharmaVoiceConfig')}
@@ -27,7 +29,7 @@ export default function DharmaVoiceConfigSection({
             padding="md"
         >
             <Grid>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                <Grid.Col span={{ base: 12, md: showDuration ? 6 : 12 }}>
                     <SelectField
                         label={t('input.labels.dharmaVoiceStatus')}
                         placeholder={t('input.placeholders.dharmaVoiceStatus')}
@@ -43,21 +45,23 @@ export default function DharmaVoiceConfigSection({
                         }}
                     />
                 </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
-                    <NumberField
-                        label={t('input.labels.duration')}
-                        placeholder={t('input.placeholders.duration')}
-                        min={0}
-                        value={form.data.duration}
-                        error={form.errors.duration}
-                        onChange={(value) => {
-                            form.setData('duration', value === '' ? '' : String(value));
-                            if (form.errors.duration) {
-                                form.clearErrors('duration');
-                            }
-                        }}
-                    />
-                </Grid.Col>
+                {showDuration && (
+                    <Grid.Col span={{ base: 12, md: 6 }}>
+                        <NumberField
+                            label={t('input.labels.duration')}
+                            placeholder={t('input.placeholders.duration')}
+                            min={0}
+                            value={form.data.duration}
+                            error={form.errors.duration}
+                            onChange={(value) => {
+                                form.setData('duration', value === '' ? '' : String(value));
+                                if (form.errors.duration) {
+                                    form.clearErrors('duration');
+                                }
+                            }}
+                        />
+                    </Grid.Col>
+                )}
                 <Grid.Col span={12}>
                     <SwitchField
                         label={t('input.labels.isFeatured')}

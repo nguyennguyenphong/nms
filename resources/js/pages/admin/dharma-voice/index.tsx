@@ -8,11 +8,9 @@ import {
 import { useDharmaVoice } from '@/features/admin/dharma-voice/hooks';
 import type {
     DharmaVoice,
-    DharmaVoiceCategoryOption,
     DharmaVoiceFilters,
     DharmaVoiceUrls,
     PaginatedData,
-    SelectOption,
 } from '@/features/admin/dharma-voice/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
@@ -23,9 +21,6 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DharmaVoiceIndexProps {
     voices: PaginatedData<DharmaVoice>;
-    categories: DharmaVoiceCategoryOption[];
-    mediaTypes: SelectOption[];
-    statuses: SelectOption[];
     totalVoices: number;
     totalActive: number;
     totalHidden: number;
@@ -36,9 +31,6 @@ interface DharmaVoiceIndexProps {
 
 export default function DharmaVoiceIndex({
     voices,
-    categories,
-    mediaTypes,
-    statuses,
     totalVoices,
     totalActive,
     totalHidden,
@@ -86,22 +78,13 @@ export default function DharmaVoiceIndex({
                 <SectionCard padding="md">
                     <DharmaVoiceTable
                         voices={voices}
-                        categories={categories}
-                        mediaTypes={mediaTypes}
-                        statuses={statuses}
                         filters={filters}
                         locale={locale}
                         search={index.search}
-                        categoryId={index.categoryId}
-                        type={index.type}
-                        status={index.status}
                         fetching={index.fetching}
                         hasActiveFilters={index.hasActiveFilters}
                         onSearchChange={index.setSearch}
                         onSearch={index.searchVoices}
-                        onCategoryChange={index.changeCategory}
-                        onTypeChange={index.changeType}
-                        onStatusChange={index.changeStatus}
                         onClearFilters={index.resetFilters}
                         onSortChange={index.changeSort}
                         onPageChange={index.changePage}

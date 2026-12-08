@@ -1,4 +1,4 @@
-import { ActionIcon, Box, FileInput, Grid, Group, Image, Stack, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Box, FileInput, Grid, Group, Image, Stack, Text } from '@mantine/core';
 import type { InertiaFormProps } from '@inertiajs/react';
 import { IconX } from '@tabler/icons-react';
 import { useEffect, useMemo } from 'react';
@@ -52,6 +52,19 @@ export default function DharmaVoiceMediaSection({
         };
     }, [previewUrl]);
 
+    const isMediaBased = form.data.type === 'video' || form.data.type === 'audio';
+    const isTextType = form.data.type === 'text';
+    const acceptedMediaExtensions = isTextType
+        ? '.pdf'
+        : form.data.type === 'video'
+          ? '.mp4,.webm'
+          : '.mp3,.wav,.ogg,.m4a,.aac';
+    const hasStoredMediaFile =
+        typeof form.data.media_url === 'string' &&
+        form.data.media_url.startsWith('storage/') &&
+        !form.data.remove_media_file &&
+        form.data.media_file === null;
+
     return (
         <SectionCard
             title={t('cards.dharmaVoiceMedia')}
@@ -60,7 +73,7 @@ export default function DharmaVoiceMediaSection({
         >
             <Stack gap="md">
                 <Grid>
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                    <Grid.Col span={{ base: 12, md: isMediaBased ? 4 : 12 }}>
                         <SelectField
                             label={t('input.labels.dharmaVoiceType')}
                             placeholder={t('input.placeholders.dharmaVoiceType')}
@@ -69,43 +82,82 @@ export default function DharmaVoiceMediaSection({
                             value={form.data.type}
                             error={form.errors.type}
                             onChange={(value) => {
-                                form.setData('type', value ?? 'video');
+                                const nextType = value ?? 'video';
+                                form.setData('type', nextType);
+                                if (nextType === 'text') {
+                                    form.setData('media_url', '');
+                                    form.setData('media_file', null);
+                                    form.setData('remove_media_file', true);
+                                    form.setData('duration', '');
+                                    form.clearErrors('media_url', 'media_file', 'duration');
+                                }
                                 if (form.errors.type) {
                                     form.clearErrors('type');
                                 }
                             }}
                         />
                     </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 8 }}>
-                        <TextField
-                            label={t('input.labels.mediaUrl')}
-                            placeholder={t('input.placeholders.mediaUrl')}
-                            maxLength={500}
-                            value={form.data.media_url}
-                            error={form.errors.media_url}
-                            onChange={(event) => {
-                                form.setData('media_url', event.currentTarget.value);
-                                if (form.errors.media_url) {
-                                    form.clearErrors('media_url');
-                                }
-                            }}
-                        />
-                    </Grid.Col>
+                    {isMediaBased && (
+                        <Grid.Col span={{ base: 12, md: 8 }}>
+                            <TextField
+                                label={t('input.labels.mediaUrl')}
+                                placeholder={t('input.placeholders.mediaUrl')}
+                                maxLength={500}
+                                value={form.data.media_url}
+                                error={form.errors.media_url}
+                                onChange={(event) => {
+                                    form.setData('media_url', event.currentTarget.value);
+                                    if (form.errors.media_url) {
+                                        form.clearErrors('media_url');
+                                    }
+                                }}
+                            />
+                        </Grid.Col>
+                    )}
                     <Grid.Col span={12}>
                         <FileInput
                             label={t('input.labels.mediaFile')}
+                            placeholder={acceptedMediaExtensions}
                             value={form.data.media_file}
                             error={form.errors.media_file}
-                            accept=".mp3,.wav,.ogg,.m4a,.mp4,.webm,.aac,.pdf"
+                            accept={acceptedMediaExtensions}
                             clearable
                             onChange={(file) => {
                                 form.setData('media_file', file);
-                                form.setData('remove_media_file', file === null && Boolean(form.data.media_url));
+                                form.setData(
+                                    'remove_media_file',
+                                    file === null && Boolean(form.data.media_url),
+                                );
                                 if (form.errors.media_file) {
                                     form.clearErrors('media_file');
                                 }
                             }}
                         />
+                        {hasStoredMediaFile && (
+                            <Group mt="xs" gap="xs" align="center">
+                                <Anchor
+                                    href={resolveExistingUrl(form.data.media_url)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    size="xs"
+                                >
+                                    {form.data.media_url}
+                                </Anchor>
+                                <Tooltip label={t('actions.delete')}>
+                                    <ActionIcon
+                                        size="xs"
+                                        color="red"
+                                        variant="subtle"
+                                        onClick={() => {
+                                            form.setData('media_url', '');
+                                            form.setData('remove_media_file', true);
+                                        }}
+                                    >
+                                        <IconX size={12} />
+                                    </ActionIcon>
+                                </Tooltip>
+                            </Group>
+                        )}
                     </Grid.Col>
                     <Grid.Col span={12}>
                         <AppDropzone
@@ -114,12 +166,16 @@ export default function DharmaVoiceMediaSection({
                             accept={APP_DROPZONE_PRESETS.image.accept}
                             maxSize={APP_DROPZONE_PRESETS.image.maxSize}
                             maxFiles={1}
+                            multiple={false}
+                            showFileList={false}
                             value={thumbnailValue instanceof File ? [thumbnailValue] : []}
                             error={form.errors.thumbnail}
-                            onDrop={(files) => {
+                            onChange={(files) => {
                                 const file = files[0] ?? null;
                                 form.setData('thumbnail', file);
-                                form.setData('remove_thumbnail', false);
+                                if (file) {
+                                    form.setData('remove_thumbnail', false);
+                                }
                                 if (form.errors.thumbnail) {
                                     form.clearErrors('thumbnail');
                                 }

@@ -1,15 +1,15 @@
-import { ActionIcon, Badge, Box, FileInput, Grid, Group, Image, SimpleGrid, Stack, Text } from "@mantine/core";
+import { ActionIcon, Anchor, Badge, Box, FileInput, Grid, Group, Image, SimpleGrid, Stack, Text } from "@mantine/core";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
 import { i as Icon, n as SelectField, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { i as AppCombobox, n as APP_DROPZONE_PRESETS, r as TinyMCEEditor, t as AppDropzone } from "./AppDropzone-1rwKDjoU.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+import { i as AppCombobox, n as APP_DROPZONE_PRESETS, r as TinyMCEEditor, t as AppDropzone } from "./AppDropzone-BrwrnY1p.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { i as AppTooltip } from "./PageHeader-JSF7mLti.js";
-import { router, useForm } from "@inertiajs/react";
+import { Link, router, useForm } from "@inertiajs/react";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
 import { t as StatCard } from "./StatCard-7ViKfPRi.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
@@ -17,6 +17,7 @@ import { t as DataTable } from "./DataTable-DI3b7r_i.js";
 // resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/components/DharmaVoiceConfigSection.tsx
 function DharmaVoiceConfigSection({ form, statuses }) {
 	const { t } = useTranslation();
+	const showDuration = form.data.type !== "text";
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.dharmaVoiceConfig"),
 		description: t("cards.dharmaVoiceConfigDescription"),
@@ -25,7 +26,7 @@ function DharmaVoiceConfigSection({ form, statuses }) {
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 6
+					md: showDuration ? 6 : 12
 				},
 				children: /* @__PURE__ */ jsx(SelectField, {
 					label: t("input.labels.dharmaVoiceStatus"),
@@ -40,7 +41,7 @@ function DharmaVoiceConfigSection({ form, statuses }) {
 					}
 				})
 			}),
-			/* @__PURE__ */ jsx(Grid.Col, {
+			showDuration && /* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
 					md: 6
@@ -97,8 +98,25 @@ function DharmaVoiceInfoSection({ form, categories, monastics }) {
 							form.setData("category_id", value ?? "");
 							if (form.errors.category_id) form.clearErrors("category_id");
 						},
+						autoFocus: true,
 						searchable: true,
 						clearable: true
+					})
+				}),
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: 12,
+					children: /* @__PURE__ */ jsx(TextField, {
+						label: t("input.labels.dharmaVoiceTitle"),
+						placeholder: t("input.placeholders.dharmaVoiceTitle"),
+						required: true,
+						minLength: 5,
+						maxLength: 500,
+						value: form.data.title,
+						error: form.errors.title,
+						onChange: (event) => {
+							form.setData("title", event.currentTarget.value);
+							if (form.errors.title) form.clearErrors("title");
+						}
 					})
 				}),
 				/* @__PURE__ */ jsx(Grid.Col, {
@@ -113,23 +131,6 @@ function DharmaVoiceInfoSection({ form, categories, monastics }) {
 						onChange: (event) => {
 							form.setData("slug", event.currentTarget.value);
 							if (form.errors.slug) form.clearErrors("slug");
-						}
-					})
-				}),
-				/* @__PURE__ */ jsx(Grid.Col, {
-					span: 12,
-					children: /* @__PURE__ */ jsx(TextField, {
-						label: t("input.labels.dharmaVoiceTitle"),
-						placeholder: t("input.placeholders.dharmaVoiceTitle"),
-						required: true,
-						autoFocus: true,
-						minLength: 3,
-						maxLength: 500,
-						value: form.data.title,
-						error: form.errors.title,
-						onChange: (event) => {
-							form.setData("title", event.currentTarget.value);
-							if (form.errors.title) form.clearErrors("title");
 						}
 					})
 				}),
@@ -217,6 +218,9 @@ function DharmaVoiceMediaSection({ form, mediaTypes }) {
 			if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
 		};
 	}, [previewUrl]);
+	const isMediaBased = form.data.type === "video" || form.data.type === "audio";
+	const acceptedMediaExtensions = form.data.type === "text" ? ".pdf" : form.data.type === "video" ? ".mp4,.webm" : ".mp3,.wav,.ogg,.m4a,.aac";
+	const hasStoredMediaFile = typeof form.data.media_url === "string" && form.data.media_url.startsWith("storage/") && !form.data.remove_media_file && form.data.media_file === null;
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.dharmaVoiceMedia"),
 		description: t("cards.dharmaVoiceMediaDescription"),
@@ -227,7 +231,7 @@ function DharmaVoiceMediaSection({ form, mediaTypes }) {
 				/* @__PURE__ */ jsx(Grid.Col, {
 					span: {
 						base: 12,
-						md: 4
+						md: isMediaBased ? 4 : 12
 					},
 					children: /* @__PURE__ */ jsx(SelectField, {
 						label: t("input.labels.dharmaVoiceType"),
@@ -237,12 +241,20 @@ function DharmaVoiceMediaSection({ form, mediaTypes }) {
 						value: form.data.type,
 						error: form.errors.type,
 						onChange: (value) => {
-							form.setData("type", value ?? "video");
+							const nextType = value ?? "video";
+							form.setData("type", nextType);
+							if (nextType === "text") {
+								form.setData("media_url", "");
+								form.setData("media_file", null);
+								form.setData("remove_media_file", true);
+								form.setData("duration", "");
+								form.clearErrors("media_url", "media_file", "duration");
+							}
 							if (form.errors.type) form.clearErrors("type");
 						}
 					})
 				}),
-				/* @__PURE__ */ jsx(Grid.Col, {
+				isMediaBased && /* @__PURE__ */ jsx(Grid.Col, {
 					span: {
 						base: 12,
 						md: 8
@@ -259,20 +271,44 @@ function DharmaVoiceMediaSection({ form, mediaTypes }) {
 						}
 					})
 				}),
-				/* @__PURE__ */ jsx(Grid.Col, {
+				/* @__PURE__ */ jsxs(Grid.Col, {
 					span: 12,
-					children: /* @__PURE__ */ jsx(FileInput, {
+					children: [/* @__PURE__ */ jsx(FileInput, {
 						label: t("input.labels.mediaFile"),
+						placeholder: acceptedMediaExtensions,
 						value: form.data.media_file,
 						error: form.errors.media_file,
-						accept: ".mp3,.wav,.ogg,.m4a,.mp4,.webm,.aac,.pdf",
+						accept: acceptedMediaExtensions,
 						clearable: true,
 						onChange: (file) => {
 							form.setData("media_file", file);
 							form.setData("remove_media_file", file === null && Boolean(form.data.media_url));
 							if (form.errors.media_file) form.clearErrors("media_file");
 						}
-					})
+					}), hasStoredMediaFile && /* @__PURE__ */ jsxs(Group, {
+						mt: "xs",
+						gap: "xs",
+						align: "center",
+						children: [/* @__PURE__ */ jsx(Anchor, {
+							href: resolveExistingUrl(form.data.media_url),
+							target: "_blank",
+							rel: "noopener noreferrer",
+							size: "xs",
+							children: form.data.media_url
+						}), /* @__PURE__ */ jsx(AppTooltip, {
+							label: t("actions.delete"),
+							children: /* @__PURE__ */ jsx(ActionIcon, {
+								size: "xs",
+								color: "red",
+								variant: "subtle",
+								onClick: () => {
+									form.setData("media_url", "");
+									form.setData("remove_media_file", true);
+								},
+								children: /* @__PURE__ */ jsx(IconX, { size: 12 })
+							})
+						})]
+					})]
 				}),
 				/* @__PURE__ */ jsxs(Grid.Col, {
 					span: 12,
@@ -282,12 +318,14 @@ function DharmaVoiceMediaSection({ form, mediaTypes }) {
 						accept: APP_DROPZONE_PRESETS.image.accept,
 						maxSize: APP_DROPZONE_PRESETS.image.maxSize,
 						maxFiles: 1,
+						multiple: false,
+						showFileList: false,
 						value: thumbnailValue instanceof File ? [thumbnailValue] : [],
 						error: form.errors.thumbnail,
-						onDrop: (files) => {
+						onChange: (files) => {
 							const file = files[0] ?? null;
 							form.setData("thumbnail", file);
-							form.setData("remove_thumbnail", false);
+							if (file) form.setData("remove_thumbnail", false);
 							if (form.errors.thumbnail) form.clearErrors("thumbnail");
 						}
 					}), previewUrl && /* @__PURE__ */ jsxs(Group, {
@@ -538,37 +576,22 @@ function buildDharmaVoiceActionUrls(indexUrl, id) {
 function useDharmaVoice({ filters, indexUrl, currentPage }) {
 	const [prevFilters, setPrevFilters] = useState({
 		search: filters.search,
-		categoryId: filters.categoryId,
-		type: filters.type,
-		status: filters.status,
 		perPage: filters.perPage
 	});
 	const [search, setSearch] = useState(filters.search ?? "");
-	const [categoryId, setCategoryId] = useState(filters.categoryId ?? "");
-	const [type, setType] = useState(filters.type ?? "");
-	const [status, setStatus] = useState(filters.status ?? "");
 	const [perPage, setPerPage] = useState(String(filters.perPage));
 	const [fetching, setFetching] = useState(false);
-	if (prevFilters.search !== filters.search || prevFilters.categoryId !== filters.categoryId || prevFilters.type !== filters.type || prevFilters.status !== filters.status || prevFilters.perPage !== filters.perPage) {
+	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.perPage) {
 		setPrevFilters({
 			search: filters.search,
-			categoryId: filters.categoryId,
-			type: filters.type,
-			status: filters.status,
 			perPage: filters.perPage
 		});
 		setSearch(filters.search ?? "");
-		setCategoryId(filters.categoryId ?? "");
-		setType(filters.type ?? "");
-		setStatus(filters.status ?? "");
 		setPerPage(String(filters.perPage));
 	}
 	const visitIndex = useCallback((overrides = {}, replace = false) => {
 		router.get(indexUrl, {
 			search: overrides.search ?? search,
-			categoryId: overrides.categoryId ?? categoryId,
-			type: overrides.type ?? type,
-			status: overrides.status ?? status,
 			sortBy: overrides.sortBy ?? filters.sortBy,
 			sortDir: overrides.sortDir ?? filters.sortDir,
 			perPage: overrides.perPage ?? Number(perPage),
@@ -583,9 +606,6 @@ function useDharmaVoice({ filters, indexUrl, currentPage }) {
 	}, [
 		indexUrl,
 		search,
-		categoryId,
-		type,
-		status,
 		filters.sortBy,
 		filters.sortDir,
 		perPage,
@@ -597,38 +617,11 @@ function useDharmaVoice({ filters, indexUrl, currentPage }) {
 			page: 1
 		}, true);
 	}, [visitIndex, search]);
-	const changeCategory = useCallback((value) => {
-		setCategoryId(value);
-		visitIndex({
-			categoryId: value,
-			page: 1
-		});
-	}, [visitIndex]);
-	const changeType = useCallback((value) => {
-		setType(value);
-		visitIndex({
-			type: value,
-			page: 1
-		});
-	}, [visitIndex]);
-	const changeStatus = useCallback((value) => {
-		setStatus(value);
-		visitIndex({
-			status: value,
-			page: 1
-		});
-	}, [visitIndex]);
 	const resetFilters = useCallback(() => {
 		setSearch("");
-		setCategoryId("");
-		setType("");
-		setStatus("");
 		setPerPage(String(10));
 		visitIndex({
 			search: "",
-			categoryId: "",
-			type: "",
-			status: "",
 			sortBy: DEFAULT_SORT_BY,
 			sortDir: DEFAULT_SORT_DIR,
 			perPage: 10,
@@ -664,16 +657,10 @@ function useDharmaVoice({ filters, indexUrl, currentPage }) {
 	return {
 		search,
 		setSearch,
-		categoryId,
-		type,
-		status,
 		perPage,
 		fetching,
-		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || Boolean(categoryId || filters.categoryId) || Boolean(type || filters.type) || Boolean(status || filters.status) || filters.sortBy !== "updatedAt" || filters.sortDir !== "desc" || Number(perPage) !== 10,
+		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || filters.sortBy !== "updatedAt" || filters.sortDir !== "desc" || Number(perPage) !== 10,
 		searchVoices,
-		changeCategory,
-		changeType,
-		changeStatus,
 		resetFilters,
 		changeSort,
 		changePage,
@@ -696,7 +683,14 @@ function useDharmaVoiceAdditionalColumns({ onEdit, onDelete }) {
 			title: t("dharmaVoice.category"),
 			sortable: false,
 			toggleable: true,
-			render: (voice) => voice.category_name || "—"
+			render: (voice) => voice.category_name && voice.category_url ? /* @__PURE__ */ jsx(Anchor, {
+				component: Link,
+				href: voice.category_url,
+				size: "sm",
+				fw: 500,
+				onClick: (e) => e.stopPropagation(),
+				children: voice.category_name
+			}) : voice.category_name || "—"
 		},
 		{
 			accessor: "monastic_name",
@@ -847,7 +841,7 @@ function useDharmaVoiceColumns({ rowOffset = 0 } = {}) {
 	}], [t, rowOffset]);
 }
 // resources/js/features/admin/dharma-voice/components/DharmaVoiceTable.tsx
-function DharmaVoiceTable({ voices, categories, mediaTypes, statuses, filters, locale, search, categoryId, type, status, fetching, hasActiveFilters, onSearchChange, onSearch, onCategoryChange, onTypeChange, onStatusChange, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
+function DharmaVoiceTable({ voices, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
 	const { t } = useTranslation();
 	const columns = useDharmaVoiceColumns({ rowOffset: (voices.current_page - 1) * voices.per_page });
 	const additionalColumns = useDharmaVoiceAdditionalColumns({
@@ -876,35 +870,6 @@ function DharmaVoiceTable({ voices, categories, mediaTypes, statuses, filters, l
 			onChange: onSearchChange,
 			onSearch
 		},
-		filters: /* @__PURE__ */ jsxs(Fragment, { children: [
-			/* @__PURE__ */ jsx(SelectField, {
-				label: t("dharmaVoice.category"),
-				placeholder: t("dharmaVoice.allCategories"),
-				data: categories.map((category) => ({
-					value: String(category.id),
-					label: category.dharma_category_name
-				})),
-				value: categoryId || null,
-				clearable: true,
-				onChange: (value) => onCategoryChange(value ?? "")
-			}),
-			/* @__PURE__ */ jsx(SelectField, {
-				label: t("dharmaVoice.type"),
-				placeholder: t("dharmaVoice.allTypes"),
-				data: mediaTypes,
-				value: type || null,
-				clearable: true,
-				onChange: (value) => onTypeChange(value ?? "")
-			}),
-			/* @__PURE__ */ jsx(SelectField, {
-				label: t("dharmaVoice.status"),
-				placeholder: t("dharmaVoice.allStatuses"),
-				data: statuses,
-				value: status || null,
-				clearable: true,
-				onChange: (value) => onStatusChange(value ?? "")
-			})
-		] }),
 		hasActiveFilters,
 		clearFiltersLabel: t("actions.resetFilters"),
 		onClearFilters,
@@ -932,4 +897,4 @@ function DharmaVoiceTable({ voices, categories, mediaTypes, statuses, filters, l
 }
 export { DharmaVoiceForm as i, useDharmaVoice as n, DharmaVoiceStats as r, DharmaVoiceTable as t };
 
-//# sourceMappingURL=components-BBpNyOFe.js.map
+//# sourceMappingURL=components-BEgJW3Zu.js.map

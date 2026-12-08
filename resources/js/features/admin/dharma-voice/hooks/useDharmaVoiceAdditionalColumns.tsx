@@ -1,4 +1,5 @@
-import { Badge, Group } from '@mantine/core';
+import { Link } from '@inertiajs/react';
+import { Anchor, Badge, Group } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { DharmaVoice } from '@/features/admin/dharma-voice/types';
@@ -32,7 +33,20 @@ export default function useDharmaVoiceAdditionalColumns({
                 title: t('dharmaVoice.category'),
                 sortable: false,
                 toggleable: true,
-                render: (voice) => voice.category_name || '—',
+                render: (voice) =>
+                    voice.category_name && voice.category_url ? (
+                        <Anchor
+                            component={Link}
+                            href={voice.category_url}
+                            size="sm"
+                            fw={500}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {voice.category_name}
+                        </Anchor>
+                    ) : (
+                        voice.category_name || '—'
+                    ),
             },
             {
                 accessor: 'monastic_name',

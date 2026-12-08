@@ -165,18 +165,38 @@ class DharmaVoiceService
 
     private function hasChanges(DharmaVoiceEntity $existing, DharmaVoiceDTO $dto, ?string $slug): bool
     {
-        return $existing->getCategoryId() !== $dto->categoryId
-            || $existing->getMonasticId() !== $dto->monasticId
-            || (string) $existing->getMonasticName() !== (string) $dto->monasticName
-            || trim($existing->getTitle()) !== $dto->title
-            || (string) $existing->getSlug() !== (string) $slug
-            || (string) $existing->getDescription() !== (string) $dto->description
-            || (string) $existing->getContent() !== (string) $dto->content
-            || $existing->getType() !== $dto->type
-            || (string) $existing->getMediaUrl() !== (string) $dto->mediaUrl
-            || $existing->getDuration() !== $dto->duration
-            || $existing->getIsFeatured() !== $dto->isFeatured
-            || $existing->getStatus() !== $dto->status
-            || (string) $existing->getThumbnail() !== (string) $dto->thumbnail;
+        $currentState = [
+            'category_id' => $existing->getCategoryId(),
+            'monastic_id' => $existing->getMonasticId(),
+            'monastic_name' => (string) $existing->getMonasticName(),
+            'title' => trim($existing->getTitle()),
+            'slug' => (string) $existing->getSlug(),
+            'description' => (string) $existing->getDescription(),
+            'content' => (string) $existing->getContent(),
+            'type' => $existing->getType(),
+            'media_url' => (string) $existing->getMediaUrl(),
+            'duration' => $existing->getDuration(),
+            'is_featured' => $existing->getIsFeatured(),
+            'status' => $existing->getStatus(),
+            'thumbnail' => (string) $existing->getThumbnail(),
+        ];
+
+        $nextState = [
+            'category_id' => $dto->categoryId,
+            'monastic_id' => $dto->monasticId,
+            'monastic_name' => (string) $dto->monasticName,
+            'title' => $dto->title,
+            'slug' => (string) $slug,
+            'description' => (string) $dto->description,
+            'content' => (string) $dto->content,
+            'type' => $dto->type,
+            'media_url' => (string) $dto->mediaUrl,
+            'duration' => $dto->duration,
+            'is_featured' => $dto->isFeatured,
+            'status' => $dto->status,
+            'thumbnail' => (string) $dto->thumbnail,
+        ];
+
+        return $currentState !== $nextState;
     }
 }

@@ -812,12 +812,12 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 		})]
 	}) }, getFileKey(file));
 	return /* @__PURE__ */ jsxs(Stack, {
-		gap: "sm",
+		gap: "4px",
 		className,
 		children: [
 			label && /* @__PURE__ */ jsx(AppText, {
 				size: "sm",
-				fw: 500,
+				fw: 600,
 				children: label
 			}),
 			/* @__PURE__ */ jsx(Dropzone, {
@@ -963,4 +963,4 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 }
 export { AppCombobox as i, APP_DROPZONE_PRESETS as n, TinyMCEEditor as r, AppDropzone as t };
 
-//# sourceMappingURL=AppDropzone-1rwKDjoU.js.map
+//# sourceMappingURL=AppDropzone-BrwrnY1p.js.map

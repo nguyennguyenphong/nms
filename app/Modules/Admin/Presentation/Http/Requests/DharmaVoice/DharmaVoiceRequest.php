@@ -28,6 +28,13 @@ class DharmaVoiceRequest extends BaseFormRequest
             ]);
         }
 
+        if ($this->has('media_url')) {
+            $mediaUrl = trim((string) $this->input('media_url'));
+            $this->merge([
+                'media_url' => $mediaUrl !== '' ? $mediaUrl : null,
+            ]);
+        }
+
         foreach (['has_account', 'is_featured', 'remove_media_file', 'remove_thumbnail'] as $field) {
             if ($this->exists($field)) {
                 $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
@@ -35,15 +42,61 @@ class DharmaVoiceRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $isUpdate = $this->isUpdateRequest();
+        $id = $this->route('id');
+        $mediaType = DharmaVoiceMediaType::tryFrom((string) $this->input('type'));
+        $allowedMimes = $mediaType?->allowedMimesRule() ?? 'mp3,wav,ogg,m4a,mp4,webm,aac,pdf';
+
+        $slugRule = Rule::unique('temple_dharma_voices', 'slug')->whereNull('deleted_at');
+        $categoryRule = Rule::exists('temple_dharma_voice_categories', 'id')->whereNull('deleted_at');
+
+        if ($isUpdate) {
+            $slugRule->ignore($id);
+        } else {
+            $categoryRule->where('is_active', true);
+        }
+
+        $rules = [
+            'category_id' => ['required', 'integer', $categoryRule],
+            'has_account' => 'nullable|boolean',
+            'monastic_id' => 'nullable|integer|exists:monastics,id',
+            'monastic_name' => 'nullable|string|max:255',
+            'title' => 'required|string|min:3|max:500',
+            'slug' => ['nullable', 'string', 'max:255', $slugRule],
+            'description' => 'nullable|string',
+            'content' => 'nullable|string',
+            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
+            'media_source' => 'nullable|string|in:url,upload',
+            'media_url' => 'nullable|string|max:500',
+            'media_file' => ['nullable', 'file', 'mimes:'.$allowedMimes, 'max:102400'],
+            'duration' => 'nullable|integer|min:0',
+            'is_featured' => 'nullable|boolean',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
+            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
+        ];
+
+        if ($isUpdate) {
+            $rules['remove_media_file'] = 'nullable|boolean';
+            $rules['remove_thumbnail'] = 'nullable|boolean';
+            $rules['version'] = 'required|integer|min:1';
+        }
+
+        return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
+        $mediaType = DharmaVoiceMediaType::tryFrom((string) $this->input('type'));
+        $allowedMimes = $mediaType?->allowedMimesRule() ?? 'mp3, wav, ogg, m4a, mp4, webm, aac, pdf';
+
         return [
             'category_id.required' => trans('admin.validation.required'),
             'category_id.exists' => trans('admin.validation.exists'),
@@ -58,7 +111,7 @@ class DharmaVoiceRequest extends BaseFormRequest
             'type.required' => trans('admin.validation.required'),
             'media_url.string' => trans('admin.validation.string'),
             'media_file.file' => trans('admin.validation.required'),
-            'media_file.mimes' => trans('admin.validation.mimes', ['mimes' => 'mp3, wav, ogg, m4a, mp4, webm, aac, pdf']),
+            'media_file.mimes' => trans('admin.validation.mimes', ['mimes' => $allowedMimes]),
             'status.required' => trans('admin.validation.required'),
             'thumbnail.image' => trans('admin.validation.image'),
             'thumbnail.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
@@ -82,75 +135,6 @@ class DharmaVoiceRequest extends BaseFormRequest
                     'message' => $message,
                 ])
         );
-    }
-
-    private function storeRules(): array
-    {
-        return [
-            'category_id' => [
-                'required',
-                'integer',
-                Rule::exists('temple_dharma_voice_categories', 'id')->whereNull('deleted_at'),
-            ],
-            'has_account' => 'nullable|boolean',
-            'monastic_id' => 'nullable|integer|exists:monastics,id',
-            'monastic_name' => 'nullable|string|max:255',
-            'title' => 'required|string|min:3|max:500',
-            'slug' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('temple_dharma_voices', 'slug')->whereNull('deleted_at'),
-            ],
-            'description' => 'nullable|string',
-            'content' => 'nullable|string',
-            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
-            'media_source' => 'nullable|string|in:url,upload',
-            'media_url' => 'nullable|string|max:500',
-            'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
-            'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|boolean',
-            'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-        ];
-    }
-
-    private function updateRules(): array
-    {
-        $id = $this->route('id');
-
-        return [
-            'category_id' => [
-                'required',
-                'integer',
-                Rule::exists('temple_dharma_voice_categories', 'id')->whereNull('deleted_at'),
-            ],
-            'has_account' => 'nullable|boolean',
-            'monastic_id' => 'nullable|integer|exists:monastics,id',
-            'monastic_name' => 'nullable|string|max:255',
-            'title' => 'required|string|min:3|max:500',
-            'slug' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('temple_dharma_voices', 'slug')
-                    ->ignore($id)
-                    ->whereNull('deleted_at'),
-            ],
-            'description' => 'nullable|string',
-            'content' => 'nullable|string',
-            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
-            'media_source' => 'nullable|string|in:url,upload',
-            'media_url' => 'nullable|string|max:500',
-            'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
-            'remove_media_file' => 'nullable|boolean',
-            'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|boolean',
-            'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-            'remove_thumbnail' => 'nullable|boolean',
-            'version' => 'required|integer|min:1',
-        ];
     }
 
     private function isUpdateRequest(): bool

@@ -29,36 +29,21 @@ export default function useDharmaVoice({
 }: UseDharmaVoiceProps) {
     const [prevFilters, setPrevFilters] = useState({
         search: filters.search,
-        categoryId: filters.categoryId,
-        type: filters.type,
-        status: filters.status,
         perPage: filters.perPage,
     });
     const [search, setSearch] = useState(filters.search ?? '');
-    const [categoryId, setCategoryId] = useState(filters.categoryId ?? '');
-    const [type, setType] = useState(filters.type ?? '');
-    const [status, setStatus] = useState(filters.status ?? '');
     const [perPage, setPerPage] = useState(String(filters.perPage));
     const [fetching, setFetching] = useState(false);
 
     if (
         prevFilters.search !== filters.search ||
-        prevFilters.categoryId !== filters.categoryId ||
-        prevFilters.type !== filters.type ||
-        prevFilters.status !== filters.status ||
         prevFilters.perPage !== filters.perPage
     ) {
         setPrevFilters({
             search: filters.search,
-            categoryId: filters.categoryId,
-            type: filters.type,
-            status: filters.status,
             perPage: filters.perPage,
         });
         setSearch(filters.search ?? '');
-        setCategoryId(filters.categoryId ?? '');
-        setType(filters.type ?? '');
-        setStatus(filters.status ?? '');
         setPerPage(String(filters.perPage));
     }
 
@@ -66,9 +51,6 @@ export default function useDharmaVoice({
         (
             overrides: Partial<{
                 search: string;
-                categoryId: string;
-                type: string;
-                status: string;
                 sortBy: DharmaVoiceSortBy;
                 sortDir: DharmaVoiceSortDirection;
                 perPage: number;
@@ -80,9 +62,6 @@ export default function useDharmaVoice({
                 indexUrl,
                 {
                     search: overrides.search ?? search,
-                    categoryId: overrides.categoryId ?? categoryId,
-                    type: overrides.type ?? type,
-                    status: overrides.status ?? status,
                     sortBy: overrides.sortBy ?? filters.sortBy,
                     sortDir: overrides.sortDir ?? filters.sortDir,
                     perPage: overrides.perPage ?? Number(perPage),
@@ -97,59 +76,19 @@ export default function useDharmaVoice({
                 },
             );
         },
-        [
-            indexUrl,
-            search,
-            categoryId,
-            type,
-            status,
-            filters.sortBy,
-            filters.sortDir,
-            perPage,
-            currentPage,
-        ],
+        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
     );
 
     const searchVoices = useCallback(() => {
         visitIndex({ search, page: 1 }, true);
     }, [visitIndex, search]);
 
-    const changeCategory = useCallback(
-        (value: string) => {
-            setCategoryId(value);
-            visitIndex({ categoryId: value, page: 1 });
-        },
-        [visitIndex],
-    );
-
-    const changeType = useCallback(
-        (value: string) => {
-            setType(value);
-            visitIndex({ type: value, page: 1 });
-        },
-        [visitIndex],
-    );
-
-    const changeStatus = useCallback(
-        (value: string) => {
-            setStatus(value);
-            visitIndex({ status: value, page: 1 });
-        },
-        [visitIndex],
-    );
-
     const resetFilters = useCallback(() => {
         setSearch('');
-        setCategoryId('');
-        setType('');
-        setStatus('');
         setPerPage(String(DEFAULT_PER_PAGE));
         visitIndex(
             {
                 search: '',
-                categoryId: '',
-                type: '',
-                status: '',
                 sortBy: DEFAULT_SORT_BY,
                 sortDir: DEFAULT_SORT_DIR,
                 perPage: DEFAULT_PER_PAGE,
@@ -207,9 +146,6 @@ export default function useDharmaVoice({
 
     const hasActiveFilters =
         Boolean(search.trim() || filters.search?.trim()) ||
-        Boolean(categoryId || filters.categoryId) ||
-        Boolean(type || filters.type) ||
-        Boolean(status || filters.status) ||
         filters.sortBy !== DEFAULT_SORT_BY ||
         filters.sortDir !== DEFAULT_SORT_DIR ||
         Number(perPage) !== DEFAULT_PER_PAGE;
@@ -217,16 +153,10 @@ export default function useDharmaVoice({
     return {
         search,
         setSearch,
-        categoryId,
-        type,
-        status,
         perPage,
         fetching,
         hasActiveFilters,
         searchVoices,
-        changeCategory,
-        changeType,
-        changeStatus,
         resetFilters,
         changeSort,
         changePage,

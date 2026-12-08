@@ -45,17 +45,8 @@ class DharmaVoiceMediaHelper
     ): array {
         $data = $request->validated();
 
-        $data['media_url'] = $this->resolveMediaFile(
-            $request,
-            $data,
-            $existingMediaUrl
-        );
-
-        $data['thumbnail'] = $this->resolveThumbnail(
-            $request,
-            $data,
-            $existingThumbnail
-        );
+        $data['media_url'] = $this->resolveMediaFile($request, $data, $existingMediaUrl);
+        $data['thumbnail'] = $this->resolveThumbnail($request, $data, $existingThumbnail);
 
         return $data;
     }
@@ -74,17 +65,25 @@ class DharmaVoiceMediaHelper
                 return $existingMediaUrl;
             }
 
+            $this->deletePublicStorageFile($existingMediaUrl);
             $path = $uploaded->store('dharma-voices/media', 'public');
 
             return self::STORAGE_PREFIX.$path;
         }
 
         if (! empty($data['remove_media_file'])) {
-            return isset($data['media_url']) && is_string($data['media_url']) ? $data['media_url'] : null;
+            $this->deletePublicStorageFile($existingMediaUrl);
+
+            return $this->normalizeNonEmptyString($data['media_url'] ?? null);
         }
 
-        if (! empty($data['media_url']) && is_string($data['media_url'])) {
-            return $data['media_url'];
+        $incomingUrl = $this->normalizeNonEmptyString($data['media_url'] ?? null);
+        if ($incomingUrl !== null) {
+            if ($incomingUrl !== $existingMediaUrl) {
+                $this->deletePublicStorageFile($existingMediaUrl);
+            }
+
+            return $incomingUrl;
         }
 
         return $existingMediaUrl;
@@ -104,12 +103,15 @@ class DharmaVoiceMediaHelper
                 return $existingThumbnail;
             }
 
+            $this->deletePublicStorageFile($existingThumbnail);
             $path = MediaStorage::store($uploaded, 'dharma-voices');
 
             return self::STORAGE_PREFIX.$path;
         }
 
         if (! empty($data['remove_thumbnail'])) {
+            $this->deletePublicStorageFile($existingThumbnail);
+
             return null;
         }
 
@@ -118,17 +120,51 @@ class DharmaVoiceMediaHelper
 
     private function isSameStoredFile(UploadedFile $uploaded, ?string $existingPath): bool
     {
-        if (empty($existingPath) || ! str_starts_with($existingPath, self::STORAGE_PREFIX)) {
+        $cleanPath = $this->extractPublicDiskPath($existingPath);
+        if ($cleanPath === null) {
             return false;
         }
 
-        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $existingPath), '/');
         $diskPath = Storage::disk('public')->path($cleanPath);
 
-        if (! file_exists($diskPath)) {
-            return false;
+        return file_exists($diskPath) && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
+    }
+
+    private function deletePublicStorageFile(?string $path): void
+    {
+        $cleanPath = $this->extractPublicDiskPath($path);
+        if ($cleanPath === null) {
+            return;
         }
 
-        return md5_file($uploaded->getRealPath()) === md5_file($diskPath);
+        $disk = Storage::disk('public');
+        if ($disk->exists($cleanPath)) {
+            $disk->delete($cleanPath);
+        }
+    }
+
+    private function extractPublicDiskPath(?string $path): ?string
+    {
+        if (! is_string($path) || ! str_starts_with($path, self::STORAGE_PREFIX)) {
+            return null;
+        }
+
+        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $path), '/');
+        if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+            return null;
+        }
+
+        return $cleanPath;
+    }
+
+    private function normalizeNonEmptyString(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed !== '' ? $trimmed : null;
     }
 }

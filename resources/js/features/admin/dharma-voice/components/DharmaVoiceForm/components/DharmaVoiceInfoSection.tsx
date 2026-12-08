@@ -53,8 +53,26 @@ export default function DharmaVoiceInfoSection({
                                     form.clearErrors('category_id');
                                 }
                             }}
+                            autoFocus
                             searchable
                             clearable
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={12}>
+                        <TextField
+                            label={t('input.labels.dharmaVoiceTitle')}
+                            placeholder={t('input.placeholders.dharmaVoiceTitle')}
+                            required
+                            minLength={5}
+                            maxLength={500}
+                            value={form.data.title}
+                            error={form.errors.title}
+                            onChange={(event) => {
+                                form.setData('title', event.currentTarget.value);
+                                if (form.errors.title) {
+                                    form.clearErrors('title');
+                                }
+                            }}
                         />
                     </Grid.Col>
                     <Grid.Col span={12}>
@@ -69,24 +87,6 @@ export default function DharmaVoiceInfoSection({
                                 form.setData('slug', event.currentTarget.value);
                                 if (form.errors.slug) {
                                     form.clearErrors('slug');
-                                }
-                            }}
-                        />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
-                        <TextField
-                            label={t('input.labels.dharmaVoiceTitle')}
-                            placeholder={t('input.placeholders.dharmaVoiceTitle')}
-                            required
-                            autoFocus
-                            minLength={3}
-                            maxLength={500}
-                            value={form.data.title}
-                            error={form.errors.title}
-                            onChange={(event) => {
-                                form.setData('title', event.currentTarget.value);
-                                if (form.errors.title) {
-                                    form.clearErrors('title');
                                 }
                             }}
                         />

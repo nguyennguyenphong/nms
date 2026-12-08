@@ -27,6 +27,25 @@ enum DharmaVoiceMediaType: string
     }
 
     /**
+     * Allowed upload file extensions for this media type.
+     *
+     * @return list<string>
+     */
+    public function allowedExtensions(): array
+    {
+        return match ($this) {
+            self::VIDEO => ['mp4', 'webm'],
+            self::AUDIO => ['mp3', 'wav', 'ogg', 'm4a', 'aac'],
+            self::TEXT => ['pdf'],
+        };
+    }
+
+    public function allowedMimesRule(): string
+    {
+        return implode(',', $this->allowedExtensions());
+    }
+
+    /**
      * @return array{value: string, label: string}
      */
     public function toOption(): array

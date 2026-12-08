@@ -218,9 +218,9 @@ function AppDropzone({
     );
 
     return (
-        <Stack gap="sm" className={className}>
+        <Stack gap="4px" className={className}>
             {label && (
-                <AppText size="sm" fw={500}>
+                <AppText size="sm" fw={600}>
                     {label}
                 </AppText>
             )}

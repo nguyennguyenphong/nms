@@ -11,34 +11,22 @@ import {
 } from '@/features/admin/dharma-voice/hooks';
 import type {
     DharmaVoice,
-    DharmaVoiceCategoryOption,
     DharmaVoiceFilters,
     DharmaVoiceSortDirection,
     PaginatedData,
-    SelectOption,
 } from '@/features/admin/dharma-voice/types';
 import { useTranslation } from '@/shared/i18n';
 import DataTable from '@/shared/ui/data-display/DataTable';
-import SelectField from '@/shared/ui/forms/SelectField';
 
 interface DharmaVoiceTableProps {
     voices: PaginatedData<DharmaVoice>;
-    categories: DharmaVoiceCategoryOption[];
-    mediaTypes: SelectOption[];
-    statuses: SelectOption[];
     filters: DharmaVoiceFilters;
     locale: string;
     search: string;
-    categoryId: string;
-    type: string;
-    status: string;
     fetching: boolean;
     hasActiveFilters: boolean;
     onSearchChange: (value: string) => void;
     onSearch: () => void;
-    onCategoryChange: (value: string) => void;
-    onTypeChange: (value: string) => void;
-    onStatusChange: (value: string) => void;
     onClearFilters: () => void;
     onSortChange: (sortBy: string, direction: DharmaVoiceSortDirection) => void;
     onPageChange: (page: number) => void;
@@ -49,22 +37,13 @@ interface DharmaVoiceTableProps {
 
 export default function DharmaVoiceTable({
     voices,
-    categories,
-    mediaTypes,
-    statuses,
     filters,
     locale,
     search,
-    categoryId,
-    type,
-    status,
     fetching,
     hasActiveFilters,
     onSearchChange,
     onSearch,
-    onCategoryChange,
-    onTypeChange,
-    onStatusChange,
     onClearFilters,
     onSortChange,
     onPageChange,
@@ -101,37 +80,6 @@ export default function DharmaVoiceTable({
                 onChange: onSearchChange,
                 onSearch,
             }}
-            filters={
-                <>
-                    <SelectField
-                        label={t('dharmaVoice.category')}
-                        placeholder={t('dharmaVoice.allCategories')}
-                        data={categories.map((category) => ({
-                            value: String(category.id),
-                            label: category.dharma_category_name,
-                        }))}
-                        value={categoryId || null}
-                        clearable
-                        onChange={(value) => onCategoryChange(value ?? '')}
-                    />
-                    <SelectField
-                        label={t('dharmaVoice.type')}
-                        placeholder={t('dharmaVoice.allTypes')}
-                        data={mediaTypes}
-                        value={type || null}
-                        clearable
-                        onChange={(value) => onTypeChange(value ?? '')}
-                    />
-                    <SelectField
-                        label={t('dharmaVoice.status')}
-                        placeholder={t('dharmaVoice.allStatuses')}
-                        data={statuses}
-                        value={status || null}
-                        clearable
-                        onChange={(value) => onStatusChange(value ?? '')}
-                    />
-                </>
-            }
             hasActiveFilters={hasActiveFilters}
             clearFiltersLabel={t('actions.resetFilters')}
             onClearFilters={onClearFilters}

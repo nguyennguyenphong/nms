@@ -22,9 +22,6 @@ export type DharmaVoiceSortDirection = 'asc' | 'desc';
 
 export interface DharmaVoiceFilters {
     search: string | null;
-    categoryId: string | null;
-    type: string | null;
-    status: string | null;
     sortBy: DharmaVoiceSortBy;
     sortDir: DharmaVoiceSortDirection;
     perPage: number;
@@ -68,6 +65,7 @@ export interface DharmaVoice {
     creator_name: string | null;
     updater_name: string | null;
     category_name: string | null;
+    category_url: string | null;
 }
 
 export interface PaginatedData<T> {

@@ -1,12 +1,12 @@
 import { router, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
-import { n as useDharmaVoice, r as DharmaVoiceStats, t as DharmaVoiceTable } from "./components-BBpNyOFe.js";
+import { n as useDharmaVoice, r as DharmaVoiceStats, t as DharmaVoiceTable } from "./components-BEgJW3Zu.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 import { i as Icon, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/dharma-voice/index.tsx
-function DharmaVoiceIndex({ voices, categories, mediaTypes, statuses, totalVoices, totalActive, totalHidden, totalDeletedData, filters, urls }) {
+function DharmaVoiceIndex({ voices, totalVoices, totalActive, totalHidden, totalDeletedData, filters, urls }) {
 	const { t } = useTranslation();
 	const { locale } = usePage().props;
 	const index = useDharmaVoice({
@@ -44,22 +44,13 @@ function DharmaVoiceIndex({ voices, categories, mediaTypes, statuses, totalVoice
 					padding: "md",
 					children: /* @__PURE__ */ jsx(DharmaVoiceTable, {
 						voices,
-						categories,
-						mediaTypes,
-						statuses,
 						filters,
 						locale,
 						search: index.search,
-						categoryId: index.categoryId,
-						type: index.type,
-						status: index.status,
 						fetching: index.fetching,
 						hasActiveFilters: index.hasActiveFilters,
 						onSearchChange: index.setSearch,
 						onSearch: index.searchVoices,
-						onCategoryChange: index.changeCategory,
-						onTypeChange: index.changeType,
-						onStatusChange: index.changeStatus,
 						onClearFilters: index.resetFilters,
 						onSortChange: index.changeSort,
 						onPageChange: index.changePage,
@@ -74,4 +65,4 @@ function DharmaVoiceIndex({ voices, categories, mediaTypes, statuses, totalVoice
 }
 export { DharmaVoiceIndex as default };
 
-//# sourceMappingURL=dharma-voice-DCqXmEyu.js.map
+//# sourceMappingURL=dharma-voice-BO_DLrPT.js.map

@@ -176,11 +176,20 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
 
     public function getStats(): array
     {
+        $row = $this->model->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'published' THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND status != 'published' THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ")
+            ->first();
+
         return [
-            'total' => $this->getTotalVoices(),
-            'active' => $this->model->query()->where('status', 'published')->count(),
-            'hidden' => $this->getTotalHiddenData(),
-            'deleted' => $this->getTotalDeletedData(),
+            'total' => (int) ($row?->total ?? 0),
+            'active' => (int) ($row?->active ?? 0),
+            'hidden' => (int) ($row?->hidden ?? 0),
+            'deleted' => (int) ($row?->deleted ?? 0),
         ];
     }
 
