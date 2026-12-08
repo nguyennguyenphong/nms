@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 import type { FormEvent } from 'react';
 
@@ -23,10 +22,12 @@ export default function DonationForm({
     indexUrl,
     actionUrl,
     deleteUrl,
+    exportPdfUrl,
 }: DonationFormProps) {
     const { t } = useTranslation();
-    const defaultFundId = funds[0]?.value ?? '';
-    const { form, submitForm, isUpdate } = useDonationForm(item, defaultFundId);
+    const activeFund = funds.find((fund) => fund.is_active);
+    const defaultFundId = activeFund ? String(activeFund.id) : '';
+    const { form, submitForm } = useDonationForm(item, defaultFundId);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -61,17 +62,19 @@ export default function DonationForm({
                 />
 
                 <AppActions
-                    back={{ href: indexUrl, label: t('actions.back') }}
-                    save={{
-                        label: isUpdate ? t('actions.update') : t('actions.create'),
-                        loading: form.processing,
-                        disabled: form.processing,
-                    }}
-                    delete={{
-                        show: isUpdate && Boolean(deleteUrl),
-                        label: t('actions.delete'),
-                        onClick: () => deleteUrl && router.visit(deleteUrl),
-                    }}
+                    back={{ href: indexUrl, label: t('actions.backToList') }}
+                    save={{ loading: form.processing, label: t('actions.save') }}
+                    delete={
+                        item && deleteUrl
+                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
+                            : false
+                    }
+                    exportPdf={
+                        item && exportPdfUrl
+                            ? { show: true, href: exportPdfUrl, label: t('donation.exportPdf') }
+                            : false
+                    }
+                    scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>
         </form>

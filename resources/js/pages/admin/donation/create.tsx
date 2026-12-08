@@ -3,6 +3,7 @@ import { Stack } from '@mantine/core';
 import DonationForm from '@/features/admin/donation/components/DonationForm/DonationForm';
 import type {
     BuddhistSelectOption,
+    DonationFundOption,
     DonationUrls,
     SelectOption,
 } from '@/features/admin/donation/types';
@@ -11,7 +12,7 @@ import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationCreateProps {
-    funds: SelectOption[];
+    funds: DonationFundOption[];
     buddhists: BuddhistSelectOption[];
     events: SelectOption[];
     charityActivities: SelectOption[];

@@ -5,7 +5,7 @@ import type {
     SelectOption,
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
-import SelectField from '@/shared/ui/forms/SelectField';
+import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -39,7 +39,7 @@ export default function DonationAssociationSection({
         >
             <Stack gap="md">
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
-                    <SelectField
+                    <AppCombobox
                         label={t('donation.relatedEvent')}
                         placeholder={t('donation.relatedEventPlaceholder')}
                         data={events}
@@ -52,7 +52,7 @@ export default function DonationAssociationSection({
                         searchable
                     />
 
-                    <SelectField
+                    <AppCombobox
                         label={t('donation.charityActivity')}
                         placeholder={t('donation.charityActivityPlaceholder')}
                         data={charityActivities}
@@ -67,12 +67,13 @@ export default function DonationAssociationSection({
                 </SimpleGrid>
 
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
-                    <SelectField
+                    <AppCombobox
                         label={t('donation.status')}
                         data={statuses}
                         value={data.status || null}
                         error={errors.status}
                         onChange={(value) => onChange('status', value ?? 'pending')}
+                        searchable
                     />
 
                     <TextField

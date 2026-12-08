@@ -31,6 +31,9 @@ export function getDonationFormData(
 export function serializeDonationFormData(
     data: DonationFormData,
 ): Record<string, unknown> {
+    const isNonMonetary =
+        data.payment_method === 'in_kind' || data.payment_method === 'other';
+
     return {
         fund_id: data.fund_id ? Number(data.fund_id) : null,
         buddhist_id: data.buddhist_id ? Number(data.buddhist_id) : null,
@@ -38,7 +41,12 @@ export function serializeDonationFormData(
         donor_phone: data.donor_phone.trim() || null,
         donor_email: data.donor_email.trim() || null,
         is_anonymous: Boolean(data.is_anonymous),
-        amount: data.amount === '' ? null : Number(data.amount),
+        amount:
+            data.amount === ''
+                ? isNonMonetary
+                    ? 0
+                    : null
+                : Number(data.amount),
         currency: data.currency || 'VND',
         payment_method: data.payment_method || 'cash',
         payment_reference: data.payment_reference.trim() || null,

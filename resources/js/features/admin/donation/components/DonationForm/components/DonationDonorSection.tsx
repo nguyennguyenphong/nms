@@ -5,8 +5,8 @@ import type {
     DonationFormData,
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
+import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import SwitchField from '@/shared/ui/forms/SwitchField';
-import SelectField from '@/shared/ui/forms/SelectField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
@@ -55,7 +55,7 @@ export default function DonationDonorSection({
         >
             <Stack gap="md">
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
-                    <SelectField
+                    <AppCombobox
                         label={t('donation.buddhist')}
                         placeholder={t('donation.buddhistPlaceholder')}
                         data={buddhists}

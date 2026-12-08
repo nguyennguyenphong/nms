@@ -10,5 +10,11 @@ enum DonationPaymentMethod: string
     case VNPAY = 'vnpay';
     case ZALOPAY = 'zalopay';
     case CARD = 'card';
+    case IN_KIND = 'in_kind';
     case OTHER = 'other';
+
+    public function isNonMonetary(): bool
+    {
+        return $this === self::IN_KIND || $this === self::OTHER;
+    }
 }

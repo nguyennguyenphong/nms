@@ -42,4 +42,5 @@ return [
     'min2' => 'Trường này phải có ít nhất :min ký tự.',
     'numeric' => 'Trường này phải là một số hợp lệ.',
     'minAmount1000' => 'Số tiền tối thiểu là 1.000 VNĐ.',
+    'min0' => 'Giá trị phải lớn hơn hoặc bằng :min.',
 ];

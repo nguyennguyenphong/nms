@@ -4,18 +4,17 @@ import DonationForm from '@/features/admin/donation/components/DonationForm/Dona
 import type {
     BuddhistSelectOption,
     Donation,
+    DonationFundOption,
     DonationUrls,
     SelectOption,
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import AppButton from '@/shared/ui/actions/AppButton';
-import { Icon } from '@/shared/ui/icons/Icon';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationShowProps {
     item: Donation;
-    funds: SelectOption[];
+    funds: DonationFundOption[];
     buddhists: BuddhistSelectOption[];
     events: SelectOption[];
     charityActivities: SelectOption[];
@@ -51,20 +50,6 @@ export default function DonationShow({
                         { label: t('pageHeader.breadcrumbs.donations'), href: urls.index },
                         { label: item.donor_name },
                     ]}
-                    actions={
-                        urls.exportPdf ? (
-                            <AppButton
-                                component="a"
-                                href={urls.exportPdf}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                variant="default"
-                                leftSection={<Icon name="fileText" size={17} />}
-                            >
-                                {t('donation.exportPdf')}
-                            </AppButton>
-                        ) : undefined
-                    }
                 />
 
                 <DonationForm

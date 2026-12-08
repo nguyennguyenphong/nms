@@ -68,15 +68,6 @@ export default function DonationIndex({
                     ]}
                     actions={
                         <Group gap="xs">
-                            {urls.editTemplate && (
-                                <AppButton
-                                    variant="default"
-                                    onClick={() => router.visit(urls.editTemplate!)}
-                                    leftSection={<Icon name="fileText" size={17} />}
-                                >
-                                    {t('donation.editTemplate')}
-                                </AppButton>
-                            )}
                             <AppButton
                                 onClick={() => router.visit(urls.create)}
                                 leftSection={<Icon name="plus" size={17} />}

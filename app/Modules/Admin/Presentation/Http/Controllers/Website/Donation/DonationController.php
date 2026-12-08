@@ -331,21 +331,31 @@ class DonationController extends Controller
     }
 
     /**
-     * @return array<string, array<int, array{value: string, label: string}>>
+     * @return array<string, mixed>
      */
     private function getFormOptions(): array
     {
         return [
             ...$this->getFilterOptions(),
+            'funds' => DonationFund::query()
+                ->orderBy('display_order', 'asc')
+                ->get(['id', 'fund_name', 'is_active'])
+                ->map(static fn (DonationFund $f): array => [
+                    'id' => (int) $f->id,
+                    'fund_name' => (string) $f->fund_name,
+                    'is_active' => (bool) $f->is_active,
+                ])
+                ->all(),
             'buddhists' => Buddhist::query()
+                ->with('user:id,phone,email')
                 ->orderBy('full_name', 'asc')
-                ->get(['id', 'full_name', 'dharma_name', 'phone', 'email'])
+                ->get(['id', 'user_id', 'full_name', 'dharma_name'])
                 ->map(static fn (Buddhist $b): array => [
                     'value' => (string) $b->id,
                     'label' => trim($b->full_name.($b->dharma_name ? ' ('.$b->dharma_name.')' : '')),
                     'name' => (string) $b->full_name,
-                    'phone' => (string) ($b->phone ?? ''),
-                    'email' => (string) ($b->email ?? ''),
+                    'phone' => (string) ($b->user?->phone ?? ''),
+                    'email' => (string) ($b->user?->email ?? ''),
                 ])
                 ->all(),
             'events' => TempleEvent::query()

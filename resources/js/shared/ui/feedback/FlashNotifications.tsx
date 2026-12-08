@@ -17,7 +17,7 @@ export default function FlashNotifications() {
     const { flash } = usePage<AdminSharedProps>().props;
     const { t } = useTranslation();
 
-    const lastFlash = useRef<string | null>(null);
+    const lastFlash = useRef<AdminSharedProps['flash'] | null>(null);
 
     const successTitle = t('notifications.success');
     const warningTitle = t('notifications.warning');
@@ -26,18 +26,16 @@ export default function FlashNotifications() {
     const defaultTitle = t('notifications.default');
 
     useEffect(() => {
-        if (!flash.type || !flash.message) {
+        if (!flash?.type || !flash?.message) {
             lastFlash.current = null;
             return;
         }
 
-        const flashKey = `${flash.type}:${flash.message}`;
-
-        if (lastFlash.current === flashKey) {
+        if (lastFlash.current === flash) {
             return;
         }
 
-        lastFlash.current = flashKey;
+        lastFlash.current = flash;
 
         const title =
             flash.type === 'success'
@@ -56,12 +54,13 @@ export default function FlashNotifications() {
             color: notificationColors[flash.type] ?? 'blue',
         });
     }, [
-        flash.type,
-        flash.message,
+        flash,
         successTitle,
         warningTitle,
         errorTitle,
         infoTitle,
         defaultTitle,
     ]);
+
+    return null;
 }

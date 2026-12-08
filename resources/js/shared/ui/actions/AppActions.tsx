@@ -25,6 +25,7 @@ export interface AppActionsProps {
     back?: boolean | AppActionItemConfig;
     save?: boolean | AppActionItemConfig;
     delete?: boolean | AppActionItemConfig;
+    exportPdf?: boolean | AppActionItemConfig;
     reference?: boolean | AppActionItemConfig;
     scrollTop?: boolean | AppActionItemConfig;
     scrollTopLabel?: string;
@@ -54,6 +55,7 @@ export default function AppActions({
     back,
     save,
     delete: deleteAction,
+    exportPdf,
     reference,
     scrollTop,
     position = 'fixed',
@@ -66,6 +68,7 @@ export default function AppActions({
     const backConfig = normalizeAction(back, true);
     const saveConfig = normalizeAction(save, true);
     const deleteConfig = normalizeAction(deleteAction, false);
+    const exportPdfConfig = normalizeAction(exportPdf, false);
     const referenceConfig = normalizeAction(reference, false);
     const scrollTopConfig = normalizeAction(scrollTop, true);
 
@@ -73,6 +76,7 @@ export default function AppActions({
         backConfig.show ||
         saveConfig.show ||
         deleteConfig.show ||
+        exportPdfConfig.show ||
         referenceConfig.show ||
         scrollTopConfig.show ||
         Boolean(extraLeftActions) ||
@@ -171,6 +175,32 @@ export default function AppActions({
                             onClick={() => handleNavigateOrClick(deleteConfig)}
                         >
                             {deleteConfig.label}
+                        </AppButton>
+                    )}
+
+                    {exportPdfConfig.show && (
+                        <AppButton
+                            type={exportPdfConfig.type ?? 'button'}
+                            variant={exportPdfConfig.variant ?? 'light'}
+                            color={exportPdfConfig.color ?? 'teal'}
+                            disabled={exportPdfConfig.disabled}
+                            loading={exportPdfConfig.loading}
+                            leftSection={<Icon name="fileText" size={16} />}
+                            onClick={() => {
+                                if (exportPdfConfig.onClick) {
+                                    exportPdfConfig.onClick();
+                                    return;
+                                }
+                                if (exportPdfConfig.href) {
+                                    window.open(
+                                        exportPdfConfig.href,
+                                        '_blank',
+                                        'noopener,noreferrer',
+                                    );
+                                }
+                            }}
+                        >
+                            {exportPdfConfig.label}
                         </AppButton>
                     )}
 

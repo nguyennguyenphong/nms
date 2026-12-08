@@ -2,10 +2,11 @@ import { NumberInput, SimpleGrid, Stack } from '@mantine/core';
 
 import type {
     DonationFormData,
+    DonationFundOption,
     SelectOption,
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
-import SelectField from '@/shared/ui/forms/SelectField';
+import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -13,7 +14,7 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 interface DonationTransactionSectionProps {
     data: DonationFormData;
     errors: Partial<Record<keyof DonationFormData, string>>;
-    funds: SelectOption[];
+    funds: DonationFundOption[];
     paymentMethods: SelectOption[];
     onChange: <K extends keyof DonationFormData>(
         key: K,
@@ -29,6 +30,8 @@ export default function DonationTransactionSection({
     onChange,
 }: DonationTransactionSectionProps) {
     const { t } = useTranslation();
+    const isNonMonetary =
+        data.payment_method === 'in_kind' || data.payment_method === 'other';
 
     return (
         <SectionCard
@@ -37,22 +40,48 @@ export default function DonationTransactionSection({
         >
             <Stack gap="md">
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
-                    <SelectField
+                    <AppCombobox
                         label={t('donation.fund')}
                         placeholder={t('donation.fundPlaceholder')}
                         required
-                        data={funds}
+                        data={funds.map((fund) => ({
+                            value: String(fund.id),
+                            label: fund.fund_name,
+                            disabled: !fund.is_active,
+                        }))}
                         value={data.fund_id || null}
                         error={errors.fund_id}
                         onChange={(value) => onChange('fund_id', value ?? '')}
                         searchable
+                        clearable
                     />
 
+                    <AppCombobox
+                        label={t('donation.paymentMethod')}
+                        data={paymentMethods}
+                        value={data.payment_method || null}
+                        error={errors.payment_method}
+                        onChange={(value) =>
+                            onChange('payment_method', value ?? 'cash')
+                        }
+                        searchable
+                    />
+                </SimpleGrid>
+
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
                     <NumberInput
-                        label={t('donation.amount')}
-                        placeholder={t('donation.amountPlaceholder')}
-                        required
-                        min={1000}
+                        label={
+                            isNonMonetary
+                                ? t('donation.estimatedValue')
+                                : t('donation.amount')
+                        }
+                        placeholder={
+                            isNonMonetary
+                                ? t('donation.estimatedValuePlaceholder')
+                                : t('donation.amountPlaceholder')
+                        }
+                        required={!isNonMonetary}
+                        min={isNonMonetary ? 0 : 1000}
                         step={10000}
                         thousandSeparator=","
                         value={data.amount === '' ? '' : Number(data.amount)}
@@ -64,22 +93,19 @@ export default function DonationTransactionSection({
                             )
                         }
                     />
-                </SimpleGrid>
-
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'flex-start' }}>
-                    <SelectField
-                        label={t('donation.paymentMethod')}
-                        data={paymentMethods}
-                        value={data.payment_method || null}
-                        error={errors.payment_method}
-                        onChange={(value) =>
-                            onChange('payment_method', value ?? 'cash')
-                        }
-                    />
 
                     <TextField
-                        label={t('donation.paymentReference')}
-                        placeholder={t('donation.paymentReferencePlaceholder')}
+                        label={
+                            isNonMonetary
+                                ? t('donation.inKindItem')
+                                : t('donation.paymentReference')
+                        }
+                        placeholder={
+                            isNonMonetary
+                                ? t('donation.inKindItemPlaceholder')
+                                : t('donation.paymentReferencePlaceholder')
+                        }
+                        required={isNonMonetary && Number(data.amount || 0) <= 0}
                         value={data.payment_reference}
                         error={errors.payment_reference}
                         onChange={(e) =>

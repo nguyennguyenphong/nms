@@ -96,7 +96,9 @@ class DonationViewModel implements JsonSerializable
             'donor_email' => $this->donor_email,
             'is_anonymous' => (bool) $this->is_anonymous,
             'amount' => $this->amount,
-            'amount_formatted' => number_format((float) ($this->amount ?? 0), 0, ',', '.').' VNĐ',
+            'amount_formatted' => (float) ($this->amount ?? 0) > 0
+                ? number_format((float) $this->amount, 0, ',', '.').' VNĐ'
+                : ($this->payment_reference ?: trans('admin.donation.inKindBadge')),
             'currency' => $this->currency ?? 'VND',
             'payment_method' => $this->payment_method,
             'payment_method_label' => match ($this->payment_method) {
@@ -106,6 +108,7 @@ class DonationViewModel implements JsonSerializable
                 'vnpay' => 'VNPay',
                 'zalopay' => 'ZaloPay',
                 'card' => 'Thẻ thanh toán',
+                'in_kind' => 'Hiện vật / Phẩm vật',
                 default => ucfirst((string) $this->payment_method),
             },
             'payment_reference' => $this->payment_reference,

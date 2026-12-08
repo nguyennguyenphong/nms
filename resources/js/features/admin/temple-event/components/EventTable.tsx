@@ -9,10 +9,7 @@ import type {
 } from '@/features/admin/temple-event/types';
 import DataTable from '@/shared/ui/data-display/DataTable';
 import { useTranslation } from '@/shared/i18n';
-import {
-    PER_PAGE_OPTIONS,
-    QUERY_TO_SORT_ACCESSOR,
-} from '@/features/admin/temple-event/constants';
+import { QUERY_TO_SORT_ACCESSOR } from '@/features/admin/temple-event/constants';
 import { useEventColumns, useEventAdditionalColumns } from '@/features/admin/temple-event/hooks';
 
 interface EventTableProps {

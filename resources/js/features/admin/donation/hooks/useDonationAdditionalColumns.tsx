@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import { ActionIcon, Group, Tooltip } from '@mantine/core';
 
-import { getDonationStatusBadgeColor } from '@/features/admin/donation/constants';
 import type { Donation } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
@@ -31,7 +30,9 @@ export function useDonationAdditionalColumns(
             toggleable: true,
             render: (record) => (
                 <AppText size="sm" fw={600}>
-                    {`${numberFormat.format(record.amount)} ${record.currency}`}
+                    {record.amount > 0
+                        ? `${numberFormat.format(record.amount)} ${record.currency}`
+                        : record.payment_reference || t('donation.inKindBadge')}
                 </AppText>
             ),
         },
@@ -55,10 +56,12 @@ export function useDonationAdditionalColumns(
             toggleable: true,
             render: (record) => (
                 <StatusBadge
-                    color={getDonationStatusBadgeColor(record.status)}
-                    label={t(
-                        `donation.statusOptions.${record.status}` as Parameters<typeof t>[0],
-                    )}
+                    status={record.status}
+                    labels={{
+                        [record.status]: t(
+                            `donation.statusOptions.${record.status}` as Parameters<typeof t>[0],
+                        ),
+                    }}
                 />
             ),
         },
@@ -105,22 +108,7 @@ export function useDonationAdditionalColumns(
                                 onClick={() => router.visit(record.detail_url!)}
                                 aria-label={t('actions.edit')}
                             >
-                                <Icon name="edit" size={16} />
-                            </ActionIcon>
-                        </Tooltip>
-                    )}
-                    {record.export_pdf_url && (
-                        <Tooltip label={t('donation.exportPdf')}>
-                            <ActionIcon
-                                component="a"
-                                href={record.export_pdf_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                variant="subtle"
-                                color="teal"
-                                aria-label={t('donation.exportPdf')}
-                            >
-                                <Icon name="fileText" size={16} />
+                                <Icon name="pencil" size={16} />
                             </ActionIcon>
                         </Tooltip>
                     )}

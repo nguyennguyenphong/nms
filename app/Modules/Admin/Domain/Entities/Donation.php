@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Carbon\Carbon;
@@ -167,14 +168,19 @@ class Donation
             throw new BusinessException('Họ tên người cúng dường không được để trống và phải từ 2 ký tự trở lên');
         }
 
-        // Amount is strictly required (min 1,000 VND)
-        if ($amount === null || $amount < 1000) {
-            throw new BusinessException('Số tiền cúng dường tối thiểu là 1.000 VNĐ');
-        }
-
         // Default to cash if payment method is omitted
         if (empty($payment_method)) {
             $payment_method = 'cash';
+        }
+
+        $isNonMonetary = DonationPaymentMethod::tryFrom($payment_method)?->isNonMonetary() ?? false;
+
+        if ($isNonMonetary) {
+            if ($amount === null || $amount < 0) {
+                throw new BusinessException('Giá trị quy đổi không được nhỏ hơn 0');
+            }
+        } elseif ($amount === null || $amount < 1000) {
+            throw new BusinessException('Số tiền cúng dường tối thiểu là 1.000 VNĐ');
         }
 
         // Default to pending if status is omitted

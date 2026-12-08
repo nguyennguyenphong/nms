@@ -42,4 +42,5 @@ return [
     'min2' => 'This field must be at least :min characters long.',
     'numeric' => 'This field must be a valid number.',
     'minAmount1000' => 'The minimum amount is 1,000 VND.',
+    'min0' => 'This field must be at least :min.',
 ];

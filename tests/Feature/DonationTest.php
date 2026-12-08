@@ -89,6 +89,31 @@ test('store action creates a new donation and records activity log', function ()
     expect($logExists)->toBeTrue();
 });
 
+test('store action supports in-kind donations without monetary amount when item description is provided', function () {
+    $invalid = $this->post(route('admin.donation.store'), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Hiện Vật',
+        'payment_method' => 'in_kind',
+        'amount' => 0,
+    ]);
+    $invalid->assertSessionHasErrors('payment_reference');
+
+    $valid = $this->post(route('admin.donation.store'), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Hiện Vật',
+        'payment_method' => 'in_kind',
+        'amount' => 0,
+        'payment_reference' => '100 kg gạo và 20 thùng nước suối',
+        'status' => 'confirmed',
+    ]);
+
+    $donation = Donation::where('donor_name', 'Phật Tử Hiện Vật')->first();
+    expect($donation)->not->toBeNull();
+    expect($donation->amount)->toBe(0.0);
+    expect($donation->payment_method)->toBe('in_kind');
+    $valid->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
+});
+
 test('store action fails when fund_id is missing or non-existent', function () {
     $response = $this->post(route('admin.donation.store'), [
         'donor_name' => 'Nguyễn Không Quỹ',

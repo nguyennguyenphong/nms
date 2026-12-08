@@ -503,6 +503,7 @@ export interface AdminTranslations {
         min2: string;
         numeric: string;
         minAmount1000: string;
+        min0: string;
     };
     dashboard: {
         userRegistrationTitle: string;
@@ -765,6 +766,12 @@ export interface AdminTranslations {
         fundPlaceholder: string;
         amount: string;
         amountPlaceholder: string;
+        estimatedValue: string;
+        estimatedValuePlaceholder: string;
+        estimatedValueHint: string;
+        inKindItem: string;
+        inKindItemPlaceholder: string;
+        inKindBadge: string;
         currency: string;
         paymentMethod: string;
         paymentReference: string;
@@ -826,6 +833,7 @@ export interface AdminTranslations {
             vnpay: string;
             zalopay: string;
             card: string;
+            in_kind: string;
             other: string;
         };
     };

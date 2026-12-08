@@ -25,6 +25,10 @@ class DonationRequest extends BaseFormRequest
     protected function prepareForValidation(): void
     {
         $this->normalizeBooleanInputs(['is_anonymous', 'receipt_issued']);
+
+        if ($this->isNonMonetaryMethod() && ($this->input('amount') === null || $this->input('amount') === '')) {
+            $this->merge(['amount' => 0]);
+        }
     }
 
     /**
@@ -34,9 +38,12 @@ class DonationRequest extends BaseFormRequest
      */
     public function rules(): array
     {
+        $isNonMonetary = $this->isNonMonetaryMethod();
+        $hasPositiveAmount = is_numeric($this->input('amount')) && (float) $this->input('amount') > 0;
+
         $rules = [
             'donor_name' => 'required|string|min:2|max:255',
-            'amount' => 'required|numeric|min:1000',
+            'amount' => $isNonMonetary ? 'nullable|numeric|min:0' : 'required|numeric|min:1000',
             'fund_id' => 'required|integer|exists:donation_funds,id',
             'buddhist_id' => 'nullable|integer|exists:buddhists,id',
             'donor_phone' => 'nullable|string|max:20',
@@ -44,7 +51,11 @@ class DonationRequest extends BaseFormRequest
             'is_anonymous' => 'nullable|boolean',
             'currency' => 'nullable|string|max:10',
             'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
-            'payment_reference' => 'nullable|string|max:100',
+            'payment_reference' => [
+                $isNonMonetary && ! $hasPositiveAmount ? 'required' : 'nullable',
+                'string',
+                'max:255',
+            ],
             'dedication_note' => 'nullable|string|max:2000',
             'related_event_id' => 'nullable|integer|exists:temple_events,id',
             'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
@@ -74,7 +85,9 @@ class DonationRequest extends BaseFormRequest
             'donor_name.max' => trans('admin.validation.max255', ['max' => 255]),
             'amount.required' => trans('admin.validation.required'),
             'amount.numeric' => trans('admin.validation.numeric'),
-            'amount.min' => trans('admin.validation.minAmount1000'),
+            'amount.min' => $this->isNonMonetaryMethod()
+                ? trans('admin.validation.min0', ['min' => 0])
+                : trans('admin.validation.minAmount1000'),
             'fund_id.required' => trans('admin.validation.required'),
             'fund_id.integer' => trans('admin.validation.integer'),
             'fund_id.exists' => trans('admin.validation.exists'),
@@ -82,6 +95,8 @@ class DonationRequest extends BaseFormRequest
             'buddhist_id.exists' => trans('admin.validation.exists'),
             'donor_email.email' => trans('admin.validation.email'),
             'donor_phone.max' => trans('admin.validation.max20', ['max' => 20]),
+            'payment_reference.required' => trans('admin.validation.required'),
+            'payment_reference.max' => trans('admin.validation.max255', ['max' => 255]),
             'related_event_id.exists' => trans('admin.validation.exists'),
             'charity_activity_id.exists' => trans('admin.validation.exists'),
             'version.required' => trans('admin.validation.required'),
@@ -106,6 +121,13 @@ class DonationRequest extends BaseFormRequest
                     'message' => $message,
                 ])
         );
+    }
+
+    private function isNonMonetaryMethod(): bool
+    {
+        $method = DonationPaymentMethod::tryFrom((string) $this->input('payment_method', 'cash'));
+
+        return $method?->isNonMonetary() ?? false;
     }
 
     private function isUpdateRequest(): bool

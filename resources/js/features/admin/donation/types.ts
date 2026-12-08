@@ -34,6 +34,7 @@ export type DonationPaymentMethod =
     | 'vnpay'
     | 'zalopay'
     | 'card'
+    | 'in_kind'
     | 'other';
 
 export interface DonationFilters {
@@ -58,6 +59,12 @@ export interface DonationStats {
 export interface SelectOption {
     value: string;
     label: string;
+}
+
+export interface DonationFundOption {
+    id: number;
+    fund_name: string;
+    is_active: boolean;
 }
 
 export interface BuddhistSelectOption extends SelectOption {
@@ -157,7 +164,7 @@ export interface DonationFormData {
 
 export interface DonationFormProps {
     item?: Donation;
-    funds: SelectOption[];
+    funds: DonationFundOption[];
     buddhists: BuddhistSelectOption[];
     events: SelectOption[];
     charityActivities: SelectOption[];
