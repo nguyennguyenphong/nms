@@ -43,4 +43,10 @@ return [
     'eventScheduleDescription' => 'Cung cấp lịch trình và chi tiết địa điểm cho sự kiện, bao gồm ngày bắt đầu và kết thúc, thời gian và bất kỳ thông tin liên quan nào khác. Điều này sẽ giúp người tham dự lên kế hoạch tham gia và đảm bảo họ có thông tin cần thiết để tham dự sự kiện thành công.',
     'seoTitle' => 'Tối ưu hóa SEO',
     'seoDescription' => 'Tối ưu hóa cho các công cụ tìm kiếm bằng cách cung cấp các từ khóa liên quan, mô tả meta và các thông tin liên quan đến SEO khác. Điều này sẽ giúp cải thiện khả năng hiển thị của sự kiện trong kết quả tìm kiếm.',
+    'donationFundFormTitle' => 'Thông tin quỹ thiện nguyện',
+    'donationFundFormDescription' => 'Nhập tên quỹ, thứ tự hiển thị, đường dẫn tĩnh và mô tả chi tiết.',
+    'donationFundScheduleTitle' => 'Tài chính & Thời gian triển khai',
+    'donationFundScheduleDescription' => 'Thiết lập mục tiêu gây quỹ, số tiền đã tiếp nhận và thời gian áp dụng.',
+    'donationFundSettingsTitle' => 'Cấu hình hiển thị',
+    'donationFundSettingsDescription' => 'Thiết lập trạng thái kích hoạt hiển thị quỹ trên hệ thống.',
 ];

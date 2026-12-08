@@ -43,4 +43,10 @@ return [
     'eventScheduleDescription' => 'Provide the schedule and location details for the event, including start and end dates, times, and any other relevant information. This will help attendees plan their participation and ensure they have the necessary information to attend the event successfully.',
     'seoTitle' => 'SEO Optimization',
     'seoDescription' => 'Optimize the event for search engines by providing relevant keywords, meta descriptions, and other SEO-related information. This will help improve the event\'s visibility in search engine results and attract more attendees to the event.',
+    'donationFundFormTitle' => 'Donation Fund Information',
+    'donationFundFormDescription' => 'Provide the fund name, display order, slug, and description.',
+    'donationFundScheduleTitle' => 'Financials & Schedule',
+    'donationFundScheduleDescription' => 'Configure fundraising goal, raised amount, and active date range.',
+    'donationFundSettingsTitle' => 'Visibility Settings',
+    'donationFundSettingsDescription' => 'Control whether this fund is active and visible on the platform.',
 ];

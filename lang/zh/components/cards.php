@@ -43,4 +43,10 @@ return [
     'eventScheduleDescription' => '提供活动的时间表和地点详情，包括开始和结束日期、时间以及其他相关信息。这将帮助参与者规划他们的参与，并确保他们拥有必要的信息以成功参加活动。',
     'seoTitle' => 'SEO优化',
     'seoDescription' => '通过提供相关的关键字、元描述和其他与SEO相关的信息来优化活动的搜索引擎排名。这将有助于提高活动在搜索引擎结果中的可见性，并吸引更多参与者参加活动。',
+    'donationFundFormTitle' => '功德基金信息',
+    'donationFundFormDescription' => '填写基金名称、显示顺序、别名和详细说明。',
+    'donationFundScheduleTitle' => '财务与时间设置',
+    'donationFundScheduleDescription' => '设置筹款目标、已筹金额及有效时间范围。',
+    'donationFundSettingsTitle' => '显示设置',
+    'donationFundSettingsDescription' => '控制此基金是否在系统中启用并显示。',
 ];

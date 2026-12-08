@@ -67,6 +67,12 @@ export interface AdminTranslations {
         eventScheduleDescription: string;
         seoTitle: string;
         seoDescription: string;
+        donationFundFormTitle: string;
+        donationFundFormDescription: string;
+        donationFundScheduleTitle: string;
+        donationFundScheduleDescription: string;
+        donationFundSettingsTitle: string;
+        donationFundSettingsDescription: string;
     };
     errors: {
         "401": {
@@ -126,6 +132,9 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            donationFundName: string;
+            goalAmount: string;
+            raisedAmount: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -179,10 +188,14 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            donationFundName: string;
+            goalAmount: string;
+            raisedAmount: string;
             displayOrder: string;
             slug: string;
             description: string;
             active: string;
+            endDate: string;
             eventStatus: string;
             maxParticipants: string;
             contactPerson: string;
@@ -193,7 +206,6 @@ export interface AdminTranslations {
             eventType: string;
             content: string;
             startDate: string;
-            endDate: string;
             location: string;
             mapLatitude: string;
             mapLongitude: string;
@@ -205,6 +217,8 @@ export interface AdminTranslations {
         };
         helptexts: {
             active: string;
+            goalAmount: string;
+            endDate: string;
             slug: string;
             thumbnailEvent: string;
             bannerEvent: string;
@@ -424,6 +438,13 @@ export interface AdminTranslations {
         templeEventCreateDescription: string;
         deleteEventTitle: string;
         deleteEventDescription: string;
+        donationFundTitle: string;
+        donationFundDescription: string;
+        donationFundCreateTitle: string;
+        donationFundCreateDescription: string;
+        donationFundDetailDescription: string;
+        donationFundDeleteTitle: string;
+        donationFundDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -432,6 +453,8 @@ export interface AdminTranslations {
             createDharmaVoiceCategory: string;
             templeEvent: string;
             createTempleEvent: string;
+            donationFunds: string;
+            createDonationFund: string;
         };
     };
     stats: {
@@ -668,5 +691,63 @@ export interface AdminTranslations {
         deletedCount: string;
         dharmaVoiceCategoryDeleteEmpty: string;
         dharmaVoiceCategoryDeleteVoices: string;
+    };
+    donationFund: {
+        pageTitle: string;
+        pageDescription: string;
+        breadcrumb: string;
+        createTitle: string;
+        createDescription: string;
+        createBreadcrumb: string;
+        detailDescription: string;
+        deleteTitle: string;
+        deleteDescription: string;
+        deleteDonationsTitle: string;
+        deleteDonationsEmpty: string;
+        index: string;
+        fundName: string;
+        fundNamePlaceholder: string;
+        slug: string;
+        description: string;
+        descriptionPlaceholder: string;
+        goalAmount: string;
+        goalAmountPlaceholder: string;
+        goalAmountHint: string;
+        raisedAmount: string;
+        raisedAmountPlaceholder: string;
+        startDate: string;
+        startDatePlaceholder: string;
+        endDate: string;
+        endDatePlaceholder: string;
+        endDateHint: string;
+        displayOrder: string;
+        status: string;
+        statusActive: string;
+        statusHidden: string;
+        unlimited: string;
+        ongoing: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalFunds: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        formInfoTitle: string;
+        formInfoDescription: string;
+        formScheduleTitle: string;
+        formScheduleDescription: string;
+        formSettingsTitle: string;
+        formSettingsDescription: string;
+        isActive: string;
+        isActiveHint: string;
     };
 }
