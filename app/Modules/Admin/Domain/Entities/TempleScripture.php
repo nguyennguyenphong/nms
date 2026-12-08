@@ -121,7 +121,7 @@ class TempleScripture
 
     private static function validateBusinessLogic(string $title): void
     {
-        if (strlen(trim($title)) < 2) {
+        if (mb_strlen(trim($title)) < 2) {
             throw new BusinessException('Tiêu đề kinh sách quá ngắn (tối thiểu 2 ký tự)');
         }
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleScripture as TempleScriptureModel;
@@ -8,24 +10,25 @@ use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterface
 {
-    protected TempleScriptureModel $model;
+    private const RELATIONS = ['category', 'creator', 'updater'];
 
-    public function __construct(TempleScriptureModel $model)
-    {
-        $this->model = $model;
-    }
+    public function __construct(
+        protected TempleScriptureModel $model,
+    ) {}
 
     public function getAll(): array
     {
         return $this->model->query()
-            ->with(['category', 'creator', 'updater'])
-            ->orderBy('id', 'desc')
+            ->with(self::RELATIONS)
+            ->orderByDesc('id')
             ->get()
-            ->map(fn (TempleScriptureModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleScriptureModel $m): TempleScriptureEntity => $this->mapToEntity($m))
             ->all();
     }
 
@@ -58,14 +61,15 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         }
 
         $model = $this->model->create($data);
+        $model->loadMissing(self::RELATIONS);
 
-        return $this->mapToEntity($model->load(['category', 'creator', 'updater']));
+        return $this->mapToEntity($model);
     }
 
     public function findById(int $id): TempleScriptureEntity
     {
         $model = $this->model->query()
-            ->with(['category', 'creator', 'updater'])
+            ->with(self::RELATIONS)
             ->where('id', $id)
             ->first();
 
@@ -90,9 +94,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         $expectedVersion = $entity->getVersion();
 
         if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.'
-            );
+            throw new ConcurrencyException(trans('admin.messages.concurrency'));
         }
 
         $model->fill([
@@ -115,7 +117,7 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             'version' => $dbVersion + 1,
         ]);
         $model->save();
-        $model->loadMissing(['category', 'creator', 'updater']);
+        $model->loadMissing(self::RELATIONS);
 
         return $this->mapToEntity($model);
     }
@@ -132,31 +134,63 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
 
     public function getPaginated(array $filters): LengthAwarePaginator
     {
-        $query = $this->model->query()->with(['category', 'creator', 'updater']);
+        $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $search = '%'.$filters['search'].'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', $search)
-                    ->orWhere('author', 'like', $search)
-                    ->orWhere('translator', 'like', $search);
-            });
+            $this->applySearchFilter($query, trim((string) $filters['search']));
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
-        $allowedSorts = ['id', 'title', 'author', 'download_count', 'view_count', 'is_featured', 'is_public', 'created_at'];
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortDir);
-        } else {
-            $query->orderBy('id', 'desc');
-        }
+        $allowedSorts = [
+            'id',
+            'title',
+            'slug',
+            'author',
+            'translator',
+            'download_count',
+            'view_count',
+            'is_featured',
+            'is_public',
+            'is_downloaded',
+            'created_at',
+            'updated_at',
+        ];
 
-        $perPage = $filters['per_page'] ?? 10;
+        $query->orderBy(
+            in_array($sortBy, $allowedSorts, true) ? $sortBy : 'updated_at',
+            $sortDir
+        );
 
-        return $query->paginate($perPage)
-            ->through(fn (TempleScriptureModel $m) => $this->mapToEntity($m));
+        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
+        $page = max(1, (int) ($filters['page'] ?? 1));
+
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (TempleScriptureModel $m): TempleScriptureEntity => $this->mapToEntity($m));
+    }
+
+    public function getStats(): array
+    {
+        $row = $this->model->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_public = true THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_public = false THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted,
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL THEN download_count ELSE 0 END), 0) as total_downloads,
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL THEN view_count ELSE 0 END), 0) as total_views
+            ')
+            ->first();
+
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'active' => (int) ($row?->active ?? 0),
+            'hidden' => (int) ($row?->hidden ?? 0),
+            'deleted' => (int) ($row?->deleted ?? 0),
+            'totalDownloads' => (int) ($row?->total_downloads ?? 0),
+            'totalViews' => (int) ($row?->total_views ?? 0),
+        ];
     }
 
     public function getTotalScriptures(): int
@@ -184,6 +218,62 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         return (int) ($this->model->query()->sum('view_count') ?? 0);
     }
 
+    private function applySearchFilter(Builder $query, string $rawSearch): void
+    {
+        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], Str::lower($rawSearch));
+        $search = '%'.$escapedSearch.'%';
+
+        $query->where(function (Builder $q) use ($search, $rawSearch): void {
+            if (is_numeric($rawSearch)) {
+                $q->where('id', (int) $rawSearch);
+            } else {
+                $q->whereRaw('1 = 0');
+            }
+
+            $q->orWhereRaw('LOWER(title) LIKE ?', [$search])
+                ->orWhereRaw("LOWER(COALESCE(slug, '')) LIKE ?", [$search])
+                ->orWhereRaw("LOWER(COALESCE(author, '')) LIKE ?", [$search])
+                ->orWhereRaw("LOWER(COALESCE(translator, '')) LIKE ?", [$search])
+                ->orWhereRaw("LOWER(COALESCE(summary, '')) LIKE ?", [$search]);
+
+            $this->applyPublicStatusSearch($q, $rawSearch);
+            $q->orWhereHas('category', fn (Builder $relQuery) => $relQuery->whereRaw('LOWER(scripture_category_name) LIKE ?', [$search]));
+            $this->applyDateSearch($q, $rawSearch);
+        });
+    }
+
+    private function applyPublicStatusSearch(Builder $query, string $rawSearch): void
+    {
+        $normalized = Str::lower($rawSearch);
+        $ascii = Str::ascii($normalized);
+
+        if (str_contains($normalized, 'công khai') || str_contains($ascii, 'cong khai') || str_contains($ascii, 'public') || str_contains($ascii, 'active')) {
+            $query->orWhere('is_public', true);
+
+            return;
+        }
+
+        if (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'hidden') || str_contains($ascii, 'private')) {
+            $query->orWhere('is_public', false);
+        }
+    }
+
+    private function applyDateSearch(Builder $query, string $rawSearch): void
+    {
+        $formatted = match (true) {
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            default => null,
+        };
+
+        if ($formatted !== null) {
+            $pattern = '%'.$formatted.'%';
+            $query->orWhereRaw('CAST(created_at AS TEXT) LIKE ?', [$pattern])
+                ->orWhereRaw('CAST(updated_at AS TEXT) LIKE ?', [$pattern]);
+        }
+    }
+
     private function mapToEntity(TempleScriptureModel $m): TempleScriptureEntity
     {
         return new TempleScriptureEntity(
@@ -202,9 +292,9 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             cover_image: $m->cover_image,
             download_count: $m->download_count,
             view_count: $m->view_count,
-            is_featured: $m->is_featured,
-            is_public: $m->is_public,
-            is_downloaded: $m->is_downloaded,
+            is_featured: (bool) $m->is_featured,
+            is_public: (bool) $m->is_public,
+            is_downloaded: (bool) $m->is_downloaded,
             version: (int) ($m->version ?? 1),
             deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
             created_at: $m->created_at ? Carbon::parse($m->created_at) : null,

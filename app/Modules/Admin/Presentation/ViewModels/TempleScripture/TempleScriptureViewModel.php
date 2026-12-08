@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleScripture;
 
+use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use Carbon\CarbonInterface;
 use JsonSerializable;
 
@@ -28,8 +31,8 @@ class TempleScriptureViewModel implements JsonSerializable
         public readonly bool $is_downloaded,
         public readonly int $version,
         public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
+        public readonly ?string $created_at,
+        public readonly ?string $updated_at,
         public readonly ?int $created_by,
         public readonly ?int $updated_by,
         public readonly ?string $created_name,
@@ -37,7 +40,7 @@ class TempleScriptureViewModel implements JsonSerializable
         public readonly ?string $category_name,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleScriptureEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
@@ -70,14 +73,19 @@ class TempleScriptureViewModel implements JsonSerializable
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $createdFormatted = $this->created_at ? formatDatetime($this->created_at) : null;
+        $updatedFormatted = $this->updated_at ? formatDatetime($this->updated_at) : null;
+
         return [
-            'id' => $this->id,
             'id' => $this->id,
             'category_id' => $this->category_id,
             'category_name' => $this->category_name,
-            'category_id' => $this->category_id,
+            'category_url' => $this->category_id ? route('admin.temple-scripture-category.detail', $this->category_id) : null,
             'title' => $this->title,
             'slug' => $this->slug,
             'author' => $this->author,
@@ -92,27 +100,25 @@ class TempleScriptureViewModel implements JsonSerializable
             'download_count' => $this->download_count,
             'view_count' => $this->view_count,
             'is_featured' => $this->is_featured,
-            'is_featured_badge' => $this->is_featured ? 'primary' : 'secondary',
             'is_public' => $this->is_public,
             'is_downloaded' => $this->is_downloaded,
-            'is_public_label' => $this->is_public ? 'Công khai' : 'Ẩn',
-            'is_public_badge' => $this->is_public ? 'success' : 'danger',
             'version' => $this->version,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'creator_name' => $this->created_name,
+            'updater_name' => $this->updated_name,
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
             'detail_url' => $this->id ? route('admin.temple-scripture.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-scripture.delete', $this->id) : null,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();
