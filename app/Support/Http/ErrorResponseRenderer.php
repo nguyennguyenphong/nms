@@ -48,13 +48,6 @@ class ErrorResponseRenderer
 
         $this->hydrateLocaleAndTranslations($request);
 
-        if ($status === 429 && $request->headers->has('X-Inertia')) {
-            return back()->with('toast', [
-                'type' => 'warning',
-                'message' => __('admin.validation.rateLimited'),
-            ]);
-        }
-
         $isAdmin = $this->isAdminRequest($request);
         $isAuthenticated = $request->user('admin') !== null || $request->user() !== null;
 

@@ -1,35 +1,33 @@
 import { Stack } from "@mantine/core";
-import { t as CategoryForm } from "./CategoryForm-zyQ9jA0C.js";
+import { t as CategoryForm } from "./CategoryForm-KiwXmO7l.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/temple-event-category/show.tsx
-function EventCategoryShow({ item, urls }) {
+// resources/js/pages/admin/temple-event-category/create.tsx
+function EventCategoryCreate({ urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.sidebar.showEventCategoryTitle", { name: item.event_category_name }),
+		title: t("layout.sidebar.createEventCategories"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.templeEventCategoryTitle", { name: item.event_category_name }),
-				description: t("pageHeader.templeEventCategoryDescription"),
+				title: t("pageHeader.templeEventCategoryCreateTitle"),
+				description: t("pageHeader.templeEventCategoryCreateDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.eventCategories"),
 						href: urls.index
 					},
-					{ label: item.event_category_name }
+					{ label: t("pageHeader.breadcrumbs.createEventCategory") }
 				]
 			}), /* @__PURE__ */ jsx(CategoryForm, {
-				item,
 				indexUrl: urls.index,
-				actionUrl: urls.update,
-				deleteUrl: urls.deleteConfirmation
+				actionUrl: urls.store
 			})]
 		})
 	});
 }
-export { EventCategoryShow as default };
+export { EventCategoryCreate as default };
 
-//# sourceMappingURL=show-CIgYMdcz.js.map
+//# sourceMappingURL=create-BaHVPScn.js.map

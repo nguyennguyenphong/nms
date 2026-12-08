@@ -127,14 +127,24 @@ function InertiaLoadingProvider({ children }) {
 			if (initialDocumentLoaded && activeVisits === 0) setLoading(false);
 			setActiveButtonId(null);
 		});
+		const handleBeforeUnload = () => {
+			setLoading(true);
+		};
+		const handlePageShow = () => {
+			if (activeVisits === 0) setLoading(false);
+		};
 		document.addEventListener("click", handleClick, true);
 		document.addEventListener("submit", handleSubmit, true);
+		window.addEventListener("beforeunload", handleBeforeUnload);
+		window.addEventListener("pageshow", handlePageShow);
 		if (!initialDocumentLoaded) window.addEventListener("load", handleDocumentLoad, { once: true });
 		return () => {
 			removeStartListener();
 			removeFinishListener();
 			document.removeEventListener("click", handleClick, true);
 			document.removeEventListener("submit", handleSubmit, true);
+			window.removeEventListener("beforeunload", handleBeforeUnload);
+			window.removeEventListener("pageshow", handlePageShow);
 			window.removeEventListener("load", handleDocumentLoad);
 		};
 	}, []);
@@ -164,14 +174,18 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-Di2L-HGw.js"),
 	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-BLQJuqYZ.js"),
 	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-DgGtlAwA.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-CDxnW1rd.js"),
+	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-DXj7sc8i.js"),
+	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-B8bWWJbE.js"),
+	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-KsIVG0Mf.js"),
+	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-eYsJBQdA.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-6t6xR4rX.js"),
 	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-C_nGvY_V.js"),
 	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BEV0E5b9.js"),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-B3Rh2CRs.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-BqEoQyCq.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-m6yktn-U.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-BaHVPScn.js"),
 	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-DUyutJyg.js"),
 	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-YZblE827.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-CIgYMdcz.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-DB55OfKb.js"),
 	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-Dn1sEClU.js"),
 	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CzSXvll9.js"),
 	"./pages/errors/not-found.tsx": () => import("./assets/not-found-D4lK86XP.js"),

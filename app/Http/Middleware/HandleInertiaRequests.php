@@ -52,6 +52,7 @@ class HandleInertiaRequests extends Middleware
                 'inertia' => in_array($routeName, [
                     'admin.dashboard.index',
                     'admin.temple-event-category.index',
+                    'admin.dharma-voice-category.index',
                 ], true),
             ];
         };

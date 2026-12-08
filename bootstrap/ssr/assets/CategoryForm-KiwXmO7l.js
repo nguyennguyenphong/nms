@@ -1,15 +1,12 @@
-import { Grid, Stack, Switch } from "@mantine/core";
+import { Grid, Stack } from "@mantine/core";
 import { o as useCategoryForm } from "./hooks-CMSJD_C_.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
-// resources/js/shared/ui/forms/SwitchField.tsx
-function SwitchField(props) {
-	return /* @__PURE__ */ jsx(Switch, { ...props });
-}
+import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/temple-event-category/components/CategoryForm.tsx
 function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
 	const { t } = useTranslation();
@@ -134,4 +131,4 @@ function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
 }
 export { CategoryForm as t };
 
-//# sourceMappingURL=CategoryForm-zyQ9jA0C.js.map
+//# sourceMappingURL=CategoryForm-KiwXmO7l.js.map

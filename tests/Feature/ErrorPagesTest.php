@@ -77,6 +77,18 @@ test('429 error renders too-many-requests inertia page with retryAfter', functio
         );
 });
 
+test('429 error renders too-many-requests immediately for X-Inertia requests', function () {
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Requested-With' => 'XMLHttpRequest',
+    ])->get('/_test/error-429')
+        ->assertStatus(429)
+        ->assertHeader('X-Inertia', 'true')
+        ->assertJsonPath('component', 'errors/too-many-requests')
+        ->assertJsonPath('props.status', 429)
+        ->assertJsonPath('props.retryAfter', 45);
+});
+
 test('500 error renders server-error inertia page with requestId and json fallback', function () {
     $this->get('/_test/error-500')
         ->assertStatus(500)

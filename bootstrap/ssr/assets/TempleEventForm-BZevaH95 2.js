@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Combobox, Grid, Group, Image, Input, Loader, Popover, Progress, Skeleton, Stack, TagsInput, Text, TextInput, ThemeIcon, useCombobox, useMantineColorScheme } from "@mantine/core";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
-import { a as AppText, i as Icon, n as SelectField, s as SectionCard$1 } from "./LanguageSwitcher-CBPFjzMr.js";
+import { a as AppText, i as Icon, n as SelectField, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
 import { IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -674,7 +674,7 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx
 function EventInformationSection({ value, errors, categories, eventTypes, availableTags = [], onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard$1, {
+	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.eventInformation"),
 		description: t("cards.eventInformationDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -924,7 +924,7 @@ function EventScheduleSection({ value, errors, onChange }) {
 		const parsedValue = Number(nextValue);
 		onChange(field, Number.isFinite(parsedValue) ? parsedValue : fallback);
 	};
-	return /* @__PURE__ */ jsx(SectionCard$1, {
+	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.eventSchedule"),
 		description: t("cards.eventScheduleDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1013,7 +1013,7 @@ function EventScheduleSection({ value, errors, onChange }) {
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventContactSection.tsx
 function EventContactSection({ value, errors, required = false, onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard$1, {
+	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.contactTempleEvent"),
 		description: t("cards.contactTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1072,7 +1072,7 @@ function EventConfigurationSection({ value, errors, eventStatuses, onChange }) {
 		const parsed = typeof nextValue === "number" ? nextValue : Number(nextValue);
 		onChange("max_participants", Number.isFinite(parsed) ? parsed : 0);
 	};
-	return /* @__PURE__ */ jsx(SectionCard$1, {
+	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.configurationTempleEvent"),
 		description: t("cards.configurationTempleEventDescription"),
 		children: /* @__PURE__ */ jsx(Stack, {
@@ -1291,7 +1291,7 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 		onRemove?.(file);
 		setRejectionMessages([]);
 	};
-	const renderFile = (file) => /* @__PURE__ */ jsx(SectionCard$1, { children: /* @__PURE__ */ jsxs(Group, {
+	const renderFile = (file) => /* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsxs(Group, {
 		justify: "space-between",
 		wrap: "nowrap",
 		children: [/* @__PURE__ */ jsxs(Group, {
@@ -1759,7 +1759,7 @@ function SeoFields({ value, onChange, disabled = false, readOnly = false, errors
 // resources/js/features/admin/temple-event/components/TempleEventForm/components/EventSeoSection.tsx
 function EventSeoSection({ value, errors, onChange }) {
 	const { t } = useTranslation();
-	return /* @__PURE__ */ jsx(SectionCard$1, {
+	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.seoTitle"),
 		description: t("cards.seoDescription"),
 		children: /* @__PURE__ */ jsx(SeoFields, {
@@ -1935,4 +1935,4 @@ function TempleEventForm({ item, categories, eventTypes, eventStatuses, availabl
 }
 export { TempleEventForm as t };
 
-//# sourceMappingURL=TempleEventForm-B_kGKwt7.js.map
+//# sourceMappingURL=TempleEventForm-BZevaH95.js.map

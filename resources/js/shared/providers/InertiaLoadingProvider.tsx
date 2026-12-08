@@ -71,8 +71,20 @@ export default function InertiaLoadingProvider({
             setActiveButtonId(null);
         });
 
+        const handleBeforeUnload = () => {
+            setLoading(true);
+        };
+
+        const handlePageShow = () => {
+            if (activeVisits === 0) {
+                setLoading(false);
+            }
+        };
+
         document.addEventListener('click', handleClick, true);
         document.addEventListener('submit', handleSubmit, true);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        window.addEventListener('pageshow', handlePageShow);
 
         if (!initialDocumentLoaded) {
             window.addEventListener('load', handleDocumentLoad, { once: true });
@@ -83,6 +95,8 @@ export default function InertiaLoadingProvider({
             removeFinishListener();
             document.removeEventListener('click', handleClick, true);
             document.removeEventListener('submit', handleSubmit, true);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            window.removeEventListener('pageshow', handlePageShow);
             window.removeEventListener('load', handleDocumentLoad);
         };
     }, []);
