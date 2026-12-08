@@ -21,6 +21,12 @@ return [
     'templeEventCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một sự kiện mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên sự kiện, mô tả, ngày, giờ, địa điểm và bất kỳ thông tin liên quan nào khác để đảm bảo sự kiện được tổ chức đúng cách và dễ dàng truy cập cho người tham dự.',
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'charityActivityTitle' => 'Quản lý hoạt động thiện nguyện',
+    'charityActivityDescription' => 'Quản lý toàn bộ thông tin hoạt động thiện nguyện trên hệ thống, bao gồm tạo mới, cập nhật, theo dõi tiến độ quyên góp và kiểm soát nội dung chương trình. Hỗ trợ liên kết quỹ tiếp nhận, phân loại chủ đề, quản lý thời gian, địa điểm, hình ảnh và trạng thái hiển thị của các hoạt động, đảm bảo thông tin được quản lý tập trung, minh bạch và nhất quán trên toàn bộ trang web.',
+    'charityActivityCreateTitle' => 'Tạo hoạt động thiện nguyện',
+    'charityActivityCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một hoạt động thiện nguyện mới cho tự viện. Cung cấp đầy đủ các chi tiết cần thiết như tên hoạt động, chủ đề, quỹ tiếp nhận, mô tả, nội dung chương trình, thời gian, địa điểm và mục tiêu kêu gọi để hoạt động được tổ chức bài bản và minh bạch.',
+    'deleteCharityActivityTitle' => 'Xóa hoạt động thiện nguyện',
+    'deleteCharityActivityDescription' => 'Xóa một hoạt động thiện nguyện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin hoạt động ":name" để tránh xóa nhầm. Đối với cơ chế xóa mềm, hoạt động sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -30,5 +36,7 @@ return [
         'createDharmaVoiceCategory' => 'Tạo danh mục pháp âm',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'charityActivity' => 'Hoạt động thiện nguyện',
+        'createCharityActivity' => 'Tạo hoạt động thiện nguyện',
     ],
 ];

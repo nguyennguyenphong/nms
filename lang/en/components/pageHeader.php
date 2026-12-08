@@ -21,6 +21,12 @@ return [
     'templeEventCreateDescription' => 'Fill out the form below to create a new event for the temple. Provide the necessary details, including event name, description, date, time, location, and any other relevant information to ensure the event is properly organized and easily accessible for attendees.',
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
+    'charityActivityTitle' => 'Charity Activity Management',
+    'charityActivityDescription' => 'Manage all charity activities on the system, including creating, updating, tracking fundraising progress, and controlling program content. Support linking donation funds, categorizing topics, managing schedules, locations, media, and display statuses to ensure centralized, transparent, and consistent information across the website.',
+    'charityActivityCreateTitle' => 'Create Charity Activity',
+    'charityActivityCreateDescription' => 'Fill out the form below to create a new charity activity for the temple. Provide all necessary details including activity title, topic, donation fund, description, detailed content, schedule, location, and fundraising target so the program is well-organized and transparent.',
+    'deleteCharityActivityTitle' => 'Delete Charity Activity',
+    'deleteCharityActivityDescription' => 'Deleting a charity activity that is no longer needed helps maintain clean, accurate data and simplifies management. Before proceeding, please review and confirm the details for ":name" to avoid accidental deletion. With soft delete, the activity is marked as deleted and can be restored based on granted permissions.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -30,5 +36,7 @@ return [
         'createDharmaVoiceCategory' => 'Create Dharma Voice Category',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'charityActivity' => 'Charity Activities',
+        'createCharityActivity' => 'Create Charity Activity',
     ],
 ];

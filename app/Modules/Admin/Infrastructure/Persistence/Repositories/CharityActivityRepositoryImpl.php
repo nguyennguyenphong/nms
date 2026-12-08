@@ -22,9 +22,12 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
 
     protected CharityActivityModel $model;
 
-    public function __construct(CharityActivityModel $model)
+    protected CharityActivityQueryHelper $queryHelper;
+
+    public function __construct(CharityActivityModel $model, CharityActivityQueryHelper $queryHelper)
     {
         $this->model = $model;
+        $this->queryHelper = $queryHelper;
     }
 
     /**
@@ -92,6 +95,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         $model = $this->model->query()
             ->with(self::RELATIONS)
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -160,41 +164,37 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $search = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', $search)
-                    ->orWhere('description', 'like', $search)
-                    ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    });
-            });
+            $this->queryHelper->applySearchFilter($query, (string) $filters['search']);
         }
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
-        if (! empty($filters['fund_id'])) {
-            $query->where('fund_id', $filters['fund_id']);
-        }
+        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
+        $page = max(1, (int) ($filters['page'] ?? 1));
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
-
-        $allowedSorts = ['id', 'id', 'title', 'status', 'start_date', 'end_date', 'target_amount', 'raised_amount', 'address', 'created_by', 'updated_by', 'created_at', 'updated_at'];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
-
-        $perPage = (int) ($filters['per_page'] ?? 10);
-
-        return $query->paginate($perPage)
+        return $query->paginate($perPage, ['*'], 'page', $page)
             ->through(fn (CharityActivityModel $m) => $this->mapToEntity($m));
+    }
+
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status IN ('ongoing', 'planned') THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'cancelled' THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ")
+            ->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+        ];
     }
 
     public function getTotalActivities(): int

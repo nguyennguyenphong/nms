@@ -21,6 +21,12 @@ return [
     'templeEventCreateDescription' => '填写以下表格以为寺庙创建新的活动。提供必要的详细信息，包括活动名称、描述、日期、时间、地点以及任何其他相关信息，以确保活动得到正确组织并便于参与者访问。',
     'deleteEventTitle' => '删除活动',
     'deleteEventDescription' => '从系统中删除不再需要的活动有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选活动的信息，以避免意外删除。对于软删除机制，活动将被标记为已删除，并可以根据授予的权限进行恢复。',
+    'charityActivityTitle' => '慈善活动管理',
+    'charityActivityDescription' => '管理系统上的所有慈善活动信息，包括创建、更新、跟踪筹款进度以及控制活动内容。支持关联接收基金、主题分类、管理时间、地点、图片和显示状态，确保信息在整个网站上集中、透明且一致。',
+    'charityActivityCreateTitle' => '创建慈善活动',
+    'charityActivityCreateDescription' => '填写以下表格以为寺院创建新的慈善活动。请提供完整的详细信息，包括活动名称、主题、接收基金、描述、详细内容、时间、地点及筹款目标，以确保活动规范、透明地开展。',
+    'deleteCharityActivityTitle' => '删除慈善活动',
+    'deleteCharityActivityDescription' => '从系统中删除不再需要的慈善活动有助于保持数据整洁、准确并便于管理。继续之前，请核对并确认活动“:name”的信息以避免误删。在软删除机制下，该活动将被标记为已删除，并可根据权限进行恢复。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -30,5 +36,7 @@ return [
         'createDharmaVoiceCategory' => '创建法音分类',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'charityActivity' => '慈善活动',
+        'createCharityActivity' => '创建慈善活动',
     ],
 ];

@@ -6,6 +6,10 @@ use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Enums\CharityActivityType;
 use App\Modules\Admin\Domain\Enums\NotificationMethod;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Support\HtmlContentSanitizer;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -13,6 +17,10 @@ use Illuminate\Validation\Rule;
  */
 class CharityActivityRequest extends BaseFormRequest
 {
+    private const IMAGE_MIMES = 'jpeg,jpg,png,webp,gif';
+
+    private const MAX_IMAGE_KB = 5120;
+
     public function authorize(): bool
     {
         return true;
@@ -20,6 +28,19 @@ class CharityActivityRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->has('slug')) {
+            $slug = trim((string) $this->input('slug'));
+            $this->merge([
+                'slug' => $slug !== '' ? Str::slug($slug) : null,
+            ]);
+        }
+
+        if ($this->has('content') && is_string($this->input('content'))) {
+            $this->merge([
+                'content' => app(HtmlContentSanitizer::class)->sanitize($this->input('content'), 'full'),
+            ]);
+        }
+
         $this->normalizeBooleanInputs(['remove_thumbnail', 'remove_banner']);
         if ($this->has('content_setting')) {
             $setting = $this->input('content_setting');
@@ -32,13 +53,41 @@ class CharityActivityRequest extends BaseFormRequest
                     'allow_comment',
                     'allow_share',
                     'allow_download',
+                    'allow_print',
                 ] as $field) {
                     $setting[$field] = $this->normalizeBooleanInput($setting[$field] ?? false);
+                }
+
+                if (isset($setting['meta_keywords']) && is_array($setting['meta_keywords'])) {
+                    $keywords = array_filter(array_map(
+                        static fn (mixed $item): string => trim((string) $item),
+                        $setting['meta_keywords'],
+                    ));
+                    $setting['meta_keywords'] = implode(', ', $keywords);
                 }
 
                 $this->merge(['content_setting' => $setting]);
             }
         }
+    }
+
+    protected function failedValidation(Validator $validator): never
+    {
+        $fallback = $this->isUpdateRequest()
+            ? trans('admin.invalidUpdateData')
+            : trans('admin.invalidData');
+
+        $message = $validator->errors()->first() ?: $fallback;
+
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 
     public function rules(): array
@@ -71,8 +120,8 @@ class CharityActivityRequest extends BaseFormRequest
             'status' => ['required', Rule::enum(CharityActivityStatus::class)],
             'tags' => 'required|array|min:1',
             'tags.*' => 'required',
-            'thumbnail' => 'nullable',
-            'banner' => 'nullable',
+            'thumbnail' => $this->mediaRule('thumbnail'),
+            'banner' => $this->mediaRule('banner'),
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
             'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
@@ -83,9 +132,12 @@ class CharityActivityRequest extends BaseFormRequest
             'content_setting.allow_comment' => 'nullable|boolean',
             'content_setting.allow_share' => 'nullable|boolean',
             'content_setting.allow_download' => 'nullable|boolean',
+            'content_setting.allow_print' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
+            'content_setting.meta_slug' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
+            'content_setting.canonical_url' => 'nullable|string|max:255',
         ];
     }
 
@@ -113,8 +165,8 @@ class CharityActivityRequest extends BaseFormRequest
             'status' => ['required', Rule::enum(CharityActivityStatus::class)],
             'tags' => 'required|array|min:1',
             'tags.*' => 'required',
-            'thumbnail' => 'nullable',
-            'banner' => 'nullable',
+            'thumbnail' => $this->mediaRule('thumbnail'),
+            'banner' => $this->mediaRule('banner'),
             'remove_thumbnail' => 'nullable|boolean',
             'remove_banner' => 'nullable|boolean',
             'content_setting' => 'nullable|array',
@@ -127,9 +179,12 @@ class CharityActivityRequest extends BaseFormRequest
             'content_setting.allow_comment' => 'nullable|boolean',
             'content_setting.allow_share' => 'nullable|boolean',
             'content_setting.allow_download' => 'nullable|boolean',
+            'content_setting.allow_print' => 'nullable|boolean',
             'content_setting.meta_title' => 'nullable|string|max:255',
+            'content_setting.meta_slug' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
+            'content_setting.canonical_url' => 'nullable|string|max:255',
         ];
     }
 
@@ -185,6 +240,15 @@ class CharityActivityRequest extends BaseFormRequest
             'tags.min' => 'Vui lòng chọn hoặc nhập ít nhất một thẻ từ khóa (tag).',
             'tags.*.required' => 'Thẻ từ khóa không được để trống.',
         ];
+    }
+
+    private function mediaRule(string $field): string
+    {
+        if (! $this->hasFile($field)) {
+            return 'nullable';
+        }
+
+        return 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_IMAGE_KB;
     }
 
     private function isUpdateRequest(): bool
