@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\Services\Analytics\SiteTrafficService;
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
 use App\Modules\Admin\Application\Services\Comment\CommentService;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
@@ -46,7 +47,8 @@ class DashboardController extends Controller
         protected ActivityLogService $activityLogService,
         protected VolunteerTeamService $volunteerTeamService,
         protected PrayerRequestService $prayerRequestService,
-        protected MemorialTabletService $memorialTabletService
+        protected MemorialTabletService $memorialTabletService,
+        protected SiteTrafficService $siteTrafficService,
     ) {}
 
     /**
@@ -133,6 +135,7 @@ class DashboardController extends Controller
             ],
             'topNews' => $topViewedNews->getCollection()->map($toNewsRow)->values()->all(),
             'userRegistrationData' => $userRegistrationData,
+            'siteTrafficData' => $this->siteTrafficService->getDashboardTrafficData(),
             'activityLogUrl' => route('admin.activity-log.index'),
             'quickActions' => $this->getQuickActions(),
             'recentActivities' => $recentActivities,

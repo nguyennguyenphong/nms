@@ -64,6 +64,30 @@ export interface QuickAction {
     href: string;
 }
 
+export type TrafficPeriod = '7d' | '30d' | '90d' | '1y';
+
+export interface TrafficPeriodData {
+    categories: string[];
+    visitors: number[];
+    pageviews: number[];
+    total_visitors: number;
+    total_pageviews: number;
+    avg: number;
+}
+
+export interface TrafficSummary {
+    online_now: number;
+    today_visitors: number;
+    today_pageviews: number;
+    total_visitors: number;
+    total_pageviews: number;
+}
+
+export interface SiteTrafficData {
+    chart: Record<TrafficPeriod, TrafficPeriodData>;
+    summary: TrafficSummary;
+}
+
 export interface DashboardProps {
     dashboard: DashboardData;
     topNews: NewsItem[];
@@ -74,4 +98,5 @@ export interface DashboardProps {
         chart: Record<RegistrationPeriod, RegistrationPeriodData>;
         summary: RegistrationSummary;
     };
+    siteTrafficData: SiteTrafficData;
 }

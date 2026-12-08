@@ -12,6 +12,7 @@ const MetricCard = lazy(() => import('@/features/admin/dashboard/components/Metr
 const MemberRatioCard = lazy(() => import('@/features/admin/dashboard/components/MemberRatioCard'));
 const RecentActivityCard = lazy(() => import('@/features/admin/dashboard/components/RecentActivityCard'));
 const TopNewsTable = lazy(() => import('@/features/admin/dashboard/components/TopNewsTable'));
+const SiteTrafficChart = lazy(() => import('@/features/admin/dashboard/components/SiteTrafficChart'));
 const UserRegistrationChart = lazy(() => import('@/features/admin/dashboard/components/UserRegistrationChart'));
 
 export default function Dashboard({
@@ -20,6 +21,7 @@ export default function Dashboard({
     recentActivities,
     activityLogUrl,
     userRegistrationData,
+    siteTrafficData,
 }: DashboardProps) {
     const { t } = useTranslation();
 
@@ -120,6 +122,8 @@ export default function Dashboard({
                         icon="article"
                     />
                 </SimpleGrid>
+
+                <SiteTrafficChart data={siteTrafficData} />
 
                 <UserRegistrationChart
                     chart={userRegistrationData.chart}

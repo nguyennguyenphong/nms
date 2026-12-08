@@ -4,6 +4,7 @@ use App\Http\Middleware\AuditRequestContextMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SessionInactivityTimeoutMiddleware;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackPublicVisit;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             SessionInactivityTimeoutMiddleware::class,
             HandleInertiaRequests::class,
+            TrackPublicVisit::class,
         ]);
 
         $middleware->encryptCookies(except: [

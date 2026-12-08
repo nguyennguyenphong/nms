@@ -538,6 +538,16 @@ export interface AdminTranslations {
         memberRatioTitle: string;
         memberRatioDescription: string;
         members: string;
+        siteTrafficTitle: string;
+        siteTrafficDescription: string;
+        onlineNow: string;
+        realtimeActive: string;
+        todayVisitors: string;
+        todayPageviews: string;
+        totalPageviews: string;
+        trafficLineChartLabel: string;
+        trafficLineChartVisitors: string;
+        trafficLineChartPageviews: string;
     };
     templeEvent: {
         index: string;
