@@ -136,9 +136,6 @@ class DonationController extends Controller
                 'pdfAssets' => [
                     'quanAmImageUrl' => $this->resolvePublicWebImage([
                         'assets/images/quan-am-bo-tat.png',
-                        'assets/images/quan-am-bo-tat.jpg',
-                        'assets/images/quan-am-bo-tat.jpeg',
-                        'assets/images/quan-am-bo-tat.webp',
                     ]),
                     'templeLogoUrl' => $this->resolveTempleLogoWebUrl($templeInfo?->logo),
                 ],

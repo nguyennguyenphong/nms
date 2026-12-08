@@ -1,8 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 
-import DonationExportPdfModal from '@/features/admin/donation/components/DonationExportPdfModal';
+import DonationExportPdfModal from '@/features/admin/donation/components/DonationExportPdfModal/DonationExportPdfModal';
 import {
     DonationAssociationSection,
     DonationDonorSection,
@@ -35,7 +35,7 @@ export default function DonationForm({
     const defaultFundId = activeFund ? String(activeFund.id) : '';
     const { form, submitForm } = useDonationForm(item, defaultFundId);
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         submitForm(actionUrl);
     }
@@ -77,11 +77,11 @@ export default function DonationForm({
                     }
                     exportPdf={
                         item && exportPdfUrl
-                            ? {
-                                  show: true,
-                                  onClick: () => setExportModalOpen(true),
-                                  label: t('donation.exportPdf'),
-                              }
+                            ?   {
+                                    show: true,
+                                    onClick: () => setExportModalOpen(true),
+                                    label: t('donation.exportPdf'),
+                                }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}

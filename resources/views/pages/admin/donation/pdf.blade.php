@@ -1,5 +1,6 @@
 @php
-    $templeName = mb_strtoupper((string) ($templeInfo?->name ?: 'CHÙA LONG KHÁNH'), 'UTF-8');
+    $templeTitleName = trim((string) ($templeInfo?->name ?? '')) ?: 'Chùa Long Khánh';
+    $templeName = mb_strtoupper($templeTitleName, 'UTF-8');
     $templeAddress = trim((string) ($templeInfo?->address ?? '')) ?: 'Địa chỉ nơi thờ tự đang được cập nhật';
     $abbotName = (string) ($templeInfo?->contact_person ?? '');
 
@@ -340,17 +341,18 @@
             border-collapse: collapse;
         }
         .footer-left {
-            width: 34%;
+            width: 35%;
             vertical-align: bottom;
-            font-size: 12.5px;
+            font-size: 11.5px;
+            white-space: nowrap;
         }
         .footer-center {
-            width: 32%;
+            width: 30%;
             vertical-align: bottom;
             text-align: center;
         }
         .footer-right {
-            width: 34%;
+            width: 35%;
             vertical-align: bottom;
             text-align: center;
         }
@@ -478,14 +480,23 @@
                                             </tr>
                                         </table>
 
-                                        <table class="field-table">
-                                            <tr>
-                                                <td class="field-label">Số tiền là:</td>
-                                                <td class="field-value" style="width: 34%;">{{ $amountDisplay }}</td>
-                                                <td class="field-label" style="padding-left: 12px;">Bằng chữ:</td>
-                                                <td class="field-value">{{ $amountInWords }}</td>
-                                            </tr>
-                                        </table>
+                                        @if($amountValue > 0)
+                                            <table class="field-table">
+                                                <tr>
+                                                    <td class="field-label">Số tiền là:</td>
+                                                    <td class="field-value" style="width: 34%;">{{ $amountDisplay }}</td>
+                                                    <td class="field-label" style="padding-left: 12px;">Bằng chữ:</td>
+                                                    <td class="field-value">{{ $amountInWords }}</td>
+                                                </tr>
+                                            </table>
+                                        @else
+                                            <table class="field-table">
+                                                <tr>
+                                                    <td class="field-label">Hiện vật / Hình thức:</td>
+                                                    <td class="field-value">{{ $amountDisplay }}</td>
+                                                </tr>
+                                            </table>
+                                        @endif
 
                                         @if(!empty($item->dedication_note))
                                             <table class="field-table">
@@ -508,13 +519,13 @@
                                         <table class="cert-footer-table">
                                             <tr>
                                                 <td class="footer-left">
-                                                    Đã ghi vào Sổ Vàng Công Đức lưu niệm số <strong>#{{ $item->id }}</strong>/{{ $year }}
+                                                    Đã ghi vào Sổ Vàng Công Đức số <strong>#{{ $item->id }}</strong>/{{ $year }}
                                                 </td>
                                                 <td class="footer-center">
                                                     <span class="phuc-tue-badge">Phúc Tuệ Song Tu</span>
                                                 </td>
                                                 <td class="footer-right">
-                                                    <div class="date-line">Ngày {{ $day }} tháng {{ $month }} năm {{ $year }}</div>
+                                                    <div class="date-line">{{ $templeTitleName }}, ngày {{ $day }} tháng {{ $month }} năm {{ $year }}</div>
                                                     <div class="abbot-title">TRỤ TRÌ</div>
                                                     <div class="signature-space"></div>
                                                     @if($abbotName !== '')
