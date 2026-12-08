@@ -40,6 +40,8 @@ return [
         'scripturesList' => '经典列表',
         'scripturesCreate' => '创建经典',
         'scripturesCategories' => '经典分类',
+        'createScriptureCategories' => '创建经典分类',
+        'showScriptureCategoryTitle' => '经典分类: :name',
         'meritCharity' => '功德与慈善',
         'donationsTitle' => '功德簿',
         'donationsList' => '功德列表',

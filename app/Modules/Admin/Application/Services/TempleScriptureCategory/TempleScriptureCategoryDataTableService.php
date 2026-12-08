@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleScriptureCategory;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
@@ -8,8 +10,7 @@ use App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory\TempleScri
 use Illuminate\Http\Request;
 
 /**
- * Enterprise service dedicated to processing Datatable queries, sorting,
- * filtering, pagination, and structuring JSON responses for Temple Scripture Categories.
+ * Service dedicated to processing DataTable queries for Temple Scripture Categories.
  */
 class TempleScriptureCategoryDataTableService
 {
@@ -19,8 +20,6 @@ class TempleScriptureCategoryDataTableService
     ) {}
 
     /**
-     * Handle datatable request and return structured data payload.
-     *
      * @return array<string, mixed>
      */
     public function handle(Request $request): array
@@ -32,8 +31,8 @@ class TempleScriptureCategoryDataTableService
 
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
+            'sort_by' => $request->query('sort_by', 'updated_at'),
+            'sort_dir' => $request->query('sort_dir', 'desc'),
             'per_page' => $perPage,
             'page' => (int) $request->query('page', 1),
         ];
@@ -44,7 +43,7 @@ class TempleScriptureCategoryDataTableService
         return $this->dataTableService->fromPaginator(
             $paginator,
             $totalRecords,
-            fn ($entity) => TempleScriptureCategoryViewModel::fromEntity($entity)->toArray()
+            fn ($entity): array => TempleScriptureCategoryViewModel::fromEntity($entity)->toArray()
         );
     }
 }

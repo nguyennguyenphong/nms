@@ -40,6 +40,8 @@ return [
         'scripturesList' => 'Scripture List',
         'scripturesCreate' => 'Create Scripture',
         'scripturesCategories' => 'Scripture Categories',
+        'createScriptureCategories' => 'Create Scripture Category',
+        'showScriptureCategoryTitle' => 'Scripture Category: :name',
         'meritCharity' => 'Merit & Charity',
         'donationsTitle' => 'Donations',
         'donationsList' => 'Donation List',

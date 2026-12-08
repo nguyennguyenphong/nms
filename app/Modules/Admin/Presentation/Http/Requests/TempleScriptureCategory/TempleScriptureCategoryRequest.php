@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleScriptureCategory;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class TempleScriptureCategoryRequest extends BaseFormRequest
 {
@@ -13,100 +16,77 @@ class TempleScriptureCategoryRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $isUpdate = $this->isUpdateRequest();
+        $id = $this->route('id');
+
+        $slugRule = Rule::unique('temple_scripture_categories', 'slug')->whereNull('deleted_at');
+        $parentRule = Rule::exists('temple_scripture_categories', 'id')->whereNull('deleted_at');
+
+        if ($isUpdate) {
+            $slugRule->ignore($id);
+        }
+
+        $rules = [
+            'scripture_category_name' => 'required|string|min:2|max:255',
+            'slug' => ['nullable', 'string', 'max:255', $slugRule],
+            'parent_id' => ['nullable', 'integer', $parentRule],
+            'description' => 'nullable|string|max:2000',
+            'display_order' => 'nullable|integer|min:1|max:9998',
+            'is_active' => 'required|boolean',
+        ];
+
+        if ($isUpdate) {
+            $rules['version'] = 'required|integer|min:1';
+        }
+
+        return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateMessages()
-            : $this->storeMessages();
+        return [
+            'scripture_category_name.required' => trans('admin.validation.required'),
+            'scripture_category_name.string' => trans('admin.validation.string'),
+            'scripture_category_name.min' => trans('admin.validation.min5', ['min' => 2]),
+            'scripture_category_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'parent_id.exists' => trans('admin.validation.exists'),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
+        ];
     }
 
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
 
         throw new HttpResponseException(
             redirect()->back()
                 ->withInput()
                 ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
+                ->with([
+                    'type' => 'error',
                     'message' => $message,
                 ])
         );
-    }
-
-    private function storeRules(): array
-    {
-        return [
-            'scripture_category_name' => 'required|string|min:2|max:255',
-            'slug' => 'nullable|string|max:255',
-            'parent_id' => 'nullable|integer|exists:temple_scripture_categories,id',
-            'icon' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|boolean',
-        ];
-    }
-
-    private function updateRules(): array
-    {
-        return [
-            'scripture_category_name' => 'required|string|min:2|max:255',
-            'slug' => 'nullable|string|max:255',
-            'parent_id' => 'nullable|integer|exists:temple_scripture_categories,id',
-            'icon' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|boolean',
-            'version' => 'required|integer|min:1',
-        ];
-    }
-
-    private function storeMessages(): array
-    {
-        return [
-            'scripture_category_name.required' => 'Vui lòng nhập tên danh mục kinh sách.',
-            'scripture_category_name.string' => 'Tên danh mục kinh sách phải là chuỗi ký tự.',
-            'scripture_category_name.min' => 'Tên danh mục kinh sách phải có ít nhất 2 ký tự.',
-            'scripture_category_name.max' => 'Tên danh mục kinh sách không được quá 255 ký tự.',
-            'slug.string' => 'Slug phải là chuỗi ký tự.',
-            'slug.max' => 'Slug không được quá 255 ký tự.',
-            'parent_id.exists' => 'Danh mục cha được chọn không tồn tại.',
-            'description.string' => 'Mô tả phải là chuỗi ký tự.',
-            'display_order.integer' => 'Thứ tự hiển thị phải là số nguyên.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
-            'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
-            'is_active.required' => 'Vui lòng chọn trạng thái hoạt động.',
-            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
-        ];
-    }
-
-    private function updateMessages(): array
-    {
-        return [
-            'scripture_category_name.required' => 'Vui lòng nhập tên danh mục kinh sách.',
-            'scripture_category_name.string' => 'Tên danh mục kinh sách phải là chuỗi ký tự.',
-            'scripture_category_name.min' => 'Tên danh mục kinh sách phải có ít nhất 2 ký tự.',
-            'scripture_category_name.max' => 'Tên danh mục kinh sách không được quá 255 ký tự.',
-            'slug.string' => 'Slug phải là chuỗi ký tự.',
-            'slug.max' => 'Slug không được quá 255 ký tự.',
-            'parent_id.exists' => 'Danh mục cha được chọn không tồn tại.',
-            'description.string' => 'Mô tả phải là chuỗi ký tự.',
-            'display_order.integer' => 'Thứ tự hiển thị phải là số nguyên.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
-            'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
-            'is_active.required' => 'Vui lòng chọn trạng thái hoạt động.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
-            'version.required' => 'Phiên bản không được để trống.',
-        ];
     }
 
     private function isUpdateRequest(): bool

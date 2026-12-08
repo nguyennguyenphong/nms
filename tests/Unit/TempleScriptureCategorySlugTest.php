@@ -9,7 +9,7 @@ test('TempleScriptureCategoryDTO captures custom slug when provided', function (
         'is_active' => true,
     ], 1);
 
-    expect($dto->scripture_category_name)->toBe('Kinh Bát Nhã');
+    expect($dto->scriptureCategoryName)->toBe('Kinh Bát Nhã');
     expect($dto->slug)->toBe('custom-slug-bat-nha');
 });
 

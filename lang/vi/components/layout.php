@@ -40,6 +40,8 @@ return [
         'scripturesList' => 'Danh sách kinh điển',
         'scripturesCreate' => 'Tạo kinh điển',
         'scripturesCategories' => 'Danh mục kinh điển',
+        'createScriptureCategories' => 'Tạo danh mục kinh điển',
+        'showScriptureCategoryTitle' => 'Danh mục kinh điển: :name',
         'meritCharity' => 'Công đức & Từ thiện',
         'donationsTitle' => 'Sổ công đức',
         'donationsList' => 'Danh sách công đức',

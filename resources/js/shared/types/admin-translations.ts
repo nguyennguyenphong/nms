@@ -55,6 +55,8 @@ export interface AdminTranslations {
         templeEventCategoryFormDescription: string;
         dharmaVoiceCategoryFormTitle: string;
         dharmaVoiceCategoryFormDescription: string;
+        templeScriptureCategoryFormTitle: string;
+        templeScriptureCategoryFormDescription: string;
         configurationTempleEvent: string;
         configurationTempleEventDescription: string;
         contactTempleEvent: string;
@@ -126,6 +128,9 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            templeScriptureCategoryName: string;
+            parentCategory: string;
+            icon: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -179,6 +184,9 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            templeScriptureCategoryName: string;
+            parentCategory: string;
+            icon: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -255,6 +263,8 @@ export interface AdminTranslations {
             scripturesList: string;
             scripturesCreate: string;
             scripturesCategories: string;
+            createScriptureCategories: string;
+            showScriptureCategoryTitle: string;
             meritCharity: string;
             donationsTitle: string;
             donationsList: string;
@@ -418,6 +428,12 @@ export interface AdminTranslations {
         dharmaVoiceCategoryCreateDescription: string;
         dharmaVoiceCategoryDeleteTitle: string;
         dharmaVoiceCategoryDeleteDescription: string;
+        templeScriptureCategoryTitle: string;
+        templeScriptureCategoryDescription: string;
+        templeScriptureCategoryCreateTitle: string;
+        templeScriptureCategoryCreateDescription: string;
+        templeScriptureCategoryDeleteTitle: string;
+        templeScriptureCategoryDeleteDescription: string;
         templeEventTitle: string;
         templeEventDescription: string;
         templeEventCreateTitle: string;
@@ -430,6 +446,8 @@ export interface AdminTranslations {
             createEventCategory: string;
             dharmaVoiceCategories: string;
             createDharmaVoiceCategory: string;
+            templeScriptureCategories: string;
+            createTempleScriptureCategory: string;
             templeEvent: string;
             createTempleEvent: string;
         };
@@ -668,5 +686,34 @@ export interface AdminTranslations {
         deletedCount: string;
         dharmaVoiceCategoryDeleteEmpty: string;
         dharmaVoiceCategoryDeleteVoices: string;
+    };
+    templeScriptureCategory: {
+        index: string;
+        scriptureCategoryName: string;
+        parentCategory: string;
+        slug: string;
+        displayOrder: string;
+        active: string;
+        statusActive: string;
+        statusHidden: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCategories: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        templeScriptureCategoryDeleteEmpty: string;
+        templeScriptureCategoryDeleteScriptures: string;
+        templeScriptureCategoryDeleteChildren: string;
+        templeScriptureCategoryDeleteChildrenEmpty: string;
     };
 }
