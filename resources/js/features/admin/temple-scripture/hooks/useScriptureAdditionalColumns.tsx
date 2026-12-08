@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Anchor, Badge, Group } from '@mantine/core';
+import { Anchor, Group } from '@mantine/core';
 
 import type { TempleScripture } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
@@ -92,11 +92,13 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             sortable: true,
             toggleable: true,
             render: (scripture) => (
-                <Badge size="sm" variant="light" color={scripture.is_featured ? 'yellow' : 'gray'}>
-                    {scripture.is_featured
-                        ? t('templeScripture.featuredYes')
-                        : t('templeScripture.featuredNo')}
-                </Badge>
+                <StatusBadge
+                    status={scripture.is_featured ? 'pending' : 'inactive'}
+                    labels={{
+                        pending: t('templeScripture.featuredYes'),
+                        inactive: t('templeScripture.featuredNo'),
+                    }}
+                />
             ),
         },
         {
@@ -106,11 +108,13 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             toggleable: true,
             defaultToggle: false,
             render: (scripture) => (
-                <Badge size="sm" variant="light" color={scripture.is_downloaded ? 'green' : 'gray'}>
-                    {scripture.is_downloaded
-                        ? t('templeScripture.downloadAllowed')
-                        : t('templeScripture.downloadDisabled')}
-                </Badge>
+                <StatusBadge
+                    status={scripture.is_downloaded ? 'active' : 'inactive'}
+                    labels={{
+                        active: t('templeScripture.downloadAllowed'),
+                        inactive: t('templeScripture.downloadDisabled'),
+                    }}
+                />
             ),
         },
         {
