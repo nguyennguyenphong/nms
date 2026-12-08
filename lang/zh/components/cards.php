@@ -29,6 +29,8 @@ return [
     'currentlyManagedMemorialTablets' => '寺院当前供奉管理的牌位',
     'templeEventCategoryFormTitle' => '活动分类表单',
     'templeEventCategoryFormDescription' => '为寺院创建或编辑活动分类。请填写必填字段并提交表单以保存分类。',
+    'dharmaVoiceCategoryFormTitle' => '法音分类表单',
+    'dharmaVoiceCategoryFormDescription' => '为寺院创建或编辑法音分类。请填写必填字段并提交表单以保存分类。',
     'configurationTempleEvent' => '活动配置',
     'configurationTempleEventDescription' => '配置活动设置，包括审批要求、注册设置、可见性以及其他选项，以确保活动得到妥善管理并可供目标受众访问。',
     'contactTempleEvent' => '活动联系信息',

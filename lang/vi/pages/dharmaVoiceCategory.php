@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => 'STT',
+    'dharmaVoiceCategoryName' => 'Tên danh mục pháp âm',
+    'slug' => 'Đường dẫn tĩnh (Slug)',
+    'displayOrder' => 'Thứ tự hiển thị',
+    'active' => 'Trạng thái kích hoạt',
+    'statusActive' => 'Hiển thị',
+    'statusHidden' => 'Ẩn',
+    'createdAt' => 'Ngày tạo',
+    'createdBy' => 'Người tạo',
+    'updatedAt' => 'Ngày cập nhật',
+    'updatedBy' => 'Người cập nhật',
+    'actions' => 'Thao tác',
+    'noRecordsFound' => 'Không tìm thấy bản ghi nào',
+    'emptyDescription' => 'Hiện chưa có danh mục pháp âm nào. Vui lòng thêm danh mục pháp âm mới để bắt đầu.',
+    'search' => 'Tìm kiếm theo tên hoặc đường dẫn tĩnh (slug)',
+    'placeholderSearch' => 'Nhập tên hoặc đường dẫn tĩnh (slug) để tìm kiếm',
+    'perPage' => 'Số bản ghi trên mỗi trang',
+    'countLabel' => 'danh mục pháp âm',
+    'totalCategories' => 'Tổng số danh mục',
+    'activeCount' => 'Danh mục đang hiển thị',
+    'hiddenCount' => 'Danh mục đang ẩn',
+    'deletedCount' => 'Danh mục đã xóa',
+    'dharmaVoiceCategoryDeleteEmpty' => 'Không có pháp âm nào liên quan đến danh mục pháp âm ":name".',
+    'dharmaVoiceCategoryDeleteVoices' => 'Các pháp âm liên quan đến danh mục pháp âm ":name"',
+];

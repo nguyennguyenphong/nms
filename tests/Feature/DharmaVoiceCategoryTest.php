@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\DharmaVoice;
 use App\Models\DharmaVoiceCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -15,7 +17,7 @@ beforeEach(function () {
 });
 
 test('index page lists dharma voice categories successfully', function () {
-    DharmaVoiceCategory::create([
+    $category = DharmaVoiceCategory::create([
         'slug' => 'kinh-trung-bo',
         'dharma_category_name' => 'Kinh Trung Bộ',
         'description' => 'Các bài giảng về kinh điển Nikaya',
@@ -26,10 +28,39 @@ test('index page lists dharma voice categories successfully', function () {
 
     $response = $this->get(route('admin.dharma-voice-category.index'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Kinh Trung Bộ');
-    $response->assertSee('DVC-TEST-001');
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice-category/index')
+            ->where('categories.data.0.dharma_category_name', 'Kinh Trung Bộ')
+            ->where('categories.data.0.id', $category->id)
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+});
+
+test('index returns an Inertia response for XMLHttpRequest visits', function () {
+    $category = DharmaVoiceCategory::create([
+        'slug' => 'ajax-inertia-category',
+        'dharma_category_name' => 'AJAX Inertia Category',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $inertiaVersion = app(HandleInertiaRequests::class)->version(request()) ?? '';
+
+    $response = $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => $inertiaVersion,
+        'X-Requested-With' => 'XMLHttpRequest',
+        'Accept' => 'text/html, application/xhtml+xml',
+    ])->get(route('admin.dharma-voice-category.index'));
+
+    $response->assertOk()
+        ->assertHeader('X-Inertia', 'true')
+        ->assertJsonPath('component', 'admin/dharma-voice-category/index')
+        ->assertJsonPath('props.categories.data.0.id', $category->id);
+});
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     DharmaVoiceCategory::create([
@@ -74,11 +105,15 @@ test('index returns json datatable response when requested via ajax or query par
 test('create page renders successfully', function () {
     $response = $this->get(route('admin.dharma-voice-category.create'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Danh mục pháp âm');
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice-category/create')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+});
 
-test('store action creates a new dharma voice category', function () {
+test('store action creates a new dharma voice category and records activity log', function () {
     $payload = [
         'dharma_category_name' => 'Kinh Pháp Cú Giảng Giải',
         'display_order' => 3,
@@ -96,14 +131,25 @@ test('store action creates a new dharma voice category', function () {
     expect((bool) $category->is_active)->toBeTrue();
 
     $response->assertRedirect(route('admin.dharma-voice-category.detail', $category->id));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.created'));
 
-    // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
         ->where('model_type', DharmaVoiceCategory::class)
         ->where('record_id', $category->id)
         ->exists();
 
     expect($logExists)->toBeTrue();
+});
+
+test('store action validates required fields', function () {
+    $response = $this->post(route('admin.dharma-voice-category.store'), [
+        'dharma_category_name' => '',
+        'is_active' => true,
+        'display_order' => 1,
+    ]);
+
+    $response->assertSessionHasErrors(['dharma_category_name']);
 });
 
 test('store action auto-generates slug when left empty', function () {
@@ -121,7 +167,6 @@ test('store action auto-generates slug when left empty', function () {
     expect($category->slug)->toBe('thien-nguyen-thuy-vipassana');
     $response->assertRedirect(route('admin.dharma-voice-category.detail', $category->id));
 
-    // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
         ->where('model_type', DharmaVoiceCategory::class)
         ->where('record_id', $category->id)
@@ -145,7 +190,7 @@ test('store action auto-increments display order when not provided', function ()
         'is_active' => true,
     ];
 
-    $response = $this->post(route('admin.dharma-voice-category.store'), $payload);
+    $this->post(route('admin.dharma-voice-category.store'), $payload);
 
     $category = DharmaVoiceCategory::where('dharma_category_name', 'Danh Mục 2 Tự Tăng Thứ Tự')->first();
 
@@ -175,14 +220,6 @@ test('store action allows duplicate display order', function () {
     expect($category)->not->toBeNull();
     expect($category->display_order)->toBe(5);
     $response->assertRedirect(route('admin.dharma-voice-category.detail', $category->id));
-
-    // Verify activity log recorded creation
-    $logExists = ActivityLog::where('action', 'create')
-        ->where('model_type', DharmaVoiceCategory::class)
-        ->where('record_id', $category->id)
-        ->exists();
-
-    expect($logExists)->toBeTrue();
 });
 
 test('detail page renders successfully for existing dharma voice category', function () {
@@ -198,13 +235,19 @@ test('detail page renders successfully for existing dharma voice category', func
 
     $response = $this->get(route('admin.dharma-voice-category.detail', $category->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Khóa Niệm Phật');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee($this->user->username);
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice-category/show')
+            ->where('item.id', $category->id)
+            ->where('item.dharma_category_name', 'Khóa Niệm Phật')
+            ->where('item.creator_name', $this->user->username)
+            ->has('urls.index')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
+});
 
-test('update action detects unchanged data and returns info toast', function () {
+test('update action detects unchanged data and returns info message', function () {
     $category = DharmaVoiceCategory::create([
         'slug' => 'thien-quan-tam',
         'dharma_category_name' => 'Thiền Quán Tâm',
@@ -223,10 +266,8 @@ test('update action detects unchanged data and returns info toast', function () 
     $response = $this->put(route('admin.dharma-voice-category.update', $category->id), $payload);
 
     $response->assertRedirect(route('admin.dharma-voice-category.detail', $category->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('update action modifies dharma voice category and increments version', function () {
@@ -253,12 +294,9 @@ test('update action modifies dharma voice category and increments version', func
     expect($category->version)->toBe(2);
 
     $response->assertRedirect(route('admin.dharma-voice-category.detail', $category->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Cập nhật danh mục pháp âm thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 
-    // Verify activity log recorded update
     $logExists = ActivityLog::where('action', 'update')
         ->where('model_type', DharmaVoiceCategory::class)
         ->where('record_id', $category->id)
@@ -280,16 +318,14 @@ test('update action prevents concurrent modifications when version is mismatched
         'dharma_category_name' => 'Tên Mới Gây Xung Đột',
         'display_order' => 7,
         'is_active' => true,
-        'version' => 1, // Stale version
+        'version' => 1,
     ];
 
     $response = $this->put(route('admin.dharma-voice-category.update', $category->id), $payload);
 
     $response->assertRedirect();
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 });
 
 test('confirm delete page renders preview of child dharma voices', function () {
@@ -313,11 +349,16 @@ test('confirm delete page renders preview of child dharma voices', function () {
 
     $response = $this->get(route('admin.dharma-voice-category.confirmDelete', $category->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Danh Mục Có Bài Giảng');
-    $response->assertSee('Bài Giảng Thuộc Danh Mục');
-    $response->assertSee('DELETE PERMANENT');
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice-category/delete')
+            ->where('item.id', $category->id)
+            ->where('item.dharma_category_name', 'Danh Mục Có Bài Giảng')
+            ->where('voices.0.title', 'Bài Giảng Thuộc Danh Mục')
+            ->has('urls.index')
+            ->has('urls.delete')
+        );
+});
 
 test('delete action soft deletes category and cascades to child voices', function () {
     $category = DharmaVoiceCategory::create([
@@ -347,12 +388,9 @@ test('delete action soft deletes category and cascades to child voices', functio
     expect($voice->deleted_at)->not->toBeNull();
 
     $response->assertRedirect(route('admin.dharma-voice-category.index'));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Xóa danh mục pháp âm thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
-    // Verify activity log recorded soft delete
     $logExists = ActivityLog::where('action', 'delete')
         ->where('model_type', DharmaVoiceCategory::class)
         ->where('record_id', $category->id)

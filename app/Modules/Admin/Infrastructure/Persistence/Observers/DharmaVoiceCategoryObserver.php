@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class DharmaVoiceCategoryObserver
 {
@@ -22,6 +26,7 @@ class DharmaVoiceCategoryObserver
      */
     public function created(Model $category): void
     {
+        Cache::forget(DharmaVoiceCategoryService::STATS_CACHE_KEY);
         $this->logger->log('create', $category, [], $category->toArray());
     }
 
@@ -34,6 +39,7 @@ class DharmaVoiceCategoryObserver
         unset($changes['updated_at']);
 
         if (! empty($changes)) {
+            Cache::forget(DharmaVoiceCategoryService::STATS_CACHE_KEY);
             $oldValues = array_intersect_key($category->getOriginal(), $changes);
             $this->logger->log('update', $category, $oldValues, $changes);
         }
@@ -44,6 +50,7 @@ class DharmaVoiceCategoryObserver
      */
     public function deleted(Model $category): void
     {
+        Cache::forget(DharmaVoiceCategoryService::STATS_CACHE_KEY);
         $this->logger->log('delete', $category, $category->getOriginal(), []);
     }
 }

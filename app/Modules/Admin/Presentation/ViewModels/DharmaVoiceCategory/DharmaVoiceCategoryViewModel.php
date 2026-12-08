@@ -1,72 +1,80 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\DharmaVoiceCategory;
 
+use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
 use JsonSerializable;
 
 class DharmaVoiceCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $dharma_category_name,
         public readonly ?string $slug,
+        public readonly string $dharmaCategoryName,
         public readonly ?string $description,
-        public readonly int $display_order,
-        public readonly bool $is_active,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly int $version = 1,
-        public readonly ?string $deleted_at = null,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?string $created_name = null,
-        public readonly ?string $updated_name = null,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
+        public readonly int $version,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
     ) {}
 
-    public static function fromEntity($entity): self
-    {
+    public static function fromEntity(
+        DharmaVoiceCategoryEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
-            dharma_category_name: $entity->getDharmaCategoryName(),
             slug: $entity->getSlug(),
+            dharmaCategoryName: $entity->getDharmaCategoryName(),
             description: $entity->getDescription(),
-            display_order: $entity->getDisplayOrder(),
-            is_active: $entity->getIsActive(),
-            version: method_exists($entity, 'getVersion') ? $entity->getVersion() : 1,
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
+            version: $entity->getVersion(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $createdFormatted = $this->createdAt !== '' ? formatDatetime($this->createdAt) : null;
+        $updatedFormatted = $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null;
+
         return [
             'id' => $this->id,
-            'id' => $this->id,
-            'dharma_category_name' => $this->dharma_category_name,
             'slug' => $this->slug,
+            'dharma_category_name' => $this->dharmaCategoryName,
             'description' => $this->description,
-            'display_order' => $this->display_order,
-            'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
-            'is_active_badge' => $this->is_active ? 'success' : 'danger',
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
             'detail_url' => $this->id ? route('admin.dharma-voice-category.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.dharma-voice-category.delete', $this->id) : null,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

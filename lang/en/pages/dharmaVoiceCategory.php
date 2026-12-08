@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => 'Index',
+    'dharmaVoiceCategoryName' => 'Dharma Voice Category Name',
+    'slug' => 'Slug',
+    'displayOrder' => 'Display Order',
+    'active' => 'Active',
+    'statusActive' => 'Active',
+    'statusHidden' => 'Hidden',
+    'createdAt' => 'Created At',
+    'createdBy' => 'Created By',
+    'updatedAt' => 'Updated At',
+    'updatedBy' => 'Updated By',
+    'actions' => 'Actions',
+    'noRecordsFound' => 'No records found',
+    'emptyDescription' => 'There are no dharma voice categories available. Please add a new dharma voice category to get started.',
+    'search' => 'Search by name or slug',
+    'placeholderSearch' => 'Enter name or slug to search',
+    'perPage' => 'Records per page',
+    'countLabel' => 'dharma voice categories',
+    'totalCategories' => 'Total Categories',
+    'activeCount' => 'Active Categories',
+    'hiddenCount' => 'Hidden Categories',
+    'deletedCount' => 'Deleted Categories',
+    'dharmaVoiceCategoryDeleteEmpty' => 'There are no dharma voices associated with the dharma voice category ":name".',
+    'dharmaVoiceCategoryDeleteVoices' => 'Dharma voices associated with the dharma voice category ":name"',
+];

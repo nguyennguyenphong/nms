@@ -1,35 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\DharmaVoiceCategory;
 
+use App\Modules\Admin\Application\DTOs\DharmaVoiceCategory\DharmaVoiceCategoryDTO;
 use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryService;
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
 use Illuminate\Support\Facades\Auth;
 
 class CreateDharmaVoiceCategoryUseCase
 {
-    protected DharmaVoiceCategoryService $service;
+    public function __construct(
+        protected DharmaVoiceCategoryService $service
+    ) {}
 
-    public function __construct(DharmaVoiceCategoryService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): DharmaVoiceCategoryEntity
     {
         $userId = Auth::guard('admin')->id() ?? Auth::id();
+        $dto = DharmaVoiceCategoryDTO::forCreate($data, $userId ? (int) $userId : null);
 
-        $entity = DharmaVoiceCategoryEntity::create(
-            dharma_category_name: $data['dharma_category_name'] ?? '',
-            slug: ! empty($data['slug']) ? $data['slug'] : null,
-            description: $data['description'] ?? null,
-            display_order: isset($data['display_order']) && $data['display_order'] !== '' ? (int) $data['display_order'] : 0,
-            is_active: $data['is_active'] ?? true,
-            created_by: $userId ? (int) $userId : null,
-            updated_by: $userId ? (int) $userId : null,
-            version: 1
-        );
-
-        return $this->service->create($entity);
+        return $this->service->create($dto);
     }
 }

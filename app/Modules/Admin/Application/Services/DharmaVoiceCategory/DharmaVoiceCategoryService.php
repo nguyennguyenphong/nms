@@ -1,21 +1,42 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\DharmaVoiceCategory;
 
 use App\Models\DharmaVoice as DharmaVoiceModel;
+use App\Models\DharmaVoiceCategory as DharmaVoiceCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceCategoryRepositoryInterface;
+use App\Modules\Admin\Application\DTOs\DharmaVoiceCategory\DharmaVoiceCategoryDTO;
+use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
+/**
+ * Service class handling business logic for dharma voice categories.
+ */
 class DharmaVoiceCategoryService
 {
-    protected DharmaVoiceCategoryRepositoryInterface $repository;
+    public const STATS_CACHE_KEY = 'dharma_voice_category_stats';
 
-    public function __construct(DharmaVoiceCategoryRepositoryInterface $repository)
+    public function __construct(
+        protected DharmaVoiceCategoryRepositoryInterface $repository
+    ) {}
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
     {
-        $this->repository = $repository;
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
     }
 
     /** @return DharmaVoiceCategoryEntity[] */
@@ -30,27 +51,9 @@ class DharmaVoiceCategoryService
         return $this->repository->getActive();
     }
 
-    public function create(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity
+    public function getPaginated(array $filters): LengthAwarePaginator
     {
-        return DB::transaction(function () use ($entity) {
-            $displayOrder = $entity->getDisplayOrder();
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            }
-
-            $entityToSave = DharmaVoiceCategoryEntity::create(
-                dharma_category_name: $entity->getDharmaCategoryName(),
-                slug: $entity->getSlug(),
-                description: $entity->getDescription(),
-                display_order: $displayOrder,
-                is_active: $entity->getIsActive(),
-                created_by: $entity->getCreatedBy(),
-                updated_by: $entity->getUpdatedBy(),
-                version: 1
-            );
-
-            return $this->repository->create($entityToSave);
-        });
+        return $this->repository->getPaginated($filters);
     }
 
     public function findById(int $id): DharmaVoiceCategoryEntity
@@ -58,33 +61,65 @@ class DharmaVoiceCategoryService
         return $this->repository->findById($id);
     }
 
-    public function update(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity
+    public function create(DharmaVoiceCategoryDTO $dto): DharmaVoiceCategoryEntity
     {
-        return DB::transaction(function () use ($entity) {
-            $displayOrder = $entity->getDisplayOrder();
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $existing = $this->repository->findById($entity->getId());
-                $displayOrder = $existing->getDisplayOrder();
-            }
+        return DB::transaction(function () use ($dto): DharmaVoiceCategoryEntity {
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto);
+            $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->dharmaCategoryName;
+            $slug = generateSlug(new DharmaVoiceCategoryModel, $slugSource);
 
-            $entityToSave = DharmaVoiceCategoryEntity::update(
-                id: $entity->getId(),
-                dharma_category_name: $entity->getDharmaCategoryName(),
-                slug: $entity->getSlug(),
-                description: $entity->getDescription(),
-                display_order: $displayOrder,
-                is_active: $entity->getIsActive(),
-                updated_by: $entity->getUpdatedBy(),
-                version: $entity->getVersion()
+            $entity = DharmaVoiceCategoryEntity::create(
+                dharmaCategoryName: $dto->dharmaCategoryName,
+                options: [
+                    'description' => $dto->description,
+                    'is_active' => $dto->isActive,
+                    'display_order' => $displayOrder,
+                    'slug' => $slug,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'version' => 1,
+                ]
             );
 
-            return $this->repository->update($entityToSave);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
         });
     }
 
-    public function getMaxDisplayOrder(): int
+    public function update(DharmaVoiceCategoryDTO $dto): UpdateResult
     {
-        return $this->repository->getMaxDisplayOrder();
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existing = $this->repository->findById((int) $dto->id);
+
+            $expectedVersion = $dto->version ?? $existing->getVersion();
+            if ($expectedVersion !== null && $existing->getVersion() !== null && $existing->getVersion() !== $expectedVersion) {
+                throw new ConcurrencyException(trans('admin.messages.concurrency'));
+            }
+
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existing, $dto);
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
+
+            if (! $this->hasChanges($existing, $dto, $displayOrder, $slug)) {
+                return new UpdateResult($existing, false);
+            }
+
+            $existing->applyUpdate(
+                dharmaCategoryName: $dto->dharmaCategoryName,
+                description: $dto->description,
+                isActive: $dto->isActive,
+                displayOrder: $displayOrder,
+                slug: $slug,
+                updatedBy: $dto->updatedBy,
+                version: $expectedVersion,
+            );
+
+            $updated = $this->repository->update($existing);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return new UpdateResult($updated, true);
+        });
     }
 
     /**
@@ -92,51 +127,68 @@ class DharmaVoiceCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
-            if (! $entity) {
-                throw new NotFoundException('Dharma voice category not found.');
-            }
 
-            // Cascade soft delete to child dharma voices
-            DharmaVoiceModel::where('category_id', $entity->getId())->delete();
+            DharmaVoiceModel::query()
+                ->where('category_id', $entity->getId())
+                ->get()
+                ->each(fn (DharmaVoiceModel $voice): ?bool => $voice->delete());
 
-            return $this->repository->delete($id);
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
         });
     }
 
-    public function getPaginated(array $filters): LengthAwarePaginator
+    private function resolveDisplayOrderForCreate(DharmaVoiceCategoryDTO $dto): int
     {
-        return $this->repository->getPaginated($filters);
+        if ($dto->displayOrder !== null && $dto->displayOrder > 0) {
+            return $dto->displayOrder;
+        }
+
+        return $this->repository->getMaxDisplayOrder() + 1;
     }
 
-    public function getTotalCategories(): int
+    private function resolveDisplayOrderForUpdate(DharmaVoiceCategoryEntity $existing, DharmaVoiceCategoryDTO $dto): int
     {
-        return $this->repository->getTotalCategories();
+        if ($dto->displayOrder !== null && $dto->displayOrder > 0) {
+            return $dto->displayOrder;
+        }
+
+        return $existing->getDisplayOrder();
     }
 
-    public function getTotalActiveCategories(): int
+    private function resolveSlugForUpdate(DharmaVoiceCategoryEntity $existing, DharmaVoiceCategoryDTO $dto): ?string
     {
-        return $this->repository->getTotalActiveCategories();
+        if ($dto->slug !== null && Str::slug($dto->slug) !== $existing->getSlug()) {
+            $model = new DharmaVoiceCategoryModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->slug);
+        }
+
+        if (trim($existing->getDharmaCategoryName()) !== $dto->dharmaCategoryName) {
+            $model = new DharmaVoiceCategoryModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->dharmaCategoryName);
+        }
+
+        return $existing->getSlug();
     }
 
-    public function getTotalDeletedCategories(): int
-    {
-        return $this->repository->getTotalDeletedCategories();
-    }
-
-    public function getTotalHiddenCategories(): int
-    {
-        return $this->repository->getTotalHiddenCategories();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->repository->getTotalDeletedData();
-    }
-
-    public function getTotalHiddenData(): int
-    {
-        return $this->repository->getTotalHiddenData();
+    private function hasChanges(
+        DharmaVoiceCategoryEntity $existing,
+        DharmaVoiceCategoryDTO $dto,
+        int $displayOrder,
+        ?string $slug,
+    ): bool {
+        return trim($existing->getDharmaCategoryName()) !== $dto->dharmaCategoryName
+            || $existing->getDisplayOrder() !== $displayOrder
+            || $existing->getIsActive() !== $dto->isActive
+            || (string) $existing->getDescription() !== (string) $dto->description
+            || (string) $existing->getSlug() !== (string) $slug;
     }
 }

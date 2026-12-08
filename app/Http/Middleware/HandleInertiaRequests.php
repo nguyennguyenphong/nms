@@ -119,7 +119,7 @@ class HandleInertiaRequests extends Middleware
                         $navigationMenu('dharmaVoicesTitle', 'activity', [
                             $navigationLink('dharmaVoicesList', 'admin.dharma-voice.index', 'list', ['admin.dharma-voice.index', 'admin.dharma-voice.edit', 'admin.dharma-voice.show']),
                             $navigationLink('dharmaVoicesCreate', 'admin.dharma-voice.create', 'plus'),
-                            $navigationLink('dharmaVoicesCategories', 'admin.dharma-voice-category.list', 'folder', ['admin.dharma-voice-category.*']),
+                            $navigationLink('dharmaVoicesCategories', 'admin.dharma-voice-category.index', 'folder', ['admin.dharma-voice-category.*']),
                         ], ['admin.dharma-voice.*', 'admin.dharma-voice-category.*']),
                         $navigationMenu('scripturesTitle', 'book', [
                             $navigationLink('scripturesList', 'admin.temple-scripture.index', 'list', ['admin.temple-scripture.index', 'admin.temple-scripture.detail']),

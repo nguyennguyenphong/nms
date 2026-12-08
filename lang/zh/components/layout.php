@@ -34,6 +34,8 @@ return [
         'dharmaVoicesList' => '法音列表',
         'dharmaVoicesCreate' => '创建法音',
         'dharmaVoicesCategories' => '法音分类',
+        'createDharmaVoiceCategories' => '创建法音分类',
+        'showDharmaVoiceCategoryTitle' => '法音分类: :name',
         'scripturesTitle' => '佛教经典',
         'scripturesList' => '经典列表',
         'scripturesCreate' => '创建经典',

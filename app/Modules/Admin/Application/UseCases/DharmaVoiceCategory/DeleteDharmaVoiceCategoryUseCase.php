@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\DharmaVoiceCategory;
 
 use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryService;

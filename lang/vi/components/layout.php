@@ -34,6 +34,8 @@ return [
         'dharmaVoicesList' => 'Danh sách pháp âm',
         'dharmaVoicesCreate' => 'Tạo pháp âm',
         'dharmaVoicesCategories' => 'Danh mục pháp âm',
+        'createDharmaVoiceCategories' => 'Tạo danh mục pháp âm',
+        'showDharmaVoiceCategoryTitle' => 'Danh mục pháp âm: :name',
         'scripturesTitle' => 'Kinh điển',
         'scripturesList' => 'Danh sách kinh điển',
         'scripturesCreate' => 'Tạo kinh điển',

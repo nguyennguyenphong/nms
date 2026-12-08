@@ -34,6 +34,8 @@ return [
         'dharmaVoicesList' => 'Dharma Talk List',
         'dharmaVoicesCreate' => 'Create Dharma Talk',
         'dharmaVoicesCategories' => 'Dharma Talk Categories',
+        'createDharmaVoiceCategories' => 'Create Dharma Talk Category',
+        'showDharmaVoiceCategoryTitle' => 'Dharma Talk Category: :name',
         'scripturesTitle' => 'Scriptures',
         'scripturesList' => 'Scripture List',
         'scripturesCreate' => 'Create Scripture',
