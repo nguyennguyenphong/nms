@@ -142,11 +142,12 @@ class TempleNewsCategoryService
         return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
-            // Cascade soft delete to associated news
+            // Cascade soft delete to associated news in chunks to bound memory on large datasets
             TempleNews::query()
                 ->where('category_id', $entity->getId())
-                ->get()
-                ->each(fn (TempleNews $news): ?bool => $news->delete());
+                ->chunkById(100, function ($newsItems): void {
+                    $newsItems->each(fn (TempleNews $news): ?bool => $news->delete());
+                });
 
             $deleted = $this->repository->delete($id);
             Cache::forget(self::STATS_CACHE_KEY);
