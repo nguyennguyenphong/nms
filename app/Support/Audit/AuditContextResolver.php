@@ -23,20 +23,20 @@ class AuditContextResolver
     /**
      * @var list<string>
      */
-    private const SENSITIVE_KEYS = [
+    private const SENSITIVE_SUBSTRINGS = [
         'password',
-        'password_confirmation',
-        'current_password',
-        'new_password',
-        'remember_token',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
         'secret',
         'token',
-        'access_token',
-        'refresh_token',
+        'api_key',
+        'private_key',
+        'authorization',
+        'cookie',
         'otp',
+        'cvv',
+        'pin',
     ];
+
+    private const SAFE_TRACE_PATTERN = '/\A[A-Za-z0-9\-_.:]{1,128}\z/';
 
     /**
      * @param  array<string, mixed>  $overrides
@@ -96,8 +96,7 @@ class AuditContextResolver
         $sanitized = [];
 
         foreach ($data as $key => $value) {
-            $normalizedKey = Str::lower((string) $key);
-            if (in_array($normalizedKey, self::SENSITIVE_KEYS, true)) {
+            if (self::isSensitiveKey((string) $key)) {
                 $sanitized[$key] = '[REDACTED]';
 
                 continue;
@@ -124,7 +123,7 @@ class AuditContextResolver
         foreach ($new as $field => $newValue) {
             $oldValue = $old[$field] ?? null;
             if ($oldValue !== $newValue) {
-                $isSensitive = in_array(Str::lower((string) $field), self::SENSITIVE_KEYS, true);
+                $isSensitive = self::isSensitiveKey((string) $field);
                 $diff[(string) $field] = [
                     'old' => $isSensitive ? '[REDACTED]' : (is_array($oldValue) ? self::sanitizeArray($oldValue) : $oldValue),
                     'new' => $isSensitive ? '[REDACTED]' : (is_array($newValue) ? self::sanitizeArray($newValue) : $newValue),
@@ -133,6 +132,32 @@ class AuditContextResolver
         }
 
         return $diff;
+    }
+
+    public static function sanitizeCorrelationId(?string $value, int $maxLength = 64): ?string
+    {
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        if (! preg_match(self::SAFE_TRACE_PATTERN, $value)) {
+            return null;
+        }
+
+        return mb_substr($value, 0, $maxLength);
+    }
+
+    private static function isSensitiveKey(string $key): bool
+    {
+        $normalized = Str::lower($key);
+
+        foreach (self::SENSITIVE_SUBSTRINGS as $needle) {
+            if (str_contains($normalized, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function resolveRoleSnapshot(?object $user): string
@@ -226,9 +251,12 @@ class AuditContextResolver
             return (string) Str::uuid();
         }
 
-        $existing = $request->attributes->get(self::REQUEST_ID_ATTR) ?? $request->header('X-Request-ID');
-        if (is_string($existing) && $existing !== '') {
-            return mb_substr($existing, 0, 64);
+        $existing = self::sanitizeCorrelationId(
+            $request->attributes->get(self::REQUEST_ID_ATTR) ?? $request->header('X-Request-ID'),
+            64
+        );
+        if ($existing !== null) {
+            return $existing;
         }
 
         $generated = (string) Str::uuid();
@@ -243,9 +271,12 @@ class AuditContextResolver
             return $fallbackRequestId;
         }
 
-        $existing = $request->attributes->get(self::TRACE_ID_ATTR) ?? $request->header('X-Trace-ID');
-        if (is_string($existing) && $existing !== '') {
-            return mb_substr($existing, 0, 128);
+        $existing = self::sanitizeCorrelationId(
+            $request->attributes->get(self::TRACE_ID_ATTR) ?? $request->header('X-Trace-ID'),
+            128
+        );
+        if ($existing !== null) {
+            return $existing;
         }
 
         $request->attributes->set(self::TRACE_ID_ATTR, $fallbackRequestId);
@@ -259,9 +290,12 @@ class AuditContextResolver
             return bin2hex(random_bytes(8));
         }
 
-        $existing = $request->attributes->get(self::SPAN_ID_ATTR) ?? $request->header('X-Span-ID');
-        if (is_string($existing) && $existing !== '') {
-            return mb_substr($existing, 0, 64);
+        $existing = self::sanitizeCorrelationId(
+            $request->attributes->get(self::SPAN_ID_ATTR) ?? $request->header('X-Span-ID'),
+            64
+        );
+        if ($existing !== null) {
+            return $existing;
         }
 
         $generated = bin2hex(random_bytes(8));

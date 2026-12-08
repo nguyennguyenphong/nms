@@ -19,9 +19,12 @@ class AuditRequestContextMiddleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        $requestId = $request->header('X-Request-ID') ?: (string) Str::uuid();
-        $traceId = $request->header('X-Trace-ID') ?: $requestId;
-        $spanId = $request->header('X-Span-ID') ?: bin2hex(random_bytes(8));
+        $requestId = AuditContextResolver::sanitizeCorrelationId($request->header('X-Request-ID'), 64)
+            ?: (string) Str::uuid();
+        $traceId = AuditContextResolver::sanitizeCorrelationId($request->header('X-Trace-ID'), 128)
+            ?: $requestId;
+        $spanId = AuditContextResolver::sanitizeCorrelationId($request->header('X-Span-ID'), 64)
+            ?: bin2hex(random_bytes(8));
 
         $request->attributes->set(AuditContextResolver::REQUEST_START_ATTR, hrtime(true));
         $request->attributes->set(AuditContextResolver::REQUEST_ID_ATTR, $requestId);

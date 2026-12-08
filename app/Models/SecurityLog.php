@@ -174,7 +174,7 @@ class SecurityLog extends Model
      */
     public function scopeHighRisk(Builder $query): Builder
     {
-        return $query->whereIn('severity', [self::SEVERITY_HIGH, self::SEVERITY_CRITICAL]);
+        return $query->whereIn('severity', ['CRITICAL', 'SECURITY_ALERT', 'ERROR', (string) self::SEVERITY_HIGH, (string) self::SEVERITY_CRITICAL]);
     }
 
     /**
