@@ -1,6 +1,13 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
+import {
+    DEFAULT_PER_PAGE,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
+    isColumnAccessor,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/temple-event/constants';
 import type {
     TempleEventFilters,
     TempleEventSortBy,
@@ -13,20 +20,6 @@ interface UseTempleEventProps {
     currentPage: number;
 }
 
-const sortableColumns = new Set<string>([
-    'title',
-    'slug',
-    'status',
-    'start_date',
-    'end_date',
-    'created_at',
-    'updated_at',
-]);
-
-function isSortableColumn(value: string): value is TempleEventSortBy {
-    return sortableColumns.has(value);
-}
-
 export default function useTempleEvent({
     filters,
     indexUrl,
@@ -34,94 +27,103 @@ export default function useTempleEvent({
 }: UseTempleEventProps) {
     const [prevFilters, setPrevFilters] = useState({
         search: filters.search,
-        perPage: filters.per_page,
+        perPage: filters.perPage,
     });
     const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.per_page));
+    const [perPage, setPerPage] = useState(String(filters.perPage));
     const [fetching, setFetching] = useState(false);
 
     if (
         prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.per_page
+        prevFilters.perPage !== filters.perPage
     ) {
         setPrevFilters({
             search: filters.search,
-            perPage: filters.per_page,
+            perPage: filters.perPage,
         });
         setSearch(filters.search ?? '');
-        setPerPage(String(filters.per_page));
+        setPerPage(String(filters.perPage));
     }
 
-    function visitIndex(
-        overrides: Partial<{
-            search: string;
-            sort_by: TempleEventSortBy;
-            sort_dir: TempleEventSortDirection;
-            per_page: number;
-            page: number;
-        }> = {},
-        replace = false,
-    ) {
-        router.get(
-            indexUrl,
-            {
-                search,
-                sort_by: filters.sort_by,
-                sort_dir: filters.sort_dir,
-                per_page: Number(perPage),
-                page: currentPage,
-                ...overrides,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace,
-                onStart: () => setFetching(true),
-                onFinish: () => setFetching(false),
-            },
-        );
-    }
+    const visitIndex = useCallback(
+        (
+            overrides: Partial<{
+                search: string;
+                sortBy: TempleEventSortBy;
+                sortDir: TempleEventSortDirection;
+                perPage: number;
+                page: number;
+            }> = {},
+            replace = false,
+        ) => {
+            router.get(
+                indexUrl,
+                {
+                    search: overrides.search ?? search,
+                    sortBy: overrides.sortBy ?? filters.sortBy,
+                    sortDir: overrides.sortDir ?? filters.sortDir,
+                    perPage: overrides.perPage ?? Number(perPage),
+                    page: overrides.page ?? currentPage,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace,
+                    onStart: () => setFetching(true),
+                    onFinish: () => setFetching(false),
+                },
+            );
+        },
+        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
+    );
 
-    function searchEvents() {
-        visitIndex({ search, page: 1 }, true);
-    }
+    const searchEvents = useCallback(() => {
+        visitIndex({ search: search.trim(), page: 1 }, true);
+    }, [visitIndex, search]);
 
-    function resetFilters() {
+    const resetFilters = useCallback(() => {
         setSearch('');
-        setPerPage('10');
+        setPerPage(String(DEFAULT_PER_PAGE));
         visitIndex(
             {
                 search: '',
-                sort_by: 'updated_at',
-                sort_dir: 'desc',
-                per_page: 10,
+                sortBy: DEFAULT_SORT_BY,
+                sortDir: DEFAULT_SORT_DIR,
+                perPage: DEFAULT_PER_PAGE,
                 page: 1,
             },
             true,
         );
-    }
+    }, [visitIndex]);
 
-    function changeSort(sortBy: string, direction: TempleEventSortDirection) {
-        if (!isSortableColumn(sortBy)) {
-            return;
-        }
-        visitIndex({
-            sort_by: sortBy,
-            sort_dir: direction,
-            page: 1,
-        });
-    }
+    const changeSort = useCallback(
+        (accessor: string, direction: TempleEventSortDirection) => {
+            if (!isColumnAccessor(accessor)) {
+                return;
+            }
 
-    function changeRecordsPerPage(value: number) {
-        setPerPage(String(value));
-        visitIndex({ per_page: value, page: 1 });
-    }
+            visitIndex({
+                sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
+                sortDir: direction,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
+
+    const changeRecordsPerPage = useCallback(
+        (value: number) => {
+            setPerPage(String(value));
+            visitIndex({ perPage: value, page: 1 });
+        },
+        [visitIndex],
+    );
 
     const hasActiveFilters =
         Boolean(search.trim() || filters.search?.trim()) ||
-        filters.sort_by !== 'updated_at' ||
-        filters.sort_dir !== 'desc' ||
-        Number(perPage) !== 10;
+        filters.sortBy !== DEFAULT_SORT_BY ||
+        filters.sortDir !== DEFAULT_SORT_DIR ||
+        filters.perPage !== DEFAULT_PER_PAGE;
 
     return {
         search,

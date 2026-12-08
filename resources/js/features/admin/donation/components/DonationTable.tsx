@@ -74,7 +74,7 @@ export default function DonationTable({
             columns={columns}
             records={donations.data}
             idAccessor="id"
-            storeColumnsKey="admin-donation-columns-v1"
+            storeColumnsKey="admin-donation-columns-v2"
             minWidth={760}
             fetching={fetching}
             emptyTitle={t('donation.noRecordsFound')}

@@ -31,18 +31,6 @@ use Inertia\Response;
 
 class TempleEventController extends Controller
 {
-    private const ALLOWED_SORTS = [
-        'title',
-        'slug',
-        'status',
-        'start_date',
-        'end_date',
-        'created_at',
-        'updated_at',
-    ];
-
-    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
-
     public function __construct(
         private readonly CreateTempleEventUseCase $createTempleEventUseCase,
         private readonly GetAllTempleEventUseCase $getAllTempleEventUseCase,
@@ -63,7 +51,7 @@ class TempleEventController extends Controller
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = $this->resolveFilters($request);
+        $filters = $this->dataTableService->resolveFilters($request);
         $paginator = $this->getAllTempleEventUseCase->execute($filters);
         $events = $paginator->through(fn ($entity) => TempleEventViewModel::fromEntity($entity));
         $stats = $this->service->getStats();
@@ -286,33 +274,6 @@ class TempleEventController extends Controller
             $existing?->getThumbnail(),
             $existing?->getBanner()
         );
-    }
-
-    /**
-     * @return array{search: mixed, sort_by: string, sort_dir: string, per_page: int, page: int}
-     */
-    private function resolveFilters(Request $request): array
-    {
-        $requestedSortBy = $request->query('sort_by', 'updated_at');
-        $requestedSortDirection = $request->query('sort_dir', 'desc');
-        $requestedPerPage = $request->query('per_page', 10);
-        $requestedPage = $request->query('page', 1);
-
-        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, self::ALLOWED_SORTS, true)
-            ? $requestedSortBy
-            : 'updated_at';
-
-        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
-            ? (int) $requestedPerPage
-            : 10;
-
-        return [
-            'search' => $request->query('search'),
-            'sort_by' => $sortBy,
-            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
-            'per_page' => $perPage,
-            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
-        ];
     }
 
     private function redirectBackWithError(string $message): RedirectResponse

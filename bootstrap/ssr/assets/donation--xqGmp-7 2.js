@@ -75,7 +75,7 @@ function DonationTable({ donations, filters, filterOptions, locale, search, fetc
 		columns,
 		records: donations.data,
 		idAccessor: "id",
-		storeColumnsKey: "admin-donation-columns-v1",
+		storeColumnsKey: "admin-donation-columns-v2",
 		minWidth: 760,
 		fetching,
 		emptyTitle: t("donation.noRecordsFound"),
@@ -216,4 +216,4 @@ function DonationIndex({ donations, stats, filters, filterOptions, urls }) {
 }
 export { DonationIndex as default };
 
-//# sourceMappingURL=donation-CkuTUH6z.js.map
+//# sourceMappingURL=donation--xqGmp-7.js.map

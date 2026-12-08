@@ -1,4 +1,4 @@
-export type TempleEventSortBy =
+export type TempleEventColumnAccessor =
     | 'title'
     | 'slug'
     | 'status'
@@ -6,6 +6,15 @@ export type TempleEventSortBy =
     | 'end_date'
     | 'created_at'
     | 'updated_at';
+
+export type TempleEventSortBy =
+    | 'title'
+    | 'slug'
+    | 'status'
+    | 'startDate'
+    | 'endDate'
+    | 'createdAt'
+    | 'updatedAt';
 
 export type TempleEventSortDirection = 'asc' | 'desc';
 
@@ -89,9 +98,9 @@ export interface TempleEventCategoryOption {
 
 export interface TempleEventFilters {
     search: string | null;
-    sort_by: TempleEventSortBy;
-    sort_dir: TempleEventSortDirection;
-    per_page: number;
+    sortBy: TempleEventSortBy;
+    sortDir: TempleEventSortDirection;
+    perPage: number;
     page: number;
 }
 

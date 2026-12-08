@@ -1,6 +1,6 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import { Anchor, Badge, Group, SimpleGrid, Stack } from "@mantine/core";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { t as DataTable } from "./DataTable-DI3b7r_i.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { i as Icon, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
@@ -9,6 +9,34 @@ import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as StatCard } from "./StatCard-7ViKfPRi.js";
+// resources/js/features/admin/temple-event/constants.ts
+var DEFAULT_SORT_BY = "updatedAt";
+var DEFAULT_SORT_DIR = "desc";
+var SORT_ACCESSOR_TO_QUERY = {
+	title: "title",
+	slug: "slug",
+	status: "status",
+	start_date: "startDate",
+	end_date: "endDate",
+	created_at: "createdAt",
+	updated_at: "updatedAt"
+};
+var QUERY_TO_SORT_ACCESSOR = {
+	title: "title",
+	slug: "slug",
+	status: "status",
+	startDate: "start_date",
+	start_date: "start_date",
+	endDate: "end_date",
+	end_date: "end_date",
+	createdAt: "created_at",
+	created_at: "created_at",
+	updatedAt: "updated_at",
+	updated_at: "updated_at"
+};
+function isColumnAccessor(value) {
+	return Object.prototype.hasOwnProperty.call(SORT_ACCESSOR_TO_QUERY, value);
+}
 // resources/js/features/admin/temple-event/hooks/useEventAdditionalColumns.tsx
 function useEventAdditionalColumns() {
 	const { t } = useTranslation();
@@ -320,42 +348,29 @@ function useEventColumns() {
 	}];
 }
 // resources/js/features/admin/temple-event/hooks/useTempleEvent.ts
-var sortableColumns = /* @__PURE__ */ new Set([
-	"title",
-	"slug",
-	"status",
-	"start_date",
-	"end_date",
-	"created_at",
-	"updated_at"
-]);
-function isSortableColumn(value) {
-	return sortableColumns.has(value);
-}
 function useTempleEvent({ filters, indexUrl, currentPage }) {
 	const [prevFilters, setPrevFilters] = useState({
 		search: filters.search,
-		perPage: filters.per_page
+		perPage: filters.perPage
 	});
 	const [search, setSearch] = useState(filters.search ?? "");
-	const [perPage, setPerPage] = useState(String(filters.per_page));
+	const [perPage, setPerPage] = useState(String(filters.perPage));
 	const [fetching, setFetching] = useState(false);
-	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.per_page) {
+	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.perPage) {
 		setPrevFilters({
 			search: filters.search,
-			perPage: filters.per_page
+			perPage: filters.perPage
 		});
 		setSearch(filters.search ?? "");
-		setPerPage(String(filters.per_page));
+		setPerPage(String(filters.perPage));
 	}
-	function visitIndex(overrides = {}, replace = false) {
+	const visitIndex = useCallback((overrides = {}, replace = false) => {
 		router.get(indexUrl, {
-			search,
-			sort_by: filters.sort_by,
-			sort_dir: filters.sort_dir,
-			per_page: Number(perPage),
-			page: currentPage,
-			...overrides
+			search: overrides.search ?? search,
+			sortBy: overrides.sortBy ?? filters.sortBy,
+			sortDir: overrides.sortDir ?? filters.sortDir,
+			perPage: overrides.perPage ?? Number(perPage),
+			page: overrides.page ?? currentPage
 		}, {
 			preserveState: true,
 			preserveScroll: true,
@@ -363,45 +378,52 @@ function useTempleEvent({ filters, indexUrl, currentPage }) {
 			onStart: () => setFetching(true),
 			onFinish: () => setFetching(false)
 		});
-	}
-	function searchEvents() {
+	}, [
+		indexUrl,
+		search,
+		filters.sortBy,
+		filters.sortDir,
+		perPage,
+		currentPage
+	]);
+	const searchEvents = useCallback(() => {
 		visitIndex({
-			search,
+			search: search.trim(),
 			page: 1
 		}, true);
-	}
-	function resetFilters() {
+	}, [visitIndex, search]);
+	const resetFilters = useCallback(() => {
 		setSearch("");
-		setPerPage("10");
+		setPerPage(String(10));
 		visitIndex({
 			search: "",
-			sort_by: "updated_at",
-			sort_dir: "desc",
-			per_page: 10,
+			sortBy: DEFAULT_SORT_BY,
+			sortDir: DEFAULT_SORT_DIR,
+			perPage: 10,
 			page: 1
 		}, true);
-	}
-	function changeSort(sortBy, direction) {
-		if (!isSortableColumn(sortBy)) return;
+	}, [visitIndex]);
+	const changeSort = useCallback((accessor, direction) => {
+		if (!isColumnAccessor(accessor)) return;
 		visitIndex({
-			sort_by: sortBy,
-			sort_dir: direction,
+			sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
+			sortDir: direction,
 			page: 1
 		});
-	}
-	function changeRecordsPerPage(value) {
+	}, [visitIndex]);
+	const changeRecordsPerPage = useCallback((value) => {
 		setPerPage(String(value));
 		visitIndex({
-			per_page: value,
+			perPage: value,
 			page: 1
 		});
-	}
+	}, [visitIndex]);
 	return {
 		search,
 		setSearch,
 		perPage,
 		fetching,
-		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || filters.sort_by !== "updated_at" || filters.sort_dir !== "desc" || Number(perPage) !== 10,
+		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || filters.sortBy !== "updatedAt" || filters.sortDir !== "desc" || filters.perPage !== 10,
 		searchEvents,
 		resetFilters,
 		changeSort,
@@ -416,8 +438,8 @@ function EventTable({ events, filters, locale, search, fetching, hasActiveFilter
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const { t } = useTranslation();
 	const sortStatus = {
-		columnAccessor: filters.sort_by,
-		direction: filters.sort_dir
+		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "updated_at",
+		direction: filters.sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
 		columns,
@@ -572,4 +594,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-//# sourceMappingURL=temple-event-BEV0E5b9.js.map
+//# sourceMappingURL=temple-event-DgaXFoWB.js.map

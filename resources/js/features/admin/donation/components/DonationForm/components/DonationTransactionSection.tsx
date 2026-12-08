@@ -6,7 +6,7 @@ import type {
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import SelectField from '@/shared/ui/forms/SelectField';
-import TextAreaField from '@/shared/ui/forms/TextAreaField';
+import TextareaField from '@/shared/ui/forms/TextareaField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
@@ -88,7 +88,7 @@ export default function DonationTransactionSection({
                     />
                 </SimpleGrid>
 
-                <TextAreaField
+                <TextareaField
                     label={t('donation.dedicationNote')}
                     placeholder={t('donation.dedicationNotePlaceholder')}
                     rows={3}

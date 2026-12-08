@@ -9,6 +9,10 @@ import type {
 } from '@/features/admin/temple-event/types';
 import DataTable from '@/shared/ui/data-display/DataTable';
 import { useTranslation } from '@/shared/i18n';
+import {
+    PER_PAGE_OPTIONS,
+    QUERY_TO_SORT_ACCESSOR,
+} from '@/features/admin/temple-event/constants';
 import { useEventColumns, useEventAdditionalColumns } from '@/features/admin/temple-event/hooks';
 
 interface EventTableProps {
@@ -46,8 +50,8 @@ export default function EventTable({
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleEvent> = {
-        columnAccessor: filters.sort_by,
-        direction: filters.sort_dir,
+        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
+        direction: filters.sortDir,
     };
 
     return (
