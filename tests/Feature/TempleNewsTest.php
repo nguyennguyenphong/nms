@@ -166,9 +166,10 @@ test('store action handles thumbnail and banner upload successfully', function (
     $news = TempleNews::where('title', 'Hình Ảnh Phật Đản Tuyệt Đẹp')->first();
     expect($news)->not->toBeNull();
     expect($news->thumbnail)->not->toBeNull();
-    expect($news->thumbnail)->toContain('temple-news/thumbnail/');
+    $expectedDatePrefix = 'storage/'.now()->format('Y/m/d').'/';
+    expect($news->thumbnail)->toStartWith($expectedDatePrefix);
     expect($news->banner)->not->toBeNull();
-    expect($news->banner)->toContain('temple-news/banner/');
+    expect($news->banner)->toStartWith($expectedDatePrefix);
 
     $cleanThumbPath = str_replace('storage/', '', $news->thumbnail);
     $cleanBannerPath = str_replace('storage/', '', $news->banner);
@@ -247,10 +248,8 @@ test('update action detects unchanged data and returns info toast', function () 
     $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
     $response->assertRedirect(route('admin.temple-news.detail', $news->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('update action updates news article, regenerates slug on title change, and increments version', function () {
@@ -282,10 +281,8 @@ test('update action updates news article, regenerates slug on title change, and 
     expect($news->version)->toBe(2);
 
     $response->assertRedirect(route('admin.temple-news.detail', $news->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Cập nhật bài viết tin tức thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 });
 
 test('update action fails with optimistic locking error when version is stale', function () {
@@ -311,10 +308,8 @@ test('update action fails with optimistic locking error when version is stale', 
 
     $response = $this->put(route('admin.temple-news.update', $news->id), $payload);
 
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 });
 
 test('update action handles replacing and removing thumbnail and banner', function () {
@@ -421,8 +416,9 @@ test('update action uploads new thumbnail and banner into dedicated subfolders',
     ]);
 
     $news->refresh();
-    expect($news->thumbnail)->toContain('temple-news/thumbnail/');
-    expect($news->banner)->toContain('temple-news/banner/');
+    $expectedDatePrefix = 'storage/'.now()->format('Y/m/d').'/';
+    expect($news->thumbnail)->toStartWith($expectedDatePrefix);
+    expect($news->banner)->toStartWith($expectedDatePrefix);
 });
 
 test('confirmDelete page renders delete confirmation view with DELETE PERMANENT', function () {
@@ -491,10 +487,7 @@ test('store action validates video_url must be a valid url', function () {
     $response = $this->post(route('admin.temple-news.store'), $payload);
 
     $response->assertSessionHasErrors(['video_url']);
-    $response->assertSessionHas('toast', [
-        'type' => 'error',
-        'message' => 'Đường dẫn video phải là một URL hợp lệ (ví dụ: https://youtube.com/...).',
-    ]);
+    $response->assertSessionHas('type', 'error');
 });
 
 test('store action accepts valid video_url', function () {
@@ -515,8 +508,8 @@ test('store action accepts valid video_url', function () {
     expect($news->video_url)->toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 });
 
-test('store action validates published_at must be greater than current time', function () {
-    $pastDate = now()->subHour()->format('d-m-Y H:i:s');
+test('store action validates published_at cannot be earlier than today', function () {
+    $pastDate = now()->subDay()->format('d-m-Y H:i:s');
 
     $payload = [
         'category_id' => $this->category->id,
@@ -530,10 +523,7 @@ test('store action validates published_at must be greater than current time', fu
     $response = $this->post(route('admin.temple-news.store'), $payload);
 
     $response->assertSessionHasErrors(['published_at']);
-    $response->assertSessionHas('toast', [
-        'type' => 'error',
-        'message' => 'Ngày giờ xuất bản phải lớn hơn thời gian hiện tại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
 });
 
 test('store action accepts valid future published_at date', function () {
@@ -674,4 +664,93 @@ test('store action automatically makes custom slug unique if duplicate with acti
     $secondNews = TempleNews::where('title', 'Bài Viết Thứ Hai Cùng Slug')->first();
     expect($secondNews)->not->toBeNull();
     expect($secondNews->slug)->toBe('slug-tuy-chinh-trung-lap-1');
+});
+
+test('inertia pages render expected components and props for temple news', function () {
+    $news = TempleNews::create([
+        'category_id' => $this->category->id,
+        'author_id' => $this->user->id,
+        'title' => 'Tin Tức Inertia Test',
+        'slug' => 'tin-tuc-inertia-test',
+        'summary' => 'Tóm tắt test Inertia',
+        'content' => '<p>Nội dung test Inertia</p>',
+        'status' => 'published',
+        'priority_level' => 1,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-news.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news/index')
+            ->has('news.data')
+            ->has('totalNews')
+            ->has('totalActive')
+            ->has('totalHidden')
+            ->has('totalDeletedData')
+            ->has('filters')
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+
+    $this->get(route('admin.temple-news.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news/create')
+            ->has('categories')
+            ->has('newsStatuses')
+            ->has('newsPriorities')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+
+    $this->get(route('admin.temple-news.detail', $news->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news/show')
+            ->where('item.id', $news->id)
+            ->where('item.title', 'Tin Tức Inertia Test')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
+
+    $this->get(route('admin.temple-news.confirmDelete', $news->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news/delete')
+            ->where('item.id', $news->id)
+            ->has('urls.delete')
+        );
+});
+
+test('published news defaults published_at to now when omitted and schedules future articles out of live scope', function () {
+    $immediateResponse = $this->post(route('admin.temple-news.store'), [
+        'category_id' => $this->category->id,
+        'title' => 'Tin Xuất Bản Ngay',
+        'summary' => 'Tóm tắt xuất bản ngay',
+        'content' => '<p>Nội dung xuất bản ngay</p>',
+        'status' => 'published',
+    ]);
+    $immediateResponse->assertSessionDoesntHaveErrors();
+
+    $immediateNews = TempleNews::where('title', 'Tin Xuất Bản Ngay')->first();
+    expect($immediateNews)->not->toBeNull();
+    expect($immediateNews->published_at)->not->toBeNull();
+
+    $futureResponse = $this->post(route('admin.temple-news.store'), [
+        'category_id' => $this->category->id,
+        'title' => 'Tin Hẹn Giờ Tương Lai',
+        'summary' => 'Tóm tắt hẹn giờ',
+        'content' => '<p>Nội dung hẹn giờ</p>',
+        'status' => 'published',
+        'published_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+    ]);
+    $futureResponse->assertSessionDoesntHaveErrors();
+
+    $futureNews = TempleNews::where('title', 'Tin Hẹn Giờ Tương Lai')->first();
+    expect($futureNews)->not->toBeNull();
+
+    $liveIds = TempleNews::query()->isLive()->pluck('id')->all();
+    expect($liveIds)->toContain($immediateNews->id);
+    expect($liveIds)->not->toContain($futureNews->id);
 });

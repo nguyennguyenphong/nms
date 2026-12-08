@@ -27,6 +27,12 @@ return [
     'templeEventCreateDescription' => 'Fill out the form below to create a new event for the temple. Provide the necessary details, including event name, description, date, time, location, and any other relevant information to ensure the event is properly organized and easily accessible for attendees.',
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
+    'templeNewsTitle' => 'Temple News',
+    'templeNewsDescription' => 'Manage temple news articles, announcements, and stories. Create, edit, and publish updates for visitors.',
+    'templeNewsCreateTitle' => 'Create News Article',
+    'templeNewsCreateDescription' => 'Fill out the form below to create and publish a new news article for the temple.',
+    'deleteNewsTitle' => 'Delete News Article',
+    'deleteNewsDescription' => 'Are you sure you want to delete the news article ":name"? Soft-deleted records can be restored if needed.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -36,6 +42,8 @@ return [
         'createDharmaVoiceCategory' => 'Create Dharma Voice Category',
         'newsCategories' => 'News Categories',
         'createNewsCategory' => 'Create News Category',
+        'templeNews' => 'Temple News',
+        'createTempleNews' => 'Create News',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
     ],

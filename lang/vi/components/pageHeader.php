@@ -27,6 +27,12 @@ return [
     'templeEventCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một sự kiện mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên sự kiện, mô tả, ngày, giờ, địa điểm và bất kỳ thông tin liên quan nào khác để đảm bảo sự kiện được tổ chức đúng cách và dễ dàng truy cập cho người tham dự.',
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'templeNewsTitle' => 'Tin tức chùa',
+    'templeNewsDescription' => 'Quản lý danh sách tin tức, thông báo và bài viết của chùa. Tạo, chỉnh sửa và xuất bản nội dung đến Phật tử.',
+    'templeNewsCreateTitle' => 'Tạo tin tức mới',
+    'templeNewsCreateDescription' => 'Điền thông tin chi tiết bên dưới để tạo và xuất bản tin tức mới cho chùa.',
+    'deleteNewsTitle' => 'Xóa tin tức',
+    'deleteNewsDescription' => 'Bạn có chắc chắn muốn xóa tin tức ":name"? Với cơ chế xóa mềm, bản tin sẽ được chuyển vào danh sách đã xóa.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -36,6 +42,8 @@ return [
         'createDharmaVoiceCategory' => 'Tạo danh mục pháp âm',
         'newsCategories' => 'Danh mục tin tức',
         'createNewsCategory' => 'Tạo danh mục tin tức',
+        'templeNews' => 'Tin tức chùa',
+        'createTempleNews' => 'Tạo tin tức',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
     ],

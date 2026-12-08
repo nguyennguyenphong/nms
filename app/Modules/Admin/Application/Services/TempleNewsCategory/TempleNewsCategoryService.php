@@ -9,6 +9,7 @@ use App\Models\TempleNewsCategory as TempleNewsCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
+use App\Modules\Admin\Application\Services\TempleNews\TempleNewsService;
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -151,6 +152,7 @@ class TempleNewsCategoryService
 
             $deleted = $this->repository->delete($id);
             Cache::forget(self::STATS_CACHE_KEY);
+            Cache::forget(TempleNewsService::STATS_CACHE_KEY);
 
             return $deleted;
         });
