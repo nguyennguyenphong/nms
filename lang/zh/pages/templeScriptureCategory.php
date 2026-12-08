@@ -28,4 +28,10 @@ return [
     'templeScriptureCategoryDeleteScriptures' => '与经典分类":name"相关的经典',
     'templeScriptureCategoryDeleteChildren' => '":name"的下级分类',
     'templeScriptureCategoryDeleteChildrenEmpty' => '":name"没有下级分类。',
+    'levelBadge' => '第 :level 级',
+    'parentCategoryHint' => '最多支持3级分类。仅可选择第1级或第2级分类作为上级分类。',
+    'cannotBeOwnParent' => '分类不能将自身设为上级分类。',
+    'circularParent' => '不能选择子级分类作为上级分类。',
+    'maxDepthParentExceeded' => '所选上级分类已达到第3级。系统最多仅支持3级分类。',
+    'maxDepthSubtreeExceeded' => '分类层级结构超过了最多3级的限制。',
 ];

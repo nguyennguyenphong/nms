@@ -28,4 +28,10 @@ return [
     'templeScriptureCategoryDeleteScriptures' => 'Scriptures associated with the scripture category ":name"',
     'templeScriptureCategoryDeleteChildren' => 'Child categories under ":name"',
     'templeScriptureCategoryDeleteChildrenEmpty' => 'There are no child categories under ":name".',
+    'levelBadge' => 'Level :level',
+    'parentCategoryHint' => 'Supports up to 3 category levels. Only Level 1 or Level 2 categories can be selected as a parent.',
+    'cannotBeOwnParent' => 'A category cannot be its own parent.',
+    'circularParent' => 'Cannot select a descendant category as the parent.',
+    'maxDepthParentExceeded' => 'The selected parent category is already at Level 3. Maximum 3 levels are allowed.',
+    'maxDepthSubtreeExceeded' => 'The category hierarchy exceeds the maximum limit of 3 levels.',
 ];

@@ -343,3 +343,123 @@ test('confirm delete and destroy detach child categories and cascade soft delete
 
     expect($logExists)->toBeTrue();
 });
+
+test('create page exposes hierarchical parent categories with level and eligibility flags', function () {
+    $level1 = TempleScriptureCategory::create([
+        'scripture_category_name' => 'Cấp 1',
+        'display_order' => 1,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $level2 = TempleScriptureCategory::create([
+        'parent_id' => $level1->id,
+        'scripture_category_name' => 'Cấp 2',
+        'display_order' => 2,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $level3 = TempleScriptureCategory::create([
+        'parent_id' => $level2->id,
+        'scripture_category_name' => 'Cấp 3',
+        'display_order' => 3,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-scripture-category.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-scripture-category/create')
+            ->has('parentCategories', 3)
+            ->where('parentCategories.0.id', $level1->id)
+            ->where('parentCategories.0.level', 1)
+            ->where('parentCategories.0.can_be_parent', true)
+            ->where('parentCategories.1.id', $level2->id)
+            ->where('parentCategories.1.level', 2)
+            ->where('parentCategories.1.can_be_parent', true)
+            ->where('parentCategories.2.id', $level3->id)
+            ->where('parentCategories.2.level', 3)
+            ->where('parentCategories.2.can_be_parent', false)
+        );
+});
+
+test('store rejects parent category at level 3 to enforce max 3 levels', function () {
+    $level1 = TempleScriptureCategory::create([
+        'scripture_category_name' => 'Cấp 1',
+        'display_order' => 1,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $level2 = TempleScriptureCategory::create([
+        'parent_id' => $level1->id,
+        'scripture_category_name' => 'Cấp 2',
+        'display_order' => 2,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $level3 = TempleScriptureCategory::create([
+        'parent_id' => $level2->id,
+        'scripture_category_name' => 'Cấp 3',
+        'display_order' => 3,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $response = $this->post(route('admin.temple-scripture-category.store'), [
+        'parent_id' => $level3->id,
+        'scripture_category_name' => 'Cấp 4 Không Hợp Lệ',
+        'is_active' => true,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('type', 'error');
+    expect(TempleScriptureCategory::where('scripture_category_name', 'Cấp 4 Không Hợp Lệ')->exists())->toBeFalse();
+});
+
+test('update rejects moving category with children under level 2 parent', function () {
+    $rootA = TempleScriptureCategory::create([
+        'scripture_category_name' => 'Root A',
+        'display_order' => 1,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $level2A = TempleScriptureCategory::create([
+        'parent_id' => $rootA->id,
+        'scripture_category_name' => 'Level 2 A',
+        'display_order' => 2,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $rootB = TempleScriptureCategory::create([
+        'scripture_category_name' => 'Root B',
+        'display_order' => 3,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    TempleScriptureCategory::create([
+        'parent_id' => $rootB->id,
+        'scripture_category_name' => 'Child B',
+        'display_order' => 4,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $response = $this->put(route('admin.temple-scripture-category.update', $rootB->id), [
+        'parent_id' => $level2A->id,
+        'scripture_category_name' => 'Root B',
+        'display_order' => 3,
+        'is_active' => true,
+        'version' => 1,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('type', 'error');
+    expect($rootB->fresh()->parent_id)->toBeNull();
+});

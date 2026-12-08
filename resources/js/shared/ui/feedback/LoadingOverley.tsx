@@ -8,6 +8,8 @@ import {
     type LoaderProps as MantineLoaderProps,
 } from '@mantine/core';
 
+import { useTranslation } from '@/shared/i18n';
+
 export interface AppLoadingOverlayProps extends MantineLoaderProps {
     visible?: boolean;
     message?: string;
@@ -18,12 +20,16 @@ export default function LoadingOverlay({
     size = 'xl',
     type = 'dots',
     color = 'blue',
-    message = 'Đang tải dữ liệu...',
+    message,
     ...props
 }: AppLoadingOverlayProps) {
+    const { t } = useTranslation();
+
     if (!visible) {
         return null;
     }
+
+    const resolvedMessage = message === undefined ? t('feedback.loading') : message;
 
     return (
         <Overlay
@@ -42,14 +48,14 @@ export default function LoadingOverlay({
                         {...props}
                     />
 
-                    {message && (
+                    {resolvedMessage && (
                         <Text
                             size="sm"
                             c="dimmed"
                             fw={500}
                             ta="center"
                         >
-                            {message}
+                            {resolvedMessage}
                         </Text>
                     )}
                 </Stack>

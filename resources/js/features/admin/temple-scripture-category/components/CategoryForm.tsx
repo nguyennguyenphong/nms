@@ -84,11 +84,19 @@ export default function CategoryForm({
                             <AppCombobox
                                 label={t('input.labels.parentCategory')}
                                 placeholder={t('input.placeholders.parentCategory')}
-                                data={parentCategories.map((category) => ({
-                                    value: String(category.id),
-                                    label: category.scripture_category_name,
-                                    disabled: !category.is_active,
-                                }))}
+                                description={t('templeScriptureCategory.parentCategoryHint')}
+                                data={parentCategories.map((category) => {
+                                    const indent = category.level > 1 ? `${'— '.repeat(category.level - 1)}` : '';
+                                    const levelLabel = t('templeScriptureCategory.levelBadge', {
+                                        level: category.level,
+                                    });
+
+                                    return {
+                                        value: String(category.id),
+                                        label: `${indent}${category.scripture_category_name} (${levelLabel})`,
+                                        disabled: !category.is_active || !category.can_be_parent,
+                                    };
+                                })}
                                 value={form.data.parent_id || null}
                                 error={form.errors.parent_id}
                                 onChange={(value) => {

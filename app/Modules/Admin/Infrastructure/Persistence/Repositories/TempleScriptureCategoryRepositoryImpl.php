@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
+use App\Models\TempleScripture as TempleScriptureModel;
 use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
@@ -177,9 +178,66 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         return $this->model->query()->count();
     }
 
+    public function getHierarchyRows(): array
+    {
+        return $this->model->query()
+            ->orderBy('display_order')
+            ->orderBy('id')
+            ->get(['id', 'parent_id', 'scripture_category_name', 'is_active'])
+            ->map(static fn (TempleScriptureCategoryModel $cat): array => [
+                'id' => (int) $cat->id,
+                'parent_id' => $cat->parent_id !== null ? (int) $cat->parent_id : null,
+                'scripture_category_name' => (string) $cat->scripture_category_name,
+                'is_active' => (bool) $cat->is_active,
+            ])
+            ->all();
+    }
+
+    public function getDeleteDependencies(int $id): array
+    {
+        $childCategories = $this->model->query()
+            ->where('parent_id', $id)
+            ->orderBy('scripture_category_name')
+            ->get(['id', 'scripture_category_name'])
+            ->map(static fn (TempleScriptureCategoryModel $cat): array => [
+                'id' => (int) $cat->id,
+                'title' => (string) $cat->scripture_category_name,
+            ])
+            ->values()
+            ->all();
+
+        $scriptures = TempleScriptureModel::query()
+            ->where('category_id', $id)
+            ->orderBy('title')
+            ->get(['id', 'title'])
+            ->map(static fn (TempleScriptureModel $scripture): array => [
+                'id' => (int) $scripture->id,
+                'title' => (string) $scripture->title,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'childCategories' => $childCategories,
+            'scriptures' => $scriptures,
+        ];
+    }
+
+    public function detachChildrenAndDeleteScriptures(int $id): void
+    {
+        $this->model->query()
+            ->where('parent_id', $id)
+            ->update(['parent_id' => null]);
+
+        TempleScriptureModel::query()
+            ->where('category_id', $id)
+            ->get()
+            ->each(static fn (TempleScriptureModel $scripture): ?bool => $scripture->delete());
+    }
+
     private function applySearchFilter(Builder $query, string $rawSearch): void
     {
-        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
+        $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], Str::lower($rawSearch));
         $search = '%'.$escapedSearch.'%';
 
         $query->where(function (Builder $q) use ($search, $rawSearch): void {
@@ -189,9 +247,9 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
                 $q->whereRaw('1 = 0');
             }
 
-            $q->orWhere('scripture_category_name', 'like', $search)
-                ->orWhere('slug', 'like', $search)
-                ->orWhere('description', 'like', $search);
+            $q->orWhereRaw('LOWER(scripture_category_name) LIKE ?', [$search])
+                ->orWhereRaw('LOWER(COALESCE(slug, \'\')) LIKE ?', [$search])
+                ->orWhereRaw('LOWER(COALESCE(description, \'\')) LIKE ?', [$search]);
 
             $this->applyActiveStatusSearch($q, $rawSearch);
             $this->applyRelationSearch($q, 'parent', 'scripture_category_name', $search);
@@ -217,7 +275,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
 
     private function applyRelationSearch(Builder $query, string $relation, string $column, string $search): void
     {
-        $query->orWhereHas($relation, fn (Builder $relQuery) => $relQuery->where($column, 'like', $search));
+        $query->orWhereHas($relation, fn (Builder $relQuery) => $relQuery->whereRaw("LOWER({$column}) LIKE ?", [$search]));
     }
 
     private function applyDateSearch(Builder $query, string $rawSearch): void
@@ -230,8 +288,9 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         };
 
         if ($formatted !== null) {
-            $query->orWhere('created_at', 'like', '%'.$formatted.'%')
-                ->orWhere('updated_at', 'like', '%'.$formatted.'%');
+            $pattern = '%'.$formatted.'%';
+            $query->orWhereRaw('CAST(created_at AS TEXT) LIKE ?', [$pattern])
+                ->orWhereRaw('CAST(updated_at AS TEXT) LIKE ?', [$pattern]);
         }
     }
 

@@ -35,4 +35,19 @@ interface TempleScriptureCategoryRepositoryInterface
     public function getStats(): array;
 
     public function getTotalCategories(): int;
+
+    /**
+     * @return array<int, array{id: int, parent_id: ?int, scripture_category_name: string, is_active: bool}>
+     */
+    public function getHierarchyRows(): array;
+
+    /**
+     * @return array{
+     *     childCategories: array<int, array{id: int, title: string}>,
+     *     scriptures: array<int, array{id: int, title: string}>
+     * }
+     */
+    public function getDeleteDependencies(int $id): array;
+
+    public function detachChildrenAndDeleteScriptures(int $id): void;
 }

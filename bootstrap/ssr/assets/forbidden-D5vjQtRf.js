@@ -1,0 +1,20 @@
+import { IconShieldOff } from "@tabler/icons-react";
+import { t as ErrorPageLayout } from "./ErrorPageLayout-DaNTwD88.js";
+import { n as useTranslation } from "../ssr.js";
+import { jsx } from "react/jsx-runtime";
+// resources/js/pages/errors/forbidden.tsx
+function ForbiddenPage(props) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ jsx(ErrorPageLayout, {
+		...props,
+		status: 403,
+		color: "red",
+		icon: /* @__PURE__ */ jsx(IconShieldOff, { size: 32 }),
+		headTitle: t("errors.403.headTitle"),
+		title: t("errors.403.title"),
+		description: t("errors.403.description")
+	});
+}
+export { ForbiddenPage as default };
+
+//# sourceMappingURL=forbidden-D5vjQtRf.js.map

@@ -28,4 +28,10 @@ return [
     'templeScriptureCategoryDeleteScriptures' => 'Các kinh sách liên quan đến danh mục kinh sách ":name"',
     'templeScriptureCategoryDeleteChildren' => 'Các danh mục con trực thuộc ":name"',
     'templeScriptureCategoryDeleteChildrenEmpty' => 'Không có danh mục con nào trực thuộc ":name".',
+    'levelBadge' => 'Cấp :level',
+    'parentCategoryHint' => 'Hệ thống hỗ trợ tối đa 3 cấp danh mục. Chỉ có thể chọn danh mục cấp 1 hoặc cấp 2 làm danh mục cha.',
+    'cannotBeOwnParent' => 'Danh mục không thể là danh mục cha của chính nó.',
+    'circularParent' => 'Không thể chọn danh mục con cháu làm danh mục cha.',
+    'maxDepthParentExceeded' => 'Danh mục cha đã ở cấp 3. Hệ thống chỉ cho phép tối đa 3 cấp danh mục.',
+    'maxDepthSubtreeExceeded' => 'Cấu trúc phân cấp vượt quá giới hạn tối đa 3 cấp.',
 ];

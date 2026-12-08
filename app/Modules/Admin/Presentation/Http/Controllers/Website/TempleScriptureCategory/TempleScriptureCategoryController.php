@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScriptureCategory;
 
 use App\Http\Controllers\Controller;
-use App\Models\TempleScripture;
-use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
@@ -182,31 +180,12 @@ class TempleScriptureCategoryController extends Controller
     {
         return $this->withLoadedCategory($id, function (TempleScriptureCategoryEntity $entity) use ($id): Response {
             $userNames = $this->resolveUserNames([$entity]);
-
-            $childCategories = TempleScriptureCategoryModel::query()
-                ->where('parent_id', $entity->getId())
-                ->orderBy('scripture_category_name')
-                ->get(['id', 'scripture_category_name'])
-                ->map(fn (TempleScriptureCategoryModel $cat): array => [
-                    'id' => $cat->id,
-                    'title' => $cat->scripture_category_name,
-                ])
-                ->values();
-
-            $scriptures = TempleScripture::query()
-                ->where('category_id', $entity->getId())
-                ->orderBy('title')
-                ->get(['id', 'title'])
-                ->map(fn (TempleScripture $scripture): array => [
-                    'id' => $scripture->id,
-                    'title' => $scripture->title,
-                ])
-                ->values();
+            $dependencies = $this->service->getDeleteDependencies($entity->getId());
 
             return Inertia::render('admin/temple-scripture-category/delete', [
                 'item' => $this->mapEntityToViewModel($entity, $userNames),
-                'childCategories' => $childCategories,
-                'scriptures' => $scriptures,
+                'childCategories' => $dependencies['childCategories'],
+                'scriptures' => $dependencies['scriptures'],
                 'urls' => [
                     'index' => route('admin.temple-scripture-category.index'),
                     'delete' => route('admin.temple-scripture-category.delete', $id),
@@ -237,21 +216,11 @@ class TempleScriptureCategoryController extends Controller
     }
 
     /**
-     * @return array<int, array{id: int, scripture_category_name: string, is_active: bool}>
+     * @return array<int, array{id: int, parent_id: ?int, scripture_category_name: string, is_active: bool, level: int, can_be_parent: bool}>
      */
     private function getParentCategoryOptions(?int $excludeId = null): array
     {
-        return TempleScriptureCategoryModel::query()
-            ->when($excludeId !== null, fn ($query) => $query->where('id', '!=', $excludeId))
-            ->orderBy('display_order')
-            ->get(['id', 'scripture_category_name', 'is_active'])
-            ->map(static fn (TempleScriptureCategoryModel $cat): array => [
-                'id' => (int) $cat->id,
-                'scripture_category_name' => (string) $cat->scripture_category_name,
-                'is_active' => (bool) $cat->is_active,
-            ])
-            ->values()
-            ->all();
+        return $this->service->getParentCategoryOptions($excludeId);
     }
 
     /**

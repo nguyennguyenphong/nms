@@ -715,5 +715,11 @@ export interface AdminTranslations {
         templeScriptureCategoryDeleteScriptures: string;
         templeScriptureCategoryDeleteChildren: string;
         templeScriptureCategoryDeleteChildrenEmpty: string;
+        levelBadge: string;
+        parentCategoryHint: string;
+        cannotBeOwnParent: string;
+        circularParent: string;
+        maxDepthParentExceeded: string;
+        maxDepthSubtreeExceeded: string;
     };
 }

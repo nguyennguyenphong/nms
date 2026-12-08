@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\TempleScriptureCategory;
 
-use App\Models\TempleScripture as TempleScriptureModel;
 use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
@@ -24,7 +23,8 @@ class TempleScriptureCategoryService
     public const STATS_CACHE_KEY = 'temple_scripture_category_stats';
 
     public function __construct(
-        protected TempleScriptureCategoryRepositoryInterface $repository
+        protected TempleScriptureCategoryRepositoryInterface $repository,
+        protected TempleScriptureCategoryHierarchyService $hierarchyService,
     ) {}
 
     /**
@@ -60,9 +60,30 @@ class TempleScriptureCategoryService
         return $this->repository->findById($id);
     }
 
+    /**
+     * @return array<int, array{id: int, parent_id: ?int, scripture_category_name: string, is_active: bool, level: int, can_be_parent: bool}>
+     */
+    public function getParentCategoryOptions(?int $excludeId = null): array
+    {
+        return $this->hierarchyService->getParentOptions($excludeId);
+    }
+
+    /**
+     * @return array{
+     *     childCategories: array<int, array{id: int, title: string}>,
+     *     scriptures: array<int, array{id: int, title: string}>
+     * }
+     */
+    public function getDeleteDependencies(int $id): array
+    {
+        return $this->repository->getDeleteDependencies($id);
+    }
+
     public function create(TempleScriptureCategoryDTO $dto): TempleScriptureCategoryEntity
     {
         return DB::transaction(function () use ($dto): TempleScriptureCategoryEntity {
+            $this->hierarchyService->validateParentHierarchy(null, $dto->parentId);
+
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->scriptureCategoryName;
             $slug = generateSlug(new TempleScriptureCategoryModel, $slugSource);
@@ -98,6 +119,8 @@ class TempleScriptureCategoryService
                 throw new ConcurrencyException(trans('admin.messages.concurrency'));
             }
 
+            $this->hierarchyService->validateParentHierarchy($existing->getId(), $dto->parentId);
+
             $displayOrder = $this->resolveDisplayOrderForUpdate($existing, $dto);
             $slug = $this->resolveSlugForUpdate($existing, $dto);
 
@@ -130,15 +153,7 @@ class TempleScriptureCategoryService
     {
         return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
-
-            TempleScriptureCategoryModel::query()
-                ->where('parent_id', $entity->getId())
-                ->update(['parent_id' => null]);
-
-            TempleScriptureModel::query()
-                ->where('category_id', $entity->getId())
-                ->get()
-                ->each(fn (TempleScriptureModel $scripture): ?bool => $scripture->delete());
+            $this->repository->detachChildrenAndDeleteScriptures($entity->getId());
 
             $deleted = $this->repository->delete($id);
             Cache::forget(self::STATS_CACHE_KEY);

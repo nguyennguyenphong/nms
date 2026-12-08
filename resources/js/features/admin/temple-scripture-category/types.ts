@@ -26,8 +26,11 @@ export interface ScriptureCategoryFilters {
 
 export interface ParentCategoryOption {
     id: number;
+    parent_id: number | null;
     scripture_category_name: string;
     is_active: boolean;
+    level: number;
+    can_be_parent: boolean;
 }
 
 /**

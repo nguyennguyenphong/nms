@@ -1,4 +1,4 @@
-import { createInertiaApp, router } from "@inertiajs/react";
+import { createInertiaApp, router, usePage } from "@inertiajs/react";
 import createServer from "@inertiajs/react/server";
 import { renderToString } from "react-dom/server";
 import { Center, Loader, MantineProvider, Overlay, Stack, Text, createTheme } from "@mantine/core";
@@ -61,9 +61,28 @@ function AppDateLocaleProvider({ locale = "vi", children }) {
 		children
 	});
 }
+// resources/js/shared/i18n/translate.ts
+function translate(translations, key, replacements) {
+	const value = key.split(".").reduce((current, segment) => {
+		if (current === null || typeof current !== "object" || !(segment in current)) return;
+		return current[segment];
+	}, translations);
+	if (typeof value !== "string") return key;
+	if (!replacements) return value;
+	return value.replace(/:([a-zA-Z_][a-zA-Z0-9_]*)/g, (placeholder, name) => {
+		return name in replacements ? String(replacements[name]) : placeholder;
+	});
+}
+// resources/js/shared/i18n/useTranslation.ts
+function useTranslation() {
+	const { translations } = usePage().props;
+	return { t: (key, replacements) => translate(translations.admin, key, replacements) };
+}
 // resources/js/shared/ui/feedback/LoadingOverley.tsx
-function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "blue", message = "Đang tải dữ liệu...", ...props }) {
+function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "blue", message, ...props }) {
+	const { t } = useTranslation();
 	if (!visible) return null;
+	const resolvedMessage = message === void 0 ? t("feedback.loading") : message;
 	return /* @__PURE__ */ jsx(Overlay, {
 		fixed: true,
 		zIndex: 9999,
@@ -81,12 +100,12 @@ function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "b
 					type,
 					color,
 					...props
-				}), message && /* @__PURE__ */ jsx(Text, {
+				}), resolvedMessage && /* @__PURE__ */ jsx(Text, {
 					size: "sm",
 					c: "dimmed",
 					fw: 500,
 					ta: "center",
-					children: message
+					children: resolvedMessage
 				})]
 			})
 		})
@@ -169,33 +188,33 @@ function AppProviders({ locale = "vi", children }) {
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-C8FBksWv.js"),
-	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-Ck6Pjz_p.js"),
-	"./pages/admin/auth/login.tsx": () => import("./assets/login-Di2L-HGw.js"),
-	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-BLQJuqYZ.js"),
-	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-DgGtlAwA.js"),
-	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-DXj7sc8i.js"),
-	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-B8bWWJbE.js"),
-	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-KsIVG0Mf.js"),
-	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-eYsJBQdA.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-CrWgF-vY.js"),
-	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-C_nGvY_V.js"),
-	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-BEV0E5b9.js"),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-CULkoGFh.js"),
-	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-BaHVPScn.js"),
-	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-DUyutJyg.js"),
-	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-YZblE827.js"),
-	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-DB55OfKb.js"),
-	"./pages/admin/temple-scripture-category/create.tsx": () => import("./assets/create-C80u5Hor.js"),
-	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-BFWtbTPl.js"),
-	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-CDIMK2IO.js"),
-	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-D2xd9e37.js"),
-	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-Dn1sEClU.js"),
-	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CzSXvll9.js"),
-	"./pages/errors/not-found.tsx": () => import("./assets/not-found-D4lK86XP.js"),
-	"./pages/errors/server-error.tsx": () => import("./assets/server-error-DaGGjC4T.js"),
-	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CD1P9Ouw.js"),
-	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-c4SodE5G.js")
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-ZHC1qTYH.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-CcZstCSy.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-CyTYR4wI.js"),
+	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp--I6LVO91.js"),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-tJG0xX8P.js"),
+	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-D4hbFTRq.js"),
+	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-BVOxEv1K.js"),
+	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-Cd7cDOsh.js"),
+	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-gqA-Ebba.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-D8oJuPeN.js"),
+	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-pnyG5pSx.js"),
+	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-B1zPnrgp.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-CikW57mg.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-GyTvmUUi.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-BYeqcKzo.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-isEf5N7z.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-mmoP6UIz.js"),
+	"./pages/admin/temple-scripture-category/create.tsx": () => import("./assets/create-B-ctGb9I.js"),
+	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-CyQcBPbz.js"),
+	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-C-i-jGAA.js"),
+	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-DSFQ-txp.js"),
+	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-D5vjQtRf.js"),
+	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-XIgBJYeL.js"),
+	"./pages/errors/not-found.tsx": () => import("./assets/not-found-B2aLTNA-.js"),
+	"./pages/errors/server-error.tsx": () => import("./assets/server-error-DjzAr8RY.js"),
+	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-_593MYEP.js"),
+	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-C5otsHDl.js")
 });
 var renderPage = (page) => createInertiaApp({
 	page,
@@ -208,6 +227,6 @@ var renderPage = (page) => createInertiaApp({
 	setup: ({ App, props }) => /* @__PURE__ */ jsx(AppProviders, { children: /* @__PURE__ */ jsx(App, { ...props }) })
 });
 createServer(renderPage);
-export { renderPage as default, getDateLocaleConfig as n, InertiaLoadingButtonContext as t };
+export { renderPage as default, useTranslation as n, getDateLocaleConfig as r, InertiaLoadingButtonContext as t };
 
 //# sourceMappingURL=ssr.js.map
