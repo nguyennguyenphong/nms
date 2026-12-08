@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleNewsCategory;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class TempleNewsCategoryRequest extends FormRequest
 {
@@ -12,8 +13,6 @@ class TempleNewsCategoryRequest extends FormRequest
     {
         return true;
     }
-
-    protected function prepareForValidation(): void {}
 
     public function rules(): array
     {
@@ -25,83 +24,79 @@ class TempleNewsCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'news_category_name.required' => 'Tên danh mục tin tức không được để trống.',
-            'news_category_name.string' => 'Tên danh mục tin tức phải là một chuỗi ký tự hợp lệ.',
-            'news_category_name.min' => 'Tên danh mục tin tức phải từ 3 ký tự trở lên.',
-            'news_category_name.max' => 'Tên danh mục tin tức không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'is_active.required' => 'Trạng thái không được để trống.',
-            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
-            'is_active.in' => 'Trạng thái hoạt động được chọn không hợp lệ (chỉ nhận giá trị Hiển thị hoặc Ẩn).',
-            'display_order.integer' => 'Thứ tự hiển thị phải là một số nguyên hợp lệ.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
-            'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
-            'description.string' => 'Mô tả chi tiết phải là một chuỗi ký tự.',
-            'description.max' => 'Mô tả chi tiết không được vượt quá 2000 ký tự.',
+            'news_category_name.required' => trans('admin.validation.required'),
+            'news_category_name.string' => trans('admin.validation.string'),
+            'news_category_name.min' => trans('admin.validation.min5', ['min' => 5]),
+            'news_category_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
         ];
     }
 
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        return $this->isUpdateRequest()
-            ? $this->updateFailedValidation($validator)
-            : $this->storeFailedValidation($validator);
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
+
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 
     private function storeRules(): array
     {
-        return [
-            'news_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'description' => 'nullable|string|max:2000',
-        ];
+        return $this->commonRules(
+            Rule::unique('temple_news_categories', 'slug')->whereNull('deleted_at')
+        );
     }
 
     private function updateRules(): array
     {
+        $id = $this->route('id');
+
         return [
-            'news_category_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'description' => 'nullable|string|max:2000',
-            'version' => 'nullable|integer',
+            ...$this->commonRules(
+                Rule::unique('temple_news_categories', 'slug')
+                    ->ignore($id)
+                    ->whereNull('deleted_at')
+            ),
+            'version' => 'required|integer|min:1',
         ];
     }
 
-    private function storeFailedValidation(Validator $validator)
+    /**
+     * @return array<string, mixed>
+     */
+    private function commonRules(mixed $slugUniqueRule): array
     {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function updateFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $message,
-                ])
-        );
+        return [
+            'news_category_name' => 'required|string|min:5|max:255',
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                $slugUniqueRule,
+            ],
+            'is_active' => 'required|boolean',
+            'display_order' => 'nullable|integer|min:1|max:9998',
+            'description' => 'nullable|string|max:2000',
+        ];
     }
 
     private function isUpdateRequest(): bool

@@ -55,6 +55,8 @@ export interface AdminTranslations {
         templeEventCategoryFormDescription: string;
         dharmaVoiceCategoryFormTitle: string;
         dharmaVoiceCategoryFormDescription: string;
+        templeNewsCategoryFormTitle: string;
+        templeNewsCategoryFormDescription: string;
         configurationTempleEvent: string;
         configurationTempleEventDescription: string;
         contactTempleEvent: string;
@@ -126,6 +128,7 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            templeNewsCategoryName: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -179,6 +182,7 @@ export interface AdminTranslations {
             confirmPasswordNewPasswordAgain: string;
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
+            templeNewsCategoryName: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -270,6 +274,8 @@ export interface AdminTranslations {
             newsList: string;
             newsCreate: string;
             newsCategories: string;
+            createNewsCategories: string;
+            showNewsCategoryTitle: string;
             mediaTitle: string;
             galleryCategories: string;
             galleryList: string;
@@ -418,6 +424,12 @@ export interface AdminTranslations {
         dharmaVoiceCategoryCreateDescription: string;
         dharmaVoiceCategoryDeleteTitle: string;
         dharmaVoiceCategoryDeleteDescription: string;
+        templeNewsCategoryTitle: string;
+        templeNewsCategoryDescription: string;
+        templeNewsCategoryCreateTitle: string;
+        templeNewsCategoryCreateDescription: string;
+        templeNewsCategoryDeleteTitle: string;
+        templeNewsCategoryDeleteDescription: string;
         templeEventTitle: string;
         templeEventDescription: string;
         templeEventCreateTitle: string;
@@ -430,6 +442,8 @@ export interface AdminTranslations {
             createEventCategory: string;
             dharmaVoiceCategories: string;
             createDharmaVoiceCategory: string;
+            newsCategories: string;
+            createNewsCategory: string;
             templeEvent: string;
             createTempleEvent: string;
         };
@@ -642,6 +656,32 @@ export interface AdminTranslations {
         deletedCount: string;
         templeEventCategoryDeleteEmpty: string;
         templeEventCategoryDeleteEvents: string;
+    };
+    templeNewsCategory: {
+        index: string;
+        templeNewsCategoryName: string;
+        slug: string;
+        displayOrder: string;
+        active: string;
+        statusActive: string;
+        statusHidden: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCategories: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        templeNewsCategoryDeleteEmpty: string;
+        templeNewsCategoryDeleteNews: string;
     };
     dharmaVoiceCategory: {
         index: string;

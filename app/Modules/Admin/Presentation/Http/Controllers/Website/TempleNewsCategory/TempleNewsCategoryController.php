@@ -1,19 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNewsCategory;
 
 use App\Http\Controllers\Controller;
 use App\Models\TempleNews;
+use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\CreateTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\DeleteTempleNewsCategoryUseCase;
-use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetActiveTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetAllTempleNewsCategoryUseCase;
-use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetHiddenTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetTempleNewsCategoryDetailUseCase;
-use App\Modules\Admin\Application\UseCases\TempleNewsCategory\GetTotalTempleNewsCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNewsCategory\UpdateTempleNewsCategoryUseCase;
+use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -22,257 +23,339 @@ use App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory\TempleNewsCateg
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Controller handling administration actions for Temple News Categories.
  */
 class TempleNewsCategoryController extends Controller
 {
+    private const SORT_COLUMN_MAP = [
+        'newsCategoryName' => 'news_category_name',
+        'news_category_name' => 'news_category_name',
+        'slug' => 'slug',
+        'displayOrder' => 'display_order',
+        'display_order' => 'display_order',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateTempleNewsCategoryUseCase $createTempleNewsCategoryUseCase,
         private readonly GetAllTempleNewsCategoryUseCase $getAllTempleNewsCategoryUseCase,
         private readonly GetTempleNewsCategoryDetailUseCase $getTempleNewsCategoryDetailUseCase,
         private readonly UpdateTempleNewsCategoryUseCase $updateTempleNewsCategoryUseCase,
         private readonly DeleteTempleNewsCategoryUseCase $deleteTempleNewsCategoryUseCase,
-        private readonly GetActiveTempleNewsCategoryUseCase $getActiveTempleNewsCategoryUseCase,
-        private readonly GetHiddenTempleNewsCategoryUseCase $getHiddenTempleNewsCategoryUseCase,
-        private readonly GetTotalTempleNewsCategoryUseCase $getTotalTempleNewsCategoryUseCase,
         private readonly TempleNewsCategoryService $service,
         private readonly TempleNewsCategoryDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a paginated listing of temple news categories.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
-
+        $filters = $this->resolveFilters($request);
         $paginator = $this->getAllTempleNewsCategoryUseCase->execute($filters);
-        $paginator->through(fn ($entity) => TempleNewsCategoryViewModel::fromEntity($entity));
+        $userNames = $this->resolveUserNames($paginator->items());
 
-        $totalCategories = $this->service->getTotalCategories();
-        $totalActive = $this->service->getActiveTempleNewsCategory();
-        $totalHidden = $this->service->getHiddenTempleNewsCategory();
-        $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = currentDatetime();
+        $paginator->through(
+            fn (TempleNewsCategoryEntity $entity): TempleNewsCategoryViewModel => $this->mapEntityToViewModel($entity, $userNames)
+        );
 
-        return view('pages.admin.temple-news-category.index', [
-            'items' => $paginator,
+        $stats = $this->service->getStats();
+
+        return Inertia::render('admin/temple-news-category/index', [
             'categories' => $paginator,
-            'templeNewsCategories' => $paginator,
-            'totalCategories' => $totalCategories,
-            'totalActive' => $totalActive,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHidden' => $totalHidden,
-            'totalHiddenData' => $totalHidden,
-            'currentTime' => $currentTime,
+            'totalCategories' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeletedData' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
+            'urls' => [
+                'index' => route('admin.temple-news-category.index'),
+                'create' => route('admin.temple-news-category.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new temple news category.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        return view('pages.admin.temple-news-category.create');
+        return Inertia::render('admin/temple-news-category/create', [
+            'urls' => [
+                'index' => route('admin.temple-news-category.index'),
+                'store' => route('admin.temple-news-category.store'),
+            ],
+        ]);
     }
 
-    /**
-     * Store a newly created temple news category in storage.
-     */
     public function store(TempleNewsCategoryRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $entity = $this->createTempleNewsCategoryUseCase->execute($data);
+            $entity = $this->createTempleNewsCategoryUseCase->execute($request->validated());
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-news-category.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mới danh mục tin tức thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo danh mục: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to store temple news category', $e);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display the specified temple news category detail/edit view (GET).
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($id);
-            $viewModel = TempleNewsCategoryViewModel::fromEntity($entity);
+        return $this->withLoadedCategory($id, function (TempleNewsCategoryEntity $entity) use ($id): Response {
+            $userNames = $this->resolveUserNames([$entity]);
 
-            return view('pages.admin.temple-news-category.show', [
-                'item' => $viewModel,
-                'category' => $viewModel,
-                'templeNewsCategory' => $viewModel,
+            return Inertia::render('admin/temple-news-category/show', [
+                'item' => $this->mapEntityToViewModel($entity, $userNames),
+                'urls' => [
+                    'index' => route('admin.temple-news-category.index'),
+                    'update' => route('admin.temple-news-category.update', $id),
+                    'deleteConfirmation' => route('admin.temple-news-category.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục tin tức hoặc danh mục đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin danh mục tin tức.',
-                ]);
-        }
+        }, 'Failed to load temple news category detail');
     }
 
-    /**
-     * Update the specified temple news category in storage with optimistic locking (PUT).
-     */
     public function update(TempleNewsCategoryRequest $request, int $id): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $result = $this->updateTempleNewsCategoryUseCase->execute($id, $data);
+            $result = $this->updateTempleNewsCategoryUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
                     ->route('admin.temple-news-category.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-news-category.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-news-category.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật danh mục tin tức thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
+        } catch (ConcurrencyException) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục tin tức hoặc danh mục đã bị xóa.',
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to update temple news category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display confirmation screen before deleting the news category.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($id);
-            $viewModel = TempleNewsCategoryViewModel::fromEntity($entity);
+        return $this->withLoadedCategory($id, function (TempleNewsCategoryEntity $entity) use ($id): Response {
+            $userNames = $this->resolveUserNames([$entity]);
 
-            $news = TempleNews::query()
+            $newsItems = TempleNews::query()
                 ->where('category_id', $entity->getId())
-                ->get(['title', 'id']);
+                ->orderBy('title')
+                ->get(['id', 'title'])
+                ->map(fn (TempleNews $news): array => [
+                    'id' => $news->id,
+                    'title' => $news->title,
+                ])
+                ->values();
 
-            return view('pages.admin.temple-news-category.delete', [
-                'item' => $viewModel,
-                'category' => $viewModel,
-                'news' => $news,
+            return Inertia::render('admin/temple-news-category/delete', [
+                'item' => $this->mapEntityToViewModel($entity, $userNames),
+                'newsItems' => $newsItems,
+                'urls' => [
+                    'index' => route('admin.temple-news-category.index'),
+                    'delete' => route('admin.temple-news-category.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục tin tức.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa danh mục.',
-                ]);
-        }
+        }, 'Failed to load delete confirmation for temple news category');
     }
 
-    /**
-     * Soft delete the specified news category (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
             $this->deleteTempleNewsCategoryUseCase->execute($id);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.temple-news-category.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa danh mục tin tức thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-news-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục tin tức hoặc danh mục đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa danh mục: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to delete temple news category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    /**
+     * @param  callable(TempleNewsCategoryEntity): Response  $onLoaded
+     */
+    private function withLoadedCategory(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getTempleNewsCategoryDetailUseCase->execute($id);
+            $result = $onLoaded($entity);
+        } catch (NotFoundException) {
+            $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+            $result = $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+
+        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $requestedSortDirection = $request->query('sortDir', $request->query('sort_dir', 'desc'));
+        $requestedPerPage = $request->query('perPage', $request->query('per_page', '10'));
+        $requestedPage = $request->query('page', '1');
+
+        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
+        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
+        $camelSortKey = $hasValidSort ? $requestedSortBy : 'updatedAt';
+
+        $sortDir = $requestedSortDirection === 'asc' ? 'asc' : 'desc';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+
+        return [
+            'search' => $search,
+            'sortBy' => $camelSortKey,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'sort_by' => $dbSortColumn,
+            'sort_dir' => $sortDir,
+            'per_page' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.temple-news-category.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
+    }
+
+    /**
+     * @param  iterable<int, TempleNewsCategoryEntity>  $entities
+     * @return array<int, string>
+     */
+    private function resolveUserNames(iterable $entities): array
+    {
+        $userIds = [];
+
+        foreach ($entities as $entity) {
+            if (! $entity instanceof TempleNewsCategoryEntity) {
+                continue;
+            }
+
+            $audit = $entity->getAudit();
+            if ($audit->getCreatedBy() !== null) {
+                $userIds[] = $audit->getCreatedBy();
+            }
+            if ($audit->getUpdatedBy() !== null) {
+                $userIds[] = $audit->getUpdatedBy();
+            }
+        }
+
+        $uniqueIds = array_values(array_unique($userIds));
+
+        return $uniqueIds === []
+            ? []
+            : User::query()
+                ->whereIn('id', $uniqueIds)
+                ->pluck('username', 'id')
+                ->all();
+    }
+
+    /**
+     * @param  array<int, string>  $userNames
+     */
+    private function mapEntityToViewModel(TempleNewsCategoryEntity $entity, array $userNames = []): TempleNewsCategoryViewModel
+    {
+        $audit = $entity->getAudit();
+        $createdBy = $audit->getCreatedBy();
+        $updatedBy = $audit->getUpdatedBy();
+
+        return TempleNewsCategoryViewModel::fromEntity(
+            entity: $entity,
+            createdBy: $createdBy !== null ? ($userNames[$createdBy] ?? null) : null,
+            updatedBy: $updatedBy !== null ? ($userNames[$updatedBy] ?? null) : null,
+        );
     }
 }

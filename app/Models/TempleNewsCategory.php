@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Class TempleNewsCategory
@@ -89,6 +91,16 @@ class TempleNewsCategory extends Model
      |=======================================================*/
 
     /**
+     * Get all news associated with this news category.
+     *
+     * @return HasMany<TempleNews, TempleNewsCategory>
+     */
+    public function news(): HasMany
+    {
+        return $this->hasMany(TempleNews::class, 'category_id', 'id');
+    }
+
+    /**
      * Get the user who created this news category record.
      *
      * @return BelongsTo<User, TempleNewsCategory>
@@ -126,6 +138,20 @@ class TempleNewsCategory extends Model
 
         static::creating(function (Model $model) {
             if (empty($model->slug) && ! empty($model->news_category_name)) {
+                $model->slug = generateSlug($model, $model->news_category_name);
+            } elseif (! empty($model->slug)) {
+                $model->slug = Str::slug($model->slug);
+            }
+
+            if (empty($model->version)) {
+                $model->version = 1;
+            }
+        });
+
+        static::updating(function (Model $model) {
+            if ($model->isDirty('slug') && ! empty($model->slug)) {
+                $model->slug = Str::slug($model->slug);
+            } elseif ($model->isDirty('news_category_name') && empty($model->slug)) {
                 $model->slug = generateSlug($model, $model->news_category_name);
             }
         });

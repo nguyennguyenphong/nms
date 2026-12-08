@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
@@ -9,66 +11,63 @@ class TempleNewsCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $slug,
-        public readonly string $news_category_name,
+        public readonly ?string $slug,
+        public readonly string $newsCategoryName,
         public readonly ?string $description,
-        public readonly bool $is_active,
-        public readonly int $display_order,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
         public readonly int $version,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
     ) {}
 
-    public static function fromEntity(TempleNewsCategoryEntity $entity): self
-    {
+    public static function fromEntity(
+        TempleNewsCategoryEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             slug: $entity->getSlug(),
-            news_category_name: $entity->getNewsCategoryName(),
+            newsCategoryName: $entity->getNewsCategoryName(),
             description: $entity->getDescription(),
-            is_active: $entity->getIsActive(),
-            display_order: $entity->getDisplayOrder(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
             version: $entity->getVersion(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
             'slug' => $this->slug,
-            'news_category_name' => $this->news_category_name,
+            'news_category_name' => $this->newsCategoryName,
             'description' => $this->description,
-            'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
-            'is_active_badge' => $this->is_active ? 'success' : 'danger',
-            'display_order' => $this->display_order,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
-            'detail_url' => $this->id ? route('admin.temple-news-category.detail', $this->id) : null,
-            'delete_url' => $this->id ? route('admin.temple-news-category.delete', $this->id) : null,
+            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
+            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

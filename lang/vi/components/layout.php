@@ -55,6 +55,8 @@ return [
         'newsList' => 'Danh sách tin tức',
         'newsCreate' => 'Tạo tin tức',
         'newsCategories' => 'Danh mục tin tức',
+        'createNewsCategories' => 'Tạo danh mục tin tức',
+        'showNewsCategoryTitle' => 'Danh mục tin tức: :name',
         'mediaTitle' => 'Thư viện ảnh',
         'galleryCategories' => 'Danh mục bộ sưu tập',
         'galleryList' => 'Danh sách bộ sưu tập',

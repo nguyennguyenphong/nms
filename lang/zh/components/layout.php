@@ -55,6 +55,8 @@ return [
         'newsList' => '新闻列表',
         'newsCreate' => '发布新闻',
         'newsCategories' => '新闻分类',
+        'createNewsCategories' => '创建新闻分类',
+        'showNewsCategoryTitle' => '新闻分类: :name',
         'mediaTitle' => '图库相册',
         'galleryCategories' => '相册分类',
         'galleryList' => '相册列表',

@@ -55,6 +55,8 @@ return [
         'newsList' => 'News List',
         'newsCreate' => 'Create News',
         'newsCategories' => 'News Categories',
+        'createNewsCategories' => 'Create News Category',
+        'showNewsCategoryTitle' => 'News Category: :name',
         'mediaTitle' => 'Photo Gallery',
         'galleryCategories' => 'Gallery Categories',
         'galleryList' => 'Gallery List',

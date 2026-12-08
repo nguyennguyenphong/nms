@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'index' => 'Index',
+    'templeNewsCategoryName' => 'News Category Name',
+    'slug' => 'Slug',
+    'displayOrder' => 'Display Order',
+    'active' => 'Active',
+    'statusActive' => 'Active',
+    'statusHidden' => 'Hidden',
+    'createdAt' => 'Created At',
+    'createdBy' => 'Created By',
+    'updatedAt' => 'Updated At',
+    'updatedBy' => 'Updated By',
+    'actions' => 'Actions',
+    'noRecordsFound' => 'No records found',
+    'emptyDescription' => 'There are no news categories available. Please add a new news category to get started.',
+    'search' => 'Search by name or slug',
+    'placeholderSearch' => 'Enter name or slug to search',
+    'perPage' => 'Records per page',
+    'countLabel' => 'news categories',
+    'totalCategories' => 'Total Categories',
+    'activeCount' => 'Active Categories',
+    'hiddenCount' => 'Hidden Categories',
+    'deletedCount' => 'Deleted Categories',
+    'templeNewsCategoryDeleteEmpty' => 'There are no news articles associated with the news category ":name".',
+    'templeNewsCategoryDeleteNews' => 'News articles associated with the news category ":name"',
+];

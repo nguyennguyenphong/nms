@@ -197,10 +197,8 @@ test('update action returns info toast when no fields are modified', function ()
     $response = $this->put(route('admin.temple-news-category.update', $category->id), $payload);
 
     $response->assertRedirect(route('admin.temple-news-category.detail', $category->id));
-    $response->assertSessionHas('toast');
-    $toast = session('toast');
-    expect($toast['type'])->toBe('info');
-    expect($toast['message'])->toBe('Không có dữ liệu nào thay đổi.');
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 
     $category->refresh();
     expect($category->version)->toBe(1);
@@ -226,9 +224,8 @@ test('update action fails with optimistic lock conflict when version is stale', 
 
     $response = $this->put(route('admin.temple-news-category.update', $category->id), $payload);
 
-    $response->assertSessionHas('toast');
-    $toast = session('toast');
-    expect($toast['type'])->toBe('danger');
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 
     $category->refresh();
     expect($category->news_category_name)->toBe('Phóng Sự Ảnh');
@@ -401,23 +398,16 @@ test('index datatable returns structured json response when requested via ajax',
             'data' => [
                 '*' => [
                     'id',
-                    'id',
                     'slug',
                     'news_category_name',
                     'description',
                     'is_active',
-                    'is_active_label',
-                    'is_active_badge',
                     'display_order',
                     'version',
-                    'created_name',
-                    'updated_name',
+                    'creator_name',
+                    'updater_name',
                     'created_at',
                     'updated_at',
-                    'created_at_formatted',
-                    'updated_at_formatted',
-                    'detail_url',
-                    'delete_url',
                 ],
             ],
             'meta' => [
@@ -434,5 +424,56 @@ test('index datatable returns structured json response when requested via ajax',
 
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
-    expect($response->json('data.0.detail_url'))->toBe(route('admin.temple-news-category.detail', $response->json('data.0.id')));
+});
+
+test('inertia pages render expected components and props for temple news category', function () {
+    $category = TempleNewsCategory::create([
+        'slug' => 'tin-inertia',
+        'news_category_name' => 'Tin Tức Inertia',
+        'description' => 'Mô tả danh mục Inertia',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-news-category.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news-category/index')
+            ->has('categories.data')
+            ->has('totalCategories')
+            ->has('totalActive')
+            ->has('totalHidden')
+            ->has('totalDeletedData')
+            ->has('filters')
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+
+    $this->get(route('admin.temple-news-category.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news-category/create')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+
+    $this->get(route('admin.temple-news-category.detail', $category->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news-category/show')
+            ->where('item.id', $category->id)
+            ->where('item.news_category_name', 'Tin Tức Inertia')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
+
+    $this->get(route('admin.temple-news-category.confirmDelete', $category->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-news-category/delete')
+            ->where('item.id', $category->id)
+            ->has('newsItems')
+            ->has('urls.delete')
+        );
 });

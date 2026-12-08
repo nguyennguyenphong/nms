@@ -32,8 +32,8 @@ class TempleNewsCategoryDataTableService
 
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
+            'sort_by' => $request->query('sort_by', 'updated_at'),
+            'sort_dir' => $request->query('sort_dir', 'desc'),
             'per_page' => $perPage,
             'page' => (int) $request->query('page', 1),
         ];

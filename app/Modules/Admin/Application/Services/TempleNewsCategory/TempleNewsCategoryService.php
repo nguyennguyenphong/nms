@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleNewsCategory;
 
 use App\Models\TempleNews;
@@ -8,8 +10,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepos
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -18,15 +20,35 @@ use Illuminate\Support\Str;
  */
 class TempleNewsCategoryService
 {
+    public const STATS_CACHE_KEY = 'temple_news_category_stats';
+
     public function __construct(
         protected TempleNewsCategoryRepositoryInterface $repository
     ) {}
 
-    public function getAll(bool $onlyActive = false): array
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
     {
-        return $this->repository->getAll($onlyActive);
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
     }
 
+    /**
+     * @return array<int, TempleNewsCategoryEntity>
+     */
+    public function getAll(): array
+    {
+        return $this->repository->getAll();
+    }
+
+    /**
+     * @return array<int, TempleNewsCategoryEntity>
+     */
     public function getActive(): array
     {
         return $this->repository->getActive();
@@ -34,6 +56,8 @@ class TempleNewsCategoryService
 
     /**
      * Retrieve paginated categories based on filters.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
@@ -41,17 +65,9 @@ class TempleNewsCategoryService
     }
 
     /**
-     * Find category by unique public code.
+     * Find category by ID.
      */
     public function findById(int $id): TempleNewsCategoryEntity
-    {
-        return $this->repository->findById($id);
-    }
-
-    /**
-     * Alias for findById for backwards compatibility.
-     */
-    public function getByCode(int $id): ?TempleNewsCategoryEntity
     {
         return $this->repository->findById($id);
     }
@@ -61,31 +77,28 @@ class TempleNewsCategoryService
      */
     public function create(TempleNewsCategoryDTO $dto): TempleNewsCategoryEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            }
-
-            $id = ! empty($dto->id) ? $dto->id : null;
-
-            $modelInstance = new TempleNewsCategoryModel;
-            $slug = ! empty($dto->slug)
-                ? Str::slug($dto->slug)
-                : generateSlug($modelInstance, $dto->news_category_name);
+        return DB::transaction(function () use ($dto): TempleNewsCategoryEntity {
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto);
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : (string) $dto->newsCategoryName;
+            $slug = generateSlug(new TempleNewsCategoryModel, $slugSource);
 
             $entity = TempleNewsCategoryEntity::create(
-                news_category_name: $dto->news_category_name,
-                description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                slug: $slug,
-                version: 1
+                newsCategoryName: (string) $dto->newsCategoryName,
+                options: [
+                    'description' => $dto->description,
+                    'is_active' => (bool) $dto->isActive,
+                    'display_order' => $displayOrder,
+                    'slug' => $slug,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'version' => 1,
+                ]
             );
 
-            return $this->repository->create($entity);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
         });
     }
 
@@ -94,49 +107,28 @@ class TempleNewsCategoryService
      */
     public function update(TempleNewsCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findById($dto->id);
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existingEntity = $this->repository->findById((int) $dto->id);
 
-            if (! $existingEntity) {
-                throw new NotFoundException('Temple news category record not found.');
-            }
-
-            $displayOrder = (! empty($dto->display_order) && $dto->display_order > 0)
-                ? $dto->display_order
-                : $existingEntity->getDisplayOrder();
-
-            $nameChanged = trim((string) $existingEntity->getNewsCategoryName()) !== trim($dto->news_category_name);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNewsCategoryModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->news_category_name);
-                } else {
-                    $slug = Str::slug($dto->news_category_name);
-                }
-            } else {
-                $slug = $existingEntity->getSlug();
-            }
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existingEntity, $dto);
+            $slug = $this->resolveSlugForUpdate($existingEntity, $dto);
 
             if (! $this->hasChanges($existingEntity, $dto, $displayOrder, $slug)) {
                 return new UpdateResult($existingEntity, false);
             }
 
-            $entity = TempleNewsCategoryEntity::update(
-                id: $existingEntity->getId(),
-                news_category_name: $dto->news_category_name,
+            $existingEntity->applyUpdate(
+                newsCategoryName: (string) $dto->newsCategoryName,
                 description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                updated_by: $dto->updated_by,
+                isActive: (bool) $dto->isActive,
+                displayOrder: $displayOrder,
                 slug: $slug,
-                version: $dto->version
+                updatedBy: $dto->updatedBy,
+                version: $dto->version !== null ? (int) $dto->version : null,
             );
 
-            $updated = $this->repository->update($entity);
+            $updated = $this->repository->update($existingEntity);
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -147,21 +139,87 @@ class TempleNewsCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
-
-            if (! $entity) {
-                throw new NotFoundException('Temple news category not found.');
-            }
 
             // Cascade soft delete to associated news
             TempleNews::query()
                 ->where('category_id', $entity->getId())
                 ->get()
-                ->each(fn (TempleNews $news) => $news->delete());
+                ->each(fn (TempleNews $news): ?bool => $news->delete());
 
-            return $this->repository->delete($id);
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
         });
+    }
+
+    public function getTotalCategories(): int
+    {
+        return $this->getStats()['total'];
+    }
+
+    public function getTotalTempleNewsCategory(): int
+    {
+        return $this->getStats()['total'];
+    }
+
+    public function getActiveTempleNewsCategory(): int
+    {
+        return $this->getStats()['active'];
+    }
+
+    public function getHiddenTempleNewsCategory(): int
+    {
+        return $this->getStats()['hidden'];
+    }
+
+    public function getTotalDeletedData(): int
+    {
+        return $this->getStats()['deleted'];
+    }
+
+    private function resolveDisplayOrderForCreate(TempleNewsCategoryDTO $dto): int
+    {
+        if (! empty($dto->displayOrder) && (int) $dto->displayOrder > 0) {
+            return (int) $dto->displayOrder;
+        }
+
+        return (int) $this->repository->getMaxDisplayOrder() + 1;
+    }
+
+    private function resolveDisplayOrderForUpdate(
+        TempleNewsCategoryEntity $existingEntity,
+        TempleNewsCategoryDTO $dto
+    ): int {
+        if (! empty($dto->displayOrder) && (int) $dto->displayOrder > 0) {
+            return (int) $dto->displayOrder;
+        }
+
+        return $existingEntity->getDisplayOrder();
+    }
+
+    private function resolveSlugForUpdate(
+        TempleNewsCategoryEntity $existingEntity,
+        TempleNewsCategoryDTO $dto
+    ): string {
+        $nameChanged = trim($existingEntity->getNewsCategoryName()) !== trim((string) $dto->newsCategoryName);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existingEntity->getSlug();
+
+        $slug = $existingEntity->getSlug() ?? '';
+
+        if ($slugManuallyChanged) {
+            $modelInstance = TempleNewsCategoryModel::query()->where('id', $dto->id)->first() ?? new TempleNewsCategoryModel;
+            $slug = generateSlug($modelInstance, (string) $dto->slug);
+        } elseif ($nameChanged || empty($dto->slug)) {
+            $modelInstance = TempleNewsCategoryModel::query()->where('id', $dto->id)->first();
+            $slug = $modelInstance
+                ? generateSlug($modelInstance, (string) $dto->newsCategoryName)
+                : Str::slug((string) $dto->newsCategoryName);
+        }
+
+        return $slug;
     }
 
     /**
@@ -171,47 +229,12 @@ class TempleNewsCategoryService
         TempleNewsCategoryEntity $entity,
         TempleNewsCategoryDTO $dto,
         int $displayOrder,
-        ?string $slug
+        string $slug
     ): bool {
-        return trim((string) $entity->getNewsCategoryName()) !== trim($dto->news_category_name)
-            || $entity->getIsActive() !== $dto->is_active
-            || (int) $entity->getDisplayOrder() !== $displayOrder
+        return trim($entity->getNewsCategoryName()) !== trim((string) $dto->newsCategoryName)
+            || $entity->getIsActive() !== (bool) $dto->isActive
+            || $entity->getDisplayOrder() !== $displayOrder
             || (string) $entity->getDescription() !== (string) $dto->description
-            || (string) $entity->getSlug() !== (string) $slug;
-    }
-
-    public function getTotalTempleNewsCategory(): int
-    {
-        return $this->repository->getTotalTempleNewsCategory();
-    }
-
-    public function getActiveTempleNewsCategory(): int
-    {
-        return $this->repository->getActiveTempleNewsCategory();
-    }
-
-    public function getInActiveTempleNewsCategory(): int
-    {
-        return $this->repository->getInActiveTempleNewsCategory();
-    }
-
-    public function getHiddenTempleNewsCategory(): int
-    {
-        return $this->repository->getHiddenTempleNewsCategory();
-    }
-
-    public function getTotalCategories(): int
-    {
-        return $this->getTotalTempleNewsCategory();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->repository->getTotalDeletedData();
-    }
-
-    public function getTotalHiddenData(): int
-    {
-        return $this->getHiddenTempleNewsCategory();
+            || (string) $entity->getSlug() !== $slug;
     }
 }
