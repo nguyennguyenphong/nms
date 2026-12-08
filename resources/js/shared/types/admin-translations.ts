@@ -297,6 +297,7 @@ export interface AdminTranslations {
             newsTitle: string;
             newsList: string;
             newsCreate: string;
+            showNewsTitle: string;
             newsCategories: string;
             createNewsCategories: string;
             showNewsCategoryTitle: string;
@@ -730,6 +731,14 @@ export interface AdminTranslations {
         shareCount: string;
         commentCount: string;
         likeCount: string;
+        isPublic: string;
+        isFeatured: string;
+        isBreaking: string;
+        isRepeated: string;
+        allowComment: string;
+        allowShare: string;
+        allowDownload: string;
+        allowPrint: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;

@@ -34,6 +34,8 @@ class TempleNews
         private AuditMetadata $audit = new AuditMetadata,
         private ?string $category_name = null,
         private ?string $author_name = null,
+        private ?string $created_name = null,
+        private ?string $updated_name = null,
     ) {
         $this->validate();
     }
@@ -284,5 +286,15 @@ class TempleNews
     public function getAuthorName(): ?string
     {
         return $this->author_name;
+    }
+
+    public function getCreatedName(): ?string
+    {
+        return $this->created_name;
+    }
+
+    public function getUpdatedName(): ?string
+    {
+        return $this->updated_name;
     }
 }

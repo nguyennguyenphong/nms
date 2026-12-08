@@ -27,12 +27,12 @@ return [
     'templeEventCreateDescription' => '填写以下表格以为寺庙创建新的活动。提供必要的详细信息，包括活动名称、描述、日期、时间、地点以及任何其他相关信息，以确保活动得到正确组织并便于参与者访问。',
     'deleteEventTitle' => '删除活动',
     'deleteEventDescription' => '从系统中删除不再需要的活动有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选活动的信息，以避免意外删除。对于软删除机制，活动将被标记为已删除，并可以根据授予的权限进行恢复。',
-    'templeNewsTitle' => '寺院新闻',
-    'templeNewsDescription' => '管理寺院新闻、公告与文章内容。创建、编辑并向信众发布最新资讯。',
+    'templeNewsTitle' => '新闻管理',
+    'templeNewsDescription' => '管理系统上的所有新闻、公告和文章内容，包括创建、更新、跟踪和控制发布流程。支持分类管理、设置优先级、安排发布时间、管理图片、视频及显示状态，确保信息在整个网站上集中管理、准确且一致。',
     'templeNewsCreateTitle' => '创建新闻',
-    'templeNewsCreateDescription' => '填写以下表单以为寺院创建并发布新新闻。',
+    'templeNewsCreateDescription' => '填写以下表格以为寺庙创建新的新闻文章。提供必要的详细信息，包括分类、标题、摘要、正文、发布时间、图片及相关配置，以确保文章得到妥善组织并方便信众阅读。',
     'deleteNewsTitle' => '删除新闻',
-    'deleteNewsDescription' => '您确定要删除新闻":name"吗？软删除的记录可根据权限恢复。',
+    'deleteNewsDescription' => '从系统中删除不再需要的新闻有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选新闻":name"的信息，以避免意外删除。对于软删除机制，该新闻将被标记为已删除，并可以根据授予的权限进行恢复。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',

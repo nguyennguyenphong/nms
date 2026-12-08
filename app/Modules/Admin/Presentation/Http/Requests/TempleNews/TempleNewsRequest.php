@@ -136,7 +136,7 @@ class TempleNewsRequest extends BaseFormRequest
 
                 try {
                     if (Carbon::parse((string) $value)->lt(now()->startOfDay())) {
-                        $fail('Thời gian xuất bản không được nhỏ hơn ngày hiện tại.');
+                        $fail(trans('admin.validation.minToday'));
                     }
                 } catch (\Throwable) {
                     // Handled by date rule
@@ -176,7 +176,7 @@ class TempleNewsRequest extends BaseFormRequest
                     }
 
                     if ($newDate->lt(now()->startOfDay())) {
-                        $fail('Thời gian xuất bản không được nhỏ hơn ngày hiện tại.');
+                        $fail(trans('admin.validation.minToday'));
                     }
                 },
             ]),
@@ -270,11 +270,19 @@ class TempleNewsRequest extends BaseFormRequest
             'status.required' => trans('admin.validation.required'),
             'status.enum' => trans('admin.validation.in'),
             'published_at.date' => trans('admin.validation.date'),
-            'published_at.after' => 'Thời gian xuất bản phải lớn hơn thời gian hiện tại.',
+            'thumbnail.image' => trans('admin.validation.image'),
             'thumbnail.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
             'thumbnail.max' => trans('admin.validation.maxFileSize', ['max' => '5MB']),
+            'banner.image' => trans('admin.validation.image'),
             'banner.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
             'banner.max' => trans('admin.validation.maxFileSize', ['max' => '5MB']),
+            'content_setting.sort_order.integer' => trans('admin.validation.integer'),
+            'content_setting.sort_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'content_setting.sort_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'content_setting.meta_title.max' => trans('admin.validation.max255', ['max' => 255]),
+            'content_setting.meta_slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'content_setting.meta_description.max' => trans('admin.validation.max500', ['max' => 500]),
+            'content_setting.meta_keywords.max' => trans('admin.validation.max255', ['max' => 255]),
             'content_setting.canonical_url.url' => trans('admin.validation.url'),
             'content_setting.canonical_url.max' => trans('admin.validation.max255', ['max' => 255]),
         ];

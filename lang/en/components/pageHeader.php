@@ -27,12 +27,12 @@ return [
     'templeEventCreateDescription' => 'Fill out the form below to create a new event for the temple. Provide the necessary details, including event name, description, date, time, location, and any other relevant information to ensure the event is properly organized and easily accessible for attendees.',
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
-    'templeNewsTitle' => 'Temple News',
-    'templeNewsDescription' => 'Manage temple news articles, announcements, and stories. Create, edit, and publish updates for visitors.',
-    'templeNewsCreateTitle' => 'Create News Article',
-    'templeNewsCreateDescription' => 'Fill out the form below to create and publish a new news article for the temple.',
-    'deleteNewsTitle' => 'Delete News Article',
-    'deleteNewsDescription' => 'Are you sure you want to delete the news article ":name"? Soft-deleted records can be restored if needed.',
+    'templeNewsTitle' => 'News Management',
+    'templeNewsDescription' => 'Manage all news articles, announcements, and editorial content on the system, including creating, updating, tracking, and controlling publication. Support categorizing, setting priority levels, scheduling publish times, managing images, videos, and display status, ensuring information is centrally managed, accurate, and consistent across the website.',
+    'templeNewsCreateTitle' => 'Create News',
+    'templeNewsCreateDescription' => 'Fill out the form below to create a new news article for the temple. Provide the necessary details, including category, title, summary, content, publish schedule, media, and related settings to ensure the article is properly organized and easily accessible to readers.',
+    'deleteNewsTitle' => 'Delete News',
+    'deleteNewsDescription' => 'Deleting a news article that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected article ":name" to avoid accidental deletion. For soft delete mechanisms, the article will be marked as deleted and can be restored based on the granted permissions.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',

@@ -54,6 +54,7 @@ return [
         'newsTitle' => '寺院新闻',
         'newsList' => '新闻列表',
         'newsCreate' => '发布新闻',
+        'showNewsTitle' => '新闻: :name',
         'newsCategories' => '新闻分类',
         'createNewsCategories' => '创建新闻分类',
         'showNewsCategoryTitle' => '新闻分类: :name',

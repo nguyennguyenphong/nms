@@ -39,4 +39,11 @@ return [
     'max5120' => 'Trường này không được vượt quá :max kilobytes.',
     'max20' => 'Trường này không được vượt quá :max ký tự.',
     'max50' => 'Trường này không được vượt quá :max ký tự.',
+    'max500' => 'Trường này không được vượt quá :max ký tự.',
+    'maxFileSize' => 'Dung lượng tệp không được vượt quá :max.',
+    'unique' => 'Giá trị này đã tồn tại trong hệ thống.',
+    'url' => 'Trường này phải là một đường dẫn URL hợp lệ.',
+    'in' => 'Giá trị được chọn không hợp lệ.',
+    'date' => 'Trường này phải là ngày giờ hợp lệ.',
+    'minToday' => 'Thời gian xuất bản không được nhỏ hơn ngày hiện tại.',
 ];

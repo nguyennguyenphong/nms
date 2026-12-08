@@ -226,6 +226,8 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
             ]),
             category_name: $m->category?->news_category_name,
             author_name: $m->author?->username,
+            created_name: $m->creator?->username,
+            updated_name: $m->updater?->username,
         );
     }
 }

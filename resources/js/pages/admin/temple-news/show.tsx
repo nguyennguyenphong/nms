@@ -29,10 +29,10 @@ export default function TempleNewsShow({
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={item.title}>
+        <AdminLayout title={t('layout.sidebar.showNewsTitle', { name: item.title })}>
             <Stack gap="md">
                 <PageHeader
-                    title={item.title}
+                    title={t('pageHeader.templeNewsTitle', { name: item.title })}
                     description={t('pageHeader.templeNewsDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },

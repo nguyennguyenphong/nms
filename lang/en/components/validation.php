@@ -39,4 +39,11 @@ return [
     'max5120' => 'This field must not exceed :max kilobytes.',
     'max20' => 'This field must not exceed :max characters.',
     'max50' => 'This field must not exceed :max characters.',
+    'max500' => 'This field must not exceed :max characters.',
+    'maxFileSize' => 'The file size must not exceed :max.',
+    'unique' => 'This value has already been taken.',
+    'url' => 'This field must be a valid URL.',
+    'in' => 'The selected value is invalid.',
+    'date' => 'This field must be a valid date.',
+    'minToday' => 'The publish date cannot be earlier than today.',
 ];

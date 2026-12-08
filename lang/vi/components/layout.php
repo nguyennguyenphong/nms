@@ -54,6 +54,7 @@ return [
         'newsTitle' => 'Tin tức tự viện',
         'newsList' => 'Danh sách tin tức',
         'newsCreate' => 'Tạo tin tức',
+        'showNewsTitle' => 'Tin tức: :name',
         'newsCategories' => 'Danh mục tin tức',
         'createNewsCategories' => 'Tạo danh mục tin tức',
         'showNewsCategoryTitle' => 'Danh mục tin tức: :name',

@@ -111,6 +111,33 @@ export default function useNewsAdditionalColumns({
                 sortable: true,
                 toggleable: true,
             },
+            ...(
+                [
+                    { key: 'is_public', titleKey: 'templeNews.isPublic' },
+                    { key: 'is_featured', titleKey: 'templeNews.isFeatured' },
+                    { key: 'is_breaking', titleKey: 'templeNews.isBreaking' },
+                    { key: 'is_repeated', titleKey: 'templeNews.isRepeated' },
+                    { key: 'allow_comment', titleKey: 'templeNews.allowComment' },
+                    { key: 'allow_share', titleKey: 'templeNews.allowShare' },
+                    { key: 'allow_download', titleKey: 'templeNews.allowDownload' },
+                    { key: 'allow_print', titleKey: 'templeNews.allowPrint' },
+                ] as const
+            ).map(({ key, titleKey }) => ({
+                accessor: key,
+                title: t(titleKey),
+                sortable: false,
+                toggleable: true,
+                defaultToggle: false,
+                render: (item: TempleNews) =>
+                    item.content_setting?.[key] ? (
+                        <StatusBadge
+                            status="active"
+                            labels={{ active: '✓' }}
+                        />
+                    ) : (
+                        '—'
+                    ),
+            })),
             {
                 accessor: 'author_name',
                 title: t('templeNews.author'),

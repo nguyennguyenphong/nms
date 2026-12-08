@@ -27,12 +27,12 @@ return [
     'templeEventCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một sự kiện mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên sự kiện, mô tả, ngày, giờ, địa điểm và bất kỳ thông tin liên quan nào khác để đảm bảo sự kiện được tổ chức đúng cách và dễ dàng truy cập cho người tham dự.',
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
-    'templeNewsTitle' => 'Tin tức chùa',
-    'templeNewsDescription' => 'Quản lý danh sách tin tức, thông báo và bài viết của chùa. Tạo, chỉnh sửa và xuất bản nội dung đến Phật tử.',
-    'templeNewsCreateTitle' => 'Tạo tin tức mới',
-    'templeNewsCreateDescription' => 'Điền thông tin chi tiết bên dưới để tạo và xuất bản tin tức mới cho chùa.',
+    'templeNewsTitle' => 'Quản lý tin tức',
+    'templeNewsDescription' => 'Quản lý tất cả thông tin tin tức, thông báo và bài viết trên hệ thống, bao gồm tạo, cập nhật, theo dõi và kiểm soát nội dung bản tin. Hỗ trợ phân loại danh mục, thiết lập mức độ ưu tiên, lên lịch thời gian xuất bản, quản lý hình ảnh, video và trạng thái hiển thị, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên toàn bộ trang web.',
+    'templeNewsCreateTitle' => 'Tạo tin tức',
+    'templeNewsCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một bản tin mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm danh mục, tiêu đề, tóm tắt, nội dung, thời gian xuất bản, hình ảnh và các cấu hình liên quan khác để đảm bảo bài viết được tổ chức đúng cách và dễ dàng tiếp cận với Phật tử.',
     'deleteNewsTitle' => 'Xóa tin tức',
-    'deleteNewsDescription' => 'Bạn có chắc chắn muốn xóa tin tức ":name"? Với cơ chế xóa mềm, bản tin sẽ được chuyển vào danh sách đã xóa.',
+    'deleteNewsDescription' => 'Xóa một bản tin không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin bản tin ":name" để tránh xóa nhầm. Đối với cơ chế xóa mềm, bản tin sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
