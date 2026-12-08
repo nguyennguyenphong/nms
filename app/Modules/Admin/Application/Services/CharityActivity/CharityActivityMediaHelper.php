@@ -6,9 +6,10 @@ namespace App\Modules\Admin\Application\Services\CharityActivity;
 
 use App\Models\CharityActivity as CharityActivityModel;
 use App\Models\TempleModelHasMedia;
-use App\Modules\Admin\Infrastructure\Jobs\ProcessCharityActivityImage;
+use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
+use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
-use App\Support\MediaStorage;
+use App\Support\Media\HtmlMediaExtractor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,7 +17,21 @@ class CharityActivityMediaHelper
 {
     private const STORAGE_PREFIX = 'storage/';
 
-    private const MEDIA_DIRECTORY = 'charity-activities';
+    /**
+     * @var array{slug: string, name: string, path: string, description: string}
+     */
+    private const MEDIA_FOLDER_CONFIG = [
+        'slug' => 'hoat-dong-thien-nguyen',
+        'name' => 'Hoạt động thiện nguyện',
+        'path' => 'charity-activities',
+        'description' => 'Thư mục chứa media của hoạt động thiện nguyện',
+    ];
+
+    public function __construct(
+        private readonly ModelMediaSyncService $mediaSyncService,
+        private readonly HtmlMediaExtractor $htmlMediaExtractor,
+        private readonly RichEditorUploadService $uploadService,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -27,8 +42,8 @@ class CharityActivityMediaHelper
 
         foreach (['thumbnail', 'banner'] as $field) {
             if ($request->hasFile($field)) {
-                $path = MediaStorage::store($request->file($field), self::MEDIA_DIRECTORY);
-                $data[$field] = self::STORAGE_PREFIX.$path;
+                $stored = $this->uploadService->store($request->file($field), 'image', 'charity-activities');
+                $data[$field] = self::STORAGE_PREFIX.$stored['path'];
             } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
                 unset($data[$field]);
             }
@@ -47,94 +62,100 @@ class CharityActivityMediaHelper
     ): array {
         $data = $request->validated();
 
-        $this->resolveUpdateField($request, $data, 'thumbnail', 'remove_thumbnail', $existingThumbnail);
-        $this->resolveUpdateField($request, $data, 'banner', 'remove_banner', $existingBanner);
+        $data['thumbnail'] = $this->resolveUploadedField(
+            $request,
+            $data,
+            'thumbnail',
+            'remove_thumbnail',
+            $existingThumbnail
+        );
+        $data['banner'] = $this->resolveUploadedField(
+            $request,
+            $data,
+            'banner',
+            'remove_banner',
+            $existingBanner
+        );
 
         return $data;
     }
 
-    public function resolveMediaField(
-        int $activityId,
-        string $collection,
-        ?string $existingPath,
-        ?string $newPath,
-        bool $shouldRemove,
-    ): ?string {
+    public function resolveMediaField(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
+    {
         if ($shouldRemove) {
             $this->deletePublicStorageFile($existingPath);
-            TempleModelHasMedia::where('model_type', CharityActivityModel::class)
-                ->where('model_id', $activityId)
-                ->where('collection_name', $collection)
-                ->delete();
 
             return null;
         }
 
-        return $newPath ?? $existingPath;
+        if ($newPath !== null) {
+            if ($existingPath && $existingPath !== $newPath) {
+                $this->deletePublicStorageFile($existingPath);
+            }
+
+            return $newPath;
+        }
+
+        return $existingPath;
     }
 
-    public function dispatchImageProcessing(
-        int $activityId,
-        string $collection,
-        ?string $path,
-        ?string $oldPath = null,
-    ): void {
-        if (! $path) {
-            return;
-        }
+    public function detachCollection(int $activityId, string $collection): void
+    {
+        TempleModelHasMedia::where('model_type', CharityActivityModel::class)
+            ->where('model_id', $activityId)
+            ->where('collection_name', $collection)
+            ->delete();
+    }
 
-        if (str_contains($path, 'temp') || ! str_starts_with($path, self::STORAGE_PREFIX.self::MEDIA_DIRECTORY.'/')) {
-            ProcessCharityActivityImage::dispatchSync(
-                tempPath: $path,
-                charityActivityId: $activityId,
-                collection: $collection,
-                oldPath: $oldPath,
-            );
-        }
+    public function dispatchSync(
+        int $activityId,
+        ?string $thumbnail,
+        ?string $banner,
+        ?string $content,
+        ?int $actorId,
+        ?string $title,
+    ): void {
+        $this->mediaSyncService->dispatchSync(
+            modelType: CharityActivityModel::class,
+            modelId: $activityId,
+            collections: [
+                'thumbnail' => $thumbnail ? [$thumbnail] : [],
+                'banner' => $banner ? [$banner] : [],
+                'content_media' => $this->htmlMediaExtractor->extractPublicPaths($content),
+            ],
+            folderConfig: self::MEDIA_FOLDER_CONFIG,
+            actorId: $actorId,
+            labelPrefix: $title,
+        );
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    private function resolveUpdateField(
+    private function resolveUploadedField(
         CharityActivityRequest $request,
-        array &$data,
+        array $data,
         string $field,
-        string $removeField,
-        ?string $existingPath,
-    ): void {
+        string $removeKey,
+        ?string $existingPath
+    ): ?string {
+        $resolvedPath = $existingPath;
+
         if ($request->hasFile($field)) {
-            $uploadedFile = $request->file($field);
-            if ($uploadedFile instanceof UploadedFile && $this->isSameStoredFile($uploadedFile, $existingPath)) {
-                $data[$field] = $existingPath;
+            $uploaded = $request->file($field);
 
-                return;
+            if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
+                $stored = $this->uploadService->store($uploaded, 'image', 'charity-activities');
+                $resolvedPath = self::STORAGE_PREFIX.$stored['path'];
             }
-
-            if ($uploadedFile instanceof UploadedFile) {
-                $path = MediaStorage::store($uploadedFile, self::MEDIA_DIRECTORY);
-                $data[$field] = self::STORAGE_PREFIX.$path;
-            }
-
-            return;
+        } elseif ($data[$removeKey] ?? false) {
+            $resolvedPath = null;
         }
 
-        if (! empty($data[$removeField])) {
-            $data[$field] = null;
-
-            return;
-        }
-
-        if ($existingPath) {
-            $data[$field] = $existingPath;
-
-            return;
-        }
-
-        unset($data[$field]);
+        return $resolvedPath;
     }
 
-    private function isSameStoredFile(UploadedFile $uploadedFile, ?string $existingPath): bool
+    private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
     {
         if (empty($existingPath)) {
             return false;
@@ -143,12 +164,13 @@ class CharityActivityMediaHelper
         $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $existingPath), '/');
         $diskPath = Storage::disk('public')->path($cleanPath);
 
-        return file_exists($diskPath) && md5_file($uploadedFile->getRealPath()) === md5_file($diskPath);
+        return file_exists($diskPath)
+            && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
     }
 
     private function deletePublicStorageFile(?string $path): void
     {
-        if (empty($path)) {
+        if (! $path) {
             return;
         }
 

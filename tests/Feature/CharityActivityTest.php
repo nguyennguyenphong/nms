@@ -8,6 +8,7 @@ use App\Models\TempleMedia;
 use App\Models\TempleModelHasMedia;
 use App\Models\TempleTag;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -420,8 +421,9 @@ test('store action handles thumbnail and banner upload successfully', function (
     $response->assertRedirect(route('admin.charity-activity.detail', ['id' => $activity->id]));
     expect($activity->thumbnail)->not->toBeNull();
     expect($activity->banner)->not->toBeNull();
-    expect($activity->thumbnail)->toStartWith('storage/charity-activities/');
-    expect($activity->banner)->toStartWith('storage/charity-activities/');
+    $expectedDatePrefix = 'storage/'.now()->format('Y/m/d').'/';
+    expect($activity->thumbnail)->toStartWith($expectedDatePrefix);
+    expect($activity->banner)->toStartWith($expectedDatePrefix);
 
     $thumbDiskPath = str_replace('storage/', '', $activity->thumbnail);
     $bannerDiskPath = str_replace('storage/', '', $activity->banner);
@@ -1122,7 +1124,7 @@ test('charity activity index search filters by fund name, enum label, and date f
 
 test('charity activity stats cache is populated and invalidated on create, update, and delete', function () {
     $this->get(route('admin.charity-activity.index'))->assertOk();
-    expect(Cache::has(App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService::STATS_CACHE_KEY))->toBeTrue();
+    expect(Cache::has(CharityActivityService::STATS_CACHE_KEY))->toBeTrue();
 
     $activity = CharityActivity::create([
         'title' => 'Hoạt động Cache',
@@ -1132,15 +1134,56 @@ test('charity activity stats cache is populated and invalidated on create, updat
         'content' => '<p>Nội dung</p>',
         'status' => 'planned',
     ]);
-    expect(Cache::has(App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
 
     $this->get(route('admin.charity-activity.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('totalActivities', 1));
 
     $activity->update(['status' => 'ongoing']);
-    expect(Cache::has(App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
 
     $activity->delete();
-    expect(Cache::has(App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(CharityActivityService::STATS_CACHE_KEY))->toBeFalse();
+});
+
+test('store and update reject invalid canonical_url in content_setting', function () {
+    $storeResponse = $this->post(route('admin.charity-activity.store'), [
+        'fund_id' => $this->fund->id,
+        'type' => 'education',
+        'title' => 'Kiểm tra Canonical URL',
+        'content' => '<p>Nội dung</p>',
+        'status' => 'planned',
+        'tags' => ['SEO'],
+        'content_setting' => [
+            'canonical_url' => 'khong-phai-url-hop-le',
+        ],
+    ]);
+
+    $storeResponse->assertSessionHasErrors(['content_setting.canonical_url']);
+
+    $activity = CharityActivity::create([
+        'title' => 'Kiểm tra Canonical URL Update',
+        'slug' => 'kiem-tra-canonical-url-update',
+        'fund_id' => $this->fund->id,
+        'type' => 'education',
+        'content' => '<p>Nội dung</p>',
+        'status' => 'planned',
+        'version' => 1,
+    ]);
+
+    $updateResponse = $this->put(route('admin.charity-activity.update', $activity->id), [
+        'fund_id' => $this->fund->id,
+        'type' => 'education',
+        'title' => 'Kiểm tra Canonical URL Update',
+        'content' => '<p>Nội dung</p>',
+        'status' => 'planned',
+        'tags' => ['SEO'],
+        'version' => 1,
+        'content_setting' => [
+            'canonical_url' => 'chuoi-khong-hop-le',
+        ],
+    ]);
+
+    $updateResponse->assertSessionHasErrors(['content_setting.canonical_url']);
 });

@@ -94,8 +94,14 @@ class CharityActivityService
                 );
             }
 
-            $this->mediaHelper->dispatchImageProcessing($created->getId(), 'thumbnail', $dto->thumbnail);
-            $this->mediaHelper->dispatchImageProcessing($created->getId(), 'banner', $dto->banner);
+            $this->mediaHelper->dispatchSync(
+                activityId: $created->getId(),
+                thumbnail: $created->getThumbnail(),
+                banner: $created->getBanner(),
+                content: $created->getContent(),
+                actorId: $dto->created_by,
+                title: $created->getTitle(),
+            );
 
             return $this->repository->findById($created->getId());
         });
@@ -128,19 +134,22 @@ class CharityActivityService
             }
 
             $thumbnail = $this->mediaHelper->resolveMediaField(
-                $existing->getId(),
-                'thumbnail',
                 $existing->getThumbnail(),
                 $dto->thumbnail,
                 (bool) $dto->remove_thumbnail
             );
             $banner = $this->mediaHelper->resolveMediaField(
-                $existing->getId(),
-                'banner',
                 $existing->getBanner(),
                 $dto->banner,
                 (bool) $dto->remove_banner
             );
+
+            if ($dto->remove_thumbnail) {
+                $this->mediaHelper->detachCollection($existing->getId(), 'thumbnail');
+            }
+            if ($dto->remove_banner) {
+                $this->mediaHelper->detachCollection($existing->getId(), 'banner');
+            }
 
             $entity = CharityActivityEntity::update(
                 id: $existing->getId(),
@@ -181,8 +190,14 @@ class CharityActivityService
                 );
             }
 
-            $this->mediaHelper->dispatchImageProcessing($updated->getId(), 'thumbnail', $dto->thumbnail, $existing->getThumbnail());
-            $this->mediaHelper->dispatchImageProcessing($updated->getId(), 'banner', $dto->banner, $existing->getBanner());
+            $this->mediaHelper->dispatchSync(
+                activityId: $existing->getId(),
+                thumbnail: $thumbnail,
+                banner: $banner,
+                content: $dto->content,
+                actorId: $dto->updated_by,
+                title: $dto->title,
+            );
 
             return new UpdateResult($this->repository->findById($updated->getId()), true);
         });

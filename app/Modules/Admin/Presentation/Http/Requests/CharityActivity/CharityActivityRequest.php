@@ -106,39 +106,7 @@ class CharityActivityRequest extends BaseFormRequest
 
     private function storeRules(): array
     {
-        return [
-            'fund_id' => 'nullable|integer|exists:donation_funds,id',
-            'type' => ['required', Rule::enum(CharityActivityType::class)],
-            'title' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:charity_activities,slug',
-            'description' => 'nullable|string',
-            'content' => 'required|string',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'target_amount' => 'nullable|numeric|min:0',
-            'address' => 'nullable|string|max:255',
-            'status' => ['required', Rule::enum(CharityActivityStatus::class)],
-            'tags' => 'required|array|min:1',
-            'tags.*' => 'required',
-            'thumbnail' => $this->mediaRule('thumbnail'),
-            'banner' => $this->mediaRule('banner'),
-            'content_setting' => 'nullable|array',
-            'content_setting.sort_order' => 'nullable|integer|min:0',
-            'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
-            'content_setting.is_public' => 'nullable|boolean',
-            'content_setting.is_featured' => 'nullable|boolean',
-            'content_setting.is_breaking' => 'nullable|boolean',
-            'content_setting.is_repeated' => 'nullable|boolean',
-            'content_setting.allow_comment' => 'nullable|boolean',
-            'content_setting.allow_share' => 'nullable|boolean',
-            'content_setting.allow_download' => 'nullable|boolean',
-            'content_setting.allow_print' => 'nullable|boolean',
-            'content_setting.meta_title' => 'nullable|string|max:255',
-            'content_setting.meta_slug' => 'nullable|string|max:255',
-            'content_setting.meta_description' => 'nullable|string|max:500',
-            'content_setting.meta_keywords' => 'nullable|string|max:255',
-            'content_setting.canonical_url' => 'nullable|string|max:255',
-        ];
+        return $this->commonRules('nullable|string|max:255|unique:charity_activities,slug');
     }
 
     private function updateRules(): array
@@ -147,15 +115,28 @@ class CharityActivityRequest extends BaseFormRequest
 
         return [
             'version' => 'required|integer|min:1',
-            'fund_id' => 'nullable|integer|exists:donation_funds,id',
-            'type' => ['required', Rule::enum(CharityActivityType::class)],
-            'title' => 'required|string|max:255',
-            'slug' => [
+            ...$this->commonRules([
                 'nullable',
                 'string',
                 'max:255',
                 Rule::unique('charity_activities', 'slug')->ignore($id, 'id'),
-            ],
+            ]),
+            'remove_thumbnail' => 'nullable|boolean',
+            'remove_banner' => 'nullable|boolean',
+        ];
+    }
+
+    /**
+     * @param  string|array<int, mixed>  $slugRule
+     * @return array<string, mixed>
+     */
+    private function commonRules(string|array $slugRule): array
+    {
+        return [
+            'fund_id' => 'nullable|integer|exists:donation_funds,id',
+            'type' => ['required', Rule::enum(CharityActivityType::class)],
+            'title' => 'required|string|max:255',
+            'slug' => $slugRule,
             'description' => 'nullable|string',
             'content' => 'required|string',
             'start_date' => 'nullable|date',
@@ -167,8 +148,6 @@ class CharityActivityRequest extends BaseFormRequest
             'tags.*' => 'required',
             'thumbnail' => $this->mediaRule('thumbnail'),
             'banner' => $this->mediaRule('banner'),
-            'remove_thumbnail' => 'nullable|boolean',
-            'remove_banner' => 'nullable|boolean',
             'content_setting' => 'nullable|array',
             'content_setting.sort_order' => 'nullable|integer|min:0',
             'content_setting.notification_method' => ['nullable', Rule::enum(NotificationMethod::class)],
@@ -184,34 +163,13 @@ class CharityActivityRequest extends BaseFormRequest
             'content_setting.meta_slug' => 'nullable|string|max:255',
             'content_setting.meta_description' => 'nullable|string|max:500',
             'content_setting.meta_keywords' => 'nullable|string|max:255',
-            'content_setting.canonical_url' => 'nullable|string|max:255',
+            'content_setting.canonical_url' => 'nullable|url|max:255',
         ];
     }
 
     private function storeMessages(): array
     {
-        return [
-            'fund_id.integer' => 'Quỹ cúng dường phải là một số nguyên hợp lệ.',
-            'fund_id.exists' => 'Quỹ cúng dường không tồn tại.',
-            'type.required' => 'Chủ đề cho hoạt động không được để trống.',
-            'title.required' => 'Tiêu đề không được để trống.',
-            'title.string' => 'Tiêu đề phải là chuỗi ký tự.',
-            'title.max' => 'Tiêu đề không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'slug.unique' => 'Đường dẫn tĩnh đã được sử dụng.',
-            'content.required' => 'Nội dung chi tiết không được để trống.',
-            'start_date.date' => 'Ngày bắt đầu không đúng định dạng ngày.',
-            'end_date.date' => 'Ngày kết thúc không đúng định dạng ngày.',
-            'end_date.after_or_equal' => 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.',
-            'target_amount.numeric' => 'Số tiền kêu gọi phải là số.',
-            'target_amount.min' => 'Số tiền kêu gọi phải lớn hơn hoặc bằng 0.',
-            'status.required' => 'Trạng thái hoạt động không được để trống.',
-            'status.in' => 'Trạng thái hoạt động không hợp lệ.',
-            'tags.required' => 'Vui lòng chọn hoặc nhập ít nhất một thẻ từ khóa (tag).',
-            'tags.min' => 'Vui lòng chọn hoặc nhập ít nhất một thẻ từ khóa (tag).',
-            'tags.*.required' => 'Thẻ từ khóa không được để trống.',
-        ];
+        return $this->commonMessages();
     }
 
     private function updateMessages(): array
@@ -219,6 +177,16 @@ class CharityActivityRequest extends BaseFormRequest
         return [
             'version.required' => 'Thiếu thông tin phiên bản dữ liệu (version).',
             'version.integer' => 'Phiên bản dữ liệu không hợp lệ.',
+            ...$this->commonMessages(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function commonMessages(): array
+    {
+        return [
             'fund_id.integer' => 'Quỹ cúng dường phải là một số nguyên hợp lệ.',
             'fund_id.exists' => 'Quỹ cúng dường không tồn tại.',
             'type.required' => 'Chủ đề cho hoạt động không được để trống.',
@@ -239,6 +207,12 @@ class CharityActivityRequest extends BaseFormRequest
             'tags.required' => 'Vui lòng chọn hoặc nhập ít nhất một thẻ từ khóa (tag).',
             'tags.min' => 'Vui lòng chọn hoặc nhập ít nhất một thẻ từ khóa (tag).',
             'tags.*.required' => 'Thẻ từ khóa không được để trống.',
+            'thumbnail.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
+            'thumbnail.max' => 'Ảnh đại diện không được vượt quá 5MB.',
+            'banner.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
+            'banner.max' => 'Ảnh bìa không được vượt quá 5MB.',
+            'content_setting.canonical_url.url' => 'URL chuẩn (Canonical URL) không đúng định dạng URL.',
+            'content_setting.canonical_url.max' => 'URL chuẩn (Canonical URL) không được vượt quá 255 ký tự.',
         ];
     }
 

@@ -200,7 +200,13 @@ class CharityActivityController extends Controller
 
         try {
             $version = $request->filled('version') ? (int) $request->input('version') : null;
-            $this->updateStatusUseCase->execute($id, (string) $request->input('status'), null, $version);
+            $actorId = $request->user()?->getAuthIdentifier();
+            $this->updateStatusUseCase->execute(
+                $id,
+                (string) $request->input('status'),
+                $actorId !== null ? (int) $actorId : null,
+                $version
+            );
 
             return redirect()
                 ->back()
