@@ -1,5 +1,5 @@
 import { Link, router, useForm } from "@inertiajs/react";
-import { Anchor, Badge, Group, Text } from "@mantine/core";
+import { Anchor, Badge, Group } from "@mantine/core";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
@@ -16,21 +16,28 @@ function useScriptureAdditionalColumns() {
 			title: t("templeScripture.category"),
 			sortable: false,
 			toggleable: true,
-			render: (record) => record.category_name && record.category_url ? /* @__PURE__ */ jsx(Anchor, {
+			render: (scripture) => scripture.category_name && scripture.category_url ? /* @__PURE__ */ jsx(Anchor, {
 				component: Link,
-				href: record.category_url,
+				href: scripture.category_url,
 				size: "sm",
 				fw: 500,
 				onClick: (event) => event.stopPropagation(),
-				children: record.category_name
-			}) : record.category_name || "—"
+				children: scripture.category_name
+			}) : scripture.category_name || "—"
+		},
+		{
+			accessor: "slug",
+			title: t("templeScripture.slug"),
+			sortable: true,
+			toggleable: true,
+			render: (scripture) => scripture.slug || "—"
 		},
 		{
 			accessor: "author",
 			title: t("templeScripture.author"),
 			sortable: true,
 			toggleable: true,
-			render: (record) => record.author || "—"
+			render: (scripture) => scripture.author || "—"
 		},
 		{
 			accessor: "translator",
@@ -38,27 +45,30 @@ function useScriptureAdditionalColumns() {
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (record) => record.translator || "—"
+			render: (scripture) => scripture.translator || "—"
 		},
 		{
-			accessor: "slug",
-			title: t("templeScripture.slug"),
-			sortable: true,
+			accessor: "summary",
+			title: t("templeScripture.summary"),
+			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (record) => record.slug || "—"
+			render: (scripture) => scripture.summary || "—"
+		},
+		{
+			accessor: "pdf_page_count",
+			title: t("templeScripture.pdfPageCount"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (scripture) => scripture.pdf_page_count ?? "—"
 		},
 		{
 			accessor: "download_count",
 			title: t("templeScripture.downloadCount"),
 			sortable: true,
 			toggleable: true,
-			textAlign: "center",
-			render: (record) => /* @__PURE__ */ jsx(Text, {
-				size: "sm",
-				fw: 500,
-				children: record.download_count
-			})
+			render: (scripture) => scripture.download_count
 		},
 		{
 			accessor: "view_count",
@@ -66,27 +76,31 @@ function useScriptureAdditionalColumns() {
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			textAlign: "center",
-			render: (record) => /* @__PURE__ */ jsx(Text, {
-				size: "sm",
-				fw: 500,
-				children: record.view_count
-			})
+			render: (scripture) => scripture.view_count
 		},
 		{
 			accessor: "is_featured",
 			title: t("templeScripture.featured"),
 			sortable: true,
 			toggleable: true,
-			render: (record) => record.is_featured ? /* @__PURE__ */ jsx(Badge, {
+			render: (scripture) => /* @__PURE__ */ jsx(Badge, {
 				size: "sm",
 				variant: "light",
-				color: "yellow",
-				children: t("templeScripture.featuredYes")
-			}) : /* @__PURE__ */ jsx(Text, {
+				color: scripture.is_featured ? "yellow" : "gray",
+				children: scripture.is_featured ? t("templeScripture.featuredYes") : t("templeScripture.featuredNo")
+			})
+		},
+		{
+			accessor: "is_downloaded",
+			title: t("templeScripture.isDownloaded"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			render: (scripture) => /* @__PURE__ */ jsx(Badge, {
 				size: "sm",
-				c: "dimmed",
-				children: "—"
+				variant: "light",
+				color: scripture.is_downloaded ? "green" : "gray",
+				children: scripture.is_downloaded ? t("templeScripture.downloadAllowed") : t("templeScripture.downloadDisabled")
 			})
 		},
 		{
@@ -94,10 +108,12 @@ function useScriptureAdditionalColumns() {
 			title: t("templeScripture.status"),
 			sortable: true,
 			toggleable: true,
-			render: (record) => /* @__PURE__ */ jsx(StatusBadge, {
-				active: record.is_public,
-				activeLabel: t("templeScripture.statusPublic"),
-				inactiveLabel: t("templeScripture.statusHidden")
+			render: (scripture) => /* @__PURE__ */ jsx(StatusBadge, {
+				status: scripture.is_public ? "active" : "inactive",
+				labels: {
+					active: t("templeScripture.statusPublic"),
+					inactive: t("templeScripture.statusHidden")
+				}
 			})
 		},
 		{
@@ -106,65 +122,67 @@ function useScriptureAdditionalColumns() {
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			render: (record) => record.created_at_formatted ?? record.created_at ?? "—"
+			render: (scripture) => scripture.created_at_formatted || "—"
 		},
 		{
-			accessor: "creator_name",
+			accessor: "created_name",
 			title: t("templeScripture.createdBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (record) => record.creator_name || "—"
+			render: (scripture) => scripture.created_name || "—"
 		},
 		{
 			accessor: "updated_at",
 			title: t("templeScripture.updatedAt"),
 			sortable: true,
 			toggleable: true,
-			render: (record) => record.updated_at_formatted ?? record.updated_at ?? "—"
+			render: (scripture) => scripture.updated_at_formatted || "—"
 		},
 		{
-			accessor: "updater_name",
+			accessor: "updated_name",
 			title: t("templeScripture.updatedBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
-			render: (record) => record.updater_name || "—"
+			render: (scripture) => scripture.updated_name || "—"
 		},
 		{
 			accessor: "actions",
 			title: t("templeScripture.actions"),
-			width: 110,
-			textAlign: "center",
-			sortable: false,
+			textAlign: "right",
 			toggleable: false,
-			render: (record) => /* @__PURE__ */ jsxs(Group, {
+			render: (scripture) => /* @__PURE__ */ jsxs(Group, {
+				justify: "flex-end",
 				gap: "xs",
-				justify: "center",
 				wrap: "nowrap",
-				onClick: (event) => event.stopPropagation(),
-				children: [record.detail_url && /* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.edit"),
+				children: [scripture.detail_url && /* @__PURE__ */ jsx(AppTooltip, {
+					label: t("overlay.tooltip.edit"),
+					position: "top",
+					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
-						variant: "subtle",
-						color: "blue",
-						onClick: () => router.visit(record.detail_url),
-						"aria-label": t("actions.edit"),
+						variant: "light",
+						title: t("actions.edit"),
+						onClick: () => router.visit(scripture.detail_url),
+						"aria-label": `${t("actions.edit")}: ${scripture.title}`,
 						children: /* @__PURE__ */ jsx(Icon, {
-							name: "edit",
-							size: 16
+							name: "pencil",
+							size: 17
 						})
 					})
-				}), record.delete_url && /* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.delete"),
+				}), scripture.delete_confirmation_url && /* @__PURE__ */ jsx(AppTooltip, {
+					label: t("overlay.tooltip.delete"),
+					position: "top",
+					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
-						variant: "subtle",
+						variant: "light",
 						color: "red",
-						onClick: () => router.visit(record.delete_url),
-						"aria-label": t("actions.delete"),
+						title: t("actions.delete"),
+						onClick: () => router.visit(scripture.delete_confirmation_url),
+						"aria-label": `${t("actions.delete")}: ${scripture.title}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "trash",
-							size: 16
+							size: 17
 						})
 					})
 				})]
@@ -178,33 +196,15 @@ function useScriptureColumns() {
 	return [{
 		accessor: "index",
 		title: t("templeScripture.index"),
-		width: 72,
-		textAlign: "center",
 		sortable: false,
 		toggleable: false,
-		render: (_record, index) => /* @__PURE__ */ jsx(Text, {
-			size: "sm",
-			c: "dimmed",
-			fw: 500,
-			children: index + 1
-		})
+		render: (_scripture, index) => index + 1
 	}, {
 		accessor: "title",
 		title: t("templeScripture.title"),
 		sortable: true,
 		toggleable: false,
-		render: (record) => record.detail_url ? /* @__PURE__ */ jsx(Anchor, {
-			component: Link,
-			href: record.detail_url,
-			size: "sm",
-			fw: 500,
-			onClick: (event) => event.stopPropagation(),
-			children: record.title
-		}) : /* @__PURE__ */ jsx(Text, {
-			size: "sm",
-			fw: 500,
-			children: record.title
-		})
+		render: (scripture) => scripture.title
 	}];
 }
 // resources/js/features/admin/temple-scripture/utils/scriptureFormData.ts
@@ -369,4 +369,4 @@ function useTempleScripture({ filters, indexUrl, currentPage }) {
 }
 export { useScriptureAdditionalColumns as i, useScriptureForm as n, useScriptureColumns as r, useTempleScripture as t };
 
-//# sourceMappingURL=hooks-LdyIogiw.js.map
+//# sourceMappingURL=hooks-CKdsAv6d.js.map

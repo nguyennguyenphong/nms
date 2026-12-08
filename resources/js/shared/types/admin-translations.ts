@@ -699,6 +699,9 @@ export interface AdminTranslations {
         viewCount: string;
         featured: string;
         featuredYes: string;
+        featuredNo: string;
+        downloadAllowed: string;
+        downloadDisabled: string;
         status: string;
         statusPublic: string;
         statusHidden: string;

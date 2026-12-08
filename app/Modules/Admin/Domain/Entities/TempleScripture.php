@@ -119,10 +119,14 @@ class TempleScripture
         $this->category_name = $category_name;
     }
 
-    private static function validateBusinessLogic(string $title): void
+    private static function validateBusinessLogic(string $title, string $summary): void
     {
-        if (mb_strlen(trim($title)) < 2) {
-            throw new BusinessException('Tiêu đề kinh sách quá ngắn (tối thiểu 2 ký tự)');
+        if (mb_strlen(trim($title)) < 5) {
+            throw new BusinessException(trans('admin.validation.min5', ['min' => 5]));
+        }
+
+        if (mb_strlen(trim($summary)) < 5) {
+            throw new BusinessException(trans('admin.validation.min5', ['min' => 5]));
         }
     }
 
@@ -146,7 +150,7 @@ class TempleScripture
         ?int $updated_by,
         ?string $category_name = null
     ): self {
-        self::validateBusinessLogic($title);
+        self::validateBusinessLogic($title, $summary);
 
         return new self(
             id: 0,
@@ -200,7 +204,7 @@ class TempleScripture
         ?int $updated_by,
         ?string $category_name = null
     ): self {
-        self::validateBusinessLogic($title);
+        self::validateBusinessLogic($title, $summary);
 
         return new self(
             id: $id,

@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Box, Grid, Group, Image, Stack } from "@mantine/core";
+import { ActionIcon, Anchor, Box, Grid, Group, Image, Stack, Text } from "@mantine/core";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
@@ -9,7 +9,7 @@ import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useMemo } from "react";
 import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
-import { n as useScriptureForm } from "./hooks-LdyIogiw.js";
+import { n as useScriptureForm } from "./hooks-CKdsAv6d.js";
 import { t as AppActions } from "./AppActions-DlYTWFki.js";
 // resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureConfigurationSection.tsx
 function ScriptureConfigurationSection({ data, onChange }) {
@@ -99,7 +99,7 @@ function ScriptureInformationSection({ data, errors, categories, onChange, onCle
 					label: t("templeScripture.formTitleLabel"),
 					placeholder: t("templeScripture.formTitlePlaceholder"),
 					required: true,
-					minLength: 2,
+					minLength: 5,
 					maxLength: 255,
 					value: data.title,
 					error: errors.title,
@@ -152,6 +152,7 @@ function ScriptureInformationSection({ data, errors, categories, onChange, onCle
 					label: t("templeScripture.summary"),
 					placeholder: t("templeScripture.summaryPlaceholder"),
 					required: true,
+					minLength: 5,
 					minRows: 3,
 					autosize: true,
 					value: data.summary,
@@ -178,7 +179,7 @@ function ScriptureInformationSection({ data, errors, categories, onChange, onCle
 // resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureMediaSection.tsx
 function resolveExistingUrl(path) {
 	if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("/")) return path;
-	return `/storage/${path.replace(/^storage\//, "")}`;
+	return `/${path}`;
 }
 function ScriptureMediaSection({ data, errors, onChange, onClearError }) {
 	const { t } = useTranslation();
@@ -203,130 +204,172 @@ function ScriptureMediaSection({ data, errors, onChange, onClearError }) {
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("templeScripture.formMediaTitle"),
 		description: t("templeScripture.formMediaDescription"),
-		padding: "md",
-		children: /* @__PURE__ */ jsxs(Grid, { children: [
-			/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 4
-				},
-				children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "sm",
-					children: [/* @__PURE__ */ jsx(AppDropzone, {
-						value: data.cover_image instanceof File ? [data.cover_image] : [],
-						onChange: (files) => handleFileSelect("cover_image", "remove_cover_image", files),
-						accept: APP_DROPZONE_PRESETS.image.accept,
-						maxSize: 5242880,
-						maxFiles: 1,
-						multiple: false,
-						label: t("templeScripture.coverImage"),
-						description: t("templeScripture.coverImageHint"),
-						error: errors.cover_image,
-						showFileList: false
-					}), coverPreviewUrl && /* @__PURE__ */ jsxs(Box, {
-						className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
-						children: [/* @__PURE__ */ jsx(Image, {
-							src: coverPreviewUrl,
-							alt: data.title || "Cover",
-							h: 160,
-							fit: "contain",
-							radius: "md"
-						}), /* @__PURE__ */ jsx(AppTooltip, {
-							label: t("actions.delete"),
-							children: /* @__PURE__ */ jsx(ActionIcon, {
-								variant: "filled",
-								color: "red",
-								size: "sm",
-								radius: "xl",
-								className: "absolute top-3 right-3",
-								onClick: () => handleFileRemove("cover_image", "remove_cover_image"),
-								children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+		children: /* @__PURE__ */ jsx(Stack, {
+			gap: "md",
+			children: /* @__PURE__ */ jsxs(Grid, { children: [
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: {
+						base: 12,
+						md: 4
+					},
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "sm",
+						children: [/* @__PURE__ */ jsx(AppDropzone, {
+							value: data.cover_image instanceof File ? [data.cover_image] : [],
+							onChange: (files) => handleFileSelect("cover_image", "remove_cover_image", files),
+							accept: APP_DROPZONE_PRESETS.image.accept,
+							maxSize: 5242880,
+							maxFiles: 1,
+							maxTotalSize: 5242880,
+							multiple: false,
+							label: t("templeScripture.coverImage"),
+							description: t("templeScripture.coverImageHint"),
+							error: errors.cover_image,
+							showFileList: false
+						}), coverPreviewUrl && /* @__PURE__ */ jsxs(Box, {
+							className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
+							children: [/* @__PURE__ */ jsx(Image, {
+								src: coverPreviewUrl,
+								alt: t("templeScripture.coverImage"),
+								radius: "md",
+								h: 180,
+								w: "100%",
+								fit: "cover"
+							}), /* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								mt: "xs",
+								px: 4,
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "xs",
+									c: "dimmed",
+									truncate: true,
+									className: "max-w-[85%]",
+									children: data.cover_image instanceof File ? data.cover_image.name : data.cover_image
+								}), /* @__PURE__ */ jsx(AppTooltip, {
+									label: t("actions.delete"),
+									position: "top",
+									withArrow: true,
+									children: /* @__PURE__ */ jsx(ActionIcon, {
+										variant: "light",
+										color: "red",
+										size: "sm",
+										radius: "xl",
+										"aria-label": `${t("actions.delete")} ${t("templeScripture.coverImage")}`,
+										onClick: () => handleFileRemove("cover_image", "remove_cover_image"),
+										children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+									})
+								})]
+							})]
+						})]
+					})
+				}),
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: {
+						base: 12,
+						md: 4
+					},
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "sm",
+						children: [/* @__PURE__ */ jsx(AppDropzone, {
+							value: data.pdf_url instanceof File ? [data.pdf_url] : [],
+							onChange: (files) => handleFileSelect("pdf_url", "remove_pdf_url", files),
+							accept: ["application/pdf"],
+							maxSize: 52428800,
+							maxFiles: 1,
+							maxTotalSize: 52428800,
+							multiple: false,
+							label: t("templeScripture.pdfFile"),
+							description: t("templeScripture.pdfFileHint"),
+							error: errors.pdf_url
+						}), typeof data.pdf_url === "string" && data.pdf_url.trim() !== "" && /* @__PURE__ */ jsx(Box, {
+							className: "overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
+							children: /* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								px: 4,
+								children: [/* @__PURE__ */ jsx(Anchor, {
+									href: resolveExistingUrl(data.pdf_url),
+									target: "_blank",
+									size: "xs",
+									truncate: true,
+									className: "max-w-[85%]",
+									children: t("templeScripture.viewCurrentPdf")
+								}), /* @__PURE__ */ jsx(AppTooltip, {
+									label: t("actions.delete"),
+									position: "top",
+									withArrow: true,
+									children: /* @__PURE__ */ jsx(ActionIcon, {
+										variant: "light",
+										color: "red",
+										size: "sm",
+										radius: "xl",
+										"aria-label": `${t("actions.delete")} ${t("templeScripture.pdfFile")}`,
+										onClick: () => handleFileRemove("pdf_url", "remove_pdf_url"),
+										children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+									})
+								})]
 							})
 						})]
-					})]
-				})
-			}),
-			/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 4
-				},
-				children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "sm",
-					children: [/* @__PURE__ */ jsx(AppDropzone, {
-						value: data.pdf_url instanceof File ? [data.pdf_url] : [],
-						onChange: (files) => handleFileSelect("pdf_url", "remove_pdf_url", files),
-						accept: ["application/pdf"],
-						maxSize: 52428800,
-						maxFiles: 1,
-						multiple: false,
-						label: t("templeScripture.pdfFile"),
-						description: t("templeScripture.pdfFileHint"),
-						error: errors.pdf_url
-					}), typeof data.pdf_url === "string" && data.pdf_url.trim() !== "" && /* @__PURE__ */ jsxs(Group, {
-						justify: "space-between",
-						p: "xs",
-						className: "rounded-lg border border-slate-200 dark:border-slate-700",
-						children: [/* @__PURE__ */ jsx(Anchor, {
-							href: resolveExistingUrl(data.pdf_url),
-							target: "_blank",
-							size: "sm",
-							truncate: true,
-							children: t("templeScripture.viewCurrentPdf")
-						}), /* @__PURE__ */ jsx(ActionIcon, {
-							variant: "subtle",
-							color: "red",
-							size: "sm",
-							onClick: () => handleFileRemove("pdf_url", "remove_pdf_url"),
-							children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+					})
+				}),
+				/* @__PURE__ */ jsx(Grid.Col, {
+					span: {
+						base: 12,
+						md: 4
+					},
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "sm",
+						children: [/* @__PURE__ */ jsx(AppDropzone, {
+							value: data.epub_url instanceof File ? [data.epub_url] : [],
+							onChange: (files) => handleFileSelect("epub_url", "remove_epub_url", files),
+							accept: ["application/epub+zip", "application/zip"],
+							maxSize: 52428800,
+							maxFiles: 1,
+							maxTotalSize: 52428800,
+							multiple: false,
+							label: t("templeScripture.epubFile"),
+							description: t("templeScripture.epubFileHint"),
+							error: errors.epub_url
+						}), typeof data.epub_url === "string" && data.epub_url.trim() !== "" && /* @__PURE__ */ jsx(Box, {
+							className: "overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
+							children: /* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								px: 4,
+								children: [/* @__PURE__ */ jsx(Anchor, {
+									href: resolveExistingUrl(data.epub_url),
+									target: "_blank",
+									size: "xs",
+									truncate: true,
+									className: "max-w-[85%]",
+									children: t("templeScripture.viewCurrentEpub")
+								}), /* @__PURE__ */ jsx(AppTooltip, {
+									label: t("actions.delete"),
+									position: "top",
+									withArrow: true,
+									children: /* @__PURE__ */ jsx(ActionIcon, {
+										variant: "light",
+										color: "red",
+										size: "sm",
+										radius: "xl",
+										"aria-label": `${t("actions.delete")} ${t("templeScripture.epubFile")}`,
+										onClick: () => handleFileRemove("epub_url", "remove_epub_url"),
+										children: /* @__PURE__ */ jsx(IconX, { size: 14 })
+									})
+								})]
+							})
 						})]
-					})]
+					})
 				})
-			}),
-			/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 4
-				},
-				children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "sm",
-					children: [/* @__PURE__ */ jsx(AppDropzone, {
-						value: data.epub_url instanceof File ? [data.epub_url] : [],
-						onChange: (files) => handleFileSelect("epub_url", "remove_epub_url", files),
-						accept: ["application/epub+zip", "application/zip"],
-						maxSize: 52428800,
-						maxFiles: 1,
-						multiple: false,
-						label: t("templeScripture.epubFile"),
-						description: t("templeScripture.epubFileHint"),
-						error: errors.epub_url
-					}), typeof data.epub_url === "string" && data.epub_url.trim() !== "" && /* @__PURE__ */ jsxs(Group, {
-						justify: "space-between",
-						p: "xs",
-						className: "rounded-lg border border-slate-200 dark:border-slate-700",
-						children: [/* @__PURE__ */ jsx(Anchor, {
-							href: resolveExistingUrl(data.epub_url),
-							target: "_blank",
-							size: "sm",
-							truncate: true,
-							children: t("templeScripture.viewCurrentEpub")
-						}), /* @__PURE__ */ jsx(ActionIcon, {
-							variant: "subtle",
-							color: "red",
-							size: "sm",
-							onClick: () => handleFileRemove("epub_url", "remove_epub_url"),
-							children: /* @__PURE__ */ jsx(IconX, { size: 14 })
-						})]
-					})]
-				})
-			})
-		] })
+			] })
+		})
 	});
 }
 // resources/js/features/admin/temple-scripture/components/ScriptureForm/ScriptureForm.tsx
 function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 	const { t } = useTranslation();
-	const { form, submitForm, isUpdate } = useScriptureForm(item);
+	const { form, submitForm } = useScriptureForm(item);
 	function handleSubmit(event) {
 		event.preventDefault();
 		submitForm(actionUrl);
@@ -361,12 +404,12 @@ function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 					},
 					save: {
 						loading: form.processing,
-						label: isUpdate ? t("actions.update") : t("actions.create"),
-						type: "submit"
+						label: t("actions.save")
 					},
-					delete: deleteUrl ? {
+					delete: item && deleteUrl ? {
 						show: true,
-						href: deleteUrl
+						href: deleteUrl,
+						label: t("actions.delete")
 					} : false,
 					scrollTopLabel: t("actions.scrollToTop")
 				})
@@ -376,4 +419,4 @@ function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 }
 export { ScriptureForm as t };
 
-//# sourceMappingURL=ScriptureForm-Co4vl96d.js.map
+//# sourceMappingURL=ScriptureForm-D6xOy8DG.js.map

@@ -19,7 +19,7 @@ export default function ScriptureForm({
     deleteUrl,
 }: ScriptureFormProps) {
     const { t } = useTranslation();
-    const { form, submitForm, isUpdate } = useScriptureForm(item);
+    const { form, submitForm } = useScriptureForm(item);
 
     function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -51,17 +51,10 @@ export default function ScriptureForm({
 
                 <AppActions
                     back={{ href: indexUrl, label: t('actions.backToList') }}
-                    save={{
-                        loading: form.processing,
-                        label: isUpdate ? t('actions.update') : t('actions.create'),
-                        type: 'submit',
-                    }}
+                    save={{ loading: form.processing, label: t('actions.save') }}
                     delete={
-                        deleteUrl
-                            ? {
-                                  show: true,
-                                  href: deleteUrl,
-                              }
+                        item && deleteUrl
+                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}

@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as ScriptureForm } from "./ScriptureForm-Co4vl96d.js";
+import { t as ScriptureForm } from "./ScriptureForm-D6xOy8DG.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -33,4 +33,4 @@ function TempleScriptureShow({ item, categories, urls }) {
 }
 export { TempleScriptureShow as default };
 
-//# sourceMappingURL=show-BrXMl8V3.js.map
+//# sourceMappingURL=show-Ctml99JZ.js.map

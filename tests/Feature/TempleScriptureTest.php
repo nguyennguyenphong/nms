@@ -186,6 +186,18 @@ test('store action validates required fields', function () {
     $response->assertSessionHasErrors(['title', 'category_id', 'summary']);
 });
 
+test('store action enforces minimum 5 characters on title and summary', function () {
+    $response = $this->post(route('admin.temple-scripture.store'), [
+        'title' => 'Abc',
+        'category_id' => $this->category->id,
+        'summary' => '1234',
+        'is_featured' => false,
+        'is_public' => true,
+    ]);
+
+    $response->assertSessionHasErrors(['title', 'summary']);
+});
+
 test('store action handles file upload successfully', function () {
     Storage::fake('public');
 

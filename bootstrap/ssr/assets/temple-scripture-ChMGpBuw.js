@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import { SimpleGrid, Stack } from "@mantine/core";
 import { useMemo } from "react";
-import { i as useScriptureAdditionalColumns, r as useScriptureColumns, t as useTempleScripture } from "./hooks-LdyIogiw.js";
+import { i as useScriptureAdditionalColumns, r as useScriptureColumns, t as useTempleScripture } from "./hooks-CKdsAv6d.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-CG6MzSWd.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -22,8 +22,8 @@ function ScriptureTable({ scriptures, filters, locale, search, fetching, hasActi
 		columns,
 		records: scriptures.data,
 		idAccessor: "id",
-		storeColumnsKey: "admin-temple-scripture-columns-v1",
-		minWidth: 760,
+		storeColumnsKey: "admin-temple-scripture-columns-v2",
+		minWidth: 720,
 		fetching,
 		emptyTitle: t("templeScripture.noRecordsFound"),
 		emptyDescription: t("templeScripture.emptyDescription"),
@@ -175,4 +175,4 @@ function TempleScriptureIndex({ scriptures, stats, filters, urls }) {
 }
 export { TempleScriptureIndex as default };
 
-//# sourceMappingURL=temple-scripture-CK3trh6C.js.map
+//# sourceMappingURL=temple-scripture-ChMGpBuw.js.map

@@ -75,7 +75,7 @@ export default function ScriptureInformationSection({
                         label={t('templeScripture.formTitleLabel')}
                         placeholder={t('templeScripture.formTitlePlaceholder')}
                         required
-                        minLength={2}
+                        minLength={5}
                         maxLength={255}
                         value={data.title}
                         error={errors.title}
@@ -118,6 +118,7 @@ export default function ScriptureInformationSection({
                         label={t('templeScripture.summary')}
                         placeholder={t('templeScripture.summaryPlaceholder')}
                         required
+                        minLength={5}
                         minRows={3}
                         autosize
                         value={data.summary}

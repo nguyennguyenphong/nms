@@ -64,10 +64,11 @@ export interface TempleScripture {
     updated_at: string | null;
     created_at_formatted: string | null;
     updated_at_formatted: string | null;
-    creator_name: string | null;
-    updater_name: string | null;
+    created_name: string | null;
+    updated_name: string | null;
     detail_url: string | null;
     delete_url: string | null;
+    delete_confirmation_url: string | null;
 }
 
 export interface PaginatedData<T> {

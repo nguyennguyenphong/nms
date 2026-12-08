@@ -58,8 +58,8 @@ export default function ScriptureTable({
             columns={columns}
             records={scriptures.data}
             idAccessor="id"
-            storeColumnsKey="admin-temple-scripture-columns-v1"
-            minWidth={760}
+            storeColumnsKey="admin-temple-scripture-columns-v2"
+            minWidth={720}
             fetching={fetching}
             emptyTitle={t('templeScripture.noRecordsFound')}
             emptyDescription={t('templeScripture.emptyDescription')}

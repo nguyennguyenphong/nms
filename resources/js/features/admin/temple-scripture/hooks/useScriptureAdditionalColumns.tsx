@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Anchor, Badge, Group, Text } from '@mantine/core';
+import { Anchor, Badge, Group } from '@mantine/core';
 
 import type { TempleScripture } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
@@ -18,27 +18,34 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             title: t('templeScripture.category'),
             sortable: false,
             toggleable: true,
-            render: (record) =>
-                record.category_name && record.category_url ? (
+            render: (scripture) =>
+                scripture.category_name && scripture.category_url ? (
                     <Anchor
                         component={Link}
-                        href={record.category_url}
+                        href={scripture.category_url}
                         size="sm"
                         fw={500}
                         onClick={(event) => event.stopPropagation()}
                     >
-                        {record.category_name}
+                        {scripture.category_name}
                     </Anchor>
                 ) : (
-                    record.category_name || '—'
+                    scripture.category_name || '—'
                 ),
+        },
+        {
+            accessor: 'slug',
+            title: t('templeScripture.slug'),
+            sortable: true,
+            toggleable: true,
+            render: (scripture) => scripture.slug || '—',
         },
         {
             accessor: 'author',
             title: t('templeScripture.author'),
             sortable: true,
             toggleable: true,
-            render: (record) => record.author || '—',
+            render: (scripture) => scripture.author || '—',
         },
         {
             accessor: 'translator',
@@ -46,27 +53,30 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.translator || '—',
+            render: (scripture) => scripture.translator || '—',
         },
         {
-            accessor: 'slug',
-            title: t('templeScripture.slug'),
-            sortable: true,
+            accessor: 'summary',
+            title: t('templeScripture.summary'),
+            sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.slug || '—',
+            render: (scripture) => scripture.summary || '—',
+        },
+        {
+            accessor: 'pdf_page_count',
+            title: t('templeScripture.pdfPageCount'),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (scripture) => scripture.pdf_page_count ?? '—',
         },
         {
             accessor: 'download_count',
             title: t('templeScripture.downloadCount'),
             sortable: true,
             toggleable: true,
-            textAlign: 'center',
-            render: (record) => (
-                <Text size="sm" fw={500}>
-                    {record.download_count}
-                </Text>
-            ),
+            render: (scripture) => scripture.download_count,
         },
         {
             accessor: 'view_count',
@@ -74,39 +84,47 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             sortable: true,
             toggleable: true,
             defaultToggle: false,
-            textAlign: 'center',
-            render: (record) => (
-                <Text size="sm" fw={500}>
-                    {record.view_count}
-                </Text>
-            ),
+            render: (scripture) => scripture.view_count,
         },
         {
             accessor: 'is_featured',
             title: t('templeScripture.featured'),
             sortable: true,
             toggleable: true,
-            render: (record) =>
-                record.is_featured ? (
-                    <Badge size="sm" variant="light" color="yellow">
-                        {t('templeScripture.featuredYes')}
-                    </Badge>
-                ) : (
-                    <Text size="sm" c="dimmed">
-                        —
-                    </Text>
-                ),
+            render: (scripture) => (
+                <Badge size="sm" variant="light" color={scripture.is_featured ? 'yellow' : 'gray'}>
+                    {scripture.is_featured
+                        ? t('templeScripture.featuredYes')
+                        : t('templeScripture.featuredNo')}
+                </Badge>
+            ),
+        },
+        {
+            accessor: 'is_downloaded',
+            title: t('templeScripture.isDownloaded'),
+            sortable: false,
+            toggleable: true,
+            defaultToggle: false,
+            render: (scripture) => (
+                <Badge size="sm" variant="light" color={scripture.is_downloaded ? 'green' : 'gray'}>
+                    {scripture.is_downloaded
+                        ? t('templeScripture.downloadAllowed')
+                        : t('templeScripture.downloadDisabled')}
+                </Badge>
+            ),
         },
         {
             accessor: 'is_public',
             title: t('templeScripture.status'),
             sortable: true,
             toggleable: true,
-            render: (record) => (
+            render: (scripture) => (
                 <StatusBadge
-                    active={record.is_public}
-                    activeLabel={t('templeScripture.statusPublic')}
-                    inactiveLabel={t('templeScripture.statusHidden')}
+                    status={scripture.is_public ? 'active' : 'inactive'}
+                    labels={{
+                        active: t('templeScripture.statusPublic'),
+                        inactive: t('templeScripture.statusHidden'),
+                    }}
                 />
             ),
         },
@@ -116,61 +134,61 @@ export default function useScriptureAdditionalColumns(): DataTableColumn<TempleS
             sortable: true,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.created_at_formatted ?? record.created_at ?? '—',
+            render: (scripture) => scripture.created_at_formatted || '—',
         },
         {
-            accessor: 'creator_name',
+            accessor: 'created_name',
             title: t('templeScripture.createdBy'),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.creator_name || '—',
+            render: (scripture) => scripture.created_name || '—',
         },
         {
             accessor: 'updated_at',
             title: t('templeScripture.updatedAt'),
             sortable: true,
             toggleable: true,
-            render: (record) => record.updated_at_formatted ?? record.updated_at ?? '—',
+            render: (scripture) => scripture.updated_at_formatted || '—',
         },
         {
-            accessor: 'updater_name',
+            accessor: 'updated_name',
             title: t('templeScripture.updatedBy'),
             sortable: false,
             toggleable: true,
             defaultToggle: false,
-            render: (record) => record.updater_name || '—',
+            render: (scripture) => scripture.updated_name || '—',
         },
         {
             accessor: 'actions',
             title: t('templeScripture.actions'),
-            width: 110,
-            textAlign: 'center',
-            sortable: false,
+            textAlign: 'right',
             toggleable: false,
-            render: (record) => (
-                <Group gap="xs" justify="center" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
-                    {record.detail_url && (
-                        <AppTooltip label={t('actions.edit')}>
+            render: (scripture) => (
+                <Group justify="flex-end" gap="xs" wrap="nowrap">
+                    {scripture.detail_url && (
+                        <AppTooltip label={t('overlay.tooltip.edit')} position="top" withArrow>
                             <AppActionIcon
-                                variant="subtle"
-                                color="blue"
-                                onClick={() => router.visit(record.detail_url!)}
-                                aria-label={t('actions.edit')}
+                                variant="light"
+                                title={t('actions.edit')}
+                                onClick={() => router.visit(scripture.detail_url!)}
+                                aria-label={`${t('actions.edit')}: ${scripture.title}`}
                             >
-                                <Icon name="edit" size={16} />
+                                <Icon name="pencil" size={17} />
                             </AppActionIcon>
                         </AppTooltip>
                     )}
-                    {record.delete_url && (
-                        <AppTooltip label={t('actions.delete')}>
+
+                    {scripture.delete_confirmation_url && (
+                        <AppTooltip label={t('overlay.tooltip.delete')} position="top" withArrow>
                             <AppActionIcon
-                                variant="subtle"
+                                variant="light"
                                 color="red"
-                                onClick={() => router.visit(record.delete_url!)}
-                                aria-label={t('actions.delete')}
+                                title={t('actions.delete')}
+                                onClick={() => router.visit(scripture.delete_confirmation_url!)}
+                                aria-label={`${t('actions.delete')}: ${scripture.title}`}
                             >
-                                <Icon name="trash" size={16} />
+                                <Icon name="trash" size={17} />
                             </AppActionIcon>
                         </AppTooltip>
                     )}

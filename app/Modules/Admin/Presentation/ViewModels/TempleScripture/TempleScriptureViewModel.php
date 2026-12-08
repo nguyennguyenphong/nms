@@ -105,14 +105,15 @@ class TempleScriptureViewModel implements JsonSerializable
             'version' => $this->version,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
-            'creator_name' => $this->created_name,
-            'updater_name' => $this->updated_name,
+            'created_name' => $this->created_name,
+            'updated_name' => $this->updated_name,
             'created_at' => $createdFormatted,
             'updated_at' => $updatedFormatted,
             'created_at_formatted' => $createdFormatted,
             'updated_at_formatted' => $updatedFormatted,
             'detail_url' => $this->id ? route('admin.temple-scripture.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-scripture.delete', $this->id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.temple-scripture.confirmDelete', $this->id) : null,
         ];
     }
 
