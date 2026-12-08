@@ -8,6 +8,7 @@ return [
     'slug' => 'Slug',
     'displayOrder' => 'Display Order',
     'depthLevel' => 'Depth',
+    'levelBadge' => 'Level :level',
     'active' => 'Active',
     'statusActive' => 'Active',
     'statusHidden' => 'Hidden',

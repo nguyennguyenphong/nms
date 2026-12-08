@@ -710,6 +710,7 @@ export interface AdminTranslations {
         slug: string;
         displayOrder: string;
         depthLevel: string;
+        levelBadge: string;
         active: string;
         statusActive: string;
         statusHidden: string;

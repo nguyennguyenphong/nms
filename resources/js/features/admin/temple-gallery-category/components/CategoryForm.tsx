@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Grid, Group, Image, Stack, Text } from '@mantine/core';
+import { ActionIcon, Badge, Box, Grid, Group, Image, Stack, Text } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo } from 'react';
@@ -81,7 +81,7 @@ export default function CategoryForm({
                                 placeholder={t('input.placeholders.templeGalleryCategoryName')}
                                 required
                                 autoFocus
-                                minLength={3}
+                                minLength={5}
                                 maxLength={255}
                                 value={form.data.gallery_category_name}
                                 error={form.errors.gallery_category_name}
@@ -113,10 +113,41 @@ export default function CategoryForm({
                             <AppCombobox
                                 label={t('input.labels.parentGalleryCategory')}
                                 placeholder={t('input.placeholders.parentGalleryCategory')}
-                                data={parentCategories.map((cat) => ({
-                                    value: String(cat.id),
-                                    label: cat.gallery_category_name,
-                                }))}
+                                data={[...parentCategories]
+                                    .sort((a, b) => {
+                                        const aRootId = a.parent_id ?? a.id;
+                                        const bRootId = b.parent_id ?? b.id;
+                                        if (aRootId !== bRootId) {
+                                            return aRootId - bRootId;
+                                        }
+                                        return a.depth_level - b.depth_level || a.id - b.id;
+                                    })
+                                    .map((cat) => {
+                                        const levelLabel = t('templeGalleryCategory.levelBadge', {
+                                            level: cat.depth_level,
+                                        });
+                                        const label =
+                                            cat.depth_level > 1 && cat.parent_name
+                                                ? `[${levelLabel}] ${cat.parent_name} › ${cat.gallery_category_name}`
+                                                : `[${levelLabel}] ${cat.gallery_category_name}`;
+
+                                        return {
+                                            value: String(cat.id),
+                                            label,
+                                            description: cat.parent_name
+                                                ? `${t('templeGalleryCategory.parentCategory')}: ${cat.parent_name}`
+                                                : undefined,
+                                            rightSection: (
+                                                <Badge
+                                                    size="xs"
+                                                    variant="light"
+                                                    color={cat.depth_level === 1 ? 'blue' : 'teal'}
+                                                >
+                                                    {levelLabel}
+                                                </Badge>
+                                            ),
+                                        };
+                                    })}
                                 value={form.data.parent_id || null}
                                 error={form.errors.parent_id}
                                 onChange={(nextValue) => {

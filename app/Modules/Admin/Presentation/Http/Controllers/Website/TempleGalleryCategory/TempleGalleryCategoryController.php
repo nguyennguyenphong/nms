@@ -111,10 +111,10 @@ class TempleGalleryCategoryController extends Controller
     public function store(TempleGalleryCategoryRequest $request): RedirectResponse
     {
         $data = $this->mediaHelper->prepareStorePayload($request);
+        $uploadedPath = is_string($data['cover_image'] ?? null) ? $data['cover_image'] : null;
 
         try {
-            $userId = Auth::guard('admin')->id() ?? Auth::id();
-            $entity = $this->createUseCase->execute($data, $userId ? (int) $userId : null);
+            $entity = $this->createUseCase->execute($data, $this->resolveAdminUserId());
 
             return redirect()
                 ->route('admin.temple-gallery-category.detail', $entity->getId())
@@ -123,8 +123,11 @@ class TempleGalleryCategoryController extends Controller
                     'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath);
+
             return $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath);
             $this->logError('Failed to store temple gallery category', $e);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
@@ -150,18 +153,18 @@ class TempleGalleryCategoryController extends Controller
 
     public function update(TempleGalleryCategoryRequest $request, int $id): RedirectResponse
     {
-        $existing = null;
+        $existingCoverImage = null;
         try {
-            $existing = $this->getDetailUseCase->execute($id);
+            $existingCoverImage = $this->getDetailUseCase->execute($id)->getCoverImage();
         } catch (\Throwable) {
             // Handled downstream by updateUseCase if missing
         }
 
-        $data = $this->mediaHelper->prepareUpdatePayload($request, $existing?->getCoverImage());
+        $data = $this->mediaHelper->prepareUpdatePayload($request, $existingCoverImage);
+        $uploadedPath = is_string($data['cover_image'] ?? null) ? $data['cover_image'] : null;
 
         try {
-            $userId = Auth::guard('admin')->id() ?? Auth::id();
-            $result = $this->updateUseCase->execute($id, $data, $userId ? (int) $userId : null);
+            $result = $this->updateUseCase->execute($id, $data, $this->resolveAdminUserId());
 
             return $result->isDirty
                 ? redirect()
@@ -177,12 +180,19 @@ class TempleGalleryCategoryController extends Controller
                         'message' => trans('admin.messages.noChanges'),
                     ]);
         } catch (ConcurrencyException) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
+
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
+
             return $this->redirectBackWithError($e->getMessage());
         } catch (NotFoundException) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
+
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
+            $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
             $this->logError('Failed to update temple gallery category', $e, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
@@ -245,6 +255,13 @@ class TempleGalleryCategoryController extends Controller
     protected function sortColumnMap(): array
     {
         return self::SORT_COLUMN_MAP;
+    }
+
+    private function resolveAdminUserId(): ?int
+    {
+        $userId = Auth::guard('admin')->id() ?? Auth::id();
+
+        return $userId !== null ? (int) $userId : null;
     }
 
     /**

@@ -117,9 +117,10 @@ class TempleGalleryCategoryService
                 ? $dto->display_order
                 : $existing->getDisplayOrder();
 
+            $existingCoverImage = $existing->getCoverImage();
             $slug = $this->resolveSlugForUpdate($existing, $dto);
-            $coverImage = $this->mediaHelper->resolveCoverImage(
-                $existing->getCoverImage(),
+            $coverImage = $this->mediaHelper->determineCoverImage(
+                $existingCoverImage,
                 $dto->cover_image,
                 $dto->remove_cover_image
             );
@@ -143,6 +144,10 @@ class TempleGalleryCategoryService
 
             $saved = $this->repository->update($existing);
             Cache::forget(self::STATS_CACHE_KEY);
+
+            DB::afterCommit(function () use ($existingCoverImage, $coverImage): void {
+                $this->mediaHelper->deleteReplacedCoverImage($existingCoverImage, $coverImage);
+            });
 
             $this->mediaHelper->dispatchSync(
                 categoryId: $saved->getId(),

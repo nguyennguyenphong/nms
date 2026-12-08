@@ -40,7 +40,7 @@ class TempleGalleryCategoryMediaHelper
         if ($request->hasFile('cover_image')) {
             $stored = $this->uploadService->store($request->file('cover_image'), 'image', 'temple-gallery-categories');
             $data['cover_image'] = self::STORAGE_PREFIX.$stored['path'];
-        } elseif (! isset($data['cover_image']) || ! is_string($data['cover_image']) || str_starts_with($data['cover_image'], '{')) {
+        } elseif (! $this->isValidStoredPath($data['cover_image'] ?? null)) {
             unset($data['cover_image']);
         }
 
@@ -72,23 +72,31 @@ class TempleGalleryCategoryMediaHelper
         return $data;
     }
 
-    public function resolveCoverImage(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
+    public function determineCoverImage(?string $existingPath, ?string $newPath, bool $shouldRemove): ?string
     {
         if ($shouldRemove) {
-            $this->deletePublicStorageFile($existingPath);
-
             return null;
         }
 
-        if ($newPath !== null) {
-            if ($existingPath && $existingPath !== $newPath) {
-                $this->deletePublicStorageFile($existingPath);
-            }
-
+        if ($newPath !== null && $this->isValidStoredPath($newPath)) {
             return $newPath;
         }
 
         return $existingPath;
+    }
+
+    public function deleteReplacedCoverImage(?string $existingPath, ?string $finalPath): void
+    {
+        if ($existingPath && $existingPath !== $finalPath) {
+            $this->deletePublicStorageFile($existingPath);
+        }
+    }
+
+    public function cleanupOrphanedUpload(?string $uploadedPath, ?string $existingPath = null): void
+    {
+        if ($uploadedPath && $uploadedPath !== $existingPath) {
+            $this->deletePublicStorageFile($uploadedPath);
+        }
     }
 
     public function dispatchSync(
@@ -122,13 +130,21 @@ class TempleGalleryCategoryMediaHelper
             && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
     }
 
+    private function isValidStoredPath(mixed $path): bool
+    {
+        return is_string($path)
+            && $path !== ''
+            && str_starts_with($path, self::STORAGE_PREFIX)
+            && ! str_contains($path, '..');
+    }
+
     private function deletePublicStorageFile(?string $path): void
     {
-        if (! $path) {
+        if (! $this->isValidStoredPath($path)) {
             return;
         }
 
-        $cleanPath = ltrim(str_replace(self::STORAGE_PREFIX, '', $path), '/');
+        $cleanPath = ltrim(substr((string) $path, strlen(self::STORAGE_PREFIX)), '/');
         Storage::disk('public')->delete($cleanPath);
     }
 }

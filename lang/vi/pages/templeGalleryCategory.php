@@ -8,6 +8,7 @@ return [
     'slug' => 'Đường dẫn tĩnh (Slug)',
     'displayOrder' => 'Thứ tự hiển thị',
     'depthLevel' => 'Cấp độ',
+    'levelBadge' => 'Cấp :level',
     'active' => 'Trạng thái kích hoạt',
     'statusActive' => 'Hiển thị',
     'statusHidden' => 'Ẩn',

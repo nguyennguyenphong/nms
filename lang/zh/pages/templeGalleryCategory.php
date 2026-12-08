@@ -8,6 +8,7 @@ return [
     'slug' => '别名 (Slug)',
     'displayOrder' => '显示顺序',
     'depthLevel' => '层级',
+    'levelBadge' => '第 :level 级',
     'active' => '启用状态',
     'statusActive' => '显示',
     'statusHidden' => '隐藏',

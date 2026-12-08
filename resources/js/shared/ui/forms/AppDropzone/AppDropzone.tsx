@@ -1,6 +1,7 @@
 import {
     Box,
     Group,
+    Input,
     Stack,
     ThemeIcon,
 } from '@mantine/core';
@@ -219,33 +220,28 @@ function AppDropzone({
 
     return (
         <Stack gap="sm" className={className}>
-            {label && (
-                <AppText size="sm" fw={500}>
-                    {label}
-                </AppText>
-            )}
-
-            <MantineDropzone
-                accept={accept}
-                maxSize={maxSize}
-                maxFiles={remainingFiles}
-                multiple={multiple}
-                disabled={isDisabled}
-                loading={loading}
-                validator={validator}
-                onDrop={handleDrop}
-                onReject={handleReject}
-                radius="md"
-                p="xl"
-                styles={(theme) => ({
-                    root: {
-                        border: `1px dashed ${theme.colors.gray[4]}`,
-                        backgroundColor: 'transparent',
-                        borderRadius: theme.radius.md,
-                        cursor: isDisabled ? 'not-allowed' : 'pointer',
-                    },
-                })}
-            >
+            <Input.Wrapper label={label}>
+                <MantineDropzone
+                    accept={accept}
+                    maxSize={maxSize}
+                    maxFiles={remainingFiles}
+                    multiple={multiple}
+                    disabled={isDisabled}
+                    loading={loading}
+                    validator={validator}
+                    onDrop={handleDrop}
+                    onReject={handleReject}
+                    radius="md"
+                    p="xl"
+                    styles={(theme) => ({
+                        root: {
+                            border: `1px dashed ${theme.colors.gray[4]}`,
+                            backgroundColor: 'transparent',
+                            borderRadius: theme.radius.md,
+                            cursor: isDisabled ? 'not-allowed' : 'pointer',
+                        },
+                    })}
+                >
                 <Group
                     justify="center"
                     gap="md"
@@ -306,6 +302,7 @@ function AppDropzone({
                     </Box>
                 </Group>
             </MantineDropzone>
+            </Input.Wrapper>
 
             {error && (
                 <AppText size="xs" c="red">
