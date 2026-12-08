@@ -33,6 +33,7 @@ return [
         'dharmaVoicesTitle' => 'Pháp âm',
         'dharmaVoicesList' => 'Danh sách pháp âm',
         'dharmaVoicesCreate' => 'Tạo pháp âm',
+        'showDharmaVoiceTitle' => 'Pháp âm: :name',
         'dharmaVoicesCategories' => 'Danh mục pháp âm',
         'createDharmaVoiceCategories' => 'Tạo danh mục pháp âm',
         'showDharmaVoiceCategoryTitle' => 'Danh mục pháp âm: :name',

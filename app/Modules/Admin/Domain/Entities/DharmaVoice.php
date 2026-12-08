@@ -1,213 +1,186 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
-use App\Modules\Admin\Domain\Exceptions\BusinessException;
-use Carbon\Carbon;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
+use InvalidArgumentException;
 
+/**
+ * Domain entity representing a dharma voice item.
+ */
 class DharmaVoice
 {
-    private int $id;
+    private const MAX_TITLE_LENGTH = 500;
 
-    private int $category_id;
+    private const MAX_SLUG_LENGTH = 255;
 
-    private ?int $monastic_id;
+    private function __construct(
+        private int $id,
+        private int $categoryId,
+        private ?int $monasticId,
+        private ?string $monasticName,
+        private string $title,
+        private ?string $slug,
+        private ?string $description,
+        private ?string $content,
+        private string $type,
+        private ?string $mediaUrl,
+        private ?int $duration,
+        private int $viewCount,
+        private bool $isFeatured,
+        private string $status,
+        private ?string $thumbnail,
+        private int $version = 1,
+        private AuditMetadata $audit = new AuditMetadata,
+        private ?string $categoryName = null,
+        private ?string $monasticDisplayName = null,
+    ) {
+        $this->validate();
+    }
 
-    private string $title;
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    public static function create(
+        int $categoryId,
+        string $title,
+        array $options = [],
+    ): self {
+        return new self(
+            id: 0,
+            categoryId: $categoryId,
+            monasticId: isset($options['monastic_id']) && $options['monastic_id'] !== null ? (int) $options['monastic_id'] : null,
+            monasticName: self::normalizeNullableString(isset($options['monastic_name']) ? (string) $options['monastic_name'] : null),
+            title: trim($title),
+            slug: self::normalizeNullableString(isset($options['slug']) ? (string) $options['slug'] : null),
+            description: self::normalizeNullableString(isset($options['description']) ? (string) $options['description'] : null),
+            content: isset($options['content']) ? (string) $options['content'] : null,
+            type: (string) ($options['type'] ?? 'video'),
+            mediaUrl: self::normalizeNullableString(isset($options['media_url']) ? (string) $options['media_url'] : null),
+            duration: isset($options['duration']) && $options['duration'] !== null ? (int) $options['duration'] : null,
+            viewCount: (int) ($options['view_count'] ?? 0),
+            isFeatured: (bool) ($options['is_featured'] ?? false),
+            status: (string) ($options['status'] ?? 'published'),
+            thumbnail: self::normalizeNullableString(isset($options['thumbnail']) ? (string) $options['thumbnail'] : null),
+            version: (int) ($options['version'] ?? 1),
+            audit: AuditMetadata::fromArray($options),
+        );
+    }
 
-    private ?string $slug;
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
+    {
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            categoryId: (int) ($attributes['category_id'] ?? 0),
+            monasticId: isset($attributes['monastic_id']) && $attributes['monastic_id'] !== null ? (int) $attributes['monastic_id'] : null,
+            monasticName: self::normalizeNullableString(isset($attributes['monastic_name']) ? (string) $attributes['monastic_name'] : null),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: isset($attributes['slug']) ? (string) $attributes['slug'] : null,
+            description: isset($attributes['description']) ? (string) $attributes['description'] : null,
+            content: isset($attributes['content']) ? (string) $attributes['content'] : null,
+            type: (string) ($attributes['type'] ?? 'video'),
+            mediaUrl: isset($attributes['media_url']) ? (string) $attributes['media_url'] : null,
+            duration: isset($attributes['duration']) && $attributes['duration'] !== null ? (int) $attributes['duration'] : null,
+            viewCount: (int) ($attributes['view_count'] ?? 0),
+            isFeatured: (bool) ($attributes['is_featured'] ?? false),
+            status: (string) ($attributes['status'] ?? 'published'),
+            thumbnail: isset($attributes['thumbnail']) ? (string) $attributes['thumbnail'] : null,
+            version: (int) ($attributes['version'] ?? 1),
+            audit: AuditMetadata::fromArray($attributes),
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            monasticDisplayName: isset($attributes['monastic_display_name']) ? (string) $attributes['monastic_display_name'] : null,
+        );
+    }
 
-    private ?string $description;
-
-    private ?string $content;
-
-    private string $type;
-
-    private ?string $media_url;
-
-    private ?int $duration;
-
-    private int $view_count;
-
-    private bool $is_featured;
-
-    private string $status;
-
-    private ?string $thumbnail;
-
-    private int $version;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $category_name;
-
-    private ?string $monastic_name;
-
-    public function __construct(
-        int $id,
-        int $category_id,
-        ?int $monastic_id,
+    public function applyUpdate(
+        int $categoryId,
+        ?int $monasticId,
+        ?string $monasticName,
         string $title,
         ?string $slug,
         ?string $description,
         ?string $content,
         string $type,
+        ?string $mediaUrl,
         ?int $duration,
-        int $view_count,
-        bool $is_featured,
+        bool $isFeatured,
         string $status,
         ?string $thumbnail,
-        int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $category_name = null,
-        ?string $monastic_name = null,
-        ?string $media_url = null
-    ) {
-        $this->id = $id;
-        $this->category_id = $category_id;
-        $this->monastic_id = $monastic_id;
-        $this->title = $title;
-        $this->slug = $slug;
-        $this->description = $description;
+        ?int $updatedBy = null,
+        ?int $version = null,
+    ): void {
+        $this->categoryId = $categoryId;
+        $this->monasticId = $monasticId;
+        $this->monasticName = self::normalizeNullableString($monasticName);
+        $this->title = trim($title);
+        $this->slug = self::normalizeNullableString($slug);
+        $this->description = self::normalizeNullableString($description);
         $this->content = $content;
         $this->type = $type;
-        $this->media_url = $media_url;
+        $this->mediaUrl = self::normalizeNullableString($mediaUrl);
         $this->duration = $duration;
-        $this->view_count = $view_count;
-        $this->is_featured = $is_featured;
+        $this->isFeatured = $isFeatured;
         $this->status = $status;
-        $this->thumbnail = $thumbnail;
-        $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->category_name = $category_name;
-        $this->monastic_name = $monastic_name;
+        $this->thumbnail = self::normalizeNullableString($thumbnail);
+
+        if ($updatedBy !== null || $this->audit->getCreatedBy() !== null) {
+            $this->audit = new AuditMetadata(
+                deletedAt: $this->audit->getDeletedAt(),
+                createdAt: $this->audit->getCreatedAt(),
+                updatedAt: $this->audit->getUpdatedAt(),
+                createdBy: $this->audit->getCreatedBy(),
+                updatedBy: $updatedBy ?? $this->audit->getUpdatedBy(),
+            );
+        }
+
+        if ($version !== null) {
+            $this->version = $version;
+        }
+
+        $this->validate();
     }
 
-    private static function validateBusinessLogic(string $title, ?string $media_url = null): void
+    private function validate(): void
     {
-        if (empty(trim($title))) {
-            throw new BusinessException('Tiêu đề pháp âm không được để trống');
+        if ($this->categoryId <= 0) {
+            throw new InvalidArgumentException('Dharma voice category must be valid.');
+        }
+
+        if ($this->title === '') {
+            throw new InvalidArgumentException('Dharma voice title must not be empty.');
+        }
+
+        if (mb_strlen($this->title) > self::MAX_TITLE_LENGTH) {
+            throw new InvalidArgumentException(
+                sprintf('Dharma voice title must not exceed %d characters.', self::MAX_TITLE_LENGTH)
+            );
+        }
+
+        if ($this->slug !== null && mb_strlen($this->slug) > self::MAX_SLUG_LENGTH) {
+            throw new InvalidArgumentException(
+                sprintf('Dharma voice slug must not exceed %d characters.', self::MAX_SLUG_LENGTH)
+            );
+        }
+
+        if ($this->version < 1) {
+            throw new InvalidArgumentException('Version must be greater than or equal to 1.');
         }
     }
 
-    public static function create(
-        int $category_id,
-        ?int $monastic_id,
-        string $title,
-        ?string $slug,
-        ?string $description,
-        ?string $content,
-        string $type,
-        ?int $duration,
-        bool $is_featured,
-        string $status,
-        ?string $thumbnail,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $media_url = null,
-        int $version = 1,
-        ?string $monastic_name = null
-    ): self {
-        self::validateBusinessLogic($title, $media_url);
+    private static function normalizeNullableString(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
 
-        return new self(
-            id: 0,
-            category_id: $category_id,
-            monastic_id: $monastic_id,
-            title: $title,
-            slug: $slug,
-            description: $description,
-            content: $content,
-            type: $type,
-            media_url: $media_url,
-            duration: $duration,
-            view_count: 0,
-            is_featured: $is_featured,
-            status: $status,
-            thumbnail: $thumbnail,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
-            category_name: null,
-            monastic_name: $monastic_name
-        );
-    }
+        $trimmed = trim($value);
 
-    public static function update(
-        int $id,
-        int $category_id,
-        ?int $monastic_id,
-        string $title,
-        ?string $slug,
-        ?string $description,
-        ?string $content,
-        string $type,
-        ?int $duration,
-        bool $is_featured,
-        string $status,
-        ?string $thumbnail,
-        ?int $updated_by,
-        ?string $media_url = null,
-        int $version = 1,
-        ?string $monastic_name = null
-    ): self {
-        self::validateBusinessLogic($title, $media_url);
-
-        return new self(
-            id: $id,
-            category_id: $category_id,
-            monastic_id: $monastic_id,
-            title: $title,
-            slug: $slug,
-            description: $description,
-            content: $content,
-            type: $type,
-            media_url: $media_url,
-            duration: $duration,
-            view_count: 0,
-            is_featured: $is_featured,
-            status: $status,
-            thumbnail: $thumbnail,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
-            category_name: null,
-            monastic_name: $monastic_name
-        );
+        return $trimmed === '' ? null : $trimmed;
     }
 
     public function getId(): int
@@ -217,12 +190,17 @@ class DharmaVoice
 
     public function getCategoryId(): int
     {
-        return $this->category_id;
+        return $this->categoryId;
     }
 
     public function getMonasticId(): ?int
     {
-        return $this->monastic_id;
+        return $this->monasticId;
+    }
+
+    public function getMonasticName(): ?string
+    {
+        return $this->monasticName;
     }
 
     public function getTitle(): string
@@ -252,7 +230,7 @@ class DharmaVoice
 
     public function getMediaUrl(): ?string
     {
-        return $this->media_url;
+        return $this->mediaUrl;
     }
 
     public function getDuration(): ?int
@@ -262,12 +240,12 @@ class DharmaVoice
 
     public function getViewCount(): int
     {
-        return $this->view_count;
+        return $this->viewCount;
     }
 
     public function getIsFeatured(): bool
     {
-        return $this->is_featured;
+        return $this->isFeatured;
     }
 
     public function getStatus(): string
@@ -285,48 +263,18 @@ class DharmaVoice
         return $this->version;
     }
 
-    public function getDeletedAt(): ?Carbon
+    public function getAudit(): AuditMetadata
     {
-        return $this->deleted_at;
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->created_at;
-    }
-
-    public function getUpdatedAt(): ?Carbon
-    {
-        return $this->updated_at;
-    }
-
-    public function getCreatedBy(): ?int
-    {
-        return $this->created_by;
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->updated_by;
-    }
-
-    public function getCreatedName(): ?string
-    {
-        return $this->created_name;
-    }
-
-    public function getUpdatedName(): ?string
-    {
-        return $this->updated_name;
+        return $this->audit;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 
-    public function getMonasticName(): ?string
+    public function getMonasticDisplayName(): ?string
     {
-        return $this->monastic_name;
+        return $this->monasticDisplayName ?? $this->monasticName;
     }
 }

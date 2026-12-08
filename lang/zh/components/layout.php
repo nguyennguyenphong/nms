@@ -33,6 +33,7 @@ return [
         'dharmaVoicesTitle' => '法音开示',
         'dharmaVoicesList' => '法音列表',
         'dharmaVoicesCreate' => '创建法音',
+        'showDharmaVoiceTitle' => '法音开示: :name',
         'dharmaVoicesCategories' => '法音分类',
         'createDharmaVoiceCategories' => '创建法音分类',
         'showDharmaVoiceCategoryTitle' => '法音分类: :name',
