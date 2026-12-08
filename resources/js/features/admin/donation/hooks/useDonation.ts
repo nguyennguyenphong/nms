@@ -183,7 +183,7 @@ export default function useDonation({
     );
 
     const hasActiveFilters =
-        Boolean(filters.search?.trim()) ||
+        Boolean(search.trim() || filters.search?.trim()) ||
         Boolean(filters.fundId) ||
         Boolean(filters.status) ||
         Boolean(filters.paymentMethod) ||

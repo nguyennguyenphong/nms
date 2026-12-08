@@ -44,6 +44,10 @@ return [
     'updatedBy' => 'Updated By',
     'actions' => 'Actions',
     'exportPdf' => 'Export PDF',
+    'exportPdfPreviewTitle' => 'Donation Receipt Preview (PDF)',
+    'exportPdfPreviewDescription' => 'Please review the donation details carefully before confirming the PDF export.',
+    'confirmExportPdf' => 'Confirm Export PDF',
+    'receiptNumber' => 'Receipt No.',
     'editTemplate' => 'PDF Template',
     'anonymousLabel' => 'Anonymous',
 

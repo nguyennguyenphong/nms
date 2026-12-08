@@ -162,8 +162,23 @@ export interface DonationFormData {
     version?: number;
 }
 
+export interface DonationTempleInfo {
+    name: string;
+    address?: string;
+    phone?: string;
+    contact_person?: string;
+    logo?: string;
+}
+
+export interface DonationPdfAssets {
+    quanAmImageUrl?: string | null;
+    templeLogoUrl?: string | null;
+}
+
 export interface DonationFormProps {
     item?: Donation;
+    templeInfo?: DonationTempleInfo | null;
+    pdfAssets?: DonationPdfAssets;
     funds: DonationFundOption[];
     buddhists: BuddhistSelectOption[];
     events: SelectOption[];

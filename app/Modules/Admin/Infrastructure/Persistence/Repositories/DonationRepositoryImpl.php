@@ -11,7 +11,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Str;
 
 /**
  * Eloquent implementation of the DonationRepositoryInterface.
@@ -19,6 +18,8 @@ use Illuminate\Support\Str;
 class DonationRepositoryImpl implements DonationRepositoryInterface
 {
     protected DonationModel $model;
+
+    protected DonationQueryHelper $queryHelper;
 
     /**
      * Standard relationships to eager load across queries to avoid N+1 issues.
@@ -33,9 +34,10 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         'confirmedBy',
     ];
 
-    public function __construct(DonationModel $model)
+    public function __construct(DonationModel $model, DonationQueryHelper $queryHelper)
     {
         $this->model = $model;
+        $this->queryHelper = $queryHelper;
     }
 
     /**
@@ -110,7 +112,9 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     public function update(DonationEntity $entity): DonationEntity
     {
         $model = $this->model->query()
+            ->with(self::RELATIONS)
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -190,56 +194,11 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $rawSearch = trim((string) $filters['search']);
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], Str::lower($rawSearch));
-            $search = '%'.$escapedSearch.'%';
-
-            $query->where(function ($q) use ($search, $rawSearch): void {
-                if (is_numeric($rawSearch)) {
-                    $q->where('id', (int) $rawSearch);
-                } else {
-                    $q->whereRaw('LOWER(donor_name) LIKE ?', [$search])
-                        ->orWhereRaw('LOWER(COALESCE(donor_phone, \'\')) LIKE ?', [$search])
-                        ->orWhereRaw('LOWER(COALESCE(donor_email, \'\')) LIKE ?', [$search])
-                        ->orWhereRaw('LOWER(COALESCE(payment_reference, \'\')) LIKE ?', [$search]);
-                }
-            });
+            $this->queryHelper->applySearchFilter($query, (string) $filters['search']);
         }
 
-        if (! empty($filters['fund_id'])) {
-            $query->where('fund_id', (int) $filters['fund_id']);
-        }
-
-        if (! empty($filters['status'])) {
-            $query->where('status', (string) $filters['status']);
-        }
-
-        if (! empty($filters['payment_method'])) {
-            $query->where('payment_method', (string) $filters['payment_method']);
-        }
-
-        if (! empty($filters['charity_activity_id'])) {
-            $query->where('charity_activity_id', (int) $filters['charity_activity_id']);
-        }
-
-        $sortBy = $filters['sort_by'] ?? 'updated_at';
-        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
-
-        $allowedSorts = [
-            'id',
-            'donor_name',
-            'amount',
-            'payment_method',
-            'status',
-            'confirmed_at',
-            'created_at',
-            'updated_at',
-        ];
-
-        $query->orderBy(
-            in_array($sortBy, $allowedSorts, true) ? $sortBy : 'updated_at',
-            $sortDir
-        );
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
         $perPage = max(1, (int) ($filters['per_page'] ?? 10));
         $page = max(1, (int) ($filters['page'] ?? 1));

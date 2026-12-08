@@ -44,6 +44,10 @@ return [
     'updatedBy' => 'Người cập nhật',
     'actions' => 'Thao tác',
     'exportPdf' => 'Xuất PDF',
+    'exportPdfPreviewTitle' => 'Xem trước phiếu công đức (PDF)',
+    'exportPdfPreviewDescription' => 'Vui lòng kiểm tra kỹ thông tin giao dịch trước khi xác nhận xuất tệp PDF.',
+    'confirmExportPdf' => 'Xác nhận xuất PDF',
+    'receiptNumber' => 'Mã phiếu',
     'editTemplate' => 'Mẫu xuất PDF',
     'anonymousLabel' => 'Ẩn danh',
 

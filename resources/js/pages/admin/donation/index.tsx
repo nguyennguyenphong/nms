@@ -6,7 +6,6 @@ import DonationTable from '@/features/admin/donation/components/DonationTable';
 import { useDonation } from '@/features/admin/donation/hooks';
 import type {
     Donation,
-    DonationFilterOptions,
     DonationFilters,
     DonationStats as DonationStatsData,
     DonationUrls,
@@ -23,7 +22,6 @@ interface DonationIndexProps {
     donations: PaginatedData<Donation>;
     stats: DonationStatsData;
     filters: DonationFilters;
-    filterOptions: DonationFilterOptions;
     urls: DonationUrls & { create: string; editTemplate?: string };
 }
 
@@ -31,7 +29,6 @@ export default function DonationIndex({
     donations,
     stats,
     filters,
-    filterOptions,
     urls,
 }: DonationIndexProps) {
     const { locale } = usePage().props;
@@ -46,9 +43,6 @@ export default function DonationIndex({
         resetFilters,
         changeSort,
         changeRecordsPerPage,
-        changeFundFilter,
-        changeStatusFilter,
-        changePaymentMethodFilter,
         visitIndex,
     } = useDonation({
         filters,
@@ -84,7 +78,6 @@ export default function DonationIndex({
                     <DonationTable
                         donations={donations}
                         filters={filters}
-                        filterOptions={filterOptions}
                         locale={locale}
                         search={search}
                         fetching={fetching}
@@ -92,9 +85,6 @@ export default function DonationIndex({
                         onSearchChange={setSearch}
                         onSearch={searchDonations}
                         onClearFilters={resetFilters}
-                        onFundFilterChange={changeFundFilter}
-                        onStatusFilterChange={changeStatusFilter}
-                        onPaymentMethodFilterChange={changePaymentMethodFilter}
                         onSortChange={changeSort}
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}

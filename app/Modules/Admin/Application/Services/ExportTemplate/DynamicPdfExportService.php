@@ -8,6 +8,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPDFInstance;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class DynamicPdfExportService
@@ -132,9 +133,16 @@ class DynamicPdfExportService
      */
     public function findActiveTemplate(string $modelCode): ?ExportTemplate
     {
+        if (! Schema::hasColumn('export_templates', 'model_id')) {
+            return null;
+        }
+
         $model = Model::query()
-            ->where('id', $modelCode)
-            ->orWhere('table_name', $modelCode)
+            ->when(
+                is_numeric($modelCode),
+                static fn ($q) => $q->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
+                static fn ($q) => $q->where('table_name', $modelCode)
+            )
             ->first();
 
         if (! $model) {

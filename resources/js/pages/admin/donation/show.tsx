@@ -5,6 +5,8 @@ import type {
     BuddhistSelectOption,
     Donation,
     DonationFundOption,
+    DonationPdfAssets,
+    DonationTempleInfo,
     DonationUrls,
     SelectOption,
 } from '@/features/admin/donation/types';
@@ -14,6 +16,8 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationShowProps {
     item: Donation;
+    templeInfo?: DonationTempleInfo | null;
+    pdfAssets?: DonationPdfAssets;
     funds: DonationFundOption[];
     buddhists: BuddhistSelectOption[];
     events: SelectOption[];
@@ -29,6 +33,8 @@ interface DonationShowProps {
 
 export default function DonationShow({
     item,
+    templeInfo,
+    pdfAssets,
     funds,
     buddhists,
     events,
@@ -54,6 +60,8 @@ export default function DonationShow({
 
                 <DonationForm
                     item={item}
+                    templeInfo={templeInfo}
+                    pdfAssets={pdfAssets}
                     funds={funds}
                     buddhists={buddhists}
                     events={events}

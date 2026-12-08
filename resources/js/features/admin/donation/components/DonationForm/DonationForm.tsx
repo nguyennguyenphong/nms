@@ -1,6 +1,8 @@
+import { usePage } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
+import DonationExportPdfModal from '@/features/admin/donation/components/DonationExportPdfModal';
 import {
     DonationAssociationSection,
     DonationDonorSection,
@@ -13,6 +15,8 @@ import AppActions from '@/shared/ui/actions/AppActions';
 
 export default function DonationForm({
     item,
+    templeInfo,
+    pdfAssets,
     funds,
     buddhists,
     events,
@@ -24,7 +28,9 @@ export default function DonationForm({
     deleteUrl,
     exportPdfUrl,
 }: DonationFormProps) {
+    const { locale } = usePage().props;
     const { t } = useTranslation();
+    const [exportModalOpen, setExportModalOpen] = useState(false);
     const activeFund = funds.find((fund) => fund.is_active);
     const defaultFundId = activeFund ? String(activeFund.id) : '';
     const { form, submitForm } = useDonationForm(item, defaultFundId);
@@ -71,12 +77,28 @@ export default function DonationForm({
                     }
                     exportPdf={
                         item && exportPdfUrl
-                            ? { show: true, href: exportPdfUrl, label: t('donation.exportPdf') }
+                            ? {
+                                  show: true,
+                                  onClick: () => setExportModalOpen(true),
+                                  label: t('donation.exportPdf'),
+                              }
                             : false
                     }
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>
+
+            {item && exportPdfUrl && (
+                <DonationExportPdfModal
+                    opened={exportModalOpen}
+                    onClose={() => setExportModalOpen(false)}
+                    item={item}
+                    templeInfo={templeInfo}
+                    pdfAssets={pdfAssets}
+                    exportPdfUrl={exportPdfUrl}
+                    locale={locale}
+                />
+            )}
         </form>
     );
 }

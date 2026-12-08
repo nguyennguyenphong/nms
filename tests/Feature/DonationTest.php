@@ -399,3 +399,114 @@ test('index datatable returns structured json response when requested via ajax o
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
     expect($response->json('data.0.detail_url'))->toBe(route('admin.donation.detail', $response->json('data.0.id')));
 });
+
+test('update action fails with optimistic locking error when version is stale even without field changes', function () {
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Trần Văn K',
+        'amount' => 500000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+        'version' => 4,
+    ]);
+
+    $response = $this->put(route('admin.donation.update', $donation->id), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Trần Văn K',
+        'amount' => 500000,
+        'payment_method' => 'cash',
+        'status' => 'pending',
+        'version' => 2,
+    ]);
+
+    $response->assertSessionHas('type', 'error');
+    $donation->refresh();
+    expect($donation->version)->toBe(4);
+});
+
+test('index search filters donations by fund name, enum label, and date format', function () {
+    $otherFund = DonationFund::create([
+        'fund_name' => 'Quỹ Từ Thiện Mùa Đông',
+        'description' => 'Quỹ hỗ trợ mùa đông',
+        'goal_amount' => 100000000,
+        'raised_amount' => 0,
+        'is_active' => true,
+        'display_order' => 2,
+    ]);
+
+    Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử A',
+        'amount' => 200000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+    ]);
+
+    $target = Donation::create([
+        'fund_id' => $otherFund->id,
+        'donor_name' => 'Phật Tử B',
+        'amount' => 300000,
+        'currency' => 'VND',
+        'payment_method' => 'momo',
+        'status' => 'confirmed',
+    ]);
+
+    $this->getJson(route('admin.donation.index', ['search' => 'Mùa Đông']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $target->id);
+
+    $this->getJson(route('admin.donation.index', ['search' => 'Ví MoMo']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $target->id);
+
+    $this->getJson(route('admin.donation.index', ['search' => now()->format('d/m/Y')]))
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+test('donation stats cache is populated and invalidated on create, update, and delete', function () {
+    $this->get(route('admin.donation.index'))->assertOk();
+    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeTrue();
+
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Cache',
+        'amount' => 100000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+    ]);
+    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+
+    $this->get(route('admin.donation.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('stats.total', 1));
+
+    $donation->update(['status' => 'confirmed']);
+    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+
+    $donation->delete();
+    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+});
+
+test('export pdf action downloads pdf receipt for donation', function () {
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Xuất PDF',
+        'amount' => 500000,
+        'currency' => 'VND',
+        'payment_method' => 'bank_transfer',
+        'status' => 'confirmed',
+    ]);
+
+    $response = $this->get(route('admin.donation.export-pdf', $donation->id));
+
+    $response->assertOk();
+    expect((string) $response->headers->get('content-type'))->toContain('application/pdf');
+    preg_match_all('/\/Type\s*\/Page\b/', (string) $response->getContent(), $pageMatches);
+    expect(count($pageMatches[0]))->toBe(2);
+});

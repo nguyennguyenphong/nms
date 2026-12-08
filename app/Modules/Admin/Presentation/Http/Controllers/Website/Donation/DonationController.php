@@ -34,6 +34,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -121,8 +122,26 @@ class DonationController extends Controller
     public function detail(int $id): Response|RedirectResponse
     {
         return $this->withLoadedDonation($id, function (DonationEntity $entity) use ($id): Response {
+            $templeInfo = TempleInfo::query()->first(['name', 'address', 'phone', 'contact_person', 'logo']);
+
             return Inertia::render('admin/donation/show', [
                 'item' => DonationViewModel::fromEntity($entity),
+                'templeInfo' => $templeInfo ? [
+                    'name' => (string) $templeInfo->name,
+                    'address' => (string) ($templeInfo->address ?? ''),
+                    'phone' => (string) ($templeInfo->phone ?? ''),
+                    'contact_person' => (string) ($templeInfo->contact_person ?? ''),
+                    'logo' => (string) ($templeInfo->logo ?? ''),
+                ] : null,
+                'pdfAssets' => [
+                    'quanAmImageUrl' => $this->resolvePublicWebImage([
+                        'assets/images/quan-am-bo-tat.png',
+                        'assets/images/quan-am-bo-tat.jpg',
+                        'assets/images/quan-am-bo-tat.jpeg',
+                        'assets/images/quan-am-bo-tat.webp',
+                    ]),
+                    'templeLogoUrl' => $this->resolveTempleLogoWebUrl($templeInfo?->logo),
+                ],
                 ...$this->getFormOptions(),
                 'urls' => [
                     'index' => route('admin.donation.index'),
@@ -241,6 +260,13 @@ class DonationController extends Controller
                 data: [
                     'item' => $item,
                     'templeInfo' => $templeInfo,
+                    'quanAmImagePath' => $this->resolvePublicFilePath([
+                        'assets/images/quan-am-bo-tat.png',
+                        'assets/images/quan-am-bo-tat.jpg',
+                        'assets/images/quan-am-bo-tat.jpeg',
+                        'assets/images/quan-am-bo-tat.webp',
+                    ]),
+                    'templeLogoPath' => $this->resolveTempleLogoFilePath($templeInfo?->logo),
                 ],
                 fallbackView: 'pages.admin.donation.pdf',
                 filename: $filename
@@ -256,9 +282,12 @@ class DonationController extends Controller
 
     public function editTemplate(): RedirectResponse
     {
+        if (! Schema::hasColumn('export_templates', 'model_id')) {
+            return redirect()->route('admin.template-export.list');
+        }
+
         $model = Model::query()
-            ->where('id', 'donations')
-            ->orWhere('table_name', 'donations')
+            ->where('table_name', 'donations')
             ->first();
 
         if ($model) {
@@ -313,20 +342,8 @@ class DonationController extends Controller
                     'label' => (string) $f->fund_name,
                 ])
                 ->all(),
-            'statuses' => array_map(
-                static fn (DonationStatus $s): array => [
-                    'value' => $s->value,
-                    'label' => trans('admin.donation.statusOptions.'.$s->value),
-                ],
-                DonationStatus::cases()
-            ),
-            'paymentMethods' => array_map(
-                static fn (DonationPaymentMethod $m): array => [
-                    'value' => $m->value,
-                    'label' => trans('admin.donation.paymentMethodOptions.'.$m->value),
-                ],
-                DonationPaymentMethod::cases()
-            ),
+            'statuses' => DonationStatus::toSelectOptions(),
+            'paymentMethods' => DonationPaymentMethod::toSelectOptions(),
         ];
     }
 
@@ -390,6 +407,74 @@ class DonationController extends Controller
                 'display_order' => 1,
             ]);
         }
+    }
+
+    /**
+     * @param  list<string>  $candidates
+     */
+    private function resolvePublicFilePath(array $candidates): ?string
+    {
+        foreach ($candidates as $relativePath) {
+            $fullPath = public_path($relativePath);
+            if (is_file($fullPath)) {
+                return $fullPath;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  list<string>  $candidates
+     */
+    private function resolvePublicWebImage(array $candidates): ?string
+    {
+        foreach ($candidates as $relativePath) {
+            if (is_file(public_path($relativePath))) {
+                return '/'.ltrim($relativePath, '/');
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveTempleLogoFilePath(?string $logo): ?string
+    {
+        if (! empty($logo)) {
+            $trimmed = ltrim($logo, '/');
+            if (str_starts_with($trimmed, 'storage/')) {
+                $storageFile = storage_path('app/public/'.substr($trimmed, strlen('storage/')));
+                if (is_file($storageFile)) {
+                    return $storageFile;
+                }
+            }
+            if (is_file(public_path($trimmed))) {
+                return public_path($trimmed);
+            }
+        }
+
+        return $this->resolvePublicFilePath([
+            'assets/images/logo.jpg',
+            'assets/images/logo.png',
+            'assets/images/logo.jpeg',
+            'assets/images/logo.svg',
+        ]);
+    }
+
+    private function resolveTempleLogoWebUrl(?string $logo): ?string
+    {
+        if (! empty($logo)) {
+            return str_starts_with($logo, 'http') || str_starts_with($logo, '/')
+                ? $logo
+                : '/'.ltrim($logo, '/');
+        }
+
+        return $this->resolvePublicWebImage([
+            'assets/images/logo.jpg',
+            'assets/images/logo.png',
+            'assets/images/logo.jpeg',
+            'assets/images/logo.svg',
+        ]);
     }
 
     private function redirectBackWithError(string $message): RedirectResponse
