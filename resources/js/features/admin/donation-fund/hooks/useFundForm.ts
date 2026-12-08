@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 
 import type {
     DonationFund,
@@ -12,6 +13,22 @@ import {
 export function useFundForm(item?: DonationFund) {
     const isUpdate = Boolean(item);
     const form = useForm<FundFormData>(getFundFormData(item));
+    const { setData, setDefaults } = form;
+    const itemRef = useRef(item);
+
+    useEffect(() => {
+        itemRef.current = item;
+    }, [item]);
+
+    useEffect(() => {
+        if (!itemRef.current) {
+            return;
+        }
+
+        const latestData = getFundFormData(itemRef.current);
+        setData(latestData);
+        setDefaults(latestData);
+    }, [item, setData, setDefaults]);
 
     form.transform((data) => serializeFundFormData(data) as unknown as FundFormData);
 

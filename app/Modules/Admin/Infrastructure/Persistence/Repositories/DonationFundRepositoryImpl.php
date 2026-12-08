@@ -121,8 +121,8 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             $this->applySearchFilter($query, trim((string) $filters['search']));
         }
 
-        $sortBy = $filters['sort_by'] ?? 'display_order';
-        $sortDir = ($filters['sort_dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
             'id',
@@ -142,7 +142,7 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         ];
 
         $query->orderBy(
-            in_array($sortBy, $allowedSorts, true) ? $sortBy : 'display_order',
+            in_array($sortBy, $allowedSorts, true) ? $sortBy : 'updated_at',
             $sortDir
         );
 

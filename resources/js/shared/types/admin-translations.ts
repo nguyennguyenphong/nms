@@ -276,6 +276,7 @@ export interface AdminTranslations {
             donationFundsTitle: string;
             donationFundsList: string;
             donationFundsCreate: string;
+            showDonationFundTitle: string;
             charityActivitiesTitle: string;
             charityActivitiesList: string;
             charityActivitiesCreate: string;

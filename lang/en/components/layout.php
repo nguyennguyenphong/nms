@@ -47,6 +47,7 @@ return [
         'donationFundsTitle' => 'Charity Funds',
         'donationFundsList' => 'Fund Categories',
         'donationFundsCreate' => 'Create Fund Category',
+        'showDonationFundTitle' => 'Charity Fund: :name',
         'charityActivitiesTitle' => 'Charity Activities',
         'charityActivitiesList' => 'Activity List',
         'charityActivitiesCreate' => 'Create Activity',

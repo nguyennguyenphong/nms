@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group } from "@mantine/core";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
@@ -7,47 +7,75 @@ import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
 import { i as Icon } from "./LanguageSwitcher-CBPFjzMr.js";
 import { i as AppTooltip } from "./PageHeader-JSF7mLti.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/features/admin/donation-fund/hooks/useDonationFund.ts
-var sortableColumns = /* @__PURE__ */ new Set([
-	"fund_name",
-	"slug",
-	"goal_amount",
-	"raised_amount",
-	"start_date",
-	"end_date",
-	"is_active",
-	"display_order",
-	"created_at",
-	"updated_at"
-]);
-function isSortableColumn(value) {
-	return sortableColumns.has(value);
+// resources/js/features/admin/donation-fund/constants.ts
+var DEFAULT_SORT_BY = "updatedAt";
+var DEFAULT_SORT_DIR = "desc";
+var PER_PAGE_OPTIONS = [
+	10,
+	25,
+	50,
+	100
+];
+var SORT_ACCESSOR_TO_QUERY = {
+	fund_name: "fundName",
+	slug: "slug",
+	goal_amount: "goalAmount",
+	raised_amount: "raisedAmount",
+	start_date: "startDate",
+	end_date: "endDate",
+	is_active: "isActive",
+	display_order: "displayOrder",
+	created_at: "createdAt",
+	updated_at: "updatedAt"
+};
+var QUERY_TO_SORT_ACCESSOR = {
+	fundName: "fund_name",
+	fund_name: "fund_name",
+	slug: "slug",
+	goalAmount: "goal_amount",
+	goal_amount: "goal_amount",
+	raisedAmount: "raised_amount",
+	raised_amount: "raised_amount",
+	startDate: "start_date",
+	start_date: "start_date",
+	endDate: "end_date",
+	end_date: "end_date",
+	isActive: "is_active",
+	is_active: "is_active",
+	displayOrder: "display_order",
+	display_order: "display_order",
+	createdAt: "created_at",
+	created_at: "created_at",
+	updatedAt: "updated_at",
+	updated_at: "updated_at"
+};
+function isColumnAccessor(value) {
+	return Object.prototype.hasOwnProperty.call(SORT_ACCESSOR_TO_QUERY, value);
 }
+// resources/js/features/admin/donation-fund/hooks/useDonationFund.ts
 function useDonationFund({ filters, indexUrl, currentPage }) {
 	const [prevFilters, setPrevFilters] = useState({
 		search: filters.search,
-		perPage: filters.per_page
+		perPage: filters.perPage
 	});
 	const [search, setSearch] = useState(filters.search ?? "");
-	const [perPage, setPerPage] = useState(String(filters.per_page));
+	const [perPage, setPerPage] = useState(String(filters.perPage));
 	const [fetching, setFetching] = useState(false);
-	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.per_page) {
+	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.perPage) {
 		setPrevFilters({
 			search: filters.search,
-			perPage: filters.per_page
+			perPage: filters.perPage
 		});
 		setSearch(filters.search ?? "");
-		setPerPage(String(filters.per_page));
+		setPerPage(String(filters.perPage));
 	}
-	const hasActiveFilters = search.trim() !== "" || filters.per_page !== 10;
-	function visitIndex(overrides = {}, replace = false) {
+	const visitIndex = useCallback((overrides = {}, replace = false) => {
 		router.get(indexUrl, {
-			search,
-			sort_by: filters.sort_by,
-			sort_dir: filters.sort_dir,
-			per_page: Number(perPage),
-			page: currentPage,
-			...overrides
+			search: overrides.search ?? search,
+			sortBy: overrides.sortBy ?? filters.sortBy,
+			sortDir: overrides.sortDir ?? filters.sortDir,
+			perPage: overrides.perPage ?? Number(perPage),
+			page: overrides.page ?? currentPage
 		}, {
 			preserveState: true,
 			preserveScroll: true,
@@ -55,44 +83,51 @@ function useDonationFund({ filters, indexUrl, currentPage }) {
 			onStart: () => setFetching(true),
 			onFinish: () => setFetching(false)
 		});
-	}
-	function searchFunds() {
+	}, [
+		indexUrl,
+		search,
+		filters.sortBy,
+		filters.sortDir,
+		perPage,
+		currentPage
+	]);
+	const searchFunds = useCallback(() => {
 		visitIndex({
 			search: search.trim(),
 			page: 1
 		}, true);
-	}
-	function resetFilters() {
+	}, [visitIndex, search]);
+	const resetFilters = useCallback(() => {
 		setSearch("");
-		setPerPage("10");
+		setPerPage(String(10));
 		visitIndex({
 			search: "",
-			sort_by: "display_order",
-			sort_dir: "asc",
-			per_page: 10,
+			sortBy: DEFAULT_SORT_BY,
+			sortDir: DEFAULT_SORT_DIR,
+			perPage: 10,
 			page: 1
 		}, true);
-	}
-	function changeSort(sortBy, sortDir) {
-		if (!isSortableColumn(sortBy)) return;
+	}, [visitIndex]);
+	const changeSort = useCallback((accessor, sortDir) => {
+		if (!isColumnAccessor(accessor)) return;
 		visitIndex({
-			sort_by: sortBy,
-			sort_dir: sortDir,
+			sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
+			sortDir,
 			page: 1
 		});
-	}
-	function changeRecordsPerPage(nextPerPage) {
+	}, [visitIndex]);
+	const changeRecordsPerPage = useCallback((nextPerPage) => {
 		setPerPage(String(nextPerPage));
 		visitIndex({
-			per_page: nextPerPage,
+			perPage: nextPerPage,
 			page: 1
 		});
-	}
+	}, [visitIndex]);
 	return {
 		search,
 		setSearch,
 		fetching,
-		hasActiveFilters,
+		hasActiveFilters: Boolean(filters.search?.trim()) || filters.sortBy !== "updatedAt" || filters.sortDir !== "desc" || filters.perPage !== 10,
 		searchFunds,
 		resetFilters,
 		changeSort,
@@ -294,6 +329,21 @@ function serializeFundFormData(data) {
 function useFundForm(item) {
 	const isUpdate = Boolean(item);
 	const form = useForm(getFundFormData(item));
+	const { setData, setDefaults } = form;
+	const itemRef = useRef(item);
+	useEffect(() => {
+		itemRef.current = item;
+	}, [item]);
+	useEffect(() => {
+		if (!itemRef.current) return;
+		const latestData = getFundFormData(itemRef.current);
+		setData(latestData);
+		setDefaults(latestData);
+	}, [
+		item,
+		setData,
+		setDefaults
+	]);
 	form.transform((data) => serializeFundFormData(data));
 	const submitForm = (actionUrl) => {
 		if (isUpdate) {
@@ -308,6 +358,6 @@ function useFundForm(item) {
 		isUpdate
 	};
 }
-export { useDonationFund as i, useFundColumns as n, useFundAdditionalColumns as r, useFundForm as t };
+export { PER_PAGE_OPTIONS as a, useDonationFund as i, useFundColumns as n, QUERY_TO_SORT_ACCESSOR as o, useFundAdditionalColumns as r, useFundForm as t };
 
-//# sourceMappingURL=hooks-Cc5CypUk.js.map
+//# sourceMappingURL=hooks-D8vuTR6M.js.map

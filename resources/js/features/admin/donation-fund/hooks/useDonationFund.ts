@@ -1,6 +1,13 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
+import {
+    DEFAULT_PER_PAGE,
+    DEFAULT_SORT_BY,
+    DEFAULT_SORT_DIR,
+    isColumnAccessor,
+    SORT_ACCESSOR_TO_QUERY,
+} from '@/features/admin/donation-fund/constants';
 import type {
     DonationFundFilters,
     DonationFundSortBy,
@@ -13,23 +20,6 @@ interface UseDonationFundProps {
     currentPage: number;
 }
 
-const sortableColumns = new Set<string>([
-    'fund_name',
-    'slug',
-    'goal_amount',
-    'raised_amount',
-    'start_date',
-    'end_date',
-    'is_active',
-    'display_order',
-    'created_at',
-    'updated_at',
-]);
-
-function isSortableColumn(value: string): value is DonationFundSortBy {
-    return sortableColumns.has(value);
-}
-
 export default function useDonationFund({
     filters,
     indexUrl,
@@ -37,94 +27,106 @@ export default function useDonationFund({
 }: UseDonationFundProps) {
     const [prevFilters, setPrevFilters] = useState({
         search: filters.search,
-        perPage: filters.per_page,
+        perPage: filters.perPage,
     });
     const [search, setSearch] = useState(filters.search ?? '');
-    const [perPage, setPerPage] = useState(String(filters.per_page));
+    const [perPage, setPerPage] = useState(String(filters.perPage));
     const [fetching, setFetching] = useState(false);
 
     if (
         prevFilters.search !== filters.search ||
-        prevFilters.perPage !== filters.per_page
+        prevFilters.perPage !== filters.perPage
     ) {
         setPrevFilters({
             search: filters.search,
-            perPage: filters.per_page,
+            perPage: filters.perPage,
         });
         setSearch(filters.search ?? '');
-        setPerPage(String(filters.per_page));
+        setPerPage(String(filters.perPage));
     }
 
-    const hasActiveFilters = search.trim() !== '' || filters.per_page !== 10;
+    const visitIndex = useCallback(
+        (
+            overrides: Partial<{
+                search: string;
+                sortBy: DonationFundSortBy;
+                sortDir: DonationFundSortDirection;
+                perPage: number;
+                page: number;
+            }> = {},
+            replace = false,
+        ) => {
+            router.get(
+                indexUrl,
+                {
+                    search: overrides.search ?? search,
+                    sortBy: overrides.sortBy ?? filters.sortBy,
+                    sortDir: overrides.sortDir ?? filters.sortDir,
+                    perPage: overrides.perPage ?? Number(perPage),
+                    page: overrides.page ?? currentPage,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace,
+                    onStart: () => setFetching(true),
+                    onFinish: () => setFetching(false),
+                },
+            );
+        },
+        [indexUrl, search, filters.sortBy, filters.sortDir, perPage, currentPage],
+    );
 
-    function visitIndex(
-        overrides: Partial<{
-            search: string;
-            sort_by: DonationFundSortBy;
-            sort_dir: DonationFundSortDirection;
-            per_page: number;
-            page: number;
-        }> = {},
-        replace = false,
-    ) {
-        router.get(
-            indexUrl,
-            {
-                search,
-                sort_by: filters.sort_by,
-                sort_dir: filters.sort_dir,
-                per_page: Number(perPage),
-                page: currentPage,
-                ...overrides,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace,
-                onStart: () => setFetching(true),
-                onFinish: () => setFetching(false),
-            },
-        );
-    }
-
-    function searchFunds() {
+    const searchFunds = useCallback(() => {
         visitIndex({ search: search.trim(), page: 1 }, true);
-    }
+    }, [visitIndex, search]);
 
-    function resetFilters() {
+    const resetFilters = useCallback(() => {
         setSearch('');
-        setPerPage('10');
+        setPerPage(String(DEFAULT_PER_PAGE));
         visitIndex(
             {
                 search: '',
-                sort_by: 'display_order',
-                sort_dir: 'asc',
-                per_page: 10,
+                sortBy: DEFAULT_SORT_BY,
+                sortDir: DEFAULT_SORT_DIR,
+                perPage: DEFAULT_PER_PAGE,
                 page: 1,
             },
             true,
         );
-    }
+    }, [visitIndex]);
 
-    function changeSort(sortBy: string, sortDir: DonationFundSortDirection) {
-        if (!isSortableColumn(sortBy)) {
-            return;
-        }
+    const changeSort = useCallback(
+        (accessor: string, sortDir: DonationFundSortDirection) => {
+            if (!isColumnAccessor(accessor)) {
+                return;
+            }
 
-        visitIndex({
-            sort_by: sortBy,
-            sort_dir: sortDir,
-            page: 1,
-        });
-    }
+            visitIndex({
+                sortBy: SORT_ACCESSOR_TO_QUERY[accessor],
+                sortDir,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
 
-    function changeRecordsPerPage(nextPerPage: number) {
-        setPerPage(String(nextPerPage));
-        visitIndex({
-            per_page: nextPerPage,
-            page: 1,
-        });
-    }
+    const changeRecordsPerPage = useCallback(
+        (nextPerPage: number) => {
+            setPerPage(String(nextPerPage));
+            visitIndex({
+                perPage: nextPerPage,
+                page: 1,
+            });
+        },
+        [visitIndex],
+    );
+
+    const hasActiveFilters =
+        Boolean(filters.search?.trim()) ||
+        filters.sortBy !== DEFAULT_SORT_BY ||
+        filters.sortDir !== DEFAULT_SORT_DIR ||
+        filters.perPage !== DEFAULT_PER_PAGE;
 
     return {
         search,

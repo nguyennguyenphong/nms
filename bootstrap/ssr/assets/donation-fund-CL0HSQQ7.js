@@ -5,7 +5,7 @@ import { t as StatCard } from "./StatCard-7ViKfPRi.js";
 import { i as Icon, s as SectionCard } from "./LanguageSwitcher-CBPFjzMr.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useMemo } from "react";
-import { i as useDonationFund, n as useFundColumns, r as useFundAdditionalColumns } from "./hooks-Cc5CypUk.js";
+import { a as PER_PAGE_OPTIONS, i as useDonationFund, n as useFundColumns, o as QUERY_TO_SORT_ACCESSOR, r as useFundAdditionalColumns } from "./hooks-D8vuTR6M.js";
 import { t as DataTable } from "./DataTable-DI3b7r_i.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 // resources/js/features/admin/donation-fund/components/DonationFundStats.tsx
@@ -65,8 +65,8 @@ function FundTable({ funds, filters, locale, search, fetching, hasActiveFilters,
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const { t } = useTranslation();
 	const sortStatus = {
-		columnAccessor: filters.sort_by,
-		direction: filters.sort_dir
+		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "updated_at",
+		direction: filters.sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
 		columns,
@@ -104,12 +104,7 @@ function FundTable({ funds, filters, locale, search, fetching, hasActiveFilters,
 			totalRecords: funds.total,
 			recordsPerPage: funds.per_page,
 			onRecordsPerPageChange,
-			recordsPerPageOptions: [
-				10,
-				25,
-				50,
-				100
-			],
+			recordsPerPageOptions: [...PER_PAGE_OPTIONS],
 			recordsPerPageLabel: t("donationFund.perPage"),
 			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("donationFund.countLabel")}`
 		}
@@ -166,4 +161,4 @@ function DonationFundIndex({ funds, stats, filters, urls }) {
 }
 export { DonationFundIndex as default };
 
-//# sourceMappingURL=donation-fund-CCUyuj9-.js.map
+//# sourceMappingURL=donation-fund-CL0HSQQ7.js.map

@@ -6,7 +6,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { t as DateField } from "./DateField-BZXTxuR_.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-import { t as useFundForm } from "./hooks-Cc5CypUk.js";
+import { t as useFundForm } from "./hooks-D8vuTR6M.js";
 import { t as AppActions } from "./AppActions-CC8_CkCM.js";
 // resources/js/features/admin/donation-fund/components/FundForm/components/FundConfigurationSection.tsx
 function FundConfigurationSection({ data, onChange }) {
@@ -222,4 +222,4 @@ function FundForm({ item, indexUrl, actionUrl, deleteUrl }) {
 }
 export { FundForm as t };
 
-//# sourceMappingURL=FundForm-BkNWBBU6.js.map
+//# sourceMappingURL=FundForm-BsFnArOB.js.map

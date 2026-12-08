@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as FundForm } from "./FundForm-BkNWBBU6.js";
+import { t as FundForm } from "./FundForm-BsFnArOB.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -7,12 +7,12 @@ import { jsx, jsxs } from "react/jsx-runtime";
 function DonationFundShow({ item, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: item.fund_name,
+		title: t("layout.sidebar.showDonationFundTitle", { name: item.fund_name }),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: item.fund_name,
-				description: t("pageHeader.donationFundDetailDescription"),
+				title: t("pageHeader.donationFundTitle", { name: item.fund_name }),
+				description: t("pageHeader.donationFundDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
@@ -32,4 +32,4 @@ function DonationFundShow({ item, urls }) {
 }
 export { DonationFundShow as default };
 
-//# sourceMappingURL=show-CJg4zji0.js.map
+//# sourceMappingURL=show-BFCUvj4_.js.map

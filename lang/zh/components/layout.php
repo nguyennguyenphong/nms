@@ -47,6 +47,7 @@ return [
         'donationFundsTitle' => '慈善基金',
         'donationFundsList' => '基金分类',
         'donationFundsCreate' => '创建基金分类',
+        'showDonationFundTitle' => '慈善基金: :name',
         'charityActivitiesTitle' => '慈善活动',
         'charityActivitiesList' => '慈善活动列表',
         'charityActivitiesCreate' => '创建慈善活动',

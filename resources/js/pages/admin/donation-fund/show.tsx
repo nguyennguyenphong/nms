@@ -18,11 +18,11 @@ export default function DonationFundShow({ item, urls }: DonationFundShowProps) 
     const { t } = useTranslation();
 
     return (
-        <AdminLayout title={item.fund_name}>
+        <AdminLayout title={t('layout.sidebar.showDonationFundTitle', { name: item.fund_name })}>
             <Stack gap="md">
                 <PageHeader
-                    title={item.fund_name}
-                    description={t('pageHeader.donationFundDetailDescription')}
+                    title={t('pageHeader.donationFundTitle', { name: item.fund_name })}
+                    description={t('pageHeader.donationFundDescription')}
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
                         { label: t('pageHeader.breadcrumbs.donationFunds'), href: urls.index },

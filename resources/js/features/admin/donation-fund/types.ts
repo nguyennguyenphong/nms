@@ -1,4 +1,4 @@
-export type DonationFundSortBy =
+export type DonationFundColumnAccessor =
     | 'fund_name'
     | 'slug'
     | 'goal_amount'
@@ -10,13 +10,25 @@ export type DonationFundSortBy =
     | 'created_at'
     | 'updated_at';
 
+export type DonationFundSortBy =
+    | 'fundName'
+    | 'slug'
+    | 'goalAmount'
+    | 'raisedAmount'
+    | 'startDate'
+    | 'endDate'
+    | 'isActive'
+    | 'displayOrder'
+    | 'createdAt'
+    | 'updatedAt';
+
 export type DonationFundSortDirection = 'asc' | 'desc';
 
 export interface DonationFundFilters {
     search: string | null;
-    sort_by: DonationFundSortBy;
-    sort_dir: DonationFundSortDirection;
-    per_page: number;
+    sortBy: DonationFundSortBy;
+    sortDir: DonationFundSortDirection;
+    perPage: number;
 }
 
 export interface DonationFundStats {

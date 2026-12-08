@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as FundForm } from "./FundForm-BkNWBBU6.js";
+import { t as FundForm } from "./FundForm-BsFnArOB.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-JSF7mLti.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -30,4 +30,4 @@ function DonationFundCreate({ urls }) {
 }
 export { DonationFundCreate as default };
 
-//# sourceMappingURL=create-Di0pgO1W.js.map
+//# sourceMappingURL=create-BSPYbF_q.js.map

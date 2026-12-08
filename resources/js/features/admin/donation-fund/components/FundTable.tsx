@@ -2,6 +2,10 @@ import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
 import {
+    PER_PAGE_OPTIONS,
+    QUERY_TO_SORT_ACCESSOR,
+} from '@/features/admin/donation-fund/constants';
+import {
     useFundAdditionalColumns,
     useFundColumns,
 } from '@/features/admin/donation-fund/hooks';
@@ -49,8 +53,8 @@ export default function FundTable({
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<DonationFund> = {
-        columnAccessor: filters.sort_by,
-        direction: filters.sort_dir,
+        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
+        direction: filters.sortDir,
     };
 
     return (
@@ -92,7 +96,7 @@ export default function FundTable({
                 totalRecords: funds.total,
                 recordsPerPage: funds.per_page,
                 onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
+                recordsPerPageOptions: [...PER_PAGE_OPTIONS],
                 recordsPerPageLabel: t('donationFund.perPage'),
                 paginationText: ({ from, to, totalRecords }) =>
                     `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('donationFund.countLabel')}`,
