@@ -10,12 +10,16 @@ function TooManyRequestsPage({ retryAfter, ...props }) {
 	const [remainingSeconds, setRemainingSeconds] = useState(Math.max(0, Number.isFinite(retryAfter) ? retryAfter : 60));
 	const [retrying, setRetrying] = useState(false);
 	useEffect(() => {
-		if (remainingSeconds <= 0) return;
+		setRemainingSeconds(Math.max(0, Number.isFinite(retryAfter) ? retryAfter : 60));
+	}, [retryAfter]);
+	const isCountingDown = remainingSeconds > 0;
+	useEffect(() => {
+		if (!isCountingDown) return;
 		const timer = window.setInterval(() => {
 			setRemainingSeconds((prev) => prev > 0 ? prev - 1 : 0);
 		}, 1e3);
 		return () => window.clearInterval(timer);
-	}, [remainingSeconds]);
+	}, [isCountingDown]);
 	return /* @__PURE__ */ jsx(ErrorPageLayout, {
 		...props,
 		status: 429,
@@ -31,7 +35,7 @@ function TooManyRequestsPage({ retryAfter, ...props }) {
 			loading: retrying,
 			onClick: () => {
 				setRetrying(true);
-				router.reload();
+				router.reload({ onFinish: () => setRetrying(false) });
 			},
 			children: remainingSeconds > 0 ? t("errors.actions.retryIn", { seconds: remainingSeconds }) : t("errors.actions.retry")
 		})
@@ -39,4 +43,4 @@ function TooManyRequestsPage({ retryAfter, ...props }) {
 }
 export { TooManyRequestsPage as default };
 
-//# sourceMappingURL=too-many-requests-CkdRUupb.js.map
+//# sourceMappingURL=too-many-requests-CD1P9Ouw.js.map

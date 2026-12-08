@@ -190,7 +190,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CzSXvll9.js"),
 	"./pages/errors/not-found.tsx": () => import("./assets/not-found-D4lK86XP.js"),
 	"./pages/errors/server-error.tsx": () => import("./assets/server-error-DaGGjC4T.js"),
-	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CkdRUupb.js"),
+	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-CD1P9Ouw.js"),
 	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-c4SodE5G.js")
 });
 var renderPage = (page) => createInertiaApp({

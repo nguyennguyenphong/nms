@@ -21,7 +21,13 @@ export default function TooManyRequestsPage({
     const [retrying, setRetrying] = useState(false);
 
     useEffect(() => {
-        if (remainingSeconds <= 0) {
+        setRemainingSeconds(Math.max(0, Number.isFinite(retryAfter) ? retryAfter : 60));
+    }, [retryAfter]);
+
+    const isCountingDown = remainingSeconds > 0;
+
+    useEffect(() => {
+        if (!isCountingDown) {
             return undefined;
         }
 
@@ -30,7 +36,7 @@ export default function TooManyRequestsPage({
         }, 1000);
 
         return () => window.clearInterval(timer);
-    }, [remainingSeconds]);
+    }, [isCountingDown]);
 
     return (
         <ErrorPageLayout
@@ -49,7 +55,9 @@ export default function TooManyRequestsPage({
                     loading={retrying}
                     onClick={() => {
                         setRetrying(true);
-                        router.reload();
+                        router.reload({
+                            onFinish: () => setRetrying(false),
+                        });
                     }}
                 >
                     {remainingSeconds > 0
