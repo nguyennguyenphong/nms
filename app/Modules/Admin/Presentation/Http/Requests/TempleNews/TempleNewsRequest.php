@@ -126,23 +126,7 @@ class TempleNewsRequest extends BaseFormRequest
      */
     private function storeRules(): array
     {
-        return $this->commonRules([
-            'nullable',
-            'date',
-            function (string $attribute, mixed $value, \Closure $fail): void {
-                if (empty($value)) {
-                    return;
-                }
-
-                try {
-                    if (Carbon::parse((string) $value)->lt(now()->startOfDay())) {
-                        $fail(trans('admin.validation.minToday'));
-                    }
-                } catch (\Throwable) {
-                    // Handled by date rule
-                }
-            },
-        ]);
+        return $this->commonRules($this->publishedAtRule());
     }
 
     /**
@@ -153,37 +137,49 @@ class TempleNewsRequest extends BaseFormRequest
         $id = $this->route('id');
 
         return [
-            ...$this->commonRules([
-                'nullable',
-                'date',
-                function (string $attribute, mixed $value, \Closure $fail) use ($id): void {
-                    if (empty($value)) {
-                        return;
-                    }
-
-                    try {
-                        $newDate = Carbon::parse((string) $value);
-                    } catch (\Throwable) {
-                        return;
-                    }
-
-                    $existing = $id ? TempleNews::query()->find($id) : null;
-                    if ($existing && $existing->published_at !== null) {
-                        $existingFormatted = $existing->published_at->format('Y-m-d H:i');
-                        if ($newDate->format('Y-m-d H:i') === $existingFormatted) {
-                            return;
-                        }
-                    }
-
-                    if ($newDate->lt(now()->startOfDay())) {
-                        $fail(trans('admin.validation.minToday'));
-                    }
-                },
-            ]),
+            ...$this->commonRules($this->publishedAtRule(is_numeric($id) ? (int) $id : null)),
             'version' => 'required|integer|min:1',
             'remove_thumbnail' => 'nullable|boolean',
             'remove_banner' => 'nullable|boolean',
         ];
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function publishedAtRule(?int $id = null): array
+    {
+        return [
+            'nullable',
+            'date',
+            function (string $attribute, mixed $value, \Closure $fail) use ($id): void {
+                $this->validatePublishedAt($value, $fail, $id);
+            },
+        ];
+    }
+
+    private function validatePublishedAt(mixed $value, \Closure $fail, ?int $id = null): void
+    {
+        if (empty($value)) {
+            return;
+        }
+
+        try {
+            $newDate = Carbon::parse((string) $value);
+        } catch (\Throwable) {
+            return;
+        }
+
+        if ($id !== null) {
+            $existing = TempleNews::query()->find($id);
+            if ($existing?->published_at !== null && $newDate->format('Y-m-d H:i') === $existing->published_at->format('Y-m-d H:i')) {
+                return;
+            }
+        }
+
+        if ($newDate->lt(now()->startOfDay())) {
+            $fail(trans('admin.validation.minToday'));
+        }
     }
 
     /**

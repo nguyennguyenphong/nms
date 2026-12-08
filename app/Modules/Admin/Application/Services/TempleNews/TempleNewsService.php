@@ -92,7 +92,7 @@ class TempleNewsService
             }
 
             $this->mediaHelper->dispatchSync(
-                newsId: $created->getId(),
+                modelId: $created->getId(),
                 thumbnail: $created->getThumbnail(),
                 banner: $created->getBanner(),
                 content: $created->getContent(),
@@ -188,7 +188,7 @@ class TempleNewsService
             }
 
             $this->mediaHelper->dispatchSync(
-                newsId: $existing->getId(),
+                modelId: $existing->getId(),
                 thumbnail: $thumbnail,
                 banner: $banner,
                 content: $dto->content,
