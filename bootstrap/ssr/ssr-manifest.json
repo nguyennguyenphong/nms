@@ -138,43 +138,43 @@
     "/build/assets/temple-event-BMUvFZAU.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureForm/ScriptureForm.tsx": [
-    "/build/assets/ScriptureForm-DR4lMbOq.js"
+    "/build/assets/ScriptureForm-Co4vl96d.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureConfigurationSection.tsx": [
-    "/build/assets/ScriptureForm-DR4lMbOq.js"
+    "/build/assets/ScriptureForm-Co4vl96d.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureInformationSection.tsx": [
-    "/build/assets/ScriptureForm-DR4lMbOq.js"
+    "/build/assets/ScriptureForm-Co4vl96d.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureMediaSection.tsx": [
-    "/build/assets/ScriptureForm-DR4lMbOq.js"
+    "/build/assets/ScriptureForm-Co4vl96d.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureForm/components/index.ts": [
-    "/build/assets/ScriptureForm-DR4lMbOq.js"
+    "/build/assets/ScriptureForm-Co4vl96d.js"
   ],
   "resources/js/features/admin/temple-scripture/components/ScriptureTable.tsx": [
-    "/build/assets/temple-scripture-BHuxlsSN.js"
+    "/build/assets/temple-scripture-CK3trh6C.js"
   ],
   "resources/js/features/admin/temple-scripture/components/TempleScriptureStats.tsx": [
-    "/build/assets/temple-scripture-BHuxlsSN.js"
+    "/build/assets/temple-scripture-CK3trh6C.js"
   ],
   "resources/js/features/admin/temple-scripture/hooks/index.ts": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/admin/temple-scripture/hooks/useScriptureAdditionalColumns.tsx": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/admin/temple-scripture/hooks/useScriptureColumns.tsx": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/admin/temple-scripture/hooks/useScriptureForm.ts": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/admin/temple-scripture/hooks/useTempleScripture.ts": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/admin/temple-scripture/utils/scriptureFormData.ts": [
-    "/build/assets/hooks-DqLFDnJ2.js"
+    "/build/assets/hooks-LdyIogiw.js"
   ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
@@ -234,16 +234,16 @@
     "/build/assets/show-DOYJoXE1.js"
   ],
   "resources/js/pages/admin/temple-scripture/create.tsx": [
-    "/build/assets/create-CNJnj79x.js"
+    "/build/assets/create-CeG4Fmor.js"
   ],
   "resources/js/pages/admin/temple-scripture/delete.tsx": [
     "/build/assets/delete-UBbAdsDq.js"
   ],
   "resources/js/pages/admin/temple-scripture/index.tsx": [
-    "/build/assets/temple-scripture-BHuxlsSN.js"
+    "/build/assets/temple-scripture-CK3trh6C.js"
   ],
   "resources/js/pages/admin/temple-scripture/show.tsx": [
-    "/build/assets/show-Co55vNMT.js"
+    "/build/assets/show-BrXMl8V3.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"

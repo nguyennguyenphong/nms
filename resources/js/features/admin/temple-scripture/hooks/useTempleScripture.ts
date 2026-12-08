@@ -13,77 +13,117 @@ interface UseTempleScriptureProps {
     currentPage: number;
 }
 
+const sortableColumns = new Set<string>([
+    'title',
+    'slug',
+    'author',
+    'download_count',
+    'view_count',
+    'is_featured',
+    'is_public',
+    'created_at',
+    'updated_at',
+]);
+
+function isSortableColumn(value: string): value is TempleScriptureSortBy {
+    return sortableColumns.has(value);
+}
+
 export default function useTempleScripture({
     filters,
     indexUrl,
     currentPage,
 }: UseTempleScriptureProps) {
+    const [prevFilters, setPrevFilters] = useState({
+        search: filters.search,
+        perPage: filters.per_page,
+    });
     const [search, setSearch] = useState(filters.search ?? '');
+    const [perPage, setPerPage] = useState(String(filters.per_page));
     const [fetching, setFetching] = useState(false);
 
-    const hasActiveFilters = search.trim() !== '';
+    if (
+        prevFilters.search !== filters.search ||
+        prevFilters.perPage !== filters.per_page
+    ) {
+        setPrevFilters({
+            search: filters.search,
+            perPage: filters.per_page,
+        });
+        setSearch(filters.search ?? '');
+        setPerPage(String(filters.per_page));
+    }
 
-    const visitIndex = (
+    const hasActiveFilters = search.trim() !== '' || filters.per_page !== 10;
+
+    function visitIndex(
         overrides: Partial<{
-            search: string | null;
-            sortBy: TempleScriptureSortBy;
-            sortDir: TempleScriptureSortDirection;
-            perPage: number;
+            search: string;
+            sort_by: TempleScriptureSortBy;
+            sort_dir: TempleScriptureSortDirection;
+            per_page: number;
             page: number;
         }> = {},
-    ) => {
-        const nextSearch = overrides.search !== undefined ? overrides.search : search.trim() || null;
-
+        replace = false,
+    ) {
         router.get(
             indexUrl,
             {
-                ...(nextSearch ? { search: nextSearch } : {}),
-                sortBy: overrides.sortBy ?? filters.sortBy,
-                sortDir: overrides.sortDir ?? filters.sortDir,
-                perPage: overrides.perPage ?? filters.perPage,
-                page: overrides.page ?? currentPage,
+                search,
+                sort_by: filters.sort_by,
+                sort_dir: filters.sort_dir,
+                per_page: Number(perPage),
+                page: currentPage,
+                ...overrides,
             },
             {
                 preserveState: true,
                 preserveScroll: true,
-                replace: true,
+                replace,
                 onStart: () => setFetching(true),
                 onFinish: () => setFetching(false),
             },
         );
-    };
+    }
 
-    const searchScriptures = (nextSearch?: string) => {
-        const value = nextSearch !== undefined ? nextSearch : search;
-        setSearch(value);
-        visitIndex({
-            search: value.trim() || null,
-            page: 1,
-        });
-    };
+    function searchScriptures() {
+        visitIndex({ search: search.trim(), page: 1 }, true);
+    }
 
-    const resetFilters = () => {
+    function resetFilters() {
         setSearch('');
-        visitIndex({
-            search: null,
-            page: 1,
-        });
-    };
+        setPerPage('10');
+        visitIndex(
+            {
+                search: '',
+                sort_by: 'updated_at',
+                sort_dir: 'desc',
+                per_page: 10,
+                page: 1,
+            },
+            true,
+        );
+    }
 
-    const changeSort = (sortBy: TempleScriptureSortBy, sortDir: TempleScriptureSortDirection) => {
-        visitIndex({
-            sortBy,
-            sortDir,
-            page: 1,
-        });
-    };
+    function changeSort(sortBy: string, sortDir: TempleScriptureSortDirection) {
+        if (!isSortableColumn(sortBy)) {
+            return;
+        }
 
-    const changeRecordsPerPage = (perPage: number) => {
         visitIndex({
-            perPage,
+            sort_by: sortBy,
+            sort_dir: sortDir,
             page: 1,
         });
-    };
+    }
+
+    function changeRecordsPerPage(nextPerPage: number) {
+        setPerPage(String(nextPerPage));
+        visitIndex({
+            per_page: nextPerPage,
+            page: 1,
+        });
+    }
 
     return {
         search,

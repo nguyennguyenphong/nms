@@ -182,18 +182,25 @@ function useScriptureColumns() {
 		textAlign: "center",
 		sortable: false,
 		toggleable: false,
-		render: (_record, index, rowNumber) => /* @__PURE__ */ jsx(Text, {
+		render: (_record, index) => /* @__PURE__ */ jsx(Text, {
 			size: "sm",
 			c: "dimmed",
 			fw: 500,
-			children: rowNumber ?? index + 1
+			children: index + 1
 		})
 	}, {
 		accessor: "title",
 		title: t("templeScripture.title"),
 		sortable: true,
 		toggleable: false,
-		render: (record) => /* @__PURE__ */ jsx(Text, {
+		render: (record) => record.detail_url ? /* @__PURE__ */ jsx(Anchor, {
+			component: Link,
+			href: record.detail_url,
+			size: "sm",
+			fw: 500,
+			onClick: (event) => event.stopPropagation(),
+			children: record.title
+		}) : /* @__PURE__ */ jsx(Text, {
 			size: "sm",
 			fw: 500,
 			children: record.title
@@ -269,54 +276,85 @@ function useScriptureForm(item) {
 	};
 }
 // resources/js/features/admin/temple-scripture/hooks/useTempleScripture.ts
+var sortableColumns = /* @__PURE__ */ new Set([
+	"title",
+	"slug",
+	"author",
+	"download_count",
+	"view_count",
+	"is_featured",
+	"is_public",
+	"created_at",
+	"updated_at"
+]);
+function isSortableColumn(value) {
+	return sortableColumns.has(value);
+}
 function useTempleScripture({ filters, indexUrl, currentPage }) {
+	const [prevFilters, setPrevFilters] = useState({
+		search: filters.search,
+		perPage: filters.per_page
+	});
 	const [search, setSearch] = useState(filters.search ?? "");
+	const [perPage, setPerPage] = useState(String(filters.per_page));
 	const [fetching, setFetching] = useState(false);
-	const hasActiveFilters = search.trim() !== "";
-	const visitIndex = (overrides = {}) => {
-		const nextSearch = overrides.search !== void 0 ? overrides.search : search.trim() || null;
+	if (prevFilters.search !== filters.search || prevFilters.perPage !== filters.per_page) {
+		setPrevFilters({
+			search: filters.search,
+			perPage: filters.per_page
+		});
+		setSearch(filters.search ?? "");
+		setPerPage(String(filters.per_page));
+	}
+	const hasActiveFilters = search.trim() !== "" || filters.per_page !== 10;
+	function visitIndex(overrides = {}, replace = false) {
 		router.get(indexUrl, {
-			...nextSearch ? { search: nextSearch } : {},
-			sortBy: overrides.sortBy ?? filters.sortBy,
-			sortDir: overrides.sortDir ?? filters.sortDir,
-			perPage: overrides.perPage ?? filters.perPage,
-			page: overrides.page ?? currentPage
+			search,
+			sort_by: filters.sort_by,
+			sort_dir: filters.sort_dir,
+			per_page: Number(perPage),
+			page: currentPage,
+			...overrides
 		}, {
 			preserveState: true,
 			preserveScroll: true,
-			replace: true,
+			replace,
 			onStart: () => setFetching(true),
 			onFinish: () => setFetching(false)
 		});
-	};
-	const searchScriptures = (nextSearch) => {
-		const value = nextSearch !== void 0 ? nextSearch : search;
-		setSearch(value);
+	}
+	function searchScriptures() {
 		visitIndex({
-			search: value.trim() || null,
+			search: search.trim(),
 			page: 1
-		});
-	};
-	const resetFilters = () => {
+		}, true);
+	}
+	function resetFilters() {
 		setSearch("");
+		setPerPage("10");
 		visitIndex({
-			search: null,
+			search: "",
+			sort_by: "updated_at",
+			sort_dir: "desc",
+			per_page: 10,
+			page: 1
+		}, true);
+	}
+	function changeSort(sortBy, sortDir) {
+		if (!isSortableColumn(sortBy)) return;
+		visitIndex({
+			sort_by: sortBy,
+			sort_dir: sortDir,
 			page: 1
 		});
-	};
-	const changeSort = (sortBy, sortDir) => {
+	}
+	function changeRecordsPerPage(nextPerPage) {
+		setPerPage(String(nextPerPage));
 		visitIndex({
-			sortBy,
-			sortDir,
+			per_page: nextPerPage,
 			page: 1
 		});
-	};
-	const changeRecordsPerPage = (perPage) => {
-		visitIndex({
-			perPage,
-			page: 1
-		});
-	};
+	}
 	return {
 		search,
 		setSearch,
@@ -331,4 +369,4 @@ function useTempleScripture({ filters, indexUrl, currentPage }) {
 }
 export { useScriptureAdditionalColumns as i, useScriptureForm as n, useScriptureColumns as r, useTempleScripture as t };
 
-//# sourceMappingURL=hooks-DqLFDnJ2.js.map
+//# sourceMappingURL=hooks-LdyIogiw.js.map

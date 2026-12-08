@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import { SimpleGrid, Stack } from "@mantine/core";
 import { useMemo } from "react";
-import { i as useScriptureAdditionalColumns, r as useScriptureColumns, t as useTempleScripture } from "./hooks-DqLFDnJ2.js";
+import { i as useScriptureAdditionalColumns, r as useScriptureColumns, t as useTempleScripture } from "./hooks-LdyIogiw.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-CG6MzSWd.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -15,8 +15,8 @@ function ScriptureTable({ scriptures, filters, locale, search, fetching, hasActi
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const { t } = useTranslation();
 	const sortStatus = {
-		columnAccessor: filters.sortBy,
-		direction: filters.sortDir
+		columnAccessor: filters.sort_by,
+		direction: filters.sort_dir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
 		columns,
@@ -72,7 +72,7 @@ function TempleScriptureStats({ stats }) {
 		cols: {
 			base: 1,
 			sm: 2,
-			lg: 4
+			lg: 5
 		},
 		spacing: "md",
 		children: [
@@ -102,6 +102,15 @@ function TempleScriptureStats({ stats }) {
 					size: 20
 				}),
 				color: "gray"
+			}),
+			/* @__PURE__ */ jsx(StatCard, {
+				label: t("templeScripture.deletedCount"),
+				value: stats.deleted,
+				icon: /* @__PURE__ */ jsx(Icon, {
+					name: "trash",
+					size: 20
+				}),
+				color: "red"
 			}),
 			/* @__PURE__ */ jsx(StatCard, {
 				label: t("templeScripture.totalDownloads"),
@@ -166,4 +175,4 @@ function TempleScriptureIndex({ scriptures, stats, filters, urls }) {
 }
 export { TempleScriptureIndex as default };
 
-//# sourceMappingURL=temple-scripture-BHuxlsSN.js.map
+//# sourceMappingURL=temple-scripture-CK3trh6C.js.map

@@ -9,7 +9,6 @@ import type {
     PaginatedData,
     TempleScripture,
     TempleScriptureFilters,
-    TempleScriptureSortBy,
     TempleScriptureSortDirection,
 } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
@@ -25,7 +24,7 @@ interface ScriptureTableProps {
     onSearchChange: (value: string) => void;
     onSearch: () => void;
     onClearFilters: () => void;
-    onSortChange: (sortBy: TempleScriptureSortBy, direction: TempleScriptureSortDirection) => void;
+    onSortChange: (sortBy: string, direction: TempleScriptureSortDirection) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
 }
@@ -50,8 +49,8 @@ export default function ScriptureTable({
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleScripture> = {
-        columnAccessor: filters.sortBy,
-        direction: filters.sortDir,
+        columnAccessor: filters.sort_by,
+        direction: filters.sort_dir,
     };
 
     return (
@@ -84,7 +83,7 @@ export default function ScriptureTable({
             onSortStatusChange={(status) => {
                 const sortBy = status.sortKey ?? status.columnAccessor;
                 if (typeof sortBy === 'string') {
-                    onSortChange(sortBy as TempleScriptureSortBy, status.direction);
+                    onSortChange(sortBy, status.direction);
                 }
             }}
             pagination={{

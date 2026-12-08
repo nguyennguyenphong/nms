@@ -49,6 +49,7 @@ return [
     'totalScriptures' => 'Total Scriptures',
     'publicCount' => 'Public Scriptures',
     'hiddenCount' => 'Hidden Scriptures',
+    'deletedCount' => 'Deleted Scriptures',
     'totalDownloads' => 'Total Downloads',
 
     'formInfoTitle' => 'Scripture Information',

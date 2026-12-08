@@ -49,6 +49,7 @@ return [
     'totalScriptures' => '经典总数',
     'publicCount' => '公开经典',
     'hiddenCount' => '隐藏经典',
+    'deletedCount' => '已删除经典',
     'totalDownloads' => '总下载次数',
 
     'formInfoTitle' => '经典信息',

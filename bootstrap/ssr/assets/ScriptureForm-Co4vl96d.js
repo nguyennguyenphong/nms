@@ -9,7 +9,7 @@ import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useMemo } from "react";
 import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
-import { n as useScriptureForm } from "./hooks-DqLFDnJ2.js";
+import { n as useScriptureForm } from "./hooks-LdyIogiw.js";
 import { t as AppActions } from "./AppActions-DlYTWFki.js";
 // resources/js/features/admin/temple-scripture/components/ScriptureForm/components/ScriptureConfigurationSection.tsx
 function ScriptureConfigurationSection({ data, onChange }) {
@@ -355,7 +355,10 @@ function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 					onChange: form.setData
 				}),
 				/* @__PURE__ */ jsx(AppActions, {
-					back: { href: indexUrl },
+					back: {
+						href: indexUrl,
+						label: t("actions.backToList")
+					},
 					save: {
 						loading: form.processing,
 						label: isUpdate ? t("actions.update") : t("actions.create"),
@@ -364,7 +367,8 @@ function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 					delete: deleteUrl ? {
 						show: true,
 						href: deleteUrl
-					} : false
+					} : false,
+					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
 		})
@@ -372,4 +376,4 @@ function ScriptureForm({ item, categories, indexUrl, actionUrl, deleteUrl }) {
 }
 export { ScriptureForm as t };
 
-//# sourceMappingURL=ScriptureForm-DR4lMbOq.js.map
+//# sourceMappingURL=ScriptureForm-Co4vl96d.js.map

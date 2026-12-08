@@ -716,6 +716,7 @@ export interface AdminTranslations {
         totalScriptures: string;
         publicCount: string;
         hiddenCount: string;
+        deletedCount: string;
         totalDownloads: string;
         formInfoTitle: string;
         formInfoDescription: string;

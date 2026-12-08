@@ -2,20 +2,20 @@ export type TempleScriptureSortBy =
     | 'title'
     | 'slug'
     | 'author'
-    | 'downloadCount'
-    | 'viewCount'
-    | 'isFeatured'
-    | 'isPublic'
-    | 'createdAt'
-    | 'updatedAt';
+    | 'download_count'
+    | 'view_count'
+    | 'is_featured'
+    | 'is_public'
+    | 'created_at'
+    | 'updated_at';
 
 export type TempleScriptureSortDirection = 'asc' | 'desc';
 
 export interface TempleScriptureFilters {
     search: string | null;
-    sortBy: TempleScriptureSortBy;
-    sortDir: TempleScriptureSortDirection;
-    perPage: number;
+    sort_by: TempleScriptureSortBy;
+    sort_dir: TempleScriptureSortDirection;
+    per_page: number;
 }
 
 export interface ScriptureCategoryOption {

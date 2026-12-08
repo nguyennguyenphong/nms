@@ -13,7 +13,7 @@ export default function TempleScriptureStats({ stats }: TempleScriptureStatsProp
     const { t } = useTranslation();
 
     return (
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 5 }} spacing="md">
             <StatCard
                 label={t('templeScripture.totalScriptures')}
                 value={stats.total}
@@ -31,6 +31,12 @@ export default function TempleScriptureStats({ stats }: TempleScriptureStatsProp
                 value={stats.hidden}
                 icon={<Icon name="eyeOff" size={20} />}
                 color="gray"
+            />
+            <StatCard
+                label={t('templeScripture.deletedCount')}
+                value={stats.deleted}
+                icon={<Icon name="trash" size={20} />}
+                color="red"
             />
             <StatCard
                 label={t('templeScripture.totalDownloads')}

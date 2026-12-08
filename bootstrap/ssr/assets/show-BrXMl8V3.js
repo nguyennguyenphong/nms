@@ -1,34 +1,36 @@
 import { Stack } from "@mantine/core";
-import { t as ScriptureForm } from "./ScriptureForm-DR4lMbOq.js";
+import { t as ScriptureForm } from "./ScriptureForm-Co4vl96d.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/temple-scripture/create.tsx
-function TempleScriptureCreate({ categories, urls }) {
+// resources/js/pages/admin/temple-scripture/show.tsx
+function TempleScriptureShow({ item, categories, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.sidebar.scripturesCreate"),
+		title: item.title,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("templeScripture.createTitle"),
-				description: t("templeScripture.createDescription"),
+				title: item.title,
+				description: t("templeScripture.detailDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("templeScripture.breadcrumb"),
 						href: urls.index
 					},
-					{ label: t("templeScripture.createBreadcrumb") }
+					{ label: item.title }
 				]
 			}), /* @__PURE__ */ jsx(ScriptureForm, {
+				item,
 				categories,
 				indexUrl: urls.index,
-				actionUrl: urls.store
+				actionUrl: urls.update,
+				deleteUrl: urls.deleteConfirmation
 			})]
 		})
 	});
 }
-export { TempleScriptureCreate as default };
+export { TempleScriptureShow as default };
 
-//# sourceMappingURL=create-CNJnj79x.js.map
+//# sourceMappingURL=show-BrXMl8V3.js.map

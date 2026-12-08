@@ -1,4 +1,5 @@
-import { Text } from '@mantine/core';
+import { Link } from '@inertiajs/react';
+import { Anchor, Text } from '@mantine/core';
 
 import type { TempleScripture } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
@@ -15,9 +16,9 @@ export default function useScriptureColumns(): DataTableColumn<TempleScripture>[
             textAlign: 'center',
             sortable: false,
             toggleable: false,
-            render: (_record, index, rowNumber) => (
+            render: (_record, index) => (
                 <Text size="sm" c="dimmed" fw={500}>
-                    {rowNumber ?? index + 1}
+                    {index + 1}
                 </Text>
             ),
         },
@@ -26,11 +27,22 @@ export default function useScriptureColumns(): DataTableColumn<TempleScripture>[
             title: t('templeScripture.title'),
             sortable: true,
             toggleable: false,
-            render: (record) => (
-                <Text size="sm" fw={500}>
-                    {record.title}
-                </Text>
-            ),
+            render: (record) =>
+                record.detail_url ? (
+                    <Anchor
+                        component={Link}
+                        href={record.detail_url}
+                        size="sm"
+                        fw={500}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        {record.title}
+                    </Anchor>
+                ) : (
+                    <Text size="sm" fw={500}>
+                        {record.title}
+                    </Text>
+                ),
         },
     ];
 }

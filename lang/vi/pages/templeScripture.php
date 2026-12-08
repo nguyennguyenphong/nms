@@ -49,6 +49,7 @@ return [
     'totalScriptures' => 'Tổng số kinh sách',
     'publicCount' => 'Đang công khai',
     'hiddenCount' => 'Đang ẩn',
+    'deletedCount' => 'Đã xóa',
     'totalDownloads' => 'Tổng lượt tải',
 
     'formInfoTitle' => 'Thông tin kinh sách',
