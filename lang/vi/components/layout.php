@@ -44,6 +44,7 @@ return [
         'donationsTitle' => 'Sổ công đức',
         'donationsList' => 'Danh sách công đức',
         'donationsCreate' => 'Ghi nhận công đức',
+        'showDonationTitle' => 'Công đức: :name',
         'donationFundsTitle' => 'Quỹ thiện nguyện',
         'donationFundsList' => 'Danh mục quỹ',
         'donationFundsCreate' => 'Tạo danh mục quỹ',

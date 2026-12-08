@@ -39,4 +39,7 @@ return [
     'max5120' => 'This field must not exceed :max kilobytes.',
     'max20' => 'This field must not exceed :max characters.',
     'max50' => 'This field must not exceed :max characters.',
+    'min2' => 'This field must be at least :min characters long.',
+    'numeric' => 'This field must be a valid number.',
+    'minAmount1000' => 'The minimum amount is 1,000 VND.',
 ];

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Donation;
 
 use App\Http\Controllers\Controller;
@@ -11,33 +13,33 @@ use App\Models\Model;
 use App\Models\TempleEvent;
 use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\Donation\DonationDataTableService;
+use App\Modules\Admin\Application\Services\Donation\DonationService;
 use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
 use App\Modules\Admin\Application\UseCases\Donation\CreateDonationUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\DeleteDonationUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\GetAllDonationUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\GetDonationDetailUseCase;
-use App\Modules\Admin\Application\UseCases\Donation\GetTotalAmountConfirmedUseCase;
-use App\Modules\Admin\Application\UseCases\Donation\GetTotalConfirmedDonationsUseCase;
-use App\Modules\Admin\Application\UseCases\Donation\GetTotalDeletedDonationsUseCase;
-use App\Modules\Admin\Application\UseCases\Donation\GetTotalDonationsUseCase;
-use App\Modules\Admin\Application\UseCases\Donation\GetTotalPendingDonationsUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\UpdateDonationStatusUseCase;
 use App\Modules\Admin\Application\UseCases\Donation\UpdateDonationUseCase;
+use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
+use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Donation\DonationRequest;
 use App\Modules\Admin\Presentation\ViewModels\Donation\DonationViewModel;
 use Carbon\Carbon;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
- * Controller handling donation operations within the administrative portal.
- * Follows the standard workflow defined by TempleAbbot (no show interface, redirects to edit on create/update).
+ * Administrative Controller for managing Donations.
  */
 class DonationController extends Controller
 {
@@ -48,180 +50,121 @@ class DonationController extends Controller
         private readonly UpdateDonationUseCase $updateUseCase,
         private readonly DeleteDonationUseCase $deleteUseCase,
         private readonly UpdateDonationStatusUseCase $updateStatusUseCase,
-        private readonly GetTotalDonationsUseCase $getTotalDonationsUseCase,
-        private readonly GetTotalDeletedDonationsUseCase $getTotalDeletedDonationsUseCase,
-        private readonly GetTotalPendingDonationsUseCase $getTotalPendingDonationsUseCase,
-        private readonly GetTotalConfirmedDonationsUseCase $getTotalConfirmedDonationsUseCase,
-        private readonly GetTotalAmountConfirmedUseCase $getTotalAmountConfirmedUseCase,
         private readonly DynamicPdfExportService $dynamicPdfExportService,
+        private readonly DonationService $service,
         private readonly DonationDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a listing of donations with search, filtering, and metric summaries.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'fund_id' => $request->query('fund_id'),
-            'status' => $request->query('status'),
-            'payment_method' => $request->query('payment_method'),
-            'charity_activity_id' => $request->query('charity_activity_id'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => $request->query('per_page', 10),
-        ];
+        $this->ensureDefaultFundExists();
+
+        $filters = $this->dataTableService->resolveFilters($request);
 
         $paginator = $this->getAllUseCase->execute($filters);
-
-        $items = $paginator->through(
-            fn ($entity) => DonationViewModel::fromEntity($entity)
+        $paginator->through(
+            fn (DonationEntity $entity): DonationViewModel => DonationViewModel::fromEntity($entity)
         );
 
-        $totalDonations = $this->getTotalDonationsUseCase->execute();
-        $totalDeletedDonations = $this->getTotalDeletedDonationsUseCase->execute();
-        $totalPendingDonations = $this->getTotalPendingDonationsUseCase->execute();
-        $totalConfirmedDonations = $this->getTotalConfirmedDonationsUseCase->execute();
-        $totalAmountConfirmed = $this->getTotalAmountConfirmedUseCase->execute();
-
-        $this->ensureDefaultFundExists();
-
-        $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
-        $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
-        $currentTime = Carbon::now()->format('d-m-Y H:i');
-
-        return view('pages.admin.donation.index', [
-            'items' => $items,
-            'currentTime' => $currentTime,
-            'totalDonations' => $totalDonations,
-            'totalDeletedDonations' => $totalDeletedDonations,
-            'totalPendingDonations' => $totalPendingDonations,
-            'totalConfirmedDonations' => $totalConfirmedDonations,
-            'totalAmountConfirmed' => $totalAmountConfirmed,
-            'funds' => $funds,
-            'charityActivities' => $charityActivities,
+        return Inertia::render('admin/donation/index', [
+            'donations' => $paginator,
+            'stats' => $this->service->getStats(),
+            'filters' => $filters,
+            'filterOptions' => $this->getFilterOptions(),
+            'urls' => [
+                'index' => route('admin.donation.index'),
+                'create' => route('admin.donation.create'),
+                'editTemplate' => route('admin.donation.edit-template'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new donation record.
-     */
-    public function create(): View
+    public function create(): Response
     {
         $this->ensureDefaultFundExists();
 
-        $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
-        $buddhists = Buddhist::query()->orderBy('full_name', 'asc')->get();
-        $events = TempleEvent::query()->where('status', 'published')->orderBy('id', 'desc')->get();
-        $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
-
-        return view('pages.admin.donation.create', [
-            'funds' => $funds,
-            'buddhists' => $buddhists,
-            'events' => $events,
-            'charityActivities' => $charityActivities,
+        return Inertia::render('admin/donation/create', [
+            ...$this->getFormOptions(),
+            'urls' => [
+                'index' => route('admin.donation.index'),
+                'store' => route('admin.donation.store'),
+            ],
         ]);
     }
 
-    /**
-     * Store a newly created donation record and redirect directly to detail.
-     */
     public function store(DonationRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        $donation = $this->createUseCase->execute($data);
-
-        return redirect()
-            ->route('admin.donation.detail', ['id' => $donation->getId()])
-            ->with('toast', [
-                'type' => 'success',
-                'message' => 'Ghi nhận cúng dường thành công.',
-            ]);
-    }
-
-    /**
-     * Show the detail form for inspecting and modifying donation details.
-     */
-    public function detail(int $id): View|RedirectResponse
-    {
         try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $item = DonationViewModel::fromEntity($entity);
+            $created = $this->createUseCase->execute($request->validated());
 
-            $funds = DonationFund::query()->where('is_active', true)->orderBy('display_order', 'asc')->get();
-            $buddhists = Buddhist::query()->orderBy('full_name', 'asc')->get();
-            $events = TempleEvent::query()->where('status', 'published')->orderBy('id', 'desc')->get();
-            $charityActivities = CharityActivity::query()->orderBy('id', 'desc')->get();
+            return redirect()
+                ->route('admin.donation.detail', $created->getId())
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.created'),
+                ]);
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logError('Failed to store donation', $e);
 
-            return view('pages.admin.donation.show', [
-                'item' => $item,
-                'donation' => $item,
-                'funds' => $funds,
-                'buddhists' => $buddhists,
-                'events' => $events,
-                'charityActivities' => $charityActivities,
-            ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-            ]);
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Update an existing donation record with optimistic concurrency protection.
-     * Redirects back to detail view upon completion.
-     */
+    public function detail(int $id): Response|RedirectResponse
+    {
+        return $this->withLoadedDonation($id, function (DonationEntity $entity) use ($id): Response {
+            return Inertia::render('admin/donation/show', [
+                'item' => DonationViewModel::fromEntity($entity),
+                ...$this->getFormOptions(),
+                'urls' => [
+                    'index' => route('admin.donation.index'),
+                    'update' => route('admin.donation.update', $id),
+                    'deleteConfirmation' => route('admin.donation.confirmDelete', $id),
+                    'exportPdf' => route('admin.donation.export-pdf', $id),
+                ],
+            ]);
+        }, 'Failed to load donation detail');
+    }
+
     public function update(DonationRequest $request, int $id): RedirectResponse
     {
-        $data = $request->validated();
-
         try {
-            $result = $this->updateUseCase->execute($id, $data);
+            $result = $this->updateUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
-                    ->route('admin.donation.detail', ['id' => $id])
-                    ->with('toast', [
+            return $result->isDirty
+                ? redirect()
+                    ->route('admin.donation.detail', $id)
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.donation.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to update donation', $e, ['id' => $id]);
 
-            return redirect()
-                ->route('admin.donation.detail', ['id' => $id])
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật thông tin cúng dường thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.donation.index')
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-                ]);
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Update donation transaction status via Tabler modal (without browser alert).
-     */
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $request->validate([
@@ -231,52 +174,38 @@ class DonationController extends Controller
 
         try {
             $version = $request->filled('version') ? (int) $request->input('version') : null;
-            $this->updateStatusUseCase->execute($id, $request->input('status'), null, $version);
+            $this->updateStatusUseCase->execute($id, (string) $request->input('status'), null, $version);
 
             return redirect()
                 ->back()
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Cập nhật trạng thái giao dịch cúng dường thành công.',
+                    'message' => trans('admin.messages.updated'),
                 ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-            ]);
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to update donation status', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display the confirmation screen for deleting a donation record.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $item = DonationViewModel::fromEntity($entity);
-
-            return view('pages.admin.donation.delete', [
-                'item' => $item,
+        return $this->withLoadedDonation($id, function (DonationEntity $entity) use ($id): Response {
+            return Inertia::render('admin/donation/delete', [
+                'item' => DonationViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.donation.index'),
+                    'delete' => route('admin.donation.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-            ]);
-        }
+        }, 'Failed to load delete confirmation for donation');
     }
 
-    /**
-     * Soft-delete a donation record.
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
@@ -284,22 +213,20 @@ class DonationController extends Controller
 
             return redirect()
                 ->route('admin.donation.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa giao dịch cúng dường thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to delete donation', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Export a donation transaction receipt to PDF.
-     */
-    public function exportPdf(int $id)
+    public function exportPdf(int $id): mixed
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -318,17 +245,15 @@ class DonationController extends Controller
                 fallbackView: 'pages.admin.donation.pdf',
                 filename: $filename
             );
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy thông tin cúng dường hoặc dữ liệu đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to export donation PDF', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Redirect to the dynamic template configuration editor for donations.
-     */
     public function editTemplate(): RedirectResponse
     {
         $model = Model::query()
@@ -346,23 +271,107 @@ class DonationController extends Controller
                 return redirect()->route('admin.template-export.show', $template->id);
             }
 
-            return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with('toast', [
-                'type' => 'info',
-                'message' => 'Vui lòng chọn hoặc khởi tạo mẫu template xuất file cho '.($model->display_name ?? 'Cúng dường').'.',
-            ]);
+            return redirect()
+                ->route('admin.template-export.list', ['model_id' => $model->id])
+                ->with([
+                    'type' => 'info',
+                    'message' => trans('admin.messages.selectExportTemplate'),
+                ]);
         }
 
         return redirect()->route('admin.template-export.list');
     }
 
     /**
-     * Ensure at least one default donation fund exists in the database.
+     * @param  callable(DonationEntity): Response  $onLoaded
      */
+    private function withLoadedDonation(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            return $onLoaded($this->getDetailUseCase->execute($id));
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+    }
+
+    /**
+     * @return array<string, array<int, array{value: string, label: string}>>
+     */
+    private function getFilterOptions(): array
+    {
+        return [
+            'funds' => DonationFund::query()
+                ->where('is_active', true)
+                ->orderBy('display_order', 'asc')
+                ->get(['id', 'fund_name'])
+                ->map(static fn (DonationFund $f): array => [
+                    'value' => (string) $f->id,
+                    'label' => (string) $f->fund_name,
+                ])
+                ->all(),
+            'statuses' => array_map(
+                static fn (DonationStatus $s): array => [
+                    'value' => $s->value,
+                    'label' => trans('admin.donation.statusOptions.'.$s->value),
+                ],
+                DonationStatus::cases()
+            ),
+            'paymentMethods' => array_map(
+                static fn (DonationPaymentMethod $m): array => [
+                    'value' => $m->value,
+                    'label' => trans('admin.donation.paymentMethodOptions.'.$m->value),
+                ],
+                DonationPaymentMethod::cases()
+            ),
+        ];
+    }
+
+    /**
+     * @return array<string, array<int, array{value: string, label: string}>>
+     */
+    private function getFormOptions(): array
+    {
+        return [
+            ...$this->getFilterOptions(),
+            'buddhists' => Buddhist::query()
+                ->orderBy('full_name', 'asc')
+                ->get(['id', 'full_name', 'dharma_name', 'phone', 'email'])
+                ->map(static fn (Buddhist $b): array => [
+                    'value' => (string) $b->id,
+                    'label' => trim($b->full_name.($b->dharma_name ? ' ('.$b->dharma_name.')' : '')),
+                    'name' => (string) $b->full_name,
+                    'phone' => (string) ($b->phone ?? ''),
+                    'email' => (string) ($b->email ?? ''),
+                ])
+                ->all(),
+            'events' => TempleEvent::query()
+                ->where('status', 'published')
+                ->orderBy('id', 'desc')
+                ->get(['id', 'title'])
+                ->map(static fn (TempleEvent $e): array => [
+                    'value' => (string) $e->id,
+                    'label' => (string) $e->title,
+                ])
+                ->all(),
+            'charityActivities' => CharityActivity::query()
+                ->orderBy('id', 'desc')
+                ->get(['id', 'title'])
+                ->map(static fn (CharityActivity $c): array => [
+                    'value' => (string) $c->id,
+                    'label' => (string) $c->title,
+                ])
+                ->all(),
+        ];
+    }
+
     private function ensureDefaultFundExists(): void
     {
         if (DonationFund::query()->count() === 0) {
             DonationFund::create([
-                'id' => 'FUND-TAMBAO',
                 'fund_name' => 'Quỹ Tam Bảo',
                 'description' => 'Quỹ Tam Bảo chung của Chùa Long Khánh',
                 'goal_amount' => 0,
@@ -371,5 +380,38 @@ class DonationController extends Controller
                 'display_order' => 1,
             ]);
         }
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.donation.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

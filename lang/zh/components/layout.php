@@ -44,6 +44,7 @@ return [
         'donationsTitle' => '功德簿',
         'donationsList' => '功德列表',
         'donationsCreate' => '登记功德',
+        'showDonationTitle' => '功德记录: :name',
         'donationFundsTitle' => '慈善基金',
         'donationFundsList' => '基金分类',
         'donationFundsCreate' => '创建基金分类',

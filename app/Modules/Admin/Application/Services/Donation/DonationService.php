@@ -42,6 +42,16 @@ class DonationService
     }
 
     /**
+     * Retrieve aggregated donation statistics.
+     *
+     * @return array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
+    }
+
+    /**
      * Create a new donation record and adjust running fund totals if confirmed.
      */
     public function create(DonationDTO $dto): DonationEntity

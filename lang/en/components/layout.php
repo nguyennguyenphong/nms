@@ -44,6 +44,7 @@ return [
         'donationsTitle' => 'Donations',
         'donationsList' => 'Donation List',
         'donationsCreate' => 'Record Donation',
+        'showDonationTitle' => 'Donation: :name',
         'donationFundsTitle' => 'Charity Funds',
         'donationFundsList' => 'Fund Categories',
         'donationFundsCreate' => 'Create Fund Category',

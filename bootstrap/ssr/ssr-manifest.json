@@ -56,6 +56,48 @@
   "resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts": [
     "/build/assets/components-eBpjEb44.js"
   ],
+  "resources/js/features/admin/donation/components/DonationForm/DonationForm.tsx": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationForm/components/DonationAssociationSection.tsx": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationForm/components/DonationDonorSection.tsx": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationForm/components/DonationTransactionSection.tsx": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationForm/components/index.ts": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationStats.tsx": [
+    "/build/assets/donation-CkuTUH6z.js"
+  ],
+  "resources/js/features/admin/donation/components/DonationTable.tsx": [
+    "/build/assets/donation-CkuTUH6z.js"
+  ],
+  "resources/js/features/admin/donation/constants.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/hooks/index.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/hooks/useDonation.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/hooks/useDonationAdditionalColumns.tsx": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/hooks/useDonationColumns.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/hooks/useDonationForm.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
+  "resources/js/features/admin/donation/utils/donationFormData.ts": [
+    "/build/assets/hooks-CsDNmB2s.js"
+  ],
   "resources/js/features/admin/temple-event-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-KiwXmO7l.js"
   ],
@@ -169,6 +211,18 @@
   ],
   "resources/js/pages/admin/dharma-voice-category/show.tsx": [
     "/build/assets/show-eYsJBQdA.js"
+  ],
+  "resources/js/pages/admin/donation/create.tsx": [
+    "/build/assets/create-BGr9Yju-.js"
+  ],
+  "resources/js/pages/admin/donation/delete.tsx": [
+    "/build/assets/delete-DS6KklUN.js"
+  ],
+  "resources/js/pages/admin/donation/index.tsx": [
+    "/build/assets/donation-CkuTUH6z.js"
+  ],
+  "resources/js/pages/admin/donation/show.tsx": [
+    "/build/assets/show-C6MqLo2H.js"
   ],
   "resources/js/pages/admin/temple-event-category/create.tsx": [
     "/build/assets/create-BaHVPScn.js"
@@ -309,6 +363,9 @@
   ],
   "resources/js/shared/ui/forms/SwitchField.tsx": [
     "/build/assets/SwitchField-Btt-QCN2.js"
+  ],
+  "resources/js/shared/ui/forms/TextAreaField.tsx": [
+    "/build/assets/DonationForm-BdX0SdxA.js"
   ],
   "resources/js/shared/ui/forms/TextField.tsx": [
     "/build/assets/TextField-C8zZjeCH.js"
