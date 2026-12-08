@@ -10,19 +10,17 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-test('TempleNotificationCategoryDTO captures custom slug, parent_id, and icon when provided', function () {
+test('TempleNotificationCategoryDTO captures custom slug and parent_id when provided', function () {
     $dto = TempleNotificationCategoryDTO::forCreate([
         'notification_category_name' => 'Thông báo Khóa tu',
         'slug' => 'thong-bao-khoa-tu',
         'parent_id' => 5,
-        'icon' => 'bi bi-bell',
         'is_active' => true,
     ], 1);
 
     expect($dto->notification_category_name)->toBe('Thông báo Khóa tu');
     expect($dto->slug)->toBe('thong-bao-khoa-tu');
     expect($dto->parent_id)->toBe(5);
-    expect($dto->icon)->toBe('bi bi-bell');
 });
 
 test('TempleNotificationCategoryDTO sets slug to null when omitted or empty', function () {
@@ -36,19 +34,17 @@ test('TempleNotificationCategoryDTO sets slug to null when omitted or empty', fu
     expect($dto->parent_id)->toBeNull();
 });
 
-test('TempleNotificationCategoryDTO captures custom slug, version, parent_id, and icon', function () {
+test('TempleNotificationCategoryDTO captures custom slug, version, and parent_id', function () {
     $dtoWithSlug = TempleNotificationCategoryDTO::forUpdate([
         'notification_category_name' => 'Thông báo Khóa tu Cập nhật',
         'slug' => 'thong-bao-khoa-tu-cap-nhat',
         'parent_id' => 2,
-        'icon' => 'bi bi-megaphone',
         'version' => 3,
         'is_active' => true,
     ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('thong-bao-khoa-tu-cap-nhat');
     expect($dtoWithSlug->parent_id)->toBe(2);
-    expect($dtoWithSlug->icon)->toBe('bi bi-megaphone');
     expect($dtoWithSlug->version)->toBe(3);
 
     $dtoWithoutSlug = TempleNotificationCategoryDTO::forUpdate([

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
@@ -10,72 +12,71 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
     public function __construct(
         public readonly int $id,
         public readonly ?int $parent_id,
+        public readonly ?string $parent_name,
+        public readonly string $slug,
         public readonly string $notification_category_name,
-        public readonly ?string $slug,
-        public readonly ?string $icon,
         public readonly ?string $description,
-        public readonly int $display_order,
-        public readonly int $version,
         public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?string $created_by,
-        public readonly ?string $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $parent_name
+        public readonly int $display_order,
+        public readonly int $depth_level,
+        public readonly int $version,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy,
+        public readonly ?string $updatedBy,
     ) {}
 
-    public static function fromEntity(TempleNotificationCategoryEntity $entity): self
-    {
+    public static function fromEntity(
+        TempleNotificationCategoryEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             parent_id: $entity->getParentId(),
-            notification_category_name: $entity->getNotificationCategoryName(),
+            parent_name: $entity->getParentName(),
             slug: $entity->getSlug(),
-            icon: $entity->getIcon(),
+            notification_category_name: $entity->getNotificationCategoryName(),
             description: $entity->getDescription(),
-            display_order: $entity->getDisplayOrder(),
-            version: $entity->getVersion(),
             is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt(),
-            created_at: $entity->getCreatedAt(),
-            updated_at: $entity->getUpdatedAt(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            parent_name: $entity->getParentName()
+            display_order: $entity->getDisplayOrder(),
+            depth_level: $entity->getDepthLevel(),
+            version: $entity->getVersion(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy ?? $entity->getCreatedName(),
+            updatedBy: $updatedBy ?? $entity->getUpdatedName(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
-            'id' => $this->id,
             'parent_id' => $this->parent_id,
-            'notification_category_name' => $this->notification_category_name,
-            'slug' => $this->slug,
-            'icon' => $this->icon,
-            'description' => $this->description,
-            'display_order' => $this->display_order,
-            'version' => $this->version,
-            'is_active' => $this->is_active,
-            'deleted_at' => $this->deleted_at,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name,
-            'updated_name' => $this->updated_name,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
             'parent_name' => $this->parent_name,
+            'slug' => $this->slug,
+            'notification_category_name' => $this->notification_category_name,
+            'description' => $this->description,
+            'is_active' => $this->is_active,
+            'display_order' => $this->display_order,
+            'depth_level' => $this->depth_level,
+            'version' => $this->version,
+            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
+            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();
