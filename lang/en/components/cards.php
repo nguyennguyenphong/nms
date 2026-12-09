@@ -45,4 +45,10 @@ return [
     'eventScheduleDescription' => 'Provide the schedule and location details for the event, including start and end dates, times, and any other relevant information. This will help attendees plan their participation and ensure they have the necessary information to attend the event successfully.',
     'seoTitle' => 'SEO Optimization',
     'seoDescription' => 'Optimize the event for search engines by providing relevant keywords, meta descriptions, and other SEO-related information. This will help improve the event\'s visibility in search engine results and attract more attendees to the event.',
+    'galleryInformation' => 'Gallery Information',
+    'galleryInformationDescription' => 'Provide gallery details including category, title, slug, event date, location, photographer, and content.',
+    'galleryMedia' => 'Gallery Media Assets',
+    'galleryMediaDescription' => 'Upload thumbnail, banner, up to 50 photos, and up to 2 videos for the gallery.',
+    'galleryConfiguration' => 'Display & Publication Settings',
+    'galleryConfigurationDescription' => 'Configure publication status, featured highlight, and display order.',
 ];

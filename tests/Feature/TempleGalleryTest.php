@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -344,4 +345,70 @@ test('gallery update can remove existing items and upload new ones', function ()
     $currentItems = TempleGalleryItem::where('gallery_id', $gallery->id)->get();
     expect($currentItems->where('media_type', 'image')->count())->toBe(1);
     expect($currentItems->where('media_type', 'video')->count())->toBe(2); // old_video + new_video
+});
+
+test('inertia pages render temple gallery index create show and delete', function () {
+    $gallery = TempleGallery::create([
+        'gallery_category_id' => $this->category->id,
+        'title' => 'Bộ Sưu Tập Inertia',
+        'slug' => 'bo-suu-tap-inertia',
+        'description' => 'Mô tả bộ sưu tập',
+        'status' => 'published',
+        'is_featured' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-gallery.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/index')
+            ->has('galleries.data', 1)
+            ->where('totalGalleries', 1)
+            ->where('totalActive', 1)
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('filters')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/create')
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.detail', $gallery->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/show')
+            ->where('item.id', $gallery->id)
+            ->where('item.title', 'Bộ Sưu Tập Inertia')
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.confirmDelete', $gallery->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/delete')
+            ->where('item.id', $gallery->id)
+            ->where('itemsCount', 0)
+            ->has('urls')
+        );
+});
+
+test('request validation enforces minimum 5 characters for gallery title', function () {
+    $response = $this->post(route('admin.temple-gallery.store'), [
+        'gallery_category_id' => $this->category->id,
+        'title' => 'Abcd',
+        'status' => 'published',
+    ]);
+
+    $response->assertSessionHasErrors('title');
+    $response->assertSessionHas('type', 'error');
 });

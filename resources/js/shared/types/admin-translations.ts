@@ -69,6 +69,12 @@ export interface AdminTranslations {
         eventScheduleDescription: string;
         seoTitle: string;
         seoDescription: string;
+        galleryInformation: string;
+        galleryInformationDescription: string;
+        galleryMedia: string;
+        galleryMediaDescription: string;
+        galleryConfiguration: string;
+        galleryConfigurationDescription: string;
     };
     errors: {
         "401": {
@@ -150,6 +156,13 @@ export interface AdminTranslations {
             contactEmail: string;
             eventCategory: string;
             eventName: string;
+            galleryCategory: string;
+            galleryTitle: string;
+            eventDate: string;
+            photographer: string;
+            publicationStatus: string;
+            galleryPhotos: string;
+            galleryVideos: string;
             eventType: string;
             content: string;
             thumbnail: string;
@@ -194,6 +207,11 @@ export interface AdminTranslations {
             contactEmail: string;
             eventCategory: string;
             eventName: string;
+            galleryCategory: string;
+            galleryTitle: string;
+            eventDate: string;
+            photographer: string;
+            publicationStatus: string;
             eventType: string;
             content: string;
             startDate: string;
@@ -212,6 +230,8 @@ export interface AdminTranslations {
             slug: string;
             thumbnailEvent: string;
             bannerEvent: string;
+            galleryPhotos: string;
+            galleryVideos: string;
             metaTitle: string;
             metaSlug: string;
             metaDescription: string;
@@ -436,6 +456,12 @@ export interface AdminTranslations {
         templeEventCreateDescription: string;
         deleteEventTitle: string;
         deleteEventDescription: string;
+        templeGalleryTitle: string;
+        templeGalleryDescription: string;
+        templeGalleryCreateTitle: string;
+        templeGalleryCreateDescription: string;
+        templeGalleryDeleteTitle: string;
+        templeGalleryDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -446,6 +472,8 @@ export interface AdminTranslations {
             createNewsCategory: string;
             templeEvent: string;
             createTempleEvent: string;
+            templeGallery: string;
+            createTempleGallery: string;
         };
     };
     stats: {
@@ -727,5 +755,45 @@ export interface AdminTranslations {
         deletedCount: string;
         templeNewsCategoryDeleteEmpty: string;
         templeNewsCategoryDeleteNews: string;
+    };
+    templeGallery: {
+        index: string;
+        title: string;
+        category: string;
+        slug: string;
+        eventDate: string;
+        location: string;
+        photographer: string;
+        status: string;
+        statusPublished: string;
+        statusDraft: string;
+        statusArchived: string;
+        isFeatured: string;
+        featuredYes: string;
+        featuredNo: string;
+        displayOrder: string;
+        viewCount: string;
+        photosCount: string;
+        videosCount: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalGalleries: string;
+        publishedCount: string;
+        draftCount: string;
+        deletedCount: string;
+        galleryItemsSummary: string;
+        galleryDeleteEmpty: string;
+        existingPhotos: string;
+        existingVideos: string;
+        markedForRemoval: string;
     };
 }

@@ -45,4 +45,10 @@ return [
     'eventScheduleDescription' => 'Cung cấp lịch trình và chi tiết địa điểm cho sự kiện, bao gồm ngày bắt đầu và kết thúc, thời gian và bất kỳ thông tin liên quan nào khác. Điều này sẽ giúp người tham dự lên kế hoạch tham gia và đảm bảo họ có thông tin cần thiết để tham dự sự kiện thành công.',
     'seoTitle' => 'Tối ưu hóa SEO',
     'seoDescription' => 'Tối ưu hóa cho các công cụ tìm kiếm bằng cách cung cấp các từ khóa liên quan, mô tả meta và các thông tin liên quan đến SEO khác. Điều này sẽ giúp cải thiện khả năng hiển thị của sự kiện trong kết quả tìm kiếm.',
+    'galleryInformation' => 'Thông tin bộ sưu tập',
+    'galleryInformationDescription' => 'Cung cấp thông tin chi tiết về bộ sưu tập, bao gồm danh mục, tiêu đề, đường dẫn tĩnh, ngày diễn ra, địa điểm, nhiếp ảnh gia và nội dung mô tả.',
+    'galleryMedia' => 'Tài nguyên đa phương tiện',
+    'galleryMediaDescription' => 'Tải lên ảnh thumbnail, ảnh banner, tối đa 50 hình ảnh và tối đa 2 video cho bộ sưu tập.',
+    'galleryConfiguration' => 'Cấu hình hiển thị & xuất bản',
+    'galleryConfigurationDescription' => 'Thiết lập trạng thái xuất bản, đánh dấu nổi bật và thứ tự hiển thị của bộ sưu tập.',
 ];

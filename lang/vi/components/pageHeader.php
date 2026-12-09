@@ -27,6 +27,12 @@ return [
     'templeEventCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một sự kiện mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm tên sự kiện, mô tả, ngày, giờ, địa điểm và bất kỳ thông tin liên quan nào khác để đảm bảo sự kiện được tổ chức đúng cách và dễ dàng truy cập cho người tham dự.',
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'templeGalleryTitle' => 'Quản lý thư viện ảnh',
+    'templeGalleryDescription' => 'Quản lý toàn bộ bộ sưu tập hình ảnh và video của tự viện, bao gồm tạo mới, chỉnh sửa, phân loại theo danh mục, cập nhật hình ảnh, video, địa điểm, nhiếp ảnh gia và trạng thái xuất bản.',
+    'templeGalleryCreateTitle' => 'Tạo bộ sưu tập ảnh',
+    'templeGalleryCreateDescription' => 'Điền thông tin bên dưới để tạo một bộ sưu tập ảnh/video mới cho chùa. Cung cấp tiêu đề, danh mục, ảnh đại diện, danh sách ảnh, video và các thông tin liên quan để lưu trữ và hiển thị.',
+    'templeGalleryDeleteTitle' => 'Xóa bộ sưu tập ảnh',
+    'templeGalleryDeleteDescription' => 'Bạn có chắc chắn muốn xóa bộ sưu tập ảnh ":name"? Hành động này sẽ thực hiện xóa mềm bộ sưu tập khỏi danh sách hiển thị. Vui lòng kiểm tra kỹ thông tin trước khi xác nhận.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -38,5 +44,7 @@ return [
         'createNewsCategory' => 'Tạo danh mục tin tức',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'templeGallery' => 'Thư viện ảnh',
+        'createTempleGallery' => 'Tạo bộ sưu tập ảnh',
     ],
 ];

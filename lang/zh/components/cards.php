@@ -45,4 +45,10 @@ return [
     'eventScheduleDescription' => '提供活动的时间表和地点详情，包括开始和结束日期、时间以及其他相关信息。这将帮助参与者规划他们的参与，并确保他们拥有必要的信息以成功参加活动。',
     'seoTitle' => 'SEO优化',
     'seoDescription' => '通过提供相关的关键字、元描述和其他与SEO相关的信息来优化活动的搜索引擎排名。这将有助于提高活动在搜索引擎结果中的可见性，并吸引更多参与者参加活动。',
+    'galleryInformation' => '图库信息',
+    'galleryInformationDescription' => '提供图库详细信息，包括分类、标题、别名、活动日期、地点、摄影师及内容。',
+    'galleryMedia' => '图库媒体资源',
+    'galleryMediaDescription' => '上传缩略图、横幅、最多50张照片和最多2个视频。',
+    'galleryConfiguration' => '显示与发布配置',
+    'galleryConfigurationDescription' => '设置发布状态、推荐标记和显示顺序。',
 ];
