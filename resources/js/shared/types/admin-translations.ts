@@ -548,6 +548,15 @@ export interface AdminTranslations {
         trafficLineChartLabel: string;
         trafficLineChartVisitors: string;
         trafficLineChartPageviews: string;
+        emailSubscriberTitle: string;
+        emailSubscriberDescription: string;
+        subscriberNewInPeriod: string;
+        subscriberUnsubscribedInPeriod: string;
+        subscriberAverage: string;
+        subscriberActiveTotal: string;
+        subscriberLineChartLabel: string;
+        subscriberLineChartSubscribed: string;
+        subscriberLineChartUnsubscribed: string;
     };
     templeEvent: {
         index: string;
@@ -667,32 +676,6 @@ export interface AdminTranslations {
         templeEventCategoryDeleteEmpty: string;
         templeEventCategoryDeleteEvents: string;
     };
-    templeNewsCategory: {
-        index: string;
-        templeNewsCategoryName: string;
-        slug: string;
-        displayOrder: string;
-        active: string;
-        statusActive: string;
-        statusHidden: string;
-        createdAt: string;
-        createdBy: string;
-        updatedAt: string;
-        updatedBy: string;
-        actions: string;
-        noRecordsFound: string;
-        emptyDescription: string;
-        search: string;
-        placeholderSearch: string;
-        perPage: string;
-        countLabel: string;
-        totalCategories: string;
-        activeCount: string;
-        hiddenCount: string;
-        deletedCount: string;
-        templeNewsCategoryDeleteEmpty: string;
-        templeNewsCategoryDeleteNews: string;
-    };
     dharmaVoiceCategory: {
         index: string;
         dharmaVoiceCategoryName: string;
@@ -718,5 +701,31 @@ export interface AdminTranslations {
         deletedCount: string;
         dharmaVoiceCategoryDeleteEmpty: string;
         dharmaVoiceCategoryDeleteVoices: string;
+    };
+    templeNewsCategory: {
+        index: string;
+        templeNewsCategoryName: string;
+        slug: string;
+        displayOrder: string;
+        active: string;
+        statusActive: string;
+        statusHidden: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCategories: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        templeNewsCategoryDeleteEmpty: string;
+        templeNewsCategoryDeleteNews: string;
     };
 }

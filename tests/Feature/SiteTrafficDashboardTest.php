@@ -39,13 +39,15 @@ test('public visit tracking records unique visitors and pageviews while ignoring
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/dashboard/index')
-            ->where('siteTrafficData.summary.online_now', 2)
-            ->where('siteTrafficData.summary.today_visitors', 2)
-            ->where('siteTrafficData.summary.today_pageviews', 3)
-            ->has('siteTrafficData.chart.7d.categories', 7)
-            ->has('siteTrafficData.chart.30d.categories', 30)
-            ->has('siteTrafficData.chart.90d.categories', 90)
-            ->has('siteTrafficData.chart.1y.categories', 12)
+            ->loadDeferredProps('charts', fn (Assert $reload) => $reload
+                ->where('siteTrafficData.summary.online_now', 2)
+                ->where('siteTrafficData.summary.today_visitors', 2)
+                ->where('siteTrafficData.summary.today_pageviews', 3)
+                ->has('siteTrafficData.chart.7d.categories', 7)
+                ->has('siteTrafficData.chart.30d.categories', 30)
+                ->has('siteTrafficData.chart.90d.categories', 90)
+                ->has('siteTrafficData.chart.1y.categories', 12)
+            )
         );
 
     $todayStat->refresh();

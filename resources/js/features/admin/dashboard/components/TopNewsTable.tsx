@@ -67,7 +67,7 @@ function createColumns(
             accessor: "status",
             title: t("dashboard.newsStatus"),
             render: (item) => {
-                const status = getStatus(item.status, (key: string) => key);
+                const status = getStatus(item.status, t);
 
                 return (
                     <Badge color={status.color} variant="light" radius="xl">

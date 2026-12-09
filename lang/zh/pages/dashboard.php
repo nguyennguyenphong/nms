@@ -52,4 +52,13 @@ return [
     'trafficLineChartLabel' => '网站访客与页面浏览量随时间变化的折线图',
     'trafficLineChartVisitors' => '独立访客',
     'trafficLineChartPageviews' => '页面浏览量',
+    'emailSubscriberTitle' => '邮件订阅用户',
+    'emailSubscriberDescription' => '追踪邮件简报的新增订阅与退订数量变化',
+    'subscriberNewInPeriod' => '本期新增订阅',
+    'subscriberUnsubscribedInPeriod' => '本期退订',
+    'subscriberAverage' => '平均订阅量',
+    'subscriberActiveTotal' => '活跃 / 总计',
+    'subscriberLineChartLabel' => '展示邮件订阅与退订数量随时间变化的折线图',
+    'subscriberLineChartSubscribed' => '新增订阅',
+    'subscriberLineChartUnsubscribed' => '退订',
 ];

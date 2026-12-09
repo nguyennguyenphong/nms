@@ -52,4 +52,13 @@ return [
     'trafficLineChartLabel' => 'Biểu đồ đường thể hiện lưu lượng truy cập website theo thời gian',
     'trafficLineChartVisitors' => 'Khách truy cập (Unique)',
     'trafficLineChartPageviews' => 'Lượt xem trang (Pageviews)',
+    'emailSubscriberTitle' => 'Đăng ký nhận tin qua Email',
+    'emailSubscriberDescription' => 'Theo dõi số lượng người dùng đăng ký và hủy nhận bản tin email theo thời gian',
+    'subscriberNewInPeriod' => 'Đăng ký mới trong kỳ',
+    'subscriberUnsubscribedInPeriod' => 'Hủy đăng ký trong kỳ',
+    'subscriberAverage' => 'Đăng ký trung bình',
+    'subscriberActiveTotal' => 'Đang hoạt động / Tổng',
+    'subscriberLineChartLabel' => 'Biểu đồ đường thể hiện số lượng người dùng đăng ký và hủy nhận tin email theo thời gian',
+    'subscriberLineChartSubscribed' => 'Đăng ký mới',
+    'subscriberLineChartUnsubscribed' => 'Hủy đăng ký',
 ];

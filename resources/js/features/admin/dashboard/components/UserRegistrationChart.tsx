@@ -1,37 +1,23 @@
-import {
-    Group,
-    Skeleton,
-    SimpleGrid,
-    Stack,
-    ThemeIcon,
-} from '@mantine/core';
-import { Icon } from '@/shared/ui/icons/Icon';
-import { lazy, Suspense, useState } from 'react';
+import { SimpleGrid, Stack } from '@mantine/core';
+import { lazy, useMemo, useState } from 'react';
 
+import DashboardChartCard from '@/features/admin/dashboard/components/DashboardChartCard';
 import type {
-    RegistrationPeriod,
+    ChartPeriod,
     RegistrationPeriodData,
     RegistrationSummary,
 } from '@/features/admin/dashboard/types';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import AppButton from '@/shared/ui/actions/AppButton';
 import { useTranslation } from '@/shared/i18n';
-import AppTitle from '@/shared/ui/typography/AppTitle';
 import { AppText } from '@/shared/ui/typography/AppText';
 
-const RegistrationLineChart = lazy(() => import('@/features/admin/dashboard/components/RegistrationLineChart'));
+const DashboardLineChart = lazy(
+    () => import('@/features/admin/dashboard/components/DashboardLineChart'),
+);
 
 interface UserRegistrationChartProps {
-    chart: Record<RegistrationPeriod, RegistrationPeriodData>;
+    chart: Record<ChartPeriod, RegistrationPeriodData>;
     summary: RegistrationSummary;
 }
-
-const periods: Array<{ value: RegistrationPeriod; label: string }> = [
-    { value: '7d', label: 'dashboard.last7Days' },
-    { value: '30d', label: 'dashboard.last30Days' },
-    { value: '90d', label: 'dashboard.last90Days' },
-    { value: '1y', label: 'dashboard.last1Year' },
-];
 
 const countFormat = new Intl.NumberFormat('vi-VN');
 const averageFormat = new Intl.NumberFormat('vi-VN', {
@@ -43,82 +29,90 @@ export default function UserRegistrationChart({
     summary,
 }: UserRegistrationChartProps) {
     const { t } = useTranslation();
-    const [period, setPeriod] = useState<RegistrationPeriod>('7d');
+    const [period, setPeriod] = useState<ChartPeriod>('7d');
     const data = chart[period];
-    const averageUnit = period === '1y'
-    ? t('dashboard.perMonth')
-    : t('dashboard.perDay');
+    const averageUnit =
+        period === '1y' ? t('dashboard.perMonth') : t('dashboard.perDay');
+
+    const chartData = useMemo(
+        () =>
+            data.categories.map((category, index) => ({
+                category,
+                users: data.users[index] ?? 0,
+                buddhists: data.buddhists[index] ?? 0,
+            })),
+        [data],
+    );
+
+    const series = useMemo(
+        () => [
+            {
+                name: 'users',
+                label: t('dashboard.registrationLineChartUsers'),
+                color: 'blue.6',
+            },
+            {
+                name: 'buddhists',
+                label: t('dashboard.registrationLineChartBuddhists'),
+                color: 'green.6',
+                strokeDasharray: '6 4',
+            },
+        ],
+        [t],
+    );
+
+    const bottomSummary = (
+        <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
+            <Stack gap={2} className="text-center">
+                <AppText size="xs" c="dimmed">
+                    {t('dashboard.accountNewRegistration')}
+                </AppText>
+                <AppText fw={700} c="blue">
+                    {countFormat.format(data.total_users)}
+                </AppText>
+            </Stack>
+            <Stack gap={2} className="text-center">
+                <AppText size="xs" c="dimmed">
+                    {t('dashboard.accountNewBuddhists')}
+                </AppText>
+                <AppText fw={700} c="green">
+                    {countFormat.format(data.total_buddhists)}
+                </AppText>
+            </Stack>
+            <Stack gap={2} className="text-center">
+                <AppText size="xs" c="dimmed">
+                    {t('dashboard.accountAverageRegistration')}
+                </AppText>
+                <AppText fw={700}>
+                    {averageFormat.format(data.avg)} {averageUnit}
+                </AppText>
+            </Stack>
+            <Stack gap={2} className="text-center">
+                <AppText size="xs" c="dimmed">
+                    {t('dashboard.accountActiveRate')}
+                </AppText>
+                <AppText fw={700} c="cyan">
+                    {averageFormat.format(summary.active_rate)}%
+                </AppText>
+            </Stack>
+        </SimpleGrid>
+    );
 
     return (
-        <SectionCard padding="xs">
-            <Group
-                justify="space-between"
-                align="center"
-                gap="md"
-                p="sm"
-                className="border-b border-slate-100"
-            >
-                <div className="flex min-w-0 items-center gap-3">
-                    <ThemeIcon size={42} radius="md" color="blue" variant="light">
-                        <Icon name="users" size={21} />
-                    </ThemeIcon>
-                    <div className="min-w-0">
-                        <AppTitle order={4}>{t('dashboard.userRegistrationTitle')}</AppTitle>
-                        <AppText size="sm" c="dimmed">
-                            {t('dashboard.userRegistrationDescription')}
-                        </AppText>
-                    </div>
-                </div>
-
-                <Group gap={4} role="group" aria-label={t('dashboard.userRegistrationTitle')}>
-                    {periods.map((option) => (
-                        <AppButton
-                            key={option.value}
-                            size="xs"
-                            variant={period === option.value ? 'light' : 'subtle'}
-                            aria-pressed={period === option.value}
-                            onClick={() => setPeriod(option.value)}
-                        >
-                            {t(option.label)}
-                        </AppButton>
-                    ))}
-                </Group>
-            </Group>
-
-            <Stack gap="md" p="md">
-                <div className="w-full min-w-0">
-                    <Suspense fallback={<Skeleton h={280} />}>
-                        <RegistrationLineChart data={data} />
-                    </Suspense>
-                </div>
-
-                <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
-                    <Stack gap={2} className="text-center">
-                        <AppText size="xs" c="dimmed">{t("dashboard.accountNewRegistration")}</AppText>
-                        <AppText fw={700} c="blue">
-                            {countFormat.format(data.total_users)}
-                        </AppText>
-                    </Stack>
-                    <Stack gap={2} className="text-center">
-                        <AppText size="xs" c="dimmed">{t("dashboard.accountNewBuddhists")}</AppText>
-                        <AppText fw={700} c="green">
-                            {countFormat.format(data.total_buddhists)}
-                        </AppText>
-                    </Stack>
-                    <Stack gap={2} className="text-center">
-                        <AppText size="xs" c="dimmed">{t("dashboard.accountAverageRegistration")}</AppText>
-                        <AppText fw={700}>
-                            {averageFormat.format(data.avg)} {averageUnit}
-                        </AppText>
-                    </Stack>
-                    <Stack gap={2} className="text-center">
-                        <AppText size="xs" c="dimmed">{t("dashboard.accountActiveRate")}</AppText>
-                        <AppText fw={700} c="cyan">
-                            {averageFormat.format(summary.active_rate)}%
-                        </AppText>
-                    </Stack>
-                </SimpleGrid>
-            </Stack>
-        </SectionCard>
+        <DashboardChartCard
+            icon="users"
+            iconColor="blue"
+            title={t('dashboard.userRegistrationTitle')}
+            description={t('dashboard.userRegistrationDescription')}
+            period={period}
+            onPeriodChange={setPeriod}
+            bottomSummary={bottomSummary}
+        >
+            <DashboardLineChart
+                ariaLabel={t('dashboard.registrationLineChartLabel')}
+                data={chartData}
+                series={series}
+            />
+        </DashboardChartCard>
     );
 }

@@ -1,3 +1,5 @@
+export type ChartPeriod = '7d' | '30d' | '90d' | '1y';
+
 export interface NewsItem {
     id: number;
     title: string;
@@ -41,13 +43,8 @@ export interface ActivityItem {
 
 export interface RegistrationSummary {
     total_users: number;
-    this_week: number;
-    this_month: number;
     active_rate: number;
-    verified_rate: number;
 }
-
-export type RegistrationPeriod = '7d' | '30d' | '90d' | '1y';
 
 export interface RegistrationPeriodData {
     categories: string[];
@@ -57,14 +54,6 @@ export interface RegistrationPeriodData {
     total_buddhists: number;
     avg: number;
 }
-
-export interface QuickAction {
-    key: 'history' | 'abbot' | 'event' | 'news' | 'scripture' | 'user';
-    label: string;
-    href: string;
-}
-
-export type TrafficPeriod = '7d' | '30d' | '90d' | '1y';
 
 export interface TrafficPeriodData {
     categories: string[];
@@ -84,19 +73,41 @@ export interface TrafficSummary {
 }
 
 export interface SiteTrafficData {
-    chart: Record<TrafficPeriod, TrafficPeriodData>;
+    chart: Record<ChartPeriod, TrafficPeriodData>;
     summary: TrafficSummary;
+}
+
+export interface SubscriberPeriodData {
+    categories: string[];
+    subscribed: number[];
+    unsubscribed: number[];
+    total_subscribed: number;
+    total_unsubscribed: number;
+    avg: number;
+}
+
+export interface SubscriberSummary {
+    total: number;
+    active: number;
+    pending: number;
+    unsubscribed: number;
+    active_rate: number;
+}
+
+export interface EmailSubscriberData {
+    chart: Record<ChartPeriod, SubscriberPeriodData>;
+    summary: SubscriberSummary;
 }
 
 export interface DashboardProps {
     dashboard: DashboardData;
-    topNews: NewsItem[];
-    recentActivities: ActivityItem[];
     activityLogUrl: string;
-    quickActions: QuickAction[];
-    userRegistrationData: {
-        chart: Record<RegistrationPeriod, RegistrationPeriodData>;
+    topNews?: NewsItem[];
+    recentActivities?: ActivityItem[];
+    userRegistrationData?: {
+        chart: Record<ChartPeriod, RegistrationPeriodData>;
         summary: RegistrationSummary;
     };
-    siteTrafficData: SiteTrafficData;
+    emailSubscriberData?: EmailSubscriberData;
+    siteTrafficData?: SiteTrafficData;
 }

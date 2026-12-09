@@ -52,4 +52,13 @@ return [
     'trafficLineChartLabel' => 'Line chart displaying website visitors and pageviews over time',
     'trafficLineChartVisitors' => 'Unique visitors',
     'trafficLineChartPageviews' => 'Pageviews',
+    'emailSubscriberTitle' => 'Email Newsletter Subscribers',
+    'emailSubscriberDescription' => 'Track email newsletter subscriptions and unsubscriptions over time',
+    'subscriberNewInPeriod' => 'New subscribers in period',
+    'subscriberUnsubscribedInPeriod' => 'Unsubscribed in period',
+    'subscriberAverage' => 'Average subscriptions',
+    'subscriberActiveTotal' => 'Active / Total',
+    'subscriberLineChartLabel' => 'Line chart showing email newsletter subscriptions and unsubscriptions over time',
+    'subscriberLineChartSubscribed' => 'New subscribers',
+    'subscriberLineChartUnsubscribed' => 'Unsubscribed',
 ];
