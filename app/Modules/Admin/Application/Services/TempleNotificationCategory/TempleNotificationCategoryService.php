@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleNotificationCategory;
 
 use App\Models\TempleNotificationCampaign;
@@ -9,70 +11,53 @@ use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCategory\TempleNotificationCategoryDTO;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TempleNotificationCategoryService
 {
+    public const STATS_CACHE_KEY = 'temple_notification_category_stats';
+
     public function __construct(
-        protected TempleNotificationCategoryRepositoryInterface $repository
+        protected TempleNotificationCategoryRepositoryInterface $repository,
     ) {}
 
-    /** @return TempleNotificationCategoryEntity[] */
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
+     * @return list<TempleNotificationCategoryEntity>
+     */
     public function getAll(bool $onlyActive = false): array
     {
         return $this->repository->getAll($onlyActive);
     }
 
+    /**
+     * @return list<TempleNotificationCategoryEntity>
+     */
     public function getActive(): array
     {
         return $this->repository->getActive();
     }
 
-    /** @return TempleNotificationCategoryEntity[] */
-    public function getAvailableParents(?int $excludeId = null): array
-    {
-        return $this->repository->getAvailableParents($excludeId);
-    }
-
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
-    }
-
-    public function create(TempleNotificationCategoryDTO $dto): TempleNotificationCategoryEntity
-    {
-        return DB::transaction(function () use ($dto) {
-            $this->validateParentDepth($dto->parent_id);
-
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            }
-
-            $id = ! empty($dto->id) ? $dto->id : null;
-            $modelInstance = new TempleNotificationCategoryModel;
-            $slug = ! empty($dto->slug)
-                ? Str::slug($dto->slug)
-                : generateSlug($modelInstance, $dto->notification_category_name);
-
-            $entity = TempleNotificationCategoryEntity::create(
-                parent_id: $dto->parent_id,
-                notification_category_name: $dto->notification_category_name,
-                slug: $slug,
-                icon: $dto->icon,
-                description: $dto->description,
-                display_order: $displayOrder,
-                is_active: $dto->is_active,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
-            );
-
-            return $this->repository->create($entity);
-        });
     }
 
     public function findById(int $id): TempleNotificationCategoryEntity
@@ -80,240 +65,241 @@ class TempleNotificationCategoryService
         return $this->repository->findById($id);
     }
 
-    public function update(TempleNotificationCategoryDTO $dto): UpdateResult
+    public function create(TempleNotificationCategoryDTO $dto): TempleNotificationCategoryEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findById($dto->id);
+        return DB::transaction(function () use ($dto): TempleNotificationCategoryEntity {
+            $this->validateParentDepth($dto->parent_id);
 
-            if (! $existingEntity) {
-                throw new NotFoundException('Temple notification category record not found.');
-            }
+            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
+                ? $dto->display_order
+                : ($this->repository->getMaxDisplayOrder() + 1);
 
-            if ($dto->parent_id !== null) {
-                if ($dto->parent_id === $existingEntity->getId()) {
-                    throw new BusinessException('Không thể chọn chính danh mục này làm danh mục cha.');
-                }
+            $modelInstance = new TempleNotificationCategoryModel;
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->notification_category_name;
+            $slug = generateSlug($modelInstance, $slugSource);
 
-                if ($existingEntity->getId() && $this->isDescendantOf($dto->parent_id, $existingEntity->getId())) {
-                    throw new BusinessException('Không thể chọn danh mục con làm danh mục cha.');
-                }
-
-                $this->validateSubtreeDepth($existingEntity->getId(), $dto->parent_id);
-            }
-
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $existingEntity->getDisplayOrder();
-            }
-
-            $nameChanged = trim($existingEntity->getNotificationCategoryName()) !== trim($dto->notification_category_name);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingEntity->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNotificationCategoryModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->notification_category_name);
-                } else {
-                    $slug = Str::slug($dto->notification_category_name);
-                }
-            } else {
-                $slug = $existingEntity->getSlug();
-            }
-
-            if (! $this->hasChanges($existingEntity, $dto, $displayOrder, $slug)) {
-                return new UpdateResult($existingEntity, false);
-            }
-
-            $entity = TempleNotificationCategoryEntity::update(
-                id: $existingEntity->getId(),
+            $entity = TempleNotificationCategoryEntity::create(
                 parent_id: $dto->parent_id,
                 notification_category_name: $dto->notification_category_name,
                 slug: $slug,
-                icon: $dto->icon,
                 description: $dto->description,
                 display_order: $displayOrder,
-                version: $dto->version,
                 is_active: $dto->is_active,
-                updated_by: $dto->updated_by
+                created_by: $dto->created_by,
+                updated_by: $dto->updated_by,
+                depth_level: $this->calculateDepthLevel($dto->parent_id),
             );
 
-            $updated = $this->repository->update($entity);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
 
-            return new UpdateResult($updated, true);
+            return $created;
         });
     }
 
-    /**
-     * Soft delete a category's campaigns and detach its child categories before deletion.
-     */
+    public function update(TempleNotificationCategoryDTO $dto): UpdateResult
+    {
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existing = $this->repository->findById((int) $dto->id);
+            $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
+
+            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
+                ? $dto->display_order
+                : $existing->getDisplayOrder();
+
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
+
+            if (! $this->hasChanges($existing, $dto, $slug, $displayOrder)) {
+                return new UpdateResult($existing, false);
+            }
+
+            $existing->applyUpdate(
+                parent_id: $dto->parent_id,
+                notification_category_name: $dto->notification_category_name,
+                description: $dto->description,
+                is_active: $dto->is_active,
+                display_order: $displayOrder,
+                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                slug: $slug,
+                updated_by: $dto->updated_by,
+                version: $dto->version,
+            );
+
+            $saved = $this->repository->update($existing);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return new UpdateResult($saved, true);
+        });
+    }
+
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
+            if ($entity->getId()) {
+                TempleNotificationCampaign::query()
+                    ->where('notification_category_id', $entity->getId())
+                    ->delete();
 
-            if (! $entity) {
-                throw new NotFoundException('Temple notification category not found.');
+                TempleNotificationCategoryModel::query()
+                    ->where('parent_id', $entity->getId())
+                    ->update([
+                        'parent_id' => null,
+                        'version' => DB::raw('version + 1'),
+                    ]);
             }
 
-            TempleNotificationCampaign::query()
-                ->where('notification_category_id', $entity->getId())
-                ->get()
-                ->each(fn (TempleNotificationCampaign $campaign) => $campaign->delete());
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
 
-            TempleNotificationCategoryModel::query()
-                ->where('parent_id', $entity->getId())
-                ->get()
-                ->each(function (TempleNotificationCategoryModel $child): void {
-                    $child->parent_id = null;
-                    $child->version = (int) $child->version + 1;
-                    $child->updated_by = Auth::id();
-                    $child->save();
-                });
-
-            return $this->repository->delete($id);
+            return $deleted;
         });
     }
 
     /**
-     * Determine whether any persisted field has changed.
+     * @return list<TempleNotificationCategoryEntity>
      */
-    private function hasChanges(
-        TempleNotificationCategoryEntity $entity,
-        TempleNotificationCategoryDTO $dto,
-        int $displayOrder,
-        ?string $slug
-    ): bool {
-        return trim($entity->getNotificationCategoryName()) !== trim($dto->notification_category_name)
-            || trim((string) $entity->getSlug()) !== trim((string) $slug)
-            || $entity->getParentId() !== $dto->parent_id
-            || trim((string) $entity->getIcon()) !== trim((string) $dto->icon)
-            || trim((string) $entity->getDescription()) !== trim((string) $dto->description)
-            || $entity->getIsActive() !== $dto->is_active
-            || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
+    public function getAvailableParents(?int $excludeId = null): array
+    {
+        return $this->repository->getAvailableParents($excludeId);
     }
 
-    public function getTotalTempleNotificationCategory(): int
+    /**
+     * @return list<TempleNotificationCategoryEntity>
+     */
+    public function getChildCategories(int $parentId): array
     {
-        return $this->repository->getTotalTempleNotificationCategory();
+        return $this->repository->getChildCategories($parentId);
     }
 
-    public function getActiveTempleNotificationCategory(): int
+    /**
+     * @return list<array{id: int, title: string}>
+     */
+    public function getAssociatedCampaigns(int $categoryId): array
     {
-        return $this->repository->getActiveTempleNotificationCategory();
+        return $this->repository->getAssociatedCampaigns($categoryId);
     }
 
-    public function getInActiveTempleNotificationCategory(): int
+    public function calculateDepthLevel(?int $parentId): int
     {
-        return $this->repository->getInActiveTempleNotificationCategory();
-    }
+        if (empty($parentId)) {
+            return 1;
+        }
 
-    public function getHiddenTempleNotificationCategory(): int
-    {
-        return $this->repository->getHiddenTempleNotificationCategory();
-    }
-
-    public function getTotalCategories(): int
-    {
-        return $this->getTotalTempleNotificationCategory();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->repository->getTotalDeletedData();
-    }
-
-    public function getTotalHiddenData(): int
-    {
-        return $this->getHiddenTempleNotificationCategory();
-    }
-
-    private function calculateDepthLevel(?int $parentId): int
-    {
-        $depth = 0;
+        $depth = 1;
         $visited = [];
+        $currentId = $parentId;
 
-        while ($parentId !== null) {
-            if (in_array($parentId, $visited, true)) {
-                throw new BusinessException('Cấu trúc phân cấp danh mục không hợp lệ.');
+        while ($currentId && ! in_array($currentId, $visited, true)) {
+            $visited[] = $currentId;
+            $parent = TempleNotificationCategoryModel::query()->find($currentId);
+            if (! $parent) {
+                break;
             }
-
-            $visited[] = $parentId;
-            $parent = TempleNotificationCategoryModel::query()->find($parentId);
-
-            if ($parent === null) {
-                throw new BusinessException('Danh mục cha được chọn không tồn tại.');
-            }
-
             $depth++;
-            $parentId = $parent->parent_id;
+            $currentId = $parent->parent_id ? (int) $parent->parent_id : null;
         }
 
         return $depth;
     }
 
-    private function validateParentDepth(?int $parentId): void
+    private function validateParentForUpdate(int $categoryId, ?int $parentId): void
     {
-        if ($parentId !== null && $this->calculateDepthLevel($parentId) >= 3) {
+        if ($parentId === null) {
+            return;
+        }
+
+        if ($parentId === $categoryId) {
+            throw new BusinessException('Không thể chọn chính danh mục này làm danh mục cha.');
+        }
+
+        if ($this->isDescendantOf($parentId, $categoryId)) {
+            throw new BusinessException('Không thể chọn danh mục con làm danh mục cha.');
+        }
+
+        $this->validateSubtreeDepth($categoryId, $parentId);
+    }
+
+    private function resolveSlugForUpdate(
+        TempleNotificationCategoryEntity $existing,
+        TempleNotificationCategoryDTO $dto,
+    ): string {
+        $modelInstance = TempleNotificationCategoryModel::query()->where('id', $dto->id)->first()
+            ?? new TempleNotificationCategoryModel;
+        $nameChanged = trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return generateSlug($modelInstance, (string) $dto->slug);
+        }
+
+        if ($nameChanged || empty($dto->slug)) {
+            return generateSlug($modelInstance, $dto->notification_category_name);
+        }
+
+        return $existing->getSlug();
+    }
+
+    protected function validateParentDepth(?int $parentId): void
+    {
+        if (empty($parentId)) {
+            return;
+        }
+
+        if ($this->calculateDepthLevel($parentId) > 3) {
             throw new BusinessException('Danh mục cha đã đạt cấp thứ 3. Hệ thống chỉ cho phép tối đa 3 cấp danh mục.');
         }
     }
 
-    private function validateSubtreeDepth(?int $categoryId, ?int $parentId): void
+    protected function validateSubtreeDepth(?int $categoryId, ?int $parentId): void
     {
-        $parentDepth = $parentId !== null ? $this->calculateDepthLevel($parentId) : 0;
-        $subtreeHeight = $categoryId !== null ? $this->getSubtreeHeight($categoryId) : 1;
+        $parentDepth = $parentId ? ($this->calculateDepthLevel($parentId) - 1) : 0;
+        $maxSubtreeDepth = $categoryId ? $this->getSubtreeHeight($categoryId) : 1;
 
-        if ($parentDepth + $subtreeHeight > 3) {
+        if (($parentDepth + $maxSubtreeDepth) > 3) {
             throw new BusinessException('Cấu trúc phân cấp vượt quá giới hạn tối đa 3 cấp.');
         }
     }
 
-    private function getSubtreeHeight(int $categoryId, array $visited = []): int
+    protected function getSubtreeHeight(int $categoryId): int
     {
-        if (in_array($categoryId, $visited, true)) {
-            return 0;
-        }
-
-        $visited[] = $categoryId;
-        $childIds = TempleNotificationCategoryModel::query()
-            ->where('parent_id', $categoryId)
-            ->pluck('id');
-
-        if ($childIds->isEmpty()) {
+        $children = TempleNotificationCategoryModel::query()->where('parent_id', $categoryId)->get();
+        if ($children->isEmpty()) {
             return 1;
         }
 
-        $maximumChildHeight = 0;
-        foreach ($childIds as $childId) {
-            $maximumChildHeight = max(
-                $maximumChildHeight,
-                $this->getSubtreeHeight((int) $childId, $visited)
-            );
+        $maxChildHeight = 0;
+        foreach ($children as $child) {
+            $maxChildHeight = max($maxChildHeight, $this->getSubtreeHeight((int) $child->id));
         }
 
-        return 1 + $maximumChildHeight;
+        return 1 + $maxChildHeight;
     }
 
-    private function isDescendantOf(int $candidateId, int $ancestorId): bool
+    protected function isDescendantOf(int $candidateId, int $ancestorId): bool
     {
-        $visited = [];
-        $candidate = TempleNotificationCategoryModel::query()->find($candidateId);
-
-        while ($candidate !== null && $candidate->parent_id !== null) {
-            if ((int) $candidate->parent_id === $ancestorId) {
+        $current = TempleNotificationCategoryModel::query()->find($candidateId);
+        while ($current && $current->parent_id) {
+            if ((int) $current->parent_id === $ancestorId) {
                 return true;
             }
-
-            if (in_array((int) $candidate->parent_id, $visited, true)) {
-                return false;
-            }
-
-            $visited[] = (int) $candidate->parent_id;
-            $candidate = TempleNotificationCategoryModel::query()->find($candidate->parent_id);
+            $current = TempleNotificationCategoryModel::query()->find($current->parent_id);
         }
 
         return false;
+    }
+
+    protected function hasChanges(
+        TempleNotificationCategoryEntity $existing,
+        TempleNotificationCategoryDTO $dto,
+        string $newSlug,
+        int $displayOrder,
+    ): bool {
+        return $existing->getParentId() !== $dto->parent_id
+            || trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name)
+            || $existing->getSlug() !== $newSlug
+            || (string) $existing->getDescription() !== (string) $dto->description
+            || $existing->getIsActive() !== $dto->is_active
+            || $existing->getDisplayOrder() !== $displayOrder;
     }
 }

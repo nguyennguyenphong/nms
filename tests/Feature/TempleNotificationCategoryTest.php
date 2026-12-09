@@ -5,6 +5,7 @@ use App\Models\TempleNotificationCategory;
 use App\Models\TempleNotificationTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -164,4 +165,110 @@ test('delete soft deletes category campaigns and detaches child categories', fun
     expect($childCategory->parent_id)->toBeNull()
         ->and($childCategory->version)->toBe(2)
         ->and($childCategory->trashed())->toBeFalse();
+});
+
+test('inertia pages render temple notification category index create show and delete', function () {
+    $parent = TempleNotificationCategory::create([
+        'slug' => 'thong-bao-cha-inertia',
+        'notification_category_name' => 'Thông Báo Cha Inertia',
+        'description' => 'Mô tả danh mục thông báo cha',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    TempleNotificationCategory::create([
+        'slug' => 'thong-bao-con-inertia',
+        'notification_category_name' => 'Thông Báo Con Inertia',
+        'parent_id' => $parent->id,
+        'is_active' => true,
+        'display_order' => 2,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-notification-category.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-notification-category/index')
+            ->has('categories.data', 2)
+            ->where('totalCategories', 2)
+            ->where('totalActive', 2)
+            ->has('filters')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-notification-category.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-notification-category/create')
+            ->has('parentCategories', 2)
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-notification-category.detail', $parent->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-notification-category/show')
+            ->where('item.id', $parent->id)
+            ->where('item.notification_category_name', 'Thông Báo Cha Inertia')
+            ->has('parentCategories')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-notification-category.confirmDelete', $parent->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-notification-category/delete')
+            ->where('item.id', $parent->id)
+            ->has('children', 1)
+            ->has('campaigns')
+            ->has('urls')
+        );
+});
+
+test('request validation enforces minimum 5 characters for notification_category_name', function () {
+    $response = $this->post(route('admin.temple-notification-category.store'), [
+        'notification_category_name' => 'Abcd',
+        'is_active' => true,
+        'display_order' => 1,
+    ]);
+
+    $response->assertSessionHasErrors('notification_category_name');
+    $response->assertSessionHas('type', 'error');
+});
+
+test('controller attaches parent_id field error when hierarchy depth exceeds three levels', function () {
+    $root = TempleNotificationCategory::create([
+        'slug' => 'root-depth-test',
+        'notification_category_name' => 'Danh mục gốc cấp 1',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+    $level2 = TempleNotificationCategory::create([
+        'parent_id' => $root->id,
+        'slug' => 'level-2-depth-test',
+        'notification_category_name' => 'Danh mục cấp 2',
+        'is_active' => true,
+        'display_order' => 2,
+        'version' => 1,
+    ]);
+    $level3 = TempleNotificationCategory::create([
+        'parent_id' => $level2->id,
+        'slug' => 'level-3-depth-test',
+        'notification_category_name' => 'Danh mục cấp 3',
+        'is_active' => true,
+        'display_order' => 3,
+        'version' => 1,
+    ]);
+
+    $response = $this->post(route('admin.temple-notification-category.store'), [
+        'notification_category_name' => 'Danh mục vượt quá 3 cấp',
+        'parent_id' => $level3->id,
+        'is_active' => true,
+        'display_order' => 4,
+    ]);
+
+    $response->assertSessionHasErrors('parent_id');
+    $response->assertSessionHas('type', 'error');
 });

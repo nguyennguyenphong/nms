@@ -33,6 +33,8 @@ return [
     'dharmaVoiceCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục pháp âm cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
     'templeNewsCategoryFormTitle' => 'Biểu mẫu danh mục tin tức',
     'templeNewsCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục tin tức cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
+    'templeNotificationCategoryFormTitle' => 'Biểu mẫu danh mục thông báo',
+    'templeNotificationCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục thông báo cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
     'configurationTempleEvent' => 'Cấu hình sự kiện',
     'configurationTempleEventDescription' => 'Cấu hình các thiết lập sự kiện, bao gồm yêu cầu phê duyệt, thiết lập đăng ký, hiển thị và các tùy chọn khác để đảm bảo sự kiện được quản lý đúng cách và dễ dàng truy cập cho đối tượng mục tiêu.',
     'contactTempleEvent' => 'Thông tin liên hệ sự kiện',

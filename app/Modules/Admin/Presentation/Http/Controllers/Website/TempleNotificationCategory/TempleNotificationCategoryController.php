@@ -1,281 +1,292 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCategory;
 
 use App\Http\Controllers\Controller;
-use App\Models\TempleNotificationCampaign;
-use App\Models\TempleNotificationCategory;
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryService;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\CreateTempleNotificationCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\DeleteTempleNotificationCategoryUseCase;
-use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\GetAllTempleNotificationCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\GetTempleNotificationCategoryDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\UpdateTempleNotificationCategoryUseCase;
+use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesAdminCategoryController;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCategory\TempleNotificationCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCategory\TempleNotificationCategoryViewModel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Controller handling administration actions for Temple Notification Categories.
+ */
 class TempleNotificationCategoryController extends Controller
 {
+    use HandlesAdminCategoryController;
+
+    private const SORT_COLUMN_MAP = [
+        'notificationCategoryName' => 'notification_category_name',
+        'notification_category_name' => 'notification_category_name',
+        'parentId' => 'parent_id',
+        'parent_id' => 'parent_id',
+        'slug' => 'slug',
+        'displayOrder' => 'display_order',
+        'display_order' => 'display_order',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
     public function __construct(
-        private readonly CreateTempleNotificationCategoryUseCase $createTempleNotificationCategoryUseCase,
-        private readonly GetAllTempleNotificationCategoryUseCase $getAllTempleNotificationCategoryUseCase,
-        private readonly GetTempleNotificationCategoryDetailUseCase $getTempleNotificationCategoryDetailUseCase,
-        private readonly UpdateTempleNotificationCategoryUseCase $updateTempleNotificationCategoryUseCase,
-        private readonly DeleteTempleNotificationCategoryUseCase $deleteTempleNotificationCategoryUseCase,
+        private readonly CreateTempleNotificationCategoryUseCase $createUseCase,
+        private readonly GetTempleNotificationCategoryDetailUseCase $getDetailUseCase,
+        private readonly UpdateTempleNotificationCategoryUseCase $updateUseCase,
+        private readonly DeleteTempleNotificationCategoryUseCase $deleteUseCase,
         private readonly TempleNotificationCategoryService $service,
         private readonly TempleNotificationCategoryDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a paginated listing of temple notification categories.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
-            'per_page' => $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
+        $filters = $this->resolveFilters($request);
+        $paginator = $this->service->getPaginated($filters);
+        $userNames = $this->resolveUserNames($paginator->items());
 
-        $paginator = $this->getAllTempleNotificationCategoryUseCase->execute($filters);
-        $paginator->through(fn ($entity) => TempleNotificationCategoryViewModel::fromEntity($entity));
+        $paginator->through(
+            fn (TempleNotificationCategoryEntity $entity): TempleNotificationCategoryViewModel => $this->mapEntityToViewModel($entity, $userNames)
+        );
 
-        $totalCategories = $this->service->getTotalCategories();
-        $totalActive = $this->service->getActiveTempleNotificationCategory();
-        $totalHidden = $this->service->getHiddenTempleNotificationCategory();
-        $totalDeletedData = $this->service->getTotalDeletedData();
-        $currentTime = currentDatetime();
+        $stats = $this->service->getStats();
 
-        return view('pages.admin.temple-notification-category.index', [
-            'items' => $paginator,
+        return Inertia::render('admin/temple-notification-category/index', [
             'categories' => $paginator,
-            'templeNotificationCategories' => $paginator,
-            'totalCategories' => $totalCategories,
-            'totalActive' => $totalActive,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHidden' => $totalHidden,
-            'totalHiddenData' => $totalHidden,
-            'currentTime' => $currentTime,
+            'totalCategories' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeletedData' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
+            'urls' => [
+                'index' => route('admin.temple-notification-category.index'),
+                'create' => route('admin.temple-notification-category.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new temple notification category.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        $parentCategories = array_map(
-            fn ($category) => TempleNotificationCategoryViewModel::fromEntity($category),
-            $this->service->getAvailableParents()
-        );
-
-        return view('pages.admin.temple-notification-category.create', [
-            'parentCategories' => $parentCategories,
+        return Inertia::render('admin/temple-notification-category/create', [
+            'parentCategories' => $this->getParentCategoryOptions(),
+            'urls' => [
+                'index' => route('admin.temple-notification-category.index'),
+                'store' => route('admin.temple-notification-category.store'),
+            ],
         ]);
     }
 
     public function store(TempleNotificationCategoryRequest $request): RedirectResponse
     {
+        $data = $request->validated();
+
         try {
-            $data = $request->validated();
-            $entity = $this->createTempleNotificationCategoryUseCase->execute($data);
+            $entity = $this->createUseCase->execute($data, $this->resolveAdminUserId());
 
             return redirect()
                 ->route('admin.temple-notification-category.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mới danh mục thông báo thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+            return $this->redirectBackWithError($e->getMessage())
+                ->withErrors(['parent_id' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo danh mục: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to store temple notification category', $e);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display the specified temple notification category detail/edit view (GET).
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($id);
-            $viewModel = TempleNotificationCategoryViewModel::fromEntity($entity);
+        return $this->withLoadedCategory($id, function (TempleNotificationCategoryEntity $entity) use ($id): Response {
+            $userNames = $this->resolveUserNames([$entity]);
 
-            $parentCategories = array_map(
-                fn ($category) => TempleNotificationCategoryViewModel::fromEntity($category),
-                $this->service->getAvailableParents($viewModel->id)
-            );
-
-            return view('pages.admin.temple-notification-category.show', [
-                'item' => $viewModel,
-                'templeNotificationCategory' => $viewModel,
-                'parentCategories' => $parentCategories,
+            return Inertia::render('admin/temple-notification-category/show', [
+                'item' => $this->mapEntityToViewModel($entity, $userNames),
+                'parentCategories' => $this->getParentCategoryOptions($id),
+                'urls' => [
+                    'index' => route('admin.temple-notification-category.index'),
+                    'update' => route('admin.temple-notification-category.update', $id),
+                    'deleteConfirmation' => route('admin.temple-notification-category.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục thông báo hoặc danh mục đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin danh mục thông báo.',
-                ]);
-        }
+        }, 'Failed to load temple notification category detail');
     }
 
     public function update(TempleNotificationCategoryRequest $request, int $id): RedirectResponse
     {
-        try {
-            $data = $request->validated();
-            $result = $this->updateTempleNotificationCategoryUseCase->execute($id, $data);
+        $data = $request->validated();
 
-            if (! $result->isDirty) {
-                return redirect()
+        try {
+            $result = $this->updateUseCase->execute($id, $data, $this->resolveAdminUserId());
+
+            return $result->isDirty
+                ? redirect()
                     ->route('admin.temple-notification-category.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-notification-category.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-notification-category.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật danh mục thông báo thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục thông báo hoặc danh mục đã bị xóa.',
-                ]);
+            return $this->redirectBackWithError($e->getMessage())
+                ->withErrors(['parent_id' => $e->getMessage()]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to update temple notification category', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display confirmation screen before deleting the notification category.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getTempleNotificationCategoryDetailUseCase->execute($id);
-            $viewModel = TempleNotificationCategoryViewModel::fromEntity($entity);
+        return $this->withLoadedCategory($id, function (TempleNotificationCategoryEntity $entity) use ($id): Response {
+            $userNames = $this->resolveUserNames([$entity]);
+            $children = array_map(
+                fn (TempleNotificationCategoryEntity $child): array => [
+                    'id' => $child->getId(),
+                    'title' => $child->getNotificationCategoryName(),
+                ],
+                $this->service->getChildCategories($id)
+            );
+            $campaigns = $this->service->getAssociatedCampaigns($id);
 
-            $campaigns = TempleNotificationCampaign::query()
-                ->where('notification_category_id', $entity->getId())
-                ->get(['title', 'id']);
-            $childCategories = TempleNotificationCategory::query()
-                ->where('parent_id', $entity->getId())
-                ->get(['id', 'id', 'notification_category_name']);
-
-            return view('pages.admin.temple-notification-category.delete', [
-                'item' => $viewModel,
-                'category' => $viewModel,
-                'templeNotificationCategory' => $viewModel,
+            return Inertia::render('admin/temple-notification-category/delete', [
+                'item' => $this->mapEntityToViewModel($entity, $userNames),
+                'children' => $children,
                 'campaigns' => $campaigns,
-                'childCategories' => $childCategories,
+                'urls' => [
+                    'index' => route('admin.temple-notification-category.index'),
+                    'delete' => route('admin.temple-notification-category.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục thông báo.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa danh mục.',
-                ]);
-        }
+        }, 'Failed to load delete confirmation for temple notification category');
     }
 
-    /**
-     * Soft delete the specified notification category (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->deleteTempleNotificationCategoryUseCase->execute($id);
+            $this->deleteUseCase->execute($id);
 
             return redirect()
                 ->route('admin.temple-notification-category.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa danh mục thông báo thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-notification-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục thông báo hoặc danh mục đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa danh mục: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to delete temple notification category', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    protected function indexRouteName(): string
+    {
+        return 'admin.temple-notification-category.index';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function sortColumnMap(): array
+    {
+        return self::SORT_COLUMN_MAP;
+    }
+
+    private function resolveAdminUserId(): ?int
+    {
+        $userId = Auth::guard('admin')->id() ?? Auth::id();
+
+        return $userId !== null ? (int) $userId : null;
+    }
+
+    /**
+     * @param  callable(TempleNotificationCategoryEntity): Response  $onLoaded
+     */
+    private function withLoadedCategory(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return $onLoaded($entity);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+    }
+
+    /**
+     * @return list<TempleNotificationCategoryViewModel>
+     */
+    private function getParentCategoryOptions(?int $excludeId = null): array
+    {
+        return array_values(array_map(
+            fn (TempleNotificationCategoryEntity $entity): TempleNotificationCategoryViewModel => TempleNotificationCategoryViewModel::fromEntity($entity),
+            $this->service->getAvailableParents($excludeId)
+        ));
+    }
+
+    /**
+     * @param  array<int, string>  $userNames
+     */
+    private function mapEntityToViewModel(TempleNotificationCategoryEntity $entity, array $userNames = []): TempleNotificationCategoryViewModel
+    {
+        $audit = $entity->getAudit();
+        $createdBy = $audit->getCreatedBy();
+        $updatedBy = $audit->getUpdatedBy();
+
+        return TempleNotificationCategoryViewModel::fromEntity(
+            entity: $entity,
+            createdBy: $createdBy !== null ? ($userNames[$createdBy] ?? null) : null,
+            updatedBy: $updatedBy !== null ? ($userNames[$updatedBy] ?? null) : null,
+        );
     }
 }
