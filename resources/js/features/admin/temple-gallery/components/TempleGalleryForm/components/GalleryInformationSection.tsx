@@ -55,14 +55,15 @@ export default function GalleryInformationSection({
                             }}
                             searchable
                             clearable
+                            autoFocus
                         />
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, md: 8 }}>
                         <TextField
                             label={t('input.labels.galleryTitle')}
                             placeholder={t('input.placeholders.galleryTitle')}
-                            required
                             autoFocus
+                            required
                             minLength={5}
                             maxLength={255}
                             value={value.title}

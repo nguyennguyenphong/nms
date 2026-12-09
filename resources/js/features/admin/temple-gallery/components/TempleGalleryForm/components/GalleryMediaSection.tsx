@@ -91,6 +91,12 @@ export default function GalleryMediaSection({
                     error={errors.photos}
                 />
 
+                <ExistingMediaItems
+                    photos={existingPhotos}
+                    removedIds={value.removed_item_ids}
+                    onToggleRemove={toggleRemoveExisting}
+                />
+
                 <AppDropzone
                     value={value.videos}
                     onChange={(files) => {
@@ -108,7 +114,6 @@ export default function GalleryMediaSection({
                 />
 
                 <ExistingMediaItems
-                    photos={existingPhotos}
                     videos={existingVideos}
                     removedIds={value.removed_item_ids}
                     onToggleRemove={toggleRemoveExisting}

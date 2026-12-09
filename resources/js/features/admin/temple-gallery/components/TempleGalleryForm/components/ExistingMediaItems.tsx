@@ -5,8 +5,8 @@ import type { GalleryMediaItem } from '@/features/admin/temple-gallery/types';
 import { useTranslation } from '@/shared/i18n';
 
 interface ExistingMediaItemsProps {
-    photos: GalleryMediaItem[];
-    videos: GalleryMediaItem[];
+    photos?: GalleryMediaItem[];
+    videos?: GalleryMediaItem[];
     removedIds: number[];
     onToggleRemove: (id: number) => void;
 }
@@ -20,8 +20,8 @@ function resolveItemUrl(item: GalleryMediaItem): string {
 }
 
 export default function ExistingMediaItems({
-    photos,
-    videos,
+    photos = [],
+    videos = [],
     removedIds,
     onToggleRemove,
 }: ExistingMediaItemsProps) {
