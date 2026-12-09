@@ -50,14 +50,13 @@ export default function TempleGalleryForm({
                 />
 
                 <AppActions
-                    back={{ href: indexUrl, label: t('actions.cancel') }}
-                    save={{
-                        type: 'submit',
-                        label: t('actions.save'),
-                        loading: form.processing,
-                        disabled: form.processing,
-                    }}
-                    delete={deleteUrl ? { show: true, href: deleteUrl } : false}
+                    back={{ href: indexUrl, label: t('actions.backToList') }}
+                    save={{ loading: form.processing, label: t('actions.save') }}
+                    delete={
+                        item && deleteUrl
+                            ? { show: true, href: deleteUrl, label: t('actions.delete') }
+                            : false
+                    }
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>

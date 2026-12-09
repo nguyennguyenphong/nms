@@ -2,6 +2,16 @@ export type TempleGallerySortBy =
     | 'title'
     | 'slug'
     | 'status'
+    | 'eventDate'
+    | 'displayOrder'
+    | 'viewCount'
+    | 'createdAt'
+    | 'updatedAt';
+
+export type TempleGalleryColumnAccessor =
+    | 'title'
+    | 'slug'
+    | 'status'
     | 'event_date'
     | 'display_order'
     | 'view_count'
@@ -65,11 +75,11 @@ export interface TempleGallery {
 
 export interface TempleGalleryFilters {
     search: string | null;
-    category_id: string | null;
+    categoryId: string | null;
     status: string | null;
-    sort_by: TempleGallerySortBy;
-    sort_dir: TempleGallerySortDirection;
-    per_page: number;
+    sortBy: TempleGallerySortBy;
+    sortDir: TempleGallerySortDirection;
+    perPage: number;
     page: number;
 }
 

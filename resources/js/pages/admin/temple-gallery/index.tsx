@@ -81,7 +81,7 @@ export default function TempleGalleryIndex({
                         fetching={index.fetching}
                         hasActiveFilters={index.hasActiveFilters}
                         onSearchChange={index.setSearch}
-                        onSearch={index.searchGalleries}
+                        onSearch={index.searchCategories}
                         onClearFilters={index.resetFilters}
                         onSortChange={index.changeSort}
                         onPageChange={index.changePage}

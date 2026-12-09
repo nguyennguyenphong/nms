@@ -4,6 +4,7 @@ use App\Models\ActivityLog;
 use App\Models\TempleGallery;
 use App\Models\TempleGalleryCategory;
 use App\Models\TempleGalleryItem;
+use App\Models\TempleMedia;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -330,6 +331,19 @@ test('gallery update can remove existing items and upload new ones', function ()
         'is_active' => true,
     ]);
 
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/old1.jpg',
+        'url' => 'storage/temple-gallery/photos/old1.jpg',
+        'file_name' => 'old1.jpg',
+        'original_name' => 'old1.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
+    ]);
+
     $existingItem2 = TempleGalleryItem::create([
         'gallery_id' => $gallery->id,
         'media_type' => 'video',
@@ -358,6 +372,7 @@ test('gallery update can remove existing items and upload new ones', function ()
 
     expect(TempleGalleryItem::find($existingItem1->id))->toBeNull();
     expect(TempleGalleryItem::find($existingItem2->id))->not->toBeNull();
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/old1.jpg']);
 
     $currentItems = TempleGalleryItem::where('gallery_id', $gallery->id)->get();
     expect($currentItems->where('media_type', 'image')->count())->toBe(1);

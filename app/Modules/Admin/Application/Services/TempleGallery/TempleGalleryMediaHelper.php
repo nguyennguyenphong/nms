@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\TempleGallery;
 
 use App\Models\TempleGallery as TempleGalleryModel;
+use App\Models\TempleMedia;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Admin\Presentation\Http\Requests\TempleGallery\TempleGalleryRequest;
@@ -110,6 +111,49 @@ class TempleGalleryMediaHelper
         if ($existingPath && $existingPath !== $finalPath) {
             $this->deletePublicStorageFile($existingPath);
         }
+    }
+
+    /**
+     * Soft-delete TempleMedia records for media removed from a gallery (updating deleted_at)
+     * when the file is no longer referenced by any active field/item of the gallery.
+     *
+     * @param  list<string|null>  $candidatePaths
+     * @param  list<string|null>  $stillActivePaths
+     */
+    public function softDeleteRemovedMedia(array $candidatePaths, array $stillActivePaths, ?int $actorId = null): void
+    {
+        $activeSet = [];
+        foreach ($stillActivePaths as $path) {
+            if (! is_string($path) || $path === '') {
+                continue;
+            }
+            $normalized = $this->htmlMediaExtractor->normalizeStoragePath($path);
+            if ($normalized !== null) {
+                $activeSet[$normalized] = true;
+            }
+        }
+
+        $pathsToSoftDelete = [];
+        foreach ($candidatePaths as $path) {
+            if (! is_string($path) || $path === '') {
+                continue;
+            }
+            $normalized = $this->htmlMediaExtractor->normalizeStoragePath($path);
+            if ($normalized !== null && ! isset($activeSet[$normalized])) {
+                $pathsToSoftDelete[] = $normalized;
+            }
+        }
+
+        $pathsToSoftDelete = array_values(array_unique($pathsToSoftDelete));
+        if ($pathsToSoftDelete === []) {
+            return;
+        }
+
+        $query = TempleMedia::query()->whereIn('path', $pathsToSoftDelete);
+        if ($actorId !== null) {
+            $query->update(['updated_by' => $actorId]);
+        }
+        $query->delete();
     }
 
     /**

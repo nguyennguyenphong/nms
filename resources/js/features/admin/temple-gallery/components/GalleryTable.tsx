@@ -1,7 +1,10 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
-import { PER_PAGE_OPTIONS } from '@/features/admin/temple-gallery/constants';
+import {
+    PER_PAGE_OPTIONS,
+    QUERY_TO_SORT_ACCESSOR,
+} from '@/features/admin/temple-gallery/constants';
 import {
     useGalleryAdditionalColumns,
     useGalleryColumns,
@@ -55,8 +58,8 @@ export default function GalleryTable({
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
     const sortStatus: DataTableSortStatus<TempleGallery> = {
-        columnAccessor: filters.sort_by || 'updated_at',
-        direction: filters.sort_dir,
+        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
+        direction: filters.sortDir,
     };
 
     return (

@@ -37,13 +37,16 @@ class TempleGalleryController extends Controller
         'title' => 'title',
         'slug' => 'slug',
         'status' => 'status',
+        'eventDate' => 'event_date',
         'event_date' => 'event_date',
+        'displayOrder' => 'display_order',
         'display_order' => 'display_order',
+        'viewCount' => 'view_count',
         'view_count' => 'view_count',
-        'created_at' => 'created_at',
         'createdAt' => 'created_at',
-        'updated_at' => 'updated_at',
+        'created_at' => 'created_at',
         'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
     ];
 
     public function __construct(
@@ -81,11 +84,11 @@ class TempleGalleryController extends Controller
             'publicationStatuses' => PublicationStatus::toSelectOptions(),
             'filters' => [
                 'search' => $filters['search'],
-                'category_id' => $filters['category_id'] ? (string) $filters['category_id'] : null,
+                'categoryId' => $filters['category_id'] ? (string) $filters['category_id'] : null,
                 'status' => $filters['status'] ? (string) $filters['status'] : null,
-                'sort_by' => $filters['sort_by'],
-                'sort_dir' => $filters['sort_dir'],
-                'per_page' => $filters['per_page'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
                 'page' => $filters['page'],
             ],
             'urls' => [

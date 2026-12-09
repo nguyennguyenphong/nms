@@ -218,6 +218,21 @@ class TempleGalleryService
             $photoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getPhotos()));
             $videoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getVideos()));
 
+            $this->mediaHelper->softDeleteRemovedMedia(
+                candidatePaths: [
+                    ...$pathsToDeleteAfterCommit,
+                    $existingThumbnail !== $thumbnail ? $existingThumbnail : null,
+                    $existingBanner !== $banner ? $existingBanner : null,
+                ],
+                stillActivePaths: [
+                    $saved->getThumbnail(),
+                    $saved->getBanner(),
+                    ...$photoPaths,
+                    ...$videoPaths,
+                ],
+                actorId: $dto->updated_by,
+            );
+
             $this->mediaHelper->dispatchSync(
                 galleryId: $saved->getId(),
                 thumbnail: $saved->getThumbnail(),
