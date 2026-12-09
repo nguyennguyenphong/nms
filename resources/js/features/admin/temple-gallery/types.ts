@@ -36,7 +36,10 @@ export interface GalleryMediaItem {
 
 export interface TempleGalleryCategoryOption {
     id: number;
+    parent_id: number | null;
+    parent_name: string | null;
     gallery_category_name: string;
+    depth_level: number;
     is_active: boolean;
 }
 

@@ -1,4 +1,4 @@
-import { Grid, Stack } from '@mantine/core';
+import { Badge, Grid, Stack } from '@mantine/core';
 
 import type {
     TempleGalleryFormChange,
@@ -43,10 +43,48 @@ export default function GalleryInformationSection({
                             label={t('input.labels.galleryCategory')}
                             placeholder={t('input.placeholders.galleryCategory')}
                             required
-                            data={categories.map((cat) => ({
-                                value: String(cat.id),
-                                label: cat.gallery_category_name,
-                            }))}
+                            data={[...categories]
+                                .sort((a, b) => {
+                                    const aRootId = a.parent_id ?? a.id;
+                                    const bRootId = b.parent_id ?? b.id;
+                                    if (aRootId !== bRootId) {
+                                        return aRootId - bRootId;
+                                    }
+
+                                    return a.depth_level - b.depth_level || a.id - b.id;
+                                })
+                                .map((cat) => {
+                                    const levelLabel = t('templeGalleryCategory.levelBadge', {
+                                        level: cat.depth_level,
+                                    });
+                                    const label =
+                                        cat.depth_level > 1 && cat.parent_name
+                                            ? `[${levelLabel}] ${cat.parent_name} › ${cat.gallery_category_name}`
+                                            : `[${levelLabel}] ${cat.gallery_category_name}`;
+
+                                    return {
+                                        value: String(cat.id),
+                                        label,
+                                        description: cat.parent_name
+                                            ? `${t('templeGalleryCategory.parentCategory')}: ${cat.parent_name}`
+                                            : undefined,
+                                        rightSection: (
+                                            <Badge
+                                                size="xs"
+                                                variant="light"
+                                                color={
+                                                    cat.depth_level === 1
+                                                        ? 'blue'
+                                                        : cat.depth_level === 2
+                                                          ? 'teal'
+                                                          : 'violet'
+                                                }
+                                            >
+                                                {levelLabel}
+                                            </Badge>
+                                        ),
+                                    };
+                                })}
                             value={value.gallery_category_id || null}
                             error={errors.gallery_category_id}
                             onChange={(nextValue) => {
