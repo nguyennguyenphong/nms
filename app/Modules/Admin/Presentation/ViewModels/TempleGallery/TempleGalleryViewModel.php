@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleGallery;
 
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use JsonSerializable;
 
 class TempleGalleryViewModel implements JsonSerializable
@@ -37,6 +38,8 @@ class TempleGalleryViewModel implements JsonSerializable
         public readonly int $version,
         public readonly ?string $created_name,
         public readonly ?string $updated_name,
+        public readonly ?string $created_at,
+        public readonly ?string $updated_at,
         public readonly string $created_at_formatted,
         public readonly string $updated_at_formatted,
         public readonly array $photos = [],
@@ -71,6 +74,8 @@ class TempleGalleryViewModel implements JsonSerializable
             version: $entity->getVersion(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
+            created_at: $entity->getCreatedAt()?->toDateTimeString(),
+            updated_at: $entity->getUpdatedAt()?->toDateTimeString(),
             created_at_formatted: $entity->getCreatedAt() ? formatDatetime($entity->getCreatedAt()) : '—',
             updated_at_formatted: $entity->getUpdatedAt() ? formatDatetime($entity->getUpdatedAt()) : '—',
             photos: $entity->getPhotos(),
@@ -99,6 +104,8 @@ class TempleGalleryViewModel implements JsonSerializable
             'location' => $this->location,
             'photographer' => $this->photographer,
             'status' => $this->status,
+            'status_label' => PublicationStatus::tryFrom($this->status)?->label() ?? PublicationStatus::DRAFT->label(),
+            'status_badge' => PublicationStatus::tryFrom($this->status)?->badge() ?? PublicationStatus::DRAFT->badge(),
             'is_featured' => $this->is_featured,
             'display_order' => $this->display_order,
             'view_count' => $this->view_count,
@@ -107,6 +114,8 @@ class TempleGalleryViewModel implements JsonSerializable
             'version' => $this->version,
             'created_name' => $this->created_name,
             'updated_name' => $this->updated_name,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
             'created_at_formatted' => $this->created_at_formatted,
             'updated_at_formatted' => $this->updated_at_formatted,
             'photos' => $this->photos,

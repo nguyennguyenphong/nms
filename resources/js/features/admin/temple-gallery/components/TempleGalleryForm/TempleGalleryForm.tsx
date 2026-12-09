@@ -1,10 +1,12 @@
 import { Stack } from '@mantine/core';
 
-import GalleryConfigurationSection from '@/features/admin/temple-gallery/components/TempleGalleryForm/GalleryConfigurationSection';
-import GalleryInformationSection from '@/features/admin/temple-gallery/components/TempleGalleryForm/GalleryInformationSection';
-import GalleryMediaSection from '@/features/admin/temple-gallery/components/TempleGalleryForm/GalleryMediaSection';
-import useTempleGalleryForm from '@/features/admin/temple-gallery/components/TempleGalleryForm/useTempleGalleryForm';
-import type { TempleGalleryFormProps } from '@/features/admin/temple-gallery/types';
+import {
+    GalleryConfigurationSection,
+    GalleryInformationSection,
+    GalleryMediaSection,
+} from '@/features/admin/temple-gallery/components/TempleGalleryForm/components';
+import { useTempleGalleryForm } from '@/features/admin/temple-gallery/components/TempleGalleryForm/hooks';
+import type { TempleGalleryFormProps } from '@/features/admin/temple-gallery/components/TempleGalleryForm/types';
 import { useTranslation } from '@/shared/i18n';
 import AppActions from '@/shared/ui/actions/AppActions';
 

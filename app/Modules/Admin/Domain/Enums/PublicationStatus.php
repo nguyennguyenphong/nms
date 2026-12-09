@@ -19,6 +19,15 @@ enum PublicationStatus: string
         };
     }
 
+    public function badge(): string
+    {
+        return match ($this) {
+            self::DRAFT => 'yellow',
+            self::PUBLISHED => 'green',
+            self::ARCHIVED => 'gray',
+        };
+    }
+
     /**
      * @return list<array{value: string, label: string}>
      */

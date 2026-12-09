@@ -83,9 +83,9 @@ class TempleGalleryController extends Controller
                 'search' => $filters['search'],
                 'category_id' => $filters['category_id'] ? (string) $filters['category_id'] : null,
                 'status' => $filters['status'] ? (string) $filters['status'] : null,
-                'sortBy' => $filters['sort_by'],
-                'sortDir' => $filters['sort_dir'],
-                'perPage' => $filters['per_page'],
+                'sort_by' => $filters['sort_by'],
+                'sort_dir' => $filters['sort_dir'],
+                'per_page' => $filters['per_page'],
                 'page' => $filters['page'],
             ],
             'urls' => [

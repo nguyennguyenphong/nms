@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleGallery;
 
+use App\Models\TempleGalleryItem;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Support\HtmlContentSanitizer;
@@ -66,7 +67,7 @@ class TempleGalleryRequest extends BaseFormRequest
             ],
             'title' => 'required|string|min:5|max:255',
             'slug' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:2000',
+            'description' => 'required|string|max:2000',
             'content' => 'nullable|string',
             'thumbnail' => $this->hasFile('thumbnail')
                 ? 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_COVER_KB
@@ -80,7 +81,9 @@ class TempleGalleryRequest extends BaseFormRequest
             'status' => ['required', Rule::enum(PublicationStatus::class)],
             'is_featured' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
-            'photos' => 'nullable|array|max:50',
+            'photos' => $this->isUpdateRequest()
+                ? 'nullable|array|max:50'
+                : 'required|array|min:1|max:50',
             'photos.*' => 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_PHOTO_KB,
             'videos' => 'nullable|array|max:2',
             'videos.*' => 'file|mimes:'.self::VIDEO_MIMES.'|max:'.self::MAX_VIDEO_KB,
@@ -95,6 +98,33 @@ class TempleGalleryRequest extends BaseFormRequest
         }
 
         return $rules;
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        if (! $this->isUpdateRequest()) {
+            return;
+        }
+
+        $validator->after(function (Validator $validator): void {
+            $galleryId = (int) $this->route('id');
+            if ($galleryId <= 0) {
+                return;
+            }
+
+            $removedIds = array_map('intval', (array) $this->input('removed_item_ids', []));
+            $remainingPhotosCount = TempleGalleryItem::query()
+                ->where('gallery_id', $galleryId)
+                ->where('media_type', 'image')
+                ->when($removedIds !== [], fn ($q) => $q->whereNotIn('id', $removedIds))
+                ->count();
+
+            $newPhotosCount = is_array($this->file('photos')) ? count($this->file('photos')) : 0;
+
+            if (($remainingPhotosCount + $newPhotosCount) < 1) {
+                $validator->errors()->add('photos', trans('admin.validation.required'));
+            }
+        });
     }
 
     /**
@@ -112,6 +142,7 @@ class TempleGalleryRequest extends BaseFormRequest
             'title.max' => trans('admin.validation.max255', ['max' => 255]),
             'slug.string' => trans('admin.validation.string'),
             'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'description.required' => trans('admin.validation.required'),
             'description.string' => trans('admin.validation.string'),
             'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
             'thumbnail.image' => trans('admin.validation.image'),
@@ -130,6 +161,8 @@ class TempleGalleryRequest extends BaseFormRequest
             'display_order.integer' => trans('admin.validation.integer'),
             'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
             'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'photos.required' => trans('admin.validation.required'),
+            'photos.min' => trans('admin.validation.min1', ['min' => 1]),
             'photos.max' => trans('admin.validation.max255', ['max' => 50]),
             'photos.*.image' => trans('admin.validation.image'),
             'photos.*.max' => trans('admin.validation.maxFileSize', ['max' => '10MB']),

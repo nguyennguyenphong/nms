@@ -55,8 +55,8 @@ export default function GalleryTable({
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
     const sortStatus: DataTableSortStatus<TempleGallery> = {
-        columnAccessor: filters.sortBy || 'updated_at',
-        direction: filters.sortDir,
+        columnAccessor: filters.sort_by || 'updated_at',
+        direction: filters.sort_dir,
     };
 
     return (

@@ -1,4 +1,5 @@
-import { Badge, Group } from '@mantine/core';
+import { Link } from '@inertiajs/react';
+import { Anchor, Badge, Group } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { TempleGallery } from '@/features/admin/temple-gallery/types';
@@ -13,6 +14,12 @@ interface UseGalleryAdditionalColumnsProps {
     onDelete: (gallery: TempleGallery) => void;
 }
 
+const STATUS_BADGE_CONFIG = {
+    published: { color: 'green', labelKey: 'templeGallery.statusPublished' },
+    archived: { color: 'gray', labelKey: 'templeGallery.statusArchived' },
+    draft: { color: 'yellow', labelKey: 'templeGallery.statusDraft' },
+} as const;
+
 export default function useGalleryAdditionalColumns({
     onEdit,
     onDelete,
@@ -26,7 +33,20 @@ export default function useGalleryAdditionalColumns({
                 title: t('templeGallery.category'),
                 sortable: false,
                 toggleable: true,
-                render: (gallery) => gallery.category_name || '—',
+                render: (gallery) =>
+                    gallery.category_name && gallery.category_url ? (
+                        <Anchor
+                            component={Link}
+                            href={gallery.category_url}
+                            size="sm"
+                            fw={500}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {gallery.category_name}
+                        </Anchor>
+                    ) : (
+                        gallery.category_name || '—'
+                    ),
             },
             {
                 accessor: 'slug',
@@ -65,22 +85,14 @@ export default function useGalleryAdditionalColumns({
                 sortable: true,
                 toggleable: true,
                 render: (gallery) => {
-                    const color =
-                        gallery.status === 'published'
-                            ? 'green'
-                            : gallery.status === 'archived'
-                              ? 'gray'
-                              : 'yellow';
-                    const label =
-                        gallery.status === 'published'
-                            ? t('templeGallery.statusPublished')
-                            : gallery.status === 'archived'
-                              ? t('templeGallery.statusArchived')
-                              : t('templeGallery.statusDraft');
+                    const meta =
+                        STATUS_BADGE_CONFIG[
+                            gallery.status as keyof typeof STATUS_BADGE_CONFIG
+                        ] ?? STATUS_BADGE_CONFIG.draft;
 
                     return (
-                        <Badge size="sm" variant="light" color={color}>
-                            {label}
+                        <Badge size="sm" variant="light" color={meta.color}>
+                            {t(meta.labelKey)}
                         </Badge>
                     );
                 },

@@ -67,9 +67,9 @@ export interface TempleGalleryFilters {
     search: string | null;
     category_id: string | null;
     status: string | null;
-    sortBy: TempleGallerySortBy;
-    sortDir: TempleGallerySortDirection;
-    perPage: number;
+    sort_by: TempleGallerySortBy;
+    sort_dir: TempleGallerySortDirection;
+    per_page: number;
     page: number;
 }
 
@@ -92,7 +92,7 @@ export interface TempleGalleryUrls {
     deleteConfirmation?: string;
 }
 
-export interface TempleGalleryFormValues {
+export interface TempleGalleryFormData {
     gallery_category_id: string;
     title: string;
     slug: string;

@@ -104,6 +104,7 @@ test('gallery update checks optimistic locking version', function () {
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Kiểm Tra Khóa',
         'slug' => 'album-kiem-tra-khoa',
+        'description' => 'Mô tả kiểm tra khóa',
         'status' => 'draft',
         'is_featured' => false,
         'display_order' => 1,
@@ -112,9 +113,19 @@ test('gallery update checks optimistic locking version', function () {
         'updated_by' => $admin1->id,
     ]);
 
+    TempleGalleryItem::create([
+        'gallery_id' => $gallery->id,
+        'media_type' => 'image',
+        'file_path' => 'storage/2026/12/09/lock-check.jpg',
+        'file_size' => 1024,
+        'display_order' => 1,
+        'is_active' => true,
+    ]);
+
     $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Tiêu Đề Mới',
+        'description' => 'Mô tả mới',
         'status' => 'published',
         'is_featured' => false,
         'display_order' => 1,
@@ -130,6 +141,7 @@ test('gallery update checks optimistic locking version', function () {
     $successResponse = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Đã Sửa',
+        'description' => 'Mô tả đã sửa',
         'status' => 'published',
         'display_order' => 3,
         'version' => 1,
@@ -219,6 +231,7 @@ test('gallery store action uploads photos and videos within limits', function ()
     $payload = [
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Có Media',
+        'description' => 'Mô tả bộ sưu tập có media',
         'status' => 'published',
         'photos' => $photos,
         'videos' => $videos,
@@ -228,6 +241,7 @@ test('gallery store action uploads photos and videos within limits', function ()
 
     $gallery = TempleGallery::where('title', 'Bộ Sưu Tập Có Media')->first();
     expect($gallery)->not->toBeNull();
+    expect($gallery->event_date?->toDateString())->toBe(now()->toDateString());
 
     $items = TempleGalleryItem::where('gallery_id', $gallery->id)->get();
     expect($items->count())->toBe(4);
@@ -237,6 +251,8 @@ test('gallery store action uploads photos and videos within limits', function ()
 
     expect($photoItems->count())->toBe(2);
     expect($videoItems->count())->toBe(2);
+    expect($gallery->thumbnail)->toBe($photoItems->first()->file_path);
+    expect($gallery->banner)->toBe($photoItems->first()->file_path);
 
     foreach ($photoItems as $photoItem) {
         $path = str_replace('storage/', '', $photoItem->file_path);
@@ -330,6 +346,7 @@ test('gallery update can remove existing items and upload new ones', function ()
     $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Sau Khi Cập Nhật',
+        'description' => 'Mô tả sau khi cập nhật',
         'status' => 'published',
         'version' => 1,
         'removed_item_ids' => [$existingItem1->id],
@@ -402,13 +419,13 @@ test('inertia pages render temple gallery index create show and delete', functio
         );
 });
 
-test('request validation enforces minimum 5 characters for gallery title', function () {
+test('request validation enforces required description and at least 1 photo', function () {
     $response = $this->post(route('admin.temple-gallery.store'), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Abcd',
         'status' => 'published',
     ]);
 
-    $response->assertSessionHasErrors('title');
+    $response->assertSessionHasErrors(['title', 'description', 'photos']);
     $response->assertSessionHas('type', 'error');
 });

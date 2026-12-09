@@ -71,7 +71,7 @@ class TempleGalleryService
                 ? generateSlug(new TempleGalleryModel, $dto->slug)
                 : generateSlug(new TempleGalleryModel, $dto->title);
 
-            $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
+            $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : now()->startOfDay();
 
             $entity = TempleGalleryEntity::create(
                 gallery_category_id: $dto->gallery_category_id,
@@ -97,20 +97,31 @@ class TempleGalleryService
             $photoPaths = $this->storeGalleryItems($saved->getId(), $dto->photos, 'image', 0, $dto->created_by);
             $videoPaths = $this->storeGalleryItems($saved->getId(), $dto->videos, 'video', 0, $dto->created_by);
 
+            $firstPhotoPath = $photoPaths[0] ?? null;
+            if ($firstPhotoPath !== null && (empty($dto->thumbnail) || empty($dto->banner))) {
+                TempleGalleryModel::query()
+                    ->where('id', $saved->getId())
+                    ->update([
+                        'thumbnail' => ! empty($dto->thumbnail) ? $dto->thumbnail : $firstPhotoPath,
+                        'banner' => ! empty($dto->banner) ? $dto->banner : $firstPhotoPath,
+                    ]);
+            }
+
+            $fresh = $this->repository->findById($saved->getId());
             Cache::forget(self::STATS_CACHE_KEY);
 
             $this->mediaHelper->dispatchSync(
-                galleryId: $saved->getId(),
-                thumbnail: $saved->getThumbnail(),
-                banner: $saved->getBanner(),
-                content: $saved->getContent(),
+                galleryId: $fresh->getId(),
+                thumbnail: $fresh->getThumbnail(),
+                banner: $fresh->getBanner(),
+                content: $fresh->getContent(),
                 photoPaths: $photoPaths,
                 videoPaths: $videoPaths,
                 actorId: $dto->created_by,
-                title: $saved->getTitle(),
+                title: $fresh->getTitle(),
             );
 
-            return $this->repository->findById($saved->getId());
+            return $fresh;
         });
     }
 
@@ -164,7 +175,23 @@ class TempleGalleryService
             $this->storeGalleryItems($existing->getId(), $dto->photos, 'image', $maxPhotoOrder, $dto->updated_by);
             $this->storeGalleryItems($existing->getId(), $dto->videos, 'video', $maxVideoOrder, $dto->updated_by);
 
-            $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
+            $firstRemainingPhoto = TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
+                ->where('media_type', 'image')
+                ->orderBy('display_order')
+                ->orderBy('id')
+                ->value('file_path');
+
+            if ($thumbnail === null && is_string($firstRemainingPhoto) && $firstRemainingPhoto !== '') {
+                $thumbnail = $firstRemainingPhoto;
+            }
+            if ($banner === null && is_string($firstRemainingPhoto) && $firstRemainingPhoto !== '') {
+                $banner = $firstRemainingPhoto;
+            }
+
+            $eventDate = ! empty($dto->event_date)
+                ? Carbon::parse($dto->event_date)
+                : ($existing->getEventDate() ?? now()->startOfDay());
 
             $updatedEntity = TempleGalleryEntity::update(
                 id: $existing->getId(),
@@ -187,12 +214,6 @@ class TempleGalleryService
 
             $saved = $this->repository->update($updatedEntity);
             Cache::forget(self::STATS_CACHE_KEY);
-
-            DB::afterCommit(function () use ($existingThumbnail, $thumbnail, $existingBanner, $banner, $pathsToDeleteAfterCommit): void {
-                $this->mediaHelper->deleteReplacedMedia($existingThumbnail, $thumbnail);
-                $this->mediaHelper->deleteReplacedMedia($existingBanner, $banner);
-                $this->mediaHelper->cleanupOrphanedUploads($pathsToDeleteAfterCommit);
-            });
 
             $photoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getPhotos()));
             $videoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getVideos()));
