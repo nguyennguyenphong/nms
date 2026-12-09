@@ -164,3 +164,58 @@ test('notification category service rejects a move that would make its subtree e
     expect(fn () => $service->update($dto))
         ->toThrow(BusinessException::class, 'Cấu trúc phân cấp vượt quá giới hạn tối đa 3 cấp.');
 });
+
+test('notification category service allows moving leaf under level 2 parent and 2-level subtree under level 1 parent', function () {
+    $root = TempleNotificationCategory::create([
+        'notification_category_name' => 'Root Level 1',
+        'is_active' => true,
+        'display_order' => 1,
+    ]);
+    $level2Parent = TempleNotificationCategory::create([
+        'parent_id' => $root->id,
+        'notification_category_name' => 'Parent Level 2',
+        'is_active' => true,
+        'display_order' => 2,
+    ]);
+    $leaf = TempleNotificationCategory::create([
+        'notification_category_name' => 'Leaf Category',
+        'is_active' => true,
+        'display_order' => 3,
+    ]);
+
+    $service = new TempleNotificationCategoryService(
+        new TempleNotificationCategoryRepositoryImpl(new TempleNotificationCategory)
+    );
+
+    $updatedLeaf = $service->update(TempleNotificationCategoryDTO::forUpdate([
+        'notification_category_name' => $leaf->notification_category_name,
+        'parent_id' => $level2Parent->id,
+        'is_active' => true,
+        'version' => 1,
+    ], $leaf->id, null));
+
+    expect($updatedLeaf->entity->getParentId())->toBe($level2Parent->id)
+        ->and($updatedLeaf->entity->getDepthLevel())->toBe(3);
+
+    $branchRoot = TempleNotificationCategory::create([
+        'notification_category_name' => 'Branch Root',
+        'is_active' => true,
+        'display_order' => 4,
+    ]);
+    TempleNotificationCategory::create([
+        'parent_id' => $branchRoot->id,
+        'notification_category_name' => 'Branch Child',
+        'is_active' => true,
+        'display_order' => 5,
+    ]);
+
+    $updatedBranch = $service->update(TempleNotificationCategoryDTO::forUpdate([
+        'notification_category_name' => $branchRoot->notification_category_name,
+        'parent_id' => $root->id,
+        'is_active' => true,
+        'version' => 1,
+    ], $branchRoot->id, null));
+
+    expect($updatedBranch->entity->getParentId())->toBe($root->id)
+        ->and($updatedBranch->entity->getDepthLevel())->toBe(2);
+});

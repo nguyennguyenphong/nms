@@ -253,7 +253,7 @@ class TempleNotificationCategoryService
 
     protected function validateSubtreeDepth(?int $categoryId, ?int $parentId): void
     {
-        $parentDepth = $parentId ? $this->calculateDepthLevel($parentId) : 0;
+        $parentDepth = $parentId ? ($this->calculateDepthLevel($parentId) - 1) : 0;
         $maxSubtreeDepth = $categoryId ? $this->getSubtreeHeight($categoryId) : 1;
 
         if (($parentDepth + $maxSubtreeDepth) > 3) {

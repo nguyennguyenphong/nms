@@ -120,7 +120,8 @@ class TempleNotificationCategoryController extends Controller
                     'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+            return $this->redirectBackWithError($e->getMessage())
+                ->withErrors(['parent_id' => $e->getMessage()]);
         } catch (\Throwable $e) {
             $this->logError('Failed to store temple notification category', $e);
 
@@ -168,7 +169,8 @@ class TempleNotificationCategoryController extends Controller
         } catch (ConcurrencyException) {
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+            return $this->redirectBackWithError($e->getMessage())
+                ->withErrors(['parent_id' => $e->getMessage()]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {

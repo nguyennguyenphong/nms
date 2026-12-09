@@ -236,3 +236,39 @@ test('request validation enforces minimum 5 characters for notification_category
     $response->assertSessionHasErrors('notification_category_name');
     $response->assertSessionHas('type', 'error');
 });
+
+test('controller attaches parent_id field error when hierarchy depth exceeds three levels', function () {
+    $root = TempleNotificationCategory::create([
+        'slug' => 'root-depth-test',
+        'notification_category_name' => 'Danh mục gốc cấp 1',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+    $level2 = TempleNotificationCategory::create([
+        'parent_id' => $root->id,
+        'slug' => 'level-2-depth-test',
+        'notification_category_name' => 'Danh mục cấp 2',
+        'is_active' => true,
+        'display_order' => 2,
+        'version' => 1,
+    ]);
+    $level3 = TempleNotificationCategory::create([
+        'parent_id' => $level2->id,
+        'slug' => 'level-3-depth-test',
+        'notification_category_name' => 'Danh mục cấp 3',
+        'is_active' => true,
+        'display_order' => 3,
+        'version' => 1,
+    ]);
+
+    $response = $this->post(route('admin.temple-notification-category.store'), [
+        'notification_category_name' => 'Danh mục vượt quá 3 cấp',
+        'parent_id' => $level3->id,
+        'is_active' => true,
+        'display_order' => 4,
+    ]);
+
+    $response->assertSessionHasErrors('parent_id');
+    $response->assertSessionHas('type', 'error');
+});

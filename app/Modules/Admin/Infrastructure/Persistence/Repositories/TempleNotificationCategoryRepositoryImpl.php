@@ -124,7 +124,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             'updated_at' => now(),
         ]);
         $model->save();
-        $model->loadMissing(['parent', 'parent.parent', 'creator', 'updater']);
+        $model->load(['parent', 'parent.parent', 'creator', 'updater']);
 
         return $this->mapToEntity($model);
     }
