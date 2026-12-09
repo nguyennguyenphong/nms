@@ -157,6 +157,14 @@ class TempleGalleryMediaHelper
     }
 
     /**
+     * @return list<string>
+     */
+    public function extractContentPaths(?string $content): array
+    {
+        return $this->htmlMediaExtractor->extractPublicPaths($content);
+    }
+
+    /**
      * @param  list<string|null>  $paths
      */
     public function cleanupOrphanedUploads(array $paths): void

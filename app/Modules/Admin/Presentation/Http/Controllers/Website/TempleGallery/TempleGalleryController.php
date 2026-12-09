@@ -233,7 +233,7 @@ class TempleGalleryController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $this->service->delete($id);
+            $this->service->delete($id, $this->resolveAdminUserId());
 
             return redirect()
                 ->route('admin.temple-gallery.index')

@@ -248,9 +248,33 @@ class TempleGalleryService
         });
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id, ?int $actorId = null): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return DB::transaction(function () use ($id, $actorId): bool {
+            $entity = $this->repository->findById($id);
+
+            $photoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $entity->getPhotos()));
+            $videoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $entity->getVideos()));
+            $contentPaths = $this->mediaHelper->extractContentPaths($entity->getContent());
+
+            $itemsQuery = TempleGalleryItem::query()->where('gallery_id', $id);
+            if ($actorId !== null) {
+                $itemsQuery->update(['updated_by' => $actorId]);
+            }
+            $itemsQuery->delete();
+
+            $this->mediaHelper->softDeleteRemovedMedia(
+                candidatePaths: [
+                    $entity->getThumbnail(),
+                    $entity->getBanner(),
+                    ...$photoPaths,
+                    ...$videoPaths,
+                    ...$contentPaths,
+                ],
+                stillActivePaths: [],
+                actorId: $actorId,
+            );
+
             $deleted = $this->repository->delete($id);
             Cache::forget(self::STATS_CACHE_KEY);
 

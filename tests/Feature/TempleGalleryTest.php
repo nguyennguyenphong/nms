@@ -198,15 +198,51 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
     $response->assertSee('DELETE PERMANENT');
 })->group('legacy-blade');
 
-test('gallery destroy action soft deletes the gallery', function () {
+test('gallery destroy action soft deletes the gallery, items, and temple media', function () {
     $gallery = TempleGallery::create([
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Cần Xóa',
         'slug' => 'bo-suu-tap-can-xoa',
+        'thumbnail' => 'storage/temple-gallery/photos/deleted-thumb.jpg',
         'status' => 'draft',
         'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
+    ]);
+
+    $item = TempleGalleryItem::create([
+        'gallery_id' => $gallery->id,
+        'media_type' => 'image',
+        'file_path' => 'storage/temple-gallery/photos/deleted-item.jpg',
+        'file_size' => 1024,
+        'display_order' => 1,
+        'is_active' => true,
+    ]);
+
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/deleted-thumb.jpg',
+        'url' => 'storage/temple-gallery/photos/deleted-thumb.jpg',
+        'file_name' => 'deleted-thumb.jpg',
+        'original_name' => 'deleted-thumb.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
+    ]);
+
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/deleted-item.jpg',
+        'url' => 'storage/temple-gallery/photos/deleted-item.jpg',
+        'file_name' => 'deleted-item.jpg',
+        'original_name' => 'deleted-item.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
     ]);
 
     $response = $this->delete(route('admin.temple-gallery.delete', $gallery->id));
@@ -214,6 +250,9 @@ test('gallery destroy action soft deletes the gallery', function () {
     $response->assertRedirect(route('admin.temple-gallery.index'));
     expect(TempleGallery::find($gallery->id))->toBeNull();
     expect(TempleGallery::withTrashed()->find($gallery->id))->not->toBeNull();
+    $this->assertSoftDeleted('temple_gallery_items', ['id' => $item->id]);
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/deleted-thumb.jpg']);
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/deleted-item.jpg']);
 });
 
 test('gallery store action uploads photos and videos within limits', function () {
