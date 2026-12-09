@@ -1,6 +1,6 @@
 import { Stack } from "@mantine/core";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
-import { t as TempleEventForm } from "./TempleEventForm-DUZ4dhUi.js";
+import { t as TempleEventForm } from "./TempleEventForm-1qQwFbm3.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event/show.tsx
@@ -36,4 +36,4 @@ function TempleEventShow({ item, categories, eventTypes, eventStatuses, availabl
 }
 export { TempleEventShow as default };
 
-//# sourceMappingURL=show-BzpJiQ92.js.map
+//# sourceMappingURL=show-DLCQ0vR_.js.map

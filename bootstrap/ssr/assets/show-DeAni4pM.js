@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as TempleGalleryForm } from "./TempleGalleryForm-BhXWkkkh.js";
+import { t as TempleGalleryForm } from "./TempleGalleryForm-CLytpHeH.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -34,4 +34,4 @@ function TempleGalleryShow({ item, categories, publicationStatuses, urls }) {
 }
 export { TempleGalleryShow as default };
 
-//# sourceMappingURL=show-BxuVVX6v.js.map
+//# sourceMappingURL=show-DeAni4pM.js.map

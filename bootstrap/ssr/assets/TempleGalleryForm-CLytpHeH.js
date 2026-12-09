@@ -2,7 +2,7 @@ import { ActionIcon, Badge, Box, Grid, Group, Image, SimpleGrid, Stack, Text } f
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useMemo } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
-import { a as AppCombobox, i as TinyMCEEditor, n as APP_DROPZONE_PRESETS, r as DateField, t as AppDropzone } from "./AppDropzone-D9AtcXL-.js";
+import { a as AppCombobox, i as TinyMCEEditor, n as APP_DROPZONE_PRESETS, r as DateField, t as AppDropzone } from "./AppDropzone-CuP0UV4s.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
@@ -609,4 +609,4 @@ function TempleGalleryForm({ item, categories, publicationStatuses, indexUrl, ac
 }
 export { TempleGalleryForm as t };
 
-//# sourceMappingURL=TempleGalleryForm-BhXWkkkh.js.map
+//# sourceMappingURL=TempleGalleryForm-CLytpHeH.js.map

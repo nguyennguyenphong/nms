@@ -825,7 +825,13 @@ var APP_DROPZONE_PRESETS = {
 		maxSize: 20971520
 	},
 	video: {
-		accept: { "video/mp4": [".mp4"] },
+		accept: {
+			"video/mp4": [".mp4"],
+			"video/quicktime": [".mov"],
+			"video/webm": [".webm"],
+			"video/x-m4v": [".m4v"],
+			"video/x-msvideo": [".avi"]
+		},
 		maxSize: 0x6400000
 	}
 };
@@ -1102,4 +1108,4 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 }
 export { AppCombobox as a, TinyMCEEditor as i, APP_DROPZONE_PRESETS as n, DateField as r, AppDropzone as t };
 
-//# sourceMappingURL=AppDropzone-D9AtcXL-.js.map
+//# sourceMappingURL=AppDropzone-CuP0UV4s.js.map
