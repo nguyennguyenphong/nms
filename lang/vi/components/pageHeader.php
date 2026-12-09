@@ -33,6 +33,12 @@ return [
     'templeGalleryCreateDescription' => 'Điền thông tin bên dưới để tạo một bộ sưu tập ảnh/video mới cho chùa. Cung cấp tiêu đề, danh mục, ảnh đại diện, danh sách ảnh, video và các thông tin liên quan để lưu trữ và hiển thị.',
     'templeGalleryDeleteTitle' => 'Xóa bộ sưu tập ảnh',
     'templeGalleryDeleteDescription' => 'Bạn có chắc chắn muốn xóa bộ sưu tập ảnh ":name"? Hành động này sẽ thực hiện xóa mềm bộ sưu tập khỏi danh sách hiển thị. Vui lòng kiểm tra kỹ thông tin trước khi xác nhận.',
+    'templeGalleryCategoryTitle' => 'Danh mục thư viện ảnh',
+    'templeGalleryCategoryDescription' => 'Quản lý danh mục thư viện ảnh cho chùa, hỗ trợ cấu trúc phân cấp tối đa 3 cấp, ảnh bìa và thứ tự hiển thị, giúp tổ chức bộ sưu tập hình ảnh khoa học và nhất quán.',
+    'templeGalleryCategoryCreateTitle' => 'Tạo danh mục thư viện ảnh',
+    'templeGalleryCategoryCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một danh mục thư viện ảnh mới cho chùa. Chọn danh mục cha (nếu có), nhập tên, slug, ảnh bìa và thứ tự hiển thị để tổ chức bộ sưu tập hợp lý.',
+    'templeGalleryCategoryDeleteTitle' => 'Xóa danh mục thư viện ảnh',
+    'templeGalleryCategoryDeleteDescription' => 'Bạn có chắc chắn muốn xóa danh mục thư viện ảnh ":name"? Các danh mục con trực thuộc sẽ được chuyển thành danh mục gốc. Vui lòng kiểm tra thông tin liên quan trước khi xác nhận.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -46,5 +52,7 @@ return [
         'createTempleEvent' => 'Tạo sự kiện',
         'templeGallery' => 'Thư viện ảnh',
         'createTempleGallery' => 'Tạo bộ sưu tập ảnh',
+        'galleryCategories' => 'Danh mục thư viện ảnh',
+        'createGalleryCategory' => 'Tạo danh mục thư viện ảnh',
     ],
 ];

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -81,7 +82,7 @@ test('store action creates root category and records audit observer', function (
     expect($logExists)->toBeTrue();
 })->group('legacy-blade');
 
-test('store and update action stores cover image in temple-gallery-category/cover-image directory', function () {
+test('store and update action stores cover image in storage Y/m/d directory', function () {
     Storage::fake('public');
 
     $file = UploadedFile::fake()->image('cover_test.jpg');
@@ -93,10 +94,12 @@ test('store and update action stores cover image in temple-gallery-category/cove
         'display_order' => 1,
     ]);
 
+    $response->assertSessionHas('type', 'success');
+
     $category = TempleGalleryCategory::where('gallery_category_name', 'Album Có Ảnh Bìa')->first();
     expect($category)->not->toBeNull();
     expect($category->cover_image)->not->toBeNull();
-    expect($category->cover_image)->toContain('temple-gallery-category/cover-image/');
+    expect($category->cover_image)->toMatch('#^storage/\d{4}/\d{2}/\d{2}/#');
 
     $cleanPath = ltrim(str_replace('storage/', '', $category->cover_image), '/');
     Storage::disk('public')->assertExists($cleanPath);
@@ -111,8 +114,10 @@ test('store and update action stores cover image in temple-gallery-category/cove
         'version' => 1,
     ]);
 
+    $updateResponse->assertSessionHas('type', 'success');
+
     $category->refresh();
-    expect($category->cover_image)->toContain('temple-gallery-category/cover-image/');
+    expect($category->cover_image)->toMatch('#^storage/\d{4}/\d{2}/\d{2}/#');
     $newCleanPath = ltrim(str_replace('storage/', '', $category->cover_image), '/');
     Storage::disk('public')->assertExists($newCleanPath);
 });
@@ -275,6 +280,87 @@ test('destroy action soft deletes category', function () {
     $response = $this->delete(route('admin.temple-gallery-category.delete', $cat->id));
 
     $response->assertRedirect(route('admin.temple-gallery-category.index'));
+    $response->assertSessionHas('type', 'success');
     expect(TempleGalleryCategory::find($cat->id))->toBeNull();
     expect(TempleGalleryCategory::withTrashed()->find($cat->id))->not->toBeNull();
+});
+
+test('inertia pages render temple gallery category index create show and delete', function () {
+    $parent = TempleGalleryCategory::create([
+        'slug' => 'album-cha-inertia',
+        'gallery_category_name' => 'Album Cha Inertia',
+        'description' => 'Mô tả danh mục cha',
+        'is_active' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $child = TempleGalleryCategory::create([
+        'slug' => 'album-con-inertia',
+        'gallery_category_name' => 'Album Con Inertia',
+        'parent_id' => $parent->id,
+        'is_active' => true,
+        'display_order' => 2,
+        'version' => 1,
+    ]);
+
+    TempleGallery::create([
+        'gallery_category_id' => $parent->id,
+        'title' => 'Bộ Sưu Tập Liên Kết',
+        'slug' => 'bo-suu-tap-lien-ket',
+        'status' => 'published',
+        'is_featured' => false,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-gallery-category.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery-category/index')
+            ->has('categories.data', 2)
+            ->where('totalCategories', 2)
+            ->where('totalActive', 2)
+            ->has('filters')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery-category.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery-category/create')
+            ->has('parentCategories', 2)
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery-category.detail', $parent->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery-category/show')
+            ->where('item.id', $parent->id)
+            ->where('item.gallery_category_name', 'Album Cha Inertia')
+            ->has('parentCategories')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery-category.confirmDelete', $parent->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery-category/delete')
+            ->where('item.id', $parent->id)
+            ->has('children', 1)
+            ->has('galleries', 1)
+            ->has('urls')
+        );
+});
+
+test('request validation enforces minimum 5 characters for gallery_category_name', function () {
+    $response = $this->post(route('admin.temple-gallery-category.store'), [
+        'gallery_category_name' => 'Abcd',
+        'is_active' => true,
+        'display_order' => 1,
+    ]);
+
+    $response->assertSessionHasErrors('gallery_category_name');
+    $response->assertSessionHas('type', 'error');
 });

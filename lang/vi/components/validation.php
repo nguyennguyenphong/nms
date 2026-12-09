@@ -25,6 +25,7 @@ return [
     'required' => 'Trường này là bắt buộc.',
     'string' => 'Trường này phải là một chuỗi.',
     'min5' => 'Trường này phải có ít nhất :min ký tự.',
+    'min3' => 'Trường này phải có ít nhất :min ký tự.',
     'max255' => 'Trường này không được vượt quá :max ký tự.',
     'integer' => 'Trường này phải là một số nguyên.',
     'min1' => 'Trường này phải có ít nhất :min.',

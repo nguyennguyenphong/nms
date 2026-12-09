@@ -59,6 +59,8 @@ return [
         'showNewsCategoryTitle' => '新闻分类: :name',
         'mediaTitle' => '图库相册',
         'galleryCategories' => '相册分类',
+        'createGalleryCategories' => '创建图库分类',
+        'showGalleryCategoryTitle' => '图库分类: :name',
         'galleryList' => '相册列表',
         'galleryCreate' => '创建相册',
         'notificationsTitle' => '通知公告',

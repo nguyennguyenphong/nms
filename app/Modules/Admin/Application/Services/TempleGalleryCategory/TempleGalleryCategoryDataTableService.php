@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleGalleryCategory;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
@@ -7,10 +9,6 @@ use App\Modules\Admin\Application\Services\DataTable\DataTableService;
 use App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory\TempleGalleryCategoryViewModel;
 use Illuminate\Http\Request;
 
-/**
- * Enterprise service dedicated to processing Datatable queries, sorting,
- * filtering, pagination, and structuring JSON responses for Temple Gallery Categories.
- */
 class TempleGalleryCategoryDataTableService
 {
     public function __construct(
@@ -19,8 +17,6 @@ class TempleGalleryCategoryDataTableService
     ) {}
 
     /**
-     * Handle datatable request and return structured data payload.
-     *
      * @return array<string, mixed>
      */
     public function handle(Request $request): array
@@ -34,8 +30,8 @@ class TempleGalleryCategoryDataTableService
             'search' => $request->query('search'),
             'is_active' => $request->query('is_active'),
             'parent_id' => $request->query('parent_id'),
-            'sortBy' => $request->query('sort_by', 'display_order'),
-            'sortDirection' => $request->query('sort_dir', 'asc'),
+            'sort_by' => $request->query('sort_by', 'updated_at'),
+            'sort_dir' => $request->query('sort_dir', 'desc'),
             'per_page' => $perPage,
             'page' => (int) $request->query('page', 1),
         ];

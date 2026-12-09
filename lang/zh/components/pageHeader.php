@@ -33,6 +33,12 @@ return [
     'templeGalleryCreateDescription' => '填写以下表单为寺院创建新的图库。提供标题、分类、封面图片、照片、视频及相关信息以保存和发布。',
     'templeGalleryDeleteTitle' => '删除图库',
     'templeGalleryDeleteDescription' => '您确定要删除图库“:name”吗？此操作将软删除该图库。请在确认前仔细核对。',
+    'templeGalleryCategoryTitle' => '图库分类',
+    'templeGalleryCategoryDescription' => '管理寺院的图库分类，支持最多3级层级结构、封面图片及显示顺序，帮助有序组织相册内容。',
+    'templeGalleryCategoryCreateTitle' => '创建图库分类',
+    'templeGalleryCategoryCreateDescription' => '填写以下表单以为寺院创建新的图库分类。选择父级分类（如适用），并填写名称、别名、封面图片和显示顺序。',
+    'templeGalleryCategoryDeleteTitle' => '删除图库分类',
+    'templeGalleryCategoryDeleteDescription' => '您确定要删除图库分类":name"吗？直属子分类将转为根分类。请在确认前检查相关信息。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -46,5 +52,7 @@ return [
         'createTempleEvent' => '创建活动',
         'templeGallery' => '图库',
         'createTempleGallery' => '创建图库',
+        'galleryCategories' => '图库分类',
+        'createGalleryCategory' => '创建图库分类',
     ],
 ];

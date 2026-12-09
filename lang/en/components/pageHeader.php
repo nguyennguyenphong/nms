@@ -33,6 +33,12 @@ return [
     'templeGalleryCreateDescription' => 'Fill out the form below to create a new temple gallery. Provide the title, category, cover images, photos, videos, and metadata to organize and publish.',
     'templeGalleryDeleteTitle' => 'Delete Gallery',
     'templeGalleryDeleteDescription' => 'Are you sure you want to delete the gallery ":name"? This action will soft-delete the gallery from public listings. Please review carefully before confirming.',
+    'templeGalleryCategoryTitle' => 'Gallery Categories',
+    'templeGalleryCategoryDescription' => 'Manage gallery categories for the temple, supporting up to 3 hierarchy levels, cover images, and display order to keep collections well organized.',
+    'templeGalleryCategoryCreateTitle' => 'Create Gallery Category',
+    'templeGalleryCategoryCreateDescription' => 'Fill out the form below to create a new gallery category for the temple. Select a parent category if applicable, and provide a name, slug, cover image, and display order.',
+    'templeGalleryCategoryDeleteTitle' => 'Delete Gallery Category',
+    'templeGalleryCategoryDeleteDescription' => 'Are you sure you want to delete the gallery category ":name"? Direct child categories will be unlinked to root. Please review related items before confirming.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -46,5 +52,7 @@ return [
         'createTempleEvent' => 'Create Event',
         'templeGallery' => 'Gallery',
         'createTempleGallery' => 'Create Gallery',
+        'galleryCategories' => 'Gallery Categories',
+        'createGalleryCategory' => 'Create Gallery Category',
     ],
 ];
