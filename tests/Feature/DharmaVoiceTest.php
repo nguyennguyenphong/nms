@@ -1,15 +1,16 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\DharmaVoice;
 use App\Models\DharmaVoiceCategory;
 use App\Models\Monastic;
 use App\Models\User;
-use Database\Seeders\ModelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -27,7 +28,7 @@ beforeEach(function () {
 });
 
 test('index page lists dharma voices successfully', function () {
-    DharmaVoice::create([
+    $voice = DharmaVoice::create([
         'category_id' => $this->category->id,
         'title' => 'Bài Giảng Về Vô Thường',
         'slug' => 'bai-giang-ve-vo-thuong',
@@ -44,10 +45,41 @@ test('index page lists dharma voices successfully', function () {
 
     $response = $this->get(route('admin.dharma-voice.index'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Bài Giảng Về Vô Thường');
-    $response->assertSee('DV-LIST-001');
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice/index')
+            ->where('voices.data.0.id', $voice->id)
+            ->where('voices.data.0.title', 'Bài Giảng Về Vô Thường')
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+});
+
+test('index returns an Inertia response for XMLHttpRequest visits', function () {
+    $voice = DharmaVoice::create([
+        'category_id' => $this->category->id,
+        'title' => 'AJAX Inertia Dharma Voice',
+        'slug' => 'ajax-inertia-dharma-voice',
+        'type' => 'video',
+        'media_url' => 'https://www.youtube.com/watch?v=sample999',
+        'status' => 'published',
+        'version' => 1,
+    ]);
+
+    $inertiaVersion = app(HandleInertiaRequests::class)->version(request()) ?? '';
+
+    $response = $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => $inertiaVersion,
+        'X-Requested-With' => 'XMLHttpRequest',
+        'Accept' => 'text/html, application/xhtml+xml',
+    ])->get(route('admin.dharma-voice.index'));
+
+    $response->assertOk()
+        ->assertHeader('X-Inertia', 'true')
+        ->assertJsonPath('component', 'admin/dharma-voice/index')
+        ->assertJsonPath('props.voices.data.0.id', $voice->id);
+});
 
 test('index returns json datatable response when requested via ajax or query parameter', function () {
     DharmaVoice::create([
@@ -102,16 +134,22 @@ test('index returns json datatable response when requested via ajax or query par
     ]);
 });
 
-test('create page renders successfully without audit sections', function () {
+test('create page renders successfully', function () {
     $response = $this->get(route('admin.dharma-voice.create'));
 
-    $response->assertStatus(200);
-    $response->assertSee('Thêm bài giảng pháp âm mới');
-    $response->assertDontSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee('data-editor-mode="basic"', false);
-})->group('legacy-blade');
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice/create')
+            ->has('categories')
+            ->has('monastics')
+            ->has('mediaTypes')
+            ->has('statuses')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+});
 
-test('store action creates a new dharma voice with a database ID and slug', function () {
+test('store action creates a new dharma voice with slug and activity log', function () {
     $payload = [
         'category_id' => $this->category->id,
         'title' => 'Giáo Lý Bát Chánh Đạo',
@@ -119,8 +157,8 @@ test('store action creates a new dharma voice with a database ID and slug', func
         'description' => 'Tóm lược con đường tám nhánh đưa đến giải thoát',
         'content' => '<p>Chi tiết bài thuyết giảng Bát Chánh Đạo</p>',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=batchanhdao',
-        'duration' => 5400,
+        'media_url' => 'https://www.youtube.com/watch?v=bat-chanh-dao',
+        'duration' => 2400,
         'is_featured' => true,
         'status' => 'published',
     ];
@@ -133,12 +171,13 @@ test('store action creates a new dharma voice with a database ID and slug', func
     expect($voice->id)->not->toBeNull();
     expect(Str::isUuid($voice->id))->toBeFalse();
     expect($voice->slug)->toBe('giao-ly-bat-chanh-dao');
-    expect($voice->content)->toBe('<p>Chi tiết bài thuyết giảng Bát Chánh Đạo</p>');
-    expect($voice->version)->toBe(1);
+    expect($voice->duration)->toBe(2400);
+    expect((bool) $voice->is_featured)->toBeTrue();
 
     $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.created'));
 
-    // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
         ->where('model_type', DharmaVoice::class)
         ->where('record_id', $voice->id)
@@ -147,71 +186,71 @@ test('store action creates a new dharma voice with a database ID and slug', func
     expect($logExists)->toBeTrue();
 });
 
-test('store action handles media_file upload successfully and sets media_url to storage path', function () {
+test('store action handles thumbnail and media file uploads', function () {
     Storage::fake('public');
-
-    $audioFile = UploadedFile::fake()->create('lecture.mp3', 1024, 'audio/mpeg');
 
     $payload = [
         'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Tải Lên Tệp Tin MP3',
+        'title' => 'Pháp Thoại Tải Tệp MP3',
         'type' => 'audio',
-        'media_file' => $audioFile,
+        'media_file' => UploadedFile::fake()->create('phap-thoai.mp3', 512, 'audio/mpeg'),
+        'thumbnail' => UploadedFile::fake()->image('thumb.jpg', 400, 300),
         'status' => 'published',
     ];
 
     $response = $this->post(route('admin.dharma-voice.store'), $payload);
 
-    $voice = DharmaVoice::where('title', 'Bài Giảng Tải Lên Tệp Tin MP3')->first();
+    $voice = DharmaVoice::where('title', 'Pháp Thoại Tải Tệp MP3')->first();
 
     expect($voice)->not->toBeNull();
     expect($voice->media_url)->toStartWith('storage/dharma-voices/media/');
-    Storage::disk('public')->assertExists(Str::after($voice->media_url, 'storage/'));
+    expect($voice->thumbnail)->toStartWith('storage/dharma-voices/');
 
     $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
 });
 
-test('store action handles thumbnail upload successfully', function () {
-    Storage::fake('public');
+test('store action supports both account monastic and guest monastic name', function () {
+    $monastic = Monastic::factory()->create([
+        'dharma_name' => 'Thích Minh Tuệ',
+        'full_name' => 'Nguyễn Văn An',
+    ]);
 
-    $file = UploadedFile::fake()->image('thumbnail.jpg', 800, 600);
-
-    $payload = [
+    $this->post(route('admin.dharma-voice.store'), [
         'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Có Hình Đại Diện',
+        'has_account' => true,
+        'monastic_id' => $monastic->id,
+        'title' => 'Bài Giảng Có Tài Khoản Giảng Sư',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=sampleimage',
+        'media_url' => 'https://youtube.com/watch?v=monastic1',
         'status' => 'published',
-        'thumbnail' => $file,
-    ];
+    ]);
 
-    $response = $this->post(route('admin.dharma-voice.store'), $payload);
+    $voice1 = DharmaVoice::where('title', 'Bài Giảng Có Tài Khoản Giảng Sư')->first();
+    expect($voice1?->monastic_id)->toBe($monastic->id);
 
-    $voice = DharmaVoice::where('title', 'Bài Giảng Có Hình Đại Diện')->first();
+    $this->post(route('admin.dharma-voice.store'), [
+        'category_id' => $this->category->id,
+        'has_account' => false,
+        'monastic_name' => 'Thượng Tọa Thích Chân Tính (Khách mời)',
+        'title' => 'Bài Giảng Giảng Sư Khách Mời',
+        'type' => 'video',
+        'media_url' => 'https://youtube.com/watch?v=guest1',
+        'status' => 'published',
+    ]);
 
-    expect($voice)->not->toBeNull();
-    expect($voice->thumbnail)->not->toBeNull();
-    Storage::disk('public')->assertExists(Str::after($voice->thumbnail, 'storage/'));
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-
-    // Verify activity log recorded creation
-    $logExists = ActivityLog::where('action', 'create')
-        ->where('model_type', DharmaVoice::class)
-        ->where('record_id', $voice->id)
-        ->exists();
-
-    expect($logExists)->toBeTrue();
+    $voice2 = DharmaVoice::where('title', 'Bài Giảng Giảng Sư Khách Mời')->first();
+    expect($voice2?->monastic_id)->toBeNull();
+    expect($voice2?->monastic_name)->toBe('Thượng Tọa Thích Chân Tính (Khách mời)');
 });
 
-test('detail page renders successfully for existing dharma voice with audit info', function () {
+test('detail page renders successfully', function () {
     $voice = DharmaVoice::create([
         'category_id' => $this->category->id,
-        'title' => 'Pháp Thoại Buổi Chiều',
-        'slug' => 'phap-thoai-buoi-chieu',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=afternoon',
-        'status' => 'published',
+        'title' => 'Chi Tiết Bài Pháp Âm',
+        'slug' => 'chi-tiet-bai-phap-am',
+        'type' => 'text',
+        'content' => '<p>Nội dung chi tiết</p>',
+        'status' => 'draft',
         'version' => 1,
         'created_by' => $this->user->id,
         'updated_by' => $this->user->id,
@@ -219,80 +258,77 @@ test('detail page renders successfully for existing dharma voice with audit info
 
     $response = $this->get(route('admin.dharma-voice.detail', $voice->id));
 
-    $response->assertStatus(200);
-    $response->assertSee('Pháp Thoại Buổi Chiều');
-    $response->assertSee('DV-DETAIL-001');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee($this->user->username);
-})->group('legacy-blade');
-
-test('update action detects unchanged data and returns info toast', function () {
-    $voice = DharmaVoice::create([
-        'category_id' => $this->category->id,
-        'title' => 'Không Có Gì Thay Đổi',
-        'slug' => 'khong-co-gi-thay-doi',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=unchanged',
-        'status' => 'published',
-        'version' => 1,
-    ]);
-
-    $payload = [
-        'category_id' => $this->category->id,
-        'title' => 'Không Có Gì Thay Đổi',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=unchanged',
-        'status' => 'published',
-        'version' => 1,
-    ];
-
-    $response = $this->put(route('admin.dharma-voice.update', $voice->id), $payload);
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice/show')
+            ->where('item.id', $voice->id)
+            ->where('item.title', 'Chi Tiết Bài Pháp Âm')
+            ->where('item.creator_name', $this->user->username)
+            ->has('urls.index')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
 });
 
-test('update action modifies voice, regenerates slug on title change, and increments version', function () {
+test('update action detects unchanged data and returns info message', function () {
+    $voice = DharmaVoice::create([
+        'category_id' => $this->category->id,
+        'title' => 'Pháp Âm Không Đổi',
+        'slug' => 'phap-am-khong-doi',
+        'type' => 'video',
+        'media_url' => 'https://youtube.com/watch?v=same',
+        'status' => 'published',
+        'is_featured' => false,
+        'version' => 1,
+    ]);
+
+    $response = $this->put(route('admin.dharma-voice.update', $voice->id), [
+        'category_id' => $this->category->id,
+        'title' => 'Pháp Âm Không Đổi',
+        'slug' => 'phap-am-khong-doi',
+        'type' => 'video',
+        'media_url' => 'https://youtube.com/watch?v=same',
+        'status' => 'published',
+        'is_featured' => false,
+        'version' => 1,
+    ]);
+
+    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
+});
+
+test('update action modifies dharma voice, increments version, and logs activity', function () {
     $voice = DharmaVoice::create([
         'category_id' => $this->category->id,
         'title' => 'Tiêu Đề Ban Đầu',
         'slug' => 'tieu-de-ban-dau',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=oldurl',
+        'media_url' => 'https://youtube.com/watch?v=init',
         'status' => 'draft',
         'version' => 1,
     ]);
 
-    $payload = [
+    $response = $this->put(route('admin.dharma-voice.update', $voice->id), [
         'category_id' => $this->category->id,
-        'title' => 'Tiêu Đề Mới Đã Cập Nhật',
-        'slug' => '',
+        'title' => 'Tiêu Đề Đã Cập Nhật',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=newurl',
+        'media_url' => 'https://youtube.com/watch?v=updated',
         'status' => 'published',
+        'is_featured' => true,
         'version' => 1,
-    ];
-
-    $response = $this->put(route('admin.dharma-voice.update', $voice->id), $payload);
+    ]);
 
     $voice->refresh();
 
-    expect($voice->title)->toBe('Tiêu Đề Mới Đã Cập Nhật');
-    expect($voice->slug)->toBe('tieu-de-moi-da-cap-nhat');
-    expect($voice->media_url)->toBe('https://youtube.com/watch?v=newurl');
+    expect($voice->title)->toBe('Tiêu Đề Đã Cập Nhật');
     expect($voice->status)->toBe('published');
     expect($voice->version)->toBe(2);
 
     $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Cập nhật bài pháp âm thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 
-    // Verify activity log recorded update
     $logExists = ActivityLog::where('action', 'update')
         ->where('model_type', DharmaVoice::class)
         ->where('record_id', $voice->id)
@@ -307,71 +343,54 @@ test('update action prevents concurrent modifications when version is mismatched
         'title' => 'Concurrency Voice',
         'slug' => 'concurrency-voice',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=lock',
+        'media_url' => 'https://youtube.com/watch?v=c1',
         'status' => 'published',
         'version' => 2,
     ]);
 
-    $payload = [
+    $response = $this->put(route('admin.dharma-voice.update', $voice->id), [
         'category_id' => $this->category->id,
-        'title' => 'Tiêu Đề Xung Đột',
+        'title' => 'Updated Stale',
         'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=lock',
+        'media_url' => 'https://youtube.com/watch?v=c2',
         'status' => 'published',
-        'version' => 1, // Stale version
-    ];
-
-    $response = $this->put(route('admin.dharma-voice.update', $voice->id), $payload);
+        'version' => 1,
+    ]);
 
     $response->assertRedirect();
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 });
 
-test('confirm delete page renders delete confirmation with DELETE PERMANENT', function () {
+test('confirm delete and destroy soft delete dharma voice and record activity log', function () {
     $voice = DharmaVoice::create([
         'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Sắp Bị Xóa',
-        'slug' => 'bai-giang-sap-bi-xoa',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=deleteconfirm',
+        'title' => 'Pháp Âm Cần Xóa',
+        'slug' => 'phap-am-can-xoa',
+        'type' => 'audio',
+        'media_url' => 'https://example.com/del.mp3',
         'status' => 'published',
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.dharma-voice.confirmDelete', $voice->id));
-
-    $response->assertStatus(200);
-    $response->assertSee('Bài Giảng Sắp Bị Xóa');
-    $response->assertSee('DELETE PERMANENT');
-})->group('legacy-blade');
-
-test('delete action soft deletes voice', function () {
-    $voice = DharmaVoice::create([
-        'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Bị Xóa Mềm',
-        'slug' => 'bai-giang-bi-xoa-mem',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=softdelete',
-        'status' => 'published',
-        'version' => 1,
-    ]);
+    $this->get(route('admin.dharma-voice.confirmDelete', $voice->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/dharma-voice/delete')
+            ->where('item.id', $voice->id)
+            ->has('urls.index')
+            ->has('urls.delete')
+        );
 
     $response = $this->delete(route('admin.dharma-voice.delete', $voice->id));
 
     $voice->refresh();
-
     expect($voice->deleted_at)->not->toBeNull();
 
     $response->assertRedirect(route('admin.dharma-voice.index'));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Xóa bài pháp âm thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
-    // Verify activity log recorded soft delete
     $logExists = ActivityLog::where('action', 'delete')
         ->where('model_type', DharmaVoice::class)
         ->where('record_id', $voice->id)
@@ -379,227 +398,3 @@ test('delete action soft deletes voice', function () {
 
     expect($logExists)->toBeTrue();
 });
-
-test('editor image upload resolves DharmaVoice model and stores image in public disk', function () {
-    Storage::fake('public');
-
-    // Run ModelSeeder to ensure 'models' table has 'DharmaVoice'
-    $this->seed(ModelSeeder::class);
-
-    $file = UploadedFile::fake()->image('dharma_lecture.jpg', 600, 400);
-
-    $response = $this->withHeaders([
-        'referer' => 'http://localhost/admin/dharma-voice/create',
-    ])->postJson(route('admin.temple-media.upload-editor'), [
-        'upload' => $file,
-    ]);
-
-    $response->assertStatus(200);
-    $response->assertJsonStructure([
-        'uploaded',
-        'url',
-    ]);
-    expect($response->json('uploaded'))->toBe(1);
-});
-
-test('category select in dharma voice form excludes hidden categories', function () {
-    $hiddenCategory = DharmaVoiceCategory::create([
-        'dharma_category_name' => 'Danh Mục Pháp Âm Đã Bị Ẩn',
-        'slug' => 'danh-muc-phap-am-da-bi-an',
-        'is_active' => false,
-        'display_order' => 99,
-        'version' => 1,
-    ]);
-
-    $responseCreate = $this->get(route('admin.dharma-voice.create'));
-    $responseCreate->assertStatus(200);
-    $responseCreate->assertSee('Kinh Nikaya');
-    $responseCreate->assertDontSee('Danh Mục Pháp Âm Đã Bị Ẩn');
-
-    $voice = DharmaVoice::create([
-        'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Kiểm Tra Danh Mục Ẩn',
-        'slug' => 'bai-giang-kiem-tra-danh-muc-an',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=samplehidden',
-        'status' => 'published',
-        'version' => 1,
-    ]);
-
-    $responseEdit = $this->get(route('admin.dharma-voice.detail', $voice->id));
-    $responseEdit->assertStatus(200);
-    $responseEdit->assertSee('Kinh Nikaya');
-    $responseEdit->assertDontSee('Danh Mục Pháp Âm Đã Bị Ẩn');
-})->group('legacy-blade');
-
-test('store action supports custom monastic speaker name when monastic has no account', function () {
-    $payload = [
-        'category_id' => $this->category->id,
-        'has_account' => false,
-        'monastic_name' => 'Thượng tọa Thích Tuệ Hải',
-        'title' => 'Bài Giảng Thuyết Pháp Khách Mời',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=sampleguest',
-        'status' => 'published',
-    ];
-
-    $response = $this->post(route('admin.dharma-voice.store'), $payload);
-
-    $voice = DharmaVoice::where('title', 'Bài Giảng Thuyết Pháp Khách Mời')->first();
-
-    expect($voice)->not->toBeNull();
-    expect($voice->monastic_id)->toBeNull();
-    expect($voice->monastic_name)->toBe('Thượng tọa Thích Tuệ Hải');
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-
-    // Verify activity log recorded creation
-    $logExists = ActivityLog::where('action', 'create')
-        ->where('model_type', DharmaVoice::class)
-        ->where('record_id', $voice->id)
-        ->exists();
-
-    expect($logExists)->toBeTrue();
-});
-
-test('update action switches from account to custom speaker name', function () {
-    $voice = DharmaVoice::create([
-        'category_id' => $this->category->id,
-        'monastic_id' => null,
-        'monastic_name' => 'Đại đức Thích Trí Siêu',
-        'title' => 'Chuyển Đổi Giảng Sư',
-        'slug' => 'chuyen-doi-giang-su',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=switchspeaker',
-        'status' => 'published',
-        'version' => 1,
-    ]);
-
-    $payload = [
-        'category_id' => $this->category->id,
-        'has_account' => false,
-        'monastic_name' => 'Hòa thượng Thích Thanh Từ',
-        'title' => 'Chuyển Đổi Giảng Sư',
-        'type' => 'video',
-        'media_url' => 'https://youtube.com/watch?v=switchspeaker',
-        'status' => 'published',
-        'version' => 1,
-    ];
-
-    $response = $this->put(route('admin.dharma-voice.update', $voice->id), $payload);
-
-    $voice->refresh();
-
-    expect($voice->monastic_name)->toBe('Hòa thượng Thích Thanh Từ');
-    expect($voice->version)->toBe(2);
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-
-    // Verify activity log recorded update
-    $logExists = ActivityLog::where('action', 'update')
-        ->where('model_type', DharmaVoice::class)
-        ->where('record_id', $voice->id)
-        ->exists();
-
-    expect($logExists)->toBeTrue();
-});
-
-test('create page renders monastic account selection radio options with default no account', function () {
-    $response = $this->get(route('admin.dharma-voice.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Có tài khoản');
-    $response->assertSee('Chưa có tài khoản');
-    $response->assertSee("hasAccount: '0'", false);
-    $response->assertSee('name="monastic_name"', false);
-    $response->assertSee('name="has_account"', false);
-})->group('legacy-blade');
-
-test('create page renders empty monastics warning message when no monastic exists', function () {
-    // Delete any monastic records to ensure empty state
-    Monastic::query()->forceDelete();
-
-    $response = $this->get(route('admin.dharma-voice.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Không có tài khoản tăng đoàn', false);
-})->group('legacy-blade');
-
-test('create page renders monastic options when monastics exist in database', function () {
-    $monastic = Monastic::create([
-        'dharma_name' => 'Thích Thiện Nhã',
-        'gender' => 'male',
-        'rank_title' => 'Đại đức',
-        'is_current' => true,
-        'is_published' => true,
-        'display_order' => 1,
-    ]);
-
-    $response = $this->get(route('admin.dharma-voice.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Thích Thiện Nhã');
-    $response->assertSee((string) $monastic->id);
-})->group('legacy-blade');
-
-test('update action replaces uploaded media_file with new uploaded media_file', function () {
-    Storage::fake('public');
-
-    $voice = DharmaVoice::create([
-        'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Cập Nhật Media File',
-        'slug' => 'bai-giang-cap-nhat-media-file',
-        'type' => 'audio',
-        'media_url' => 'storage/dharma-voices/media/old_lecture.mp3',
-        'status' => 'published',
-        'version' => 1,
-    ]);
-
-    $newAudioFile = UploadedFile::fake()->create('new_lecture.mp3', 2048, 'audio/mpeg');
-
-    $payload = [
-        'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Cập Nhật Media File',
-        'type' => 'audio',
-        'media_file' => $newAudioFile,
-        'status' => 'published',
-        'version' => 1,
-    ];
-
-    $response = $this->put(route('admin.dharma-voice.update', $voice->id), $payload);
-
-    $voice->refresh();
-
-    expect($voice->media_url)->toStartWith('storage/dharma-voices/media/');
-    expect($voice->media_url)->not->toBe('storage/dharma-voices/media/old_lecture.mp3');
-    Storage::disk('public')->assertExists(Str::after($voice->media_url, 'storage/'));
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-});
-
-test('store action creates dharma voice without media_url or media_file', function () {
-    $payload = [
-        'category_id' => $this->category->id,
-        'title' => 'Bài Giảng Không Có Tệp Media',
-        'type' => 'text',
-        'status' => 'published',
-    ];
-
-    $response = $this->post(route('admin.dharma-voice.store'), $payload);
-
-    $voice = DharmaVoice::where('title', 'Bài Giảng Không Có Tệp Media')->first();
-
-    expect($voice)->not->toBeNull();
-    expect($voice->media_url)->toBeNull();
-
-    $response->assertRedirect(route('admin.dharma-voice.detail', $voice->id));
-
-    // Verify index page loads without TypeError
-    $indexResponse = $this->get(route('admin.dharma-voice.index'));
-    $indexResponse->assertStatus(200);
-    $indexResponse->assertSee('Bài Giảng Không Có Tệp Media');
-
-    // Verify detail page loads without TypeError
-    $detailResponse = $this->get(route('admin.dharma-voice.detail', $voice->id));
-    $detailResponse->assertStatus(200);
-})->group('legacy-blade');

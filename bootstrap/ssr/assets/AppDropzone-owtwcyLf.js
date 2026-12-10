@@ -1,13 +1,11 @@
-import { n as getDateLocaleConfig } from "../ssr.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { usePage } from "@inertiajs/react";
-import { Box, Group, Input, Popover, Skeleton, Stack, Text, TextInput, ThemeIcon, useMantineColorScheme } from "@mantine/core";
+import { Box, Group, Input, Skeleton, Stack, Text, ThemeIcon, useMantineColorScheme } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useId, useRef, useState } from "react";
-import { DatePickerInput, DateTimePicker, QuarterPickerInput, TimePicker, WeekPickerInput, YearPickerInput } from "@mantine/dates";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { Dropzone, IMAGE_MIME_TYPE, MS_EXCEL_MIME_TYPE, MS_POWERPOINT_MIME_TYPE, MS_WORD_MIME_TYPE, PDF_MIME_TYPE } from "@mantine/dropzone";
 // resources/js/shared/ui/forms/TinyMCEEditor/config/tinymceConfig.ts
@@ -518,144 +516,6 @@ function TinyMCEEditor({ label, description, placeholder, value, defaultValue = 
 		})
 	});
 }
-// resources/js/shared/ui/forms/DateField/DateField.tsx
-function DateField(props) {
-	const { mode, label, description, error, required, withAsterisk, disabled, readOnly, clearable, placeholder, locale, value, defaultValue, onChange, className, style, name } = props;
-	const pageProps = usePage().props;
-	const effectiveLocale = locale ?? pageProps.locale ?? "vi";
-	const localeConfig = getDateLocaleConfig(effectiveLocale);
-	const [prevDefaultValue, setPrevDefaultValue] = useState(defaultValue);
-	const [internalValue, setInternalValue] = useState(defaultValue ?? null);
-	const [timePickerOpened, setTimePickerOpened] = useState(false);
-	if (value === void 0 && defaultValue !== prevDefaultValue) {
-		setPrevDefaultValue(defaultValue);
-		setInternalValue(defaultValue ?? null);
-	}
-	const currentValue = value !== void 0 ? value : internalValue;
-	const handleChange = (nextValue) => {
-		if (value === void 0) setInternalValue(nextValue);
-		onChange?.(nextValue);
-	};
-	const commonProps = {
-		label,
-		description,
-		error,
-		required,
-		withAsterisk,
-		disabled,
-		readOnly,
-		clearable,
-		placeholder,
-		locale: localeConfig.dayjsLocale,
-		className,
-		style
-	};
-	switch (mode) {
-		case "time": {
-			if (props.mode !== "time") return null;
-			const { timePickerProps } = props;
-			return /* @__PURE__ */ jsx(Input.Wrapper, {
-				label,
-				description,
-				error,
-				required,
-				withAsterisk,
-				className,
-				style,
-				children: /* @__PURE__ */ jsxs(Popover, {
-					opened: timePickerOpened,
-					onChange: setTimePickerOpened,
-					position: "bottom-start",
-					shadow: "md",
-					withinPortal: true,
-					disabled: disabled || readOnly,
-					children: [/* @__PURE__ */ jsx(Popover.Target, { children: /* @__PURE__ */ jsx(TextInput, {
-						name,
-						value: currentValue ?? "",
-						placeholder: placeholder ?? localeConfig.timePlaceholder,
-						disabled,
-						readOnly: true,
-						rightSection: /* @__PURE__ */ jsx(Input.ClearButton, {
-							onClick: () => handleChange(null),
-							style: { display: clearable && currentValue ? void 0 : "none" }
-						}),
-						onClick: () => setTimePickerOpened(true)
-					}) }), /* @__PURE__ */ jsx(Popover.Dropdown, { children: /* @__PURE__ */ jsx(TimePicker, {
-						...timePickerProps,
-						value: currentValue ?? "",
-						onChange: (nextValue) => {
-							handleChange(nextValue);
-						},
-						withSeconds: timePickerProps?.withSeconds
-					}) })]
-				})
-			});
-		}
-		case "datetime": {
-			const { dateTimePickerProps } = props;
-			return /* @__PURE__ */ jsx(DateTimePicker, {
-				valueFormat: localeConfig.dateTimeFormat,
-				...dateTimePickerProps,
-				...commonProps,
-				name,
-				value: currentValue,
-				defaultValue: void 0,
-				onChange: handleChange,
-				placeholder
-			});
-		}
-		case "year": {
-			const { yearPickerProps } = props;
-			return /* @__PURE__ */ jsx(YearPickerInput, {
-				...yearPickerProps,
-				...commonProps,
-				name,
-				value: currentValue,
-				defaultValue: void 0,
-				onChange: handleChange,
-				placeholder
-			});
-		}
-		case "week": {
-			const { weekPickerProps } = props;
-			return /* @__PURE__ */ jsx(WeekPickerInput, {
-				...weekPickerProps,
-				...commonProps,
-				name,
-				value: currentValue,
-				defaultValue: void 0,
-				onChange: handleChange,
-				placeholder
-			});
-		}
-		case "quarter": {
-			const { quarterPickerProps } = props;
-			return /* @__PURE__ */ jsx(QuarterPickerInput, {
-				...quarterPickerProps,
-				...commonProps,
-				name,
-				value: currentValue,
-				defaultValue: void 0,
-				onChange: handleChange,
-				placeholder
-			});
-		}
-		default: {
-			const datePickerProps = props.mode === "date" || props.mode === void 0 ? props.datePickerProps : void 0;
-			return /* @__PURE__ */ jsx(DatePickerInput, {
-				valueFormat: localeConfig.dateFormat,
-				...datePickerProps,
-				...commonProps,
-				name,
-				value: currentValue,
-				defaultValue: void 0,
-				onChange: handleChange,
-				placeholder
-			});
-		}
-	}
-}
-DateField.displayName = "DateField";
 // resources/js/shared/ui/forms/AppDropzone/AppDropzone.constants.ts
 var APP_DROPZONE_PRESETS = {
 	image: {
@@ -803,12 +663,12 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 		})]
 	}) }, getFileKey(file));
 	return /* @__PURE__ */ jsxs(Stack, {
-		gap: "sm",
+		gap: "4px",
 		className,
 		children: [
 			label && /* @__PURE__ */ jsx(AppText, {
 				size: "sm",
-				fw: 500,
+				fw: 600,
 				children: label
 			}),
 			/* @__PURE__ */ jsx(Dropzone, {
@@ -952,6 +812,6 @@ function AppDropzone({ value, onChange, accept, maxSize = APP_DROPZONE_DEFAULTS.
 		]
 	});
 }
-export { TinyMCEEditor as i, APP_DROPZONE_PRESETS as n, DateField as r, AppDropzone as t };
+export { APP_DROPZONE_PRESETS as n, TinyMCEEditor as r, AppDropzone as t };
 
-//# sourceMappingURL=AppDropzone-BrVY-SGI.js.map
+//# sourceMappingURL=AppDropzone-owtwcyLf.js.map

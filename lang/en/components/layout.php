@@ -36,6 +36,7 @@ return [
         'dharmaVoicesTitle' => 'Dharma Talks',
         'dharmaVoicesList' => 'Dharma Talk List',
         'dharmaVoicesCreate' => 'Create Dharma Talk',
+        'showDharmaVoiceTitle' => 'Dharma Talk: :name',
         'dharmaVoicesCategories' => 'Dharma Talk Categories',
         'createDharmaVoiceCategories' => 'Create Dharma Talk Category',
         'showDharmaVoiceCategoryTitle' => 'Dharma Talk Category: :name',

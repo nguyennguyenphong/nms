@@ -65,6 +65,54 @@
   "resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts": [
     "/build/assets/components-Dul76Fiw.js"
   ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/DharmaVoiceForm.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/components/DharmaVoiceConfigSection.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/components/DharmaVoiceInfoSection.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/components/DharmaVoiceMediaSection.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/components/index.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/hooks/index.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/hooks/useDharmaVoiceForm.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceForm/utils/getDharmaVoiceFormData.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceStats.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/DharmaVoiceTable.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/components/index.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/constants.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/hooks/index.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/hooks/useDharmaVoice.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/hooks/useDharmaVoiceAdditionalColumns.tsx": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
+  "resources/js/features/admin/dharma-voice/hooks/useDharmaVoiceColumns.ts": [
+    "/build/assets/components-CNzTYwqb.js"
+  ],
   "resources/js/features/admin/retreat-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-OXBCNada.js"
   ],
@@ -96,28 +144,28 @@
     "/build/assets/hooks-ChsfIyhc.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/RetreatForm.tsx": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatInformationSection.tsx": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatMediaSection.tsx": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatScheduleSection.tsx": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/index.ts": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/hooks/index.ts": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/hooks/useRetreatForm.ts": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/utils/getRetreatFormData.ts": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatStats.tsx": [
     "/build/assets/retreat-CWjkg1zz.js"
@@ -186,37 +234,37 @@
     "/build/assets/temple-event-C4i3tbuo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/TempleEventForm.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventConfigurationSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventContactSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventMediaSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventScheduleSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventSeoSection.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/components/index.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/hooks/index.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/hooks/useTempleEventForm.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventForm/utils/getTempleEventFormData.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/features/admin/temple-event/components/TempleEventStats.tsx": [
     "/build/assets/temple-event-C4i3tbuo.js"
@@ -329,6 +377,18 @@
   "resources/js/pages/admin/dharma-voice-category/show.tsx": [
     "/build/assets/show-Bf7iWmiI.js"
   ],
+  "resources/js/pages/admin/dharma-voice/create.tsx": [
+    "/build/assets/create-BqxCRb64.js"
+  ],
+  "resources/js/pages/admin/dharma-voice/delete.tsx": [
+    "/build/assets/delete-C0ukOTw-.js"
+  ],
+  "resources/js/pages/admin/dharma-voice/index.tsx": [
+    "/build/assets/dharma-voice-C4BTfsFx.js"
+  ],
+  "resources/js/pages/admin/dharma-voice/show.tsx": [
+    "/build/assets/show-Bnb_KzG8.js"
+  ],
   "resources/js/pages/admin/retreat-category/create.tsx": [
     "/build/assets/create-BUOFXj8l.js"
   ],
@@ -342,7 +402,7 @@
     "/build/assets/show-D0B7mFk1.js"
   ],
   "resources/js/pages/admin/retreat/create.tsx": [
-    "/build/assets/create-D7UIp1Ar.js"
+    "/build/assets/create-Cne6Ahn-.js"
   ],
   "resources/js/pages/admin/retreat/delete.tsx": [
     "/build/assets/delete-DJM1Nf6H.js"
@@ -351,7 +411,7 @@
     "/build/assets/retreat-CWjkg1zz.js"
   ],
   "resources/js/pages/admin/retreat/show.tsx": [
-    "/build/assets/show-DLp4xHNT.js"
+    "/build/assets/show-BAFaJGNB.js"
   ],
   "resources/js/pages/admin/temple-event-category/create.tsx": [
     "/build/assets/create-BtaEMcsN.js"
@@ -366,7 +426,7 @@
     "/build/assets/show-CqRdcZkw.js"
   ],
   "resources/js/pages/admin/temple-event/create.tsx": [
-    "/build/assets/create-CFZYxaxX.js"
+    "/build/assets/create-DJ_G6i9Z.js"
   ],
   "resources/js/pages/admin/temple-event/delete.tsx": [
     "/build/assets/delete-fTvuZ3k2.js"
@@ -375,7 +435,7 @@
     "/build/assets/temple-event-C4i3tbuo.js"
   ],
   "resources/js/pages/admin/temple-event/show.tsx": [
-    "/build/assets/show-BMyfsGRp.js"
+    "/build/assets/show-DATpCuEb.js"
   ],
   "resources/js/pages/admin/temple-news-category/create.tsx": [
     "/build/assets/create-CoONHDbv.js"
@@ -491,25 +551,25 @@
   ],
   "resources/js/shared/ui/feedback/LoadingOverley.tsx": [],
   "resources/js/shared/ui/forms/AppDropzone/AppDropzone.constants.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/AppDropzone/AppDropzone.tsx": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/AppDropzone/AppDropzone.utils.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/AppDropzone/index.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/CheckboxField.tsx": [
     "/build/assets/CheckboxField-DTc8U9Ry.js"
   ],
   "resources/js/shared/ui/forms/DateField/DateField.tsx": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/DateField-BZXTxuR_.js"
   ],
   "resources/js/shared/ui/forms/DateField/index.ts": [
-    "/build/assets/RetreatForm-psllHLlx.js"
+    "/build/assets/RetreatForm-BdN97e3H.js"
   ],
   "resources/js/shared/ui/forms/NumberField.tsx": [
     "/build/assets/TextareaField-CxVBuQoc.js"
@@ -521,13 +581,13 @@
     "/build/assets/LanguageSwitcher-B5jf4w5O.js"
   ],
   "resources/js/shared/ui/forms/SeoFields/SeoFields.tsx": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/shared/ui/forms/SeoFields/SeoFields.utils.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/shared/ui/forms/SeoFields/index.ts": [
-    "/build/assets/TempleEventForm-jTvyGg16.js"
+    "/build/assets/TempleEventForm-n0a2ahPo.js"
   ],
   "resources/js/shared/ui/forms/SwitchField.tsx": [
     "/build/assets/SwitchField-Btt-QCN2.js"
@@ -539,22 +599,22 @@
     "/build/assets/TextareaField-CxVBuQoc.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/TinyMCEEditor.tsx": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/config/tinymceConfig.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/hooks/useTinyMceScript.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/index.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/forms/TipTapRichEditor/utils/uploadEditorFile.ts": [
-    "/build/assets/AppDropzone-BrVY-SGI.js"
+    "/build/assets/AppDropzone-owtwcyLf.js"
   ],
   "resources/js/shared/ui/icons/Icon.tsx": [
     "/build/assets/LanguageSwitcher-B5jf4w5O.js"

@@ -22,4 +22,5 @@ return [
     'dharmaVoiceCategory' => require __DIR__.'/pages/dharmaVoiceCategory.php',
     'templeNewsCategory' => require __DIR__.'/pages/templeNewsCategory.php',
     'templeNotificationCategory' => require __DIR__.'/pages/templeNotificationCategory.php',
+    'dharmaVoice' => require __DIR__.'/pages/dharmaVoice.php',
 ];
