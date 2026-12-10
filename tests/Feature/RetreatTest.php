@@ -131,7 +131,7 @@ test('store action creates a new retreat', function () {
     expect($retreat->slug)->toBe('khoa-tu-tuoi-tre-huong-phat');
     expect($retreat->version)->toBe(1);
 
-    $response->assertRedirect(route('admin.retreat.index'));
+    $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
 });
 
 test('store action validates required fields', function () {
@@ -161,7 +161,7 @@ test('store action automatically generates slug when slug is omitted', function 
 
     expect($retreat)->not->toBeNull();
     expect($retreat->slug)->toBe('khoa-tu-tu-dong-tao-slug');
-    $response->assertRedirect(route('admin.retreat.index'));
+    $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
 });
 
 test('update action automatically regenerates slug when title changes without custom slug', function () {
@@ -255,10 +255,8 @@ test('update action detects unchanged data and returns info toast', function () 
     $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
     $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('update action modifies retreat and increments version', function () {
@@ -299,10 +297,8 @@ test('update action modifies retreat and increments version', function () {
     expect($retreat->version)->toBe(2);
 
     $response->assertRedirect(route('admin.retreat.detail', $retreat->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Cập nhật khóa tu thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 });
 
 test('update action prevents concurrent modifications when version is mismatched', function () {
@@ -336,10 +332,8 @@ test('update action prevents concurrent modifications when version is mismatched
     $response = $this->put(route('admin.retreat.update', $retreat->id), $payload);
 
     $response->assertRedirect();
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 
     $retreat->refresh();
     expect($retreat->retreat_name)->toBe('Khóa Tu Version Lock');
@@ -382,10 +376,8 @@ test('destroy action soft-deletes retreat safely', function () {
     $response = $this->delete(route('admin.retreat.delete', $retreat->id));
 
     $response->assertRedirect(route('admin.retreat.index'));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Xóa khóa tu thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
     expect(TempleRetreat::find($retreat->id))->toBeNull();
     expect(TempleRetreat::withTrashed()->find($retreat->id))->not->toBeNull();

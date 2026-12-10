@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\Retreat;
 
+use App\Modules\Admin\Domain\Enums\RetreatStatus;
 use JsonSerializable;
 
 /**
@@ -34,7 +37,7 @@ class RetreatViewModel implements JsonSerializable
         public readonly ?string $created_name = null,
         public readonly ?string $updated_name = null,
         public readonly ?string $category_name = null,
-        public readonly ?string $category_id = null
+        public readonly ?int $category_id = null,
     ) {}
 
     public static function fromEntity($entity): self
@@ -46,8 +49,8 @@ class RetreatViewModel implements JsonSerializable
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
             content: $entity->getContent(),
-            start_time: $entity->getStartTime()?->toDateTimeString(),
-            end_time: $entity->getEndTime()?->toDateTimeString(),
+            start_time: $entity->getStartTime()?->toDateTimeString() ?? '',
+            end_time: $entity->getEndTime()?->toDateTimeString() ?? '',
             max_participants: $entity->getMaxParticipants(),
             current_participants: $entity->getCurrentParticipants(),
             fee_amount: $entity->getFeeAmount(),
@@ -57,19 +60,24 @@ class RetreatViewModel implements JsonSerializable
             avatar: $entity->getAvatar(),
             version: method_exists($entity, 'getVersion') ? $entity->getVersion() : 1,
             deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
+            created_at: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updated_at: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             category_name: method_exists($entity, 'getCategoryName') ? $entity->getCategoryName() : null,
-            category_id: method_exists($entity, 'getCategoryId') ? $entity->getCategoryId() : null
+            category_id: $entity->getRetreatCategoryId(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $statusEnum = RetreatStatus::tryFrom($this->status) ?? RetreatStatus::DRAFT;
+
         return [
             'id' => $this->id,
             'retreat_category_id' => $this->retreat_category_id,
@@ -81,24 +89,12 @@ class RetreatViewModel implements JsonSerializable
             'end_time' => $this->end_time,
             'start_time_formatted' => formatDatetime($this->start_time),
             'end_time_formatted' => formatDatetime($this->end_time),
-            'max_participants' => $this->max_participants ?? 0,
-            'current_participants' => $this->current_participants ?? 0,
-            'fee_amount' => $this->fee_amount ?? 0,
+            'max_participants' => $this->max_participants,
+            'current_participants' => $this->current_participants,
+            'fee_amount' => $this->fee_amount,
             'status' => $this->status,
-            'status_label' => match ($this->status) {
-                'published', 'active' => 'Công khai',
-                'ongoing' => 'Đang diễn ra',
-                'completed' => 'Hoàn thành',
-                'cancelled' => 'Đã hủy',
-                default => 'Lưu nháp',
-            },
-            'status_badge' => match ($this->status) {
-                'published', 'active' => 'success',
-                'ongoing' => 'info',
-                'completed' => 'secondary',
-                'cancelled' => 'danger',
-                default => 'warning',
-            },
+            'status_label' => $statusEnum->label(),
+            'status_badge' => $statusEnum->badge(),
             'thumbnail' => $this->thumbnail,
             'banner' => $this->banner,
             'avatar' => $this->avatar,
@@ -113,10 +109,14 @@ class RetreatViewModel implements JsonSerializable
             'category_id' => $this->category_id,
             'detail_url' => $this->id ? route('admin.retreat.detail', $this->id) : null,
             'category_url' => $this->category_id ? route('admin.retreat-category.detail', $this->category_id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.retreat.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.retreat.delete', $this->id) : null,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

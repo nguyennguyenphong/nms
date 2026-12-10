@@ -23,6 +23,7 @@ class RetreatCategoryViewModel implements JsonSerializable
         public readonly ?int $updated_by = null,
         public readonly ?string $created_name = null,
         public readonly ?string $updated_name = null,
+        public readonly ?string $description = null,
     ) {}
 
     public static function fromEntity($entity): self
@@ -41,28 +42,35 @@ class RetreatCategoryViewModel implements JsonSerializable
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
+            description: method_exists($entity, 'getDescription') ? $entity->getDescription() : null,
         );
     }
 
     public function toArray(): array
     {
+        $createdFormatted = $this->created_at !== '' ? formatDatetime($this->created_at) : null;
+        $updatedFormatted = $this->updated_at !== '' ? formatDatetime($this->updated_at) : null;
+
         return [
-            'id' => $this->id,
             'id' => $this->id,
             'slug' => $this->slug,
             'retreat_category_name' => $this->retreat_category_name,
+            'description' => $this->description,
             'display_order' => $this->display_order,
             'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
+            'is_active_label' => $this->is_active ? trans('admin.stats.yes') : trans('admin.stats.no'),
             'is_active_badge' => $this->is_active ? 'success' : 'danger',
             'version' => $this->version,
             'created_name' => $this->created_name ?? '-',
             'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'creator_name' => $this->created_name,
+            'updater_name' => $this->updated_name,
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
             'detail_url' => $this->id ? route('admin.retreat-category.detail', $this->id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.retreat-category.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.retreat-category.delete', $this->id) : null,
         ];
     }

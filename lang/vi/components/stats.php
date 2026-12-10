@@ -12,6 +12,9 @@ return [
     'active' => 'Đang hoạt động',
     'inactive' => 'Ngừng hoạt động',
     'hidden' => 'Đang ẩn',
+    'ongoing' => 'Đang diễn ra',
+    'completed' => 'Hoàn thành',
+    'cancelled' => 'Đã hủy',
     'yes' => 'Có',
     'no' => 'Không',
 

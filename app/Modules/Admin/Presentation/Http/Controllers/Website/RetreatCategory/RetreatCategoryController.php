@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RetreatCategory;
 
 use App\Http\Controllers\Controller;
@@ -10,10 +12,8 @@ use App\Modules\Admin\Application\UseCases\RetreatCategory\CreateRetreatCategory
 use App\Modules\Admin\Application\UseCases\RetreatCategory\DeleteRetreatCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\RetreatCategory\GetAllRetreatCategoryUseCase;
 use App\Modules\Admin\Application\UseCases\RetreatCategory\GetRetreatCategoryDetailUseCase;
-use App\Modules\Admin\Application\UseCases\RetreatCategory\GetTotalDeletedRetreatCategoriesUseCase;
-use App\Modules\Admin\Application\UseCases\RetreatCategory\GetTotalHiddenRetreatCategoriesUseCase;
-use App\Modules\Admin\Application\UseCases\RetreatCategory\GetTotalRetreatCategoriesUseCase;
 use App\Modules\Admin\Application\UseCases\RetreatCategory\UpdateRetreatCategoryUseCase;
+use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -22,267 +22,283 @@ use App\Modules\Admin\Presentation\ViewModels\RetreatCategory\RetreatCategoryVie
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Controller handling administration actions for Retreat Categories.
  */
 class RetreatCategoryController extends Controller
 {
+    private const SORT_COLUMN_MAP = [
+        'retreatCategoryName' => 'retreat_category_name',
+        'retreat_category_name' => 'retreat_category_name',
+        'slug' => 'slug',
+        'displayOrder' => 'display_order',
+        'display_order' => 'display_order',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateRetreatCategoryUseCase $createUseCase,
         private readonly GetAllRetreatCategoryUseCase $getAllUseCase,
         private readonly GetRetreatCategoryDetailUseCase $getDetailUseCase,
         private readonly UpdateRetreatCategoryUseCase $updateUseCase,
         private readonly DeleteRetreatCategoryUseCase $deleteUseCase,
-        private readonly GetTotalRetreatCategoriesUseCase $getTotalCategoriesUseCase,
-        private readonly GetTotalDeletedRetreatCategoriesUseCase $getTotalDeletedCategoriesUseCase,
-        private readonly GetTotalHiddenRetreatCategoriesUseCase $getTotalHiddenCategoriesUseCase,
         private readonly RetreatCategoryService $service,
         private readonly RetreatCategoryDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a paginated listing of retreat categories (SSR Blade or JSON for DataTable).
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
-
+        $filters = $this->resolveFilters($request);
         $paginator = $this->getAllUseCase->execute($filters, true);
-        $paginator->through(fn ($entity) => RetreatCategoryViewModel::fromEntity($entity));
+        $paginator->through(fn (RetreatCategoryEntity $entity): RetreatCategoryViewModel => RetreatCategoryViewModel::fromEntity($entity));
 
-        $totalCategories = $this->service->getTotalCategories();
-        $totalActive = $this->service->getTotalActiveCategories();
-        $totalDeletedCategories = $this->service->getTotalDeletedCategories();
-        $totalHiddenCategories = $this->service->getTotalHiddenCategories();
-        $currentTime = currentDatetime();
+        $stats = $this->service->getStats();
 
-        return view('pages.admin.retreat-category.index', [
-            'items' => $paginator,
+        return Inertia::render('admin/retreat-category/index', [
             'categories' => $paginator,
-            'retreatCategories' => $paginator,
-            'totalCategories' => $totalCategories,
-            'totalActive' => $totalActive,
-            'totalDeletedCategories' => $totalDeletedCategories,
-            'totalDeletedData' => $totalDeletedCategories,
-            'totalHiddenCategories' => $totalHiddenCategories,
-            'totalHidden' => $totalHiddenCategories,
-            'totalHiddenData' => $totalHiddenCategories,
-            'currentTime' => $currentTime,
+            'totalCategories' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeletedData' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
+            'urls' => [
+                'index' => route('admin.retreat-category.index'),
+                'create' => route('admin.retreat-category.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new retreat category.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        return view('pages.admin.retreat-category.create');
+        return Inertia::render('admin/retreat-category/create', [
+            'urls' => [
+                'index' => route('admin.retreat-category.index'),
+                'store' => route('admin.retreat-category.store'),
+            ],
+        ]);
     }
 
-    /**
-     * Store a newly created retreat category in storage.
-     */
     public function store(RetreatCategoryRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $entity = $this->createUseCase->execute($data);
+            $entity = $this->createUseCase->execute($request->validated());
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.retreat-category.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mới danh mục khóa tu thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException|\InvalidArgumentException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo danh mục khóa tu: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to store retreat category', $e);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display the specified retreat category detail/edit view (GET).
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = RetreatCategoryViewModel::fromEntity($entity);
-
-            return view('pages.admin.retreat-category.show', [
-                'item' => $viewModel,
-                'retreatCategory' => $viewModel,
+        return $this->withLoadedCategory($id, function (RetreatCategoryEntity $entity) use ($id): Response {
+            return Inertia::render('admin/retreat-category/show', [
+                'item' => RetreatCategoryViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.retreat-category.index'),
+                    'update' => route('admin.retreat-category.update', $id),
+                    'deleteConfirmation' => route('admin.retreat-category.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục khóa tu hoặc danh mục đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin danh mục khóa tu.',
-                ]);
-        }
+        }, 'Failed to load retreat category detail');
     }
 
-    /**
-     * Backward-compatible alias for detail.
-     */
-    public function show(int $id): View|RedirectResponse
-    {
-        return $this->detail($id);
-    }
-
-    /**
-     * Update the specified retreat category in storage with optimistic locking (PUT).
-     */
     public function update(RetreatCategoryRequest $request, int $id): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $result = $this->updateUseCase->execute($id, $data);
+            $result = $this->updateUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
                     ->route('admin.retreat-category.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.retreat-category.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.retreat-category.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật danh mục khóa tu thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
+        } catch (ConcurrencyException) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (BusinessException|\InvalidArgumentException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục khóa tu hoặc danh mục đã bị xóa.',
-                ]);
+            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to update retreat category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Display confirmation screen before deleting the retreat category.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = RetreatCategoryViewModel::fromEntity($entity);
-
+        return $this->withLoadedCategory($id, function (RetreatCategoryEntity $entity) use ($id): Response {
             $retreats = TempleRetreat::query()
                 ->where('retreat_category_id', $entity->getId())
-                ->get(['retreat_name', 'id']);
+                ->orderBy('retreat_name')
+                ->get(['id', 'retreat_name'])
+                ->map(fn (TempleRetreat $retreat): array => [
+                    'id' => $retreat->id,
+                    'title' => $retreat->retreat_name,
+                ])
+                ->values();
 
-            return view('pages.admin.retreat-category.delete', [
-                'item' => $viewModel,
-                'retreatCategory' => $viewModel,
-                'category' => $viewModel,
+            return Inertia::render('admin/retreat-category/delete', [
+                'item' => RetreatCategoryViewModel::fromEntity($entity),
                 'retreats' => $retreats,
+                'urls' => [
+                    'index' => route('admin.retreat-category.index'),
+                    'delete' => route('admin.retreat-category.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục khóa tu.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa danh mục.',
-                ]);
-        }
+        }, 'Failed to load delete confirmation for retreat category');
     }
 
-    /**
-     * Soft delete the specified retreat category and cascade soft delete child retreats (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.retreat-category.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa danh mục khóa tu thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat-category.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục khóa tu hoặc danh mục đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa danh mục: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to delete retreat category', $e, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    /**
+     * @param  callable(RetreatCategoryEntity): Response  $onLoaded
+     */
+    private function withLoadedCategory(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+            $result = $onLoaded($entity);
+        } catch (NotFoundException) {
+            $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+            $result = $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+
+        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $requestedSortDirection = $request->query('sortDir', $request->query('sort_dir', 'desc'));
+        $requestedPerPage = $request->query('perPage', $request->query('per_page', '10'));
+        $requestedPage = $request->query('page', '1');
+
+        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
+        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
+        $camelSortKey = $hasValidSort ? $requestedSortBy : 'updatedAt';
+
+        $sortDir = $requestedSortDirection === 'asc' ? 'asc' : 'desc';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+
+        return [
+            'search' => $search,
+            'sortBy' => $camelSortKey,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'sort_by' => $dbSortColumn,
+            'sort_dir' => $sortDir,
+            'per_page' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.retreat-category.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

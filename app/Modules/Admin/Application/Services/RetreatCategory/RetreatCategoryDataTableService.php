@@ -25,15 +25,15 @@ class RetreatCategoryDataTableService
      */
     public function handle(Request $request): array
     {
-        $perPage = (int) $request->query('per_page', 10);
+        $perPage = (int) $request->query('perPage', $request->query('per_page', 10));
         if ($perPage <= 0 || $perPage > 200) {
             $perPage = 10;
         }
 
         $filters = [
             'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
+            'sort_by' => $request->query('sortBy', $request->query('sort_by', 'display_order')),
+            'sort_dir' => $request->query('sortDir', $request->query('sort_dir', 'asc')),
             'per_page' => $perPage,
             'page' => (int) $request->query('page', 1),
         ];

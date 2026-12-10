@@ -5,15 +5,30 @@ namespace App\Modules\Admin\Application\Services\Retreat;
 use App\Modules\Admin\Application\Contracts\Repositories\RetreatRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class RetreatService
 {
+    public const STATS_CACHE_KEY = 'retreat_stats';
+
     protected RetreatRepositoryInterface $repository;
 
     public function __construct(RetreatRepositoryInterface $repository)
     {
         $this->repository = $repository;
+    }
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, ongoing: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
     }
 
     /** @return RetreatEntity[] */
@@ -24,7 +39,12 @@ class RetreatService
 
     public function create(RetreatEntity $entity): RetreatEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return DB::transaction(function () use ($entity): RetreatEntity {
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
+        });
     }
 
     public function findById(int $id): RetreatEntity
@@ -34,12 +54,22 @@ class RetreatService
 
     public function update(RetreatEntity $entity): RetreatEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return DB::transaction(function () use ($entity): RetreatEntity {
+            $updated = $this->repository->update($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $updated;
+        });
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return DB::transaction(function () use ($id): bool {
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
+        });
     }
 
     public function getPaginated(array $filters): LengthAwarePaginator

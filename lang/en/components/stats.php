@@ -12,6 +12,9 @@ return [
     'active' => 'Active',
     'inactive' => 'Inactive',
     'hidden' => 'Hidden',
+    'ongoing' => 'Ongoing',
+    'completed' => 'Completed',
+    'cancelled' => 'Cancelled',
     'yes' => 'Yes',
     'no' => 'No',
 

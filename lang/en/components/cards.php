@@ -47,4 +47,12 @@ return [
     'eventScheduleDescription' => 'Provide the schedule and location details for the event, including start and end dates, times, and any other relevant information. This will help attendees plan their participation and ensure they have the necessary information to attend the event successfully.',
     'seoTitle' => 'SEO Optimization',
     'seoDescription' => 'Optimize the event for search engines by providing relevant keywords, meta descriptions, and other SEO-related information. This will help improve the event\'s visibility in search engine results and attract more attendees to the event.',
+    'retreatCategoryFormTitle' => 'Retreat Category Form',
+    'retreatCategoryFormDescription' => 'Create or edit a retreat category for the temple. Fill in the required fields and submit the form to save the category.',
+    'retreatInformation' => 'Retreat Information',
+    'retreatInformationDescription' => 'Provide detailed information about the retreat, including retreat name, category, short description, and detailed program content.',
+    'retreatSchedule' => 'Schedule, Fee & Capacity',
+    'retreatScheduleDescription' => 'Configure start and end times, participation fee (enter 0 for free), and maximum participant capacity.',
+    'retreatMedia' => 'Retreat Media',
+    'retreatMediaDescription' => 'Upload and manage thumbnail, banner, and avatar images for this retreat.',
 ];

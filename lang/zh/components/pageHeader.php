@@ -33,6 +33,18 @@ return [
     'templeEventCreateDescription' => '填写以下表格以为寺庙创建新的活动。提供必要的详细信息，包括活动名称、描述、日期、时间、地点以及任何其他相关信息，以确保活动得到正确组织并便于参与者访问。',
     'deleteEventTitle' => '删除活动',
     'deleteEventDescription' => '从系统中删除不再需要的活动有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选活动的信息，以避免意外删除。对于软删除机制，活动将被标记为已删除，并可以根据授予的权限进行恢复。',
+    'retreatCategoryTitle' => '禅修分类',
+    'retreatCategoryDescription' => '管理寺院的禅修分类。创建、编辑和组织分类，以确保禅修活动得到正确分类并易于访问。',
+    'retreatCategoryCreateTitle' => '创建禅修分类',
+    'retreatCategoryCreateDescription' => '填写以下表格以为寺院创建新的禅修分类。提供名称、Slug、描述和显示顺序，以确保分类得到妥善组织，并便于未来禅修活动的访问。',
+    'retreatCategoryDeleteTitle' => '删除禅修分类',
+    'retreatCategoryDeleteDescription' => '您确定要删除禅修分类":name"吗？此操作无法撤销。与该分类相关的所有禅修活动都将受到影响。请在继续之前确认您的决定。',
+    'retreatTitle' => '禅修管理',
+    'retreatDescription' => '管理系统上的所有禅修信息，包括创建、更新、跟踪和控制禅修内容。支持组织、分类、管理时间表、费用、参与人数上限、图片和显示状态，确保信息在整个网站上集中管理、准确且一致。',
+    'retreatCreateTitle' => '创建禅修',
+    'retreatCreateDescription' => '填写以下表格以为寺院创建新的禅修活动。提供必要的详细信息，包括禅修名称、描述、课程内容、开始和结束时间、费用及图片，以确保禅修活动得到妥善组织并便于参与者访问。',
+    'deleteRetreatTitle' => '删除禅修',
+    'deleteRetreatDescription' => '从系统中删除不再需要的禅修有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选禅修信息，以避免意外删除。对于软删除机制，禅修将被标记为已删除，并可以根据授予的权限进行恢复。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -46,5 +58,9 @@ return [
         'createNotificationCategory' => '创建通知分类',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'retreatCategories' => '禅修分类',
+        'createRetreatCategory' => '创建禅修分类',
+        'retreat' => '禅修',
+        'createRetreat' => '创建禅修',
     ],
 ];
