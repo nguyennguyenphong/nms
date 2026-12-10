@@ -41,6 +41,8 @@ return [
     'dharmaVoiceMediaDescription' => 'Cung cấp liên kết YouTube/MP3 hoặc tải lên tệp tin âm thanh/video và ảnh đại diện.',
     'dharmaVoiceConfig' => 'Cấu hình phát hành',
     'dharmaVoiceConfigDescription' => 'Thiết lập trạng thái phát hành, thời lượng và tùy chọn nổi bật cho bài pháp âm.',
+    'templeScriptureCategoryFormTitle' => 'Biểu mẫu danh mục kinh sách',
+    'templeScriptureCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục kinh sách cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
     'configurationTempleEvent' => 'Cấu hình sự kiện',
     'configurationTempleEventDescription' => 'Cấu hình các thiết lập sự kiện, bao gồm yêu cầu phê duyệt, thiết lập đăng ký, hiển thị và các tùy chọn khác để đảm bảo sự kiện được quản lý đúng cách và dễ dàng truy cập cho đối tượng mục tiêu.',
     'contactTempleEvent' => 'Thông tin liên hệ sự kiện',

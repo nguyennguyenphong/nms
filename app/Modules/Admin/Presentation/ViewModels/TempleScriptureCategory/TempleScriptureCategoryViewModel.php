@@ -1,83 +1,86 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory;
 
-use Carbon\CarbonInterface;
+use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
 use JsonSerializable;
 
 class TempleScriptureCategoryViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $parent_id,
-        public readonly string $scripture_category_name,
+        public readonly ?int $parentId,
+        public readonly string $scriptureCategoryName,
         public readonly ?string $slug,
-        public readonly ?string $icon,
         public readonly ?string $description,
-        public readonly int $display_order,
+        public readonly int $displayOrder,
         public readonly int $version,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?string $created_by,
-        public readonly ?string $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $parent_name
+        public readonly bool $isActive,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
+        public readonly ?string $parentName = null,
     ) {}
 
-    public static function fromEntity($entity): self
-    {
+    public static function fromEntity(
+        TempleScriptureCategoryEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
-            parent_id: $entity->getParentId(),
-            scripture_category_name: $entity->getScriptureCategoryName(),
+            parentId: $entity->getParentId(),
+            scriptureCategoryName: $entity->getScriptureCategoryName(),
             slug: $entity->getSlug(),
-            icon: $entity->getIcon(),
             description: $entity->getDescription(),
-            display_order: $entity->getDisplayOrder(),
+            displayOrder: $entity->getDisplayOrder(),
             version: $entity->getVersion(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt() instanceof CarbonInterface ? $entity->getDeletedAt()->toDateTimeString() : (is_string($entity->getDeletedAt()) ? $entity->getDeletedAt() : null),
-            created_at: $entity->getCreatedAt() instanceof CarbonInterface ? $entity->getCreatedAt()->toDateTimeString() : (is_string($entity->getCreatedAt()) ? $entity->getCreatedAt() : null),
-            updated_at: $entity->getUpdatedAt() instanceof CarbonInterface ? $entity->getUpdatedAt()->toDateTimeString() : (is_string($entity->getUpdatedAt()) ? $entity->getUpdatedAt() : null),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            parent_name: $entity->getParentName()
+            isActive: $entity->getIsActive(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            parentName: $entity->getParentName(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $createdFormatted = $this->createdAt !== '' ? formatDatetime($this->createdAt) : null;
+        $updatedFormatted = $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null;
+
         return [
             'id' => $this->id,
-            'parent_id' => $this->parent_id,
-            'parent_name' => $this->parent_name,
-            'scripture_category_name' => $this->scripture_category_name,
+            'parent_id' => $this->parentId,
+            'parent_name' => $this->parentName,
+            'scripture_category_name' => $this->scriptureCategoryName,
             'slug' => $this->slug,
-            'icon' => $this->icon,
             'description' => $this->description,
-            'display_order' => $this->display_order,
+            'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
-            'is_active_badge' => $this->is_active ? 'success' : 'danger',
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'is_active' => $this->isActive,
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
             'detail_url' => $this->id ? route('admin.temple-scripture-category.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-scripture-category.delete', $this->id) : null,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

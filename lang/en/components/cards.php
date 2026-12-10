@@ -41,6 +41,8 @@ return [
     'dharmaVoiceMediaDescription' => 'Provide a YouTube/MP3 link or upload an audio/video file and thumbnail image.',
     'dharmaVoiceConfig' => 'Publication Settings',
     'dharmaVoiceConfigDescription' => 'Configure publication status, duration, and featured settings for the dharma voice.',
+    'templeScriptureCategoryFormTitle' => 'Scripture Category Form',
+    'templeScriptureCategoryFormDescription' => 'Create or edit a scripture category for the temple. Fill in the required fields and submit the form to save the category.',
     'configurationTempleEvent' => 'Event Configuration',
     'configurationTempleEventDescription' => 'Configure the event settings, including approval requirements, registration settings, visibility, and other options to ensure the event is properly managed and accessible to the intended audience.',
     'contactTempleEvent' => 'Event Contact Information',

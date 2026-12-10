@@ -1,63 +1,58 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleScriptureCategory;
 
-use App\Models\TempleScriptureCategory;
+use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/**
+ * Service class handling business logic for temple scripture categories.
+ */
 class TempleScriptureCategoryService
 {
+    public const STATS_CACHE_KEY = 'temple_scripture_category_stats';
+
     public function __construct(
-        protected TempleScriptureCategoryRepositoryInterface $repository
+        protected TempleScriptureCategoryRepositoryInterface $repository,
+        protected TempleScriptureCategoryHierarchyService $hierarchyService,
     ) {}
 
-    /** @return TempleScriptureCategoryEntity[] */
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
+     * @return array<int, TempleScriptureCategoryEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
-    }
-
-    public function create(TempleScriptureCategoryDTO $dto): TempleScriptureCategoryEntity
-    {
-        return DB::transaction(function () use ($dto) {
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            }
-
-            $id = ! empty($dto->id) ? $dto->id : null;
-
-            $modelInstance = new TempleScriptureCategory;
-            $slug = ! empty($dto->slug)
-                ? Str::slug($dto->slug)
-                : generateSlug($modelInstance, $dto->scripture_category_name);
-
-            $entity = TempleScriptureCategoryEntity::create(
-                parent_id: $dto->parent_id,
-                scripture_category_name: $dto->scripture_category_name,
-                slug: $slug,
-                icon: $dto->icon,
-                description: $dto->description,
-                display_order: $displayOrder,
-                is_active: $dto->is_active,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
-            );
-
-            return $this->repository->create($entity);
-        });
     }
 
     public function findById(int $id): TempleScriptureCategoryEntity
@@ -65,97 +60,173 @@ class TempleScriptureCategoryService
         return $this->repository->findById($id);
     }
 
-    public function update(TempleScriptureCategoryDTO $dto): UpdateResult
+    /**
+     * @return array<int, array{id: int, parent_id: ?int, scripture_category_name: string, is_active: bool, level: int, can_be_parent: bool}>
+     */
+    public function getParentCategoryOptions(?int $excludeId = null): array
     {
-        return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findById($dto->id);
+        return $this->hierarchyService->getParentOptions($excludeId);
+    }
 
-            if (! $existingModel) {
-                throw new NotFoundException('Not found temple scripture category by '.$dto->id);
-            }
+    /**
+     * @return array{
+     *     childCategories: array<int, array{id: int, title: string}>,
+     *     scriptures: array<int, array{id: int, title: string}>
+     * }
+     */
+    public function getDeleteDependencies(int $id): array
+    {
+        return $this->repository->getDeleteDependencies($id);
+    }
 
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $existingModel->getDisplayOrder();
-            }
+    public function create(TempleScriptureCategoryDTO $dto): TempleScriptureCategoryEntity
+    {
+        return DB::transaction(function () use ($dto): TempleScriptureCategoryEntity {
+            $this->hierarchyService->validateParentHierarchy(null, $dto->parentId);
 
-            $nameChanged = trim($existingModel->getScriptureCategoryName()) !== trim($dto->scripture_category_name);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingModel->getSlug();
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto);
+            $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->scriptureCategoryName;
+            $slug = generateSlug(new TempleScriptureCategoryModel, $slugSource);
 
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleScriptureCategory::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->scripture_category_name);
-                } else {
-                    $slug = Str::slug($dto->scripture_category_name);
-                }
-            } else {
-                $slug = $existingModel->getSlug();
-            }
-
-            if (! $this->hasChanges($existingModel, $dto, $displayOrder, $slug)) {
-                return new UpdateResult($existingModel, false);
-            }
-
-            $entity = TempleScriptureCategoryEntity::update(
-                id: $existingModel->getId(),
-                parent_id: $dto->parent_id,
-                scripture_category_name: $dto->scripture_category_name,
-                slug: $slug,
-                icon: $dto->icon,
-                description: $dto->description,
-                display_order: $displayOrder,
-                version: $dto->version,
-                is_active: $dto->is_active,
-                updated_by: $dto->updated_by
+            $entity = TempleScriptureCategoryEntity::create(
+                scriptureCategoryName: $dto->scriptureCategoryName,
+                options: [
+                    'parent_id' => $dto->parentId,
+                    'slug' => $slug,
+                    'description' => $dto->description,
+                    'display_order' => $displayOrder,
+                    'is_active' => $dto->isActive,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'version' => 1,
+                ]
             );
 
-            $updated = $this->repository->update($entity);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
+        });
+    }
+
+    public function update(TempleScriptureCategoryDTO $dto): UpdateResult
+    {
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existing = $this->repository->findById((int) $dto->id);
+
+            $expectedVersion = $dto->version ?? $existing->getVersion();
+            if ($expectedVersion !== $existing->getVersion()) {
+                throw new ConcurrencyException(trans('admin.messages.concurrency'));
+            }
+
+            $this->hierarchyService->validateParentHierarchy($existing->getId(), $dto->parentId);
+
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existing, $dto);
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
+
+            if (! $this->hasChanges($existing, $dto, $displayOrder, $slug)) {
+                return new UpdateResult($existing, false);
+            }
+
+            $existing->applyUpdate(
+                parentId: $dto->parentId,
+                scriptureCategoryName: $dto->scriptureCategoryName,
+                slug: $slug,
+                description: $dto->description,
+                displayOrder: $displayOrder,
+                isActive: $dto->isActive,
+                updatedBy: $dto->updatedBy,
+                version: $expectedVersion,
+            );
+
+            $updated = $this->repository->update($existing);
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
     }
 
+    /**
+     * Detach child categories, cascade soft delete to child scriptures, and delete category safely.
+     */
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return DB::transaction(function () use ($id): bool {
+            $entity = $this->repository->findById($id);
+            $this->repository->detachChildrenAndDeleteScriptures($entity->getId());
+
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
+        });
     }
 
-    public function getTotalCategories(): int
+    private function resolveDisplayOrderForCreate(TempleScriptureCategoryDTO $dto): int
     {
-        return $this->repository->getTotalCategories();
+        if ($dto->displayOrder !== null && $dto->displayOrder > 0) {
+            return $dto->displayOrder;
+        }
+
+        return $this->repository->getMaxDisplayOrder() + 1;
     }
 
-    public function getActiveTempleScriptureCategory(): int
-    {
-        return $this->repository->getActiveTempleScriptureCategory();
+    private function resolveDisplayOrderForUpdate(
+        TempleScriptureCategoryEntity $existing,
+        TempleScriptureCategoryDTO $dto,
+    ): int {
+        if ($dto->displayOrder !== null && $dto->displayOrder > 0) {
+            return $dto->displayOrder;
+        }
+
+        return $existing->getDisplayOrder();
     }
 
-    public function getTotalDeletedData(): int
-    {
-        return $this->repository->getTotalDeletedData();
+    private function resolveSlugForUpdate(
+        TempleScriptureCategoryEntity $existing,
+        TempleScriptureCategoryDTO $dto,
+    ): ?string {
+        if ($dto->slug !== null && Str::slug($dto->slug) !== $existing->getSlug()) {
+            $model = new TempleScriptureCategoryModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->slug);
+        }
+
+        if (trim($existing->getScriptureCategoryName()) !== $dto->scriptureCategoryName) {
+            $model = new TempleScriptureCategoryModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->scriptureCategoryName);
+        }
+
+        return $existing->getSlug();
     }
 
-    public function getTotalHiddenData(): int
-    {
-        return $this->repository->getTotalHiddenData();
-    }
+    private function hasChanges(
+        TempleScriptureCategoryEntity $existing,
+        TempleScriptureCategoryDTO $dto,
+        int $displayOrder,
+        ?string $slug,
+    ): bool {
+        $currentState = [
+            'parent_id' => $existing->getParentId(),
+            'scripture_category_name' => trim($existing->getScriptureCategoryName()),
+            'slug' => (string) $existing->getSlug(),
+            'description' => (string) $existing->getDescription(),
+            'display_order' => $existing->getDisplayOrder(),
+            'is_active' => $existing->getIsActive(),
+        ];
 
-    public function getHiddenTempleScriptureCategory(): int
-    {
-        return $this->repository->getTotalHiddenData();
-    }
+        $nextState = [
+            'parent_id' => $dto->parentId,
+            'scripture_category_name' => $dto->scriptureCategoryName,
+            'slug' => (string) $slug,
+            'description' => (string) $dto->description,
+            'display_order' => $displayOrder,
+            'is_active' => $dto->isActive,
+        ];
 
-    private function hasChanges(TempleScriptureCategoryEntity $entity, TempleScriptureCategoryDTO $dto, int $displayOrder, ?string $slug): bool
-    {
-        return trim($entity->getScriptureCategoryName()) !== trim($dto->scripture_category_name)
-            || trim((string) $entity->getSlug()) !== trim((string) $slug)
-            || $entity->getParentId() !== $dto->parent_id
-            || trim((string) $entity->getIcon()) !== trim((string) $dto->icon)
-            || trim((string) $entity->getDescription()) !== trim((string) $dto->description)
-            || $entity->getIsActive() !== $dto->is_active
-            || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
+        return $currentState !== $nextState;
     }
 }

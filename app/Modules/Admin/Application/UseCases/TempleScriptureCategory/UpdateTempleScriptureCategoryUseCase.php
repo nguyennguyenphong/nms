@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleScriptureCategory;
 
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
@@ -13,13 +15,13 @@ class UpdateTempleScriptureCategoryUseCase
         protected readonly TempleScriptureCategoryService $service
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
-        $dto = TempleScriptureCategoryDTO::forUpdate(
-            data: $data,
-            id: $id,
-            userId: Auth::id() ? (int) Auth::id() : null,
-        );
+        $userId = Auth::guard('admin')->id() ?? Auth::id();
+        $dto = TempleScriptureCategoryDTO::forUpdate($data, $id, $userId ? (int) $userId : null);
 
         return $this->service->update($dto);
     }

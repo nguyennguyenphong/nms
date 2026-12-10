@@ -62,8 +62,20 @@ function AppDateLocaleProvider({ locale = "vi", children }) {
 	});
 }
 // resources/js/shared/ui/feedback/LoadingOverley.tsx
-function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "blue", message = "Đang tải dữ liệu...", ...props }) {
+var DEFAULT_LOADING_MESSAGES = {
+	vi: "Đang tải dữ liệu...",
+	en: "Loading data...",
+	zh: "正在加载数据..."
+};
+function getDefaultLoadingMessage() {
+	if (typeof document === "undefined") return DEFAULT_LOADING_MESSAGES.vi;
+	const locale = document.documentElement.lang.toLowerCase().split(/[-_]/)[0];
+	if (locale === "en" || locale === "zh" || locale === "vi") return DEFAULT_LOADING_MESSAGES[locale];
+	return DEFAULT_LOADING_MESSAGES.vi;
+}
+function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "blue", message, ...props }) {
 	if (!visible) return null;
+	const resolvedMessage = message === void 0 ? getDefaultLoadingMessage() : message;
 	return /* @__PURE__ */ jsx(Overlay, {
 		fixed: true,
 		zIndex: 9999,
@@ -81,12 +93,12 @@ function LoadingOverlay({ visible = true, size = "xl", type = "dots", color = "b
 					type,
 					color,
 					...props
-				}), message && /* @__PURE__ */ jsx(Text, {
+				}), resolvedMessage && /* @__PURE__ */ jsx(Text, {
 					size: "sm",
 					c: "dimmed",
 					fw: 500,
 					ta: "center",
-					children: message
+					children: resolvedMessage
 				})]
 			})
 		})
@@ -210,6 +222,10 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-notification-category/index.tsx": () => import("./assets/temple-notification-category-D0bnxLYc.js"),
 	"./pages/admin/temple-notification-category/show 2.tsx": () => import("./assets/show 2-5Ujj7sgm.js"),
 	"./pages/admin/temple-notification-category/show.tsx": () => import("./assets/show-CFLEaV8p.js"),
+	"./pages/admin/temple-scripture-category/create.tsx": () => import("./assets/create-ZL7WlLu9.js"),
+	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-CjWXABIm.js"),
+	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-DSQ16jiQ.js"),
+	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-BV1rKHtw.js"),
 	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-Dn1sEClU.js"),
 	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CzSXvll9.js"),
 	"./pages/errors/not-found.tsx": () => import("./assets/not-found-D4lK86XP.js"),

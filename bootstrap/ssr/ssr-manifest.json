@@ -344,6 +344,39 @@
   "resources/js/features/admin/temple-notification-category/utils/categoryFormData.ts": [
     "/build/assets/hooks-Cj9GpcId.js"
   ],
+  "resources/js/features/admin/temple-scripture-category/components/CategoryForm.tsx": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/components/TempleScriptureCategoryStats.tsx": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/components/TempleScriptureCategoryTable.tsx": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/components/index.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/constants.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/hooks/index.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/hooks/useCategoryForm.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/hooks/useScriptureCategoryAdditionalColumns.tsx": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/hooks/useScriptureCategoryColumns.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/hooks/useTempleScriptureCategory.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
+  "resources/js/features/admin/temple-scripture-category/utils/categoryFormData.ts": [
+    "/build/assets/components-B6i5GRoi.js"
+  ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
   ],
@@ -472,6 +505,18 @@
   ],
   "resources/js/pages/admin/temple-notification-category/show.tsx": [
     "/build/assets/show-CFLEaV8p.js"
+  ],
+  "resources/js/pages/admin/temple-scripture-category/create.tsx": [
+    "/build/assets/create-ZL7WlLu9.js"
+  ],
+  "resources/js/pages/admin/temple-scripture-category/delete.tsx": [
+    "/build/assets/delete-CjWXABIm.js"
+  ],
+  "resources/js/pages/admin/temple-scripture-category/index.tsx": [
+    "/build/assets/temple-scripture-category-DSQ16jiQ.js"
+  ],
+  "resources/js/pages/admin/temple-scripture-category/show.tsx": [
+    "/build/assets/show-BV1rKHtw.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"
