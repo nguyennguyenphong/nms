@@ -9,9 +9,16 @@ enum DisplayStatus: string
     case ACTIVE = 'active';
     case INACTIVE = 'inactive';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
-        return __("admin::enums.display_status.{$this->value}");
+        $key = "admin.stats.{$this->value}";
+        $translated = __($key, [], $locale);
+
+        if (is_string($translated) && $translated !== $key) {
+            return $translated;
+        }
+
+        return $this === self::ACTIVE ? 'Đang hoạt động' : 'Ngừng hoạt động';
     }
 
     public function isActive(): bool

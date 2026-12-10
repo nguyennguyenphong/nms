@@ -3,11 +3,11 @@
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
-use App\Models\TempleInfo;
 use App\Models\TempleTag;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventMediaHelper;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Application\UseCases\TempleEvent\CreateTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\DeleteTempleEventUseCase;
 use App\Modules\Admin\Application\UseCases\TempleEvent\GetAllTempleEventUseCase;
@@ -31,14 +31,23 @@ use Inertia\Response;
 
 class TempleEventController extends Controller
 {
-    private const ALLOWED_SORTS = [
-        'title',
-        'slug',
-        'status',
-        'start_date',
-        'end_date',
-        'created_at',
-        'updated_at',
+    /**
+     * @var array<string, string>
+     */
+    private const SORT_COLUMN_MAP = [
+        'title' => 'title',
+        'slug' => 'slug',
+        'eventType' => 'event_type',
+        'event_type' => 'event_type',
+        'startDate' => 'start_date',
+        'start_date' => 'start_date',
+        'endDate' => 'end_date',
+        'end_date' => 'end_date',
+        'status' => 'status',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
     ];
 
     private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
@@ -53,6 +62,7 @@ class TempleEventController extends Controller
         private readonly TempleEventService $service,
         private readonly TempleEventDataTableService $dataTableService,
         private readonly TempleEventMediaHelper $mediaHelper,
+        private readonly TempleInfoService $templeInfoService,
     ) {}
 
     public function index(Request $request): Response|JsonResponse
@@ -74,7 +84,13 @@ class TempleEventController extends Controller
             'totalActive' => $stats['active'],
             'totalDeleted' => $stats['deleted'],
             'totalHidden' => $stats['hidden'],
-            'filters' => $filters,
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
             'urls' => [
                 'index' => route('admin.temple-event.index'),
                 'create' => route('admin.temple-event.create'),
@@ -85,9 +101,9 @@ class TempleEventController extends Controller
     public function create(): Response
     {
         $categoriesViewModel = $this->getCategoryViewModels();
-        $templeInfo = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+        $templeInfo = $this->templeInfoService->get();
         $contactRequired = ! $templeInfo
-            || (blank($templeInfo->contact_person) && blank($templeInfo->phone) && blank($templeInfo->email));
+            || (blank($templeInfo->getContactPerson()) && blank($templeInfo->getPhone()) && blank($templeInfo->getEmail()));
 
         return Inertia::render('admin/temple-event/create', [
             'categories' => $categoriesViewModel,
@@ -95,9 +111,9 @@ class TempleEventController extends Controller
             'eventStatuses' => EventStatus::toSelectOptions(),
             'availableTags' => $this->getAvailableTags(),
             'defaultContact' => [
-                'contact_person' => $templeInfo?->contact_person ?? '',
-                'contact_phone' => $templeInfo?->phone ?? '',
-                'contact_email' => $templeInfo?->email ?? '',
+                'contact_person' => $templeInfo?->getContactPerson() ?? '',
+                'contact_phone' => $templeInfo?->getPhone() ?? '',
+                'contact_email' => $templeInfo?->getEmail() ?? '',
             ],
             'contactRequired' => $contactRequired,
             'urls' => [
@@ -289,29 +305,40 @@ class TempleEventController extends Controller
     }
 
     /**
-     * @return array{search: mixed, sort_by: string, sort_dir: string, per_page: int, page: int}
+     * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
      */
     private function resolveFilters(Request $request): array
     {
-        $requestedSortBy = $request->query('sort_by', 'updated_at');
-        $requestedSortDirection = $request->query('sort_dir', 'desc');
-        $requestedPerPage = $request->query('per_page', 10);
-        $requestedPage = $request->query('page', 1);
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
 
-        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, self::ALLOWED_SORTS, true)
-            ? $requestedSortBy
-            : 'updated_at';
+        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $requestedSortDirection = $request->query('sortDir', $request->query('sort_dir', 'desc'));
+        $requestedPerPage = $request->query('perPage', $request->query('per_page', '10'));
+        $requestedPage = $request->query('page', '1');
+
+        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
+        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
+        $camelSortKey = $hasValidSort ? $requestedSortBy : 'updatedAt';
+
+        $sortDir = $requestedSortDirection === 'asc' ? 'asc' : 'desc';
 
         $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
             ? (int) $requestedPerPage
             : 10;
 
+        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+
         return [
-            'search' => $request->query('search'),
-            'sort_by' => $sortBy,
-            'sort_dir' => $requestedSortDirection === 'desc' ? 'desc' : 'asc',
+            'search' => $search,
+            'sortBy' => $camelSortKey,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'sort_by' => $dbSortColumn,
+            'sort_dir' => $sortDir,
             'per_page' => $perPage,
-            'page' => is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1,
+            'page' => $page,
         ];
     }
 

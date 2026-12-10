@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\TempleEvent;
 
 use App\Models\TempleEvent as TempleEventModel;
-use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
 use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
+use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +31,7 @@ class TempleEventService
         protected TempleEventChangeDetector $changeDetector,
         protected TempleEventMediaHelper $mediaHelper,
         protected ModelTagSyncService $tagSyncService,
+        protected TempleInfoService $templeInfoService,
     ) {}
 
     /**
@@ -256,18 +259,18 @@ class TempleEventService
     private function resolveContactInfo(TempleEventDTO $dto): array
     {
         $info = null;
-        $getInfo = static function () use (&$info): ?TempleInfo {
+        $getInfo = function () use (&$info): ?TempleInfoEntity {
             if ($info === null) {
-                $info = TempleInfo::query()->first(['contact_person', 'phone', 'email']);
+                $info = $this->templeInfoService->get();
             }
 
             return $info;
         };
 
         return [
-            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->contact_person,
-            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->phone,
-            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->email,
+            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->getContactPerson(),
+            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->getPhone(),
+            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->getEmail(),
         ];
     }
 

@@ -29,8 +29,8 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
     {
         /** @var Collection<int, TempleEventModel> $models */
         $models = $this->model
-            ->with(self::RELATIONS)
             ->newQuery()
+            ->with(self::RELATIONS)
             ->orderByDesc('updated_at')
             ->get();
 

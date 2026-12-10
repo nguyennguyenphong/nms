@@ -14,19 +14,19 @@ use DateTimeInterface;
 class DateTimeHelper
 {
     /**
-     * Standard website datetime format: dd-mm-yyyy HH:mm
+     * Standard website datetime format: Y-m-d H:i:s
      */
-    public const DATETIME_FORMAT = 'd-m-Y H:i';
+    public const DATETIME_FORMAT = 'Y-m-d H:i:s';
 
     /**
-     * Standard website date format: dd-mm-yyyy
+     * Standard website date format: Y-m-d
      */
-    public const DATE_FORMAT = 'd-m-Y';
+    public const DATE_FORMAT = 'Y-m-d';
 
     /**
-     * Standard website time format: HH:mm
+     * Standard website time format: H:i:s
      */
-    public const TIME_FORMAT = 'H:i';
+    public const TIME_FORMAT = 'H:i:s';
 
     /**
      * Default fallback string when value is null or empty.
