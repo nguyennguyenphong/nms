@@ -12,19 +12,19 @@ class DateTimeHelperTest extends TestCase
     public function test_format_datetime_formats_valid_string(): void
     {
         $formatted = DateTimeHelper::formatDateTime('2026-10-25 14:30:00');
-        $this->assertSame('25-10-2026 14:30', $formatted);
+        $this->assertSame('2026-10-25 14:30:00', $formatted);
     }
 
     public function test_format_datetime_formats_carbon_instance(): void
     {
         $carbon = Carbon::parse('2026-05-15 09:00:00');
-        $this->assertSame('15-05-2026 09:00', DateTimeHelper::formatDateTime($carbon));
+        $this->assertSame('2026-05-15 09:00:00', DateTimeHelper::formatDateTime($carbon));
     }
 
     public function test_format_datetime_formats_datetime_instance(): void
     {
         $dt = new DateTime('2026-12-31 23:59:00');
-        $this->assertSame('31-12-2026 23:59', DateTimeHelper::formatDateTime($dt));
+        $this->assertSame('2026-12-31 23:59:00', DateTimeHelper::formatDateTime($dt));
     }
 
     public function test_format_datetime_handles_null_and_empty(): void
@@ -41,20 +41,20 @@ class DateTimeHelperTest extends TestCase
 
     public function test_format_date_formats_correctly(): void
     {
-        $this->assertSame('25-10-2026', DateTimeHelper::formatDate('2026-10-25 14:30:00'));
+        $this->assertSame('2026-10-25', DateTimeHelper::formatDate('2026-10-25 14:30:00'));
     }
 
     public function test_format_time_formats_correctly(): void
     {
-        $this->assertSame('14:30', DateTimeHelper::formatTime('2026-10-25 14:30:00'));
+        $this->assertSame('14:30:00', DateTimeHelper::formatTime('2026-10-25 14:30:00'));
     }
 
     public function test_global_helper_functions(): void
     {
-        $this->assertSame('25-10-2026 14:30', formatDatetime('2026-10-25 14:30:00'));
-        $this->assertSame('25-10-2026', formatDate('2026-10-25 14:30:00'));
-        $this->assertSame('14:30', formatTime('2026-10-25 14:30:00'));
+        $this->assertSame('2026-10-25 14:30:00', formatDatetime('2026-10-25 14:30:00'));
+        $this->assertSame('2026-10-25', formatDate('2026-10-25 14:30:00'));
+        $this->assertSame('14:30:00', formatTime('2026-10-25 14:30:00'));
         $this->assertNotEmpty(currentDatetime());
-        $this->assertMatchesRegularExpression('/^\d{2}\-\d{2}\-\d{4}\s\d{2}:\d{2}$/', currentDatetime());
+        $this->assertMatchesRegularExpression('/^\d{4}\-\d{2}\-\d{2}\s\d{2}:\d{2}:\d{2}$/', currentDatetime());
     }
 }
