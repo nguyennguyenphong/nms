@@ -4,17 +4,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-B6i5GRoi.js
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
 import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
+========
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { t as NumberField } from "./NumberField-Dm6bOQUf.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp.js
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
+import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-B6i5GRoi.js
 import { t as StatCard } from "./StatCard-SNvM2-Mj.js";
 import { t as DataTable } from "./DataTable-yQ97VrJU.js";
 // resources/js/features/admin/temple-scripture-category/utils/categoryFormData.ts
+========
+import { t as StatCard } from "./StatCard-BpfwZm0D.js";
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+// resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp.js
 function getCategoryFormData(item) {
 	return {
 		parent_id: item?.parent_id ? String(item.parent_id) : "",
@@ -595,4 +610,8 @@ function TempleScriptureCategoryTable({ categories, filters, locale, search, fet
 }
 export { useTempleScriptureCategory as i, TempleScriptureCategoryStats as n, CategoryForm as r, TempleScriptureCategoryTable as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-B6i5GRoi.js
 //# sourceMappingURL=components-B6i5GRoi.js.map
+========
+//# sourceMappingURL=components-BUDslnfp.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp.js

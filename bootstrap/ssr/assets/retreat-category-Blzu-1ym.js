@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/react";
 import { SimpleGrid, Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/retreat-category-Blzu-1ym.js
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as StatCard } from "./StatCard-SNvM2-Mj.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
@@ -64,6 +65,18 @@ function RetreatCategoryStats({ locale, totalCategories, totalActive, totalHidde
 }
 // resources/js/features/admin/retreat-category/components/RetreatCategoryTable.tsx
 function RetreatCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
+========
+import { useMemo } from "react";
+import { a as useEventCategoryAdditionalColumns, i as useEventCategoryColumns, n as PER_PAGE_OPTIONS, r as QUERY_TO_SORT_ACCESSOR, t as useTempleEventCategory } from "./hooks-CUurRHrT.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { t as StatCard } from "./StatCard-BpfwZm0D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+// resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx
+function EventCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-category-xEnjUWfL 2.js
 	const { t } = useTranslation();
 	const rowOffset = (categories.current_page - 1) * categories.per_page;
 	const columns = useRetreatCategoryColumns({ rowOffset });
@@ -178,4 +191,8 @@ function RetreatCategoryIndex({ categories, totalCategories, totalActive, totalH
 }
 export { RetreatCategoryIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/retreat-category-Blzu-1ym.js
 //# sourceMappingURL=retreat-category-Blzu-1ym.js.map
+========
+//# sourceMappingURL=temple-event-category-xEnjUWfL.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-category-xEnjUWfL 2.js

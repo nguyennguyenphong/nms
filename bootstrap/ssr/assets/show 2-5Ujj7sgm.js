@@ -1,5 +1,10 @@
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/show 2-5Ujj7sgm.js
 import { t as CategoryForm } from "./CategoryForm-D0aGhO2z.js";
+========
+import { t as CategoryForm } from "./CategoryForm-COe7ENqU.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-Cu4sPXwj.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -33,4 +38,8 @@ function NotificationCategoryShow({ item, parentCategories, urls }) {
 }
 export { NotificationCategoryShow as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/show 2-5Ujj7sgm.js
 //# sourceMappingURL=show%202-5Ujj7sgm.js.map
+========
+//# sourceMappingURL=show-Cu4sPXwj.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-Cu4sPXwj.js

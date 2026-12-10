@@ -1,5 +1,9 @@
 import { Group, Skeleton, Stack, Text, ThemeIcon } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/StatCard-SNvM2-Mj.js
 import { o as SectionCard } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/StatCard-BpfwZm0D 2.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/data-display/StatCard.tsx
 function formatValue(value, locale, options) {
@@ -56,4 +60,8 @@ function StatCard({ label, value, color = "blue", icon, locale, numberFormatOpti
 }
 export { StatCard as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/StatCard-SNvM2-Mj.js
 //# sourceMappingURL=StatCard-SNvM2-Mj.js.map
+========
+//# sourceMappingURL=StatCard-BpfwZm0D.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/StatCard-BpfwZm0D 2.js

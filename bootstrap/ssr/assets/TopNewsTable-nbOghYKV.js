@@ -1,7 +1,12 @@
 import { Badge, Stack } from "@mantine/core";
 import { Link } from "@inertiajs/react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/TopNewsTable-nbOghYKV.js
 import { t as DataTable } from "./DataTable-yQ97VrJU.js";
 import { a as AppText, i as AppTitle, o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+import { a as AppText, i as Icon, o as AppTitle, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/TopNewsTable-DOdQ0bI1.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/TopNewsTable.tsx
@@ -113,4 +118,8 @@ function TopNewsTable({ items }) {
 }
 export { TopNewsTable as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/TopNewsTable-nbOghYKV.js
 //# sourceMappingURL=TopNewsTable-nbOghYKV.js.map
+========
+//# sourceMappingURL=TopNewsTable-DOdQ0bI1.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/TopNewsTable-DOdQ0bI1.js

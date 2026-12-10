@@ -4,7 +4,11 @@ import clsx from "clsx";
 import { IconAdjustmentsHorizontal, IconFilterX, IconInbox, IconSearch } from "@tabler/icons-react";
 import { t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/DataTable-yQ97VrJU.js
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/DataTable-CG6MzSWd 2.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/data-display/DataTableToolbar.tsx
 function DataTableToolbar({ search, hasActiveFilters, clearFiltersLabel, onClearFilters, columnVisibility, columnsToggle, onToggleColumn, onResetColumns, fetching }) {
@@ -207,4 +211,8 @@ function DataTable({ columns, records, idAccessor, storeColumnsKey, minHeight = 
 }
 export { DataTable as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/DataTable-yQ97VrJU.js
 //# sourceMappingURL=DataTable-yQ97VrJU.js.map
+========
+//# sourceMappingURL=DataTable-CG6MzSWd.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/DataTable-CG6MzSWd 2.js

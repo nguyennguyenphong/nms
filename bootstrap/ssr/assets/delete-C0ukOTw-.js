@@ -1,6 +1,13 @@
 import { useForm } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
 import { useState } from "react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-C0ukOTw-.js
+========
+import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-YBIIXu3j.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
@@ -71,4 +78,8 @@ function DharmaVoiceDelete({ item, urls }) {
 }
 export { DharmaVoiceDelete as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-C0ukOTw-.js
 //# sourceMappingURL=delete-C0ukOTw-.js.map
+========
+//# sourceMappingURL=delete-YBIIXu3j.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-YBIIXu3j.js

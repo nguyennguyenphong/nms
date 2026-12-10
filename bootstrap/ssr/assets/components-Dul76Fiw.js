@@ -4,15 +4,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-Dul76Fiw.js
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
+========
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { t as NumberField } from "./NumberField-Dm6bOQUf.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp 2.js
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
+import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-Dul76Fiw.js
 import { t as StatCard } from "./StatCard-SNvM2-Mj.js";
 import { t as DataTable } from "./DataTable-yQ97VrJU.js";
+========
+import { t as StatCard } from "./StatCard-BpfwZm0D.js";
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp 2.js
 // resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts
 function getCategoryFormData(item) {
 	return {
@@ -559,4 +573,8 @@ function DharmaVoiceCategoryTable({ categories, filters, locale, search, fetchin
 }
 export { useDharmaVoiceCategory as i, DharmaVoiceCategoryStats as n, CategoryForm as r, DharmaVoiceCategoryTable as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/components-Dul76Fiw.js
 //# sourceMappingURL=components-Dul76Fiw.js.map
+========
+//# sourceMappingURL=components-BUDslnfp.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/components-BUDslnfp 2.js

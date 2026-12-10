@@ -1,7 +1,13 @@
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/show-Bf7iWmiI.js
 import { r as CategoryForm } from "./components-Dul76Fiw.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
+========
+import { r as CategoryForm } from "./components-BUDslnfp.js";
+import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-CIQfz1sh 3.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/dharma-voice-category/show.tsx
 function DharmaVoiceCategoryShow({ item, urls }) {
@@ -32,4 +38,8 @@ function DharmaVoiceCategoryShow({ item, urls }) {
 }
 export { DharmaVoiceCategoryShow as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/show-Bf7iWmiI.js
 //# sourceMappingURL=show-Bf7iWmiI.js.map
+========
+//# sourceMappingURL=show-CIQfz1sh.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-CIQfz1sh 3.js

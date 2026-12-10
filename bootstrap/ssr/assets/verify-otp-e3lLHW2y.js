@@ -1,9 +1,16 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Group, Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/verify-otp-e3lLHW2y.js
 import { t as AuthPageLayout } from "./AuthPageLayout-CkrDMV25.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { t as AuthPageLayout } from "./AuthPageLayout-BZcyy2tV.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { t as TextField } from "./TextField-C8zZjeCH.js";
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/verify-otp-TsU2Bvd2 2.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/verify-otp.tsx
 function VerifyOtpPage({ email }) {
@@ -78,4 +85,8 @@ function VerifyOtpPage({ email }) {
 }
 export { VerifyOtpPage as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/verify-otp-e3lLHW2y.js
 //# sourceMappingURL=verify-otp-e3lLHW2y.js.map
+========
+//# sourceMappingURL=verify-otp-TsU2Bvd2.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/verify-otp-TsU2Bvd2 2.js

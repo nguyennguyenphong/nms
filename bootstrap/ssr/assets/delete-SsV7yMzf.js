@@ -1,6 +1,13 @@
 import { useForm } from "@inertiajs/react";
 import { List, Stack } from "@mantine/core";
 import { useState } from "react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-SsV7yMzf.js
+========
+import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { a as AppText, i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DKTwTHkN.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
@@ -90,4 +97,8 @@ function RetreatCategoryDelete({ item, retreats, urls }) {
 }
 export { RetreatCategoryDelete as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-SsV7yMzf.js
 //# sourceMappingURL=delete-SsV7yMzf.js.map
+========
+//# sourceMappingURL=delete-DKTwTHkN.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DKTwTHkN.js

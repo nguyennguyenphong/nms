@@ -1,9 +1,16 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/forgot-password-CdRuu5ZX.js
 import { t as AuthPageLayout } from "./AuthPageLayout-CkrDMV25.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { t as AuthPageLayout } from "./AuthPageLayout-BZcyy2tV.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { t as TextField } from "./TextField-C8zZjeCH.js";
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/forgot-password-BTm8mW-w 3.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/forgot-password.tsx
 function ForgotPasswordPage() {
@@ -58,4 +65,8 @@ function ForgotPasswordPage() {
 }
 export { ForgotPasswordPage as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/forgot-password-CdRuu5ZX.js
 //# sourceMappingURL=forgot-password-CdRuu5ZX.js.map
+========
+//# sourceMappingURL=forgot-password-BTm8mW-w.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/forgot-password-BTm8mW-w 3.js

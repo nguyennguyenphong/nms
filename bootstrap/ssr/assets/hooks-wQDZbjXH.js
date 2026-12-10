@@ -4,8 +4,13 @@ import { useMemo } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/hooks-wQDZbjXH.js
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
+========
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/hooks-CUurRHrT.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/temple-event-category/utils/categoryFormData.ts
 function getCategoryFormData(item) {
@@ -208,4 +213,8 @@ function useTempleEventCategory({ filters, indexUrl, currentPage }) {
 }
 export { useEventCategoryAdditionalColumns as a, useEventCategoryColumns as i, PER_PAGE_OPTIONS as n, useCategoryForm as o, QUERY_TO_SORT_ACCESSOR as r, useTempleEventCategory as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/hooks-wQDZbjXH.js
 //# sourceMappingURL=hooks-wQDZbjXH.js.map
+========
+//# sourceMappingURL=hooks-CUurRHrT.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/hooks-CUurRHrT.js

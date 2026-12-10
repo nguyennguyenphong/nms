@@ -1,317 +1,191 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScripture;
 
 use App\Http\Controllers\Controller;
-use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureDataTableService;
+use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureMediaHelper;
+use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureService;
 use App\Modules\Admin\Application\UseCases\TempleScripture\CreateTempleScriptureUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\DeleteTempleScriptureUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\GetAllTempleScriptureUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\GetTempleScriptureDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleScripture\UpdateTempleScriptureUseCase;
-use App\Modules\Admin\Application\UseCases\TempleScriptureCategory\GetAllTempleScriptureCategoryUseCase;
+use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleScripture\TempleScriptureRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleScripture\TempleScriptureViewModel;
-use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Controller handling administration actions for Temple Scriptures.
  */
 class TempleScriptureController extends Controller
 {
+    private const ALLOWED_SORTS = [
+        'title',
+        'slug',
+        'author',
+        'download_count',
+        'view_count',
+        'is_featured',
+        'is_public',
+        'created_at',
+        'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
-        protected CreateTempleScriptureUseCase $createUseCase,
-        protected GetAllTempleScriptureUseCase $getAllUseCase,
-        protected GetTempleScriptureDetailUseCase $getDetailUseCase,
-        protected UpdateTempleScriptureUseCase $updateUseCase,
-        protected DeleteTempleScriptureUseCase $deleteUseCase,
-        protected GetAllTempleScriptureCategoryUseCase $getAllCategoryUseCase,
-        protected TempleScriptureDataTableService $dataTableService,
+        private readonly CreateTempleScriptureUseCase $createUseCase,
+        private readonly GetAllTempleScriptureUseCase $getAllUseCase,
+        private readonly GetTempleScriptureDetailUseCase $getDetailUseCase,
+        private readonly UpdateTempleScriptureUseCase $updateUseCase,
+        private readonly DeleteTempleScriptureUseCase $deleteUseCase,
+        private readonly TempleScriptureService $service,
+        private readonly TempleScriptureDataTableService $dataTableService,
+        private readonly TempleScriptureMediaHelper $mediaHelper,
     ) {}
 
-    /**
-     * Display a paginated listing of temple scriptures.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
+        $filters = $this->resolveFilters($request);
 
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($entity) => TempleScriptureViewModel::fromEntity($entity));
+        $paginator->through(
+            fn (TempleScriptureEntity $entity): TempleScriptureViewModel => TempleScriptureViewModel::fromEntity($entity)
+        );
 
-        $service = $this->getAllUseCase->getService();
-        $totalScriptures = $service->getTotalScriptures();
-        $totalDeletedData = $service->getTotalDeletedData();
-        $totalHiddenData = $service->getTotalHiddenData();
-        $totalDownloads = $service->getTotalDownloads();
-        $currentTime = currentDatetime();
-
-        return view('pages.admin.temple-scripture.index', [
-            'templeScriptures' => $paginator,
-            'items' => $paginator,
+        return Inertia::render('admin/temple-scripture/index', [
             'scriptures' => $paginator,
-            'totalScriptures' => $totalScriptures,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHiddenData' => $totalHiddenData,
-            'totalDownloads' => $totalDownloads,
-            'currentTime' => $currentTime,
+            'stats' => $this->service->getStats(),
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.temple-scripture.index'),
+                'create' => route('admin.temple-scripture.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new temple scripture.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        $categories = TempleScriptureCategoryModel::query()
-            ->where('is_active', true)
-            ->orderBy('display_order', 'asc')
-            ->get();
-
-        $categoryOptions = $categories->map(fn ($cat) => [
-            'label' => $cat->scripture_category_name,
-            'value' => $cat->id,
-        ])->all();
-
-        return view('pages.admin.temple-scripture.create', [
-            'categories' => $categories,
-            'templeScriptureCategories' => $categoryOptions,
+        return Inertia::render('admin/temple-scripture/create', [
+            'categories' => $this->service->getActiveCategoryOptions(),
+            'urls' => [
+                'index' => route('admin.temple-scripture.index'),
+                'store' => route('admin.temple-scripture.store'),
+            ],
         ]);
     }
 
-    /**
-     * Store a newly created temple scripture in storage.
-     */
     public function store(TempleScriptureRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('pdf_url')) {
-            $pdfFile = $request->file('pdf_url');
-            $data['pdf_file_size'] = $pdfFile->getSize();
-            $data['pdf_url'] = $pdfFile->store('temple-scripture/documents/temp', 'public');
-        } else {
-            $data['pdf_url'] = (isset($data['pdf_url']) && is_string($data['pdf_url']) && ! str_starts_with($data['pdf_url'], '{') && ! str_starts_with($data['pdf_url'], 'data:')) ? $data['pdf_url'] : null;
-        }
-
-        if ($request->hasFile('epub_url')) {
-            $data['epub_url'] = $request->file('epub_url')->store('temple-scripture/documents/temp', 'public');
-        } else {
-            $data['epub_url'] = (isset($data['epub_url']) && is_string($data['epub_url']) && ! str_starts_with($data['epub_url'], '{') && ! str_starts_with($data['epub_url'], 'data:')) ? $data['epub_url'] : null;
-        }
-
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = MediaStorage::store($request->file('cover_image'), 'temple-scripture/images/temp');
-        } else {
-            $data['cover_image'] = (isset($data['cover_image']) && is_string($data['cover_image']) && ! str_starts_with($data['cover_image'], '{') && ! str_starts_with($data['cover_image'], 'data:')) ? $data['cover_image'] : null;
-        }
+        $data = $this->mediaHelper->prepareStoreData($request, $request->validated());
 
         try {
             $entity = $this->createUseCase->execute($data);
 
             return redirect()
                 ->route('admin.temple-scripture.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mới kinh sách thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            $this->mediaHelper->cleanupTempFiles($data);
+
+            return $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo kinh sách: '.$e->getMessage(),
-                ]);
+            $this->mediaHelper->cleanupTempFiles($data);
+            $this->logError('Failed to store temple scripture', $e);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display the specified temple scripture detail/edit view (GET).
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = TempleScriptureViewModel::fromEntity($entity);
-
-            $categories = TempleScriptureCategoryModel::query()
-                ->where('is_active', true)
-                ->orderBy('display_order', 'asc')
-                ->get();
-
-            $categoryOptions = $categories->map(fn ($cat) => [
-                'label' => $cat->scripture_category_name,
-                'value' => $cat->id,
-            ])->all();
-
-            return view('pages.admin.temple-scripture.show', [
-                'item' => $viewModel,
-                'scripture' => $viewModel,
-                'templeScripture' => $viewModel,
-                'categories' => $categories,
-                'templeScriptureCategories' => $categoryOptions,
+        return $this->withLoadedScripture($id, function (TempleScriptureEntity $entity) use ($id): Response {
+            return Inertia::render('admin/temple-scripture/show', [
+                'item' => TempleScriptureViewModel::fromEntity($entity),
+                'categories' => $this->service->getActiveCategoryOptions($entity->getCategoryId()),
+                'urls' => [
+                    'index' => route('admin.temple-scripture.index'),
+                    'update' => route('admin.temple-scripture.update', $id),
+                    'deleteConfirmation' => route('admin.temple-scripture.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy kinh sách hoặc kinh sách đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin kinh sách.',
-                ]);
-        }
+        }, 'Failed to load temple scripture detail');
     }
 
-    /**
-     * Update the specified temple scripture in storage with optimistic locking (PUT).
-     */
     public function update(TempleScriptureRequest $request, int $id): RedirectResponse
     {
+        $data = $this->mediaHelper->prepareUpdateData($request, $request->validated());
+
         try {
-            $data = $request->validated();
-
-            if ($request->hasFile('pdf_url')) {
-                $pdfFile = $request->file('pdf_url');
-                $data['pdf_file_size'] = $pdfFile->getSize();
-                $data['pdf_url'] = $pdfFile->store('temple-scripture/documents/temp', 'public');
-            } elseif ($request->boolean('remove_pdf_url')) {
-                $data['pdf_url'] = '';
-            } else {
-                unset($data['pdf_url']);
-            }
-
-            if ($request->hasFile('epub_url')) {
-                $data['epub_url'] = $request->file('epub_url')->store('temple-scripture/documents/temp', 'public');
-            } elseif ($request->boolean('remove_epub_url')) {
-                $data['epub_url'] = '';
-            } else {
-                unset($data['epub_url']);
-            }
-
-            if ($request->hasFile('cover_image')) {
-                $data['cover_image'] = MediaStorage::store($request->file('cover_image'), 'temple-scripture/images/temp');
-            } elseif ($request->boolean('remove_cover_image')) {
-                $data['cover_image'] = '';
-            } else {
-                unset($data['cover_image']);
-            }
-
             $result = $this->updateUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
+            return $result->isDirty
+                ? redirect()
                     ->route('admin.temple-scripture.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-scripture.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
+        } catch (ConcurrencyException) {
+            $this->mediaHelper->cleanupTempFiles($data);
 
-            return redirect()
-                ->route('admin.temple-scripture.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật kinh sách thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (BusinessException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy kinh sách hoặc kinh sách đã bị xóa.',
-                ]);
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            $this->mediaHelper->cleanupTempFiles($data);
+
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            $this->mediaHelper->cleanupTempFiles($data);
+
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
-                ]);
+            $this->mediaHelper->cleanupTempFiles($data);
+            $this->logError('Failed to update temple scripture', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display confirmation screen before deleting the scripture.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = TempleScriptureViewModel::fromEntity($entity);
-
-            return view('pages.admin.temple-scripture.delete', [
-                'item' => $viewModel,
-                'scripture' => $viewModel,
-                'templeScripture' => $viewModel,
+        return $this->withLoadedScripture($id, function (TempleScriptureEntity $entity) use ($id): Response {
+            return Inertia::render('admin/temple-scripture/delete', [
+                'item' => TempleScriptureViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.temple-scripture.index'),
+                    'delete' => route('admin.temple-scripture.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy kinh sách hoặc kinh sách đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa kinh sách.',
-                ]);
-        }
+        }, 'Failed to load delete confirmation for temple scripture');
     }
 
-    /**
-     * Soft delete the specified scripture (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
@@ -319,24 +193,101 @@ class TempleScriptureController extends Controller
 
             return redirect()
                 ->route('admin.temple-scripture.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa kinh sách thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.temple-scripture.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy kinh sách hoặc kinh sách đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa kinh sách: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to delete temple scripture', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  callable(TempleScriptureEntity): Response  $onLoaded
+     */
+    private function withLoadedScripture(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return $onLoaded($entity);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+    }
+
+    /**
+     * @return array{search: ?string, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+
+        $requestedSortBy = $request->query('sort_by', 'updated_at');
+        $requestedSortDir = $request->query('sort_dir', 'desc');
+        $requestedPerPage = $request->query('per_page', '10');
+        $requestedPage = $request->query('page', '1');
+
+        $sortBy = is_string($requestedSortBy) && in_array($requestedSortBy, self::ALLOWED_SORTS, true)
+            ? $requestedSortBy
+            : 'updated_at';
+        $sortDir = $requestedSortDir === 'asc' ? 'asc' : 'desc';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+
+        return [
+            'search' => $search,
+            'sort_by' => $sortBy,
+            'sort_dir' => $sortDir,
+            'per_page' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.temple-scripture.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

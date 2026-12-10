@@ -1,11 +1,23 @@
 import { Grid, Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-BAoVr5jM.js
 import { o as useCategoryForm } from "./hooks-wQDZbjXH.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
 import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
+========
+import { o as useCategoryForm } from "./hooks-CUurRHrT.js";
+import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { t as NumberField } from "./NumberField-Dm6bOQUf.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/CategoryForm-COe7ENqU 3.js
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
+import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-BAoVr5jM.js
 import { o as SectionCard } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/CategoryForm-COe7ENqU 3.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/temple-event-category/components/CategoryForm.tsx
 function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
@@ -131,4 +143,8 @@ function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
 }
 export { CategoryForm as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-BAoVr5jM.js
 //# sourceMappingURL=CategoryForm-BAoVr5jM.js.map
+========
+//# sourceMappingURL=CategoryForm-COe7ENqU.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/CategoryForm-COe7ENqU 3.js

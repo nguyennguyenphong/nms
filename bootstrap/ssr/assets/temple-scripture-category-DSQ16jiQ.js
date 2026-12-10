@@ -1,9 +1,16 @@
 import { router, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-scripture-category-DSQ16jiQ.js
 import { i as useTempleScriptureCategory, n as TempleScriptureCategoryStats, t as TempleScriptureCategoryTable } from "./components-B6i5GRoi.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { i as useDharmaVoiceCategory, n as DharmaVoiceCategoryStats, t as DharmaVoiceCategoryTable } from "./components-BUDslnfp.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/dharma-voice-category-Cdgh5csZ.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-scripture-category/index.tsx
 function TempleScriptureCategoryIndex({ categories, totalCategories, totalActive, totalHidden, totalDeletedData, filters, urls }) {
@@ -65,4 +72,8 @@ function TempleScriptureCategoryIndex({ categories, totalCategories, totalActive
 }
 export { TempleScriptureCategoryIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-scripture-category-DSQ16jiQ.js
 //# sourceMappingURL=temple-scripture-category-DSQ16jiQ.js.map
+========
+//# sourceMappingURL=dharma-voice-category-Cdgh5csZ.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/dharma-voice-category-Cdgh5csZ.js

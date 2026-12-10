@@ -1,6 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
 import { useMemo } from "react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-category-lPu8dbnT.js
 import { a as useEventCategoryAdditionalColumns, i as useEventCategoryColumns, n as PER_PAGE_OPTIONS, r as QUERY_TO_SORT_ACCESSOR, t as useTempleEventCategory } from "./hooks-wQDZbjXH.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-yQ97VrJU.js";
@@ -8,6 +9,15 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { t as CategoryStatsGrid } from "./CategoryStatsGrid-CcCU8cjw.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { a as useEventCategoryAdditionalColumns, i as useEventCategoryColumns, n as PER_PAGE_OPTIONS, r as QUERY_TO_SORT_ACCESSOR, t as useTempleEventCategory } from "./hooks-CUurRHrT.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { t as StatCard } from "./StatCard-BpfwZm0D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-category-xEnjUWfL.js
 // resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx
 function EventCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
 	const { t } = useTranslation();
@@ -137,4 +147,8 @@ function EventCategoryIndex({ categories, totalCategories, totalActive, totalHid
 }
 export { EventCategoryIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-category-lPu8dbnT.js
 //# sourceMappingURL=temple-event-category-lPu8dbnT.js.map
+========
+//# sourceMappingURL=temple-event-category-xEnjUWfL.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-category-xEnjUWfL.js

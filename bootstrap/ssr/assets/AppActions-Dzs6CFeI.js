@@ -1,8 +1,13 @@
 import { router } from "@inertiajs/react";
 import { Group, Paper } from "@mantine/core";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/AppActions-Dzs6CFeI.js
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip } from "./PageHeader-DS4L4a9T.js";
+========
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+import { i as AppTooltip } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/AppActions-DlYTWFki 2.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/actions/AppActions.tsx
 function normalizeAction(prop, defaultShow) {
@@ -144,4 +149,8 @@ function AppActions({ back, save, delete: deleteAction, reference, scrollTop, po
 }
 export { AppActions as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/AppActions-Dzs6CFeI.js
 //# sourceMappingURL=AppActions-Dzs6CFeI.js.map
+========
+//# sourceMappingURL=AppActions-DlYTWFki.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/AppActions-DlYTWFki 2.js

@@ -1,9 +1,15 @@
 import { useForm } from "@inertiajs/react";
 import { List, Stack } from "@mantine/core";
 import { useState } from "react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-x4yd8Sa5.js
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { a as AppText, i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DKTwTHkN 2.js
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -90,4 +96,8 @@ function EventCategoryDelete({ item, events, urls }) {
 }
 export { EventCategoryDelete as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-x4yd8Sa5.js
 //# sourceMappingURL=delete-x4yd8Sa5.js.map
+========
+//# sourceMappingURL=delete-DKTwTHkN.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DKTwTHkN 2.js

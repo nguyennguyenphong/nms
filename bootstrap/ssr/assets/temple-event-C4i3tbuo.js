@@ -1,13 +1,23 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import { Anchor, Badge, Group, SimpleGrid, Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-C4i3tbuo.js
 import { useCallback, useMemo, useState } from "react";
 import { t as DataTable } from "./DataTable-yQ97VrJU.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
+========
+import { useMemo, useState } from "react";
+import { t as DataTable } from "./DataTable-CG6MzSWd.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
+import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-BMUvFZAU 3.js
 import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-C4i3tbuo.js
 import { t as StatCard } from "./StatCard-SNvM2-Mj.js";
 // resources/js/features/admin/temple-event/constants.ts
 var DEFAULT_SORT_BY = "updatedAt";
@@ -37,6 +47,9 @@ var QUERY_TO_COLUMN_ACCESSOR = {
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
+========
+import { t as StatCard } from "./StatCard-BpfwZm0D.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-BMUvFZAU 3.js
 // resources/js/features/admin/temple-event/hooks/useEventAdditionalColumns.tsx
 function useEventAdditionalColumns() {
 	const { t } = useTranslation();
@@ -600,4 +613,8 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-C4i3tbuo.js
 //# sourceMappingURL=temple-event-C4i3tbuo.js.map
+========
+//# sourceMappingURL=temple-event-BMUvFZAU.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/temple-event-BMUvFZAU 3.js

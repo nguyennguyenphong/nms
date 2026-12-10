@@ -2,10 +2,17 @@ import { useForm } from "@inertiajs/react";
 import { List, Stack } from "@mantine/core";
 import { useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-CQR8YwY5.js
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { t as AppActions } from "./AppActions-Dzs6CFeI.js";
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { t as AppActions } from "./AppActions-DlYTWFki.js";
+import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
+import { a as AppText, i as Icon, s as SectionCard } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DROh_FBu 2.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/dharma-voice-category/delete.tsx
 function DharmaVoiceCategoryDelete({ item, voices, urls }) {
@@ -91,4 +98,8 @@ function DharmaVoiceCategoryDelete({ item, voices, urls }) {
 }
 export { DharmaVoiceCategoryDelete as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/delete-CQR8YwY5.js
 //# sourceMappingURL=delete-CQR8YwY5.js.map
+========
+//# sourceMappingURL=delete-DROh_FBu.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/delete-DROh_FBu 2.js

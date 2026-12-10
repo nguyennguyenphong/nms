@@ -1,25 +1,95 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleScripture;
 
 use App\Models\TempleScripture as TempleScriptureModel;
+use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleScripture\TempleScriptureDTO;
 use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
-use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureFile;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureImage;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TempleScriptureService
 {
+    public const STATS_CACHE_KEY = 'temple_scripture_stats';
+
     public function __construct(
-        protected TempleScriptureRepositoryInterface $repository
+        protected TempleScriptureRepositoryInterface $repository,
+        protected TempleScriptureCategoryRepositoryInterface $categoryRepository,
     ) {}
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, totalDownloads: int, totalViews: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
+     * Return active scripture categories ordered hierarchically with level (1..3).
+     * Optionally includes $includeCategoryId if it is currently assigned to an existing record.
+     *
+     * @return array<int, array{id: int, parent_id: ?int, scripture_category_name: string, is_active: bool, level: int}>
+     */
+    public function getActiveCategoryOptions(?int $includeCategoryId = null): array
+    {
+        $categories = $this->categoryRepository->getAll();
+        usort(
+            $categories,
+            static fn (TempleScriptureCategoryEntity $a, TempleScriptureCategoryEntity $b): int => [$a->getDisplayOrder(), $a->getId()] <=> [$b->getDisplayOrder(), $b->getId()]
+        );
+
+        $byId = [];
+        $childrenMap = [];
+        foreach ($categories as $category) {
+            $id = $category->getId();
+            $parentId = $category->getParentId();
+            $byId[$id] = $category;
+            $childrenMap[$parentId ?? 0][] = $id;
+        }
+
+        $options = [];
+        $appendBranch = function (int $parentKey, int $level) use (&$appendBranch, &$options, $byId, $childrenMap, $includeCategoryId): void {
+            foreach ($childrenMap[$parentKey] ?? [] as $id) {
+                $category = $byId[$id] ?? null;
+                if ($category === null) {
+                    continue;
+                }
+
+                if ($category->getIsActive() || ($includeCategoryId !== null && $category->getId() === $includeCategoryId)) {
+                    $options[] = [
+                        'id' => $category->getId(),
+                        'parent_id' => $category->getParentId(),
+                        'scripture_category_name' => $category->getScriptureCategoryName(),
+                        'is_active' => $category->getIsActive(),
+                        'level' => min($level, 3),
+                    ];
+                }
+
+                $appendBranch($id, $level + 1);
+            }
+        };
+
+        $appendBranch(0, 1);
+
+        return $options;
+    }
 
     /** @return TempleScriptureEntity[] */
     public function getAll(): array
@@ -29,9 +99,11 @@ class TempleScriptureService
 
     public function create(TempleScriptureDTO $dto): TempleScriptureEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $id = ! empty($dto->id) ? $dto->id : '';
-            $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
+        return DB::transaction(function () use ($dto): TempleScriptureEntity {
+            $this->ensureCategoryIsActive($dto->category_id);
+
+            $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->title;
+            $slug = generateSlug(new TempleScriptureModel, $slugSource);
 
             $entity = TempleScriptureEntity::create(
                 category_id: $dto->category_id,
@@ -55,29 +127,8 @@ class TempleScriptureService
             );
 
             $created = $this->repository->create($entity);
-
-            if ($dto->cover_image && str_contains($dto->cover_image, 'temp')) {
-                ProcessTempleScriptureImage::dispatchSync(
-                    tempPath: $dto->cover_image,
-                    templeScriptureId: $created->getId()
-                );
-            }
-
-            if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
-                ProcessTempleScriptureFile::dispatchSync(
-                    tempPath: $dto->pdf_url,
-                    templeScriptureId: $created->getId(),
-                    fileType: 'pdf'
-                );
-            }
-
-            if ($dto->epub_url && str_contains($dto->epub_url, 'temp')) {
-                ProcessTempleScriptureFile::dispatchSync(
-                    tempPath: $dto->epub_url,
-                    templeScriptureId: $created->getId(),
-                    fileType: 'epub'
-                );
-            }
+            $this->dispatchMediaJobs($dto, $created->getId());
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -90,23 +141,14 @@ class TempleScriptureService
 
     public function update(TempleScriptureDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
-            $existingEntity = $this->repository->findById($dto->id);
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existingEntity = $this->repository->findById((int) $dto->id);
 
-            if (! $existingEntity) {
-                throw new NotFoundException('Not found temple scripture by '.$dto->id);
+            if ($existingEntity->getCategoryId() !== $dto->category_id) {
+                $this->ensureCategoryIsActive($dto->category_id);
             }
 
-            if (! empty($dto->slug)) {
-                $slug = Str::slug($dto->slug);
-            } else {
-                $modelInstance = TempleScriptureModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->title);
-                } else {
-                    $slug = Str::slug($dto->title);
-                }
-            }
+            $slug = $this->resolveSlugForUpdate($existingEntity, $dto);
 
             if (! $this->hasChanges($existingEntity, $dto, $slug)) {
                 return new UpdateResult($existingEntity, false);
@@ -116,31 +158,17 @@ class TempleScriptureService
             $oldPdf = $existingEntity->getPdfUrl();
             $oldEpub = $existingEntity->getEpubUrl();
 
-            $newCover = $oldCover;
-            if ($dto->cover_image && str_contains($dto->cover_image, 'temp')) {
-                $newCover = $oldCover;
-            } elseif ($dto->cover_image === '') {
-                $newCover = null;
-                $this->deleteFileIfExisted($oldCover);
-            }
+            $newCover = $this->resolveUpdatedPath($dto->cover_image, $oldCover);
+            $newPdf = $this->resolveUpdatedPath($dto->pdf_url, $oldPdf);
+            $newEpub = $this->resolveUpdatedPath($dto->epub_url, $oldEpub);
 
-            $newPdf = $oldPdf;
             $newPdfSize = $existingEntity->getPdfFileSize();
+            $newPdfPageCount = $existingEntity->getPdfPageCount();
             if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
-                $newPdf = $oldPdf;
                 $newPdfSize = $dto->pdf_file_size ?? $existingEntity->getPdfFileSize();
             } elseif ($dto->pdf_url === '') {
-                $newPdf = null;
                 $newPdfSize = null;
-                $this->deleteFileIfExisted($oldPdf);
-            }
-
-            $newEpub = $oldEpub;
-            if ($dto->epub_url && str_contains($dto->epub_url, 'temp')) {
-                $newEpub = $oldEpub;
-            } elseif ($dto->epub_url === '') {
-                $newEpub = null;
-                $this->deleteFileIfExisted($oldEpub);
+                $newPdfPageCount = null;
             }
 
             $entity = TempleScriptureEntity::update(
@@ -154,7 +182,7 @@ class TempleScriptureService
                 content: $dto->content,
                 pdf_url: $newPdf,
                 pdf_file_size: $newPdfSize,
-                pdf_page_count: $dto->pdf_page_count ?? $existingEntity->getPdfPageCount(),
+                pdf_page_count: $newPdfPageCount,
                 epub_url: $newEpub,
                 cover_image: $newCover,
                 is_featured: $dto->is_featured,
@@ -166,32 +194,8 @@ class TempleScriptureService
             );
 
             $updated = $this->repository->update($entity);
-
-            if ($dto->cover_image && str_contains($dto->cover_image, 'temp')) {
-                ProcessTempleScriptureImage::dispatchSync(
-                    tempPath: $dto->cover_image,
-                    templeScriptureId: $updated->getId(),
-                    oldPath: $oldCover
-                );
-            }
-
-            if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
-                ProcessTempleScriptureFile::dispatchSync(
-                    tempPath: $dto->pdf_url,
-                    templeScriptureId: $updated->getId(),
-                    fileType: 'pdf',
-                    oldPath: $oldPdf
-                );
-            }
-
-            if ($dto->epub_url && str_contains($dto->epub_url, 'temp')) {
-                ProcessTempleScriptureFile::dispatchSync(
-                    tempPath: $dto->epub_url,
-                    templeScriptureId: $updated->getId(),
-                    fileType: 'epub',
-                    oldPath: $oldEpub
-                );
-            }
+            $this->dispatchMediaJobs($dto, $updated->getId(), $oldCover, $oldPdf, $oldEpub);
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -199,9 +203,17 @@ class TempleScriptureService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return DB::transaction(function () use ($id): bool {
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
+        });
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -230,6 +242,78 @@ class TempleScriptureService
     public function getTotalViews(): int
     {
         return $this->repository->getTotalViews();
+    }
+
+    private function ensureCategoryIsActive(int $categoryId): void
+    {
+        $activeIds = array_column($this->getActiveCategoryOptions(), 'id');
+        if (! in_array($categoryId, $activeIds, true)) {
+            throw new BusinessException(trans('pages/templeScripture.inactiveCategory'));
+        }
+    }
+
+    private function resolveSlugForUpdate(TempleScriptureEntity $existing, TempleScriptureDTO $dto): string
+    {
+        if (! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug()) {
+            $model = new TempleScriptureModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->slug);
+        }
+
+        if (trim($existing->getTitle()) !== trim($dto->title)) {
+            $model = new TempleScriptureModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->title);
+        }
+
+        return $existing->getSlug();
+    }
+
+    private function resolveUpdatedPath(?string $incoming, ?string $current): ?string
+    {
+        if ($incoming === '') {
+            $this->deleteFileIfExisted($current);
+
+            return null;
+        }
+
+        return $current;
+    }
+
+    private function dispatchMediaJobs(
+        TempleScriptureDTO $dto,
+        int $scriptureId,
+        ?string $oldCover = null,
+        ?string $oldPdf = null,
+        ?string $oldEpub = null,
+    ): void {
+        if ($dto->cover_image && str_contains($dto->cover_image, 'temp')) {
+            ProcessTempleScriptureImage::dispatchSync(
+                tempPath: $dto->cover_image,
+                templeScriptureId: $scriptureId,
+                oldPath: $oldCover
+            );
+        }
+
+        if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
+            ProcessTempleScriptureFile::dispatchSync(
+                tempPath: $dto->pdf_url,
+                templeScriptureId: $scriptureId,
+                fileType: 'pdf',
+                oldPath: $oldPdf
+            );
+        }
+
+        if ($dto->epub_url && str_contains($dto->epub_url, 'temp')) {
+            ProcessTempleScriptureFile::dispatchSync(
+                tempPath: $dto->epub_url,
+                templeScriptureId: $scriptureId,
+                fileType: 'epub',
+                oldPath: $oldEpub
+            );
+        }
     }
 
     private function deleteFileIfExisted(?string $path): void

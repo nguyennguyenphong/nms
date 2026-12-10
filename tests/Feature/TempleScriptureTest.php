@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -25,7 +26,7 @@ beforeEach(function () {
     ]);
 });
 
-test('index page lists scriptures successfully', function () {
+test('index page renders inertia component with stats and clickable category url', function () {
     TempleScripture::create([
         'category_id' => $this->category->id,
         'title' => 'Kinh Trường Bộ (Digha Nikaya)',
@@ -39,12 +40,20 @@ test('index page lists scriptures successfully', function () {
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-scripture.index'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Kinh Trường Bộ (Digha Nikaya)');
-    $response->assertSee('TS-TEST-001');
-})->group('legacy-blade');
+    $this->get(route('admin.temple-scripture.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-scripture/index')
+            ->has('scriptures.data', 1)
+            ->where('scriptures.data.0.title', 'Kinh Trường Bộ (Digha Nikaya)')
+            ->where('scriptures.data.0.category_url', route('admin.temple-scripture-category.detail', $this->category->id))
+            ->where('stats.total', 1)
+            ->where('stats.active', 1)
+            ->where('stats.hidden', 0)
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+});
 
 test('index returns json datatable response when requested via ajax or query format=json', function () {
     TempleScripture::create([
@@ -59,7 +68,7 @@ test('index returns json datatable response when requested via ajax or query for
 
     $response = $this->getJson(route('admin.temple-scripture.index', ['format' => 'json']));
 
-    $response->assertStatus(200);
+    $response->assertOk();
     $response->assertJsonStructure([
         'data',
         'recordsTotal',
@@ -68,14 +77,27 @@ test('index returns json datatable response when requested via ajax or query for
     ]);
 });
 
-test('create page renders successfully without showing audit storage information', function () {
-    $response = $this->get(route('admin.temple-scripture.create'));
+test('create page renders inertia form with only active categories', function () {
+    TempleScriptureCategory::create([
+        'slug' => 'danh-muc-an',
+        'scripture_category_name' => 'Danh Mục Kinh Sách Bị Ẩn',
+        'is_active' => false,
+        'display_order' => 99,
+        'version' => 1,
+    ]);
 
-    $response->assertStatus(200);
-    $response->assertSee('Thêm kinh sách mới');
-    $response->assertDontSee('Thông tin lưu trữ hệ thống');
-    $response->assertDontSee('confirmDelete');
-})->group('legacy-blade');
+    $this->get(route('admin.temple-scripture.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-scripture/create')
+            ->has('categories', 1)
+            ->where('categories.0.id', $this->category->id)
+            ->where('categories.0.scripture_category_name', 'Kinh Tạng Nikaya')
+            ->where('categories.0.level', 1)
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+});
 
 test('store action creates a new scripture with a database ID and version 1 and records audit observer', function () {
     $payload = [
@@ -94,21 +116,43 @@ test('store action creates a new scripture with a database ID and version 1 and 
     $scripture = TempleScripture::where('title', 'Kinh Tương Ưng Bộ (Samyutta Nikaya)')->first();
 
     expect($scripture)->not->toBeNull();
-    expect($scripture->id)->not->toBeNull();
     expect(Str::isUuid($scripture->id))->toBeFalse();
     expect($scripture->slug)->toBe('kinh-tuong-ung-bo-samyutta-nikaya');
     expect($scripture->version)->toBe(1);
     expect($scripture->category_id)->toBe($this->category->id);
 
     $response->assertRedirect(route('admin.temple-scripture.detail', $scripture->id));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.created'));
 
-    // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
         ->where('model_type', TempleScripture::class)
         ->where('record_id', $scripture->id)
         ->exists();
 
     expect($logExists)->toBeTrue();
+});
+
+test('store action rejects hidden category', function () {
+    $hiddenCategory = TempleScriptureCategory::create([
+        'slug' => 'danh-muc-bi-an',
+        'scripture_category_name' => 'Danh Mục Bị Ẩn',
+        'is_active' => false,
+        'display_order' => 2,
+        'version' => 1,
+    ]);
+
+    $response = $this->post(route('admin.temple-scripture.store'), [
+        'category_id' => $hiddenCategory->id,
+        'title' => 'Kinh Trong Danh Mục Ẩn',
+        'summary' => 'Tóm tắt',
+        'is_featured' => false,
+        'is_public' => true,
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('type', 'error');
+    expect(TempleScripture::where('title', 'Kinh Trong Danh Mục Ẩn')->exists())->toBeFalse();
 });
 
 test('store action uses custom slug when provided by user', function () {
@@ -142,6 +186,18 @@ test('store action validates required fields', function () {
     $response->assertSessionHasErrors(['title', 'category_id', 'summary']);
 });
 
+test('store action enforces minimum 5 characters on title and summary', function () {
+    $response = $this->post(route('admin.temple-scripture.store'), [
+        'title' => 'Abc',
+        'category_id' => $this->category->id,
+        'summary' => '1234',
+        'is_featured' => false,
+        'is_public' => true,
+    ]);
+
+    $response->assertSessionHasErrors(['title', 'summary']);
+});
+
 test('store action handles file upload successfully', function () {
     Storage::fake('public');
 
@@ -168,7 +224,7 @@ test('store action handles file upload successfully', function () {
     $response->assertRedirect(route('admin.temple-scripture.detail', $scripture->id));
 });
 
-test('detail page renders successfully for existing scripture with audit', function () {
+test('detail page renders inertia view for existing scripture', function () {
     $scripture = TempleScripture::create([
         'category_id' => $this->category->id,
         'title' => 'Kinh Bát Nhã Ba La Mật Đa',
@@ -180,16 +236,20 @@ test('detail page renders successfully for existing scripture with audit', funct
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-scripture.detail', $scripture->id));
+    $this->get(route('admin.temple-scripture.detail', $scripture->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-scripture/show')
+            ->where('item.id', $scripture->id)
+            ->where('item.title', 'Kinh Bát Nhã Ba La Mật Đa')
+            ->has('categories')
+            ->has('urls.index')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
+});
 
-    $response->assertStatus(200);
-    $response->assertSee('Kinh Bát Nhã Ba La Mật Đa');
-    $response->assertSee('TS-TEST-002');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee('Xóa');
-})->group('legacy-blade');
-
-test('update action detects unchanged data and returns info toast', function () {
+test('update action detects unchanged data and returns info flash', function () {
     $scripture = TempleScripture::create([
         'category_id' => $this->category->id,
         'title' => 'Kinh Kim Cang Bát Nhã',
@@ -222,10 +282,8 @@ test('update action detects unchanged data and returns info toast', function () 
     expect($scripture->version)->toBe(1);
 
     $response->assertRedirect(route('admin.temple-scripture.detail', $scripture->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('update action modifies scripture, regenerates slug on title change, and increments version', function () {
@@ -258,8 +316,9 @@ test('update action modifies scripture, regenerates slug on title change, and in
     expect((bool) $scripture->is_featured)->toBeTrue();
 
     $response->assertRedirect(route('admin.temple-scripture.detail', $scripture->id));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 
-    // Verify activity log recorded update
     $logExists = ActivityLog::where('action', 'update')
         ->where('model_type', TempleScripture::class)
         ->where('record_id', $scripture->id)
@@ -285,7 +344,7 @@ test('update action prevents concurrent modifications when version is mismatched
         'summary' => 'Tóm tắt',
         'is_featured' => false,
         'is_public' => true,
-        'version' => 1, // Mismatched version
+        'version' => 1,
     ];
 
     $response = $this->put(route('admin.temple-scripture.update', $scripture->id), $payload);
@@ -295,13 +354,11 @@ test('update action prevents concurrent modifications when version is mismatched
     expect($scripture->title)->toBe('Kinh Lăng Nghiêm');
 
     $response->assertRedirect();
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 });
 
-test('confirm delete page renders delete confirmation with DELETE PERMANENT phrase', function () {
+test('confirm delete page renders inertia delete confirmation', function () {
     $scripture = TempleScripture::create([
         'category_id' => $this->category->id,
         'title' => 'Kinh Chuẩn Bị Xóa',
@@ -312,13 +369,16 @@ test('confirm delete page renders delete confirmation with DELETE PERMANENT phra
         'version' => 1,
     ]);
 
-    $response = $this->get(route('admin.temple-scripture.confirmDelete', $scripture->id));
-
-    $response->assertStatus(200);
-    $response->assertSee('Kinh Chuẩn Bị Xóa');
-    $response->assertSee('TS-TEST-006');
-    $response->assertSee('DELETE PERMANENT');
-})->group('legacy-blade');
+    $this->get(route('admin.temple-scripture.confirmDelete', $scripture->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-scripture/delete')
+            ->where('item.id', $scripture->id)
+            ->where('item.title', 'Kinh Chuẩn Bị Xóa')
+            ->has('urls.index')
+            ->has('urls.delete')
+        );
+});
 
 test('delete action soft deletes scripture and records audit observer', function () {
     $scripture = TempleScripture::create([
@@ -337,12 +397,9 @@ test('delete action soft deletes scripture and records audit observer', function
     expect($scripture->deleted_at)->not->toBeNull();
 
     $response->assertRedirect(route('admin.temple-scripture.index'));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Xóa kinh sách thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
-    // Verify activity log recorded deletion
     $logExists = ActivityLog::where('action', 'delete')
         ->where('model_type', TempleScripture::class)
         ->where('record_id', $scripture->id)
@@ -350,19 +407,3 @@ test('delete action soft deletes scripture and records audit observer', function
 
     expect($logExists)->toBeTrue();
 });
-
-test('category select in scripture form excludes hidden categories', function () {
-    TempleScriptureCategory::create([
-        'slug' => 'danh-muc-an',
-        'scripture_category_name' => 'Danh Mục Kinh Sách Bị Ẩn',
-        'is_active' => false,
-        'display_order' => 99,
-        'version' => 1,
-    ]);
-
-    $response = $this->get(route('admin.temple-scripture.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Kinh Tạng Nikaya');
-    $response->assertDontSee('Danh Mục Kinh Sách Bị Ẩn');
-})->group('legacy-blade');

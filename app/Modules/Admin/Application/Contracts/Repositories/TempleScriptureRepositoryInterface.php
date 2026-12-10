@@ -29,4 +29,9 @@ interface TempleScriptureRepositoryInterface
     public function getTotalDownloads(): int;
 
     public function getTotalViews(): int;
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, totalDownloads: int, totalViews: int}
+     */
+    public function getStats(): array;
 }

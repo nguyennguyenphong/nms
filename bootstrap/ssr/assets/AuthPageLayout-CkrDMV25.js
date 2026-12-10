@@ -1,6 +1,10 @@
 import { Head, usePage } from "@inertiajs/react";
 import { Center, Container, Group, Stack, ThemeIcon } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/AuthPageLayout-CkrDMV25.js
 import { a as AppText, i as AppTitle, o as SectionCard, r as FlashNotifications, s as Icon, t as LanguageSwitcher } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { a as AppText, i as Icon, o as AppTitle, r as FlashNotifications, s as SectionCard, t as LanguageSwitcher } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/AuthPageLayout-BZcyy2tV 3.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/auth/components/AuthPageLayout.tsx
@@ -98,4 +102,8 @@ function AuthPageLayout({ eyebrow, title, description, children }) {
 }
 export { AuthPageLayout as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/AuthPageLayout-CkrDMV25.js
 //# sourceMappingURL=AuthPageLayout-CkrDMV25.js.map
+========
+//# sourceMappingURL=AuthPageLayout-BZcyy2tV.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/AuthPageLayout-BZcyy2tV 3.js

@@ -1,5 +1,10 @@
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/create-BUOFXj8l.js
 import { t as CategoryForm } from "./CategoryForm-OXBCNada.js";
+========
+import { t as CategoryForm } from "./CategoryForm-COe7ENqU.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/create-B99IVF62.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -30,4 +35,8 @@ function RetreatCategoryCreate({ urls }) {
 }
 export { RetreatCategoryCreate as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/create-BUOFXj8l.js
 //# sourceMappingURL=create-BUOFXj8l.js.map
+========
+//# sourceMappingURL=create-B99IVF62.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/create-B99IVF62.js

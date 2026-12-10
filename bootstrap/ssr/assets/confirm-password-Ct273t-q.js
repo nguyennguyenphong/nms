@@ -1,8 +1,14 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/confirm-password-Ct273t-q.js
 import { t as AuthPageLayout } from "./AuthPageLayout-CkrDMV25.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { s as Icon } from "./LanguageSwitcher-B5jf4w5O.js";
+========
+import { t as AuthPageLayout } from "./AuthPageLayout-BZcyy2tV.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { i as Icon } from "./LanguageSwitcher-D2xrrzH7.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/confirm-password-CMubaLzI 2.js
 import { t as PasswordField } from "./PasswordField-D6AdtIRe.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/confirm-password.tsx
@@ -72,4 +78,8 @@ function ConfirmPasswordPage() {
 }
 export { ConfirmPasswordPage as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/confirm-password-Ct273t-q.js
 //# sourceMappingURL=confirm-password-Ct273t-q.js.map
+========
+//# sourceMappingURL=confirm-password-CMubaLzI.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/confirm-password-CMubaLzI 2.js

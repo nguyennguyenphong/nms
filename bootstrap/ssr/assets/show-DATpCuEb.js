@@ -1,6 +1,11 @@
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/show-DATpCuEb.js
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-DS4L4a9T.js";
 import { t as TempleEventForm } from "./TempleEventForm-n0a2ahPo.js";
+========
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BxuSy-wg.js";
+import { t as TempleEventForm } from "./TempleEventForm-7G8iKaqW.js";
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-DOYJoXE1 2.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event/show.tsx
@@ -36,4 +41,8 @@ function TempleEventShow({ item, categories, eventTypes, eventStatuses, availabl
 }
 export { TempleEventShow as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/show-DATpCuEb.js
 //# sourceMappingURL=show-DATpCuEb.js.map
+========
+//# sourceMappingURL=show-DOYJoXE1.js.map
+>>>>>>>> 13-enhance-temple-scripture-module:bootstrap/ssr/assets/show-DOYJoXE1 2.js
