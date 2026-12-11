@@ -16,4 +16,5 @@ return [
     'updated' => 'Tài nguyên đã được cập nhật thành công.',
     'concurrency' => 'Tài nguyên đã được sửa đổi bởi người dùng khác. Vui lòng làm mới trang và thử lại.',
     'deleted' => 'Tài nguyên đã được xóa thành công.',
+    'selectExportTemplate' => 'Vui lòng chọn hoặc khởi tạo mẫu xuất file.',
 ];

@@ -48,6 +48,13 @@ interface DonationRepositoryInterface
     public function getTotalDonations(): int;
 
     /**
+     * Get aggregated donation statistics in a single query.
+     *
+     * @return array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float}
+     */
+    public function getStats(): array;
+
+    /**
      * Get total count of soft-deleted donation records.
      */
     public function getTotalDeletedDonations(): int;

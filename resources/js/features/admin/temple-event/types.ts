@@ -1,10 +1,19 @@
-export type TempleEventSortBy =
+export type TempleEventColumnAccessor =
     | 'title'
     | 'slug'
     | 'eventType'
     | 'startDate'
     | 'endDate'
     | 'status'
+    | 'createdAt'
+    | 'updatedAt';
+
+export type TempleEventSortBy =
+    | 'title'
+    | 'slug'
+    | 'status'
+    | 'startDate'
+    | 'endDate'
     | 'createdAt'
     | 'updatedAt';
 

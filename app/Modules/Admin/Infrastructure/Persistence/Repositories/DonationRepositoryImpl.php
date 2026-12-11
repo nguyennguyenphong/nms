@@ -19,6 +19,8 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
 {
     protected DonationModel $model;
 
+    protected DonationQueryHelper $queryHelper;
+
     /**
      * Standard relationships to eager load across queries to avoid N+1 issues.
      */
@@ -32,9 +34,10 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         'confirmedBy',
     ];
 
-    public function __construct(DonationModel $model)
+    public function __construct(DonationModel $model, DonationQueryHelper $queryHelper)
     {
         $this->model = $model;
+        $this->queryHelper = $queryHelper;
     }
 
     /**
@@ -109,7 +112,9 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     public function update(DonationEntity $entity): DonationEntity
     {
         $model = $this->model->query()
+            ->with(self::RELATIONS)
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -189,51 +194,38 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $search = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('donor_name', 'like', $search)
-                    ->orWhere('donor_phone', 'like', $search)
-                    ->orWhere('donor_email', 'like', $search)
-                    ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    })
-                    ->orWhere('payment_reference', 'like', $search);
-            });
+            $this->queryHelper->applySearchFilter($query, (string) $filters['search']);
         }
 
-        if (! empty($filters['fund_id'])) {
-            $query->where('fund_id', $filters['fund_id']);
-        }
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
+        $page = max(1, (int) ($filters['page'] ?? 1));
 
-        if (! empty($filters['payment_method'])) {
-            $query->where('payment_method', $filters['payment_method']);
-        }
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (DonationModel $m): DonationEntity => $this->mapToEntity($m));
+    }
 
-        if (! empty($filters['charity_activity_id'])) {
-            $query->where('charity_activity_id', $filters['charity_activity_id']);
-        }
+    public function getStats(): array
+    {
+        $row = $this->model->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'confirmed' THEN 1 END) as confirmed,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'pending' THEN 1 END) as pending,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted,
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL AND status = 'confirmed' THEN amount ELSE 0 END), 0) as total_confirmed_amount
+            ")
+            ->first();
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
-
-        $allowedSorts = ['id', 'id', 'donor_name', 'amount', 'status', 'created_at', 'confirmed_at'];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
-
-        $perPage = (int) ($filters['per_page'] ?? 10);
-
-        return $query->paginate($perPage)
-            ->through(fn (DonationModel $m) => $this->mapToEntity($m));
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'confirmed' => (int) ($row?->confirmed ?? 0),
+            'pending' => (int) ($row?->pending ?? 0),
+            'deleted' => (int) ($row?->deleted ?? 0),
+            'totalConfirmedAmount' => (float) ($row?->total_confirmed_amount ?? 0),
+        ];
     }
 
     public function getTotalDonations(): int

@@ -16,4 +16,5 @@ return [
     'updated' => 'The resource has been updated successfully.',
     'concurrency' => 'The resource has been modified by another user. Please refresh the page and try again.',
     'deleted' => 'The resource has been deleted successfully.',
+    'selectExportTemplate' => 'Please select or create an export template.',
 ];

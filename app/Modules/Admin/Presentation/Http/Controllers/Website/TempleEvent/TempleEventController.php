@@ -73,7 +73,7 @@ class TempleEventController extends Controller
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = $this->resolveFilters($request);
+        $filters = $this->dataTableService->resolveFilters($request);
         $paginator = $this->getAllTempleEventUseCase->execute($filters);
         $events = $paginator->through(fn ($entity) => TempleEventViewModel::fromEntity($entity));
         $stats = $this->service->getStats();

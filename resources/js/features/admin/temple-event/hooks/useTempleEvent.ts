@@ -77,7 +77,7 @@ export default function useTempleEvent({
     );
 
     const searchEvents = useCallback(() => {
-        visitIndex({ search, page: 1 }, true);
+        visitIndex({ search: search.trim(), page: 1 }, true);
     }, [visitIndex, search]);
 
     const resetFilters = useCallback(() => {

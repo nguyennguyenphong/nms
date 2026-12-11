@@ -1,25 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Donation;
 
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 /**
- * Form request for validating donation creation input.
- * Only donor_name and amount are mandatory.
+ * Form request for validating donation store and update input.
  */
 class DonationRequest extends BaseFormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs(['is_anonymous', 'receipt_issued']);
+
+        if ($this->isNonMonetaryMethod() && ($this->input('amount') === null || $this->input('amount') === '')) {
+            $this->merge(['amount' => 0]);
+        }
     }
 
     /**
@@ -29,9 +38,37 @@ class DonationRequest extends BaseFormRequest
      */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $isNonMonetary = $this->isNonMonetaryMethod();
+        $hasPositiveAmount = is_numeric($this->input('amount')) && (float) $this->input('amount') > 0;
+
+        $rules = [
+            'donor_name' => 'required|string|min:2|max:255',
+            'amount' => $isNonMonetary ? 'nullable|numeric|min:0' : 'required|numeric|min:1000',
+            'fund_id' => 'required|integer|exists:donation_funds,id',
+            'buddhist_id' => 'nullable|integer|exists:buddhists,id',
+            'donor_phone' => 'nullable|string|max:20',
+            'donor_email' => 'nullable|email|max:255',
+            'is_anonymous' => 'nullable|boolean',
+            'currency' => 'nullable|string|max:10',
+            'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
+            'payment_reference' => [
+                $isNonMonetary && ! $hasPositiveAmount ? 'required' : 'nullable',
+                'string',
+                'max:255',
+            ],
+            'dedication_note' => 'nullable|string|max:2000',
+            'related_event_id' => 'nullable|integer|exists:temple_events,id',
+            'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
+            'status' => ['nullable', Rule::enum(DonationStatus::class)],
+            'receipt_issued' => 'nullable|boolean',
+            'receipt_url' => 'nullable|string|max:255',
+        ];
+
+        if ($this->isUpdateRequest()) {
+            $rules['version'] = 'required|integer|min:1';
+        }
+
+        return $rules;
     }
 
     /**
@@ -41,86 +78,56 @@ class DonationRequest extends BaseFormRequest
      */
     public function messages(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateMessages()
-            : $this->storeMessages();
-    }
-
-    private function storeRules(): array
-    {
         return [
-            'donor_name' => 'required|string|min:2|max:255',
-            'amount' => 'required|numeric|min:1000',
-            'fund_id' => 'required|integer|exists:donation_funds,id',
-            'buddhist_id' => 'nullable|integer|exists:buddhists,id',
-            'donor_phone' => 'nullable|string|max:20',
-            'donor_email' => 'nullable|email|max:255',
-            'is_anonymous' => 'nullable|boolean',
-            'currency' => 'nullable|string|max:10',
-            'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
-            'payment_reference' => 'nullable|string|max:100',
-            'dedication_note' => 'nullable|string',
-            'related_event_id' => 'nullable|integer|exists:temple_events,id',
-            'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
-            'status' => ['nullable', Rule::enum(DonationStatus::class)],
-            'receipt_issued' => 'nullable|boolean',
+            'donor_name.required' => trans('admin.validation.required'),
+            'donor_name.string' => trans('admin.validation.string'),
+            'donor_name.min' => trans('admin.validation.min2', ['min' => 2]),
+            'donor_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'amount.required' => trans('admin.validation.required'),
+            'amount.numeric' => trans('admin.validation.numeric'),
+            'amount.min' => $this->isNonMonetaryMethod()
+                ? trans('admin.validation.min0', ['min' => 0])
+                : trans('admin.validation.minAmount1000'),
+            'fund_id.required' => trans('admin.validation.required'),
+            'fund_id.integer' => trans('admin.validation.integer'),
+            'fund_id.exists' => trans('admin.validation.exists'),
+            'buddhist_id.integer' => trans('admin.validation.integer'),
+            'buddhist_id.exists' => trans('admin.validation.exists'),
+            'donor_email.email' => trans('admin.validation.email'),
+            'donor_phone.max' => trans('admin.validation.max20', ['max' => 20]),
+            'payment_reference.required' => trans('admin.validation.required'),
+            'payment_reference.max' => trans('admin.validation.max255', ['max' => 255]),
+            'related_event_id.exists' => trans('admin.validation.exists'),
+            'charity_activity_id.exists' => trans('admin.validation.exists'),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
         ];
     }
 
-    private function updateRules(): array
+    protected function failedValidation(Validator $validator): never
     {
-        return [
-            'donor_name' => 'required|string|min:2|max:255',
-            'amount' => 'required|numeric|min:1000',
-            'fund_id' => 'required|integer|exists:donation_funds,id',
-            'buddhist_id' => 'nullable|integer|exists:buddhists,id',
-            'donor_phone' => 'nullable|string|max:20',
-            'donor_email' => 'nullable|email|max:255',
-            'is_anonymous' => 'nullable|boolean',
-            'currency' => 'nullable|string|max:10',
-            'payment_method' => ['nullable', 'max:50', Rule::enum(DonationPaymentMethod::class)],
-            'payment_reference' => 'nullable|string|max:100',
-            'dedication_note' => 'nullable|string',
-            'related_event_id' => 'nullable|integer|exists:temple_events,id',
-            'charity_activity_id' => 'nullable|integer|exists:charity_activities,id',
-            'status' => ['nullable', Rule::enum(DonationStatus::class)],
-            'receipt_issued' => 'nullable|boolean',
-            'version' => 'required|integer|min:1',
-        ];
+        $fallback = $this->isUpdateRequest()
+            ? trans('admin.invalidUpdateData')
+            : trans('admin.invalidData');
+
+        $message = $validator->errors()->first() ?: $fallback;
+
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 
-    private function storeMessages(): array
+    private function isNonMonetaryMethod(): bool
     {
-        return [
-            'donor_name.required' => 'Họ tên người cúng dường không được để trống.',
-            'donor_name.min' => 'Họ tên người cúng dường phải từ 2 ký tự trở lên.',
-            'amount.required' => 'Số tiền cúng dường không được để trống.',
-            'amount.numeric' => 'Số tiền cúng dường phải là một số.',
-            'amount.min' => 'Số tiền cúng dường tối thiểu là 1.000 VNĐ.',
-            'fund_id.required' => 'Vui lòng chọn quỹ cúng dường.',
-            'fund_id.exists' => 'Quỹ cúng dường không tồn tại.',
-            'charity_activity_id.exists' => 'Hoạt động thiện nguyện được chọn không tồn tại.',
-            'related_event_id.exists' => 'Sự kiện được chọn không tồn tại.',
-            'status.in' => 'Trạng thái giao dịch không hợp lệ.',
-        ];
-    }
+        $method = DonationPaymentMethod::tryFrom((string) $this->input('payment_method', 'cash'));
 
-    private function updateMessages(): array
-    {
-        return [
-            'donor_name.required' => 'Họ tên người cúng dường không được để trống.',
-            'donor_name.min' => 'Họ tên người cúng dường phải từ 2 ký tự trở lên.',
-            'amount.required' => 'Số tiền cúng dường không được để trống.',
-            'amount.numeric' => 'Số tiền cúng dường phải là một số.',
-            'amount.min' => 'Số tiền cúng dường tối thiểu là 1.000 VNĐ.',
-            'fund_id.required' => 'Vui lòng chọn quỹ cúng dường.',
-            'fund_id.exists' => 'Quỹ cúng dường không tồn tại.',
-            'charity_activity_id.exists' => 'Hoạt động thiện nguyện được chọn không tồn tại.',
-            'related_event_id.exists' => 'Sự kiện được chọn không tồn tại.',
-            'status.in' => 'Trạng thái giao dịch không hợp lệ.',
-            'version.required' => 'Thiếu phiên bản dữ liệu cần cập nhật.',
-            'version.integer' => 'Phiên bản dữ liệu không hợp lệ.',
-        ];
+        return $method?->isNonMonetary() ?? false;
     }
 
     private function isUpdateRequest(): bool
