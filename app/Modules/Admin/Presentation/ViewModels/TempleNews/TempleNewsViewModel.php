@@ -1,128 +1,129 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNews;
 
+use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
+use App\Modules\Admin\Domain\Enums\NewsPriority;
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use JsonSerializable;
 
 class TempleNewsViewModel implements JsonSerializable
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $category_id,
+        public readonly int $categoryId,
         public readonly string $title,
         public readonly string $slug,
         public readonly string $summary,
         public readonly string $content,
-        public readonly ?string $video_url,
-        public readonly int $author_id,
-        public readonly int $priority_level,
-        public readonly int $view_count,
-        public readonly int $share_count,
-        public readonly int $comment_count,
-        public readonly int $like_count,
+        public readonly ?string $videoUrl,
+        public readonly ?int $authorId,
+        public readonly int $priorityLevel,
+        public readonly int $viewCount,
+        public readonly int $shareCount,
+        public readonly int $commentCount,
+        public readonly int $likeCount,
         public readonly string $status,
-        public readonly ?string $published_at,
+        public readonly ?string $publishedAt,
         public readonly ?string $thumbnail,
         public readonly ?string $banner,
-        public readonly string $created_at,
-        public readonly string $updated_at,
+        /** @var array<string, mixed>|null */
+        public readonly ?array $contentSetting = null,
         public readonly int $version = 1,
-        public readonly ?array $content_setting = null,
-        public readonly ?string $deleted_at = null,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?string $created_name = null,
-        public readonly ?string $updated_name = null,
-        public readonly ?string $category_name = null,
-        public readonly ?string $author_name = null,
+        public readonly string $createdAt = '',
+        public readonly string $updatedAt = '',
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
+        public readonly ?string $categoryName = null,
+        public readonly ?string $authorName = null,
     ) {}
 
-    public static function fromEntity($entity): self
-    {
+    public static function fromEntity(
+        TempleNewsEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+        ?string $categoryName = null,
+        ?string $authorName = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
-            category_id: $entity->getCategoryId(),
+            categoryId: $entity->getCategoryId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
             summary: $entity->getSummary(),
             content: $entity->getContent(),
-            video_url: $entity->getVideoUrl(),
-            author_id: $entity->getAuthorId(),
-            priority_level: $entity->getPriorityLevel(),
-            view_count: $entity->getViewCount(),
-            share_count: $entity->getShareCount(),
-            comment_count: $entity->getCommentCount(),
-            like_count: $entity->getLikeCount(),
+            videoUrl: $entity->getVideoUrl(),
+            authorId: $entity->getAuthorId(),
+            priorityLevel: $entity->getPriorityLevel(),
+            viewCount: $entity->getViewCount(),
+            shareCount: $entity->getShareCount(),
+            commentCount: $entity->getCommentCount(),
+            likeCount: $entity->getLikeCount(),
             status: $entity->getStatus(),
-            published_at: $entity->getPublishedAt()?->toDateTimeString(),
+            publishedAt: $entity->getPublishedAt()?->format('Y-m-d H:i:s'),
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
+            contentSetting: $entity->getContentSetting(),
             version: $entity->getVersion(),
-            content_setting: $entity->getContentSetting(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            category_name: $entity->getCategoryName(),
-            author_name: $entity->getAuthorName(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            categoryName: $categoryName ?? $entity->getCategoryName(),
+            authorName: $authorName ?? $entity->getAuthorName(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $statusEnum = PublicationStatus::tryFrom($this->status);
+        $priorityEnum = NewsPriority::tryFrom($this->priorityLevel);
+
         return [
             'id' => $this->id,
-            'category_id' => $this->category_id,
+            'category_id' => $this->categoryId,
+            'category_name' => $this->categoryName,
             'title' => $this->title,
             'slug' => $this->slug,
             'summary' => $this->summary,
             'content' => $this->content,
-            'video_url' => $this->video_url,
-            'priority_level' => $this->priority_level,
-            'priority_label' => match ($this->priority_level) {
-                2 => 'Nổi bật / Khẩn',
-                1 => 'Tiêu chuẩn',
-                default => 'Bình thường',
-            },
-            'priority_badge' => match ($this->priority_level) {
-                2 => 'danger',
-                1 => 'primary',
-                default => 'secondary',
-            },
+            'video_url' => $this->videoUrl,
+            'author_id' => $this->authorId,
+            'author_name' => $this->authorName ?? $this->createdBy,
+            'priority_level' => $this->priorityLevel,
+            'priority_label' => $priorityEnum?->label() ?? 'Bình thường',
+            'priority_badge' => $priorityEnum?->badge() ?? 'primary',
+            'view_count' => $this->viewCount,
+            'share_count' => $this->shareCount,
+            'comment_count' => $this->commentCount,
+            'like_count' => $this->likeCount,
             'status' => $this->status,
-            'status_label' => match ($this->status) {
-                'published' => 'Công khai',
-                'archived' => 'Lưu trữ',
-                default => 'Lưu nháp',
-            },
-            'status_badge' => match ($this->status) {
-                'published' => 'success',
-                'archived' => 'secondary',
-                default => 'warning',
-            },
-            'view_count' => $this->view_count,
-            'share_count' => $this->share_count,
-            'comment_count' => $this->comment_count,
-            'like_count' => $this->like_count,
-            'published_at' => $this->published_at,
-            'published_at_formatted' => formatDatetime($this->published_at),
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'author_name' => $this->author_name ?? $this->created_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
-            'category_name' => $this->category_name,
-            'detail_url' => $this->id ? route('admin.temple-news.detail', $this->id) : null,
-            'category_url' => $this->category_id ? route('admin.temple-news-category.detail', $this->category_id) : null,
-            'delete_url' => $this->id ? route('admin.temple-news.delete', $this->id) : null,
+            'status_label' => $statusEnum?->label() ?? $this->status,
+            'status_badge' => $statusEnum?->badge() ?? 'secondary',
+            'published_at' => $this->publishedAt !== null ? formatDatetime($this->publishedAt) : null,
+            'published_at_raw' => $this->publishedAt,
+            'thumbnail' => $this->thumbnail,
+            'banner' => $this->banner,
+            'content_setting' => $this->contentSetting,
+            'version' => $this->version,
+            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
+            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
+            'category_url' => $this->categoryId ? route('admin.temple-news-category.detail', $this->categoryId) : null,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function jsonSerialize(): array
     {
         return $this->toArray();

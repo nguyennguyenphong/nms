@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { URL } from 'node:url';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const langDirectory = join(projectRoot, 'lang');
@@ -31,7 +32,7 @@ function readTranslationFile(filePath) {
         'php',
         [
             '-r',
-            'echo json_encode(require $argv[1], JSON_THROW_ON_ERROR);',
+            'echo json_encode(require $argv[1], JSON_THROW_ON_ERROR | JSON_FORCE_OBJECT);',
             filePath,
         ],
         { encoding: 'utf8' },

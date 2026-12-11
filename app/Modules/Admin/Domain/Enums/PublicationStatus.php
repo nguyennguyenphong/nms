@@ -12,7 +12,7 @@ enum PublicationStatus: string
 
     public function label(?string $locale = null): string
     {
-        $key = 'admin.dharmaVoice.statuses.'.$this->value;
+        $key = 'admin.templeNews.newsStatuses.'.$this->value;
         $translated = __($key, [], $locale);
 
         if (is_string($translated) && $translated !== $key) {
@@ -48,6 +48,7 @@ enum PublicationStatus: string
 
     /**
      * @return array<int, array{value: string, label: string}>
+     * @return list<array{value: string, label: string}>
      */
     public static function toSelectOptions(): array
     {

@@ -43,4 +43,11 @@ return [
     'numeric' => 'Trường này phải là một số hợp lệ.',
     'minAmount1000' => 'Số tiền tối thiểu là 1.000 VNĐ.',
     'min0' => 'Giá trị phải lớn hơn hoặc bằng :min.',
+    'max500' => 'Trường này không được vượt quá :max ký tự.',
+    'maxFileSize' => 'Dung lượng tệp không được vượt quá :max.',
+    'unique' => 'Giá trị này đã tồn tại trong hệ thống.',
+    'url' => 'Trường này phải là một đường dẫn URL hợp lệ.',
+    'in' => 'Giá trị được chọn không hợp lệ.',
+    'date' => 'Trường này phải là ngày giờ hợp lệ.',
+    'minToday' => 'Thời gian xuất bản không được nhỏ hơn ngày hiện tại.',
 ];

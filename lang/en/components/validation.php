@@ -43,4 +43,11 @@ return [
     'numeric' => 'This field must be a valid number.',
     'minAmount1000' => 'The minimum amount is 1,000 VND.',
     'min0' => 'This field must be at least :min.',
+    'max500' => 'This field must not exceed :max characters.',
+    'maxFileSize' => 'The file size must not exceed :max.',
+    'unique' => 'This value has already been taken.',
+    'url' => 'This field must be a valid URL.',
+    'in' => 'The selected value is invalid.',
+    'date' => 'This field must be a valid date.',
+    'minToday' => 'The publish date cannot be earlier than today.',
 ];

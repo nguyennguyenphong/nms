@@ -63,6 +63,7 @@ return [
         'newsTitle' => 'Temple News',
         'newsList' => 'News List',
         'newsCreate' => 'Create News',
+        'showNewsTitle' => 'News: :name',
         'newsCategories' => 'News Categories',
         'createNewsCategories' => 'Create News Category',
         'showNewsCategoryTitle' => 'News Category: :name',

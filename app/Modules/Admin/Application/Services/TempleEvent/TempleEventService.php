@@ -112,7 +112,7 @@ class TempleEventService
             }
 
             $this->mediaHelper->dispatchSync(
-                eventId: $created->getId(),
+                modelId: $created->getId(),
                 thumbnail: $created->getThumbnail(),
                 banner: $created->getBanner(),
                 content: $created->getContent(),
@@ -212,7 +212,7 @@ class TempleEventService
             }
 
             $this->mediaHelper->dispatchSync(
-                eventId: $existing->getId(),
+                modelId: $existing->getId(),
                 thumbnail: $thumbnail,
                 banner: $banner,
                 content: $dto->content,

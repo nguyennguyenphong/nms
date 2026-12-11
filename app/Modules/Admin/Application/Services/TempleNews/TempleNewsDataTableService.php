@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleNews;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInterface;
@@ -7,10 +9,6 @@ use App\Modules\Admin\Application\Services\DataTable\DataTableService;
 use App\Modules\Admin\Presentation\ViewModels\TempleNews\TempleNewsViewModel;
 use Illuminate\Http\Request;
 
-/**
- * Enterprise service dedicated to processing Datatable queries, sorting,
- * filtering, pagination, and structuring JSON responses for Temple News.
- */
 class TempleNewsDataTableService
 {
     public function __construct(
@@ -19,8 +17,6 @@ class TempleNewsDataTableService
     ) {}
 
     /**
-     * Handle datatable request and return structured data payload.
-     *
      * @return array<string, mixed>
      */
     public function handle(Request $request): array
@@ -34,7 +30,8 @@ class TempleNewsDataTableService
             'search' => $request->query('search'),
             'category_id' => $request->query('category_id'),
             'status' => $request->query('status'),
-            'sort_by' => $request->query('sort_by', 'id'),
+            'priority_level' => $request->query('priority_level'),
+            'sort_by' => $request->query('sort_by', 'updated_at'),
             'sort_dir' => $request->query('sort_dir', 'desc'),
             'per_page' => $perPage,
             'page' => (int) $request->query('page', 1),

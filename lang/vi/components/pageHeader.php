@@ -76,6 +76,12 @@ return [
     'charityActivityCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một hoạt động thiện nguyện mới cho tự viện. Cung cấp đầy đủ các chi tiết cần thiết như tên hoạt động, chủ đề, quỹ tiếp nhận, mô tả, nội dung chương trình, thời gian, địa điểm và mục tiêu kêu gọi để hoạt động được tổ chức bài bản và minh bạch.',
     'deleteCharityActivityTitle' => 'Xóa hoạt động thiện nguyện',
     'deleteCharityActivityDescription' => 'Xóa một hoạt động thiện nguyện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin hoạt động ":name" để tránh xóa nhầm. Đối với cơ chế xóa mềm, hoạt động sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'templeNewsTitle' => 'Quản lý tin tức',
+    'templeNewsDescription' => 'Quản lý tất cả thông tin tin tức, thông báo và bài viết trên hệ thống, bao gồm tạo, cập nhật, theo dõi và kiểm soát nội dung bản tin. Hỗ trợ phân loại danh mục, thiết lập mức độ ưu tiên, lên lịch thời gian xuất bản, quản lý hình ảnh, video và trạng thái hiển thị, đảm bảo thông tin được quản lý tập trung, chính xác và nhất quán trên toàn bộ trang web.',
+    'templeNewsCreateTitle' => 'Tạo tin tức',
+    'templeNewsCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một bản tin mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm danh mục, tiêu đề, tóm tắt, nội dung, thời gian xuất bản, hình ảnh và các cấu hình liên quan khác để đảm bảo bài viết được tổ chức đúng cách và dễ dàng tiếp cận với Phật tử.',
+    'deleteNewsTitle' => 'Xóa tin tức',
+    'deleteNewsDescription' => 'Xóa một bản tin không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin bản tin ":name" để tránh xóa nhầm. Đối với cơ chế xóa mềm, bản tin sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -91,6 +97,8 @@ return [
         'createDharmaVoice' => 'Tạo bài pháp âm',
         'templeScriptureCategories' => 'Danh mục kinh sách',
         'createTempleScriptureCategory' => 'Tạo danh mục kinh sách',
+        'templeNews' => 'Tin tức chùa',
+        'createTempleNews' => 'Tạo tin tức',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
         'retreatCategories' => 'Danh mục khóa tu',
