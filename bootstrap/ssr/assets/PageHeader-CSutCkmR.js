@@ -1,5 +1,9 @@
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/PageHeader-CSutCkmR.js
 import { a as AppText, i as AppTitle, o as SectionCard, r as FlashNotifications, s as Icon, t as LanguageSwitcher } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { a as AppText, i as Icon, o as AppTitle, r as FlashNotifications, s as SectionCard, t as LanguageSwitcher } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/PageHeader-BoRCNhXb.js
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { ActionIcon, AppShell, Avatar, Breadcrumbs, Burger, Container, Group, Image, Menu, Modal, NavLink, ScrollArea, Stack, Text, Tooltip } from "@mantine/core";
@@ -456,4 +460,8 @@ function PageHeader({ title, description, breadcrumbs = [], actions }) {
 }
 export { AppTooltip as i, AdminLayout as n, ConfirmDialog as r, PageHeader as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/PageHeader-CSutCkmR.js
 //# sourceMappingURL=PageHeader-CSutCkmR.js.map
+========
+//# sourceMappingURL=PageHeader-BoRCNhXb.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/PageHeader-BoRCNhXb.js

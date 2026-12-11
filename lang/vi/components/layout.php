@@ -54,6 +54,7 @@ return [
         'donationFundsTitle' => 'Quỹ thiện nguyện',
         'donationFundsList' => 'Danh mục quỹ',
         'donationFundsCreate' => 'Tạo danh mục quỹ',
+        'showDonationFundTitle' => 'Quỹ thiện nguyện: :name',
         'charityActivitiesTitle' => 'Thiện nguyện',
         'charityActivitiesList' => 'Danh sách hoạt động',
         'charityActivitiesCreate' => 'Tạo hoạt động',

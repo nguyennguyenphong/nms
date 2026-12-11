@@ -63,4 +63,10 @@ return [
     'retreatScheduleDescription' => 'Configure start and end times, participation fee (enter 0 for free), and maximum participant capacity.',
     'retreatMedia' => 'Retreat Media',
     'retreatMediaDescription' => 'Upload and manage thumbnail, banner, and avatar images for this retreat.',
+    'donationFundFormTitle' => 'Donation Fund Information',
+    'donationFundFormDescription' => 'Provide the fund name, display order, slug, and description.',
+    'donationFundScheduleTitle' => 'Financials & Schedule',
+    'donationFundScheduleDescription' => 'Configure fundraising goal, raised amount, and active date range.',
+    'donationFundSettingsTitle' => 'Visibility Settings',
+    'donationFundSettingsDescription' => 'Control whether this fund is active and visible on the platform.',
 ];

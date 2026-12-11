@@ -2,7 +2,11 @@ import { DonutChart } from "@mantine/charts";
 import { Badge, Group, SimpleGrid, Stack, ThemeIcon } from "@mantine/core";
 import { IconChartDonut } from "@tabler/icons-react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/MemberRatioCard-Crehgdph.js
 import { a as AppText, i as AppTitle, o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { a as AppText, o as AppTitle, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/MemberRatioCard-b-LnpJHj.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/MemberRatioCard.tsx
 var numberFormat = new Intl.NumberFormat("vi-VN");
@@ -136,4 +140,8 @@ function MemberRatioCard({ buddhists, monastics, volunteers, subscribers }) {
 }
 export { MemberRatioCard as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/MemberRatioCard-Crehgdph.js
 //# sourceMappingURL=MemberRatioCard-Crehgdph.js.map
+========
+//# sourceMappingURL=MemberRatioCard-b-LnpJHj.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/MemberRatioCard-b-LnpJHj.js

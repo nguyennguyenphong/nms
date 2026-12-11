@@ -1,129 +1,111 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\DonationFund;
 
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Validates donation fund store and update input.
  */
-class DonationFundRequest extends FormRequest
+class DonationFundRequest extends BaseFormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    protected function prepareForValidation(): void {}
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('slug')) {
+            $slug = trim((string) $this->input('slug'));
+            $this->merge([
+                'slug' => $slug !== '' ? Str::slug($slug) : null,
+            ]);
+        }
+
+        $this->normalizeBooleanInputs(['is_active']);
+    }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $isUpdate = $this->isUpdateRequest();
+        $id = $this->route('id');
+
+        $slugRule = Rule::unique('donation_funds', 'slug')->whereNull('deleted_at');
+        if ($isUpdate) {
+            $slugRule->ignore($id);
+        }
+
+        $rules = [
+            'fund_name' => 'required|string|min:5|max:255',
+            'slug' => ['nullable', 'string', 'max:255', $slugRule],
+            'description' => 'nullable|string|max:2000',
+            'goal_amount' => 'nullable|numeric|min:0',
+            'raised_amount' => 'nullable|numeric|min:0',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'is_active' => 'required|boolean',
+            'display_order' => 'nullable|integer|min:1|max:9998',
+        ];
+
+        if ($isUpdate) {
+            $rules['version'] = 'nullable|integer';
+        }
+
+        return $rules;
     }
 
     /**
-     * Get custom error messages for validator errors.
-     *
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
-            'fund_name.required' => 'Tên danh mục quỹ cúng dường không được để trống.',
-            'fund_name.string' => 'Tên danh mục quỹ phải là một chuỗi ký tự hợp lệ.',
-            'fund_name.min' => 'Tên danh mục quỹ cúng dường phải từ 3 ký tự trở lên.',
-            'fund_name.max' => 'Tên danh mục quỹ cúng dường không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'is_active.required' => 'Trạng thái không được để trống.',
-            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
-            'is_active.in' => 'Trạng thái hoạt động được chọn không hợp lệ.',
-            'display_order.integer' => 'Thứ tự hiển thị phải là số nguyên.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn hoặc bằng 1.',
-            'display_order.max' => 'Thứ tự hiển thị không được vượt quá 9998.',
-            'description.string' => 'Mô tả chi tiết phải là một chuỗi ký tự.',
-            'description.max' => 'Mô tả chi tiết không được vượt quá 2000 ký tự.',
-            'end_date.after_or_equal' => 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.',
+            'fund_name.required' => trans('admin.validation.required'),
+            'fund_name.string' => trans('admin.validation.string'),
+            'fund_name.min' => trans('admin.validation.min5', ['min' => 5]),
+            'fund_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
+            'goal_amount.numeric' => trans('admin.validation.numeric'),
+            'goal_amount.min' => trans('admin.validation.min0', ['min' => 0]),
+            'raised_amount.numeric' => trans('admin.validation.numeric'),
+            'raised_amount.min' => trans('admin.validation.min0', ['min' => 0]),
+            'end_date.after_or_equal' => trans('admin.validation.afterOrEqual'),
         ];
     }
 
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): never
     {
-        return $this->isUpdateRequest()
-            ? $this->updateFailedValidation($validator)
-            : $this->storeFailedValidation($validator);
-    }
+        $fallback = $this->isUpdateRequest()
+            ? trans('admin.invalidUpdateData')
+            : trans('admin.invalidData');
 
-    private function storeRules(): array
-    {
-        return [
-            'fund_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'goal_amount' => 'nullable|numeric|min:0',
-            'raised_amount' => 'nullable|numeric|min:0',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-        ];
-    }
-
-    private function updateRules(): array
-    {
-        return [
-            'fund_name' => 'required|string|min:3|max:255',
-            'slug' => 'nullable|string|max:255',
-            'description' => 'nullable|string|max:2000',
-            'goal_amount' => 'nullable|numeric|min:0',
-            'raised_amount' => 'nullable|numeric|min:0',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'is_active' => 'required|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'version' => 'nullable|integer',
-        ];
-    }
-
-    private function storeFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = $validator->errors()->first() ?: $fallback;
 
         throw new HttpResponseException(
             redirect()->back()
                 ->withInput()
                 ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function updateFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
+                ->with([
+                    'type' => 'error',
                     'message' => $message,
                 ])
         );

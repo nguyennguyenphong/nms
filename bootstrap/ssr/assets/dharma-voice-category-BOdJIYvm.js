@@ -1,9 +1,16 @@
 import { router, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/dharma-voice-category-BOdJIYvm.js
 import { i as useDharmaVoiceCategory, n as DharmaVoiceCategoryStats, t as DharmaVoiceCategoryTable } from "./components-DQviFva7.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { i as useDharmaVoiceCategory, n as DharmaVoiceCategoryStats, t as DharmaVoiceCategoryTable } from "./components-JdniO3n2.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-BoRCNhXb.js";
+import { i as Icon, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/dharma-voice-category-CmUeZL6I.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/dharma-voice-category/index.tsx
 function DharmaVoiceCategoryIndex({ categories, totalCategories, totalActive, totalHidden, totalDeletedData, filters, urls }) {
@@ -65,4 +72,8 @@ function DharmaVoiceCategoryIndex({ categories, totalCategories, totalActive, to
 }
 export { DharmaVoiceCategoryIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/dharma-voice-category-BOdJIYvm.js
 //# sourceMappingURL=dharma-voice-category-BOdJIYvm.js.map
+========
+//# sourceMappingURL=dharma-voice-category-CmUeZL6I.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/dharma-voice-category-CmUeZL6I.js

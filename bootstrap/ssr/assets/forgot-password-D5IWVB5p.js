@@ -1,9 +1,16 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/forgot-password-D5IWVB5p.js
 import { t as AuthPageLayout } from "./AuthPageLayout-XI73NnKi.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { t as AuthPageLayout } from "./AuthPageLayout-Dp-aTb_0.js";
+import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
+import { t as TextField } from "./TextField-C8zZjeCH.js";
+import { i as Icon } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/forgot-password-B7_gZxPU.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/forgot-password.tsx
 function ForgotPasswordPage() {
@@ -58,4 +65,8 @@ function ForgotPasswordPage() {
 }
 export { ForgotPasswordPage as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/forgot-password-D5IWVB5p.js
 //# sourceMappingURL=forgot-password-D5IWVB5p.js.map
+========
+//# sourceMappingURL=forgot-password-B7_gZxPU.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/forgot-password-B7_gZxPU.js

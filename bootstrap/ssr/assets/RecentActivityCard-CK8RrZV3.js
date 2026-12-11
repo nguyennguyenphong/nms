@@ -1,6 +1,10 @@
 import { Avatar, Badge, Group, ScrollArea, Stack } from "@mantine/core";
 import { Link } from "@inertiajs/react";
+<<<<<<<< HEAD:bootstrap/ssr/assets/RecentActivityCard-CK8RrZV3.js
 import { a as AppText, i as AppTitle, o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { a as AppText, i as Icon, o as AppTitle, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/RecentActivityCard-DEGvpQtC.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/dashboard/components/RecentActivityCard.tsx
@@ -121,4 +125,8 @@ function RecentActivityCard({ items, viewAllUrl }) {
 }
 export { RecentActivityCard as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/RecentActivityCard-CK8RrZV3.js
 //# sourceMappingURL=RecentActivityCard-CK8RrZV3.js.map
+========
+//# sourceMappingURL=RecentActivityCard-DEGvpQtC.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/RecentActivityCard-DEGvpQtC.js

@@ -1,5 +1,6 @@
 {
   "resources/js/features/admin/auth/components/AuthPageLayout.tsx": [
+<<<<<<< HEAD
     "/build/assets/AuthPageLayout-XI73NnKi.js"
   ],
   "resources/js/features/admin/dashboard/components/DashboardChartCard.tsx": [
@@ -19,11 +20,24 @@
   ],
   "resources/js/features/admin/dashboard/components/RecentActivityCard.tsx": [
     "/build/assets/RecentActivityCard-CK8RrZV3.js"
+=======
+    "/build/assets/AuthPageLayout-Dp-aTb_0.js"
+  ],
+  "resources/js/features/admin/dashboard/components/MemberRatioCard.tsx": [
+    "/build/assets/MemberRatioCard-b-LnpJHj.js"
+  ],
+  "resources/js/features/admin/dashboard/components/MetricCard.tsx": [
+    "/build/assets/MetricCard-WzfQI2Ih.js"
+  ],
+  "resources/js/features/admin/dashboard/components/RecentActivityCard.tsx": [
+    "/build/assets/RecentActivityCard-DEGvpQtC.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/features/admin/dashboard/components/SiteTrafficChart.tsx": [
     "/build/assets/SiteTrafficChart-B0IIkHDf.js"
   ],
   "resources/js/features/admin/dashboard/components/TopNewsTable.tsx": [
+<<<<<<< HEAD
     "/build/assets/TopNewsTable-ClMPUryd.js"
   ],
   "resources/js/features/admin/dashboard/components/UserRegistrationChart.tsx": [
@@ -472,6 +486,171 @@
   ],
   "resources/js/features/admin/temple-scripture/utils/scriptureFormData.ts": [
     "/build/assets/hooks-myuURGLk.js"
+=======
+    "/build/assets/TopNewsTable-B5pNQVKq.js"
+  ],
+  "resources/js/features/admin/dashboard/components/UserRegistrationChart.tsx": [
+    "/build/assets/UserRegistrationChart-BeBR793z.js"
+  ],
+  "resources/js/features/admin/dashboard/pages/DashboardPage.tsx": [
+    "/build/assets/dashboard-D0mOCVsO.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/components/CategoryForm.tsx": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/components/DharmaVoiceCategoryStats.tsx": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/components/DharmaVoiceCategoryTable.tsx": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/components/index.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/constants.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/hooks/index.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/hooks/useCategoryForm.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/hooks/useDharmaVoiceCategory.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/hooks/useDharmaVoiceCategoryAdditionalColumns.tsx": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/hooks/useDharmaVoiceCategoryColumns.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts": [
+    "/build/assets/components-JdniO3n2.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/DonationFundStats.tsx": [
+    "/build/assets/donation-fund-B9CiwX3F.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundForm/FundForm.tsx": [
+    "/build/assets/FundForm-7w0NG-AY.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundForm/components/FundConfigurationSection.tsx": [
+    "/build/assets/FundForm-7w0NG-AY.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundForm/components/FundFinancialScheduleSection.tsx": [
+    "/build/assets/FundForm-7w0NG-AY.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundForm/components/FundInformationSection.tsx": [
+    "/build/assets/FundForm-7w0NG-AY.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundForm/components/index.ts": [
+    "/build/assets/FundForm-7w0NG-AY.js"
+  ],
+  "resources/js/features/admin/donation-fund/components/FundTable.tsx": [
+    "/build/assets/donation-fund-B9CiwX3F.js"
+  ],
+  "resources/js/features/admin/donation-fund/constants.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/hooks/index.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/hooks/useDonationFund.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/hooks/useFundAdditionalColumns.tsx": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/hooks/useFundColumns.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/hooks/useFundForm.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/donation-fund/utils/fundFormData.ts": [
+    "/build/assets/hooks-CENgbThh.js"
+  ],
+  "resources/js/features/admin/temple-event-category/components/CategoryForm.tsx": [
+    "/build/assets/CategoryForm-vagsdj6L.js"
+  ],
+  "resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx": [
+    "/build/assets/temple-event-category-Dxg-fbLc.js"
+  ],
+  "resources/js/features/admin/temple-event-category/components/TempleEventCategoryStats.tsx": [
+    "/build/assets/temple-event-category-Dxg-fbLc.js"
+  ],
+  "resources/js/features/admin/temple-event-category/constants.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/index.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/useCategoryForm.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/useEventCategoryAdditionalColumns.tsx": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/useEventCategoryColumns.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/hooks/useTempleEventCategory.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event-category/utils/categoryFormData.ts": [
+    "/build/assets/hooks-DIW6ee34.js"
+  ],
+  "resources/js/features/admin/temple-event/components/EventTable.tsx": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/TempleEventForm.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventConfigurationSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventContactSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventInformationSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventMediaSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventScheduleSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/EventSeoSection.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/components/index.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/hooks/index.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/hooks/useTempleEventForm.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventForm/utils/getTempleEventFormData.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/features/admin/temple-event/components/TempleEventStats.tsx": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/features/admin/temple-event/hooks/index.ts": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/features/admin/temple-event/hooks/useEventAdditionalColumns.tsx": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/features/admin/temple-event/hooks/useEventColumns.ts": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/features/admin/temple-event/hooks/useTempleEvent.ts": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
@@ -480,6 +659,7 @@
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
   ],
   "resources/js/pages/admin/auth/confirm-password.tsx": [
+<<<<<<< HEAD
     "/build/assets/confirm-password-8SlTmLGK.js"
   ],
   "resources/js/pages/admin/auth/forgot-password.tsx": [
@@ -637,6 +817,69 @@
   ],
   "resources/js/pages/admin/temple-scripture/show.tsx": [
     "/build/assets/show-B_bVGinu.js"
+=======
+    "/build/assets/confirm-password-DkZxs7pa.js"
+  ],
+  "resources/js/pages/admin/auth/forgot-password.tsx": [
+    "/build/assets/forgot-password-B7_gZxPU.js"
+  ],
+  "resources/js/pages/admin/auth/login.tsx": [
+    "/build/assets/login-C_Hhtjy4.js"
+  ],
+  "resources/js/pages/admin/auth/verify-otp.tsx": [
+    "/build/assets/verify-otp-DKn7xHSh.js"
+  ],
+  "resources/js/pages/admin/dashboard/index.tsx": [
+    "/build/assets/dashboard-D0mOCVsO.js"
+  ],
+  "resources/js/pages/admin/dharma-voice-category/create.tsx": [
+    "/build/assets/create-ByRWRs3l.js"
+  ],
+  "resources/js/pages/admin/dharma-voice-category/delete.tsx": [
+    "/build/assets/delete-BF3TbmsE.js"
+  ],
+  "resources/js/pages/admin/dharma-voice-category/index.tsx": [
+    "/build/assets/dharma-voice-category-CmUeZL6I.js"
+  ],
+  "resources/js/pages/admin/dharma-voice-category/show.tsx": [
+    "/build/assets/show-DHafJDvZ.js"
+  ],
+  "resources/js/pages/admin/donation-fund/create.tsx": [
+    "/build/assets/create-bjzVgjrd.js"
+  ],
+  "resources/js/pages/admin/donation-fund/delete.tsx": [
+    "/build/assets/delete-DhpclMgH.js"
+  ],
+  "resources/js/pages/admin/donation-fund/index.tsx": [
+    "/build/assets/donation-fund-B9CiwX3F.js"
+  ],
+  "resources/js/pages/admin/donation-fund/show.tsx": [
+    "/build/assets/show-BnnifBZ2.js"
+  ],
+  "resources/js/pages/admin/temple-event-category/create.tsx": [
+    "/build/assets/create-CiO5WOA2.js"
+  ],
+  "resources/js/pages/admin/temple-event-category/delete.tsx": [
+    "/build/assets/delete-CUcjO_JL.js"
+  ],
+  "resources/js/pages/admin/temple-event-category/index.tsx": [
+    "/build/assets/temple-event-category-Dxg-fbLc.js"
+  ],
+  "resources/js/pages/admin/temple-event-category/show.tsx": [
+    "/build/assets/show-BylpbzfE.js"
+  ],
+  "resources/js/pages/admin/temple-event/create.tsx": [
+    "/build/assets/create-DlWW9d8c.js"
+  ],
+  "resources/js/pages/admin/temple-event/delete.tsx": [
+    "/build/assets/delete-CNohzjtk.js"
+  ],
+  "resources/js/pages/admin/temple-event/index.tsx": [
+    "/build/assets/temple-event-Dnq5VlcT.js"
+  ],
+  "resources/js/pages/admin/temple-event/show.tsx": [
+    "/build/assets/show-B8iwElmh.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"
@@ -670,6 +913,7 @@
     "/build/assets/AppButton-CuYlyF8D.js"
   ],
   "resources/js/shared/layouts/admin/AdminHeader.tsx": [
+<<<<<<< HEAD
     "/build/assets/PageHeader-CSutCkmR.js"
   ],
   "resources/js/shared/layouts/admin/AdminLayout.tsx": [
@@ -677,6 +921,15 @@
   ],
   "resources/js/shared/layouts/admin/AdminSidebar.tsx": [
     "/build/assets/PageHeader-CSutCkmR.js"
+=======
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/layouts/admin/AdminLayout.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/layouts/admin/AdminSidebar.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/providers/AppDateLocaleProvider.tsx": [],
   "resources/js/shared/providers/AppProviders.tsx": [],
@@ -685,12 +938,17 @@
     "/build/assets/AppActionIcon-CfBIUFjJ.js"
   ],
   "resources/js/shared/ui/actions/AppActions.tsx": [
+<<<<<<< HEAD
     "/build/assets/AppActions-CDXGF8h1.js"
+=======
+    "/build/assets/AppActions-BBw0gmSR.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/actions/AppButton.tsx": [
     "/build/assets/AppButton-CuYlyF8D.js"
   ],
   "resources/js/shared/ui/combobox/AppCombobox.tsx": [
+<<<<<<< HEAD
     "/build/assets/AppCombobox-BEn1M5sQ.js"
   ],
   "resources/js/shared/ui/data-display/DataTable.tsx": [
@@ -701,17 +959,34 @@
   ],
   "resources/js/shared/ui/data-display/StatCard.tsx": [
     "/build/assets/StatCard-DMjoogkm.js"
+=======
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/data-display/DataTable.tsx": [
+    "/build/assets/DataTable-CuMtBKSY.js"
+  ],
+  "resources/js/shared/ui/data-display/DataTableToolbar.tsx": [
+    "/build/assets/DataTable-CuMtBKSY.js"
+  ],
+  "resources/js/shared/ui/data-display/StatCard.tsx": [
+    "/build/assets/StatCard-CFNCUmdX.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/data-display/StatusBadge.tsx": [
     "/build/assets/StatusBadge-vDzaYloU.js"
   ],
   "resources/js/shared/ui/feedback/EmptyState.tsx": [
+<<<<<<< HEAD
     "/build/assets/DataTable-D2cZP8Dj.js"
+=======
+    "/build/assets/DataTable-CuMtBKSY.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/feedback/FeedbackAlert.tsx": [
     "/build/assets/FeedbackAlert-C_p5mOAW.js"
   ],
   "resources/js/shared/ui/feedback/FlashNotifications.tsx": [
+<<<<<<< HEAD
     "/build/assets/LanguageSwitcher-DQKJR_Fh.js"
   ],
   "resources/js/shared/ui/feedback/LoadingOverley.tsx": [],
@@ -726,6 +1001,22 @@
   ],
   "resources/js/shared/ui/forms/AppDropzone/index.ts": [
     "/build/assets/AppDropzone-9IhR9s7E.js"
+=======
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/feedback/LoadingOverley.tsx": [],
+  "resources/js/shared/ui/forms/AppDropzone/AppDropzone.constants.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/AppDropzone/AppDropzone.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/AppDropzone/AppDropzone.utils.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/AppDropzone/index.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/forms/CheckboxField.tsx": [
     "/build/assets/CheckboxField-DTc8U9Ry.js"
@@ -734,7 +1025,11 @@
     "/build/assets/DateField-BZXTxuR_.js"
   ],
   "resources/js/shared/ui/forms/DateField/index.ts": [
+<<<<<<< HEAD
     "/build/assets/RetreatForm-l3AeLD-9.js"
+=======
+    "/build/assets/FundForm-7w0NG-AY.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/forms/NumberField.tsx": [
     "/build/assets/NumberField-Dm6bOQUf.js"
@@ -743,6 +1038,7 @@
     "/build/assets/PasswordField-D6AdtIRe.js"
   ],
   "resources/js/shared/ui/forms/SelectField.tsx": [
+<<<<<<< HEAD
     "/build/assets/LanguageSwitcher-DQKJR_Fh.js"
   ],
   "resources/js/shared/ui/forms/SeoFields/SeoFields.tsx": [
@@ -753,6 +1049,18 @@
   ],
   "resources/js/shared/ui/forms/SeoFields/index.ts": [
     "/build/assets/TempleEventForm-Db5Zhd-_.js"
+=======
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/forms/SeoFields/SeoFields.tsx": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/SeoFields/SeoFields.utils.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/SeoFields/index.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/shared/ui/forms/SwitchField.tsx": [
     "/build/assets/SwitchField-Btt-QCN2.js"
@@ -764,6 +1072,7 @@
     "/build/assets/TextareaField-g6S228Ke.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/TinyMCEEditor.tsx": [
+<<<<<<< HEAD
     "/build/assets/AppDropzone-9IhR9s7E.js"
   ],
   "resources/js/shared/ui/forms/TinyMCEEditor/config/tinymceConfig.ts": [
@@ -810,6 +1119,54 @@
   ],
   "resources/js/shared/ui/typography/AppTitle.tsx": [
     "/build/assets/LanguageSwitcher-DQKJR_Fh.js"
+=======
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/TinyMCEEditor/config/tinymceConfig.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/TinyMCEEditor/hooks/useTinyMceScript.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/TinyMCEEditor/index.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/TinyMCEEditor/utils/uploadTinyMceFile.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/forms/TipTapRichEditor/utils/uploadEditorFile.ts": [
+    "/build/assets/TempleEventForm-BtzRG5yU.js"
+  ],
+  "resources/js/shared/ui/icons/Icon.tsx": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/icons/mapping/index.ts": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/layout/SectionCard.tsx": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/navigation/LanguageSwitcher.tsx": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/navigation/PageBreadcrumbs.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/ui/navigation/PageHeader.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/ui/overlays/ConfirmDialog.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/ui/overlays/Tooltip.tsx": [
+    "/build/assets/PageHeader-BoRCNhXb.js"
+  ],
+  "resources/js/shared/ui/typography/AppText.tsx": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+  ],
+  "resources/js/shared/ui/typography/AppTitle.tsx": [
+    "/build/assets/LanguageSwitcher-gf3Hrzpy.js"
+>>>>>>> 15-enhance-donation-fund-module
   ],
   "resources/js/ssr.tsx": []
 }

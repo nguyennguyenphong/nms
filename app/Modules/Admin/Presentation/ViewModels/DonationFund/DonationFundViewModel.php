@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\DonationFund;
 
+use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use JsonSerializable;
 
 /**
@@ -29,22 +32,22 @@ class DonationFundViewModel implements JsonSerializable
         public readonly ?string $updated_name,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(DonationFundEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            slug: method_exists($entity, 'getSlug') ? $entity->getSlug() : null,
+            slug: $entity->getSlug(),
             fund_name: $entity->getFundName(),
             description: $entity->getDescription(),
             goal_amount: $entity->getGoalAmount(),
             raised_amount: $entity->getRaisedAmount(),
-            start_date: $entity->getStartDate()?->toDateTimeString(),
-            end_date: $entity->getEndDate()?->toDateTimeString(),
+            start_date: $entity->getStartDate()?->toDateString(),
+            end_date: $entity->getEndDate()?->toDateString(),
             is_active: $entity->getIsActive(),
             display_order: $entity->getDisplayOrder(),
             deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
+            created_at: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updated_at: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
             created_by: $entity->getCreatedBy(),
             updated_by: $entity->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
@@ -53,12 +56,13 @@ class DonationFundViewModel implements JsonSerializable
     }
 
     /**
-     * Convert ViewModel to an array suitable for Datatables and API responses.
-     *
      * @return array<string, mixed>
      */
     public function toArray(): array
     {
+        $createdFormatted = $this->created_at !== '' ? formatDatetime($this->created_at) : null;
+        $updatedFormatted = $this->updated_at !== '' ? formatDatetime($this->updated_at) : null;
+
         return [
             'id' => $this->id,
             'slug' => $this->slug,
@@ -69,25 +73,22 @@ class DonationFundViewModel implements JsonSerializable
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'is_active' => $this->is_active,
-            'is_active_label' => $this->is_active ? 'Hiển thị' : 'Ẩn',
-            'is_active_badge' => $this->is_active ? 'success' : 'danger',
             'display_order' => $this->display_order,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'created_name' => $this->created_name,
+            'updated_name' => $this->updated_name,
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
             'detail_url' => $this->id ? route('admin.donation-fund.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.donation-fund.delete', $this->id) : null,
+            'delete_confirmation_url' => $this->id ? route('admin.donation-fund.confirmDelete', $this->id) : null,
         ];
     }
 
     /**
-     * Specify data which should be serialized to JSON.
-     *
      * @return array<string, mixed>
      */
     public function jsonSerialize(): array

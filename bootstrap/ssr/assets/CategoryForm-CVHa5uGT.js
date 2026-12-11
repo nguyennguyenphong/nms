@@ -1,12 +1,23 @@
 import { Grid, Stack } from "@mantine/core";
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-CVHa5uGT.js
 import { o as useCategoryForm } from "./hooks-Bv_nHsA_.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActions } from "./AppActions-CDXGF8h1.js";
 import { t as NumberField } from "./NumberField-Dm6bOQUf.js";
+========
+import { o as useCategoryForm } from "./hooks-DIW6ee34.js";
+import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { t as AppActions } from "./AppActions-BBw0gmSR.js";
+import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/CategoryForm-vagsdj6L.js
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-CVHa5uGT.js
 import { o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/CategoryForm-vagsdj6L.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/temple-event-category/components/CategoryForm.tsx
 function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
@@ -132,4 +143,8 @@ function CategoryForm({ item, indexUrl, actionUrl, deleteUrl }) {
 }
 export { CategoryForm as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/CategoryForm-CVHa5uGT.js
 //# sourceMappingURL=CategoryForm-CVHa5uGT.js.map
+========
+//# sourceMappingURL=CategoryForm-vagsdj6L.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/CategoryForm-vagsdj6L.js

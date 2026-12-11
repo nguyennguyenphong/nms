@@ -63,4 +63,10 @@ return [
     'retreatScheduleDescription' => 'Thiết lập thời gian bắt đầu và kết thúc, chi phí tham dự (nhập 0 nếu miễn phí) và giới hạn số lượng học viên.',
     'retreatMedia' => 'Tài nguyên đa phương tiện khóa tu',
     'retreatMediaDescription' => 'Tải lên và quản lý ảnh thu nhỏ, ảnh bìa và ảnh đại diện cho khóa tu.',
+    'donationFundFormTitle' => 'Thông tin quỹ thiện nguyện',
+    'donationFundFormDescription' => 'Nhập tên quỹ, thứ tự hiển thị, đường dẫn tĩnh và mô tả chi tiết.',
+    'donationFundScheduleTitle' => 'Tài chính & Thời gian triển khai',
+    'donationFundScheduleDescription' => 'Thiết lập mục tiêu gây quỹ, số tiền đã tiếp nhận và thời gian áp dụng.',
+    'donationFundSettingsTitle' => 'Cấu hình hiển thị',
+    'donationFundSettingsDescription' => 'Thiết lập trạng thái kích hoạt hiển thị quỹ trên hệ thống.',
 ];

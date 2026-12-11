@@ -90,6 +90,12 @@ export interface AdminTranslations {
         retreatScheduleDescription: string;
         retreatMedia: string;
         retreatMediaDescription: string;
+        donationFundFormTitle: string;
+        donationFundFormDescription: string;
+        donationFundScheduleTitle: string;
+        donationFundScheduleDescription: string;
+        donationFundSettingsTitle: string;
+        donationFundSettingsDescription: string;
     };
     errors: {
         "401": {
@@ -166,6 +172,9 @@ export interface AdminTranslations {
             templeScriptureCategoryName: string;
             parentCategory: string;
             icon: string;
+            donationFundName: string;
+            goalAmount: string;
+            raisedAmount: string;
             displayOrder: string;
             slug: string;
             description: string;
@@ -239,10 +248,14 @@ export interface AdminTranslations {
             templeScriptureCategoryName: string;
             parentCategory: string;
             icon: string;
+            donationFundName: string;
+            goalAmount: string;
+            raisedAmount: string;
             displayOrder: string;
             slug: string;
             description: string;
             active: string;
+            endDate: string;
             eventStatus: string;
             maxParticipants: string;
             contactPerson: string;
@@ -257,7 +270,6 @@ export interface AdminTranslations {
             feeAmount: string;
             content: string;
             startDate: string;
-            endDate: string;
             location: string;
             mapLatitude: string;
             mapLongitude: string;
@@ -269,6 +281,8 @@ export interface AdminTranslations {
         };
         helptexts: {
             active: string;
+            goalAmount: string;
+            endDate: string;
             slug: string;
             thumbnailEvent: string;
             bannerEvent: string;
@@ -333,6 +347,7 @@ export interface AdminTranslations {
             donationFundsTitle: string;
             donationFundsList: string;
             donationFundsCreate: string;
+            showDonationFundTitle: string;
             charityActivitiesTitle: string;
             charityActivitiesList: string;
             charityActivitiesCreate: string;

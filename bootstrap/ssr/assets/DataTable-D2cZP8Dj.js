@@ -4,7 +4,11 @@ import clsx from "clsx";
 import { IconAdjustmentsHorizontal, IconFilterX, IconInbox, IconSearch } from "@tabler/icons-react";
 import { t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
+<<<<<<<< HEAD:bootstrap/ssr/assets/DataTable-D2cZP8Dj.js
 import { s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
+========
+import { i as Icon } from "./LanguageSwitcher-gf3Hrzpy.js";
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/DataTable-CuMtBKSY.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/data-display/DataTableToolbar.tsx
 function DataTableToolbar({ search, hasActiveFilters, clearFiltersLabel, onClearFilters, columnVisibility, columnsToggle, onToggleColumn, onResetColumns, fetching }) {
@@ -207,4 +211,8 @@ function DataTable({ columns, records, idAccessor, storeColumnsKey, minHeight = 
 }
 export { DataTable as t };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/DataTable-D2cZP8Dj.js
 //# sourceMappingURL=DataTable-D2cZP8Dj.js.map
+========
+//# sourceMappingURL=DataTable-CuMtBKSY.js.map
+>>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/DataTable-CuMtBKSY.js

@@ -1,20 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\DonationFund;
 
 use App\Http\Controllers\Controller;
-use App\Models\Donation;
-use App\Models\DonationFund as DonationFundModel;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundDataTableService;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
 use App\Modules\Admin\Application\UseCases\DonationFund\CreateDonationFundUseCase;
 use App\Modules\Admin\Application\UseCases\DonationFund\DeleteDonationFundUseCase;
 use App\Modules\Admin\Application\UseCases\DonationFund\GetAllDonationFundUseCase;
 use App\Modules\Admin\Application\UseCases\DonationFund\GetDonationFundDetailUseCase;
-use App\Modules\Admin\Application\UseCases\DonationFund\GetTotalDeletedFundsUseCase;
-use App\Modules\Admin\Application\UseCases\DonationFund\GetTotalFundsUseCase;
-use App\Modules\Admin\Application\UseCases\DonationFund\GetTotalHiddenFundsUseCase;
 use App\Modules\Admin\Application\UseCases\DonationFund\UpdateDonationFundUseCase;
+use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -23,240 +21,140 @@ use App\Modules\Admin\Presentation\ViewModels\DonationFund\DonationFundViewModel
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Administrative Controller for managing Donation Funds.
  */
 class DonationFundController extends Controller
 {
-    /**
-     * Create a new DonationFundController instance.
-     */
     public function __construct(
         private readonly CreateDonationFundUseCase $createUseCase,
         private readonly GetAllDonationFundUseCase $getAllUseCase,
         private readonly GetDonationFundDetailUseCase $getDetailUseCase,
         private readonly UpdateDonationFundUseCase $updateUseCase,
         private readonly DeleteDonationFundUseCase $deleteUseCase,
-        private readonly GetTotalFundsUseCase $getTotalFundsUseCase,
-        private readonly GetTotalDeletedFundsUseCase $getTotalDeletedFundsUseCase,
-        private readonly GetTotalHiddenFundsUseCase $getTotalHiddenFundsUseCase,
         private readonly DonationFundService $service,
         private readonly DonationFundDataTableService $dataTableService,
     ) {}
 
-    /**
-     * Display a listing of donation funds with pagination and metrics.
-     * Supports Ajax/JSON response for Datatables serverSide mode.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sort_by', 'display_order'),
-            'sort_dir' => $request->query('sort_dir', 'asc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
+        $filters = $this->dataTableService->resolveFilters($request);
 
         $paginator = $this->getAllUseCase->execute($filters);
-
-        $items = $paginator->through(
-            fn ($entity) => DonationFundViewModel::fromEntity($entity)
+        $paginator->through(
+            fn (DonationFundEntity $entity): DonationFundViewModel => DonationFundViewModel::fromEntity($entity)
         );
 
-        $totalCategories = $this->service->getTotalFunds();
-        $totalActive = $this->service->getActiveFunds();
-        $totalHidden = $this->service->getHiddenFunds();
-        $totalDeletedFunds = $this->service->getTotalDeletedFunds();
-        $currentTime = currentDatetime();
-
-        return view('pages.admin.donation-fund.index', [
-            'items' => $items,
-            'funds' => $items,
-            'donationFunds' => $items,
-            'categories' => $items,
-            'totalCategories' => $totalCategories,
-            'totalFunds' => $totalCategories,
-            'totalActive' => $totalActive,
-            'totalHidden' => $totalHidden,
-            'totalHiddenData' => $totalHidden,
-            'totalDeletedData' => $totalDeletedFunds,
-            'totalDeletedFunds' => $totalDeletedFunds,
-            'currentTime' => $currentTime,
+        return Inertia::render('admin/donation-fund/index', [
+            'funds' => $paginator,
+            'stats' => $this->service->getStats(),
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.donation-fund.index'),
+                'create' => route('admin.donation-fund.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show form for creating a new donation fund.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        return view('pages.admin.donation-fund.create');
+        return Inertia::render('admin/donation-fund/create', [
+            'urls' => [
+                'index' => route('admin.donation-fund.index'),
+                'store' => route('admin.donation-fund.store'),
+            ],
+        ]);
     }
 
-    /**
-     * Store a newly created donation fund in storage.
-     */
     public function store(DonationFundRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $created = $this->createUseCase->execute($data);
+            $created = $this->createUseCase->execute($request->validated());
 
             return redirect()
                 ->route('admin.donation-fund.detail', $created->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mới danh mục quỹ cúng dường thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            return $this->redirectBackWithError($e->getMessage());
         } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo danh mục quỹ: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to store donation fund', $e);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display detailed information and edit form for a donation fund.
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $item = DonationFundViewModel::fromEntity($entity);
-
-            $model = DonationFundModel::where('id', $id)->first();
-            $donations = $model
-                ? Donation::where('fund_id', $model->id)->orderBy('id', 'desc')->paginate(10)
-                : collect();
-
-            return view('pages.admin.donation-fund.show', [
-                'item' => $item,
-                'donationFund' => $item,
-                'fund' => $item,
-                'donations' => $donations,
+        return $this->withLoadedFund($id, function (DonationFundEntity $entity) use ($id): Response {
+            return Inertia::render('admin/donation-fund/show', [
+                'item' => DonationFundViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.donation-fund.index'),
+                    'update' => route('admin.donation-fund.update', $id),
+                    'deleteConfirmation' => route('admin.donation-fund.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation-fund.index')->with('toast', [
-                'type' => 'danger',
-                'message' => 'Không tìm thấy danh mục quỹ cúng dường hoặc hồ sơ đã bị xóa.',
-            ]);
-        } catch (\Throwable $e) {
-            return redirect()->route('admin.donation-fund.index')->with('toast', [
-                'type' => 'danger',
-                'message' => 'Không thể tải thông tin danh mục quỹ cúng dường.',
-            ]);
-        }
+        }, 'Failed to load donation fund detail');
     }
 
-    /**
-     * Update the specified donation fund in storage with optimistic locking.
-     */
     public function update(DonationFundRequest $request, int $id): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $result = $this->updateUseCase->execute($id, $data);
+            $result = $this->updateUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
+            return $result->isDirty
+                ? redirect()
                     ->route('admin.donation-fund.detail', $id)
-                    ->with('toast', [
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.donation-fund.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.donation-fund.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật danh mục quỹ cúng dường thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (BusinessException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.donation-fund.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy danh mục quỹ cúng dường hoặc hồ sơ đã bị xóa.',
-                ]);
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException|\InvalidArgumentException $e) {
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to update donation fund', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Display confirm delete page displaying fund details and associated donations.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $item = DonationFundViewModel::fromEntity($entity);
-
-            $model = DonationFundModel::where('id', $id)->with('donations')->first();
-            $donations = $model ? $model->donations : collect();
-
-            return view('pages.admin.donation-fund.delete', [
-                'item' => $item,
-                'category' => $item,
-                'donationFund' => $item,
-                'donations' => $donations,
+        return $this->withLoadedFund($id, function (DonationFundEntity $entity) use ($id): Response {
+            return Inertia::render('admin/donation-fund/delete', [
+                'item' => DonationFundViewModel::fromEntity($entity),
+                'donations' => $this->service->getDeleteDependencies($entity->getId()),
+                'urls' => [
+                    'index' => route('admin.donation-fund.index'),
+                    'delete' => route('admin.donation-fund.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation-fund.index')->with('toast', [
-                'type' => 'danger',
-                'message' => 'Không tìm thấy danh mục quỹ cúng dường.',
-            ]);
-        } catch (\Throwable $e) {
-            return redirect()->route('admin.donation-fund.index')->with('toast', [
-                'type' => 'danger',
-                'message' => 'Không thể tải thông tin xóa danh mục quỹ.',
-            ]);
-        }
+        }, 'Failed to load delete confirmation for donation fund');
     }
 
-    /**
-     * Remove the specified donation fund from storage.
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
@@ -264,22 +162,67 @@ class DonationFundController extends Controller
 
             return redirect()
                 ->route('admin.donation-fund.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa danh mục quỹ cúng dường thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.donation-fund.index')->with('toast', [
-                'type' => 'danger',
-                'message' => 'Không tìm thấy danh mục quỹ cúng dường hoặc hồ sơ đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi xóa danh mục quỹ: '.$e->getMessage(),
-                ]);
+            $this->logError('Failed to delete donation fund', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  callable(DonationFundEntity): Response  $onLoaded
+     */
+    private function withLoadedFund(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return $onLoaded($entity);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError($errorLogMessage, $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.donation-fund.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

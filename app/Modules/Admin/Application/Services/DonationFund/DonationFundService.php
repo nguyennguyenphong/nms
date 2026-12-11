@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\DonationFund;
 
-use App\Models\Donation;
 use App\Models\DonationFund as DonationFundModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\DonationFund\DonationFundDTO;
@@ -12,6 +13,7 @@ use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,21 +22,25 @@ use Illuminate\Support\Str;
  */
 class DonationFundService
 {
-    protected DonationFundRepositoryInterface $repository;
+    public const STATS_CACHE_KEY = 'donation_fund_stats';
+
+    public function __construct(
+        protected DonationFundRepositoryInterface $repository,
+    ) {}
 
     /**
-     * Create a new DonationFundService instance.
-     *
-     * @param  DonationFundRepositoryInterface  $repository  Repository interface for database actions.
+     * @return array{total: int, active: int, hidden: int, deleted: int}
      */
-    public function __construct(DonationFundRepositoryInterface $repository)
+    public function getStats(): array
     {
-        $this->repository = $repository;
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
     }
 
     /**
-     * Get all donation funds.
-     *
      * @return DonationFundEntity[]
      */
     public function getAll(): array
@@ -42,29 +48,12 @@ class DonationFundService
         return $this->repository->getAll();
     }
 
-    /**
-     * Create a new donation fund within a database transaction.
-     *
-     * @param  DonationFundDTO  $dto  DTO containing creation data.
-     *
-     * @throws BusinessException If display order collides with another fund.
-     */
     public function create(DonationFundDTO $dto): DonationFundEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $id = '';
+        return DB::transaction(function () use ($dto): DonationFundEntity {
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
-            } else {
-                $conflicting = $this->repository->findByDisplayOrder($displayOrder);
-                if ($conflicting) {
-                    throw new BusinessException("Thứ tự hiển thị {$displayOrder} đã trùng với quỹ '{$conflicting->getFundName()}'. Vui lòng chọn số khác.");
-                }
-            }
-
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto->display_order);
             $startDate = ! empty($dto->start_date) ? Carbon::parse($dto->start_date) : null;
             $endDate = ! empty($dto->end_date) ? Carbon::parse($dto->end_date) : null;
 
@@ -82,58 +71,29 @@ class DonationFundService
                 updated_by: $dto->updated_by
             );
 
-            return $this->repository->create($entity);
+            $created = $this->repository->create($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $created;
         });
     }
 
-    /**
-     * Find a donation fund by code.
-     *
-     * @param  string  $id  Unique business code.
-     */
     public function findById(int $id): DonationFundEntity
     {
         return $this->repository->findById($id);
     }
 
-    /**
-     * Update an existing donation fund within a database transaction.
-     *
-     * @param  DonationFundDTO  $dto  DTO containing update data.
-     *
-     * @throws NotFoundException If fund not found.
-     * @throws BusinessException If display order collides with another fund.
-     */
     public function update(DonationFundDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
-            $existingModel = $this->repository->findById($dto->id);
+        return DB::transaction(function () use ($dto): UpdateResult {
+            $existingModel = $this->repository->findById((int) $dto->id);
 
             if (! $existingModel) {
                 throw new NotFoundException('Not found donation fund by '.$dto->id);
             }
 
-            $displayOrder = $dto->display_order;
-            if (empty($displayOrder) || $displayOrder <= 0) {
-                $displayOrder = $existingModel->getDisplayOrder();
-            } else {
-                $conflicting = $this->repository->findByDisplayOrder($displayOrder);
-                if ($conflicting && $conflicting->getId() !== $dto->id) {
-                    throw new BusinessException("Thứ tự hiển thị {$displayOrder} đã trùng với quỹ '{$conflicting->getFundName()}'. Vui lòng chọn số khác.");
-                }
-            }
-
-            $nameChanged = trim((string) $existingModel->getFundName()) !== trim((string) $dto->fund_name);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingModel->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($nameChanged || empty($existingModel->getSlug()) || empty($dto->slug)) {
-                $modelInstance = DonationFundModel::where('id', $dto->id)->first();
-                $slug = $modelInstance ? generateSlug($modelInstance, $dto->fund_name) : Str::slug($dto->fund_name);
-            } else {
-                $slug = $existingModel->getSlug();
-            }
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existingModel, $dto->display_order);
+            $slug = $this->resolveSlugForUpdate($existingModel, $dto);
 
             $startDate = ! empty($dto->start_date) ? Carbon::parse($dto->start_date) : null;
             $endDate = ! empty($dto->end_date) ? Carbon::parse($dto->end_date) : null;
@@ -157,85 +117,114 @@ class DonationFundService
             );
 
             $updated = $this->repository->update($entity);
+            Cache::forget(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
     }
 
     /**
-     * Delete a donation fund by code within a database transaction.
-     * Cascades soft delete to associated donations, matching event category behavior.
-     *
-     * @param  string  $id  Unique business code.
-     * @return bool True if deleted.
+     * Delete a donation fund and cascade soft delete to associated donations.
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return DB::transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
+            $this->repository->cascadeDeleteDonations($entity->getId());
 
-            if (! $entity) {
-                throw new NotFoundException('Donation fund not found.');
-            }
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
 
-            // Cascade soft delete to associated donations
-            Donation::query()
-                ->where('fund_id', $entity->getId())
-                ->get()
-                ->each(fn (Donation $donation) => $donation->delete());
-
-            return $this->repository->delete($id);
+            return $deleted;
         });
     }
 
     /**
-     * Get paginated list of donation funds.
-     *
-     * @param  array  $filters  Query parameters for search, sorting, and pagination.
+     * @return array<int, array{id: int, title: string}>
+     */
+    public function getDeleteDependencies(int $id): array
+    {
+        return $this->repository->getDeleteDependencies($id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
     }
 
-    /**
-     * Get total count of donation funds.
-     */
     public function getTotalFunds(): int
     {
         return $this->repository->getTotalFunds();
     }
 
-    /**
-     * Get total count of active donation funds.
-     */
     public function getActiveFunds(): int
     {
         return $this->repository->getTotalActiveFunds();
     }
 
-    /**
-     * Get total count of soft deleted donation funds.
-     */
     public function getTotalDeletedFunds(): int
     {
         return $this->repository->getTotalDeletedFunds();
     }
 
-    /**
-     * Get total count of inactive/hidden donation funds.
-     */
     public function getTotalHiddenFunds(): int
     {
         return $this->repository->getTotalHiddenFunds();
     }
 
-    /**
-     * Alias for getTotalHiddenFunds.
-     */
     public function getHiddenFunds(): int
     {
         return $this->repository->getTotalHiddenFunds();
+    }
+
+    private function resolveDisplayOrderForCreate(?int $displayOrder): int
+    {
+        if (empty($displayOrder) || $displayOrder <= 0) {
+            return $this->repository->getMaxDisplayOrder() + 1;
+        }
+
+        $conflicting = $this->repository->findByDisplayOrder($displayOrder);
+        if ($conflicting !== null) {
+            throw new BusinessException("Thứ tự hiển thị {$displayOrder} đã trùng với quỹ '{$conflicting->getFundName()}'. Vui lòng chọn số khác.");
+        }
+
+        return $displayOrder;
+    }
+
+    private function resolveDisplayOrderForUpdate(DonationFundEntity $existing, ?int $displayOrder): int
+    {
+        if (empty($displayOrder) || $displayOrder <= 0) {
+            return $existing->getDisplayOrder();
+        }
+
+        $conflicting = $this->repository->findByDisplayOrder($displayOrder);
+        if ($conflicting !== null && $conflicting->getId() !== $existing->getId()) {
+            throw new BusinessException("Thứ tự hiển thị {$displayOrder} đã trùng với quỹ '{$conflicting->getFundName()}'. Vui lòng chọn số khác.");
+        }
+
+        return $displayOrder;
+    }
+
+    private function resolveSlugForUpdate(DonationFundEntity $existing, DonationFundDTO $dto): string
+    {
+        $nameChanged = trim((string) $existing->getFundName()) !== trim((string) $dto->fund_name);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug((string) $dto->slug);
+        }
+
+        if ($nameChanged || empty($existing->getSlug()) || empty($dto->slug)) {
+            $model = new DonationFundModel;
+            $model->id = $existing->getId();
+
+            return generateSlug($model, $dto->fund_name);
+        }
+
+        return (string) $existing->getSlug();
     }
 
     private function hasChanges(

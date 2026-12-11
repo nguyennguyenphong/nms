@@ -63,4 +63,10 @@ return [
     'retreatScheduleDescription' => '设置开始和结束时间、参与费用（免费填0）及最大参与人数。',
     'retreatMedia' => '禅修媒体',
     'retreatMediaDescription' => '上传和管理禅修的缩略图、横幅和头像图片。',
+    'donationFundFormTitle' => '功德基金信息',
+    'donationFundFormDescription' => '填写基金名称、显示顺序、别名和详细说明。',
+    'donationFundScheduleTitle' => '财务与时间设置',
+    'donationFundScheduleDescription' => '设置筹款目标、已筹金额及有效时间范围。',
+    'donationFundSettingsTitle' => '显示设置',
+    'donationFundSettingsDescription' => '控制此基金是否在系统中启用并显示。',
 ];

@@ -5,6 +5,7 @@ use App\Models\Donation;
 use App\Models\DonationFund;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -13,7 +14,7 @@ beforeEach(function () {
     $this->actingAs($this->user, 'admin');
 });
 
-test('index page lists donation funds successfully', function () {
+test('index page renders inertia component with donation funds and stats', function () {
     DonationFund::create([
         'fund_name' => 'Quỹ Xây Chánh Điện',
         'description' => 'Mô tả quỹ xây chánh điện',
@@ -23,18 +24,29 @@ test('index page lists donation funds successfully', function () {
         'display_order' => 1,
     ]);
 
-    $response = $this->get(route('admin.donation-fund.index'));
+    $this->get(route('admin.donation-fund.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation-fund/index')
+            ->has('funds.data', 1)
+            ->where('funds.data.0.fund_name', 'Quỹ Xây Chánh Điện')
+            ->where('stats.total', 1)
+            ->where('stats.active', 1)
+            ->where('stats.hidden', 0)
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+});
 
-    $response->assertStatus(200);
-    $response->assertSee('Quỹ Xây Chánh Điện');
-})->group('legacy-blade');
-
-test('create page renders successfully', function () {
-    $response = $this->get(route('admin.donation-fund.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Tạo mới quỹ cúng dường');
-})->group('legacy-blade');
+test('create page renders inertia form', function () {
+    $this->get(route('admin.donation-fund.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation-fund/create')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+});
 
 test('store action creates a new donation fund and records activity log', function () {
     $payload = [
@@ -58,8 +70,9 @@ test('store action creates a new donation fund and records activity log', functi
     expect($fund->display_order)->toBe(2);
 
     $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.created'));
 
-    // Verify activity log recorded creation
     $logExists = ActivityLog::where('action', 'create')
         ->where('model_type', DonationFund::class)
         ->where('record_id', $fund->id)
@@ -68,7 +81,16 @@ test('store action creates a new donation fund and records activity log', functi
     expect($logExists)->toBeTrue();
 });
 
-test('detail page renders successfully', function () {
+test('store action enforces minimum 5 characters on fund_name', function () {
+    $response = $this->post(route('admin.donation-fund.store'), [
+        'fund_name' => 'Quỹ',
+        'is_active' => true,
+    ]);
+
+    $response->assertSessionHasErrors(['fund_name']);
+});
+
+test('detail page renders inertia view', function () {
     $fund = DonationFund::create([
         'slug' => 'quy-duc-chuong',
         'fund_name' => 'Quỹ Đúc Chuông',
@@ -79,15 +101,17 @@ test('detail page renders successfully', function () {
         'display_order' => 3,
     ]);
 
-    $response = $this->get(route('admin.donation-fund.detail', $fund->id));
-
-    $response->assertStatus(200);
-    $response->assertSee('Quỹ Đúc Chuông');
-    $response->assertSee('FUND-TEST-002');
-    $response->assertSee('Thông tin lưu trữ hệ thống');
-    $response->assertSee('Xóa');
-    $response->assertSee(route('admin.donation-fund.confirmDelete', $fund->id));
-})->group('legacy-blade');
+    $this->get(route('admin.donation-fund.detail', $fund->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation-fund/show')
+            ->where('item.id', $fund->id)
+            ->where('item.fund_name', 'Quỹ Đúc Chuông')
+            ->has('urls.index')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
+});
 
 test('update action updates donation fund and records activity log', function () {
     $fund = DonationFund::create([
@@ -114,12 +138,13 @@ test('update action updates donation fund and records activity log', function ()
     $response = $this->put(route('admin.donation-fund.update', $fund->id), $updatePayload);
 
     $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 
     $fund->refresh();
     expect($fund->fund_name)->toBe('Tên Quỹ Đã Cập Nhật');
     expect($fund->slug)->toBe('ten-quy-da-cap-nhat');
 
-    // Verify activity log recorded update
     $logExists = ActivityLog::where('action', 'update')
         ->where('model_type', DonationFund::class)
         ->where('record_id', $fund->id)
@@ -128,7 +153,7 @@ test('update action updates donation fund and records activity log', function ()
     expect($logExists)->toBeTrue();
 });
 
-test('update action returns info toast when no fields are modified', function () {
+test('update action returns info flash when no fields are modified', function () {
     $fund = DonationFund::create([
         'slug' => 'quy-khong-doi',
         'fund_name' => 'Quỹ Không Đổi',
@@ -151,10 +176,11 @@ test('update action returns info toast when no fields are modified', function ()
 
     $response = $this->put(route('admin.donation-fund.update', $fund->id), $payload);
     $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
-    $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
-test('update action returns info toast when fund has null slug and null dates and no fields are modified', function () {
+test('update action returns info flash when fund has null slug and null dates and no fields are modified', function () {
     $fund = DonationFund::create([
         'slug' => null,
         'fund_name' => 'Quỹ Không Có Slug',
@@ -183,7 +209,8 @@ test('update action returns info toast when fund has null slug and null dates an
 
     $response = $this->put(route('admin.donation-fund.update', $fund->id), $payload);
     $response->assertRedirect(route('admin.donation-fund.detail', ['id' => $fund->id]));
-    $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('store fails when display order conflicts with existing fund', function () {
@@ -203,11 +230,11 @@ test('store fails when display order conflicts with existing fund', function () 
 
     $response = $this->post(route('admin.donation-fund.store'), $payload);
 
-    $response->assertSessionHas('toast');
+    $response->assertSessionHas('type', 'error');
     expect(DonationFund::where('fund_name', 'Quỹ Trùng Thứ Tự')->exists())->toBeFalse();
 });
 
-test('confirm delete page renders preview of fund and related donations', function () {
+test('confirm delete page renders inertia preview of fund and related donations', function () {
     $fund = DonationFund::create([
         'fund_name' => 'Quỹ Sắp Xóa',
         'description' => 'Quỹ chuẩn bị xóa',
@@ -224,12 +251,17 @@ test('confirm delete page renders preview of fund and related donations', functi
         'status' => 'confirmed',
     ]);
 
-    $response = $this->get(route('admin.donation-fund.confirmDelete', $fund->id));
-
-    $response->assertStatus(200);
-    $response->assertSee('Quỹ Sắp Xóa');
-    $response->assertSee('Phật Tử Nguyễn Văn A');
-})->group('legacy-blade');
+    $this->get(route('admin.donation-fund.confirmDelete', $fund->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation-fund/delete')
+            ->where('item.id', $fund->id)
+            ->where('item.fund_name', 'Quỹ Sắp Xóa')
+            ->has('donations', 1)
+            ->has('urls.index')
+            ->has('urls.delete')
+        );
+});
 
 test('destroy action soft deletes donation fund and records activity log', function () {
     $fund = DonationFund::create([
@@ -242,11 +274,11 @@ test('destroy action soft deletes donation fund and records activity log', funct
     $response = $this->delete(route('admin.donation-fund.delete', $fund->id));
 
     $response->assertRedirect(route('admin.donation-fund.index'));
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
-    $this->assertSoftDeleted('donation_funds', [
-    ]);
+    $this->assertSoftDeleted('donation_funds', ['id' => $fund->id]);
 
-    // Verify activity log recorded delete
     $logExists = ActivityLog::where('action', 'delete')
         ->where('model_type', DonationFund::class)
         ->where('record_id', $fund->id)
@@ -271,7 +303,6 @@ test('index datatable returns structured json response when requested via ajax o
             'data' => [
                 '*' => [
                     'id',
-                    'id',
                     'slug',
                     'fund_name',
                     'description',
@@ -280,8 +311,6 @@ test('index datatable returns structured json response when requested via ajax o
                     'start_date',
                     'end_date',
                     'is_active',
-                    'is_active_label',
-                    'is_active_badge',
                     'display_order',
                     'created_name',
                     'updated_name',
@@ -291,6 +320,7 @@ test('index datatable returns structured json response when requested via ajax o
                     'updated_at_formatted',
                     'detail_url',
                     'delete_url',
+                    'delete_confirmation_url',
                 ],
             ],
             'meta' => [

@@ -181,6 +181,7 @@ function AppProviders({ locale = "vi", children }) {
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
+<<<<<<< HEAD
 	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-8SlTmLGK.js"),
 	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-D5IWVB5p.js"),
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-DT4QLRwh.js"),
@@ -234,6 +235,29 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-T-7EsIhM.js"),
 	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-3d0Jt1gk.js"),
 	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-B0mMmZc-.js"),
+=======
+	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-DkZxs7pa.js"),
+	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-B7_gZxPU.js"),
+	"./pages/admin/auth/login.tsx": () => import("./assets/login-C_Hhtjy4.js"),
+	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-DKn7xHSh.js"),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-D0mOCVsO.js"),
+	"./pages/admin/dharma-voice-category/create.tsx": () => import("./assets/create-ByRWRs3l.js"),
+	"./pages/admin/dharma-voice-category/delete.tsx": () => import("./assets/delete-BF3TbmsE.js"),
+	"./pages/admin/dharma-voice-category/index.tsx": () => import("./assets/dharma-voice-category-CmUeZL6I.js"),
+	"./pages/admin/dharma-voice-category/show.tsx": () => import("./assets/show-DHafJDvZ.js"),
+	"./pages/admin/donation-fund/create.tsx": () => import("./assets/create-bjzVgjrd.js"),
+	"./pages/admin/donation-fund/delete.tsx": () => import("./assets/delete-DhpclMgH.js"),
+	"./pages/admin/donation-fund/index.tsx": () => import("./assets/donation-fund-B9CiwX3F.js"),
+	"./pages/admin/donation-fund/show.tsx": () => import("./assets/show-BnnifBZ2.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-DlWW9d8c.js"),
+	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-CNohzjtk.js"),
+	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event-Dnq5VlcT.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-B8iwElmh.js"),
+	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-CiO5WOA2.js"),
+	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-CUcjO_JL.js"),
+	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-Dxg-fbLc.js"),
+	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-BylpbzfE.js"),
+>>>>>>> 15-enhance-donation-fund-module
 	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-Dn1sEClU.js"),
 	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CzSXvll9.js"),
 	"./pages/errors/not-found.tsx": () => import("./assets/not-found-D4lK86XP.js"),
