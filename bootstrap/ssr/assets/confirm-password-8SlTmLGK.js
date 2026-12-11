@@ -1,14 +1,8 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Stack } from "@mantine/core";
-<<<<<<<< HEAD:bootstrap/ssr/assets/confirm-password-8SlTmLGK.js
 import { t as AuthPageLayout } from "./AuthPageLayout-XI73NnKi.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
-========
-import { t as AuthPageLayout } from "./AuthPageLayout-Dp-aTb_0.js";
-import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
-import { i as Icon } from "./LanguageSwitcher-gf3Hrzpy.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/confirm-password-DkZxs7pa.js
 import { t as PasswordField } from "./PasswordField-D6AdtIRe.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/auth/confirm-password.tsx
@@ -78,8 +72,4 @@ function ConfirmPasswordPage() {
 }
 export { ConfirmPasswordPage as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/confirm-password-8SlTmLGK.js
 //# sourceMappingURL=confirm-password-8SlTmLGK.js.map
-========
-//# sourceMappingURL=confirm-password-DkZxs7pa.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/confirm-password-DkZxs7pa.js

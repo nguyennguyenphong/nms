@@ -1,11 +1,6 @@
 import { Stack } from "@mantine/core";
-<<<<<<<< HEAD:bootstrap/ssr/assets/create-eLGtUkWY.js
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { t as TempleEventForm } from "./TempleEventForm-Db5Zhd-_.js";
-========
-import { n as AdminLayout, t as PageHeader } from "./PageHeader-BoRCNhXb.js";
-import { t as TempleEventForm } from "./TempleEventForm-BtzRG5yU.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/create-DlWW9d8c.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/temple-event/create.tsx
@@ -41,8 +36,4 @@ function TempleEventCreate({ categories, eventTypes, eventStatuses, availableTag
 }
 export { TempleEventCreate as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/create-eLGtUkWY.js
 //# sourceMappingURL=create-eLGtUkWY.js.map
-========
-//# sourceMappingURL=create-DlWW9d8c.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/create-DlWW9d8c.js

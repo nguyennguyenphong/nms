@@ -1,11 +1,7 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { Group, Stack } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
-<<<<<<<< HEAD:bootstrap/ssr/assets/login-DT4QLRwh.js
 import { t as AuthPageLayout } from "./AuthPageLayout-XI73NnKi.js";
-========
-import { t as AuthPageLayout } from "./AuthPageLayout-Dp-aTb_0.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/login-C_Hhtjy4.js
 import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { t as PasswordField } from "./PasswordField-D6AdtIRe.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
@@ -79,8 +75,4 @@ function LoginPage() {
 }
 export { LoginPage as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/login-DT4QLRwh.js
 //# sourceMappingURL=login-DT4QLRwh.js.map
-========
-//# sourceMappingURL=login-C_Hhtjy4.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/login-C_Hhtjy4.js

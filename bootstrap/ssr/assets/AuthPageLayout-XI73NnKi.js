@@ -1,10 +1,6 @@
 import { Head, usePage } from "@inertiajs/react";
 import { Center, Container, Group, Stack, ThemeIcon } from "@mantine/core";
-<<<<<<<< HEAD:bootstrap/ssr/assets/AuthPageLayout-XI73NnKi.js
 import { a as AppText, i as AppTitle, o as SectionCard, r as FlashNotifications, s as Icon, t as LanguageSwitcher } from "./LanguageSwitcher-DQKJR_Fh.js";
-========
-import { a as AppText, i as Icon, o as AppTitle, r as FlashNotifications, s as SectionCard, t as LanguageSwitcher } from "./LanguageSwitcher-gf3Hrzpy.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/AuthPageLayout-Dp-aTb_0.js
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/auth/components/AuthPageLayout.tsx
@@ -102,8 +98,4 @@ function AuthPageLayout({ eyebrow, title, description, children }) {
 }
 export { AuthPageLayout as t };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/AuthPageLayout-XI73NnKi.js
 //# sourceMappingURL=AuthPageLayout-XI73NnKi.js.map
-========
-//# sourceMappingURL=AuthPageLayout-Dp-aTb_0.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/AuthPageLayout-Dp-aTb_0.js

@@ -1,6 +1,5 @@
 import { router, usePage } from "@inertiajs/react";
 import { SimpleGrid, Stack } from "@mantine/core";
-<<<<<<<< HEAD:bootstrap/ssr/assets/retreat-category-DKqhrUWE.js
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as StatCard } from "./StatCard-DMjoogkm.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
@@ -65,18 +64,6 @@ function RetreatCategoryStats({ locale, totalCategories, totalActive, totalHidde
 }
 // resources/js/features/admin/retreat-category/components/RetreatCategoryTable.tsx
 function RetreatCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
-========
-import { useMemo } from "react";
-import { a as useEventCategoryAdditionalColumns, i as useEventCategoryColumns, n as PER_PAGE_OPTIONS, r as QUERY_TO_SORT_ACCESSOR, t as useTempleEventCategory } from "./hooks-DIW6ee34.js";
-import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
-import { t as DataTable } from "./DataTable-CuMtBKSY.js";
-import { jsx, jsxs } from "react/jsx-runtime";
-import { i as Icon, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
-import { t as StatCard } from "./StatCard-CFNCUmdX.js";
-import { n as AdminLayout, t as PageHeader } from "./PageHeader-BoRCNhXb.js";
-// resources/js/features/admin/temple-event-category/components/EventCategoryTable.tsx
-function EventCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/temple-event-category-Dxg-fbLc.js
 	const { t } = useTranslation();
 	const rowOffset = (categories.current_page - 1) * categories.per_page;
 	const columns = useRetreatCategoryColumns({ rowOffset });
@@ -191,8 +178,4 @@ function RetreatCategoryIndex({ categories, totalCategories, totalActive, totalH
 }
 export { RetreatCategoryIndex as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/retreat-category-DKqhrUWE.js
 //# sourceMappingURL=retreat-category-DKqhrUWE.js.map
-========
-//# sourceMappingURL=temple-event-category-Dxg-fbLc.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/temple-event-category-Dxg-fbLc.js

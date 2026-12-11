@@ -1,13 +1,8 @@
 import { router } from "@inertiajs/react";
 import { Group, Paper } from "@mantine/core";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
-<<<<<<<< HEAD:bootstrap/ssr/assets/AppActions-CDXGF8h1.js
 import { s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { i as AppTooltip } from "./PageHeader-CSutCkmR.js";
-========
-import { i as Icon } from "./LanguageSwitcher-gf3Hrzpy.js";
-import { i as AppTooltip } from "./PageHeader-BoRCNhXb.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/AppActions-BBw0gmSR.js
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/shared/ui/actions/AppActions.tsx
 function normalizeAction(prop, defaultShow) {
@@ -169,8 +164,4 @@ function AppActions({ back, save, delete: deleteAction, exportPdf, reference, sc
 }
 export { AppActions as t };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/AppActions-CDXGF8h1.js
 //# sourceMappingURL=AppActions-CDXGF8h1.js.map
-========
-//# sourceMappingURL=AppActions-BBw0gmSR.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/AppActions-BBw0gmSR.js

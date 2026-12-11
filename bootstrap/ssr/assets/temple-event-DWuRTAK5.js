@@ -1,6 +1,5 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import { Anchor, Badge, Group, SimpleGrid, Stack } from "@mantine/core";
-<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-DWuRTAK5.js
 import { useCallback, useMemo, useState } from "react";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
@@ -35,17 +34,6 @@ var QUERY_TO_COLUMN_ACCESSOR = {
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
-========
-import { useMemo, useState } from "react";
-import { t as DataTable } from "./DataTable-CuMtBKSY.js";
-import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
-import { i as Icon, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
-import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
-import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-BoRCNhXb.js";
-import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
-import { jsx, jsxs } from "react/jsx-runtime";
-import { t as StatCard } from "./StatCard-CFNCUmdX.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/temple-event-Dnq5VlcT.js
 // resources/js/features/admin/temple-event/hooks/useEventAdditionalColumns.tsx
 function useEventAdditionalColumns() {
 	const { t } = useTranslation();
@@ -609,8 +597,4 @@ function TempleEventIndex({ events, totalEvents, totalActive, totalHidden, total
 }
 export { TempleEventIndex as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/temple-event-DWuRTAK5.js
 //# sourceMappingURL=temple-event-DWuRTAK5.js.map
-========
-//# sourceMappingURL=temple-event-Dnq5VlcT.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/temple-event-Dnq5VlcT.js

@@ -1,15 +1,9 @@
 import { useForm } from "@inertiajs/react";
 import { List, Stack } from "@mantine/core";
 import { useState } from "react";
-<<<<<<<< HEAD:bootstrap/ssr/assets/delete-kIqQf2Of.js
 import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { t as AppActions } from "./AppActions-CDXGF8h1.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
-========
-import { n as AdminLayout, r as ConfirmDialog, t as PageHeader } from "./PageHeader-BoRCNhXb.js";
-import { t as AppActions } from "./AppActions-BBw0gmSR.js";
-import { a as AppText, i as Icon, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/delete-CUcjO_JL.js
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -96,8 +90,4 @@ function EventCategoryDelete({ item, events, urls }) {
 }
 export { EventCategoryDelete as default };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/delete-kIqQf2Of.js
 //# sourceMappingURL=delete-kIqQf2Of.js.map
-========
-//# sourceMappingURL=delete-CUcjO_JL.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/delete-CUcjO_JL.js

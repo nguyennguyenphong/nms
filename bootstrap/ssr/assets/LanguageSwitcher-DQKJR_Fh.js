@@ -351,8 +351,4 @@ function LanguageSwitcher({ locale, options, switchUrl, label }) {
 }
 export { AppText as a, AppTitle as i, SelectField as n, SectionCard as o, FlashNotifications as r, Icon as s, LanguageSwitcher as t };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/LanguageSwitcher-DQKJR_Fh.js
 //# sourceMappingURL=LanguageSwitcher-DQKJR_Fh.js.map
-========
-//# sourceMappingURL=LanguageSwitcher-gf3Hrzpy.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/LanguageSwitcher-gf3Hrzpy.js

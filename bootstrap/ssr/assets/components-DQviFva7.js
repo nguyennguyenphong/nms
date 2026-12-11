@@ -3,31 +3,17 @@ import { router, useForm } from "@inertiajs/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
-<<<<<<<< HEAD:bootstrap/ssr/assets/components-DQviFva7.js
 import { t as StatusBadge } from "./StatusBadge-vDzaYloU.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { i as AppTooltip } from "./PageHeader-CSutCkmR.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as AppActions } from "./AppActions-CDXGF8h1.js";
 import { t as NumberField } from "./NumberField-Dm6bOQUf.js";
-========
-import { t as StatusBadge } from "./StatusBadge-Ch6hUJr1.js";
-import { i as Icon, s as SectionCard } from "./LanguageSwitcher-gf3Hrzpy.js";
-import { i as AppTooltip } from "./PageHeader-BoRCNhXb.js";
-import { jsx, jsxs } from "react/jsx-runtime";
-import { t as AppActions } from "./AppActions-BBw0gmSR.js";
-import { n as NumberField, t as TextareaField } from "./TextareaField-CxVBuQoc.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/components-JdniO3n2.js
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-<<<<<<<< HEAD:bootstrap/ssr/assets/components-DQviFva7.js
 import { t as StatCard } from "./StatCard-DMjoogkm.js";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
-========
-import { t as StatCard } from "./StatCard-CFNCUmdX.js";
-import { t as DataTable } from "./DataTable-CuMtBKSY.js";
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/components-JdniO3n2.js
 // resources/js/features/admin/dharma-voice-category/utils/categoryFormData.ts
 function getCategoryFormData(item) {
 	return {
@@ -574,8 +560,4 @@ function DharmaVoiceCategoryTable({ categories, filters, locale, search, fetchin
 }
 export { useDharmaVoiceCategory as i, DharmaVoiceCategoryStats as n, CategoryForm as r, DharmaVoiceCategoryTable as t };
 
-<<<<<<<< HEAD:bootstrap/ssr/assets/components-DQviFva7.js
 //# sourceMappingURL=components-DQviFva7.js.map
-========
-//# sourceMappingURL=components-JdniO3n2.js.map
->>>>>>>> 15-enhance-donation-fund-module:bootstrap/ssr/assets/components-JdniO3n2.js
