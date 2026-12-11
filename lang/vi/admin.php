@@ -26,4 +26,5 @@ return [
     'templeScriptureCategory' => require __DIR__.'/pages/templeScriptureCategory.php',
     'donationFund' => require __DIR__.'/pages/donationFund.php',
     'donation' => require __DIR__.'/pages/donation.php',
+    'charityActivity' => require __DIR__.'/pages/charityActivity.php',
 ];

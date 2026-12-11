@@ -9,33 +9,33 @@ use App\Models\Model as ModelRegistry;
 use App\Models\TempleInfo;
 use App\Models\TempleTag;
 use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityDataTableService;
+use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityMediaHelper;
+use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService;
 use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
 use App\Modules\Admin\Application\UseCases\CharityActivity\CreateCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\DeleteCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\GetAllCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\GetCharityActivityDetailUseCase;
-use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalCancelledCharityActivityUseCase;
-use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalCharityActivityUseCase;
-use App\Modules\Admin\Application\UseCases\CharityActivity\GetTotalDeletedCharityActivityUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityStatusUseCase;
 use App\Modules\Admin\Application\UseCases\CharityActivity\UpdateCharityActivityUseCase;
 use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
+use App\Modules\Admin\Domain\Enums\CharityActivityType;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
 use App\Modules\Admin\Presentation\ViewModels\CharityActivity\CharityActivityViewModel;
-use App\Support\MediaStorage;
 use Carbon\Carbon;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
- * Class CharityActivityController
- *
  * Controller handling web operations for Charity Activity management.
  */
 class CharityActivityController extends Controller
@@ -47,239 +47,150 @@ class CharityActivityController extends Controller
         private readonly UpdateCharityActivityUseCase $updateUseCase,
         private readonly UpdateCharityActivityStatusUseCase $updateStatusUseCase,
         private readonly DeleteCharityActivityUseCase $deleteUseCase,
-        private readonly GetTotalCharityActivityUseCase $getTotalUseCase,
-        private readonly GetTotalDeletedCharityActivityUseCase $getTotalDeletedUseCase,
-        private readonly GetTotalCancelledCharityActivityUseCase $getTotalCancelledUseCase,
         private readonly DynamicPdfExportService $dynamicPdfExportService,
+        private readonly CharityActivityService $service,
         private readonly CharityActivityDataTableService $dataTableService,
+        private readonly CharityActivityMediaHelper $mediaHelper,
     ) {}
 
-    /**
-     * Display a paginated list of charity activities with metric counters.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'status' => $request->query('status'),
-            'fund_id' => $request->query('fund_id'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => (int) $request->query('per_page', 10),
-        ];
-
+        $filters = $this->dataTableService->resolveFilters($request);
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($entity) => CharityActivityViewModel::fromEntity($entity));
+        $activities = $paginator->through(fn ($entity) => CharityActivityViewModel::fromEntity($entity));
+        $stats = $this->service->getStats();
 
-        $totalActivities = $this->getTotalUseCase->execute();
-        $totalDeletedData = $this->getTotalDeletedUseCase->execute();
-        $totalHiddenData = $this->getTotalCancelledUseCase->execute();
-        $currentTime = Carbon::now()->format('d-m-Y H:i');
-
-        return view('pages.admin.charity-activity.index', [
-            'charityActivities' => $paginator,
-            'totalActivities' => $totalActivities,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHiddenData' => $totalHiddenData,
-            'currentTime' => $currentTime,
+        return Inertia::render('admin/charity-activity/index', [
+            'activities' => $activities,
+            'totalActivities' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeleted' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.charity-activity.index'),
+                'create' => route('admin.charity-activity.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the create form.
-     */
-    public function create()
+    public function create(): Response
     {
-        $donationFunds = $this->getFundSelectOptions();
-        $tagsOptions = $this->getTagSelectOptions();
-
-        return view('pages.admin.charity-activity.create', [
-            'donationFunds' => $donationFunds,
-            'tagsOptions' => $tagsOptions,
+        return Inertia::render('admin/charity-activity/create', [
+            'funds' => $this->getFundSelectOptions(),
+            'activityTypes' => CharityActivityType::toSelectOptions(),
+            'activityStatuses' => CharityActivityStatus::toSelectOptions(),
+            'availableTags' => $this->getAvailableTags(),
+            'urls' => [
+                'index' => route('admin.charity-activity.index'),
+                'store' => route('admin.charity-activity.store'),
+            ],
         ]);
     }
 
-    /**
-     * Store a newly created charity activity and redirect to the edit screen.
-     */
     public function store(CharityActivityRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $this->mediaHelper->prepareStorePayload($request);
 
-        if ($request->hasFile('thumbnail')) {
-            $path = MediaStorage::store($request->file('thumbnail'), 'charity-activities');
-            $data['thumbnail'] = 'storage/'.$path;
-        } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
-            unset($data['thumbnail']);
+        try {
+            $activity = $this->createUseCase->execute($data);
+
+            return redirect()
+                ->route('admin.charity-activity.detail', $activity->getId())
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.created'),
+                ]);
+        } catch (BusinessException $e) {
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logError('Failed to store charity activity', $e);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
-
-        if ($request->hasFile('banner')) {
-            $path = MediaStorage::store($request->file('banner'), 'charity-activities');
-            $data['banner'] = 'storage/'.$path;
-        } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
-            unset($data['banner']);
-        }
-
-        $activity = $this->createUseCase->execute($data);
-
-        return redirect()
-            ->route('admin.charity-activity.detail', ['id' => $activity->getId()])
-            ->with('toast', [
-                'type' => 'success',
-                'message' => 'Tạo hoạt động thiện nguyện thành công.',
-            ]);
     }
 
-    /**
-     * Show the detail form for the specified charity activity.
-     */
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = CharityActivityViewModel::fromEntity($entity);
-            $donationFunds = $this->getFundSelectOptions($entity->getFundId());
-            $tagsOptions = $this->getTagSelectOptions();
 
-            return view('pages.admin.charity-activity.show', [
-                'charityActivity' => $viewModel,
-                'item' => $viewModel,
-                'donationFunds' => $donationFunds,
-                'tagsOptions' => $tagsOptions,
+            return Inertia::render('admin/charity-activity/show', [
+                'item' => CharityActivityViewModel::fromEntity($entity),
+                'funds' => $this->getFundSelectOptions($entity->getFundId()),
+                'activityTypes' => CharityActivityType::toSelectOptions(),
+                'activityStatuses' => CharityActivityStatus::toSelectOptions(),
+                'availableTags' => $this->getAvailableTags(),
+                'urls' => [
+                    'index' => route('admin.charity-activity.index'),
+                    'update' => route('admin.charity-activity.update', $id),
+                    'deleteConfirmation' => route('admin.charity-activity.confirmDelete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.charity-activity.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to load charity activity detail', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Compatibility alias for detail view.
-     */
-    public function edit(int $id): View|RedirectResponse
+    public function edit(int $id): Response|RedirectResponse
     {
         return $this->detail($id);
     }
 
-    /**
-     * Update the specified charity activity with optimistic locking.
-     */
     public function update(CharityActivityRequest $request, int $id): RedirectResponse
     {
-        $data = $request->validated();
-
         $existing = null;
         try {
             $existing = $this->getDetailUseCase->execute($id);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Handled downstream by updateUseCase if not found
         }
 
-        // Handle thumbnail comparison: if same image, keep original; if different, save new
-        if ($request->hasFile('thumbnail')) {
-            $uploadedThumb = $request->file('thumbnail');
-            $existingThumb = $existing?->getThumbnail();
-            $isSameImage = false;
-
-            if (! empty($existingThumb)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingThumb), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedThumb->getRealPath()) === md5_file($diskPath)) {
-                    $isSameImage = true;
-                }
-            }
-
-            if ($isSameImage) {
-                $data['thumbnail'] = $existingThumb;
-            } else {
-                $path = MediaStorage::store($uploadedThumb, 'charity-activities');
-                $data['thumbnail'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_thumbnail'] ?? false) {
-            $data['thumbnail'] = null;
-        } else {
-            if ($existing?->getThumbnail()) {
-                $data['thumbnail'] = $existing->getThumbnail();
-            } else {
-                unset($data['thumbnail']);
-            }
-        }
-
-        // Handle banner comparison: if same image, keep original; if different, save new
-        if ($request->hasFile('banner')) {
-            $uploadedBanner = $request->file('banner');
-            $existingBanner = $existing?->getBanner();
-            $isSameBanner = false;
-
-            if (! empty($existingBanner)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingBanner), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedBanner->getRealPath()) === md5_file($diskPath)) {
-                    $isSameBanner = true;
-                }
-            }
-
-            if ($isSameBanner) {
-                $data['banner'] = $existingBanner;
-            } else {
-                $path = MediaStorage::store($uploadedBanner, 'charity-activities');
-                $data['banner'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_banner'] ?? false) {
-            $data['banner'] = null;
-        } else {
-            if ($existing?->getBanner()) {
-                $data['banner'] = $existing->getBanner();
-            } else {
-                unset($data['banner']);
-            }
-        }
+        $data = $this->mediaHelper->prepareUpdatePayload(
+            $request,
+            $existing?->getThumbnail(),
+            $existing?->getBanner(),
+        );
 
         try {
             $result = $this->updateUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
-                    ->route('admin.charity-activity.detail', ['id' => $id])
-                    ->with('toast', [
+            return $result->isDirty
+                ? redirect()
+                    ->route('admin.charity-activity.detail', $id)
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.charity-activity.detail', $id)
+                    ->with([
                         'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
-            }
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException $e) {
+            return $this->redirectBackWithError($e->getMessage());
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to update charity activity', $e, ['id' => $id]);
 
-            return redirect()
-                ->route('admin.charity-activity.detail', ['id' => $id])
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật hoạt động thiện nguyện thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.charity-activity.index')
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-                ]);
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Update charity activity status via modal with optimistic locking.
-     */
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $request->validate([
@@ -289,52 +200,52 @@ class CharityActivityController extends Controller
 
         try {
             $version = $request->filled('version') ? (int) $request->input('version') : null;
-            $this->updateStatusUseCase->execute($id, $request->input('status'), null, $version);
+            $actorId = $request->user()?->getAuthIdentifier();
+            $this->updateStatusUseCase->execute(
+                $id,
+                (string) $request->input('status'),
+                $actorId !== null ? (int) $actorId : null,
+                $version
+            );
 
             return redirect()
                 ->back()
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Cập nhật trạng thái hoạt động thiện nguyện thành công.',
+                    'message' => trans('admin.messages.updated'),
                 ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.charity-activity.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-            ]);
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to update charity activity status', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Show the delete confirmation page.
-     */
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = CharityActivityViewModel::fromEntity($entity);
 
-            return view('pages.admin.charity-activity.delete', [
-                'charityActivity' => $viewModel,
+            return Inertia::render('admin/charity-activity/delete', [
+                'item' => CharityActivityViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.charity-activity.index'),
+                    'delete' => route('admin.charity-activity.delete', $id),
+                ],
             ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.charity-activity.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to load delete confirmation for charity activity', $e, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Soft delete the specified charity activity.
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
@@ -342,24 +253,20 @@ class CharityActivityController extends Controller
 
             return redirect()
                 ->route('admin.charity-activity.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa hoạt động thiện nguyện thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.charity-activity.index')
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to delete charity activity', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Export the specified charity activity to PDF.
-     */
-    public function exportPdf(int $id)
+    public function exportPdf(int $id): mixed
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -378,22 +285,23 @@ class CharityActivityController extends Controller
                 fallbackView: 'pages.admin.charity-activity.pdf',
                 filename: $filename
             );
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.charity-activity.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy hoạt động thiện nguyện hoặc hoạt động đã bị xóa.',
-            ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $e) {
+            $this->logError('Failed to export charity activity PDF', $e, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    /**
-     * Redirect to the export template editor for Charity Activities.
-     */
     public function editTemplate(): RedirectResponse
     {
+        if (! Schema::hasColumn('export_templates', 'model_id')) {
+            return redirect()->route('admin.template-export.list');
+        }
+
         $model = ModelRegistry::query()
-            ->where('id', 'charity_activities')
-            ->orWhere('table_name', 'charity_activities')
+            ->where('table_name', 'charity_activities')
             ->first();
 
         if ($model) {
@@ -406,22 +314,24 @@ class CharityActivityController extends Controller
                 return redirect()->route('admin.template-export.show', $template->id);
             }
 
-            return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with('toast', [
-                'type' => 'info',
-                'message' => 'Vui lòng chọn hoặc khởi tạo mẫu template xuất file cho '.($model->display_name ?? 'Hoạt động thiện nguyện').'.',
-            ]);
+            return redirect()
+                ->route('admin.template-export.list', ['model_id' => $model->id])
+                ->with([
+                    'type' => 'info',
+                    'message' => trans('admin.messages.selectExportTemplate'),
+                ]);
         }
 
         return redirect()->route('admin.template-export.list');
     }
 
     /**
-     * Retrieve active donation fund select options.
+     * @return list<array{value: string, label: string}>
      */
     private function getFundSelectOptions(?int $currentFundId = null): array
     {
-        $funds = DonationFund::query()
-            ->where(function ($query) use ($currentFundId) {
+        return DonationFund::query()
+            ->where(function ($query) use ($currentFundId): void {
                 $query->where('is_active', true);
                 if ($currentFundId !== null) {
                     $query->orWhere('id', $currentFundId);
@@ -429,32 +339,62 @@ class CharityActivityController extends Controller
             })
             ->orderBy('display_order', 'asc')
             ->orderBy('id', 'desc')
-            ->get();
-
-        $options = [];
-        foreach ($funds as $fund) {
-            $isInactive = ! $fund->is_active;
-            $options[] = [
-                'label' => $fund->fund_name.($isInactive ? ' (Đang ẩn)' : ''),
-                'value' => $fund->id,
-            ];
-        }
-
-        return $options;
+            ->get(['id', 'fund_name', 'is_active'])
+            ->map(static fn (DonationFund $fund): array => [
+                'value' => (string) $fund->id,
+                'label' => $fund->fund_name.(! $fund->is_active ? ' (Đang ẩn)' : ''),
+            ])
+            ->values()
+            ->all();
     }
 
     /**
-     * Retrieve available tag select options.
+     * @return list<array{id: int, name: string, slug: string}>
      */
-    private function getTagSelectOptions(): array
+    private function getAvailableTags(): array
     {
         return TempleTag::query()
             ->orderBy('name', 'asc')
-            ->get(['id', 'name'])
-            ->map(fn ($tag) => [
-                'label' => $tag->name,
-                'value' => (string) $tag->id,
+            ->get(['id', 'name', 'slug'])
+            ->map(static fn (TempleTag $tag): array => [
+                'id' => (int) $tag->id,
+                'name' => (string) $tag->name,
+                'slug' => (string) $tag->slug,
             ])
+            ->values()
             ->all();
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.charity-activity.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

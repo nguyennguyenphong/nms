@@ -351,6 +351,7 @@ export interface AdminTranslations {
             charityActivitiesTitle: string;
             charityActivitiesList: string;
             charityActivitiesCreate: string;
+            showCharityActivityTitle: string;
             mediaNews: string;
             newsTitle: string;
             newsList: string;
@@ -562,6 +563,12 @@ export interface AdminTranslations {
         donationCreateDescription: string;
         donationDeleteTitle: string;
         donationDeleteDescription: string;
+        charityActivityTitle: string;
+        charityActivityDescription: string;
+        charityActivityCreateTitle: string;
+        charityActivityCreateDescription: string;
+        deleteCharityActivityTitle: string;
+        deleteCharityActivityDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -586,6 +593,8 @@ export interface AdminTranslations {
             createDonationFund: string;
             donations: string;
             createDonation: string;
+            charityActivity: string;
+            createCharityActivity: string;
         };
     };
     stats: {
@@ -1214,6 +1223,36 @@ export interface AdminTranslations {
         receiptUrl: string;
         receiptUrlPlaceholder: string;
         confirmedAt: string;
+    };
+    charityActivity: {
+        index: string;
+        title: string;
+        titlePlaceholder: string;
+        slug: string;
+        slugPlaceholder: string;
+        type: string;
+        typePlaceholder: string;
+        fund: string;
+        fundPlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        content: string;
+        address: string;
+        addressPlaceholder: string;
+        startDate: string;
+        endDate: string;
+        targetAmount: string;
+        targetAmountPlaceholder: string;
+        raisedAmount: string;
+        status: string;
+        statusPlaceholder: string;
+        tags: string;
+        tagsPlaceholder: string;
+        tagsHelpText: string;
+        thumbnail: string;
+        thumbnailHelpText: string;
+        banner: string;
+        bannerHelpText: string;
         createdAt: string;
         createdBy: string;
         updatedAt: string;
@@ -1266,5 +1305,22 @@ export interface AdminTranslations {
             in_kind: string;
             other: string;
         };
+        emptyTitle: string;
+        totalActivities: string;
+        activeCount: string;
+        hiddenCount: string;
+        sectionInformationTitle: string;
+        sectionInformationDescription: string;
+        sectionScheduleTitle: string;
+        sectionScheduleDescription: string;
+        sectionMediaTitle: string;
+        sectionMediaDescription: string;
+        sectionConfigurationTitle: string;
+        sectionConfigurationDescription: string;
+        sectionSeoTitle: string;
+        sectionSeoDescription: string;
+        deleteConfirmLabel: string;
+        statuses: Record<string, string>;
+        types: Record<string, string>;
     };
 }

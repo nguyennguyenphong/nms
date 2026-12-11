@@ -70,6 +70,12 @@ return [
     'donationCreateDescription' => 'Enter donor information, receiving fund, amount, payment method, and dedication note.',
     'donationDeleteTitle' => 'Delete Donation ":name"',
     'donationDeleteDescription' => 'Are you sure you want to delete the donation from ":name"? The record will be soft-deleted and fund balances will recalculate automatically.',
+    'charityActivityTitle' => 'Charity Activity Management',
+    'charityActivityDescription' => 'Manage all charity activities on the system, including creating, updating, tracking fundraising progress, and controlling program content. Support linking donation funds, categorizing topics, managing schedules, locations, media, and display statuses to ensure centralized, transparent, and consistent information across the website.',
+    'charityActivityCreateTitle' => 'Create Charity Activity',
+    'charityActivityCreateDescription' => 'Fill out the form below to create a new charity activity for the temple. Provide all necessary details including activity title, topic, donation fund, description, detailed content, schedule, location, and fundraising target so the program is well-organized and transparent.',
+    'deleteCharityActivityTitle' => 'Delete Charity Activity',
+    'deleteCharityActivityDescription' => 'Deleting a charity activity that is no longer needed helps maintain clean, accurate data and simplifies management. Before proceeding, please review and confirm the details for ":name" to avoid accidental deletion. With soft delete, the activity is marked as deleted and can be restored based on granted permissions.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -95,5 +101,7 @@ return [
         'createDonationFund' => 'Create Donation Fund',
         'donations' => 'Donations',
         'createDonation' => 'Record Donation',
+        'charityActivity' => 'Charity Activities',
+        'createCharityActivity' => 'Create Charity Activity',
     ],
 ];

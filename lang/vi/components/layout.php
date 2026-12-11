@@ -58,6 +58,7 @@ return [
         'charityActivitiesTitle' => 'Thiện nguyện',
         'charityActivitiesList' => 'Danh sách hoạt động',
         'charityActivitiesCreate' => 'Tạo hoạt động',
+        'showCharityActivityTitle' => 'Hoạt động: :name',
         'mediaNews' => 'Tin tức & Truyền thông',
         'newsTitle' => 'Tin tức tự viện',
         'newsList' => 'Danh sách tin tức',

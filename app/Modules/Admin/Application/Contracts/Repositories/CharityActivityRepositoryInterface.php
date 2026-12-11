@@ -58,6 +58,13 @@ interface CharityActivityRepositoryInterface
     public function getTotalHiddenData(): int;
 
     /**
+     * Get aggregated statistics for charity activities.
+     *
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array;
+
+    /**
      * Update the charity activity status with optimistic concurrency control.
      */
     public function quickStatusUpdate(int $id, string $status, ?int $userId, ?int $expectedVersion = null): CharityActivityEntity;

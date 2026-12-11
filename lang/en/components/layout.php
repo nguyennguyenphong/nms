@@ -58,6 +58,7 @@ return [
         'charityActivitiesTitle' => 'Charity Activities',
         'charityActivitiesList' => 'Activity List',
         'charityActivitiesCreate' => 'Create Activity',
+        'showCharityActivityTitle' => 'Charity Activity: :name',
         'mediaNews' => 'News & Media',
         'newsTitle' => 'Temple News',
         'newsList' => 'News List',

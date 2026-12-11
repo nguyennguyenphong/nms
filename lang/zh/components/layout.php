@@ -58,6 +58,7 @@ return [
         'charityActivitiesTitle' => '慈善活动',
         'charityActivitiesList' => '慈善活动列表',
         'charityActivitiesCreate' => '创建慈善活动',
+        'showCharityActivityTitle' => '慈善活动: :name',
         'mediaNews' => '新闻与媒体',
         'newsTitle' => '寺院新闻',
         'newsList' => '新闻列表',
