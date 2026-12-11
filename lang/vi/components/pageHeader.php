@@ -82,6 +82,12 @@ return [
     'templeNewsCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một bản tin mới cho chùa. Cung cấp các chi tiết cần thiết, bao gồm danh mục, tiêu đề, tóm tắt, nội dung, thời gian xuất bản, hình ảnh và các cấu hình liên quan khác để đảm bảo bài viết được tổ chức đúng cách và dễ dàng tiếp cận với Phật tử.',
     'deleteNewsTitle' => 'Xóa tin tức',
     'deleteNewsDescription' => 'Xóa một bản tin không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin bản tin ":name" để tránh xóa nhầm. Đối với cơ chế xóa mềm, bản tin sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
+    'templeGalleryCategoryTitle' => 'Danh mục thư viện ảnh',
+    'templeGalleryCategoryDescription' => 'Quản lý danh mục thư viện ảnh cho chùa, hỗ trợ cấu trúc phân cấp tối đa 3 cấp, ảnh bìa và thứ tự hiển thị, giúp tổ chức bộ sưu tập hình ảnh khoa học và nhất quán.',
+    'templeGalleryCategoryCreateTitle' => 'Tạo danh mục thư viện ảnh',
+    'templeGalleryCategoryCreateDescription' => 'Điền vào biểu mẫu bên dưới để tạo một danh mục thư viện ảnh mới cho chùa. Chọn danh mục cha (nếu có), nhập tên, slug, ảnh bìa và thứ tự hiển thị để tổ chức bộ sưu tập hợp lý.',
+    'templeGalleryCategoryDeleteTitle' => 'Xóa danh mục thư viện ảnh',
+    'templeGalleryCategoryDeleteDescription' => 'Bạn có chắc chắn muốn xóa danh mục thư viện ảnh ":name"? Các danh mục con trực thuộc sẽ được chuyển thành danh mục gốc. Vui lòng kiểm tra thông tin liên quan trước khi xác nhận.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -110,5 +116,7 @@ return [
         'createDonation' => 'Ghi nhận công đức',
         'charityActivity' => 'Hoạt động thiện nguyện',
         'createCharityActivity' => 'Tạo hoạt động thiện nguyện',
+        'galleryCategories' => 'Danh mục thư viện ảnh',
+        'createGalleryCategory' => 'Tạo danh mục thư viện ảnh',
     ],
 ];

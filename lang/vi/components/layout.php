@@ -69,6 +69,8 @@ return [
         'showNewsCategoryTitle' => 'Danh mục tin tức: :name',
         'mediaTitle' => 'Thư viện ảnh',
         'galleryCategories' => 'Danh mục bộ sưu tập',
+        'createGalleryCategories' => 'Tạo danh mục thư viện ảnh',
+        'showGalleryCategoryTitle' => 'Danh mục thư viện ảnh: :name',
         'galleryList' => 'Danh sách bộ sưu tập',
         'galleryCreate' => 'Tạo bộ sưu tập',
         'notificationsTitle' => 'Thông báo',

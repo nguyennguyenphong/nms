@@ -43,6 +43,8 @@ return [
     'dharmaVoiceConfigDescription' => 'Configure publication status, duration, and featured settings for the dharma voice.',
     'templeScriptureCategoryFormTitle' => 'Scripture Category Form',
     'templeScriptureCategoryFormDescription' => 'Create or edit a scripture category for the temple. Fill in the required fields and submit the form to save the category.',
+    'templeGalleryCategoryFormTitle' => 'Gallery Category Form',
+    'templeGalleryCategoryFormDescription' => 'Create or edit a gallery category for the temple, supporting up to 3 hierarchy levels and a cover image.',
     'configurationTempleEvent' => 'Event Configuration',
     'configurationTempleEventDescription' => 'Configure the event settings, including approval requirements, registration settings, visibility, and other options to ensure the event is properly managed and accessible to the intended audience.',
     'contactTempleEvent' => 'Event Contact Information',

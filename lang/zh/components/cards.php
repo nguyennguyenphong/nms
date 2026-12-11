@@ -43,6 +43,8 @@ return [
     'dharmaVoiceConfigDescription' => '设置法音的发布状态、时长和精选选项。',
     'templeScriptureCategoryFormTitle' => '经典分类表单',
     'templeScriptureCategoryFormDescription' => '为寺院创建或编辑经典分类。请填写必填字段并提交表单以保存分类。',
+    'templeGalleryCategoryFormTitle' => '图库分类表单',
+    'templeGalleryCategoryFormDescription' => '为寺院创建或编辑图库分类，支持最多3级分类与封面图片。',
     'configurationTempleEvent' => '活动配置',
     'configurationTempleEventDescription' => '配置活动设置，包括审批要求、注册设置、可见性以及其他选项，以确保活动得到妥善管理并可供目标受众访问。',
     'contactTempleEvent' => '活动联系信息',

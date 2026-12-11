@@ -82,6 +82,12 @@ return [
     'templeNewsCreateDescription' => '填写以下表格以为寺庙创建新的新闻文章。提供必要的详细信息，包括分类、标题、摘要、正文、发布时间、图片及相关配置，以确保文章得到妥善组织并方便信众阅读。',
     'deleteNewsTitle' => '删除新闻',
     'deleteNewsDescription' => '从系统中删除不再需要的新闻有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选新闻":name"的信息，以避免意外删除。对于软删除机制，该新闻将被标记为已删除，并可以根据授予的权限进行恢复。',
+    'templeGalleryCategoryTitle' => '图库分类',
+    'templeGalleryCategoryDescription' => '管理寺院的图库分类，支持最多3级层级结构、封面图片及显示顺序，帮助有序组织相册内容。',
+    'templeGalleryCategoryCreateTitle' => '创建图库分类',
+    'templeGalleryCategoryCreateDescription' => '填写以下表单以为寺院创建新的图库分类。选择父级分类（如适用），并填写名称、别名、封面图片和显示顺序。',
+    'templeGalleryCategoryDeleteTitle' => '删除图库分类',
+    'templeGalleryCategoryDeleteDescription' => '您确定要删除图库分类":name"吗？直属子分类将转为根分类。请在确认前检查相关信息。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -109,5 +115,7 @@ return [
         'createDonation' => '登记功德',
         'charityActivity' => '慈善活动',
         'createCharityActivity' => '创建慈善活动',
+        'galleryCategories' => '图库分类',
+        'createGalleryCategory' => '创建图库分类',
     ],
 ];
