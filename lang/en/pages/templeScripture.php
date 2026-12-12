@@ -45,7 +45,7 @@ return [
     'noRecordsFound' => 'No scriptures found',
     'emptyDescription' => 'There are no scriptures available. Create a new scripture to get started.',
     'search' => 'Search scriptures',
-    'placeholderSearch' => 'Search by title, author, translator, category, or slug...',
+    'placeholderSearch' => 'Search by title, author, translator, category, or slug',
     'perPage' => 'Records per page',
     'countLabel' => 'scriptures',
 

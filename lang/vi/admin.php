@@ -24,6 +24,7 @@ return [
     'templeNotificationCategory' => require __DIR__.'/pages/templeNotificationCategory.php',
     'dharmaVoice' => require __DIR__.'/pages/dharmaVoice.php',
     'templeScriptureCategory' => require __DIR__.'/pages/templeScriptureCategory.php',
+    'templeScripture' => require __DIR__.'/pages/templeScripture.php',
     'donationFund' => require __DIR__.'/pages/donationFund.php',
     'donation' => require __DIR__.'/pages/donation.php',
     'charityActivity' => require __DIR__.'/pages/charityActivity.php',

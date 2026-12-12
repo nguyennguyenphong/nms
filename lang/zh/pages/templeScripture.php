@@ -45,7 +45,7 @@ return [
     'noRecordsFound' => '未找到经典记录',
     'emptyDescription' => '当前没有经典记录，请新增经典以开始。',
     'search' => '搜索经典',
-    'placeholderSearch' => '按名称、作者、译者、分类或别名搜索...',
+    'placeholderSearch' => '按名称、作者、译者、分类或别名搜索',
     'perPage' => '每页记录数',
     'countLabel' => '部经典',
 

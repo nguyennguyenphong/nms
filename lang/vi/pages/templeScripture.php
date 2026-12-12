@@ -45,7 +45,7 @@ return [
     'noRecordsFound' => 'Không tìm thấy kinh sách nào',
     'emptyDescription' => 'Hiện chưa có kinh sách nào. Vui lòng thêm kinh sách mới để bắt đầu.',
     'search' => 'Tìm kiếm kinh sách',
-    'placeholderSearch' => 'Tìm theo tên, tác giả, dịch giả, danh mục hoặc slug...',
+    'placeholderSearch' => 'Tìm theo tên, tác giả, dịch giả, danh mục hoặc slug',
     'perPage' => 'Số bản ghi trên mỗi trang',
     'countLabel' => 'kinh sách',
 

@@ -11,6 +11,7 @@ import TextareaField from '@/shared/ui/forms/TextareaField';
 import TextField from '@/shared/ui/forms/TextField';
 import TinyMCEEditor from '@/shared/ui/forms/TinyMCEEditor';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import SelectField from '@/shared/ui/forms/SelectField';
 
 interface RetreatInformationSectionProps {
     value: RetreatFormData;
@@ -56,7 +57,7 @@ export default function RetreatInformationSection({
                     </Grid.Col>
 
                     <Grid.Col span={{ base: 12, md: 4 }}>
-                        <AppCombobox
+                        <SelectField
                             required
                             label={t('input.labels.retreatStatus')}
                             placeholder={t('input.placeholders.retreatStatus')}
@@ -109,6 +110,10 @@ export default function RetreatInformationSection({
                             value={value.content}
                             error={errors.content}
                             onChange={(html) => onChange('content', html)}
+                            placeholder={t('input.placeholders.content')}
+                            toolbar="full"
+                            minHeight={450}
+                            uploadContext="temple-retreats"
                         />
                     </Grid.Col>
                 </Grid>

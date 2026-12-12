@@ -162,6 +162,10 @@ export default function DharmaVoiceInfoSection({
                                     form.clearErrors('content');
                                 }
                             }}
+                            placeholder={t('input.placeholders.content')}
+                            toolbar="full"
+                            minHeight={450}
+                            uploadContext="temple-retreats"
                         />
                     </Grid.Col>
                 </Grid>
