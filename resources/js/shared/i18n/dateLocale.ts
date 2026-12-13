@@ -23,8 +23,8 @@ const DATE_LOCALE_CONFIGS: Record<SupportedLocale, DateLocaleConfig> = {
         appLocale: 'vi',
         dayjsLocale: 'vi',
         firstDayOfWeek: 1, // Thứ 2
-        dateFormat: 'DD/MM/YYYY',
-        dateTimeFormat: 'DD/MM/YYYY HH:mm',
+        dateFormat: 'DD-MM-YYYY',
+        dateTimeFormat: 'DD-MM-YYYY HH:mm',
         timePlaceholder: 'Chọn giờ',
     },
     zh: {
@@ -39,8 +39,8 @@ const DATE_LOCALE_CONFIGS: Record<SupportedLocale, DateLocaleConfig> = {
         appLocale: 'en',
         dayjsLocale: 'en',
         firstDayOfWeek: 0, // Sunday
-        dateFormat: 'MM/DD/YYYY',
-        dateTimeFormat: 'MM/DD/YYYY hh:mm A',
+        dateFormat: 'MM-DD-YYYY',
+        dateTimeFormat: 'MM-DD-YYYY hh:mm A',
         timePlaceholder: 'Select time',
     },
 };

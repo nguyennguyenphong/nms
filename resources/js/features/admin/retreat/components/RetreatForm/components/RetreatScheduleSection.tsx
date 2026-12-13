@@ -39,7 +39,7 @@ export default function RetreatScheduleSection({
                             error={errors?.start_time}
                             onChange={(nextValue) => onChange('start_time', nextValue ?? '')}
                             dateTimePickerProps={{
-                                valueFormat: 'YYYY-MM-DD HH:mm:ss',
+                                valueFormat: 'DD-MM-YYYY HH:mm:ss',
                                 timePickerProps: {
                                     format: '24h',
                                     withSeconds: true,
@@ -59,7 +59,7 @@ export default function RetreatScheduleSection({
                             error={errors?.end_time}
                             onChange={(nextValue) => onChange('end_time', nextValue ?? '')}
                             dateTimePickerProps={{
-                                valueFormat: 'YYYY-MM-DD HH:mm:ss',
+                                valueFormat: 'DD-MM-YYYY HH:mm:ss',
                                 timePickerProps: {
                                     format: '24h',
                                     withSeconds: true,

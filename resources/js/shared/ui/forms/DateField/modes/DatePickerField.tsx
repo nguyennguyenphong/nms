@@ -7,7 +7,7 @@
     required
     clearable
     datePickerProps={{
-        valueFormat: 'DD/MM/YYYY',
+        valueFormat: 'DD-MM-YYYY',
         minDate: '2026-01-01',
         maxDate: '2027-12-31',
         dropdownType: 'popover',

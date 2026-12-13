@@ -38,8 +38,8 @@ export default function NewsInformationSection({
                         <AppCombobox
                             required
                             autoFocus
-                            label={t('input.labels.newsCategory')}
-                            placeholder={t('input.placeholders.newsCategory')}
+                            label={t('input.labels.templeNewsCategoryName')}
+                            placeholder={t('input.placeholders.templeNewsCategoryName')}
                             data={categories.map((category) => ({
                                 value: String(category.id),
                                 label: category.news_category_name,
@@ -55,8 +55,8 @@ export default function NewsInformationSection({
 
                     <Grid.Col span={12}>
                         <TextField
-                            label={t('input.labels.newsTitle')}
-                            placeholder={t('input.placeholders.newsTitle')}
+                            label={t('input.labels.templeNewsTitle')}
+                            placeholder={t('input.placeholders.templeNewsTitle')}
                             required
                             maxLength={500}
                             value={value.title}
@@ -90,9 +90,9 @@ export default function NewsInformationSection({
 
                     <Grid.Col span={12}>
                         <TextareaField
-                            label={t('input.labels.newsSummary')}
+                            label={t('input.labels.description')}
                             required
-                            placeholder={t('input.placeholders.newsSummary')}
+                            placeholder={t('input.placeholders.description')}
                             maxLength={2000}
                             value={value.summary}
                             error={errors.summary}
