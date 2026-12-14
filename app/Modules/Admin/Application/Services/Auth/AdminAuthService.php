@@ -31,6 +31,14 @@ class AdminAuthService extends BaseService
             ]);
         }
 
+        // Reset expired lockout counter so user gets a fresh set of attempts
+        if ($user->locked_until && $user->locked_until->isPast()) {
+            $user->update([
+                'login_attempts' => 0,
+                'locked_until' => null,
+            ]);
+        }
+
         // Check if user is locked
         if ($user->locked_until && $user->locked_until->isFuture()) {
             $diff = $user->locked_until->diffInMinutes(now());
@@ -71,9 +79,6 @@ class AdminAuthService extends BaseService
             ]);
         }
 
-        // Regenerate session first to prevent session/cookie synchronization issues
-        request()->session()->regenerate();
-
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([
@@ -81,8 +86,11 @@ class AdminAuthService extends BaseService
             ]);
         }
 
-        // Initialize admin activity session for auto-logout timer
-        session(['admin_last_activity' => time()]);
+        // Regenerate session after login to prevent session fixation
+        request()->session()->regenerate();
+
+        // Initialize admin activity session for auto-logout timer (matches AdminMiddleware)
+        session(['admin_last_activity_time' => time()]);
 
         // Reset login attempts
         $user->update([

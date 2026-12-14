@@ -17,12 +17,12 @@ class EnsurePermission
      */
     public function handle(Request $request, Closure $next, string $permission): Response
     {
-        if (! Auth::check()) {
+        /** @var User|null $user */
+        $user = Auth::guard('admin')->user() ?? Auth::user();
+
+        if (! $user) {
             abort(401);
         }
-
-        /** @var User $user */
-        $user = Auth::user();
 
         if (! $user->canDo($permission)) {
             abort(403);

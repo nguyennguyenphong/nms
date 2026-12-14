@@ -34,6 +34,10 @@ class DynamicPdfExportService
 
                 $htmlWithCss = $css.$template->html_content;
 
+                if (preg_match('/@php\b|<\?php|<\?=/i', $htmlWithCss) === 1) {
+                    throw new \RuntimeException('Unsafe PHP/Blade directive detected in export template.');
+                }
+
                 $renderedHtml = Blade::render($htmlWithCss, $data);
                 $renderedHtml = $this->ensureUtf8AndFontSupport($renderedHtml);
 

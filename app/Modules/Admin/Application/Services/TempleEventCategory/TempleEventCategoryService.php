@@ -141,11 +141,10 @@ class TempleEventCategoryService extends BaseService
         return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
-            // Cascade soft delete to associated events
+            // Bulk soft delete associated events to avoid N+1 queries
             TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
-                ->get()
-                ->each(fn (TempleEvent $event): ?bool => $event->delete());
+                ->delete();
 
             $deleted = $this->repository->delete($id);
             $this->forgetCacheKeys(self::STATS_CACHE_KEY, TempleEventService::STATS_CACHE_KEY);

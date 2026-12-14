@@ -308,8 +308,11 @@ class TempleNotificationCampaignService extends BaseService
                 $sentAt,
                 &$logsCount
             ): void {
+                $logRows = [];
+                $subscriberIds = [];
+
                 foreach ($subscribers as $subscriber) {
-                    TempleNotificationLog::create([
+                    $logRows[] = [
                         'campaign_id' => $lockedCampaign->id,
                         'subscriber_id' => $subscriber->id,
                         'recipient_email' => $subscriber->email,
@@ -320,10 +323,21 @@ class TempleNotificationCampaignService extends BaseService
                         'content' => $lockedCampaign->description ?? $lockedCampaign->title,
                         'sent_at' => $sentAt,
                         'delivered_at' => $sentAt,
-                    ]);
+                        'created_at' => $sentAt,
+                        'updated_at' => $sentAt,
+                    ];
+                    $subscriberIds[] = $subscriber->id;
+                }
 
-                    $subscriber->touchLastSent();
-                    $logsCount++;
+                if ($logRows !== []) {
+                    TempleNotificationLog::query()->insert($logRows);
+                    EmailSubscriber::query()
+                        ->whereIn('id', $subscriberIds)
+                        ->update([
+                            'last_sent_at' => $sentAt,
+                            'updated_at' => $sentAt,
+                        ]);
+                    $logsCount += count($logRows);
                 }
             });
 
