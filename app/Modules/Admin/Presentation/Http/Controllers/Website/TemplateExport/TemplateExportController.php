@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TemplateExport;
 
-use App\Http\Controllers\Controller;
 use App\Models\Model;
 use App\Modules\Admin\Application\UseCases\ExportTemplate\CreateExportTemplateUseCase;
 use App\Modules\Admin\Application\UseCases\ExportTemplate\DeleteExportTemplateUseCase;
@@ -12,36 +13,22 @@ use App\Modules\Admin\Application\UseCases\ExportTemplate\UpdateExportTemplateUs
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\ExportTemplate\ExportTemplateRequest;
 use App\Modules\Admin\Presentation\ViewModels\ExportTemplate\ExportTemplateViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TemplateExportController extends Controller
 {
-    protected CreateExportTemplateUseCase $createUseCase;
-
-    protected GetAllExportTemplateUseCase $getAllUseCase;
-
-    protected GetExportTemplateDetailUseCase $getDetailUseCase;
-
-    protected UpdateExportTemplateUseCase $updateUseCase;
-
-    protected DeleteExportTemplateUseCase $deleteUseCase;
-
     public function __construct(
-        CreateExportTemplateUseCase $createUseCase,
-        GetAllExportTemplateUseCase $getAllUseCase,
-        GetExportTemplateDetailUseCase $getDetailUseCase,
-        UpdateExportTemplateUseCase $updateUseCase,
-        DeleteExportTemplateUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateExportTemplateUseCase $createUseCase,
+        protected readonly GetAllExportTemplateUseCase $getAllUseCase,
+        protected readonly GetExportTemplateDetailUseCase $getDetailUseCase,
+        protected readonly UpdateExportTemplateUseCase $updateUseCase,
+        protected readonly DeleteExportTemplateUseCase $deleteUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = $request->only(['search', 'type', 'sort_by', 'sort_dir', 'per_page']);
 
@@ -61,7 +48,7 @@ class TemplateExportController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $models = Model::active()->orderBy('id')->get();
 
@@ -81,7 +68,7 @@ class TemplateExportController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -92,7 +79,7 @@ class TemplateExportController extends Controller
                 'exportTemplate' => $viewModel,
                 'models' => $models,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.template-export.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
@@ -117,7 +104,7 @@ class TemplateExportController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật mẫu xuất bản thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.template-export.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
@@ -125,7 +112,7 @@ class TemplateExportController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -134,7 +121,7 @@ class TemplateExportController extends Controller
             return view('pages.admin.template-export.delete', [
                 'exportTemplate' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.template-export.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
@@ -151,7 +138,7 @@ class TemplateExportController extends Controller
                 'type' => 'success',
                 'message' => 'Xóa mẫu xuất bản thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.template-export.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',

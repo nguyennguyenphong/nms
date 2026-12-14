@@ -5,7 +5,7 @@
     onChange={(value) => form.setData('event_datetime', value)}
     required
     dateTimePickerProps={{
-        valueFormat: 'DD/MM/YYYY HH:mm',
+        valueFormat: 'DD-MM-YYYY HH:mm',
         timePickerProps: {
             format: '24h',
         },

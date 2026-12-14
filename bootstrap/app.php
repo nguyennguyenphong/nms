@@ -1,15 +1,15 @@
 <?php
 
-use App\Http\Middleware\AuditRequestContextMiddleware;
-use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\SessionInactivityTimeoutMiddleware;
-use App\Http\Middleware\SetLocale;
-use App\Http\Middleware\TrackPublicVisit;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
-use App\Support\Http\ErrorResponseRenderer;
+use App\Modules\Common\Infrastructure\Support\Http\ErrorResponseRenderer;
+use App\Modules\Common\Presentation\Http\Middleware\AuditRequestContextMiddleware;
+use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
+use App\Modules\Common\Presentation\Http\Middleware\SessionInactivityTimeoutMiddleware;
+use App\Modules\Common\Presentation\Http\Middleware\SetLocale;
+use App\Modules\Common\Presentation\Http\Middleware\TrackPublicVisit;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,6 +29,22 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withEvents(discover: [])
     ->withMiddleware(function (Middleware $middleware): void {
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $proxies = trim($trustedProxies) === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
+
+            $middleware->trustProxies(
+                at: $proxies,
+                headers: Request::HEADER_X_FORWARDED_FOR
+                    | Request::HEADER_X_FORWARDED_HOST
+                    | Request::HEADER_X_FORWARDED_PORT
+                    | Request::HEADER_X_FORWARDED_PROTO
+                    | Request::HEADER_X_FORWARDED_AWS_ELB,
+            );
+        }
+
         $middleware->web(append: [
             AuditRequestContextMiddleware::class,
             SetLocale::class,

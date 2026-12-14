@@ -1,28 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
-use App\Modules\Admin\Domain\Entities\DharmaVoice;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 
-interface DharmaVoiceRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<DharmaVoiceEntity>
+ */
+interface DharmaVoiceRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface, TrashCountRepositoryInterface
 {
-    /** @return DharmaVoice[] */
+    /**
+     * @return array<int, DharmaVoiceEntity>
+     */
     public function getAll(): array;
 
-    public function create(DharmaVoice $entity): DharmaVoice;
+    public function create(DharmaVoiceEntity $entity): DharmaVoiceEntity;
 
-    public function findById(int $id): DharmaVoice;
+    public function findById(int $id): DharmaVoiceEntity;
 
-    public function update(DharmaVoice $entity): DharmaVoice;
+    public function update(DharmaVoiceEntity $entity): DharmaVoiceEntity;
 
-    public function delete(int $id): bool;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array;
 
     public function getTotalVoices(): int;
-
-    public function getTotalDeletedData(): int;
 
     public function getTotalHiddenData(): int;
 }

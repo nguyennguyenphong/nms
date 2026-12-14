@@ -1,0 +1,56 @@
+import { Stack } from '@mantine/core';
+
+import CategoryForm from '@/features/admin/temple-gallery-category/components/CategoryForm';
+import type {
+    GalleryCategory,
+    GalleryCategoryUrls,
+} from '@/features/admin/temple-gallery-category/types';
+import { useTranslation } from '@/shared/i18n';
+import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+interface GalleryCategoryShowProps {
+    item: GalleryCategory;
+    parentCategories: GalleryCategory[];
+    urls: GalleryCategoryUrls & { update: string; deleteConfirmation: string };
+}
+
+export default function GalleryCategoryShow({
+    item,
+    parentCategories,
+    urls,
+}: GalleryCategoryShowProps) {
+    const { t } = useTranslation();
+
+    return (
+        <AdminLayout
+            title={t('layout.sidebar.showGalleryCategoryTitle', {
+                name: item.gallery_category_name,
+            })}
+        >
+            <Stack gap="md">
+                <PageHeader
+                    title={t('pageHeader.templeGalleryCategoryTitle', {
+                        name: item.gallery_category_name,
+                    })}
+                    description={t('pageHeader.templeGalleryCategoryDescription')}
+                    breadcrumbs={[
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.galleryCategories'),
+                            href: urls.index,
+                        },
+                        { label: item.gallery_category_name },
+                    ]}
+                />
+                <CategoryForm
+                    item={item}
+                    parentCategories={parentCategories}
+                    indexUrl={urls.index}
+                    actionUrl={urls.update}
+                    deleteUrl={urls.deleteConfirmation}
+                />
+            </Stack>
+        </AdminLayout>
+    );
+}

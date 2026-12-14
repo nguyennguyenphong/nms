@@ -1,27 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleTag;
 
 use App\Modules\Admin\Application\Services\TempleTag\TempleTagService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateTempleTagUseCase
+class CreateTempleTagUseCase extends BaseUseCase
 {
-    protected TempleTagService $service;
+    public function __construct(
+        protected TempleTagService $service,
+    ) {}
 
-    public function __construct(TempleTagService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): TempleTagEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = TempleTagEntity::create(
-            name: isset($data['name']) ? $data['name'] : null,
-            slug: isset($data['slug']) ? $data['slug'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            name: isset($data['name']) ? (string) $data['name'] : null,
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

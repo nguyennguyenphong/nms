@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleEvent;
 
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class GetTotalHiddenEventsUseCase
+class GetTotalHiddenEventsUseCase extends BaseUseCase
 {
     public function __construct(private readonly TempleEventService $service) {}
 

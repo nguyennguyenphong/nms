@@ -2,11 +2,11 @@
 
 namespace App\Providers;
 
-use App\Events\User\UserAuthenticated;
-use App\Events\User\UserRegistered;
-use App\Listeners\User\CreateUserQrCode;
-use App\Listeners\User\HandleUserAuthenticated;
-use App\Listeners\User\SendVerificationOtpMail;
+use App\Modules\User\Infrastructure\Events\UserAuthenticated;
+use App\Modules\User\Infrastructure\Events\UserRegistered;
+use App\Modules\User\Infrastructure\Listeners\CreateUserQrCode;
+use App\Modules\User\Infrastructure\Listeners\HandleUserAuthenticated;
+use App\Modules\User\Infrastructure\Listeners\SendVerificationOtpMail;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider

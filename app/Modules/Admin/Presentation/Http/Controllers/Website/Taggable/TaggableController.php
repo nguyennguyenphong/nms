@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Taggable;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Taggable\CreateTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\DeleteTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\GetAllTaggableUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\Taggable\GetTaggableDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\UpdateTaggableUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Taggable\TaggableRequest;
 use App\Modules\Admin\Presentation\ViewModels\Taggable\TaggableViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TaggableController extends Controller
 {
-    protected CreateTaggableUseCase $createUseCase;
-
-    protected GetAllTaggableUseCase $getAllUseCase;
-
-    protected GetTaggableDetailUseCase $getDetailUseCase;
-
-    protected UpdateTaggableUseCase $updateUseCase;
-
-    protected DeleteTaggableUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTaggableUseCase $createUseCase,
-        GetAllTaggableUseCase $getAllUseCase,
-        GetTaggableDetailUseCase $getDetailUseCase,
-        UpdateTaggableUseCase $updateUseCase,
-        DeleteTaggableUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTaggableUseCase $createUseCase,
+        protected readonly GetAllTaggableUseCase $getAllUseCase,
+        protected readonly GetTaggableDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTaggableUseCase $updateUseCase,
+        protected readonly DeleteTaggableUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TaggableViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TaggableViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.taggable.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class TaggableController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TaggableViewModel::fromEntity($entity);

@@ -18,9 +18,9 @@ test('TempleNotificationCategoryDTO captures custom slug and parent_id when prov
         'is_active' => true,
     ], 1);
 
-    expect($dto->notification_category_name)->toBe('Thông báo Khóa tu');
+    expect($dto->notificationCategoryName)->toBe('Thông báo Khóa tu');
     expect($dto->slug)->toBe('thong-bao-khoa-tu');
-    expect($dto->parent_id)->toBe(5);
+    expect($dto->parentId)->toBe(5);
 });
 
 test('TempleNotificationCategoryDTO sets slug to null when omitted or empty', function () {
@@ -31,7 +31,7 @@ test('TempleNotificationCategoryDTO sets slug to null when omitted or empty', fu
     ], 1);
 
     expect($dto->slug)->toBeNull();
-    expect($dto->parent_id)->toBeNull();
+    expect($dto->parentId)->toBeNull();
 });
 
 test('TempleNotificationCategoryDTO captures custom slug, version, and parent_id', function () {
@@ -44,7 +44,7 @@ test('TempleNotificationCategoryDTO captures custom slug, version, and parent_id
     ], 1, 1);
 
     expect($dtoWithSlug->slug)->toBe('thong-bao-khoa-tu-cap-nhat');
-    expect($dtoWithSlug->parent_id)->toBe(2);
+    expect($dtoWithSlug->parentId)->toBe(2);
     expect($dtoWithSlug->version)->toBe(3);
 
     $dtoWithoutSlug = TempleNotificationCategoryDTO::forUpdate([

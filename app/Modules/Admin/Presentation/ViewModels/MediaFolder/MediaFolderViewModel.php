@@ -1,41 +1,68 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\MediaFolder;
 
-class MediaFolderViewModel
+use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class MediaFolderViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $parent_id,
+        public readonly ?int $parentId,
         public readonly string $name,
         public readonly ?string $slug,
         public readonly string $path,
         public readonly ?string $description,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(MediaFolderEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            parent_id: $entity->getParentId(),
+            parentId: $entity->getParentId(),
             name: $entity->getName(),
             slug: $entity->getSlug(),
             path: $entity->getPath(),
             description: $entity->getDescription(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'parent_id' => $this->parentId,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'path' => $this->path,
+            'description' => $this->description,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

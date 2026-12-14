@@ -1,12 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleInfo
+/**
+ * Domain entity representing temple information and configuration.
+ */
+class TempleInfo extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
     private string $slug;
 
@@ -14,212 +23,202 @@ class TempleInfo
 
     private string $slogan;
 
-    private ?string $contact_person;
+    private ?string $contactPerson;
 
     private string $name;
 
     private string $address;
 
-    private ?int $founding_year;
+    private ?int $foundingYear;
 
     private ?string $description;
 
     private ?string $history;
 
-    private ?string $open_hours;
+    private ?string $openHours;
 
-    private ?string $close_hours;
+    private ?string $closeHours;
 
     private ?string $phone;
 
     private ?string $email;
 
-    private ?string $facebook_url;
+    private ?string $facebookUrl;
 
-    private ?string $youtube_url;
+    private ?string $youtubeUrl;
 
-    private ?string $tiktok_url;
+    private ?string $tiktokUrl;
 
-    private ?string $zalo_url;
+    private ?string $zaloUrl;
 
-    private ?string $map_embedded;
+    private ?string $mapEmbedded;
 
-    private ?float $map_longitude;
+    private ?float $mapLongitude;
 
-    private ?float $map_latitude;
+    private ?float $mapLatitude;
 
-    private ?string $future_direction_title;
+    private ?string $futureDirectionTitle;
 
-    private ?string $orientation_content;
+    private ?string $orientationContent;
 
-    private ?string $orientation_slogan;
+    private ?string $orientationSlogan;
 
-    private ?string $bank_account_name;
+    private ?string $bankAccountName;
 
-    private ?string $bank_account_number;
+    private ?string $bankAccountNumber;
 
-    private ?string $bank_name;
+    private ?string $bankName;
 
-    private ?string $tax_code;
+    private ?string $taxCode;
 
-    private int $version;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
         string $slug,
         string $name,
         string $address,
-        ?int $founding_year,
+        ?int $foundingYear,
         ?string $description,
         ?string $history,
-        ?string $open_hours,
-        ?string $close_hours,
+        ?string $openHours,
+        ?string $closeHours,
         ?string $phone,
         ?string $email,
         ?string $logo,
         string $slogan,
-        ?string $contact_person,
-        ?string $facebook_url,
-        ?string $youtube_url,
-        ?string $tiktok_url,
-        ?string $zalo_url,
-        ?string $map_embedded,
-        ?float $map_longitude,
-        ?float $map_latitude,
-        ?string $future_direction_title,
-        ?string $orientation_content,
-        ?string $orientation_slogan,
-        ?string $bank_account_name,
-        ?string $bank_account_number,
-        ?string $bank_name,
-        ?string $tax_code,
+        ?string $contactPerson,
+        ?string $facebookUrl,
+        ?string $youtubeUrl,
+        ?string $tiktokUrl,
+        ?string $zaloUrl,
+        ?string $mapEmbedded,
+        ?float $mapLongitude,
+        ?float $mapLatitude,
+        ?string $futureDirectionTitle,
+        ?string $orientationContent,
+        ?string $orientationSlogan,
+        ?string $bankAccountName,
+        ?string $bankAccountNumber,
+        ?string $bankName,
+        ?string $taxCode,
         int $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->slug = $slug;
         $this->name = $name;
         $this->address = $address;
-        $this->founding_year = $founding_year;
+        $this->foundingYear = $foundingYear;
         $this->description = $description;
         $this->history = $history;
-        $this->open_hours = $open_hours;
-        $this->close_hours = $close_hours;
+        $this->openHours = $openHours;
+        $this->closeHours = $closeHours;
         $this->phone = $phone;
         $this->email = $email;
         $this->logo = $logo;
         $this->slogan = $slogan;
-        $this->contact_person = $contact_person;
-        $this->facebook_url = $facebook_url;
-        $this->youtube_url = $youtube_url;
-        $this->tiktok_url = $tiktok_url;
-        $this->zalo_url = $zalo_url;
-        $this->map_embedded = $map_embedded;
-        $this->map_longitude = $map_longitude;
-        $this->map_latitude = $map_latitude;
-        $this->future_direction_title = $future_direction_title;
-        $this->orientation_content = $orientation_content;
-        $this->orientation_slogan = $orientation_slogan;
-        $this->bank_account_name = $bank_account_name;
-        $this->bank_account_number = $bank_account_number;
-        $this->bank_name = $bank_name;
-        $this->tax_code = $tax_code;
+        $this->contactPerson = $contactPerson;
+        $this->facebookUrl = $facebookUrl;
+        $this->youtubeUrl = $youtubeUrl;
+        $this->tiktokUrl = $tiktokUrl;
+        $this->zaloUrl = $zaloUrl;
+        $this->mapEmbedded = $mapEmbedded;
+        $this->mapLongitude = $mapLongitude;
+        $this->mapLatitude = $mapLatitude;
+        $this->futureDirectionTitle = $futureDirectionTitle;
+        $this->orientationContent = $orientationContent;
+        $this->orientationSlogan = $orientationSlogan;
+        $this->bankAccountName = $bankAccountName;
+        $this->bankAccountNumber = $bankAccountNumber;
+        $this->bankName = $bankName;
+        $this->taxCode = $taxCode;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $slug,
         ?string $name,
         ?string $address,
-        ?int $founding_year,
+        ?int $foundingYear,
         ?string $description,
         ?string $history,
-        ?string $open_hours,
-        ?string $close_hours,
+        ?string $openHours,
+        ?string $closeHours,
         ?string $phone,
         ?string $email,
         ?string $logo,
         ?string $slogan,
-        ?string $contact_person,
-        ?string $facebook_url,
-        ?string $youtube_url,
-        ?string $tiktok_url,
-        ?string $zalo_url,
-        ?string $map_embedded,
-        ?float $map_longitude,
-        ?float $map_latitude,
-        ?string $future_direction_title,
-        ?string $orientation_content,
-        ?string $orientation_slogan,
-        ?string $bank_account_name,
-        ?string $bank_account_number,
-        ?string $bank_name,
-        ?string $tax_code,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $contactPerson,
+        ?string $facebookUrl,
+        ?string $youtubeUrl,
+        ?string $tiktokUrl,
+        ?string $zaloUrl,
+        ?string $mapEmbedded,
+        ?float $mapLongitude,
+        ?float $mapLatitude,
+        ?string $futureDirectionTitle,
+        ?string $orientationContent,
+        ?string $orientationSlogan,
+        ?string $bankAccountName,
+        ?string $bankAccountNumber,
+        ?string $bankName,
+        ?string $taxCode,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $slug,
-            $name,
-            $address,
-            $founding_year,
+            (string) ($slug ?? ''),
+            (string) ($name ?? ''),
+            (string) ($address ?? ''),
+            $foundingYear,
             $description,
             $history,
-            $open_hours,
-            $close_hours,
+            $openHours,
+            $closeHours,
             $phone,
             $email,
             $logo,
-            $slogan,
-            $contact_person,
-            $facebook_url,
-            $youtube_url,
-            $tiktok_url,
-            $zalo_url,
-            $map_embedded,
-            $map_longitude,
-            $map_latitude,
-            $future_direction_title,
-            $orientation_content,
-            $orientation_slogan,
-            $bank_account_name,
-            $bank_account_number,
-            $bank_name,
-            $tax_code,
+            (string) ($slogan ?? ''),
+            $contactPerson,
+            $facebookUrl,
+            $youtubeUrl,
+            $tiktokUrl,
+            $zaloUrl,
+            $mapEmbedded,
+            $mapLongitude,
+            $mapLatitude,
+            $futureDirectionTitle,
+            $orientationContent,
+            $orientationSlogan,
+            $bankAccountName,
+            $bankAccountNumber,
+            $bankName,
+            $taxCode,
             1,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -228,79 +227,116 @@ class TempleInfo
         ?string $slug,
         ?string $name,
         ?string $address,
-        ?int $founding_year,
+        ?int $foundingYear,
         ?string $description,
         ?string $history,
-        ?string $open_hours,
-        ?string $close_hours,
+        ?string $openHours,
+        ?string $closeHours,
         ?string $phone,
         ?string $email,
         ?string $logo,
         ?string $slogan,
-        ?string $contact_person,
-        ?string $facebook_url,
-        ?string $youtube_url,
-        ?string $tiktok_url,
-        ?string $zalo_url,
-        ?string $map_embedded,
-        ?float $map_longitude,
-        ?float $map_latitude,
-        ?string $future_direction_title,
-        ?string $orientation_content,
-        ?string $orientation_slogan,
-        ?string $bank_account_name,
-        ?string $bank_account_number,
-        ?string $bank_name,
-        ?string $tax_code,
+        ?string $contactPerson,
+        ?string $facebookUrl,
+        ?string $youtubeUrl,
+        ?string $tiktokUrl,
+        ?string $zaloUrl,
+        ?string $mapEmbedded,
+        ?float $mapLongitude,
+        ?float $mapLatitude,
+        ?string $futureDirectionTitle,
+        ?string $orientationContent,
+        ?string $orientationSlogan,
+        ?string $bankAccountName,
+        ?string $bankAccountNumber,
+        ?string $bankName,
+        ?string $taxCode,
         ?int $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $slug,
-            $name,
-            $address,
-            $founding_year,
+            (string) ($slug ?? ''),
+            (string) ($name ?? ''),
+            (string) ($address ?? ''),
+            $foundingYear,
             $description,
             $history,
-            $open_hours,
-            $close_hours,
+            $openHours,
+            $closeHours,
             $phone,
             $email,
             $logo,
-            $slogan,
-            $contact_person,
-            $facebook_url,
-            $youtube_url,
-            $tiktok_url,
-            $zalo_url,
-            $map_embedded,
-            $map_longitude,
-            $map_latitude,
-            $future_direction_title,
-            $orientation_content,
-            $orientation_slogan,
-            $bank_account_name,
-            $bank_account_number,
-            $bank_name,
-            $tax_code,
-            $version,
+            (string) ($slogan ?? ''),
+            $contactPerson,
+            $facebookUrl,
+            $youtubeUrl,
+            $tiktokUrl,
+            $zaloUrl,
+            $mapEmbedded,
+            $mapLongitude,
+            $mapLatitude,
+            $futureDirectionTitle,
+            $orientationContent,
+            $orientationSlogan,
+            $bankAccountName,
+            $bankAccountNumber,
+            $bankName,
+            $taxCode,
+            (int) ($version ?? 1),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            slug: (string) ($attributes['slug'] ?? ''),
+            name: (string) ($attributes['name'] ?? ''),
+            address: (string) ($attributes['address'] ?? ''),
+            foundingYear: self::parseNullableInt($attributes['founding_year'] ?? null),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            history: self::normalizeNullableString($attributes['history'] ?? null),
+            openHours: self::normalizeNullableString($attributes['open_hours'] ?? null),
+            closeHours: self::normalizeNullableString($attributes['close_hours'] ?? null),
+            phone: self::normalizeNullableString($attributes['phone'] ?? null),
+            email: self::normalizeNullableString($attributes['email'] ?? null),
+            logo: self::normalizeNullableString($attributes['logo'] ?? null),
+            slogan: (string) ($attributes['slogan'] ?? ''),
+            contactPerson: self::normalizeNullableString($attributes['contact_person'] ?? null),
+            facebookUrl: self::normalizeNullableString($attributes['facebook_url'] ?? null),
+            youtubeUrl: self::normalizeNullableString($attributes['youtube_url'] ?? null),
+            tiktokUrl: self::normalizeNullableString($attributes['tiktok_url'] ?? null),
+            zaloUrl: self::normalizeNullableString($attributes['zalo_url'] ?? null),
+            mapEmbedded: self::normalizeNullableString($attributes['map_embedded'] ?? null),
+            mapLongitude: self::parseNullableFloat($attributes['map_longitude'] ?? null),
+            mapLatitude: self::parseNullableFloat($attributes['map_latitude'] ?? null),
+            futureDirectionTitle: self::normalizeNullableString($attributes['future_direction_title'] ?? null),
+            orientationContent: self::normalizeNullableString($attributes['orientation_content'] ?? null),
+            orientationSlogan: self::normalizeNullableString($attributes['orientation_slogan'] ?? null),
+            bankAccountName: self::normalizeNullableString($attributes['bank_account_name'] ?? null),
+            bankAccountNumber: self::normalizeNullableString($attributes['bank_account_number'] ?? null),
+            bankName: self::normalizeNullableString($attributes['bank_name'] ?? null),
+            taxCode: self::normalizeNullableString($attributes['tax_code'] ?? null),
+            version: (int) ($attributes['version'] ?? 1),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getSlug(): string
@@ -320,7 +356,7 @@ class TempleInfo
 
     public function getContactPerson(): ?string
     {
-        return $this->contact_person;
+        return $this->contactPerson;
     }
 
     public function getName(): string
@@ -335,7 +371,7 @@ class TempleInfo
 
     public function getFoundingYear(): ?int
     {
-        return $this->founding_year;
+        return $this->foundingYear;
     }
 
     public function getDescription(): ?string
@@ -350,12 +386,12 @@ class TempleInfo
 
     public function getOpenHours(): ?string
     {
-        return $this->open_hours;
+        return $this->openHours;
     }
 
     public function getCloseHours(): ?string
     {
-        return $this->close_hours;
+        return $this->closeHours;
     }
 
     public function getPhone(): ?string
@@ -370,106 +406,106 @@ class TempleInfo
 
     public function getFacebookUrl(): ?string
     {
-        return $this->facebook_url;
+        return $this->facebookUrl;
     }
 
     public function getYoutubeUrl(): ?string
     {
-        return $this->youtube_url;
+        return $this->youtubeUrl;
     }
 
     public function getTikTokUrl(): ?string
     {
-        return $this->tiktok_url;
+        return $this->tiktokUrl;
     }
 
     public function getZaloUrl(): ?string
     {
-        return $this->zalo_url;
+        return $this->zaloUrl;
     }
 
     public function getMapEmbedded(): ?string
     {
-        return $this->map_embedded;
+        return $this->mapEmbedded;
     }
 
     public function getMapLongitude(): ?float
     {
-        return $this->map_longitude;
+        return $this->mapLongitude;
     }
 
     public function getMapLatitude(): ?float
     {
-        return $this->map_latitude;
+        return $this->mapLatitude;
     }
 
     public function getFutureDirectionTitle(): ?string
     {
-        return $this->future_direction_title;
+        return $this->futureDirectionTitle;
     }
 
     public function getOrientationContent(): ?string
     {
-        return $this->orientation_content;
+        return $this->orientationContent;
     }
 
     public function getOrientationSlogan(): ?string
     {
-        return $this->orientation_slogan;
+        return $this->orientationSlogan;
     }
 
     public function getBankAccountName(): ?string
     {
-        return $this->bank_account_name;
+        return $this->bankAccountName;
     }
 
     public function getBankAccountNumber(): ?string
     {
-        return $this->bank_account_number;
+        return $this->bankAccountNumber;
     }
 
     public function getBankName(): ?string
     {
-        return $this->bank_name;
+        return $this->bankName;
     }
 
     public function getTaxCode(): ?string
     {
-        return $this->tax_code;
+        return $this->taxCode;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

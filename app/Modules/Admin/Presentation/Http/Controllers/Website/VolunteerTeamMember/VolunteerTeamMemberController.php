@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeamMember;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerTeamMember\CreateVolunteerTeamMemberUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeamMember\DeleteVolunteerTeamMemberUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeamMember\GetAllVolunteerTeamMemberUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\VolunteerTeamMember\GetVolunteerTeamM
 use App\Modules\Admin\Application\UseCases\VolunteerTeamMember\UpdateVolunteerTeamMemberUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeamMember\VolunteerTeamMemberRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerTeamMember\VolunteerTeamMemberViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class VolunteerTeamMemberController extends Controller
 {
-    protected CreateVolunteerTeamMemberUseCase $createUseCase;
-
-    protected GetAllVolunteerTeamMemberUseCase $getAllUseCase;
-
-    protected GetVolunteerTeamMemberDetailUseCase $getDetailUseCase;
-
-    protected UpdateVolunteerTeamMemberUseCase $updateUseCase;
-
-    protected DeleteVolunteerTeamMemberUseCase $deleteUseCase;
-
     public function __construct(
-        CreateVolunteerTeamMemberUseCase $createUseCase,
-        GetAllVolunteerTeamMemberUseCase $getAllUseCase,
-        GetVolunteerTeamMemberDetailUseCase $getDetailUseCase,
-        UpdateVolunteerTeamMemberUseCase $updateUseCase,
-        DeleteVolunteerTeamMemberUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateVolunteerTeamMemberUseCase $createUseCase,
+        protected readonly GetAllVolunteerTeamMemberUseCase $getAllUseCase,
+        protected readonly GetVolunteerTeamMemberDetailUseCase $getDetailUseCase,
+        protected readonly UpdateVolunteerTeamMemberUseCase $updateUseCase,
+        protected readonly DeleteVolunteerTeamMemberUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => VolunteerTeamMemberViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => VolunteerTeamMemberViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.volunteer-team-member.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class VolunteerTeamMemberController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = VolunteerTeamMemberViewModel::fromEntity($entity);

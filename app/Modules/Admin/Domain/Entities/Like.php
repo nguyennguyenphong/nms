@@ -1,99 +1,113 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Like
+class Like extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $likeable_type;
+    private string $likeableType;
 
-    private int $likeable_id;
+    private int $likeableId;
 
-    private int $user_id;
+    private int $userId;
 
-    private string $reaction_type;
-
-    private ?Carbon $created_at;
+    private string $reactionType;
 
     public function __construct(
         int $id,
-        string $likeable_type,
-        int $likeable_id,
-        int $user_id,
-        string $reaction_type,
-        ?Carbon $created_at
+        string $likeableType,
+        int $likeableId,
+        int $userId,
+        string $reactionType,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->likeable_type = $likeable_type;
-        $this->likeable_id = $likeable_id;
-        $this->user_id = $user_id;
-        $this->reaction_type = $reaction_type;
-        $this->created_at = $created_at;
+        $this->likeableType = $likeableType;
+        $this->likeableId = $likeableId;
+        $this->userId = $userId;
+        $this->reactionType = $reactionType;
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?string $likeable_type,
-        ?int $likeable_id,
-        ?int $user_id,
-        ?string $reaction_type
+        ?string $likeableType,
+        ?int $likeableId,
+        ?int $userId,
+        ?string $reactionType
     ): self {
         return new self(
             0,
-            $likeable_type,
-            $likeable_id,
-            $user_id,
-            $reaction_type,
+            (string) $likeableType,
+            (int) $likeableId,
+            (int) $userId,
+            (string) $reactionType,
             null
         );
     }
 
     public static function update(
         int $id,
-        ?string $likeable_type,
-        ?int $likeable_id,
-        ?int $user_id,
-        ?string $reaction_type
+        ?string $likeableType,
+        ?int $likeableId,
+        ?int $userId,
+        ?string $reactionType
     ): self {
         return new self(
             $id,
-            $likeable_type,
-            $likeable_id,
-            $user_id,
-            $reaction_type,
+            (string) $likeableType,
+            (int) $likeableId,
+            (int) $userId,
+            (string) $reactionType,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            likeableType: (string) ($attributes['likeable_type'] ?? ''),
+            likeableId: (int) ($attributes['likeable_id'] ?? 0),
+            userId: (int) ($attributes['user_id'] ?? 0),
+            reactionType: (string) ($attributes['reaction_type'] ?? ''),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+        );
     }
 
     public function getLikeableType(): string
     {
-        return $this->likeable_type;
+        return $this->likeableType;
     }
 
     public function getLikeableId(): int
     {
-        return $this->likeable_id;
+        return $this->likeableId;
     }
 
     public function getUserId(): int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getReactionType(): string
     {
-        return $this->reaction_type;
+        return $this->reactionType;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }

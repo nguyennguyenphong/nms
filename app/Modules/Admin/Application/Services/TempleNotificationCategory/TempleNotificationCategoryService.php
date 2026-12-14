@@ -9,14 +9,14 @@ use App\Models\TempleNotificationCategory as TempleNotificationCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCategory\TempleNotificationCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TempleNotificationCategoryService
+class TempleNotificationCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_notification_category_stats';
 
@@ -29,11 +29,13 @@ class TempleNotificationCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -67,31 +69,33 @@ class TempleNotificationCategoryService
 
     public function create(TempleNotificationCategoryDTO $dto): TempleNotificationCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleNotificationCategoryEntity {
-            $this->validateParentDepth($dto->parent_id);
+        return $this->transaction(function () use ($dto): TempleNotificationCategoryEntity {
+            $this->validateParentDepth($dto->parentId);
 
-            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
-                ? $dto->display_order
+            $displayOrder = ($dto->displayOrder !== null && $dto->displayOrder > 0)
+                ? $dto->displayOrder
                 : ($this->repository->getMaxDisplayOrder() + 1);
 
             $modelInstance = new TempleNotificationCategoryModel;
-            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->notification_category_name;
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->notificationCategoryName;
             $slug = generateSlug($modelInstance, $slugSource);
 
             $entity = TempleNotificationCategoryEntity::create(
-                parent_id: $dto->parent_id,
-                notification_category_name: $dto->notification_category_name,
-                slug: $slug,
-                description: $dto->description,
-                display_order: $displayOrder,
-                is_active: $dto->is_active,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                notificationCategoryName: $dto->notificationCategoryName,
+                options: [
+                    'parent_id' => $dto->parentId,
+                    'slug' => $slug,
+                    'description' => $dto->description,
+                    'display_order' => $displayOrder,
+                    'is_active' => $dto->isActive,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'depth_level' => $this->calculateDepthLevel($dto->parentId),
+                ],
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -99,12 +103,12 @@ class TempleNotificationCategoryService
 
     public function update(TempleNotificationCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
-            $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
+            $this->validateParentForUpdate($existing->getId(), $dto->parentId);
 
-            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
-                ? $dto->display_order
+            $displayOrder = ($dto->displayOrder !== null && $dto->displayOrder > 0)
+                ? $dto->displayOrder
                 : $existing->getDisplayOrder();
 
             $slug = $this->resolveSlugForUpdate($existing, $dto);
@@ -114,19 +118,19 @@ class TempleNotificationCategoryService
             }
 
             $existing->applyUpdate(
-                parent_id: $dto->parent_id,
-                notification_category_name: $dto->notification_category_name,
+                parentId: $dto->parentId,
+                notificationCategoryName: $dto->notificationCategoryName,
                 description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                isActive: $dto->isActive,
+                displayOrder: $displayOrder,
+                depthLevel: $this->calculateDepthLevel($dto->parentId),
                 slug: $slug,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
             $saved = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($saved, true);
         });
@@ -134,7 +138,7 @@ class TempleNotificationCategoryService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
             if ($entity->getId()) {
                 TempleNotificationCampaign::query()
@@ -150,7 +154,7 @@ class TempleNotificationCategoryService
             }
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });
@@ -226,7 +230,7 @@ class TempleNotificationCategoryService
     ): string {
         $modelInstance = TempleNotificationCategoryModel::query()->where('id', $dto->id)->first()
             ?? new TempleNotificationCategoryModel;
-        $nameChanged = trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name);
+        $nameChanged = trim($existing->getNotificationCategoryName()) !== trim($dto->notificationCategoryName);
         $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existing->getSlug();
 
         if ($slugManuallyChanged) {
@@ -234,10 +238,10 @@ class TempleNotificationCategoryService
         }
 
         if ($nameChanged || empty($dto->slug)) {
-            return generateSlug($modelInstance, $dto->notification_category_name);
+            return generateSlug($modelInstance, $dto->notificationCategoryName);
         }
 
-        return $existing->getSlug();
+        return $existing->getSlug() ?? '';
     }
 
     protected function validateParentDepth(?int $parentId): void
@@ -295,11 +299,11 @@ class TempleNotificationCategoryService
         string $newSlug,
         int $displayOrder,
     ): bool {
-        return $existing->getParentId() !== $dto->parent_id
-            || trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name)
+        return $existing->getParentId() !== $dto->parentId
+            || trim($existing->getNotificationCategoryName()) !== trim($dto->notificationCategoryName)
             || $existing->getSlug() !== $newSlug
             || (string) $existing->getDescription() !== (string) $dto->description
-            || $existing->getIsActive() !== $dto->is_active
+            || $existing->getIsActive() !== $dto->isActive
             || $existing->getDisplayOrder() !== $displayOrder;
     }
 }

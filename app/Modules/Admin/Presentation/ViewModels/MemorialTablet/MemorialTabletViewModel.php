@@ -1,57 +1,92 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\MemorialTablet;
 
-class MemorialTabletViewModel
+use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class MemorialTabletViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $tablet_type,
-        public readonly ?int $registrant_buddhist_id,
-        public readonly string $subject_name,
-        public readonly ?string $dharma_name,
-        public readonly ?string $date_of_birth,
-        public readonly ?string $date_of_death,
+        public readonly string $tabletType,
+        public readonly ?int $registrantBuddhistId,
+        public readonly string $subjectName,
+        public readonly ?string $dharmaName,
+        public readonly ?string $dateOfBirth,
+        public readonly ?string $dateOfDeath,
         public readonly ?string $relationship,
-        public readonly ?string $location_in_hall,
-        public readonly string $start_date,
-        public readonly ?string $end_date,
-        public readonly ?int $fee_donation_id,
+        public readonly ?string $locationInHall,
+        public readonly string $startDate,
+        public readonly ?string $endDate,
+        public readonly ?int $feeDonationId,
         public readonly string $status,
         public readonly ?string $note,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(MemorialTabletEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            tablet_type: $entity->getTabletType(),
-            registrant_buddhist_id: $entity->getRegistrantBuddhistId(),
-            subject_name: $entity->getSubjectName(),
-            dharma_name: $entity->getDharmaName(),
-            date_of_birth: $entity->getDateOfBirth()?->toDateTimeString(),
-            date_of_death: $entity->getDateOfDeath()?->toDateTimeString(),
+            tabletType: $entity->getTabletType(),
+            registrantBuddhistId: $entity->getRegistrantBuddhistId(),
+            subjectName: $entity->getSubjectName(),
+            dharmaName: $entity->getDharmaName(),
+            dateOfBirth: $entity->getDateOfBirth()?->toDateTimeString(),
+            dateOfDeath: $entity->getDateOfDeath()?->toDateTimeString(),
             relationship: $entity->getRelationship(),
-            location_in_hall: $entity->getLocationInHall(),
-            start_date: $entity->getStartDate()?->toDateTimeString(),
-            end_date: $entity->getEndDate()?->toDateTimeString(),
-            fee_donation_id: $entity->getFeeDonationId(),
+            locationInHall: $entity->getLocationInHall(),
+            startDate: $entity->getStartDate()?->toDateTimeString() ?? '',
+            endDate: $entity->getEndDate()?->toDateTimeString(),
+            feeDonationId: $entity->getFeeDonationId(),
             status: $entity->getStatus(),
             note: $entity->getNote(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'tablet_type' => $this->tabletType,
+            'registrant_buddhist_id' => $this->registrantBuddhistId,
+            'subject_name' => $this->subjectName,
+            'dharma_name' => $this->dharmaName,
+            'date_of_birth' => self::formatNullableDatetime($this->dateOfBirth),
+            'date_of_death' => self::formatNullableDatetime($this->dateOfDeath),
+            'relationship' => $this->relationship,
+            'location_in_hall' => $this->locationInHall,
+            'start_date' => self::formatNullableDatetime($this->startDate),
+            'end_date' => self::formatNullableDatetime($this->endDate),
+            'fee_donation_id' => $this->feeDonationId,
+            'status' => $this->status,
+            'note' => $this->note,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

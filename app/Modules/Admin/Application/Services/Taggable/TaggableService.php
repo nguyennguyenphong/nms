@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Taggable;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
-use Illuminate\Support\Facades\DB;
 
-class TaggableService
+class TaggableService extends BaseService
 {
-    protected TaggableRepositoryInterface $repository;
+    public function __construct(
+        protected TaggableRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TaggableRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TaggableEntity[] */
+    /** @return array<int, TaggableEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class TaggableService
 
     public function create(TaggableEntity $entity): TaggableEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TaggableEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TaggableEntity
@@ -33,11 +32,11 @@ class TaggableService
 
     public function update(TaggableEntity $entity): TaggableEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TaggableEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

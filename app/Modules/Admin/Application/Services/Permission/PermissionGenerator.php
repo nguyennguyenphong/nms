@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Permission;
 
 use Illuminate\Support\Facades\DB;
 
 class PermissionGenerator
 {
+    /** @var array<string, string> */
     private array $tables = [
         'news' => 'Tin tức',
         'events' => 'Sự kiện',
@@ -13,6 +16,7 @@ class PermissionGenerator
         'settings' => 'Cài đặt',
     ];
 
+    /** @var array<string, string> */
     private array $actions = [
         'create' => 'Thêm',
         'read' => 'Xem',

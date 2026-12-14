@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Like;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class LikeRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -21,6 +26,9 @@ class LikeRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -33,10 +41,5 @@ class LikeRequest extends BaseFormRequest
             'reaction_type.required' => 'Trường Reaction Type không được để trống.',
             'reaction_type.string' => 'Trường Reaction Type phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

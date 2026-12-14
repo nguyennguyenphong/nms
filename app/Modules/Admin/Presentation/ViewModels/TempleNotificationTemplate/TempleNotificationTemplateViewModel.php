@@ -1,20 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationTemplate;
 
-use JsonSerializable;
+use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleNotificationTemplateViewModel implements JsonSerializable
+class TempleNotificationTemplateViewModel extends BaseViewModel
 {
-    public readonly string $channel_label;
+    public readonly string $channelLabel;
 
-    public readonly string $status_label;
+    public readonly string $statusLabel;
 
-    public readonly string $status_badge;
+    public readonly string $statusBadge;
 
-    public readonly string $created_at_formatted;
+    public readonly string $createdAtFormatted;
 
-    public readonly string $updated_at_formatted;
+    public readonly string $updatedAtFormatted;
 
     public function __construct(
         public readonly int $id,
@@ -22,22 +25,23 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
         public readonly ?string $description,
         public readonly string $channel,
         public readonly ?string $subject,
-        public readonly ?string $email_content,
-        public readonly ?string $sms_content,
-        public readonly ?string $push_content,
-        public readonly ?string $in_app_content,
+        public readonly ?string $emailContent,
+        public readonly ?string $smsContent,
+        public readonly ?string $pushContent,
+        public readonly ?string $inAppContent,
+        /** @var array<int|string, mixed>|null */
         public readonly ?array $variables,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $slug = null
+        public readonly bool $isActive,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
+        public readonly ?string $slug = null,
     ) {
-        $this->channel_label = match ($this->channel) {
+        $this->channelLabel = match ($this->channel) {
             'email' => 'Email',
             'sms' => 'SMS',
             'push' => 'Push',
@@ -45,13 +49,13 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
             'website' => 'Website',
             default => 'Tất cả kênh',
         };
-        $this->status_label = $this->is_active ? 'Đang hoạt động' : 'Tạm ngưng';
-        $this->status_badge = $this->is_active ? 'success' : 'secondary';
-        $this->created_at_formatted = formatDatetime($this->created_at);
-        $this->updated_at_formatted = formatDatetime($this->updated_at);
+        $this->statusLabel = $this->isActive ? 'Đang hoạt động' : 'Tạm ngưng';
+        $this->statusBadge = $this->isActive ? 'success' : 'secondary';
+        $this->createdAtFormatted = self::formatNullableDatetime($this->createdAt) ?? '';
+        $this->updatedAtFormatted = self::formatNullableDatetime($this->updatedAt) ?? '';
     }
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleNotificationTemplateEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
@@ -59,20 +63,20 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
             description: $entity->getDescription(),
             channel: $entity->getChannel(),
             subject: $entity->getSubject(),
-            email_content: $entity->getEmailContent(),
-            sms_content: $entity->getSmsContent(),
-            push_content: $entity->getPushContent(),
-            in_app_content: $entity->getInAppContent(),
+            emailContent: $entity->getEmailContent(),
+            smsContent: $entity->getSmsContent(),
+            pushContent: $entity->getPushContent(),
+            inAppContent: $entity->getInAppContent(),
             variables: $entity->getVariables(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            slug: $entity->getSlug()
+            isActive: $entity->getIsActive(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()->toDateTimeString(),
+            updatedAt: $entity->getUpdatedAt()->toDateTimeString(),
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            slug: $entity->getSlug(),
         );
     }
 
@@ -103,14 +107,33 @@ class TempleNotificationTemplateViewModel implements JsonSerializable
      */
     public function toArray(): array
     {
-        return array_merge(get_object_vars($this), [
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'channel' => $this->channel,
+            'subject' => $this->subject,
+            'email_content' => $this->emailContent,
+            'sms_content' => $this->smsContent,
+            'push_content' => $this->pushContent,
+            'in_app_content' => $this->inAppContent,
+            'variables' => $this->variables,
+            'is_active' => $this->isActive,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+            'slug' => $this->slug,
+            'channel_label' => $this->channelLabel,
+            'status_label' => $this->statusLabel,
+            'status_badge' => $this->statusBadge,
+            'created_at_formatted' => $this->createdAtFormatted,
+            'updated_at_formatted' => $this->updatedAtFormatted,
             'detail_url' => $this->id ? route('admin.temple-notification-template.detail', $this->id) : '',
             'delete_url' => $this->id ? route('admin.temple-notification-template.delete', $this->id) : '',
-        ]);
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
+        ];
     }
 }

@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 
-interface EventRegistrationRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<EventRegistrationEntity>
+ */
+interface EventRegistrationRepositoryInterface extends BaseRepositoryInterface
 {
-    /** @return EventRegistrationEntity[] */
+    /**
+     * @return array<int, EventRegistrationEntity>
+     */
     public function getAll(): array;
 
     public function create(EventRegistrationEntity $entity): EventRegistrationEntity;
@@ -14,6 +21,4 @@ interface EventRegistrationRepositoryInterface
     public function findById(int $id): EventRegistrationEntity;
 
     public function update(EventRegistrationEntity $entity): EventRegistrationEntity;
-
-    public function delete(int $id): bool;
 }

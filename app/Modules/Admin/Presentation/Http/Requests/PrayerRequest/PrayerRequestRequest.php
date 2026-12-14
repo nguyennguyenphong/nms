@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\PrayerRequest;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -16,6 +18,9 @@ class PrayerRequestRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -31,6 +36,9 @@ class PrayerRequestRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -53,10 +61,5 @@ class PrayerRequestRequest extends BaseFormRequest
             'scheduled_date.required' => 'Trường Scheduled Date không được để trống.',
             'scheduled_date.string' => 'Trường Scheduled Date phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

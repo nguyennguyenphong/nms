@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\ActivityLog as ActivityLogModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
+class ActivityLogRepositoryImpl extends BaseRepository implements ActivityLogRepositoryInterface
 {
     protected ActivityLogModel $model;
 
@@ -18,7 +19,9 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return ActivityLogEntity[] */
+    /**
+     * @return array<int, ActivityLogEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, ActivityLogModel> $models */
@@ -27,7 +30,7 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (ActivityLogModel $m) => $this->mapToEntity($m))
+            ->map(fn (ActivityLogModel $model): ActivityLogEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -93,6 +96,9 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
         return true;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function save(array $data): void
     {
         $this->model->create([
@@ -138,23 +144,23 @@ class ActivityLogRepositoryImpl implements ActivityLogRepositoryInterface
         ]);
     }
 
-    private function mapToEntity(ActivityLogModel $m): ActivityLogEntity
+    private function mapToEntity(ActivityLogModel $model): ActivityLogEntity
     {
         return new ActivityLogEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            action: $m->action,
-            model_type: $m->model_type,
-            model_name: $m->model_name,
-            record_id: $m->record_id,
-            description: $m->description,
-            old_values: $m->old_values,
-            new_values: $m->new_values,
-            ip_address: $m->ip_address,
-            user_agent: $m->user_agent,
-            status: $m->status,
-            error_message: $m->error_message,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            userId: $model->user_id,
+            action: $model->action,
+            modelType: $model->model_type,
+            modelName: $model->model_name,
+            recordId: $model->record_id,
+            description: $model->description,
+            oldValues: $model->old_values,
+            newValues: $model->new_values,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
+            status: $model->status,
+            errorMessage: $model->error_message,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

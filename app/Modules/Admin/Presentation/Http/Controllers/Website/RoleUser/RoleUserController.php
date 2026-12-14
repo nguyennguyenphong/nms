@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RoleUser;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\RoleUser\CreateRoleUserUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\DeleteRoleUserUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\GetAllRoleUserUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\RoleUser\GetRoleUserDetailUseCase;
 use App\Modules\Admin\Application\UseCases\RoleUser\UpdateRoleUserUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\RoleUser\RoleUserRequest;
 use App\Modules\Admin\Presentation\ViewModels\RoleUser\RoleUserViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RoleUserController extends Controller
 {
-    protected CreateRoleUserUseCase $createUseCase;
-
-    protected GetAllRoleUserUseCase $getAllUseCase;
-
-    protected GetRoleUserDetailUseCase $getDetailUseCase;
-
-    protected UpdateRoleUserUseCase $updateUseCase;
-
-    protected DeleteRoleUserUseCase $deleteUseCase;
-
     public function __construct(
-        CreateRoleUserUseCase $createUseCase,
-        GetAllRoleUserUseCase $getAllUseCase,
-        GetRoleUserDetailUseCase $getDetailUseCase,
-        UpdateRoleUserUseCase $updateUseCase,
-        DeleteRoleUserUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateRoleUserUseCase $createUseCase,
+        protected readonly GetAllRoleUserUseCase $getAllUseCase,
+        protected readonly GetRoleUserDetailUseCase $getDetailUseCase,
+        protected readonly UpdateRoleUserUseCase $updateUseCase,
+        protected readonly DeleteRoleUserUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => RoleUserViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => RoleUserViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.role-user.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class RoleUserController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = RoleUserViewModel::fromEntity($entity);

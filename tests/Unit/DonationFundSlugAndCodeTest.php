@@ -4,7 +4,11 @@ use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryI
 use App\Modules\Admin\Application\DTOs\DonationFund\DonationFundDTO;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 test('DonationFundDTO preserves custom slug when provided', function () {
     $dto = DonationFundDTO::forCreate([
@@ -12,7 +16,7 @@ test('DonationFundDTO preserves custom slug when provided', function () {
         'slug' => 'quy-xay-chanh-dien-custom',
     ], 1);
 
-    expect($dto->fund_name)->toBe('Quỹ Xây Chánh Điện');
+    expect($dto->fundName)->toBe('Quỹ Xây Chánh Điện');
     expect($dto->slug)->toBe('quy-xay-chanh-dien-custom');
 });
 
@@ -22,7 +26,7 @@ test('DonationFundDTO sets slug to null when omitted or empty', function () {
         'slug' => '',
     ], 1);
 
-    expect($dto->fund_name)->toBe('Quỹ Tam Bảo');
+    expect($dto->fundName)->toBe('Quỹ Tam Bảo');
     expect($dto->slug)->toBeNull();
 });
 
@@ -45,9 +49,11 @@ test('DonationFundDTO preserves custom slug or null when empty', function () {
 test('DonationFundService does not generate an external ID or slug', function () {
     DB::shouldReceive('transaction')
         ->once()
-        ->andReturnUsing(function ($callback) {
-            return $callback();
-        });
+        ->andReturnUsing(fn ($callback) => $callback());
+
+    Cache::shouldReceive('forget')
+        ->once()
+        ->with(DonationFundService::STATS_CACHE_KEY);
 
     $mockRepo = Mockery::mock(DonationFundRepositoryInterface::class);
     $mockRepo->shouldReceive('getMaxDisplayOrder')->andReturn(5);
@@ -69,7 +75,7 @@ test('DonationFundService does not generate an external ID or slug', function ()
         'display_order' => null,
     ], 1);
 
-    $result = $service->create($dto);
+    $service->create($dto);
 
     expect($capturedEntity->getId())->toBe(0);
     expect($capturedEntity->getSlug())->toBeNull();

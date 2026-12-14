@@ -29,6 +29,7 @@ export interface AppDropzoneProps {
     preventDuplicates?: boolean;
 
     label?: ReactNode;
+    withAsterisk?: boolean;
     description?: ReactNode;
     placeholder?: ReactNode;
 

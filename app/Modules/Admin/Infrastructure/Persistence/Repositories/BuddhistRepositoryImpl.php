@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Buddhist as BuddhistModel;
 use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
+class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositoryInterface
 {
     protected BuddhistModel $model;
 
@@ -19,7 +20,9 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return BuddhistEntity[] */
+    /**
+     * @return array<int, BuddhistEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, BuddhistModel> $models */
@@ -29,8 +32,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (BuddhistModel $model): BuddhistEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (BuddhistModel $model): BuddhistEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -107,33 +109,33 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(BuddhistModel $m): BuddhistEntity
+    private function mapToEntity(BuddhistModel $model): BuddhistEntity
     {
         return new BuddhistEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            dharma_name: $m->dharma_name,
-            full_name: $m->full_name,
-            date_of_birth: $m->date_of_birth ? Carbon::parse($m->date_of_birth) : null,
-            gender: $m->gender,
-            address: $m->address,
-            city: $m->city,
-            ward: $m->ward,
-            refuge_date: $m->refuge_date ? Carbon::parse($m->refuge_date) : null,
-            refuge_master: $m->refuge_master,
-            refuge_certificate_number: $m->refuge_certificate_number,
-            occupation: $m->occupation,
-            education_level: $m->education_level,
-            volunteer_skills: $m->volunteer_skills,
-            url_qualification: $m->url_qualification,
-            member_status: $m->member_status,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? null,
-            updated_name: $m->updater?->name ?? null
+            id: $model->id,
+            userId: $model->user_id,
+            dharmaName: $model->dharma_name,
+            fullName: $model->full_name,
+            dateOfBirth: $this->parseCarbon($model->date_of_birth),
+            gender: $model->gender,
+            address: $model->address,
+            city: $model->city,
+            ward: $model->ward,
+            refugeDate: $this->parseCarbon($model->refuge_date),
+            refugeMaster: $model->refuge_master,
+            refugeCertificateNumber: $model->refuge_certificate_number,
+            occupation: $model->occupation,
+            educationLevel: $model->education_level,
+            volunteerSkills: $model->volunteer_skills,
+            urlQualification: $model->url_qualification,
+            memberStatus: $model->member_status,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->name ?? null,
+            updatedName: $model->updater?->name ?? null
         );
     }
 
@@ -152,14 +154,18 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         return $this->model->query()->where('member_status', false)->count();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, BuddhistEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where(function ($idQuery) use ($search): void {
                     $searchId = trim((string) $search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
@@ -176,7 +182,7 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'full_name', 'dharma_name', 'date_of_birth',
+            'id', 'full_name', 'dharma_name', 'date_of_birth',
             'refuge_date', 'member_status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
@@ -185,9 +191,9 @@ class BuddhistRepositoryImpl implements BuddhistRepositoryInterface
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (BuddhistModel $m) => $this->mapToEntity($m));
+            ->through(fn (BuddhistModel $model): BuddhistEntity => $this->mapToEntity($model));
     }
 }

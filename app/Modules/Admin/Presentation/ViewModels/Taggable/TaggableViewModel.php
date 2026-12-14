@@ -1,29 +1,50 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\Taggable;
 
-class TaggableViewModel
+use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class TaggableViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $tag_id,
-        public readonly string $taggable_type,
-        public readonly int $taggable_id,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at
+        public readonly int $tagId,
+        public readonly string $taggableType,
+        public readonly int $taggableId,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TaggableEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            tag_id: $entity->getTagId(),
-            taggable_type: $entity->getTaggableType(),
-            taggable_id: $entity->getTaggableId(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString()
+            tagId: $entity->getTagId(),
+            taggableType: $entity->getTaggableType(),
+            taggableId: $entity->getTaggableId(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'tag_id' => $this->tagId,
+            'taggable_type' => $this->taggableType,
+            'taggable_id' => $this->taggableId,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+        ];
     }
 }

@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleTag;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleTag\CreateTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\DeleteTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\GetAllTempleTagUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\TempleTag\GetTempleTagDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\UpdateTempleTagUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleTag\TempleTagRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleTag\TempleTagViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TempleTagController extends Controller
 {
-    protected CreateTempleTagUseCase $createUseCase;
-
-    protected GetAllTempleTagUseCase $getAllUseCase;
-
-    protected GetTempleTagDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleTagUseCase $updateUseCase;
-
-    protected DeleteTempleTagUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleTagUseCase $createUseCase,
-        GetAllTempleTagUseCase $getAllUseCase,
-        GetTempleTagDetailUseCase $getDetailUseCase,
-        UpdateTempleTagUseCase $updateUseCase,
-        DeleteTempleTagUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleTagUseCase $createUseCase,
+        protected readonly GetAllTempleTagUseCase $getAllUseCase,
+        protected readonly GetTempleTagDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleTagUseCase $updateUseCase,
+        protected readonly DeleteTempleTagUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TempleTagViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TempleTagViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.temple-tag.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class TempleTagController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleTagViewModel::fromEntity($entity);

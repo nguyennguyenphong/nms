@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Bookmark;
 
 use App\Modules\Admin\Application\Contracts\Repositories\BookmarkRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
-use Illuminate\Support\Facades\DB;
 
-class BookmarkService
+class BookmarkService extends BaseService
 {
-    protected BookmarkRepositoryInterface $repository;
+    public function __construct(
+        protected BookmarkRepositoryInterface $repository
+    ) {}
 
-    public function __construct(BookmarkRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return BookmarkEntity[] */
+    /**
+     * @return array<int, BookmarkEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +24,7 @@ class BookmarkService
 
     public function create(BookmarkEntity $entity): BookmarkEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): BookmarkEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): BookmarkEntity
@@ -33,11 +34,11 @@ class BookmarkService
 
     public function update(BookmarkEntity $entity): BookmarkEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): BookmarkEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

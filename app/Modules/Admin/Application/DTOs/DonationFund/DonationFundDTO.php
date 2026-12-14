@@ -1,61 +1,86 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\DonationFund;
 
-/** Data transfer object for DonationFund operations. */
-class DonationFundDTO
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
+/**
+ * Data transfer object for DonationFund operations.
+ */
+class DonationFundDTO extends BaseDTO
 {
     public function __construct(
-        public readonly string $fund_name,
+        public readonly string $fundName,
         public readonly ?string $slug,
         public readonly ?string $description,
-        public readonly ?float $goal_amount,
-        public readonly ?float $raised_amount,
-        public readonly ?string $start_date,
-        public readonly ?string $end_date,
-        public readonly bool $is_active,
-        public readonly ?int $display_order,
-        public readonly ?int $updated_by,
-        public readonly ?int $created_by = null,
+        public readonly ?float $goalAmount,
+        public readonly ?float $raisedAmount,
+        public readonly ?string $startDate,
+        public readonly ?string $endDate,
+        public readonly bool $isActive,
+        public readonly ?int $displayOrder,
+        public readonly ?int $updatedBy,
+        public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
-        return new self(
-            fund_name: (string) $data['fund_name'],
-            slug: ! empty($data['slug']) ? (string) $data['slug'] : null,
-            description: $data['description'] ?? null,
-            goal_amount: isset($data['goal_amount']) && $data['goal_amount'] !== '' ? (float) $data['goal_amount'] : null,
-            raised_amount: isset($data['raised_amount']) && $data['raised_amount'] !== '' ? (float) $data['raised_amount'] : 0.0,
-            start_date: ! empty($data['start_date']) ? (string) $data['start_date'] : null,
-            end_date: ! empty($data['end_date']) ? (string) $data['end_date'] : null,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            created_by: $userId,
-            updated_by: $userId,
-            operation: 'create');
+        return self::fromArray($data, $userId, id: null, createdBy: $userId, version: null, operation: 'create');
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
-        return new self(
+        return self::fromArray(
+            $data,
+            $userId,
             id: $id,
-            fund_name: (string) $data['fund_name'],
-            slug: ! empty($data['slug']) ? (string) $data['slug'] : null,
-            description: $data['description'] ?? null,
-            goal_amount: isset($data['goal_amount']) && $data['goal_amount'] !== '' ? (float) $data['goal_amount'] : null,
-            raised_amount: isset($data['raised_amount']) && $data['raised_amount'] !== '' ? (float) $data['raised_amount'] : 0.0,
-            start_date: ! empty($data['start_date']) ? (string) $data['start_date'] : null,
-            end_date: ! empty($data['end_date']) ? (string) $data['end_date'] : null,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
+            createdBy: null,
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId,
-            operation: 'update');
+            operation: 'update',
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function fromArray(
+        array $data,
+        ?int $userId,
+        ?int $id,
+        ?int $createdBy,
+        ?int $version,
+        string $operation,
+    ): self {
+        return new self(
+            fundName: (string) $data['fund_name'],
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            description: self::normalizeNullableString($data['description'] ?? null),
+            goalAmount: self::parseNullableFloat($data['goal_amount'] ?? null),
+            raisedAmount: self::parseNullableFloat($data['raised_amount'] ?? null) ?? 0.0,
+            startDate: self::normalizeNullableString($data['start_date'] ?? null),
+            endDate: self::normalizeNullableString($data['end_date'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
+            updatedBy: $userId,
+            createdBy: $createdBy,
+            id: $id,
+            version: $version,
+            operation: $operation,
+        );
     }
 }

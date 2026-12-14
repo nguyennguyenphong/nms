@@ -1,25 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ExportTemplate;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ExportTemplateRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\ExportTemplate\ExportTemplateDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
-class ExportTemplateService
+class ExportTemplateService extends BaseService
 {
-    protected ExportTemplateRepositoryInterface $repository;
+    public function __construct(
+        protected ExportTemplateRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(ExportTemplateRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return ExportTemplateEntity[] */
+    /** @return array<int, ExportTemplateEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -27,7 +26,7 @@ class ExportTemplateService
 
     public function create(ExportTemplateEntity $entity): ExportTemplateEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): ExportTemplateEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): ExportTemplateEntity
@@ -37,7 +36,7 @@ class ExportTemplateService
 
     public function update(ExportTemplateDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
@@ -54,14 +53,14 @@ class ExportTemplateService
                 slug: $dto->slug,
                 type: $dto->type,
                 description: $dto->description,
-                html_content: $dto->html_content,
-                css_content: $dto->css_content,
+                htmlContent: $dto->htmlContent,
+                cssContent: $dto->cssContent,
                 variables: $dto->variables,
                 orientation: $dto->orientation,
-                paper_size: $dto->paper_size,
-                is_active: $dto->is_active,
-                updated_by: $dto->updated_by,
-                model_id: $dto->model_id
+                paperSize: $dto->paperSize,
+                isActive: $dto->isActive,
+                updatedBy: $dto->updatedBy,
+                modelId: $dto->modelId
             );
 
             $updated = $this->repository->update($entity);
@@ -72,9 +71,12 @@ class ExportTemplateService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -97,18 +99,18 @@ class ExportTemplateService
 
     private function hasChanges(ExportTemplateEntity $entity, ExportTemplateDTO $dto): bool
     {
-        $normalizeStr = fn (?string $s) => $s === null ? '' : str_replace("\r\n", "\n", trim($s));
+        $normalizeStr = static fn (?string $value): string => $value === null ? '' : str_replace("\r\n", "\n", trim($value));
 
         return trim($entity->getName()) !== trim($dto->name)
             || $normalizeStr($entity->getSlug()) !== $normalizeStr($dto->slug)
             || trim($entity->getType()) !== trim($dto->type)
             || $normalizeStr($entity->getDescription()) !== $normalizeStr($dto->description)
-            || $normalizeStr($entity->getHtmlContent()) !== $normalizeStr($dto->html_content)
-            || $normalizeStr($entity->getCssContent()) !== $normalizeStr($dto->css_content)
+            || $normalizeStr($entity->getHtmlContent()) !== $normalizeStr($dto->htmlContent)
+            || $normalizeStr($entity->getCssContent()) !== $normalizeStr($dto->cssContent)
             || json_encode($entity->getVariables()) !== json_encode($dto->variables)
             || trim($entity->getOrientation()) !== trim($dto->orientation)
-            || trim($entity->getPaperSize()) !== trim($dto->paper_size)
-            || $entity->getIsActive() !== $dto->is_active
-            || $entity->getModelId() !== $dto->model_id;
+            || trim($entity->getPaperSize()) !== trim($dto->paperSize)
+            || $entity->getIsActive() !== $dto->isActive
+            || $entity->getModelId() !== $dto->modelId;
     }
 }

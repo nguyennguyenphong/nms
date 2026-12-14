@@ -7,15 +7,14 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 use App\Models\TempleNewsCategory as TempleNewsCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryInterface
+class TempleNewsCategoryRepositoryImpl extends BaseRepository implements TempleNewsCategoryRepositoryInterface
 {
-    private const CONCURRENCY_MESSAGE = 'Data has been updated by another session. Please reload and try again.';
+    use ProvidesSoftDeleteStats;
 
     public function __construct(
         protected TempleNewsCategoryModel $model,
@@ -110,9 +109,7 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'news_category_name' => $entity->getNewsCategoryName(),
@@ -152,26 +149,21 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
 
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleNewsCategoryModel $m): TempleNewsCategoryEntity => $this->mapToEntity($m));
+            ->through(fn (TempleNewsCategoryModel $model): TempleNewsCategoryEntity => $this->mapToEntity($model));
     }
 
     public function findByDisplayOrder(int $displayOrder): ?TempleNewsCategoryEntity
     {
-        $m = $this->model->query()
+        $model = $this->model->query()
             ->with(['creator', 'updater'])
             ->where('display_order', $displayOrder)
             ->first();
 
-        return $m ? $this->mapToEntity($m) : null;
-    }
-
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) $this->model->query()->max('display_order');
+        return $model ? $this->mapToEntity($model) : null;
     }
 
     public function getTotalTempleNewsCategory(): int
@@ -194,54 +186,21 @@ class TempleNewsCategoryRepositoryImpl implements TempleNewsCategoryRepositoryIn
         return $this->countByActiveStatus(false);
     }
 
-    public function getTotalDeletedData(): int
-    {
-        return $this->model->query()->onlyTrashed()->count();
-    }
-
-    /**
-     * @return array{total: int, active: int, hidden: int, deleted: int}
-     */
-    public function getStats(): array
-    {
-        $row = $this->model->query()
-            ->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row->total ?? 0),
-            'active' => (int) ($row->active ?? 0),
-            'hidden' => (int) ($row->hidden ?? 0),
-            'deleted' => (int) ($row->deleted ?? 0),
-        ];
-    }
-
-    private function countByActiveStatus(bool $isActive): int
-    {
-        return $this->model->query()->where('is_active', $isActive)->count();
-    }
-
-    private function mapToEntity(TempleNewsCategoryModel $m): TempleNewsCategoryEntity
+    private function mapToEntity(TempleNewsCategoryModel $model): TempleNewsCategoryEntity
     {
         return TempleNewsCategoryEntity::reconstitute([
-            'id' => (int) $m->id,
-            'slug' => $m->slug,
-            'news_category_name' => (string) $m->news_category_name,
-            'description' => $m->description,
-            'is_active' => (bool) $m->is_active,
-            'display_order' => (int) $m->display_order,
-            'version' => (int) ($m->version ?? 1),
-            'deleted_at' => $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            'created_at' => $m->created_at ? Carbon::parse($m->created_at) : null,
-            'updated_at' => $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
-            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+            'id' => (int) $model->id,
+            'slug' => $model->slug,
+            'news_category_name' => (string) $model->news_category_name,
+            'description' => $model->description,
+            'is_active' => (bool) $model->is_active,
+            'display_order' => (int) $model->display_order,
+            'version' => (int) ($model->version ?? 1),
+            'deleted_at' => $this->parseCarbon($model->deleted_at),
+            'created_at' => $this->parseCarbon($model->created_at),
+            'updated_at' => $this->parseCarbon($model->updated_at),
+            'created_by' => $this->parseNullableInt($model->created_by),
+            'updated_by' => $this->parseNullableInt($model->updated_by),
         ]);
     }
 }

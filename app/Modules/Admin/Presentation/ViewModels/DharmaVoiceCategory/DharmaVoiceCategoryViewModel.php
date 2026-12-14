@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\DharmaVoiceCategory;
 
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class DharmaVoiceCategoryViewModel implements JsonSerializable
+class DharmaVoiceCategoryViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -50,8 +50,8 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
      */
     public function toArray(): array
     {
-        $createdFormatted = $this->createdAt !== '' ? formatDatetime($this->createdAt) : null;
-        $updatedFormatted = $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null;
+        $createdFormatted = self::formatNullableDatetime($this->createdAt);
+        $updatedFormatted = self::formatNullableDatetime($this->updatedAt);
 
         return [
             'id' => $this->id,
@@ -70,13 +70,5 @@ class DharmaVoiceCategoryViewModel implements JsonSerializable
             'detail_url' => $this->id ? route('admin.dharma-voice-category.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.dharma-voice-category.delete', $this->id) : null,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

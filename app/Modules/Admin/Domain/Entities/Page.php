@@ -1,12 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Page
+/**
+ * Domain entity representing a CMS page.
+ */
+class Page extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
     private string $title;
 
@@ -14,93 +23,83 @@ class Page
 
     private string $content;
 
-    private ?string $meta_title;
+    private ?string $metaTitle;
 
-    private ?string $meta_description;
+    private ?string $metaDescription;
 
-    private bool $is_active;
-
-    private bool $is_system;
+    private bool $isSystem;
 
     private ?string $version;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
         string $title,
         string $slug,
         string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        bool $is_active,
-        bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        bool $isActive,
+        bool $isSystem,
         ?string $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->title = $title;
         $this->slug = $slug;
         $this->content = $content;
-        $this->meta_title = $meta_title;
-        $this->meta_description = $meta_description;
-        $this->is_active = $is_active;
-        $this->is_system = $is_system;
+        $this->metaTitle = $metaTitle;
+        $this->metaDescription = $metaDescription;
+        $this->isActive = $isActive;
+        $this->isSystem = $isSystem;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $title,
         ?string $slug,
         ?string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        ?bool $is_active,
-        ?bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        ?bool $isActive,
+        ?bool $isSystem,
         ?string $version,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $title,
-            $slug,
-            $content,
-            $meta_title,
-            $meta_description,
-            $is_active,
-            $is_system,
+            (string) ($title ?? ''),
+            (string) ($slug ?? ''),
+            (string) ($content ?? ''),
+            $metaTitle,
+            $metaDescription,
+            (bool) ($isActive ?? true),
+            (bool) ($isSystem ?? false),
             $version,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -109,34 +108,58 @@ class Page
         ?string $title,
         ?string $slug,
         ?string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        ?bool $is_active,
-        ?bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        ?bool $isActive,
+        ?bool $isSystem,
         ?string $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $title,
-            $slug,
-            $content,
-            $meta_title,
-            $meta_description,
-            $is_active,
-            $is_system,
+            (string) ($title ?? ''),
+            (string) ($slug ?? ''),
+            (string) ($content ?? ''),
+            $metaTitle,
+            $metaDescription,
+            (bool) ($isActive ?? true),
+            (bool) ($isSystem ?? false),
             $version,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            content: (string) ($attributes['content'] ?? ''),
+            metaTitle: isset($attributes['meta_title']) ? (string) $attributes['meta_title'] : null,
+            metaDescription: isset($attributes['meta_description']) ? (string) $attributes['meta_description'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            isSystem: (bool) ($attributes['is_system'] ?? false),
+            version: isset($attributes['version']) ? (string) $attributes['version'] : null,
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTitle(): string
@@ -156,22 +179,17 @@ class Page
 
     public function getMetaTitle(): ?string
     {
-        return $this->meta_title;
+        return $this->metaTitle;
     }
 
     public function getMetaDescription(): ?string
     {
-        return $this->meta_description;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->metaDescription;
     }
 
     public function getIsSystem(): bool
     {
-        return $this->is_system;
+        return $this->isSystem;
     }
 
     public function getVersion(): ?string
@@ -181,36 +199,36 @@ class Page
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

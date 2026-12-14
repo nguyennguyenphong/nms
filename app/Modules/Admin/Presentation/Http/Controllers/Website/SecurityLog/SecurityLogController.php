@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\SecurityLog\CreateSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\DeleteSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\GetAllSecurityLogUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\SecurityLog\GetSecurityLogDetailUseCa
 use App\Modules\Admin\Application\UseCases\SecurityLog\UpdateSecurityLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\SecurityLog\SecurityLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\SecurityLog\SecurityLogViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class SecurityLogController extends Controller
 {
-    protected CreateSecurityLogUseCase $createUseCase;
-
-    protected GetAllSecurityLogUseCase $getAllUseCase;
-
-    protected GetSecurityLogDetailUseCase $getDetailUseCase;
-
-    protected UpdateSecurityLogUseCase $updateUseCase;
-
-    protected DeleteSecurityLogUseCase $deleteUseCase;
-
     public function __construct(
-        CreateSecurityLogUseCase $createUseCase,
-        GetAllSecurityLogUseCase $getAllUseCase,
-        GetSecurityLogDetailUseCase $getDetailUseCase,
-        UpdateSecurityLogUseCase $updateUseCase,
-        DeleteSecurityLogUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateSecurityLogUseCase $createUseCase,
+        protected readonly GetAllSecurityLogUseCase $getAllUseCase,
+        protected readonly GetSecurityLogDetailUseCase $getDetailUseCase,
+        protected readonly UpdateSecurityLogUseCase $updateUseCase,
+        protected readonly DeleteSecurityLogUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => SecurityLogViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => SecurityLogViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.security-log.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class SecurityLogController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = SecurityLogViewModel::fromEntity($entity);

@@ -1,39 +1,43 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleMenu;
 
 use App\Modules\Admin\Application\Services\TempleMenu\TempleMenuService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleMenu as TempleMenuEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateTempleMenuUseCase
+class CreateTempleMenuUseCase extends BaseUseCase
 {
-    protected TempleMenuService $service;
+    public function __construct(
+        protected TempleMenuService $service,
+    ) {}
 
-    public function __construct(TempleMenuService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): TempleMenuEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = TempleMenuEntity::create(
             title: $data['title'],
-            slug: isset($data['slug']) ? $data['slug'] : null,
-            link: isset($data['link']) ? $data['link'] : null,
-            icon: isset($data['icon']) ? $data['icon'] : null,
-            target: $data['target'] ?? '_self',
-            parent_id: isset($data['parent_id']) ? $data['parent_id'] : null,
-            display_order: isset($data['display_order']) ? (int) $data['display_order'] : 0,
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            link: isset($data['link']) ? (string) $data['link'] : null,
+            icon: isset($data['icon']) ? (string) $data['icon'] : null,
+            target: (string) ($data['target'] ?? '_self'),
+            parentId: isset($data['parent_id']) ? (int) $data['parent_id'] : null,
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             depth: isset($data['depth']) ? (int) $data['depth'] : 0,
-            guard_name: $data['guard_name'] ?? 'web',
-            visibility: $data['visibility'] ?? 'all',
-            type: $data['type'] ?? 'custom',
-            reference_id: isset($data['reference_id']) ? $data['reference_id'] : null,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            is_system: isset($data['is_system']) ? (bool) $data['is_system'] : false,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            guardName: (string) ($data['guard_name'] ?? 'web'),
+            visibility: (string) ($data['visibility'] ?? 'all'),
+            type: (string) ($data['type'] ?? 'custom'),
+            referenceId: isset($data['reference_id']) ? (int) $data['reference_id'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
+            isSystem: isset($data['is_system']) ? (bool) $data['is_system'] : false,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

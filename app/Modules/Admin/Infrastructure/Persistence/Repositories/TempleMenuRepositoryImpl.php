@@ -1,33 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleMenu as TempleMenuModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleMenuRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMenu as TempleMenuEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
+class TempleMenuRepositoryImpl extends BaseRepository implements TempleMenuRepositoryInterface
 {
-    protected TempleMenuModel $model;
+    public function __construct(
+        protected TempleMenuModel $model
+    ) {}
 
-    public function __construct(TempleMenuModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleMenuEntity[] */
+    /**
+     * @return array<int, TempleMenuEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleMenuModel> $models */
         $models = $this->model->query()->with(['creator', 'updater'])->orderByDesc('updated_at')->get();
 
         return $models
-            ->map(fn (TempleMenuModel $model): TempleMenuEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleMenuModel $model): TempleMenuEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -100,48 +99,51 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleMenuModel $m): TempleMenuEntity
+    private function mapToEntity(TempleMenuModel $model): TempleMenuEntity
     {
-        $title = is_array($m->title)
-            ? $m->title
-            : ['vi' => (string) $m->getRawOriginal('title')];
+        $title = is_array($model->title)
+            ? $model->title
+            : ['vi' => (string) $model->getRawOriginal('title')];
 
         return new TempleMenuEntity(
-            id: $m->id,
+            id: $model->id,
             title: $title,
-            slug: $m->slug,
-            link: $m->link,
-            icon: $m->icon,
-            target: $m->target,
-            parent_id: $m->parent_id,
-            display_order: $m->display_order,
-            depth: $m->depth,
-            guard_name: $m->guard_name,
-            visibility: $m->visibility,
-            type: $m->type,
-            reference_id: $m->reference_id,
-            is_active: $m->is_active,
-            is_system: $m->is_system,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null,
+            slug: $model->slug,
+            link: $model->link,
+            icon: $model->icon,
+            target: $model->target,
+            parentId: $model->parent_id,
+            displayOrder: $model->display_order,
+            depth: $model->depth,
+            guardName: $model->guard_name,
+            visibility: $model->visibility,
+            type: $model->type,
+            referenceId: $model->reference_id,
+            isActive: $model->is_active,
+            isSystem: $model->is_system,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null,
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         // Search logic
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
+            $search = (string) $filters['search'];
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where(function ($idQuery) use ($search): void {
+                    $searchId = trim($search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
                     }
@@ -157,19 +159,19 @@ class TempleMenuRepositoryImpl implements TempleMenuRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'id', 'title', 'slug', 'link', 'display_order',
+            'id', 'title', 'slug', 'link', 'display_order',
             'depth', 'guard_name', 'visibility', 'type', 'is_active',
             'is_system', 'created_at', 'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
+        if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
             $query->orderBy('display_order', 'asc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (TempleMenuModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleMenuModel $model): TempleMenuEntity => $this->mapToEntity($model));
     }
 }

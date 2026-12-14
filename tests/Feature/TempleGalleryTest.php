@@ -4,11 +4,13 @@ use App\Models\ActivityLog;
 use App\Models\TempleGallery;
 use App\Models\TempleGalleryCategory;
 use App\Models\TempleGalleryItem;
+use App\Models\TempleMedia;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -103,6 +105,7 @@ test('gallery update checks optimistic locking version', function () {
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Kiểm Tra Khóa',
         'slug' => 'album-kiem-tra-khoa',
+        'description' => 'Mô tả kiểm tra khóa',
         'status' => 'draft',
         'is_featured' => false,
         'display_order' => 1,
@@ -111,9 +114,19 @@ test('gallery update checks optimistic locking version', function () {
         'updated_by' => $admin1->id,
     ]);
 
+    TempleGalleryItem::create([
+        'gallery_id' => $gallery->id,
+        'media_type' => 'image',
+        'file_path' => 'storage/2026/12/09/lock-check.jpg',
+        'file_size' => 1024,
+        'display_order' => 1,
+        'is_active' => true,
+    ]);
+
     $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Tiêu Đề Mới',
+        'description' => 'Mô tả mới',
         'status' => 'published',
         'is_featured' => false,
         'display_order' => 1,
@@ -129,6 +142,7 @@ test('gallery update checks optimistic locking version', function () {
     $successResponse = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Đã Sửa',
+        'description' => 'Mô tả đã sửa',
         'status' => 'published',
         'display_order' => 3,
         'version' => 1,
@@ -184,15 +198,51 @@ test('gallery confirmDelete page renders delete confirmation view', function () 
     $response->assertSee('DELETE PERMANENT');
 })->group('legacy-blade');
 
-test('gallery destroy action soft deletes the gallery', function () {
+test('gallery destroy action soft deletes the gallery, items, and temple media', function () {
     $gallery = TempleGallery::create([
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Cần Xóa',
         'slug' => 'bo-suu-tap-can-xoa',
+        'thumbnail' => 'storage/temple-gallery/photos/deleted-thumb.jpg',
         'status' => 'draft',
         'is_featured' => false,
         'display_order' => 1,
         'version' => 1,
+    ]);
+
+    $item = TempleGalleryItem::create([
+        'gallery_id' => $gallery->id,
+        'media_type' => 'image',
+        'file_path' => 'storage/temple-gallery/photos/deleted-item.jpg',
+        'file_size' => 1024,
+        'display_order' => 1,
+        'is_active' => true,
+    ]);
+
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/deleted-thumb.jpg',
+        'url' => 'storage/temple-gallery/photos/deleted-thumb.jpg',
+        'file_name' => 'deleted-thumb.jpg',
+        'original_name' => 'deleted-thumb.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
+    ]);
+
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/deleted-item.jpg',
+        'url' => 'storage/temple-gallery/photos/deleted-item.jpg',
+        'file_name' => 'deleted-item.jpg',
+        'original_name' => 'deleted-item.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
     ]);
 
     $response = $this->delete(route('admin.temple-gallery.delete', $gallery->id));
@@ -200,6 +250,9 @@ test('gallery destroy action soft deletes the gallery', function () {
     $response->assertRedirect(route('admin.temple-gallery.index'));
     expect(TempleGallery::find($gallery->id))->toBeNull();
     expect(TempleGallery::withTrashed()->find($gallery->id))->not->toBeNull();
+    $this->assertSoftDeleted('temple_gallery_items', ['id' => $item->id]);
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/deleted-thumb.jpg']);
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/deleted-item.jpg']);
 });
 
 test('gallery store action uploads photos and videos within limits', function () {
@@ -218,6 +271,7 @@ test('gallery store action uploads photos and videos within limits', function ()
     $payload = [
         'gallery_category_id' => $this->category->id,
         'title' => 'Bộ Sưu Tập Có Media',
+        'description' => 'Mô tả bộ sưu tập có media',
         'status' => 'published',
         'photos' => $photos,
         'videos' => $videos,
@@ -227,6 +281,7 @@ test('gallery store action uploads photos and videos within limits', function ()
 
     $gallery = TempleGallery::where('title', 'Bộ Sưu Tập Có Media')->first();
     expect($gallery)->not->toBeNull();
+    expect($gallery->event_date?->toDateString())->toBe(now()->toDateString());
 
     $items = TempleGalleryItem::where('gallery_id', $gallery->id)->get();
     expect($items->count())->toBe(4);
@@ -236,6 +291,8 @@ test('gallery store action uploads photos and videos within limits', function ()
 
     expect($photoItems->count())->toBe(2);
     expect($videoItems->count())->toBe(2);
+    expect($gallery->thumbnail)->toBe($photoItems->first()->file_path);
+    expect($gallery->banner)->toBe($photoItems->first()->file_path);
 
     foreach ($photoItems as $photoItem) {
         $path = str_replace('storage/', '', $photoItem->file_path);
@@ -313,6 +370,19 @@ test('gallery update can remove existing items and upload new ones', function ()
         'is_active' => true,
     ]);
 
+    TempleMedia::create([
+        'disk' => 'public',
+        'path' => 'temple-gallery/photos/old1.jpg',
+        'url' => 'storage/temple-gallery/photos/old1.jpg',
+        'file_name' => 'old1.jpg',
+        'original_name' => 'old1.jpg',
+        'mime_type' => 'image/jpeg',
+        'extension' => 'jpg',
+        'size' => 1024,
+        'created_by' => $this->user->id,
+        'updated_by' => $this->user->id,
+    ]);
+
     $existingItem2 = TempleGalleryItem::create([
         'gallery_id' => $gallery->id,
         'media_type' => 'video',
@@ -329,6 +399,7 @@ test('gallery update can remove existing items and upload new ones', function ()
     $response = $this->put(route('admin.temple-gallery.update', $gallery->id), [
         'gallery_category_id' => $this->category->id,
         'title' => 'Album Sau Khi Cập Nhật',
+        'description' => 'Mô tả sau khi cập nhật',
         'status' => 'published',
         'version' => 1,
         'removed_item_ids' => [$existingItem1->id],
@@ -340,8 +411,75 @@ test('gallery update can remove existing items and upload new ones', function ()
 
     expect(TempleGalleryItem::find($existingItem1->id))->toBeNull();
     expect(TempleGalleryItem::find($existingItem2->id))->not->toBeNull();
+    $this->assertSoftDeleted('temple_media', ['path' => 'temple-gallery/photos/old1.jpg']);
 
     $currentItems = TempleGalleryItem::where('gallery_id', $gallery->id)->get();
     expect($currentItems->where('media_type', 'image')->count())->toBe(1);
     expect($currentItems->where('media_type', 'video')->count())->toBe(2); // old_video + new_video
+});
+
+test('inertia pages render temple gallery index create show and delete', function () {
+    $gallery = TempleGallery::create([
+        'gallery_category_id' => $this->category->id,
+        'title' => 'Bộ Sưu Tập Inertia',
+        'slug' => 'bo-suu-tap-inertia',
+        'description' => 'Mô tả bộ sưu tập',
+        'status' => 'published',
+        'is_featured' => true,
+        'display_order' => 1,
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-gallery.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/index')
+            ->has('galleries.data', 1)
+            ->where('totalGalleries', 1)
+            ->where('totalActive', 1)
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('filters')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/create')
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.detail', $gallery->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/show')
+            ->where('item.id', $gallery->id)
+            ->where('item.title', 'Bộ Sưu Tập Inertia')
+            ->has('categories')
+            ->has('publicationStatuses')
+            ->has('urls')
+        );
+
+    $this->get(route('admin.temple-gallery.confirmDelete', $gallery->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-gallery/delete')
+            ->where('item.id', $gallery->id)
+            ->where('itemsCount', 0)
+            ->has('urls')
+        );
+});
+
+test('request validation enforces required description and at least 1 photo', function () {
+    $response = $this->post(route('admin.temple-gallery.store'), [
+        'gallery_category_id' => $this->category->id,
+        'title' => 'Abcd',
+        'status' => 'published',
+    ]);
+
+    $response->assertSessionHasErrors(['title', 'description', 'photos']);
+    $response->assertSessionHas('type', 'error');
 });

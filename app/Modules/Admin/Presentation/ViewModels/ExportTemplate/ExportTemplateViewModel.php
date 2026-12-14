@@ -1,8 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\ExportTemplate;
 
-class ExportTemplateViewModel
+use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class ExportTemplateViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -10,25 +15,25 @@ class ExportTemplateViewModel
         public readonly string $slug,
         public readonly string $type,
         public readonly ?string $description,
-        public readonly string $html_content,
-        public readonly ?string $css_content,
+        public readonly string $htmlContent,
+        public readonly ?string $cssContent,
         public readonly array $variables,
         public readonly string $orientation,
-        public readonly string $paper_size,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?int $model_id = null,
-        public readonly ?string $model_name = null,
-        public readonly ?string $model_display_name = null
+        public readonly string $paperSize,
+        public readonly bool $isActive,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
+        public readonly ?int $modelId = null,
+        public readonly ?string $modelName = null,
+        public readonly ?string $modelDisplayName = null,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(ExportTemplateEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
@@ -36,22 +41,52 @@ class ExportTemplateViewModel
             slug: $entity->getSlug(),
             type: $entity->getType(),
             description: $entity->getDescription(),
-            html_content: $entity->getHtmlContent(),
-            css_content: $entity->getCssContent(),
+            htmlContent: $entity->getHtmlContent(),
+            cssContent: $entity->getCssContent(),
             variables: $entity->getVariables(),
             orientation: $entity->getOrientation(),
-            paper_size: $entity->getPaperSize(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            model_id: method_exists($entity, 'getModelId') ? $entity->getModelId() : null,
-            model_name: method_exists($entity, 'getModelName') ? $entity->getModelName() : null,
-            model_display_name: method_exists($entity, 'getModelDisplayName') ? $entity->getModelDisplayName() : null
+            paperSize: $entity->getPaperSize(),
+            isActive: $entity->getIsActive(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            modelId: method_exists($entity, 'getModelId') ? $entity->getModelId() : null,
+            modelName: method_exists($entity, 'getModelName') ? $entity->getModelName() : null,
+            modelDisplayName: method_exists($entity, 'getModelDisplayName') ? $entity->getModelDisplayName() : null,
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'type' => $this->type,
+            'description' => $this->description,
+            'html_content' => $this->htmlContent,
+            'css_content' => $this->cssContent,
+            'variables' => $this->variables,
+            'orientation' => $this->orientation,
+            'paper_size' => $this->paperSize,
+            'is_active' => $this->isActive,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+            'model_id' => $this->modelId,
+            'model_name' => $this->modelName,
+            'model_display_name' => $this->modelDisplayName,
+        ];
     }
 }

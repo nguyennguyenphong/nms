@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationLog;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class TempleNotificationLogRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -32,6 +37,9 @@ class TempleNotificationLogRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -66,10 +74,5 @@ class TempleNotificationLogRequest extends BaseFormRequest
             'clicked_at.required' => 'Trường Clicked At không được để trống.',
             'clicked_at.string' => 'Trường Clicked At phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

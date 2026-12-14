@@ -9,17 +9,16 @@ use App\Models\TempleEventCategory as TempleEventCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling business logic for temple event categories.
  */
-class TempleEventCategoryService
+class TempleEventCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_event_category_stats';
 
@@ -32,9 +31,8 @@ class TempleEventCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -78,7 +76,7 @@ class TempleEventCategoryService
      */
     public function create(TempleEventCategoryDTO $dto): TempleEventCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleEventCategoryEntity {
+        return $this->transaction(function () use ($dto): TempleEventCategoryEntity {
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? (string) $dto->slug : (string) $dto->eventCategoryName;
             $slug = generateSlug(new TempleEventCategoryModel, $slugSource);
@@ -97,7 +95,7 @@ class TempleEventCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -108,7 +106,7 @@ class TempleEventCategoryService
      */
     public function update(TempleEventCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById((int) $dto->id);
 
             $displayOrder = $this->resolveDisplayOrderForUpdate($existingEntity, $dto);
@@ -129,7 +127,7 @@ class TempleEventCategoryService
             );
 
             $updated = $this->repository->update($existingEntity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -140,18 +138,16 @@ class TempleEventCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
-            // Cascade soft delete to associated events
+            // Bulk soft delete associated events to avoid N+1 queries
             TempleEvent::query()
                 ->where('event_category_id', $entity->getId())
-                ->get()
-                ->each(fn (TempleEvent $event): ?bool => $event->delete());
+                ->delete();
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
-            Cache::forget(TempleEventService::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY, TempleEventService::STATS_CACHE_KEY);
 
             return $deleted;
         });

@@ -1,445 +1,489 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Retreat;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Retreat\RetreatDataTableService;
 use App\Modules\Admin\Application\Services\Retreat\RetreatService;
 use App\Modules\Admin\Application\UseCases\Retreat\CreateRetreatUseCase;
 use App\Modules\Admin\Application\UseCases\Retreat\DeleteRetreatUseCase;
 use App\Modules\Admin\Application\UseCases\Retreat\GetAllRetreatUseCase;
 use App\Modules\Admin\Application\UseCases\Retreat\GetRetreatDetailUseCase;
-use App\Modules\Admin\Application\UseCases\Retreat\GetTotalDeletedRetreatsUseCase;
-use App\Modules\Admin\Application\UseCases\Retreat\GetTotalOngoingRetreatsUseCase;
-use App\Modules\Admin\Application\UseCases\Retreat\GetTotalRetreatsUseCase;
 use App\Modules\Admin\Application\UseCases\Retreat\UpdateRetreatUseCase;
 use App\Modules\Admin\Application\UseCases\RetreatCategory\GetAllRetreatCategoryUseCase;
+use App\Modules\Admin\Domain\Enums\RetreatStatus;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Retreat\RetreatRequest;
 use App\Modules\Admin\Presentation\ViewModels\Retreat\RetreatViewModel;
 use App\Modules\Admin\Presentation\ViewModels\RetreatCategory\RetreatCategoryViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Controller handling administration actions for Retreats.
  */
 class RetreatController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
+    private const SORT_COLUMN_MAP = [
+        'retreatName' => 'retreat_name',
+        'retreat_name' => 'retreat_name',
+        'slug' => 'slug',
+        'startTime' => 'start_time',
+        'start_time' => 'start_time',
+        'endTime' => 'end_time',
+        'end_time' => 'end_time',
+        'maxParticipants' => 'max_participants',
+        'max_participants' => 'max_participants',
+        'feeAmount' => 'fee_amount',
+        'fee_amount' => 'fee_amount',
+        'status' => 'status',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateRetreatUseCase $createUseCase,
         private readonly GetAllRetreatUseCase $getAllUseCase,
         private readonly GetRetreatDetailUseCase $getDetailUseCase,
         private readonly UpdateRetreatUseCase $updateUseCase,
         private readonly DeleteRetreatUseCase $deleteUseCase,
-        private readonly GetTotalRetreatsUseCase $getTotalRetreatsUseCase,
-        private readonly GetTotalDeletedRetreatsUseCase $getTotalDeletedRetreatsUseCase,
-        private readonly GetTotalOngoingRetreatsUseCase $getTotalOngoingRetreatsUseCase,
         private readonly GetAllRetreatCategoryUseCase $getAllCategoryUseCase,
         private readonly RetreatDataTableService $dataTableService,
         private readonly RetreatService $service,
     ) {}
 
-    /**
-     * Display a paginated listing of retreats (SSR Blade or JSON for DataTable).
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'retreat_category_id' => $request->query('retreat_category_id'),
-            'status' => $request->query('status'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => (int) $request->query('per_page', 10),
-            'page' => (int) $request->query('page', 1),
-        ];
-
+        $filters = $this->resolveFilters($request);
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($entity) => RetreatViewModel::fromEntity($entity));
+        $retreats = $paginator->through(fn ($entity) => RetreatViewModel::fromEntity($entity));
+        $stats = $this->service->getStats();
 
-        $totalRetreats = $this->service->getTotalRetreats();
-        $totalDeletedRetreats = $this->service->getTotalDeletedRetreats();
-        $totalHiddenEvents = $this->service->getTotalHiddenRetreats();
-        $totalOngoingRetreats = $this->service->getTotalOngoingRetreats();
-        $currentTime = currentDatetime();
-
-        $categories = $this->getAllCategoryUseCase->execute([], false);
-        $categoriesViewModel = array_map(
-            fn ($e) => RetreatCategoryViewModel::fromEntity($e),
-            $categories
-        );
-
-        return view('pages.admin.retreat.index', [
-            'items' => $paginator,
-            'retreats' => $paginator,
-            'currentTime' => $currentTime,
-            'totalEvents' => $totalRetreats,
-            'totalRetreats' => $totalRetreats,
-            'totalDeletedEvents' => $totalDeletedRetreats,
-            'totalDeletedRetreats' => $totalDeletedRetreats,
-            'totalHiddenEvents' => $totalHiddenEvents,
-            'totalHiddenRetreats' => $totalHiddenEvents,
-            'totalOngoingRetreats' => $totalOngoingRetreats,
-            'categories' => $categoriesViewModel,
+        return Inertia::render('admin/retreat/index', [
+            'retreats' => $retreats,
+            'totalRetreats' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalDeleted' => $stats['deleted'],
+            'totalHidden' => $stats['hidden'],
+            'totalOngoing' => $stats['ongoing'],
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
+            'urls' => [
+                'index' => route('admin.retreat.index'),
+                'create' => route('admin.retreat.create'),
+            ],
         ]);
     }
 
     /**
      * Backward-compatible alias for index.
      */
-    public function showViewListRetreat(Request $request): View|JsonResponse
+    public function showViewListRetreat(Request $request): Response|JsonResponse
     {
         return $this->index($request);
     }
 
-    /**
-     * Show the form for creating a new retreat.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        $categories = $this->getAllCategoryUseCase->execute([], false);
-        $categoriesViewModel = array_map(
-            fn ($e) => RetreatCategoryViewModel::fromEntity($e),
-            $categories
-        );
-
-        return view('pages.admin.retreat.create', [
-            'categories' => $categoriesViewModel,
+        return Inertia::render('admin/retreat/create', [
+            'categories' => $this->getCategoryViewModels(),
+            'retreatStatuses' => RetreatStatus::toSelectOptions(),
+            'urls' => [
+                'index' => route('admin.retreat.index'),
+                'store' => route('admin.retreat.store'),
+            ],
         ]);
     }
 
-    /**
-     * Backward-compatible alias for create.
-     */
-    public function showViewCreateRetreat(): View
-    {
-        return $this->create();
-    }
-
-    /**
-     * Display the specified retreat detail/edit view (GET).
-     */
-    public function detail(int $id): View|RedirectResponse
-    {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $retreat = RetreatViewModel::fromEntity($entity);
-
-            $categories = $this->getAllCategoryUseCase->execute([], false);
-            $categoriesViewModel = array_map(
-                fn ($cat) => RetreatCategoryViewModel::fromEntity($cat),
-                $categories
-            );
-
-            return view('pages.admin.retreat.show', [
-                'item' => $retreat,
-                'retreat' => $retreat,
-                'categories' => $categoriesViewModel,
-            ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy khóa tu hoặc khóa tu đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin khóa tu.',
-                ]);
-        }
-    }
-
-    /**
-     * Backward-compatible aliases for detail/edit/review.
-     */
-    public function showViewEditRetreat(int $id): View|RedirectResponse
-    {
-        return $this->detail($id);
-    }
-
-    public function showViewReviewRetreat(int $id): View|RedirectResponse
-    {
-        return $this->detail($id);
-    }
-
-    /**
-     * Store a newly created retreat in storage.
-     */
     public function store(RetreatRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('thumbnail')) {
-            $path = MediaStorage::store($request->file('thumbnail'), 'retreats');
-            $data['thumbnail'] = 'storage/'.$path;
-        } elseif (! isset($data['thumbnail']) || ! is_string($data['thumbnail']) || str_starts_with($data['thumbnail'], '{')) {
-            unset($data['thumbnail']);
-        }
-
-        if ($request->hasFile('banner')) {
-            $path = MediaStorage::store($request->file('banner'), 'retreats');
-            $data['banner'] = 'storage/'.$path;
-        } elseif (! isset($data['banner']) || ! is_string($data['banner']) || str_starts_with($data['banner'], '{')) {
-            unset($data['banner']);
-        }
-
-        if ($request->hasFile('avatar')) {
-            $path = MediaStorage::store($request->file('avatar'), 'retreats');
-            $data['avatar'] = 'storage/'.$path;
-        } elseif (! isset($data['avatar']) || ! is_string($data['avatar']) || str_starts_with($data['avatar'], '{')) {
-            unset($data['avatar']);
-        }
+        $uploadedFiles = [];
+        $data = $this->prepareStoreMedia($request, $uploadedFiles);
 
         try {
-            $this->createUseCase->execute($data);
+            $entity = $this->createUseCase->execute($data);
 
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
+            $response = redirect()
+                ->route('admin.retreat.detail', $entity->getId())
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo khóa tu thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo khóa tu: '.$e->getMessage(),
-                ]);
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $response = $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $this->logError('Failed to store retreat', $exception);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
-    /**
-     * Update the specified retreat in storage with optimistic locking (PUT).
-     */
+    public function detail(int $id): Response|RedirectResponse
+    {
+        return $this->withLoadedRetreat($id, function ($entity) use ($id): Response {
+            return Inertia::render('admin/retreat/show', [
+                'item' => RetreatViewModel::fromEntity($entity),
+                'categories' => $this->getCategoryViewModels(),
+                'retreatStatuses' => RetreatStatus::toSelectOptions(),
+                'urls' => [
+                    'index' => route('admin.retreat.index'),
+                    'update' => route('admin.retreat.update', $id),
+                    'deleteConfirmation' => route('admin.retreat.confirmDelete', $id),
+                ],
+            ]);
+        }, 'Failed to load retreat detail');
+    }
+
     public function update(RetreatRequest $request, int $id): RedirectResponse
     {
-        $data = $request->validated();
-
-        $existing = null;
-        try {
-            $existing = $this->getDetailUseCase->execute($id);
-        } catch (\Throwable $e) {
-            // Handled downstream by updateUseCase if not found
-        }
-
-        // Handle thumbnail comparison
-        if ($request->hasFile('thumbnail')) {
-            $uploadedThumb = $request->file('thumbnail');
-            $existingThumb = $existing?->getThumbnail();
-            $isSameImage = false;
-
-            if (! empty($existingThumb)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingThumb), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedThumb->getRealPath()) === md5_file($diskPath)) {
-                    $isSameImage = true;
-                }
-            }
-
-            if ($isSameImage) {
-                $data['thumbnail'] = $existingThumb;
-            } else {
-                $path = MediaStorage::store($uploadedThumb, 'retreats');
-                $data['thumbnail'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_thumbnail'] ?? false) {
-            $data['thumbnail'] = null;
-        } else {
-            if ($existing?->getThumbnail()) {
-                $data['thumbnail'] = $existing->getThumbnail();
-            } else {
-                unset($data['thumbnail']);
-            }
-        }
-
-        // Handle banner comparison
-        if ($request->hasFile('banner')) {
-            $uploadedBanner = $request->file('banner');
-            $existingBanner = $existing?->getBanner();
-            $isSameBanner = false;
-
-            if (! empty($existingBanner)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingBanner), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedBanner->getRealPath()) === md5_file($diskPath)) {
-                    $isSameBanner = true;
-                }
-            }
-
-            if ($isSameBanner) {
-                $data['banner'] = $existingBanner;
-            } else {
-                $path = MediaStorage::store($uploadedBanner, 'retreats');
-                $data['banner'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_banner'] ?? false) {
-            $data['banner'] = null;
-        } else {
-            if ($existing?->getBanner()) {
-                $data['banner'] = $existing->getBanner();
-            } else {
-                unset($data['banner']);
-            }
-        }
-
-        // Handle avatar comparison
-        if ($request->hasFile('avatar')) {
-            $uploadedAvatar = $request->file('avatar');
-            $existingAvatar = $existing?->getAvatar();
-            $isSameAvatar = false;
-
-            if (! empty($existingAvatar)) {
-                $cleanPath = ltrim(str_replace('storage/', '', $existingAvatar), '/');
-                $diskPath = Storage::disk('public')->path($cleanPath);
-                if (file_exists($diskPath) && md5_file($uploadedAvatar->getRealPath()) === md5_file($diskPath)) {
-                    $isSameAvatar = true;
-                }
-            }
-
-            if ($isSameAvatar) {
-                $data['avatar'] = $existingAvatar;
-            } else {
-                $path = MediaStorage::store($uploadedAvatar, 'retreats');
-                $data['avatar'] = 'storage/'.$path;
-            }
-        } elseif ($data['remove_avatar'] ?? false) {
-            $data['avatar'] = null;
-        } else {
-            if ($existing?->getAvatar()) {
-                $data['avatar'] = $existing->getAvatar();
-            } else {
-                unset($data['avatar']);
-            }
-        }
+        $uploadedFiles = [];
+        $filesToDeleteOnCommit = [];
+        $data = $this->prepareUpdateMedia($request, $id, $uploadedFiles, $filesToDeleteOnCommit);
 
         try {
             $result = $this->updateUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
-                    ->route('admin.retreat.detail', $id)
-                    ->with('toast', [
-                        'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
-                    ]);
+            if ($result->isDirty) {
+                $this->scheduleFilesDeletion($filesToDeleteOnCommit);
+            } else {
+                $this->cleanupUploadedFiles($uploadedFiles);
             }
 
-            return redirect()
-                ->route('admin.retreat.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật khóa tu thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-                ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $e->getMessage(),
-                ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy khóa tu hoặc khóa tu đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return back()
-                ->withInput()
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật khóa tu: '.$e->getMessage(),
-                ]);
+            $response = $result->isDirty
+                ? redirect()
+                    ->route('admin.retreat.detail', $id)
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.retreat.detail', $id)
+                    ->with([
+                        'type' => 'info',
+                        'message' => trans('admin.messages.noChanges'),
+                    ]);
+        } catch (ConcurrencyException) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $response = $this->redirectBackWithError($exception->getMessage());
+        } catch (NotFoundException) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->cleanupUploadedFiles($uploadedFiles);
+            $this->logError('Failed to update retreat', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    public function confirmDelete(int $id): Response|RedirectResponse
+    {
+        return $this->withLoadedRetreat($id, function ($entity) use ($id): Response {
+            return Inertia::render('admin/retreat/delete', [
+                'item' => RetreatViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.retreat.index'),
+                    'delete' => route('admin.retreat.delete', $id),
+                ],
+            ]);
+        }, 'Failed to load delete confirmation for retreat');
     }
 
     /**
-     * Display confirmation screen before deleting the retreat.
+     * @param  callable(mixed): Response  $onLoaded
      */
-    public function confirmDelete(int $id): View|RedirectResponse
+    private function withLoadedRetreat(int $id, callable $onLoaded, string $errorLogMessage): Response|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
-            $retreat = RetreatViewModel::fromEntity($entity);
-
-            return view('pages.admin.retreat.delete', [
-                'item' => $retreat,
-                'retreat' => $retreat,
-            ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy khóa tu.',
-                ]);
-        } catch (\Throwable $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không thể tải thông tin xóa khóa tu.',
-                ]);
+            $result = $onLoaded($entity);
+        } catch (NotFoundException) {
+            $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
+            $result = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
+
+        return $result;
     }
 
-    /**
-     * Soft delete the specified retreat (DELETE).
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.retreat.index')
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Xóa khóa tu thành công.',
+                    'message' => trans('admin.messages.deleted'),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
-                ->route('admin.retreat.index')
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => 'Không tìm thấy khóa tu hoặc khóa tu đã bị xóa.',
-                ]);
-        } catch (\Throwable $e) {
-            return back()->with('toast', [
-                'type' => 'danger',
-                'message' => 'Đã xảy ra lỗi khi xóa khóa tu: '.$e->getMessage(),
-            ]);
+        } catch (NotFoundException) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete retreat', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
+    }
+
+    /**
+     * @return array<int, RetreatCategoryViewModel>
+     */
+    private function getCategoryViewModels(): array
+    {
+        return array_map(
+            fn ($entity) => RetreatCategoryViewModel::fromEntity($entity),
+            $this->getAllCategoryUseCase->execute([], false)
+        );
+    }
+
+    /**
+     * @param  list<string>  $uploadedFiles
+     * @return array<string, mixed>
+     */
+    private function prepareStoreMedia(RetreatRequest $request, array &$uploadedFiles): array
+    {
+        $data = $request->validated();
+
+        foreach (['thumbnail', 'banner', 'avatar'] as $field) {
+            if ($request->hasFile($field)) {
+                $path = MediaStorage::store($request->file($field), 'retreats');
+                $publicUrl = MediaStorage::toPublicUrl($path);
+                $data[$field] = $publicUrl;
+                $uploadedFiles[] = $publicUrl;
+            } elseif (! isset($data[$field]) || ! is_string($data[$field]) || str_starts_with($data[$field], '{')) {
+                unset($data[$field]);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  list<string>  $uploadedFiles
+     * @param  list<string>  $filesToDeleteOnCommit
+     * @return array<string, mixed>
+     */
+    private function prepareUpdateMedia(
+        RetreatRequest $request,
+        int $id,
+        array &$uploadedFiles,
+        array &$filesToDeleteOnCommit
+    ): array {
+        $data = $request->validated();
+        $existing = null;
+
+        try {
+            $existing = $this->getDetailUseCase->execute($id);
+        } catch (\Throwable) {
+            // Handled downstream by updateUseCase if not found
+        }
+
+        $fieldMap = [
+            'thumbnail' => ['remove_thumbnail', $existing?->getThumbnail()],
+            'banner' => ['remove_banner', $existing?->getBanner()],
+            'avatar' => ['remove_avatar', $existing?->getAvatar()],
+        ];
+
+        foreach ($fieldMap as $field => [$removeKey, $existingPath]) {
+            $data[$field] = $this->resolveUpdatedMediaField(
+                $request,
+                $data,
+                $field,
+                $removeKey,
+                $existingPath,
+                $uploadedFiles,
+                $filesToDeleteOnCommit
+            );
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $uploadedFiles
+     * @param  list<string>  $filesToDeleteOnCommit
+     */
+    private function resolveUpdatedMediaField(
+        RetreatRequest $request,
+        array $data,
+        string $field,
+        string $removeKey,
+        ?string $existingPath,
+        array &$uploadedFiles,
+        array &$filesToDeleteOnCommit
+    ): ?string {
+        $resolvedPath = $existingPath;
+
+        if ($request->hasFile($field)) {
+            $uploaded = $request->file($field);
+
+            if (! ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath))) {
+                $storedPath = MediaStorage::store($uploaded, 'retreats');
+                $resolvedPath = MediaStorage::toPublicUrl($storedPath);
+                $uploadedFiles[] = $resolvedPath;
+
+                if (! empty($existingPath)) {
+                    $filesToDeleteOnCommit[] = $existingPath;
+                }
+            }
+        } elseif ($data[$removeKey] ?? false) {
+            if (! empty($existingPath)) {
+                $filesToDeleteOnCommit[] = $existingPath;
+            }
+            $resolvedPath = null;
+        }
+
+        return $resolvedPath;
+    }
+
+    /**
+     * @param  list<string>  $files
+     */
+    private function scheduleFilesDeletion(array $files): void
+    {
+        if ($files === []) {
+            return;
+        }
+
+        DB::afterCommit(static function () use ($files): void {
+            foreach ($files as $path) {
+                MediaStorage::deletePublicUrl($path);
+            }
+        });
+    }
+
+    /**
+     * @param  list<string>  $uploadedFiles
+     */
+    private function cleanupUploadedFiles(array $uploadedFiles): void
+    {
+        foreach ($uploadedFiles as $path) {
+            MediaStorage::deletePublicUrl($path);
+        }
+    }
+
+    private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
+    {
+        $cleanPath = MediaStorage::cleanPublicPath($existingPath);
+        if ($cleanPath === null) {
+            return false;
+        }
+
+        $diskPath = Storage::disk('public')->path($cleanPath);
+
+        return file_exists($diskPath)
+            && md5_file($uploaded->getRealPath()) === md5_file($diskPath);
+    }
+
+    /**
+     * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+
+        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $requestedSortDirection = $request->query('sortDir', $request->query('sort_dir', 'desc'));
+        $requestedPerPage = $request->query('perPage', $request->query('per_page', '10'));
+        $requestedPage = $request->query('page', '1');
+
+        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
+        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
+        $camelSortKey = $hasValidSort ? $requestedSortBy : 'updatedAt';
+
+        $sortDir = $requestedSortDirection === 'asc' ? 'asc' : 'desc';
+
+        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? (int) $requestedPerPage
+            : 10;
+
+        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+
+        return [
+            'search' => $search,
+            'sortBy' => $camelSortKey,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'sort_by' => $dbSortColumn,
+            'sort_dir' => $sortDir,
+            'per_page' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.retreat.index')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

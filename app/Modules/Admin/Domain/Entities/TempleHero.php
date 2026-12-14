@@ -1,168 +1,191 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleHero
+/**
+ * Domain entity representing a temple hero banner.
+ */
+class TempleHero extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private ?int $menu_id;
+    private ?int $menuId;
 
-    private int $display_type;
+    private int $displayType;
 
     private string $title;
 
     private ?string $description;
 
-    private ?string $background_image;
+    private ?string $backgroundImage;
 
-    private ?string $background_color;
+    private ?string $backgroundColor;
 
-    private ?string $text_color;
+    private ?string $textColor;
 
-    private ?string $source_type;
+    private ?string $sourceType;
 
-    private ?int $source_limit;
+    private ?int $sourceLimit;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        ?int $menu_id,
-        int $display_type,
+        ?int $menuId,
+        int $displayType,
         string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->menu_id = $menu_id;
-        $this->display_type = $display_type;
+        $this->menuId = $menuId;
+        $this->displayType = $displayType;
         $this->title = $title;
         $this->description = $description;
-        $this->background_image = $background_image;
-        $this->background_color = $background_color;
-        $this->text_color = $text_color;
-        $this->source_type = $source_type;
-        $this->source_limit = $source_limit;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->backgroundImage = $backgroundImage;
+        $this->backgroundColor = $backgroundColor;
+        $this->textColor = $textColor;
+        $this->sourceType = $sourceType;
+        $this->sourceLimit = $sourceLimit;
+        $this->isActive = $isActive;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $menu_id,
-        ?int $display_type,
+        ?int $menuId,
+        ?int $displayType,
         ?string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $menu_id,
-            $display_type,
-            $title,
+            $menuId,
+            (int) ($displayType ?? 0),
+            (string) ($title ?? ''),
             $description,
-            $background_image,
-            $background_color,
-            $text_color,
-            $source_type,
-            $source_limit,
-            $is_active,
+            $backgroundImage,
+            $backgroundColor,
+            $textColor,
+            $sourceType,
+            $sourceLimit,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $menu_id,
-        ?int $display_type,
+        ?int $menuId,
+        ?int $displayType,
         ?string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        ?bool $is_active,
-        ?int $updated_by
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $menu_id,
-            $display_type,
-            $title,
+            $menuId,
+            (int) ($displayType ?? 0),
+            (string) ($title ?? ''),
             $description,
-            $background_image,
-            $background_color,
-            $text_color,
-            $source_type,
-            $source_limit,
-            $is_active,
+            $backgroundImage,
+            $backgroundColor,
+            $textColor,
+            $sourceType,
+            $sourceLimit,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            menuId: self::parseNullableInt($attributes['menu_id'] ?? null),
+            displayType: (int) ($attributes['display_type'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            backgroundImage: self::normalizeNullableString($attributes['background_image'] ?? null),
+            backgroundColor: self::normalizeNullableString($attributes['background_color'] ?? null),
+            textColor: self::normalizeNullableString($attributes['text_color'] ?? null),
+            sourceType: self::normalizeNullableString($attributes['source_type'] ?? null),
+            sourceLimit: self::parseNullableInt($attributes['source_limit'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getMenuId(): ?int
     {
-        return $this->menu_id;
+        return $this->menuId;
     }
 
     public function getDisplayType(): int
     {
-        return $this->display_type;
+        return $this->displayType;
     }
 
     public function getTitle(): string
@@ -177,66 +200,61 @@ class TempleHero
 
     public function getBackgroundImage(): ?string
     {
-        return $this->background_image;
+        return $this->backgroundImage;
     }
 
     public function getBackgroundColor(): ?string
     {
-        return $this->background_color;
+        return $this->backgroundColor;
     }
 
     public function getTextColor(): ?string
     {
-        return $this->text_color;
+        return $this->textColor;
     }
 
     public function getSourceType(): ?string
     {
-        return $this->source_type;
+        return $this->sourceType;
     }
 
     public function getSourceLimit(): ?int
     {
-        return $this->source_limit;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->sourceLimit;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

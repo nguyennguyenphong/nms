@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Buddhist;
 
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class BuddhistRequest extends FormRequest
+class BuddhistRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -35,6 +38,9 @@ class BuddhistRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -42,26 +48,5 @@ class BuddhistRequest extends FormRequest
             'full_name.min' => 'Họ và tên quá ngắn.',
             'member_status.required' => 'Vui lòng chọn trạng thái thành viên.',
         ];
-    }
-
-    protected function failedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Đã có lỗi xảy ra, vui lòng kiểm tra lại dữ liệu.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

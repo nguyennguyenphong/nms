@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Comment;
 
 use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
-use Illuminate\Support\Facades\DB;
 
-class CommentService
+class CommentService extends BaseService
 {
-    protected CommentRepositoryInterface $repository;
+    public function __construct(
+        protected CommentRepositoryInterface $repository
+    ) {}
 
-    public function __construct(CommentRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return CommentEntity[] */
+    /**
+     * @return array<int, CommentEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +24,7 @@ class CommentService
 
     public function create(CommentEntity $entity): CommentEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): CommentEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): CommentEntity
@@ -33,11 +34,11 @@ class CommentService
 
     public function update(CommentEntity $entity): CommentEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): CommentEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

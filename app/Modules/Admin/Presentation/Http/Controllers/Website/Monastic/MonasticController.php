@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Monastic;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Monastic\MonasticDataTableService;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\Monastic\CreateMonasticUseCase;
@@ -17,7 +18,8 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Monastic\MonasticRequest;
 use App\Modules\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -83,12 +85,12 @@ class MonasticController extends Controller
                 'monastic' => $viewModel,
                 'users' => $users,
             ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -157,27 +159,27 @@ class MonasticController extends Controller
 
             $result = $this->updateMonasticUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
+                    ->back()
+                    ->with('toast', [
+                        'type' => 'success',
+                        'message' => 'Cập nhật hồ sơ tăng ni thành công.',
+                    ])
+                : redirect()
                     ->back()
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
                     ]);
-            }
 
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật hồ sơ tăng ni thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
+            return $response;
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -194,12 +196,12 @@ class MonasticController extends Controller
             return view('pages.admin.monastic.delete', [
                 'monastic' => $viewModel,
             ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -225,12 +227,12 @@ class MonasticController extends Controller
                     'type' => 'success',
                     'message' => 'Xóa hồ sơ tăng ni thành công.',
                 ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',

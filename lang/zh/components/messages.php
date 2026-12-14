@@ -16,4 +16,5 @@ return [
     'updated' => '资源已成功更新。',
     'concurrency' => '资源已被其他用户修改，请刷新页面后重试。',
     'deleted' => '资源已成功删除。',
+    'selectExportTemplate' => '请选择或创建导出模板。',
 ];

@@ -1,8 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\RetreatCategory;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class RetreatCategoryRequest extends BaseFormRequest
 {
@@ -11,55 +17,93 @@ class RetreatCategoryRequest extends BaseFormRequest
         return true;
     }
 
-    public function rules(): array
+    protected function prepareForValidation(): void
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        if ($this->has('slug')) {
+            $slug = trim((string) $this->input('slug'));
+            $this->merge([
+                'slug' => $slug !== '' ? Str::slug($slug) : null,
+            ]);
+        }
+
+        if ($this->exists('is_active')) {
+            $this->merge([
+                'is_active' => $this->normalizeBooleanInput($this->input('is_active')),
+            ]);
+        }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $categoryId = $this->isUpdateRequest() ? $this->route('id') : null;
+
+        $rules = [
+            'retreat_category_name' => 'required|string|min:5|max:255',
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('retreat_categories', 'slug')
+                    ->ignore($categoryId)
+                    ->whereNull('deleted_at'),
+            ],
+            'display_order' => 'nullable|integer|min:1|max:9998',
+            'is_active' => 'required|boolean',
+            'description' => 'nullable|string|max:2000',
+        ];
+
+        if ($this->isUpdateRequest()) {
+            $rules['version'] = 'nullable|integer';
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
-            'retreat_category_name.required' => 'Tên danh mục khóa tu không được để trống.',
-            'retreat_category_name.min' => 'Tên danh mục khóa tu phải từ 2 ký tự trở lên.',
-            'retreat_category_name.max' => 'Tên danh mục khóa tu không được vượt quá 255 ký tự.',
-            'slug.string' => 'Đường dẫn tĩnh phải là một chuỗi ký tự.',
-            'slug.max' => 'Đường dẫn tĩnh không được vượt quá 255 ký tự.',
-            'display_order.integer' => 'Thứ tự hiển thị phải là một số nguyên hợp lệ.',
-            'display_order.min' => 'Thứ tự hiển thị phải lớn hơn 0.',
-            'display_order.max' => 'Thứ tự hiển thị không được quá 9998.',
-            'is_active.required' => 'Trạng thái hoạt động không được để trống.',
-            'is_active.boolean' => 'Trạng thái hoạt động không hợp lệ.',
-            'description.max' => 'Mô tả chi tiết không được vượt quá 2000 ký tự.',
+            'retreat_category_name.required' => trans('admin.validation.required'),
+            'retreat_category_name.string' => trans('admin.validation.string'),
+            'retreat_category_name.min' => trans('admin.validation.min5', ['min' => 5]),
+            'retreat_category_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
         ];
     }
 
-    private function storeRules(): array
+    /**
+     * @throws HttpResponseException
+     */
+    protected function failedValidation(Validator $validator): never
     {
-        return [
-            'retreat_category_name' => 'required|string|min:2|max:255',
-            'slug' => 'nullable|string|max:255',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|boolean',
-            'description' => 'nullable|string|max:2000',
-        ];
-    }
+        $fallback = $this->isUpdateRequest()
+            ? trans('admin.invalidUpdateData')
+            : trans('admin.invalidData');
 
-    private function updateRules(): array
-    {
-        return [
-            'retreat_category_name' => 'required|string|min:2|max:255',
-            'slug' => 'nullable|string|max:255',
-            'display_order' => 'nullable|integer|min:1|max:9998',
-            'is_active' => 'required|boolean',
-            'description' => 'nullable|string|max:2000',
-            'version' => 'nullable|integer',
-        ];
-    }
+        $message = $validator->errors()->first() ?: $fallback;
 
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 }

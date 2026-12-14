@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleInfo as TempleInfoModel;
@@ -7,21 +9,19 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInt
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
+class TempleInfoRepositoryImpl extends BaseRepository implements TempleInfoRepositoryInterface
 {
-    private const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
 
-    protected TempleInfoModel $model;
+    public function __construct(
+        protected TempleInfoModel $model
+    ) {}
 
-    public function __construct(TempleInfoModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleInfoEntity[] */
+    /**
+     * @return array<int, TempleInfoEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleInfoModel> $models */
@@ -77,9 +77,7 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
         $expectedVersion = $entity->getVersion();
 
         // Perform optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         // Perform update using the internal ID, incrementing the version atomically
         $updatedRows = $this->model->query()
@@ -93,7 +91,7 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
             ]);
 
         if ($updatedRows === 0) {
-            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // Retrieve the updated model by internal ID
@@ -169,45 +167,45 @@ class TempleInfoRepositoryImpl implements TempleInfoRepositoryInterface
         ];
     }
 
-    private function mapToEntity(TempleInfoModel $m): TempleInfoEntity
+    private function mapToEntity(TempleInfoModel $model): TempleInfoEntity
     {
         return new TempleInfoEntity(
-            id: $m->id,
-            slug: $m->slug,
-            name: $m->name,
-            address: $m->address,
-            founding_year: $m->founding_year,
-            description: $m->description,
-            history: $m->history,
-            open_hours: $m->open_hours,
-            close_hours: $m->close_hours,
-            phone: $m->phone,
-            email: $m->email,
-            logo: $m->logo,
-            slogan: $m->slogan,
-            contact_person: $m->contact_person,
-            facebook_url: $m->facebook_url,
-            youtube_url: $m->youtube_url,
-            tiktok_url: $m->tiktok_url,
-            zalo_url: $m->zalo_url,
-            map_embedded: $m->map_embedded,
-            map_longitude: $m->map_longitude,
-            map_latitude: $m->map_latitude,
-            future_direction_title: $m->future_direction_title,
-            orientation_content: $m->orientation_content,
-            orientation_slogan: $m->orientation_slogan,
-            bank_account_name: $m->bank_account_name,
-            bank_account_number: $m->bank_account_number,
-            bank_name: $m->bank_name,
-            tax_code: $m->tax_code,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null,
+            id: $model->id,
+            slug: $model->slug,
+            name: $model->name,
+            address: $model->address,
+            foundingYear: $model->founding_year,
+            description: $model->description,
+            history: $model->history,
+            openHours: $model->open_hours,
+            closeHours: $model->close_hours,
+            phone: $model->phone,
+            email: $model->email,
+            logo: $model->logo,
+            slogan: $model->slogan,
+            contactPerson: $model->contact_person,
+            facebookUrl: $model->facebook_url,
+            youtubeUrl: $model->youtube_url,
+            tiktokUrl: $model->tiktok_url,
+            zaloUrl: $model->zalo_url,
+            mapEmbedded: $model->map_embedded,
+            mapLongitude: $model->map_longitude,
+            mapLatitude: $model->map_latitude,
+            futureDirectionTitle: $model->future_direction_title,
+            orientationContent: $model->orientation_content,
+            orientationSlogan: $model->orientation_slogan,
+            bankAccountName: $model->bank_account_name,
+            bankAccountNumber: $model->bank_account_number,
+            bankName: $model->bank_name,
+            taxCode: $model->tax_code,
+            version: (int) ($model->version ?? 1),
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null,
         );
     }
 }

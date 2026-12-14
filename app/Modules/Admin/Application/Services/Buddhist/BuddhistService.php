@@ -1,28 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Buddhist;
 
 use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Buddhist\BuddhistDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class BuddhistService
+class BuddhistService extends BaseService
 {
     public function __construct(
         protected BuddhistRepositoryInterface $repository
     ) {}
 
-    /** @return BuddhistEntity[] */
+    /**
+     * @return array<int, BuddhistEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -30,28 +37,28 @@ class BuddhistService
 
     public function create(BuddhistDTO $dto): BuddhistEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): BuddhistEntity {
             $id = (string) Str::uuid7();
 
             $entity = BuddhistEntity::create(
-                user_id: $dto->user_id,
-                dharma_name: $dto->dharma_name,
-                full_name: $dto->full_name,
-                date_of_birth: $dto->date_of_birth,
+                userId: $dto->userId,
+                dharmaName: $dto->dharmaName,
+                fullName: $dto->fullName,
+                dateOfBirth: $dto->dateOfBirth,
                 gender: $dto->gender,
                 address: $dto->address,
                 city: $dto->city,
                 ward: $dto->ward,
-                refuge_date: $dto->refuge_date,
-                refuge_master: $dto->refuge_master,
-                refuge_certificate_number: $dto->refuge_certificate_number,
+                refugeDate: $dto->refugeDate,
+                refugeMaster: $dto->refugeMaster,
+                refugeCertificateNumber: $dto->refugeCertificateNumber,
                 occupation: $dto->occupation,
-                education_level: $dto->education_level,
-                volunteer_skills: $dto->volunteer_skills,
-                url_qualification: $dto->url_qualification,
-                member_status: $dto->member_status,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
+                educationLevel: $dto->educationLevel,
+                volunteerSkills: $dto->volunteerSkills,
+                urlQualification: $dto->urlQualification,
+                memberStatus: $dto->memberStatus,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy
             );
 
             return $this->repository->create($entity);
@@ -65,7 +72,7 @@ class BuddhistService
 
     public function update(BuddhistDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
@@ -78,23 +85,23 @@ class BuddhistService
 
             $entity = BuddhistEntity::update(
                 id: $existing->getId(),
-                user_id: $dto->user_id,
-                dharma_name: $dto->dharma_name,
-                full_name: $dto->full_name,
-                date_of_birth: $dto->date_of_birth,
+                userId: $dto->userId,
+                dharmaName: $dto->dharmaName,
+                fullName: $dto->fullName,
+                dateOfBirth: $dto->dateOfBirth,
                 gender: $dto->gender,
                 address: $dto->address,
                 city: $dto->city,
                 ward: $dto->ward,
-                refuge_date: $dto->refuge_date,
-                refuge_master: $dto->refuge_master,
-                refuge_certificate_number: $dto->refuge_certificate_number,
+                refugeDate: $dto->refugeDate,
+                refugeMaster: $dto->refugeMaster,
+                refugeCertificateNumber: $dto->refugeCertificateNumber,
                 occupation: $dto->occupation,
-                education_level: $dto->education_level,
-                volunteer_skills: $dto->volunteer_skills,
-                url_qualification: $dto->url_qualification,
-                member_status: $dto->member_status,
-                updated_by: $dto->updated_by
+                educationLevel: $dto->educationLevel,
+                volunteerSkills: $dto->volunteerSkills,
+                urlQualification: $dto->urlQualification,
+                memberStatus: $dto->memberStatus,
+                updatedBy: $dto->updatedBy
             );
 
             $updated = $this->repository->update($entity);
@@ -125,21 +132,21 @@ class BuddhistService
 
     private function hasChanges(BuddhistEntity $entity, BuddhistDTO $dto): bool
     {
-        return $entity->getUserId() !== $dto->user_id
-            || trim((string) $entity->getDharmaName()) !== trim((string) $dto->dharma_name)
-            || trim($entity->getFullName()) !== trim($dto->full_name)
-            || ($entity->getDateOfBirth()?->toDateString() !== $dto->date_of_birth?->toDateString())
+        return $entity->getUserId() !== $dto->userId
+            || trim((string) $entity->getDharmaName()) !== trim((string) $dto->dharmaName)
+            || trim($entity->getFullName()) !== trim($dto->fullName)
+            || ($entity->getDateOfBirth()?->toDateString() !== $dto->dateOfBirth?->toDateString())
             || $entity->getGender() !== $dto->gender
             || trim((string) $entity->getAddress()) !== trim((string) $dto->address)
             || trim((string) $entity->getCity()) !== trim((string) $dto->city)
             || trim((string) $entity->getWard()) !== trim((string) $dto->ward)
-            || ($entity->getRefugeDate()?->toDateString() !== $dto->refuge_date?->toDateString())
-            || trim((string) $entity->getRefugeMaster()) !== trim((string) $dto->refuge_master)
-            || trim((string) $entity->getRefugeCertificateNumber()) !== trim((string) $dto->refuge_certificate_number)
+            || ($entity->getRefugeDate()?->toDateString() !== $dto->refugeDate?->toDateString())
+            || trim((string) $entity->getRefugeMaster()) !== trim((string) $dto->refugeMaster)
+            || trim((string) $entity->getRefugeCertificateNumber()) !== trim((string) $dto->refugeCertificateNumber)
             || trim((string) $entity->getOccupation()) !== trim((string) $dto->occupation)
-            || trim((string) $entity->getEducationLevel()) !== trim((string) $dto->education_level)
-            || $entity->getVolunteerSkills() !== $dto->volunteer_skills
-            || $entity->getUrlQualification() !== $dto->url_qualification
-            || $entity->getMemberStatus() !== $dto->member_status;
+            || trim((string) $entity->getEducationLevel()) !== trim((string) $dto->educationLevel)
+            || $entity->getVolunteerSkills() !== $dto->volunteerSkills
+            || $entity->getUrlQualification() !== $dto->urlQualification
+            || $entity->getMemberStatus() !== $dto->memberStatus;
     }
 }

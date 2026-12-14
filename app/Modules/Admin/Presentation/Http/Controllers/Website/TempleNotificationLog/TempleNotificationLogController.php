@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationLog;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\CreateTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\DeleteTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetAllTempleNotificationLogUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetTempleNotifi
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\UpdateTempleNotificationLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationLog\TempleNotificationLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationLog\TempleNotificationLogViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TempleNotificationLogController extends Controller
 {
-    protected CreateTempleNotificationLogUseCase $createUseCase;
-
-    protected GetAllTempleNotificationLogUseCase $getAllUseCase;
-
-    protected GetTempleNotificationLogDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleNotificationLogUseCase $updateUseCase;
-
-    protected DeleteTempleNotificationLogUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleNotificationLogUseCase $createUseCase,
-        GetAllTempleNotificationLogUseCase $getAllUseCase,
-        GetTempleNotificationLogDetailUseCase $getDetailUseCase,
-        UpdateTempleNotificationLogUseCase $updateUseCase,
-        DeleteTempleNotificationLogUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleNotificationLogUseCase $createUseCase,
+        protected readonly GetAllTempleNotificationLogUseCase $getAllUseCase,
+        protected readonly GetTempleNotificationLogDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleNotificationLogUseCase $updateUseCase,
+        protected readonly DeleteTempleNotificationLogUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TempleNotificationLogViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TempleNotificationLogViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.temple-notification-log.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class TempleNotificationLogController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleNotificationLogViewModel::fromEntity($entity);

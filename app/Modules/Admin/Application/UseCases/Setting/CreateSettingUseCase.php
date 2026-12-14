@@ -1,31 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Setting;
 
 use App\Modules\Admin\Application\Services\Setting\SettingService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateSettingUseCase
+class CreateSettingUseCase extends BaseUseCase
 {
-    protected SettingService $service;
+    public function __construct(protected SettingService $service) {}
 
-    public function __construct(SettingService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): SettingEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = SettingEntity::create(
-            key_name: isset($data['key_name']) ? $data['key_name'] : null,
-            value: isset($data['value']) ? $data['value'] : null,
-            type: isset($data['type']) ? $data['type'] : null,
-            group_name: isset($data['group_name']) ? $data['group_name'] : null,
-            description: isset($data['description']) ? $data['description'] : null,
-            is_encrypted: isset($data['is_encrypted']) ? $data['is_encrypted'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            keyName: isset($data['key_name']) ? (string) $data['key_name'] : null,
+            value: isset($data['value']) ? (string) $data['value'] : null,
+            type: isset($data['type']) ? (string) $data['type'] : null,
+            groupName: isset($data['group_name']) ? (string) $data['group_name'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            isEncrypted: isset($data['is_encrypted']) ? (bool) $data['is_encrypted'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

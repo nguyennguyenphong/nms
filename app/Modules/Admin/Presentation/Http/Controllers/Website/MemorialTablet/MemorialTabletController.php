@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MemorialTablet;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\CreateMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\DeleteMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\GetAllMemorialTabletUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\MemorialTablet\GetMemorialTabletDetai
 use App\Modules\Admin\Application\UseCases\MemorialTablet\UpdateMemorialTabletUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\MemorialTablet\MemorialTabletRequest;
 use App\Modules\Admin\Presentation\ViewModels\MemorialTablet\MemorialTabletViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Memorial Tablets.
+ */
 class MemorialTabletController extends Controller
 {
-    protected CreateMemorialTabletUseCase $createUseCase;
-
-    protected GetAllMemorialTabletUseCase $getAllUseCase;
-
-    protected GetMemorialTabletDetailUseCase $getDetailUseCase;
-
-    protected UpdateMemorialTabletUseCase $updateUseCase;
-
-    protected DeleteMemorialTabletUseCase $deleteUseCase;
-
     public function __construct(
-        CreateMemorialTabletUseCase $createUseCase,
-        GetAllMemorialTabletUseCase $getAllUseCase,
-        GetMemorialTabletDetailUseCase $getDetailUseCase,
-        UpdateMemorialTabletUseCase $updateUseCase,
-        DeleteMemorialTabletUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateMemorialTabletUseCase $createUseCase,
+        protected readonly GetAllMemorialTabletUseCase $getAllUseCase,
+        protected readonly GetMemorialTabletDetailUseCase $getDetailUseCase,
+        protected readonly UpdateMemorialTabletUseCase $updateUseCase,
+        protected readonly DeleteMemorialTabletUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => MemorialTabletViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => MemorialTabletViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.memorial-tablet.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class MemorialTabletController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = MemorialTabletViewModel::fromEntity($entity);

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\Analytics;
 
-use App\Events\SiteTrafficUpdated;
 use App\Models\DailyVisitStat;
+use App\Modules\Admin\Application\Services\BaseService;
+use App\Modules\Common\Infrastructure\Events\SiteTrafficUpdated;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Cache\RedisStore;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 
-class SiteTrafficService
+class SiteTrafficService extends BaseService
 {
     private const ONLINE_KEY = 'site_traffic:online_visitors';
 
@@ -150,7 +151,7 @@ class SiteTrafficService
 
     private function incrementDailyStats(string $dateString, bool $isNewUnique): void
     {
-        DB::transaction(function () use ($dateString, $isNewUnique): void {
+        $this->transaction(function () use ($dateString, $isNewUnique): void {
             $updated = DailyVisitStat::query()
                 ->whereDate('stat_date', $dateString)
                 ->update([

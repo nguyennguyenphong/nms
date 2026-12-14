@@ -1,203 +1,218 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class RoleUser
+/**
+ * Domain entity representing a user-role assignment.
+ */
+class RoleUser extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private int $user_id;
+    private int $userId;
 
-    private int $role_id;
+    private int $roleId;
 
-    private Carbon $assigned_at;
+    private Carbon $assignedAt;
 
-    private ?int $assigned_by;
+    private ?int $assignedBy;
 
-    private ?Carbon $revoked_at;
+    private ?Carbon $revokedAt;
 
-    private ?int $revoked_by;
+    private ?int $revokedBy;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        int $user_id,
-        int $role_id,
-        Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $userId,
+        int $roleId,
+        Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->role_id = $role_id;
-        $this->assigned_at = $assigned_at;
-        $this->assigned_by = $assigned_by;
-        $this->revoked_at = $revoked_at;
-        $this->revoked_by = $revoked_by;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->userId = $userId;
+        $this->roleId = $roleId;
+        $this->assignedAt = $assignedAt;
+        $this->assignedBy = $assignedBy;
+        $this->revokedAt = $revokedAt;
+        $this->revokedBy = $revokedBy;
+        $this->isActive = $isActive;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $user_id,
-        ?int $role_id,
-        ?Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $userId,
+        ?int $roleId,
+        ?Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $user_id,
-            $role_id,
-            $assigned_at,
-            $assigned_by,
-            $revoked_at,
-            $revoked_by,
-            $is_active,
+            (int) ($userId ?? 0),
+            (int) ($roleId ?? 0),
+            $assignedAt ?? Carbon::now(),
+            $assignedBy,
+            $revokedAt,
+            $revokedBy,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?int $role_id,
-        ?Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        ?bool $is_active,
-        ?int $updated_by
+        ?int $userId,
+        ?int $roleId,
+        ?Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $user_id,
-            $role_id,
-            $assigned_at,
-            $assigned_by,
-            $revoked_at,
-            $revoked_by,
-            $is_active,
+            (int) ($userId ?? 0),
+            (int) ($roleId ?? 0),
+            $assignedAt ?? Carbon::now(),
+            $assignedBy,
+            $revokedAt,
+            $revokedBy,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            userId: (int) ($attributes['user_id'] ?? 0),
+            roleId: (int) ($attributes['role_id'] ?? 0),
+            assignedAt: self::parseNullableCarbon($attributes['assigned_at'] ?? null) ?? Carbon::now(),
+            assignedBy: self::parseNullableInt($attributes['assigned_by'] ?? null),
+            revokedAt: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
+            revokedBy: self::parseNullableInt($attributes['revoked_by'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getUserId(): int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getRoleId(): int
     {
-        return $this->role_id;
+        return $this->roleId;
     }
 
     public function getAssignedAt(): Carbon
     {
-        return $this->assigned_at;
+        return $this->assignedAt;
     }
 
     public function getAssignedBy(): ?int
     {
-        return $this->assigned_by;
+        return $this->assignedBy;
     }
 
     public function getRevokedAt(): ?Carbon
     {
-        return $this->revoked_at;
+        return $this->revokedAt;
     }
 
     public function getRevokedBy(): ?int
     {
-        return $this->revoked_by;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->revokedBy;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

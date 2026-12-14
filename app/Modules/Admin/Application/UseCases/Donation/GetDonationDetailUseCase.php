@@ -1,18 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Donation;
 
 use App\Modules\Admin\Application\Services\Donation\DonationService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 
-class GetDonationDetailUseCase
+class GetDonationDetailUseCase extends BaseUseCase
 {
-    protected DonationService $service;
-
-    public function __construct(DonationService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected DonationService $service) {}
 
     public function execute(int $id): DonationEntity
     {

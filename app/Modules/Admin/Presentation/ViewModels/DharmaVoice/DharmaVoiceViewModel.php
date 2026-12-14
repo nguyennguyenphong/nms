@@ -1,123 +1,113 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\DharmaVoice;
 
-use JsonSerializable;
+use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
+use App\Modules\Admin\Domain\Enums\DharmaVoiceMediaType;
+use App\Modules\Admin\Domain\Enums\PublicationStatus;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class DharmaVoiceViewModel implements JsonSerializable
+class DharmaVoiceViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $category_id,
-        public readonly ?int $monastic_id,
+        public readonly int $categoryId,
+        public readonly ?int $monasticId,
+        public readonly ?string $monasticName,
         public readonly string $title,
         public readonly ?string $slug,
         public readonly ?string $description,
         public readonly ?string $content,
         public readonly string $type,
+        public readonly ?string $mediaUrl,
         public readonly ?int $duration,
-        public readonly int $view_count,
-        public readonly bool $is_featured,
+        public readonly int $viewCount,
+        public readonly bool $isFeatured,
         public readonly string $status,
         public readonly ?string $thumbnail,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly int $version = 1,
-        public readonly ?string $deleted_at = null,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?string $created_name = null,
-        public readonly ?string $updated_name = null,
-        public readonly ?string $category_name = null,
-        public readonly ?string $monastic_name = null,
-        public readonly ?string $media_url = null
+        public readonly int $version,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy = null,
+        public readonly ?string $updatedBy = null,
+        public readonly ?string $categoryName = null,
     ) {}
 
-    public static function fromEntity($entity): self
-    {
+    public static function fromEntity(
+        DharmaVoiceEntity $entity,
+        ?string $createdBy = null,
+        ?string $updatedBy = null,
+    ): self {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
-            category_id: $entity->getCategoryId(),
-            monastic_id: $entity->getMonasticId(),
+            categoryId: $entity->getCategoryId(),
+            monasticId: $entity->getMonasticId(),
+            monasticName: $entity->getMonasticDisplayName(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
-            content: method_exists($entity, 'getContent') ? $entity->getContent() : null,
+            content: $entity->getContent(),
             type: $entity->getType(),
-            media_url: $entity->getMediaUrl(),
+            mediaUrl: $entity->getMediaUrl(),
             duration: $entity->getDuration(),
-            view_count: $entity->getViewCount(),
-            is_featured: $entity->getIsFeatured(),
+            viewCount: $entity->getViewCount(),
+            isFeatured: $entity->getIsFeatured(),
             status: $entity->getStatus(),
             thumbnail: $entity->getThumbnail(),
-            version: method_exists($entity, 'getVersion') ? $entity->getVersion() : 1,
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            category_name: $entity->getCategoryName(),
-            monastic_name: $entity->getMonasticName()
+            version: $entity->getVersion(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            categoryName: $entity->getCategoryName(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
+        $typeEnum = DharmaVoiceMediaType::tryFrom($this->type);
+        $statusEnum = PublicationStatus::tryFrom($this->status);
+        $createdFormatted = self::formatNullableDatetime($this->createdAt);
+        $updatedFormatted = self::formatNullableDatetime($this->updatedAt);
+
         return [
             'id' => $this->id,
-            'id' => $this->id,
-            'category_id' => $this->category_id,
-            'monastic_id' => $this->monastic_id,
+            'category_id' => $this->categoryId,
+            'monastic_id' => $this->monasticId,
+            'monastic_name' => $this->monasticName,
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
             'content' => $this->content,
             'type' => $this->type,
-            'type_label' => match ($this->type) {
-                'video' => 'Video (YouTube)',
-                'audio' => 'Audio (MP3)',
-                'text' => 'Văn bản (Giáo lý)',
-                default => 'Khác',
-            },
-            'media_url' => $this->media_url,
+            'type_label' => $typeEnum?->label() ?? $this->type,
+            'media_url' => $this->mediaUrl,
             'duration' => $this->duration,
-            'duration_formatted' => $this->duration ? gmdate('H:i:s', (int) $this->duration) : '-',
-            'view_count' => $this->view_count,
-            'is_featured' => $this->is_featured,
-            'is_featured_label' => $this->is_featured ? 'Nổi bật' : 'Thường',
-            'is_featured_badge' => $this->is_featured ? 'success' : 'secondary',
+            'duration_formatted' => $this->duration ? gmdate('H:i:s', $this->duration) : '-',
+            'view_count' => $this->viewCount,
+            'is_featured' => $this->isFeatured,
             'status' => $this->status,
-            'status_label' => match ($this->status) {
-                'published' => 'Đã phát hành',
-                'archived' => 'Lưu trữ',
-                default => 'Bản nháp',
-            },
-            'status_badge' => match ($this->status) {
-                'published' => 'success',
-                'archived' => 'danger',
-                default => 'warning',
-            },
+            'status_label' => $statusEnum?->label() ?? $this->status,
+            'status_badge' => $statusEnum?->badge() ?? 'warning',
             'thumbnail' => $this->thumbnail,
             'version' => $this->version,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
-            'category_name' => $this->category_name,
-            'category_id' => $this->category_id,
-            'monastic_name' => $this->monastic_name ?? '-',
+            'created_at' => $createdFormatted,
+            'updated_at' => $updatedFormatted,
+            'created_at_formatted' => $createdFormatted,
+            'updated_at_formatted' => $updatedFormatted,
+            'creator_name' => $this->createdBy,
+            'updater_name' => $this->updatedBy,
+            'category_name' => $this->categoryName,
             'detail_url' => $this->id ? route('admin.dharma-voice.detail', $this->id) : null,
-            'category_url' => $this->category_id ? route('admin.dharma-voice-category.detail', $this->category_id) : null,
+            'category_url' => $this->categoryId ? route('admin.dharma-voice-category.detail', $this->categoryId) : null,
             'delete_url' => $this->id ? route('admin.dharma-voice.delete', $this->id) : null,
         ];
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

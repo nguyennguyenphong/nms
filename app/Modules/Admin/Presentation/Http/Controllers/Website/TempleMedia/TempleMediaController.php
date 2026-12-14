@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMedia;
 
-use App\Http\Controllers\Controller;
 use App\Models\TempleMedia;
 use App\Modules\Admin\Application\Services\MediaFolder\MediaFolderService;
 use App\Modules\Admin\Application\UseCases\MediaFolder\CreateMediaFolderUseCase;
@@ -16,55 +17,32 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMedia\TempleMediaRequest;
 use App\Modules\Admin\Presentation\ViewModels\MediaFolder\MediaFolderViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleMedia\TempleMediaViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Throwable;
 
 class TempleMediaController extends Controller
 {
-    protected CreateTempleMediaUseCase $createUseCase;
-
-    protected GetAllTempleMediaUseCase $getAllUseCase;
-
-    protected GetTempleMediaDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleMediaUseCase $updateUseCase;
-
-    protected DeleteTempleMediaUseCase $deleteUseCase;
-
-    protected CreateMediaFolderUseCase $createFolderUseCase;
-
-    protected MediaFolderService $folderService;
-
-    protected CreateModelHasMediaUseCase $createPivotUseCase;
-
     public function __construct(
-        CreateTempleMediaUseCase $createUseCase,
-        GetAllTempleMediaUseCase $getAllUseCase,
-        GetTempleMediaDetailUseCase $getDetailUseCase,
-        UpdateTempleMediaUseCase $updateUseCase,
-        DeleteTempleMediaUseCase $deleteUseCase,
-        CreateMediaFolderUseCase $createFolderUseCase,
-        MediaFolderService $folderService,
-        CreateModelHasMediaUseCase $createPivotUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-        $this->createFolderUseCase = $createFolderUseCase;
-        $this->folderService = $folderService;
-        $this->createPivotUseCase = $createPivotUseCase;
-    }
+        protected readonly CreateTempleMediaUseCase $createUseCase,
+        protected readonly GetAllTempleMediaUseCase $getAllUseCase,
+        protected readonly GetTempleMediaDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleMediaUseCase $updateUseCase,
+        protected readonly DeleteTempleMediaUseCase $deleteUseCase,
+        protected readonly CreateMediaFolderUseCase $createFolderUseCase,
+        protected readonly MediaFolderService $folderService,
+        protected readonly CreateModelHasMediaUseCase $createPivotUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -82,7 +60,7 @@ class TempleMediaController extends Controller
         $currentTime = now()->format('H:i d-m-Y');
 
         $folders = $this->folderService->getAll();
-        $foldersViewModels = array_map(fn ($e) => MediaFolderViewModel::fromEntity($e), $folders);
+        $foldersViewModels = array_map(fn ($entity) => MediaFolderViewModel::fromEntity($entity), $folders);
 
         return view('pages.admin.temple-media.index', [
             'items' => $paginator,
@@ -93,10 +71,10 @@ class TempleMediaController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $folders = $this->folderService->getAll();
-        $foldersViewModels = array_map(fn ($e) => MediaFolderViewModel::fromEntity($e), $folders);
+        $foldersViewModels = array_map(fn ($entity) => MediaFolderViewModel::fromEntity($entity), $folders);
 
         return view('pages.admin.temple-media.create', [
             'folders' => $foldersViewModels,
@@ -123,20 +101,20 @@ class TempleMediaController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
             $viewModel = TempleMediaViewModel::fromEntity($entity);
 
             $folders = $this->folderService->getAll();
-            $foldersViewModels = array_map(fn ($e) => MediaFolderViewModel::fromEntity($e), $folders);
+            $foldersViewModels = array_map(fn ($entity) => MediaFolderViewModel::fromEntity($entity), $folders);
 
             return view('pages.admin.temple-media.show', [
                 'item' => $viewModel,
                 'folders' => $foldersViewModels,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-media.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
@@ -163,7 +141,7 @@ class TempleMediaController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-media.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
@@ -171,7 +149,7 @@ class TempleMediaController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -180,7 +158,7 @@ class TempleMediaController extends Controller
             return view('pages.admin.temple-media.delete', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-media.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
@@ -197,7 +175,7 @@ class TempleMediaController extends Controller
                 'type' => 'success',
                 'message' => 'Xóa thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-media.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
@@ -379,10 +357,10 @@ class TempleMediaController extends Controller
                 'fileName' => $fileName,
                 'url' => $url,
             ]);
-        } catch (Throwable $e) {
+        } catch (Throwable $exception) {
             return response()->json([
                 'uploaded' => 0,
-                'error' => ['message' => 'Lỗi khi xử lý hình ảnh: '.$e->getMessage()],
+                'error' => ['message' => 'Lỗi khi xử lý hình ảnh: '.$exception->getMessage()],
             ], 500);
         }
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\VolunteerAssignment;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class VolunteerAssignmentRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -24,6 +29,9 @@ class VolunteerAssignmentRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -42,10 +50,5 @@ class VolunteerAssignmentRequest extends BaseFormRequest
             'status.required' => 'Trường Status không được để trống.',
             'status.string' => 'Trường Status phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

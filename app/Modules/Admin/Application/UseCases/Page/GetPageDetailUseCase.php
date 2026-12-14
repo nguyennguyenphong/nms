@@ -1,18 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Page;
 
 use App\Modules\Admin\Application\Services\Page\PageService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
 
-class GetPageDetailUseCase
+class GetPageDetailUseCase extends BaseUseCase
 {
-    protected PageService $service;
-
-    public function __construct(PageService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected PageService $service
+    ) {}
 
     public function execute(int $id): PageEntity
     {

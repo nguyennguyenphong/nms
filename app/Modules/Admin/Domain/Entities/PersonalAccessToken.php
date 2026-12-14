@@ -1,123 +1,159 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class PersonalAccessToken
+/**
+ * Domain entity representing a personal access token.
+ */
+class PersonalAccessToken extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $tokenable_type;
+    private string $tokenableType;
 
-    private int $tokenable_id;
+    private int $tokenableId;
 
     private string $name;
 
-    private string $token_hash;
+    private string $tokenHash;
 
+    /**
+     * @var array<int|string, mixed>|null
+     */
     private ?array $abilities;
 
-    private ?Carbon $last_used_at;
+    private ?Carbon $lastUsedAt;
 
-    private ?Carbon $expires_at;
+    private ?Carbon $expiresAt;
 
-    private ?Carbon $revoked_at;
+    private ?Carbon $revokedAt;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
+    /**
+     * @param  array<int|string, mixed>|null  $abilities
+     */
     public function __construct(
         int $id,
-        string $tokenable_type,
-        int $tokenable_id,
+        string $tokenableType,
+        int $tokenableId,
         string $name,
-        string $token_hash,
+        string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt
     ) {
         $this->id = $id;
-        $this->tokenable_type = $tokenable_type;
-        $this->tokenable_id = $tokenable_id;
+        $this->tokenableType = $tokenableType;
+        $this->tokenableId = $tokenableId;
         $this->name = $name;
-        $this->token_hash = $token_hash;
+        $this->tokenHash = $tokenHash;
         $this->abilities = $abilities;
-        $this->last_used_at = $last_used_at;
-        $this->expires_at = $expires_at;
-        $this->revoked_at = $revoked_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
+        $this->lastUsedAt = $lastUsedAt;
+        $this->expiresAt = $expiresAt;
+        $this->revokedAt = $revokedAt;
+        $this->audit = new AuditMetadata(
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+        );
     }
 
+    /**
+     * @param  array<int|string, mixed>|null  $abilities
+     */
     public static function create(
-        ?string $tokenable_type,
-        ?int $tokenable_id,
+        ?string $tokenableType,
+        ?int $tokenableId,
         ?string $name,
-        ?string $token_hash,
+        ?string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             0,
-            $tokenable_type,
-            $tokenable_id,
-            $name,
-            $token_hash,
+            (string) ($tokenableType ?? ''),
+            (int) ($tokenableId ?? 0),
+            (string) ($name ?? ''),
+            (string) ($tokenHash ?? ''),
             $abilities,
-            $last_used_at,
-            $expires_at,
-            $revoked_at,
+            $lastUsedAt,
+            $expiresAt,
+            $revokedAt,
             null,
             null
         );
     }
 
+    /**
+     * @param  array<int|string, mixed>|null  $abilities
+     */
     public static function update(
         int $id,
-        ?string $tokenable_type,
-        ?int $tokenable_id,
+        ?string $tokenableType,
+        ?int $tokenableId,
         ?string $name,
-        ?string $token_hash,
+        ?string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             $id,
-            $tokenable_type,
-            $tokenable_id,
-            $name,
-            $token_hash,
+            (string) ($tokenableType ?? ''),
+            (int) ($tokenableId ?? 0),
+            (string) ($name ?? ''),
+            (string) ($tokenHash ?? ''),
             $abilities,
-            $last_used_at,
-            $expires_at,
-            $revoked_at,
+            $lastUsedAt,
+            $expiresAt,
+            $revokedAt,
             null,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            tokenableType: (string) ($attributes['tokenable_type'] ?? ''),
+            tokenableId: (int) ($attributes['tokenable_id'] ?? 0),
+            name: (string) ($attributes['name'] ?? ''),
+            tokenHash: (string) ($attributes['token_hash'] ?? ''),
+            abilities: isset($attributes['abilities']) && is_array($attributes['abilities']) ? $attributes['abilities'] : null,
+            lastUsedAt: self::parseNullableCarbon($attributes['last_used_at'] ?? null),
+            expiresAt: self::parseNullableCarbon($attributes['expires_at'] ?? null),
+            revokedAt: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+        );
     }
 
     public function getTokenableType(): string
     {
-        return $this->tokenable_type;
+        return $this->tokenableType;
     }
 
     public function getTokenableId(): int
     {
-        return $this->tokenable_id;
+        return $this->tokenableId;
     }
 
     public function getName(): string
@@ -127,9 +163,12 @@ class PersonalAccessToken
 
     public function getTokenHash(): string
     {
-        return $this->token_hash;
+        return $this->tokenHash;
     }
 
+    /**
+     * @return array<int|string, mixed>|null
+     */
     public function getAbilities(): ?array
     {
         return $this->abilities;
@@ -137,26 +176,26 @@ class PersonalAccessToken
 
     public function getLastUsedAt(): ?Carbon
     {
-        return $this->last_used_at;
+        return $this->lastUsedAt;
     }
 
     public function getExpiresAt(): ?Carbon
     {
-        return $this->expires_at;
+        return $this->expiresAt;
     }
 
     public function getRevokedAt(): ?Carbon
     {
-        return $this->revoked_at;
+        return $this->revokedAt;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 }

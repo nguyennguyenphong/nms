@@ -1,31 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleHistoryTimeline;
 
 use App\Modules\Admin\Application\Services\TempleHistoryTimeline\TempleHistoryTimelineService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
-use Illuminate\Support\Facades\Auth;
 
-class UpdateTempleHistoryTimelineUseCase
+class UpdateTempleHistoryTimelineUseCase extends BaseUseCase
 {
-    protected TempleHistoryTimelineService $service;
+    public function __construct(protected TempleHistoryTimelineService $service) {}
 
-    public function __construct(TempleHistoryTimelineService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): TempleHistoryTimelineEntity
     {
         $existing = $this->service->findById($id);
         $entity = TempleHistoryTimelineEntity::update(
             id: $existing->getId(),
-            history_year: isset($data['history_year']) ? $data['history_year'] : $existing->getHistoryYear(),
-            history_timeline_name: isset($data['history_timeline_name']) ? $data['history_timeline_name'] : $existing->getHistoryTimelineName(),
-            description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
-            is_active: isset($data['is_active']) ? $data['is_active'] : $existing->getIsActive(),
-            display_order: isset($data['display_order']) ? $data['display_order'] : $existing->getDisplayOrder(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            historyYear: isset($data['history_year']) ? (int) $data['history_year'] : $existing->getHistoryYear(),
+            historyTimelineName: isset($data['history_timeline_name']) ? (string) $data['history_timeline_name'] : $existing->getHistoryTimelineName(),
+            description: isset($data['description']) ? (string) $data['description'] : $existing->getDescription(),
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive(),
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : $existing->getDisplayOrder(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

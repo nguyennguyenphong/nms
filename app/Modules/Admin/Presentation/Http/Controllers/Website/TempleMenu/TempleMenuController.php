@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMenu;
 
-use App\Http\Controllers\Controller;
 use App\Models\TempleMenu;
 use App\Modules\Admin\Application\UseCases\TempleMenu\CreateTempleMenuUseCase;
 use App\Modules\Admin\Application\UseCases\TempleMenu\DeleteTempleMenuUseCase;
@@ -11,36 +12,22 @@ use App\Modules\Admin\Application\UseCases\TempleMenu\GetTempleMenuDetailUseCase
 use App\Modules\Admin\Application\UseCases\TempleMenu\UpdateTempleMenuUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMenu\TempleMenuRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleMenu\TempleMenuViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TempleMenuController extends Controller
 {
-    protected CreateTempleMenuUseCase $createUseCase;
-
-    protected GetAllTempleMenuUseCase $getAllUseCase;
-
-    protected GetTempleMenuDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleMenuUseCase $updateUseCase;
-
-    protected DeleteTempleMenuUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleMenuUseCase $createUseCase,
-        GetAllTempleMenuUseCase $getAllUseCase,
-        GetTempleMenuDetailUseCase $getDetailUseCase,
-        UpdateTempleMenuUseCase $updateUseCase,
-        DeleteTempleMenuUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleMenuUseCase $createUseCase,
+        protected readonly GetAllTempleMenuUseCase $getAllUseCase,
+        protected readonly GetTempleMenuDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleMenuUseCase $updateUseCase,
+        protected readonly DeleteTempleMenuUseCase $deleteUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -50,14 +37,14 @@ class TempleMenuController extends Controller
         ];
 
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($e) => TempleMenuViewModel::fromEntity($e));
+        $paginator->through(fn ($entity) => TempleMenuViewModel::fromEntity($entity));
 
         return view('pages.admin.temple-menu.index', [
             'items' => $paginator,
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $parentMenus = TempleMenu::where('guard_name', 'admin')
             ->orderBy('display_order', 'asc')
@@ -79,7 +66,7 @@ class TempleMenuController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleMenuViewModel::fromEntity($entity);

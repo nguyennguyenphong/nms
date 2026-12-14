@@ -1,22 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface TempleMediaRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<TempleMediaEntity>
+ */
+interface TempleMediaRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface
 {
-    /** @return TempleMediaEntity[] */
-    public function getAll(): array;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
     public function create(TempleMediaEntity $entity): TempleMediaEntity;
 
     public function findById(int $id): TempleMediaEntity;
 
     public function update(TempleMediaEntity $entity): TempleMediaEntity;
-
-    public function delete(int $id): bool;
 }

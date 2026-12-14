@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MediaFolder;
 
-use App\Http\Controllers\Controller;
 use App\Models\TempleMediaFolder;
 use App\Modules\Admin\Application\UseCases\MediaFolder\CreateMediaFolderUseCase;
 use App\Modules\Admin\Application\UseCases\MediaFolder\DeleteMediaFolderUseCase;
@@ -12,36 +13,25 @@ use App\Modules\Admin\Application\UseCases\MediaFolder\UpdateMediaFolderUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\MediaFolder\MediaFolderRequest;
 use App\Modules\Admin\Presentation\ViewModels\MediaFolder\MediaFolderViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Controller for managing Media Folders.
+ */
 class MediaFolderController extends Controller
 {
-    protected CreateMediaFolderUseCase $createUseCase;
-
-    protected GetAllMediaFolderUseCase $getAllUseCase;
-
-    protected GetMediaFolderDetailUseCase $getDetailUseCase;
-
-    protected UpdateMediaFolderUseCase $updateUseCase;
-
-    protected DeleteMediaFolderUseCase $deleteUseCase;
-
     public function __construct(
-        CreateMediaFolderUseCase $createUseCase,
-        GetAllMediaFolderUseCase $getAllUseCase,
-        GetMediaFolderDetailUseCase $getDetailUseCase,
-        UpdateMediaFolderUseCase $updateUseCase,
-        DeleteMediaFolderUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateMediaFolderUseCase $createUseCase,
+        protected readonly GetAllMediaFolderUseCase $getAllUseCase,
+        protected readonly GetMediaFolderDetailUseCase $getDetailUseCase,
+        protected readonly UpdateMediaFolderUseCase $updateUseCase,
+        protected readonly DeleteMediaFolderUseCase $deleteUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -65,10 +55,10 @@ class MediaFolderController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $folders = $this->getAllUseCase->getAll();
-        $foldersViewModels = array_map(fn ($e) => MediaFolderViewModel::fromEntity($e), $folders);
+        $foldersViewModels = array_map(fn ($entity) => MediaFolderViewModel::fromEntity($entity), $folders);
 
         return view('pages.admin.media-folder.create', [
             'folders' => $foldersViewModels,
@@ -86,20 +76,20 @@ class MediaFolderController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
             $viewModel = MediaFolderViewModel::fromEntity($entity);
 
             $folders = $this->getAllUseCase->getAll();
-            $foldersViewModels = array_map(fn ($e) => MediaFolderViewModel::fromEntity($e), $folders);
+            $foldersViewModels = array_map(fn ($folder) => MediaFolderViewModel::fromEntity($folder), $folders);
 
             return view('pages.admin.media-folder.show', [
                 'item' => $viewModel,
                 'folders' => $foldersViewModels,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.media-folder.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
@@ -117,7 +107,7 @@ class MediaFolderController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.media-folder.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
@@ -125,7 +115,7 @@ class MediaFolderController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -134,7 +124,7 @@ class MediaFolderController extends Controller
             return view('pages.admin.media-folder.delete', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.media-folder.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
@@ -151,7 +141,7 @@ class MediaFolderController extends Controller
                 'type' => 'success',
                 'message' => 'Xóa thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.media-folder.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',

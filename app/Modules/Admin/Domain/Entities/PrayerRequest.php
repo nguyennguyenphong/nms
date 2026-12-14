@@ -1,175 +1,199 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class PrayerRequest
+/**
+ * Domain entity representing a prayer request.
+ */
+class PrayerRequest extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private ?int $requester_buddhist_id;
+    private ?int $requesterBuddhistId;
 
-    private string $requester_name;
+    private string $requesterName;
 
-    private ?string $requester_phone;
+    private ?string $requesterPhone;
 
-    private ?string $requester_email;
+    private ?string $requesterEmail;
 
-    private string $request_type;
+    private string $requestType;
 
     private string $content;
 
-    private bool $is_public;
+    private bool $isPublic;
 
     private string $status;
 
-    private ?Carbon $scheduled_date;
+    private ?Carbon $scheduledDate;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        ?int $requester_buddhist_id,
-        string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        string $request_type,
+        ?int $requesterBuddhistId,
+        string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        string $requestType,
         string $content,
-        bool $is_public,
+        bool $isPublic,
         string $status,
-        ?Carbon $scheduled_date,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $scheduledDate,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->requester_buddhist_id = $requester_buddhist_id;
-        $this->requester_name = $requester_name;
-        $this->requester_phone = $requester_phone;
-        $this->requester_email = $requester_email;
-        $this->request_type = $request_type;
+        $this->requesterBuddhistId = $requesterBuddhistId;
+        $this->requesterName = $requesterName;
+        $this->requesterPhone = $requesterPhone;
+        $this->requesterEmail = $requesterEmail;
+        $this->requestType = $requestType;
         $this->content = $content;
-        $this->is_public = $is_public;
+        $this->isPublic = $isPublic;
         $this->status = $status;
-        $this->scheduled_date = $scheduled_date;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->scheduledDate = $scheduledDate;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $requester_buddhist_id,
-        ?string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        ?string $request_type,
+        ?int $requesterBuddhistId,
+        ?string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        ?string $requestType,
         ?string $content,
-        ?bool $is_public,
+        ?bool $isPublic,
         ?string $status,
-        ?Carbon $scheduled_date,
-        ?int $created_by,
-        ?int $updated_by
+        ?Carbon $scheduledDate,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $requester_buddhist_id,
-            $requester_name,
-            $requester_phone,
-            $requester_email,
-            $request_type,
-            $content,
-            $is_public,
-            $status,
-            $scheduled_date,
+            $requesterBuddhistId,
+            (string) ($requesterName ?? ''),
+            $requesterPhone,
+            $requesterEmail,
+            (string) ($requestType ?? ''),
+            (string) ($content ?? ''),
+            (bool) ($isPublic ?? false),
+            (string) ($status ?? ''),
+            $scheduledDate,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $requester_buddhist_id,
-        ?string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        ?string $request_type,
+        ?int $requesterBuddhistId,
+        ?string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        ?string $requestType,
         ?string $content,
-        ?bool $is_public,
+        ?bool $isPublic,
         ?string $status,
-        ?Carbon $scheduled_date,
-        ?int $updated_by
+        ?Carbon $scheduledDate,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $requester_buddhist_id,
-            $requester_name,
-            $requester_phone,
-            $requester_email,
-            $request_type,
-            $content,
-            $is_public,
-            $status,
-            $scheduled_date,
+            $requesterBuddhistId,
+            (string) ($requesterName ?? ''),
+            $requesterPhone,
+            $requesterEmail,
+            (string) ($requestType ?? ''),
+            (string) ($content ?? ''),
+            (bool) ($isPublic ?? false),
+            (string) ($status ?? ''),
+            $scheduledDate,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            requesterBuddhistId: self::parseNullableInt($attributes['requester_buddhist_id'] ?? null),
+            requesterName: (string) ($attributes['requester_name'] ?? ''),
+            requesterPhone: isset($attributes['requester_phone']) ? (string) $attributes['requester_phone'] : null,
+            requesterEmail: isset($attributes['requester_email']) ? (string) $attributes['requester_email'] : null,
+            requestType: (string) ($attributes['request_type'] ?? ''),
+            content: (string) ($attributes['content'] ?? ''),
+            isPublic: (bool) ($attributes['is_public'] ?? false),
+            status: (string) ($attributes['status'] ?? ''),
+            scheduledDate: self::parseNullableCarbon($attributes['scheduled_date'] ?? null),
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getRequesterBuddhistId(): ?int
     {
-        return $this->requester_buddhist_id;
+        return $this->requesterBuddhistId;
     }
 
     public function getRequesterName(): string
     {
-        return $this->requester_name;
+        return $this->requesterName;
     }
 
     public function getRequesterPhone(): ?string
     {
-        return $this->requester_phone;
+        return $this->requesterPhone;
     }
 
     public function getRequesterEmail(): ?string
     {
-        return $this->requester_email;
+        return $this->requesterEmail;
     }
 
     public function getRequestType(): string
     {
-        return $this->request_type;
+        return $this->requestType;
     }
 
     public function getContent(): string
@@ -179,7 +203,7 @@ class PrayerRequest
 
     public function getIsPublic(): bool
     {
-        return $this->is_public;
+        return $this->isPublic;
     }
 
     public function getStatus(): string
@@ -189,41 +213,41 @@ class PrayerRequest
 
     public function getScheduledDate(): ?Carbon
     {
-        return $this->scheduled_date;
+        return $this->scheduledDate;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

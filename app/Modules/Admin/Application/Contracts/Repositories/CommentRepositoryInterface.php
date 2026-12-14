@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 
-interface CommentRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<CommentEntity>
+ */
+interface CommentRepositoryInterface extends BaseRepositoryInterface
 {
-    /** @return CommentEntity[] */
+    /**
+     * @return array<int, CommentEntity>
+     */
     public function getAll(): array;
 
     public function create(CommentEntity $entity): CommentEntity;
@@ -14,6 +21,4 @@ interface CommentRepositoryInterface
     public function findById(int $id): CommentEntity;
 
     public function update(CommentEntity $entity): CommentEntity;
-
-    public function delete(int $id): bool;
 }

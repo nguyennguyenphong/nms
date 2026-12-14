@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Like;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Like\CreateLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\DeleteLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\GetAllLikeUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\Like\GetLikeDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Like\UpdateLikeUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Like\LikeRequest;
 use App\Modules\Admin\Presentation\ViewModels\Like\LikeViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Likes.
+ */
 class LikeController extends Controller
 {
-    protected CreateLikeUseCase $createUseCase;
-
-    protected GetAllLikeUseCase $getAllUseCase;
-
-    protected GetLikeDetailUseCase $getDetailUseCase;
-
-    protected UpdateLikeUseCase $updateUseCase;
-
-    protected DeleteLikeUseCase $deleteUseCase;
-
     public function __construct(
-        CreateLikeUseCase $createUseCase,
-        GetAllLikeUseCase $getAllUseCase,
-        GetLikeDetailUseCase $getDetailUseCase,
-        UpdateLikeUseCase $updateUseCase,
-        DeleteLikeUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateLikeUseCase $createUseCase,
+        protected readonly GetAllLikeUseCase $getAllUseCase,
+        protected readonly GetLikeDetailUseCase $getDetailUseCase,
+        protected readonly UpdateLikeUseCase $updateUseCase,
+        protected readonly DeleteLikeUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => LikeViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => LikeViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.like.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class LikeController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = LikeViewModel::fromEntity($entity);

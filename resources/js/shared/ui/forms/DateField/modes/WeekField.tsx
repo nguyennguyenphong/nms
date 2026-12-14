@@ -5,6 +5,6 @@
     onChange={(value) => form.setData('week', value)}
     weekPickerProps={{
         firstDayOfWeek: 1,
-        valueFormat: 'DD/MM/YYYY',
+        valueFormat: 'DD-MM-YYYY',
     }}
 /> */}

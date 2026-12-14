@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerAssignment;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\CreateVolunteerAssignmentUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\DeleteVolunteerAssignmentUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\GetAllVolunteerAssignmentUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\VolunteerAssignment\GetVolunteerAssig
 use App\Modules\Admin\Application\UseCases\VolunteerAssignment\UpdateVolunteerAssignmentUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerAssignment\VolunteerAssignmentRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerAssignment\VolunteerAssignmentViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class VolunteerAssignmentController extends Controller
 {
-    protected CreateVolunteerAssignmentUseCase $createUseCase;
-
-    protected GetAllVolunteerAssignmentUseCase $getAllUseCase;
-
-    protected GetVolunteerAssignmentDetailUseCase $getDetailUseCase;
-
-    protected UpdateVolunteerAssignmentUseCase $updateUseCase;
-
-    protected DeleteVolunteerAssignmentUseCase $deleteUseCase;
-
     public function __construct(
-        CreateVolunteerAssignmentUseCase $createUseCase,
-        GetAllVolunteerAssignmentUseCase $getAllUseCase,
-        GetVolunteerAssignmentDetailUseCase $getDetailUseCase,
-        UpdateVolunteerAssignmentUseCase $updateUseCase,
-        DeleteVolunteerAssignmentUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateVolunteerAssignmentUseCase $createUseCase,
+        protected readonly GetAllVolunteerAssignmentUseCase $getAllUseCase,
+        protected readonly GetVolunteerAssignmentDetailUseCase $getDetailUseCase,
+        protected readonly UpdateVolunteerAssignmentUseCase $updateUseCase,
+        protected readonly DeleteVolunteerAssignmentUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => VolunteerAssignmentViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => VolunteerAssignmentViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.volunteer-assignment.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class VolunteerAssignmentController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = VolunteerAssignmentViewModel::fromEntity($entity);

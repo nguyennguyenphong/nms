@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Bookmark as BookmarkModel;
 use App\Modules\Admin\Application\Contracts\Repositories\BookmarkRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
+class BookmarkRepositoryImpl extends BaseRepository implements BookmarkRepositoryInterface
 {
     protected BookmarkModel $model;
 
@@ -18,7 +19,9 @@ class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return BookmarkEntity[] */
+    /**
+     * @return array<int, BookmarkEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, BookmarkModel> $models */
@@ -28,8 +31,7 @@ class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (BookmarkModel $model): BookmarkEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (BookmarkModel $model): BookmarkEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -77,14 +79,14 @@ class BookmarkRepositoryImpl implements BookmarkRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(BookmarkModel $m): BookmarkEntity
+    private function mapToEntity(BookmarkModel $model): BookmarkEntity
     {
         return new BookmarkEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            bookmarkable_type: $m->bookmarkable_type,
-            bookmarkable_id: $m->bookmarkable_id,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            userId: $model->user_id,
+            bookmarkableType: $model->bookmarkable_type,
+            bookmarkableId: $model->bookmarkable_id,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-use App\Mail\Admin\AdminResetPasswordMail;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
+use App\Modules\Admin\Infrastructure\Mail\AdminResetPasswordMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;

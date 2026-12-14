@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\DharmaVoice;
 
 use App\Modules\Admin\Domain\Enums\DharmaVoiceMediaType;
@@ -26,6 +28,13 @@ class DharmaVoiceRequest extends BaseFormRequest
             ]);
         }
 
+        if ($this->has('media_url')) {
+            $mediaUrl = trim((string) $this->input('media_url'));
+            $this->merge([
+                'media_url' => $mediaUrl !== '' ? $mediaUrl : null,
+            ]);
+        }
+
         foreach (['has_account', 'is_featured', 'remove_media_file', 'remove_thumbnail'] as $field) {
             if ($this->exists($field)) {
                 $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
@@ -33,150 +42,98 @@ class DharmaVoiceRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $isUpdate = $this->isUpdateRequest();
+        $id = $this->route('id');
+        $mediaType = DharmaVoiceMediaType::tryFrom((string) $this->input('type'));
+        $allowedMimes = $mediaType?->allowedMimesRule() ?? 'mp3,wav,ogg,m4a,mp4,webm,aac,pdf';
+
+        $slugRule = Rule::unique('temple_dharma_voices', 'slug')->whereNull('deleted_at');
+        $categoryRule = Rule::exists('temple_dharma_voice_categories', 'id')->whereNull('deleted_at');
+
+        if ($isUpdate) {
+            $slugRule->ignore($id);
+        } else {
+            $categoryRule->where('is_active', true);
+        }
+
+        $rules = [
+            'category_id' => ['required', 'integer', $categoryRule],
+            'has_account' => 'nullable|boolean',
+            'monastic_id' => 'nullable|integer|exists:monastics,id',
+            'monastic_name' => 'nullable|string|max:255',
+            'title' => 'required|string|min:3|max:500',
+            'slug' => ['nullable', 'string', 'max:255', $slugRule],
+            'description' => 'nullable|string',
+            'content' => 'nullable|string',
+            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
+            'media_source' => 'nullable|string|in:url,upload',
+            'media_url' => 'nullable|string|max:500',
+            'media_file' => ['nullable', 'file', 'mimes:'.$allowedMimes, 'max:102400'],
+            'duration' => 'nullable|integer|min:0',
+            'is_featured' => 'nullable|boolean',
+            'status' => ['required', Rule::enum(PublicationStatus::class)],
+            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
+        ];
+
+        if ($isUpdate) {
+            $rules['remove_media_file'] = 'nullable|boolean';
+            $rules['remove_thumbnail'] = 'nullable|boolean';
+            $rules['version'] = 'required|integer|min:1';
+        }
+
+        return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateMessages()
-            : $this->storeMessages();
-    }
+        $mediaType = DharmaVoiceMediaType::tryFrom((string) $this->input('type'));
+        $allowedMimes = $mediaType?->allowedMimesRule() ?? 'mp3, wav, ogg, m4a, mp4, webm, aac, pdf';
 
-    protected function failedValidation(Validator $validator)
-    {
-        return $this->isUpdateRequest()
-            ? $this->updateFailedValidation($validator)
-            : $this->storeFailedValidation($validator);
-    }
-
-    private function storeRules(): array
-    {
         return [
-            'category_id' => 'required|integer|exists:temple_dharma_voice_categories,id',
-            'has_account' => 'nullable|boolean',
-            'monastic_id' => 'nullable|integer|exists:monastics,id',
-            'monastic_name' => 'nullable|string|max:255',
-            'title' => 'required|string|min:3|max:500',
-            'slug' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'content' => 'nullable|string',
-            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
-            'media_source' => 'nullable|string|in:url,upload',
-            'media_url' => 'nullable|string|max:500',
-            'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
-            'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|boolean',
-            'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
+            'category_id.required' => trans('admin.validation.required'),
+            'category_id.exists' => trans('admin.validation.exists'),
+            'monastic_id.exists' => trans('admin.validation.exists'),
+            'title.required' => trans('admin.validation.required'),
+            'title.string' => trans('admin.validation.string'),
+            'title.min' => trans('admin.validation.min5', ['min' => 3]),
+            'title.max' => trans('admin.validation.max255', ['max' => 500]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'type.required' => trans('admin.validation.required'),
+            'media_url.string' => trans('admin.validation.string'),
+            'media_file.file' => trans('admin.validation.required'),
+            'media_file.mimes' => trans('admin.validation.mimes', ['mimes' => $allowedMimes]),
+            'status.required' => trans('admin.validation.required'),
+            'thumbnail.image' => trans('admin.validation.image'),
+            'thumbnail.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
+            'thumbnail.max' => trans('admin.validation.max5120', ['max' => 5120]),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
         ];
     }
 
-    private function updateRules(): array
+    protected function failedValidation(Validator $validator): void
     {
-        return [
-            'category_id' => 'required|integer|exists:temple_dharma_voice_categories,id',
-            'has_account' => 'nullable|boolean',
-            'monastic_id' => 'nullable|integer|exists:monastics,id',
-            'monastic_name' => 'nullable|string|max:255',
-            'title' => 'required|string|min:3|max:500',
-            'slug' => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'content' => 'nullable|string',
-            'type' => ['required', Rule::enum(DharmaVoiceMediaType::class)],
-            'media_source' => 'nullable|string|in:url,upload',
-            'media_url' => 'nullable|string|max:500',
-            'media_file' => 'nullable|file|mimes:mp3,wav,ogg,m4a,mp4,webm,aac,pdf|max:102400',
-            'remove_media_file' => 'nullable|boolean',
-            'duration' => 'nullable|integer|min:0',
-            'is_featured' => 'nullable|boolean',
-            'status' => ['required', Rule::enum(PublicationStatus::class)],
-            'thumbnail' => $this->hasFile('thumbnail') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:5120' : 'nullable',
-            'remove_thumbnail' => 'nullable|boolean',
-            'version' => 'nullable|integer',
-        ];
-    }
-
-    private function storeMessages(): array
-    {
-        return [
-            'category_id.required' => 'Danh mục pháp âm không được để trống.',
-            'category_id.exists' => 'Danh mục pháp âm không tồn tại.',
-            'monastic_id.exists' => 'Giảng sư thuyết pháp không tồn tại.',
-            'title.required' => 'Tiêu đề pháp âm không được để trống.',
-            'title.min' => 'Tiêu đề phải từ 3 ký tự trở lên.',
-            'slug.string' => 'Đường dẫn tĩnh phải là chuỗi ký tự.',
-            'type.required' => 'Định dạng phương tiện (Type) không được để trống.',
-            'media_url.string' => 'Đường dẫn liên kết tệp tin/media phải là chuỗi ký tự.',
-            'media_file.file' => 'Tệp tin đa phương tiện tải lên không hợp lệ.',
-            'media_file.mimes' => 'Định dạng tệp tin media hợp lệ: mp3, wav, ogg, m4a, mp4, webm, aac, pdf.',
-            'media_file.max' => 'Dung lượng tệp tin media không được vượt quá 100MB.',
-            'status.required' => 'Trạng thái phát hành không được để trống.',
-            'thumbnail.image' => 'Ảnh đại diện phải là hình ảnh hợp lệ.',
-            'thumbnail.mimes' => 'Ảnh đại diện phải có định dạng: jpeg, jpg, png, webp, gif.',
-            'thumbnail.max' => 'Dung lượng ảnh đại diện không vượt quá 5MB.',
-        ];
-    }
-
-    private function updateMessages(): array
-    {
-        return [
-            'category_id.required' => 'Danh mục pháp âm không được để trống.',
-            'category_id.exists' => 'Danh mục pháp âm không tồn tại.',
-            'monastic_id.exists' => 'Giảng sư thuyết pháp không tồn tại.',
-            'title.required' => 'Tiêu đề pháp âm không được để trống.',
-            'title.min' => 'Tiêu đề phải từ 3 ký tự trở lên.',
-            'slug.string' => 'Đường dẫn tĩnh phải là chuỗi ký tự.',
-            'type.required' => 'Định dạng phương tiện (Type) không được để trống.',
-            'media_file.file' => 'Tệp tin đa phương tiện tải lên không hợp lệ.',
-            'media_file.mimes' => 'Định dạng tệp tin media hợp lệ: mp3, wav, ogg, m4a, mp4, webm, aac, pdf.',
-            'media_file.max' => 'Dung lượng tệp tin media không được vượt quá 100MB.',
-            'media_url.string' => 'Đường dẫn tệp tin/media phải là chuỗi ký tự.',
-            'status.required' => 'Trạng thái phát hành không được để trống.',
-            'thumbnail.image' => 'Ảnh đại diện phải là hình ảnh hợp lệ.',
-            'thumbnail.mimes' => 'Ảnh đại diện phải có định dạng: jpeg, jpg, png, webp, gif.',
-            'thumbnail.max' => 'Dung lượng ảnh đại diện không vượt quá 5MB.',
-        ];
-    }
-
-    private function storeFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
 
         throw new HttpResponseException(
             redirect()->back()
                 ->withInput()
                 ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
+                ->with([
+                    'type' => 'error',
                     'message' => $message,
                 ])
         );
-    }
-
-    private function updateFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'danger',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

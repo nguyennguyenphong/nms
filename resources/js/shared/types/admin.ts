@@ -63,6 +63,11 @@ export interface AdminMediaConfig {
     audioMaxSizeKb: number;
 }
 
+export interface TurnstileConfig {
+    enabled: boolean;
+    siteKey: string | null;
+}
+
 export interface AdminSharedProps extends Record<string, unknown> {
     locale: SupportedLocale;
     localeOptions: LocaleOption[];
@@ -70,6 +75,7 @@ export interface AdminSharedProps extends Record<string, unknown> {
         admin: AdminTranslations;
     };
     mediaConfig?: AdminMediaConfig;
+    turnstile?: TurnstileConfig;
     admin: {
         user: {
             username: string;

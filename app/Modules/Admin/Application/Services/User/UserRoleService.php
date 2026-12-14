@@ -1,12 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\User;
 
 use App\Models\Role;
 use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use Illuminate\Support\Facades\DB;
 
-class UserRoleService
+class UserRoleService extends BaseService
 {
     public function __construct(
         protected UserRoleRepositoryInterface $repository
@@ -19,7 +22,7 @@ class UserRoleService
 
     public function assignRole(int $userId, int $roleId, int $actorId): void
     {
-        DB::transaction(function () use ($userId, $roleId, $actorId) {
+        $this->transaction(function () use ($userId, $roleId, $actorId): void {
 
             // Revoke old role
             DB::table('role_users')

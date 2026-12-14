@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleMedia;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -16,6 +18,9 @@ class TempleMediaRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -41,6 +46,9 @@ class TempleMediaRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -83,10 +91,5 @@ class TempleMediaRequest extends BaseFormRequest
             'is_optimized.required' => 'Trường Is Optimized không được để trống.',
             'is_optimized.boolean' => 'Trường Is Optimized phải là boolean.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

@@ -1,255 +1,147 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
-use Carbon\Carbon;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 
-class TempleScriptureCategory
+/**
+ * Domain entity representing a temple scripture category.
+ */
+class TempleScriptureCategory extends BaseCategoryEntity
 {
-    private int $id;
-
-    private ?int $parent_id;
-
-    private string $scripture_category_name;
-
-    private ?string $slug;
-
-    private ?string $icon;
-
-    private ?string $description;
-
-    private int $display_order;
-
-    private int $version;
-
-    private bool $is_active;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $parent_name;
-
-    public function __construct(
+    private function __construct(
         int $id,
-        ?int $parent_id,
-        string $scripture_category_name,
+        private ?int $parentId,
+        private string $scriptureCategoryName,
         ?string $slug,
-        ?string $icon,
         ?string $description,
-        int $display_order,
-        int $version,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $parent_name = null
+        int $displayOrder,
+        int $version = 1,
+        bool $isActive = true,
+        AuditMetadata $audit = new AuditMetadata,
+        private ?string $parentName = null,
     ) {
-        $this->id = $id;
-        $this->parent_id = $parent_id;
-        $this->scripture_category_name = $scripture_category_name;
-        $this->slug = $slug;
-        $this->icon = $icon;
-        $this->description = $description;
-        $this->display_order = $display_order;
-        $this->version = $version;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->parent_name = $parent_name;
-    }
-
-    private static function validateBusinessLogic(
-        string $scripture_category_name,
-        int $display_order,
-        ?int $parent_id = null,
-        int $id = 0
-    ): void {
-        if (strlen(trim($scripture_category_name)) < 2) {
-            throw new BusinessException('Tên danh mục kinh sách quá ngắn (tối thiểu 2 ký tự)');
-        }
-        if ($display_order < 0) {
-            throw new BusinessException('Thứ tự sắp xếp phải lớn hơn hoặc bằng 0');
-        }
-        if ($id > 0 && $parent_id !== null && $parent_id === $id) {
-            throw new BusinessException('Danh mục cha không thể là chính danh mục này');
-        }
-    }
-
-    public static function create(
-        ?int $parent_id,
-        string $scripture_category_name,
-        ?string $slug,
-        ?string $icon,
-        ?string $description,
-        int $display_order,
-        bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
-    ): self {
-        self::validateBusinessLogic(
-            scripture_category_name: $scripture_category_name,
-            display_order: $display_order,
-            parent_id: $parent_id
+        $this->initializeCategoryBase(
+            id: $id,
+            slug: $slug,
+            description: $description,
+            isActive: $isActive,
+            displayOrder: $displayOrder,
+            version: $version,
+            audit: $audit,
         );
 
+        $this->validate();
+    }
+
+    /**
+     * Create a new domain entity instance before persistence.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public static function create(
+        string $scriptureCategoryName,
+        array $options = [],
+    ): self {
         return new self(
             id: 0,
-            parent_id: $parent_id,
-            scripture_category_name: $scripture_category_name,
-            slug: $slug,
-            icon: $icon,
-            description: $description,
-            display_order: $display_order,
-            version: 1,
-            is_active: $is_active,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            parentId: self::parseNullableInt($options['parent_id'] ?? null),
+            scriptureCategoryName: trim($scriptureCategoryName),
+            slug: self::normalizeNullableString($options['slug'] ?? null),
+            description: self::normalizeNullableString($options['description'] ?? null),
+            displayOrder: (int) ($options['display_order'] ?? 1),
+            version: (int) ($options['version'] ?? 1),
+            isActive: (bool) ($options['is_active'] ?? true),
+            audit: AuditMetadata::fromArray($options),
         );
     }
 
-    public static function update(
-        int $id,
-        ?int $parent_id,
-        string $scripture_category_name,
-        ?string $slug,
-        ?string $icon,
-        ?string $description,
-        int $display_order,
-        int $version,
-        bool $is_active,
-        ?int $updated_by
-    ): self {
-        self::validateBusinessLogic(
-            scripture_category_name: $scripture_category_name,
-            display_order: $display_order,
-            parent_id: $parent_id,
-            id: $id
-        );
-
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
+    {
         return new self(
-            id: $id,
-            parent_id: $parent_id,
-            scripture_category_name: $scripture_category_name,
-            slug: $slug,
-            icon: $icon,
-            description: $description,
-            display_order: $display_order,
-            version: $version,
-            is_active: $is_active,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
+            id: (int) ($attributes['id'] ?? 0),
+            parentId: self::parseNullableInt($attributes['parent_id'] ?? null),
+            scriptureCategoryName: (string) ($attributes['scripture_category_name'] ?? ''),
+            slug: isset($attributes['slug']) ? (string) $attributes['slug'] : null,
+            description: isset($attributes['description']) ? (string) $attributes['description'] : null,
+            displayOrder: (int) ($attributes['display_order'] ?? 1),
+            version: (int) ($attributes['version'] ?? 1),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            audit: AuditMetadata::fromArray($attributes),
+            parentName: isset($attributes['parent_name']) ? (string) $attributes['parent_name'] : null,
         );
     }
 
-    public function getId(): int
-    {
-        return $this->id;
+    /**
+     * Apply updates to the category while preserving identity and audit info.
+     */
+    public function applyUpdate(
+        ?int $parentId,
+        string $scriptureCategoryName,
+        ?string $slug,
+        ?string $description,
+        int $displayOrder,
+        bool $isActive,
+        ?int $updatedBy = null,
+        ?int $version = null,
+    ): void {
+        $this->parentId = $parentId;
+        $this->scriptureCategoryName = trim($scriptureCategoryName);
+        $this->slug = self::normalizeNullableString($slug);
+        $this->description = self::normalizeNullableString($description);
+        $this->displayOrder = $displayOrder;
+        $this->isActive = $isActive;
+
+        $this->refreshAudit($updatedBy);
+        $this->applyVersion($version);
+        $this->validate();
     }
 
-    public function getVersion(): int
+    private function validate(): void
     {
-        return $this->version;
+        if (mb_strlen($this->scriptureCategoryName) < 2) {
+            throw new BusinessException('Tên danh mục kinh sách quá ngắn (tối thiểu 2 ký tự)');
+        }
+
+        self::assertMaxLength(
+            $this->scriptureCategoryName,
+            self::MAX_NAME_LENGTH,
+            sprintf('Temple scripture category name must not exceed %d characters.', self::MAX_NAME_LENGTH)
+        );
+
+        if ($this->displayOrder < 0) {
+            throw new BusinessException('Thứ tự sắp xếp phải lớn hơn hoặc bằng 0');
+        }
+
+        if ($this->id > 0 && $this->parentId !== null && $this->parentId === $this->id) {
+            throw new BusinessException('Danh mục cha không thể là chính danh mục này');
+        }
+
+        $this->validateCategoryBase(
+            sprintf('Temple scripture category slug must not exceed %d characters.', self::MAX_SLUG_LENGTH)
+        );
     }
 
     public function getParentId(): ?int
     {
-        return $this->parent_id;
+        return $this->parentId;
     }
 
     public function getScriptureCategoryName(): string
     {
-        return $this->scripture_category_name;
-    }
-
-    public function getSlug(): ?string
-    {
-        return $this->slug;
-    }
-
-    public function getIcon(): ?string
-    {
-        return $this->icon;
-    }
-
-    public function getDescription(): ?string
-    {
-        return $this->description;
-    }
-
-    public function getDisplayOrder(): int
-    {
-        return $this->display_order;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
-    }
-
-    public function getDeletedAt(): ?string
-    {
-        return $this->deleted_at?->format('d-m-Y H:i:s');
-    }
-
-    public function getCreatedAt(): ?string
-    {
-        return $this->created_at?->format('d-m-Y H:i:s');
-    }
-
-    public function getUpdatedAt(): ?string
-    {
-        return $this->updated_at?->format('d-m-Y H:i:s');
-    }
-
-    public function getCreatedBy(): ?int
-    {
-        return $this->created_by;
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->updated_by;
-    }
-
-    public function getCreatedName(): ?string
-    {
-        return $this->created_name;
-    }
-
-    public function getUpdatedName(): ?string
-    {
-        return $this->updated_name;
+        return $this->scriptureCategoryName;
     }
 
     public function getParentName(): ?string
     {
-        return $this->parent_name;
+        return $this->parentName;
     }
 }

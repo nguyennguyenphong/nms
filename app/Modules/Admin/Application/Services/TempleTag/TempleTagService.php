@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleTag;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleTagRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
-use Illuminate\Support\Facades\DB;
 
-class TempleTagService
+class TempleTagService extends BaseService
 {
-    protected TempleTagRepositoryInterface $repository;
+    public function __construct(
+        protected TempleTagRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleTagRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleTagEntity[] */
+    /**
+     * @return array<int, TempleTagEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +24,7 @@ class TempleTagService
 
     public function create(TempleTagEntity $entity): TempleTagEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleTagEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleTagEntity
@@ -33,11 +34,11 @@ class TempleTagService
 
     public function update(TempleTagEntity $entity): TempleTagEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TempleTagEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

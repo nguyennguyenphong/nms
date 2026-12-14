@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleHistoryTimeline;
 
 use App\Modules\Admin\Application\Services\TempleHistoryTimeline\TempleHistoryTimelineService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteTempleHistoryTimelineUseCase
+class DeleteTempleHistoryTimelineUseCase extends BaseUseCase
 {
-    protected TempleHistoryTimelineService $service;
-
-    public function __construct(TempleHistoryTimelineService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected TempleHistoryTimelineService $service) {}
 
     public function execute(int $id): bool
     {

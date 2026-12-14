@@ -135,10 +135,8 @@ test('update action detects unchanged data and returns info toast', function () 
     $response = $this->put(route('admin.retreat-category.update', $category->id), $payload);
 
     $response->assertRedirect(route('admin.retreat-category.detail', $category->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'info',
-        'message' => 'Không có dữ liệu nào thay đổi.',
-    ]);
+    $response->assertSessionHas('type', 'info');
+    $response->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('update action modifies retreat category and increments version', function () {
@@ -165,10 +163,8 @@ test('update action modifies retreat category and increments version', function 
     expect($category->version)->toBe(2);
 
     $response->assertRedirect(route('admin.retreat-category.detail', $category->id));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Cập nhật danh mục khóa tu thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.updated'));
 });
 
 test('update action prevents concurrent modifications when version is mismatched', function () {
@@ -190,10 +186,8 @@ test('update action prevents concurrent modifications when version is mismatched
     $response = $this->put(route('admin.retreat-category.update', $category->id), $payload);
 
     $response->assertRedirect();
-    $response->assertSessionHas('toast', [
-        'type' => 'danger',
-        'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
-    ]);
+    $response->assertSessionHas('type', 'error');
+    $response->assertSessionHas('message', trans('admin.messages.concurrency'));
 
     $category->refresh();
     expect($category->retreat_category_name)->toBe('Khóa Tu Khóa Đồng');
@@ -253,10 +247,8 @@ test('destroy action soft-deletes retreat category and cascades to child retreat
     $response = $this->delete(route('admin.retreat-category.delete', $category->id));
 
     $response->assertRedirect(route('admin.retreat-category.index'));
-    $response->assertSessionHas('toast', [
-        'type' => 'success',
-        'message' => 'Xóa danh mục khóa tu thành công.',
-    ]);
+    $response->assertSessionHas('type', 'success');
+    $response->assertSessionHas('message', trans('admin.messages.deleted'));
 
     expect(RetreatCategory::find($category->id))->toBeNull();
     expect(RetreatCategory::withTrashed()->find($category->id))->not->toBeNull();

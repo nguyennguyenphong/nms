@@ -1,212 +1,240 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class MemorialTablet
+/**
+ * Domain entity representing a memorial tablet.
+ */
+class MemorialTablet extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $tablet_type;
+    private string $tabletType;
 
-    private ?int $registrant_buddhist_id;
+    private ?int $registrantBuddhistId;
 
-    private string $subject_name;
+    private string $subjectName;
 
-    private ?string $dharma_name;
+    private ?string $dharmaName;
 
-    private ?Carbon $date_of_birth;
+    private ?Carbon $dateOfBirth;
 
-    private ?Carbon $date_of_death;
+    private ?Carbon $dateOfDeath;
 
     private ?string $relationship;
 
-    private ?string $location_in_hall;
+    private ?string $locationInHall;
 
-    private Carbon $start_date;
+    private Carbon $startDate;
 
-    private ?Carbon $end_date;
+    private ?Carbon $endDate;
 
-    private ?int $fee_donation_id;
+    private ?int $feeDonationId;
 
     private string $status;
 
     private ?string $note;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        string $tablet_type,
-        ?int $registrant_buddhist_id,
-        string $subject_name,
-        ?string $dharma_name,
-        ?Carbon $date_of_birth,
-        ?Carbon $date_of_death,
+        string $tabletType,
+        ?int $registrantBuddhistId,
+        string $subjectName,
+        ?string $dharmaName,
+        ?Carbon $dateOfBirth,
+        ?Carbon $dateOfDeath,
         ?string $relationship,
-        ?string $location_in_hall,
-        Carbon $start_date,
-        ?Carbon $end_date,
-        ?int $fee_donation_id,
+        ?string $locationInHall,
+        Carbon $startDate,
+        ?Carbon $endDate,
+        ?int $feeDonationId,
         string $status,
         ?string $note,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->tablet_type = $tablet_type;
-        $this->registrant_buddhist_id = $registrant_buddhist_id;
-        $this->subject_name = $subject_name;
-        $this->dharma_name = $dharma_name;
-        $this->date_of_birth = $date_of_birth;
-        $this->date_of_death = $date_of_death;
+        $this->tabletType = $tabletType;
+        $this->registrantBuddhistId = $registrantBuddhistId;
+        $this->subjectName = $subjectName;
+        $this->dharmaName = $dharmaName;
+        $this->dateOfBirth = $dateOfBirth;
+        $this->dateOfDeath = $dateOfDeath;
         $this->relationship = $relationship;
-        $this->location_in_hall = $location_in_hall;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->fee_donation_id = $fee_donation_id;
+        $this->locationInHall = $locationInHall;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->feeDonationId = $feeDonationId;
         $this->status = $status;
         $this->note = $note;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $tablet_type,
-        ?int $registrant_buddhist_id,
-        ?string $subject_name,
-        ?string $dharma_name,
-        ?Carbon $date_of_birth,
-        ?Carbon $date_of_death,
+        ?string $tabletType,
+        ?int $registrantBuddhistId,
+        ?string $subjectName,
+        ?string $dharmaName,
+        ?Carbon $dateOfBirth,
+        ?Carbon $dateOfDeath,
         ?string $relationship,
-        ?string $location_in_hall,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        ?int $fee_donation_id,
+        ?string $locationInHall,
+        ?Carbon $startDate,
+        ?Carbon $endDate,
+        ?int $feeDonationId,
         ?string $status,
         ?string $note,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $tablet_type,
-            $registrant_buddhist_id,
-            $subject_name,
-            $dharma_name,
-            $date_of_birth,
-            $date_of_death,
+            (string) ($tabletType ?? ''),
+            $registrantBuddhistId,
+            (string) ($subjectName ?? ''),
+            $dharmaName,
+            $dateOfBirth,
+            $dateOfDeath,
             $relationship,
-            $location_in_hall,
-            $start_date,
-            $end_date,
-            $fee_donation_id,
-            $status,
+            $locationInHall,
+            $startDate ?? Carbon::now(),
+            $endDate,
+            $feeDonationId,
+            (string) ($status ?? ''),
             $note,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $tablet_type,
-        ?int $registrant_buddhist_id,
-        ?string $subject_name,
-        ?string $dharma_name,
-        ?Carbon $date_of_birth,
-        ?Carbon $date_of_death,
+        ?string $tabletType,
+        ?int $registrantBuddhistId,
+        ?string $subjectName,
+        ?string $dharmaName,
+        ?Carbon $dateOfBirth,
+        ?Carbon $dateOfDeath,
         ?string $relationship,
-        ?string $location_in_hall,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        ?int $fee_donation_id,
+        ?string $locationInHall,
+        ?Carbon $startDate,
+        ?Carbon $endDate,
+        ?int $feeDonationId,
         ?string $status,
         ?string $note,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $tablet_type,
-            $registrant_buddhist_id,
-            $subject_name,
-            $dharma_name,
-            $date_of_birth,
-            $date_of_death,
+            (string) ($tabletType ?? ''),
+            $registrantBuddhistId,
+            (string) ($subjectName ?? ''),
+            $dharmaName,
+            $dateOfBirth,
+            $dateOfDeath,
             $relationship,
-            $location_in_hall,
-            $start_date,
-            $end_date,
-            $fee_donation_id,
-            $status,
+            $locationInHall,
+            $startDate ?? Carbon::now(),
+            $endDate,
+            $feeDonationId,
+            (string) ($status ?? ''),
             $note,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            tabletType: (string) ($attributes['tablet_type'] ?? ''),
+            registrantBuddhistId: self::parseNullableInt($attributes['registrant_buddhist_id'] ?? null),
+            subjectName: (string) ($attributes['subject_name'] ?? ''),
+            dharmaName: isset($attributes['dharma_name']) ? (string) $attributes['dharma_name'] : null,
+            dateOfBirth: self::parseNullableCarbon($attributes['date_of_birth'] ?? null),
+            dateOfDeath: self::parseNullableCarbon($attributes['date_of_death'] ?? null),
+            relationship: isset($attributes['relationship']) ? (string) $attributes['relationship'] : null,
+            locationInHall: isset($attributes['location_in_hall']) ? (string) $attributes['location_in_hall'] : null,
+            startDate: self::parseNullableCarbon($attributes['start_date'] ?? null) ?? Carbon::now(),
+            endDate: self::parseNullableCarbon($attributes['end_date'] ?? null),
+            feeDonationId: self::parseNullableInt($attributes['fee_donation_id'] ?? null),
+            status: (string) ($attributes['status'] ?? ''),
+            note: isset($attributes['note']) ? (string) $attributes['note'] : null,
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTabletType(): string
     {
-        return $this->tablet_type;
+        return $this->tabletType;
     }
 
     public function getRegistrantBuddhistId(): ?int
     {
-        return $this->registrant_buddhist_id;
+        return $this->registrantBuddhistId;
     }
 
     public function getSubjectName(): string
     {
-        return $this->subject_name;
+        return $this->subjectName;
     }
 
     public function getDharmaName(): ?string
     {
-        return $this->dharma_name;
+        return $this->dharmaName;
     }
 
     public function getDateOfBirth(): ?Carbon
     {
-        return $this->date_of_birth;
+        return $this->dateOfBirth;
     }
 
     public function getDateOfDeath(): ?Carbon
     {
-        return $this->date_of_death;
+        return $this->dateOfDeath;
     }
 
     public function getRelationship(): ?string
@@ -216,22 +244,22 @@ class MemorialTablet
 
     public function getLocationInHall(): ?string
     {
-        return $this->location_in_hall;
+        return $this->locationInHall;
     }
 
     public function getStartDate(): Carbon
     {
-        return $this->start_date;
+        return $this->startDate;
     }
 
     public function getEndDate(): ?Carbon
     {
-        return $this->end_date;
+        return $this->endDate;
     }
 
     public function getFeeDonationId(): ?int
     {
-        return $this->fee_donation_id;
+        return $this->feeDonationId;
     }
 
     public function getStatus(): string
@@ -246,36 +274,36 @@ class MemorialTablet
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

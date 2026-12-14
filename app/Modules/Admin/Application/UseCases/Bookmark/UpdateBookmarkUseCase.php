@@ -1,27 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Bookmark;
 
 use App\Modules\Admin\Application\Services\Bookmark\BookmarkService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 
-class UpdateBookmarkUseCase
+class UpdateBookmarkUseCase extends BaseUseCase
 {
-    protected BookmarkService $service;
+    public function __construct(protected BookmarkService $service) {}
 
-    public function __construct(BookmarkService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): BookmarkEntity
     {
         $existing = $this->service->findById($id);
         $entity = BookmarkEntity::update(
             id: $existing->getId(),
-            user_id: isset($data['user_id']) ? $data['user_id'] : $existing->getUserId(),
-            bookmarkable_type: isset($data['bookmarkable_type']) ? $data['bookmarkable_type'] : $existing->getBookmarkableType(),
-            bookmarkable_id: isset($data['bookmarkable_id']) ? $data['bookmarkable_id'] : $existing->getBookmarkableId()
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : $existing->getUserId(),
+            bookmarkableType: isset($data['bookmarkable_type']) ? (string) $data['bookmarkable_type'] : $existing->getBookmarkableType(),
+            bookmarkableId: isset($data['bookmarkable_id']) ? (int) $data['bookmarkable_id'] : $existing->getBookmarkableId()
         );
 
         return $this->service->update($entity);

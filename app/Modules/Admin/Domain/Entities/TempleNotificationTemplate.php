@@ -1,12 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleNotificationTemplate
+/**
+ * Domain entity representing a temple notification template.
+ */
+class TempleNotificationTemplate extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
     private string $name;
 
@@ -16,53 +25,47 @@ class TempleNotificationTemplate
 
     private ?string $subject;
 
-    private ?string $email_content;
+    private ?string $emailContent;
 
-    private ?string $sms_content;
+    private ?string $smsContent;
 
-    private ?string $push_content;
+    private ?string $pushContent;
 
-    private ?string $in_app_content;
+    private ?string $inAppContent;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     private ?array $variables;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     private ?string $slug;
 
+    /**
+     * @param  array<string, mixed>|null  $variables
+     */
     public function __construct(
         int $id,
         string $name,
         ?string $description,
         string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
         ?string $slug = null
     ) {
         $this->id = $id;
@@ -70,97 +73,130 @@ class TempleNotificationTemplate
         $this->description = $description;
         $this->channel = $channel;
         $this->subject = $subject;
-        $this->email_content = $email_content;
-        $this->sms_content = $sms_content;
-        $this->push_content = $push_content;
-        $this->in_app_content = $in_app_content;
+        $this->emailContent = $emailContent;
+        $this->smsContent = $smsContent;
+        $this->pushContent = $pushContent;
+        $this->inAppContent = $inAppContent;
         $this->variables = $variables;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isActive = $isActive;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
         $this->slug = $slug;
     }
 
+    /**
+     * @param  array<string, mixed>|null  $variables
+     */
     public static function create(
         ?string $name,
         ?string $description,
         ?string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy,
         ?string $slug = null
     ): self {
         return new self(
             0,
-            $name,
+            (string) ($name ?? ''),
             $description,
-            $channel,
+            (string) ($channel ?? ''),
             $subject,
-            $email_content,
-            $sms_content,
-            $push_content,
-            $in_app_content,
+            $emailContent,
+            $smsContent,
+            $pushContent,
+            $inAppContent,
             $variables,
-            $is_active,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by,
+            $createdBy,
+            $updatedBy,
             slug: $slug
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $variables
+     */
     public static function update(
         int $id,
         ?string $name,
         ?string $description,
         ?string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        ?bool $is_active,
-        ?int $updated_by,
+        ?bool $isActive,
+        ?int $updatedBy,
         ?string $slug = null
     ): self {
         return new self(
             $id,
-            $name,
+            (string) ($name ?? ''),
             $description,
-            $channel,
+            (string) ($channel ?? ''),
             $subject,
-            $email_content,
-            $sms_content,
-            $push_content,
-            $in_app_content,
+            $emailContent,
+            $smsContent,
+            $pushContent,
+            $inAppContent,
             $variables,
-            $is_active,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by,
+            $updatedBy,
             slug: $slug
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            name: (string) ($attributes['name'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            channel: (string) ($attributes['channel'] ?? ''),
+            subject: self::normalizeNullableString($attributes['subject'] ?? null),
+            emailContent: isset($attributes['email_content']) ? (string) $attributes['email_content'] : null,
+            smsContent: isset($attributes['sms_content']) ? (string) $attributes['sms_content'] : null,
+            pushContent: isset($attributes['push_content']) ? (string) $attributes['push_content'] : null,
+            inAppContent: isset($attributes['in_app_content']) ? (string) $attributes['in_app_content'] : null,
+            variables: is_array($attributes['variables'] ?? null) ? $attributes['variables'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            slug: self::normalizeNullableString($attributes['slug'] ?? null),
+        );
     }
 
     public function getSlug(): ?string
@@ -190,66 +226,64 @@ class TempleNotificationTemplate
 
     public function getEmailContent(): ?string
     {
-        return $this->email_content;
+        return $this->emailContent;
     }
 
     public function getSmsContent(): ?string
     {
-        return $this->sms_content;
+        return $this->smsContent;
     }
 
     public function getPushContent(): ?string
     {
-        return $this->push_content;
+        return $this->pushContent;
     }
 
     public function getInAppContent(): ?string
     {
-        return $this->in_app_content;
+        return $this->inAppContent;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getVariables(): ?array
     {
         return $this->variables;
     }
 
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
-    }
-
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

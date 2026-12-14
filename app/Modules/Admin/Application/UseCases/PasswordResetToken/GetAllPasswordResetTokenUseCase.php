@@ -1,20 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PasswordResetToken;
 
 use App\Modules\Admin\Application\Services\PasswordResetToken\PasswordResetTokenService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PasswordResetToken;
 
-class GetAllPasswordResetTokenUseCase
+class GetAllPasswordResetTokenUseCase extends BaseUseCase
 {
-    protected PasswordResetTokenService $service;
+    public function __construct(
+        protected PasswordResetTokenService $service
+    ) {}
 
-    public function __construct(PasswordResetTokenService $service)
-    {
-        $this->service = $service;
-    }
-
-    /** @return PasswordResetToken[] */
+    /**
+     * @return array<int, PasswordResetToken>
+     */
     public function execute(): array
     {
         return $this->service->getAll();

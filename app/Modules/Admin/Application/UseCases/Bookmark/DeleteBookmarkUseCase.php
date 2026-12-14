@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Bookmark;
 
 use App\Modules\Admin\Application\Services\Bookmark\BookmarkService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteBookmarkUseCase
+class DeleteBookmarkUseCase extends BaseUseCase
 {
-    protected BookmarkService $service;
-
-    public function __construct(BookmarkService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected BookmarkService $service) {}
 
     public function execute(int $id): bool
     {

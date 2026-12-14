@@ -2,10 +2,12 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { Group, Stack } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
+import { useState } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
 import TextField from '@/shared/ui/forms/TextField';
 import PasswordField from '@/shared/ui/forms/PasswordField';
+import TurnstileField from '@/shared/ui/forms/TurnstileField';
 import AppButton from '@/shared/ui/actions/AppButton';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
 import { useTranslation } from '@/shared/i18n';
@@ -13,15 +15,19 @@ import { useTranslation } from '@/shared/i18n';
 export default function LoginPage() {
     const { t } = useTranslation();
     const { admin } = usePage().props;
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const form = useForm({
         email: '',
         password: '',
         remember: false,
+        cf_turnstile_response: '',
     });
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.post(admin.routes.authLoginPost);
+        form.post(admin.routes.authLoginPost, {
+            onError: () => setTurnstileResetKey((prev) => prev + 1),
+        });
     }
 
     return (
@@ -66,6 +72,12 @@ export default function LoginPage() {
                             {t("input.labels.forgotPassword")}
                         </Link>
                     </Group>
+
+                    <TurnstileField
+                        error={form.errors.cf_turnstile_response}
+                        resetKey={turnstileResetKey}
+                        onTokenChange={(token) => form.setData('cf_turnstile_response', token)}
+                    />
 
                     <AppButton
                         type="submit"

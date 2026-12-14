@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Domain\Contract\QrCodeable;
+use App\Modules\User\Domain\Contracts\QrCodeable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;

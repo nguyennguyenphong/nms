@@ -1,12 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleRule
+/**
+ * Domain entity representing a temple rule.
+ */
+class TempleRule extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
+    use HasVersion;
 
     private string $motto;
 
@@ -14,111 +25,98 @@ class TempleRule
 
     private string $preamble;
 
-    private string $general_regulations;
+    private string $generalRegulations;
 
-    private ?string $retreatant_rules;
+    private ?string $retreatantRules;
 
-    private string $schedule_content;
+    private string $scheduleContent;
 
-    private ?string $prohibited_items;
+    private ?string $prohibitedItems;
 
     private ?string $note;
 
-    private bool $is_active;
+    private int $displayOrder;
 
-    private int $display_order;
+    private ?string $createdName;
 
-    private int $version;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
         string $motto,
         ?string $description,
         string $preamble,
-        string $general_regulations,
-        ?string $retreatant_rules,
-        string $schedule_content,
-        ?string $prohibited_items,
+        string $generalRegulations,
+        ?string $retreatantRules,
+        string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        bool $is_active,
-        int $display_order,
+        bool $isActive,
+        int $displayOrder,
         int $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->motto = $motto;
         $this->description = $description;
         $this->preamble = $preamble;
-        $this->general_regulations = $general_regulations;
-        $this->retreatant_rules = $retreatant_rules;
-        $this->schedule_content = $schedule_content;
-        $this->prohibited_items = $prohibited_items;
+        $this->generalRegulations = $generalRegulations;
+        $this->retreatantRules = $retreatantRules;
+        $this->scheduleContent = $scheduleContent;
+        $this->prohibitedItems = $prohibitedItems;
         $this->note = $note;
-        $this->is_active = $is_active;
-        $this->display_order = $display_order;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $motto,
         ?string $description,
         ?string $preamble,
-        ?string $general_regulations,
-        ?string $retreatant_rules,
-        ?string $schedule_content,
-        ?string $prohibited_items,
+        ?string $generalRegulations,
+        ?string $retreatantRules,
+        ?string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
-            0,
-            null,
-            $motto,
-            $description,
-            $preamble,
-            $general_regulations,
-            $retreatant_rules,
-            $schedule_content,
-            $prohibited_items,
-            $note,
-            $is_active,
-            $display_order,
-            1,
-            null,
-            null,
-            null,
-            $created_by,
-            $updated_by
+            id: 0,
+            motto: (string) ($motto ?? ''),
+            description: $description,
+            preamble: (string) ($preamble ?? ''),
+            generalRegulations: (string) ($generalRegulations ?? ''),
+            retreatantRules: $retreatantRules,
+            scheduleContent: (string) ($scheduleContent ?? ''),
+            prohibitedItems: $prohibitedItems,
+            note: $note,
+            isActive: (bool) ($isActive ?? true),
+            displayOrder: (int) ($displayOrder ?? 1),
+            version: 1,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy
         );
     }
 
@@ -127,40 +125,65 @@ class TempleRule
         ?string $motto,
         ?string $description,
         ?string $preamble,
-        ?string $general_regulations,
-        ?string $retreatant_rules,
-        ?string $schedule_content,
-        ?string $prohibited_items,
+        ?string $generalRegulations,
+        ?string $retreatantRules,
+        ?string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        ?bool $is_active,
-        ?int $display_order,
+        ?bool $isActive,
+        ?int $displayOrder,
         ?int $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
-            $id,
-            $motto,
-            $description,
-            $preamble,
-            $general_regulations,
-            $retreatant_rules,
-            $schedule_content,
-            $prohibited_items,
-            $note,
-            $is_active,
-            $display_order,
-            $version,
-            null,
-            null,
-            null,
-            null,
-            $updated_by
+            id: $id,
+            motto: (string) ($motto ?? ''),
+            description: $description,
+            preamble: (string) ($preamble ?? ''),
+            generalRegulations: (string) ($generalRegulations ?? ''),
+            retreatantRules: $retreatantRules,
+            scheduleContent: (string) ($scheduleContent ?? ''),
+            prohibitedItems: $prohibitedItems,
+            note: $note,
+            isActive: (bool) ($isActive ?? true),
+            displayOrder: (int) ($displayOrder ?? 1),
+            version: (int) ($version ?? 1),
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            motto: (string) ($attributes['motto'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            preamble: (string) ($attributes['preamble'] ?? ''),
+            generalRegulations: (string) ($attributes['general_regulations'] ?? ''),
+            retreatantRules: isset($attributes['retreatant_rules']) ? (string) $attributes['retreatant_rules'] : null,
+            scheduleContent: (string) ($attributes['schedule_content'] ?? ''),
+            prohibitedItems: isset($attributes['prohibited_items']) ? (string) $attributes['prohibited_items'] : null,
+            note: self::normalizeNullableString($attributes['note'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 1),
+            version: (int) ($attributes['version'] ?? 1),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getMotto(): string
@@ -180,22 +203,22 @@ class TempleRule
 
     public function getGeneralRegulations(): string
     {
-        return $this->general_regulations;
+        return $this->generalRegulations;
     }
 
     public function getRetreatantRules(): ?string
     {
-        return $this->retreatant_rules;
+        return $this->retreatantRules;
     }
 
     public function getScheduleContent(): string
     {
-        return $this->schedule_content;
+        return $this->scheduleContent;
     }
 
     public function getProhibitedItems(): ?string
     {
-        return $this->prohibited_items;
+        return $this->prohibitedItems;
     }
 
     public function getNote(): ?string
@@ -203,53 +226,43 @@ class TempleRule
         return $this->note;
     }
 
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
-    }
-
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return $this->displayOrder;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

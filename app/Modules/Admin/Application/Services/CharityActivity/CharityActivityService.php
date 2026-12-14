@@ -1,64 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\CharityActivity;
 
 use App\Models\CharityActivity as CharityActivityModel;
-use App\Models\ContentSetting;
-use App\Models\TempleModelHasMedia;
-use App\Models\TempleTag;
 use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\CharityActivity\CharityActivityDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
+use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Infrastructure\Jobs\ProcessCharityActivityImage;
-use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Class CharityActivityService
- *
- * Handles domain business logic, transactions, and changes detection for charity activities.
+ * Core application service for CharityActivity operations.
  */
-class CharityActivityService
+class CharityActivityService extends BaseService
 {
-    public function __construct(private readonly CharityActivityRepositoryInterface $repository) {}
+    public const STATS_CACHE_KEY = 'charity_activity_stats';
+
+    public function __construct(
+        private readonly CharityActivityRepositoryInterface $repository,
+        private readonly CharityActivityContentSettingHelper $contentSettingHelper,
+        private readonly CharityActivityChangeDetector $changeDetector,
+        private readonly CharityActivityMediaHelper $mediaHelper,
+        private readonly ModelTagSyncService $tagSyncService,
+    ) {}
 
     /**
-     * Get all charity activities.
-     *
-     * @return CharityActivityEntity[]
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        /** @var array{total: int, active: int, hidden: int, deleted: int} */
+        return $this->rememberStats(
+            self::STATS_CACHE_KEY,
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
+     * @return list<CharityActivityEntity>
      */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
-    /**
-     * Create a new charity activity record.
-     */
     public function create(CharityActivityDTO $dto): CharityActivityEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): CharityActivityEntity {
             $entity = CharityActivityEntity::create(
-                fund_id: $dto->fund_id,
+                fundId: $dto->fundId,
                 title: $dto->title,
                 slug: $dto->slug ?? '',
                 description: $dto->description,
                 content: $dto->content,
-                start_date: $dto->start_date,
-                end_date: $dto->end_date,
-                target_amount: $dto->target_amount,
+                startDate: $dto->startDate,
+                endDate: $dto->endDate,
+                targetAmount: $dto->targetAmount,
                 status: $dto->status,
                 thumbnail: $dto->thumbnail,
                 banner: $dto->banner,
-                content_setting: $dto->content_setting,
+                contentSetting: $dto->contentSetting,
                 version: 1,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
                 type: $dto->type,
                 address: $dto->address,
                 tags: $dto->tags
@@ -67,147 +78,94 @@ class CharityActivityService
             $created = $this->repository->create($entity);
 
             if (! empty($dto->tags)) {
-                $this->syncTags($created->getId(), $dto->tags, $dto->created_by);
-                $created = $this->repository->findById($created->getId());
+                $createdModel = CharityActivityModel::query()->find($created->getId());
+                if ($createdModel) {
+                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->createdBy);
+                }
             }
 
-            if ($dto->content_setting) {
-                $settingData = $dto->content_setting;
-                $slug = ($dto->slug ?: $created->getSlug()).'-settings';
-                $settingStatus = $dto->status === 'planned' ? 'draft' : ($dto->status === 'completed' ? 'completed' : ($dto->status === 'cancelled' ? 'cancelled' : 'published'));
-                ContentSetting::updateOrCreate(
-                    [
-                        'content_type' => CharityActivityModel::class,
-                        'content_id' => $created->getId(),
-                    ],
-                    [
-                        'status' => $settingStatus,
-                        'sort_order' => $settingData['sort_order'] ?? 1,
-                        'is_public' => $settingData['is_public'] ?? 0,
-                        'is_featured' => $settingData['is_featured'] ?? 0,
-                        'is_breaking' => $settingData['is_breaking'] ?? 0,
-                        'is_repeated' => $settingData['is_repeated'] ?? 0,
-                        'allow_comment' => $settingData['allow_comment'] ?? 1,
-                        'allow_share' => $settingData['allow_share'] ?? 1,
-                        'allow_download' => $settingData['allow_download'] ?? 0,
-                        'allow_print' => $settingData['allow_print'] ?? 0,
-                        'notification_method' => $settingData['notification_method'] ?? 'none',
-                        'slug' => $slug,
-                        'meta_title' => $settingData['meta_title'] ?? null,
-                        'meta_description' => $settingData['meta_description'] ?? null,
-                        'meta_keywords' => $settingData['meta_keywords'] ?? null,
-                        'created_by' => $dto->created_by,
-                        'updated_by' => $dto->updated_by,
-                    ]
+            if ($dto->contentSetting) {
+                $this->contentSettingHelper->sync(
+                    dto: $dto,
+                    contentId: $created->getId(),
+                    slug: ($dto->slug ?: $created->getSlug()).'-settings',
+                    isCreate: true,
                 );
             }
 
-            if ($dto->thumbnail && (str_contains($dto->thumbnail, 'temp') || ! str_starts_with($dto->thumbnail, 'storage/charity-activities/'))) {
-                ProcessCharityActivityImage::dispatchSync(
-                    tempPath: $dto->thumbnail,
-                    charityActivityId: $created->getId(),
-                    collection: 'thumbnail'
-                );
-            }
+            $this->mediaHelper->dispatchSync(
+                activityId: $created->getId(),
+                thumbnail: $created->getThumbnail(),
+                banner: $created->getBanner(),
+                content: $created->getContent(),
+                actorId: $dto->createdBy,
+                title: $created->getTitle(),
+            );
 
-            if ($dto->banner && (str_contains($dto->banner, 'temp') || ! str_starts_with($dto->banner, 'storage/charity-activities/'))) {
-                ProcessCharityActivityImage::dispatchSync(
-                    tempPath: $dto->banner,
-                    charityActivityId: $created->getId(),
-                    collection: 'banner'
-                );
-            }
-
-            return $created;
+            return $this->repository->findById($created->getId());
         });
     }
 
-    /**
-     * Find a charity activity by its ID.
-     */
     public function findById(int $id): CharityActivityEntity
     {
         return $this->repository->findById($id);
     }
 
-    /**
-     * Update an existing charity activity with optimistic locking check.
-     */
     public function update(CharityActivityDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
                 throw new NotFoundException('Charity activity not found with ID: '.$dto->id);
             }
 
-            $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($titleChanged) {
-                $modelInstance = CharityActivityModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->title);
-                } else {
-                    $slug = Str::slug($dto->title);
-                }
-            } else {
-                $slug = $existing->getSlug();
+            if ($existing->getVersion() !== $dto->version) {
+                throw new ConcurrencyException(
+                    'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.'
+                );
             }
 
-            if (! $this->hasChanges($existing, $dto, $slug)) {
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
+
+            if (! $this->changeDetector->hasChanges($existing, $dto, $slug)) {
                 return new UpdateResult($existing, false);
             }
 
-            $thumbnail = $existing->getThumbnail();
-            if ($dto->remove_thumbnail) {
-                if ($thumbnail) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                TempleModelHasMedia::where('model_type', CharityActivityModel::class)
-                    ->where('model_id', $existing->getId())
-                    ->where('collection_name', 'thumbnail')
-                    ->delete();
-                $thumbnail = null;
-            } elseif ($dto->thumbnail !== null) {
-                $thumbnail = $dto->thumbnail;
-            }
+            $thumbnail = $this->mediaHelper->resolveMediaField(
+                $existing->getThumbnail(),
+                $dto->thumbnail,
+                (bool) $dto->removeThumbnail
+            );
+            $banner = $this->mediaHelper->resolveMediaField(
+                $existing->getBanner(),
+                $dto->banner,
+                (bool) $dto->removeBanner
+            );
 
-            $banner = $existing->getBanner();
-            if ($dto->remove_banner) {
-                if ($banner) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                TempleModelHasMedia::where('model_type', CharityActivityModel::class)
-                    ->where('model_id', $existing->getId())
-                    ->where('collection_name', 'banner')
-                    ->delete();
-                $banner = null;
-            } elseif ($dto->banner !== null) {
-                $banner = $dto->banner;
+            if ($dto->removeThumbnail) {
+                $this->mediaHelper->detachCollection($existing->getId(), 'thumbnail');
+            }
+            if ($dto->removeBanner) {
+                $this->mediaHelper->detachCollection($existing->getId(), 'banner');
             }
 
             $entity = CharityActivityEntity::update(
                 id: $existing->getId(),
-                fund_id: $dto->fund_id,
+                fundId: $dto->fundId,
                 title: $dto->title,
                 slug: $slug,
                 description: $dto->description,
                 content: $dto->content,
-                start_date: $dto->start_date,
-                end_date: $dto->end_date,
-                target_amount: $dto->target_amount,
+                startDate: $dto->startDate,
+                endDate: $dto->endDate,
+                targetAmount: $dto->targetAmount,
                 status: $dto->status,
                 thumbnail: $thumbnail,
                 banner: $banner,
-                content_setting: $dto->content_setting ?? $existing->getContentSetting(),
+                contentSetting: $dto->contentSetting ?? $existing->getContentSetting(),
                 version: $dto->version,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 type: $dto->type,
                 address: $dto->address,
                 tags: $dto->tags
@@ -216,301 +174,91 @@ class CharityActivityService
             $updated = $this->repository->update($entity);
 
             if ($dto->tags !== null) {
-                $this->syncTags($existing->getId(), $dto->tags, $dto->updated_by);
-                $updated = $this->repository->findById($updated->getId());
+                $updatedModel = CharityActivityModel::query()->find($existing->getId());
+                if ($updatedModel) {
+                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updatedBy);
+                }
             }
 
-            if ($dto->content_setting) {
-                $settingData = $dto->content_setting;
-                $settingSlug = ($slug ?: $existing->getSlug()).'-settings';
-                $settingStatus = $dto->status === 'planned' ? 'draft' : ($dto->status === 'completed' ? 'completed' : ($dto->status === 'cancelled' ? 'cancelled' : 'published'));
-                ContentSetting::updateOrCreate(
-                    [
-                        'content_type' => CharityActivityModel::class,
-                        'content_id' => $existing->getId(),
-                    ],
-                    [
-                        'status' => $settingStatus,
-                        'sort_order' => $settingData['sort_order'] ?? 1,
-                        'is_public' => $settingData['is_public'] ?? 1,
-                        'is_featured' => $settingData['is_featured'] ?? 0,
-                        'is_breaking' => $settingData['is_breaking'] ?? 0,
-                        'is_repeated' => $settingData['is_repeated'] ?? 0,
-                        'allow_comment' => $settingData['allow_comment'] ?? 1,
-                        'allow_share' => $settingData['allow_share'] ?? 1,
-                        'allow_download' => $settingData['allow_download'] ?? 0,
-                        'allow_print' => $settingData['allow_print'] ?? 0,
-                        'notification_method' => $settingData['notification_method'] ?? 'none',
-                        'slug' => $settingSlug,
-                        'meta_title' => $settingData['meta_title'] ?? null,
-                        'meta_description' => $settingData['meta_description'] ?? null,
-                        'meta_keywords' => $settingData['meta_keywords'] ?? null,
-                        'updated_by' => $dto->updated_by,
-                    ]
+            if ($dto->contentSetting) {
+                $this->contentSettingHelper->sync(
+                    dto: $dto,
+                    contentId: $existing->getId(),
+                    slug: ($slug ?: $existing->getSlug()).'-settings',
+                    isCreate: false,
                 );
             }
 
-            if ($dto->thumbnail && (str_contains($dto->thumbnail, 'temp') || ! str_starts_with($dto->thumbnail, 'storage/charity-activities/'))) {
-                ProcessCharityActivityImage::dispatchSync(
-                    tempPath: $dto->thumbnail,
-                    charityActivityId: $updated->getId(),
-                    collection: 'thumbnail',
-                    oldPath: $existing->getThumbnail()
-                );
-            }
+            $this->mediaHelper->dispatchSync(
+                activityId: $existing->getId(),
+                thumbnail: $thumbnail,
+                banner: $banner,
+                content: $dto->content,
+                actorId: $dto->updatedBy,
+                title: $dto->title,
+            );
 
-            if ($dto->banner && (str_contains($dto->banner, 'temp') || ! str_starts_with($dto->banner, 'storage/charity-activities/'))) {
-                ProcessCharityActivityImage::dispatchSync(
-                    tempPath: $dto->banner,
-                    charityActivityId: $updated->getId(),
-                    collection: 'banner',
-                    oldPath: $existing->getBanner()
-                );
-            }
-
-            return new UpdateResult($updated, true);
+            return new UpdateResult($this->repository->findById($updated->getId()), true);
         });
     }
 
-    /**
-     * Delete a charity activity record by code.
-     */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
-            $activity = CharityActivityModel::where('id', $id)->first();
-            if ($activity) {
-                ContentSetting::where('content_type', CharityActivityModel::class)
-                    ->where('content_id', $activity->id)
-                    ->delete();
-            }
+        return $this->transaction(function () use ($id): bool {
+            $activity = $this->repository->findById($id);
+            $this->contentSettingHelper->deleteForActivity($activity->getId());
 
             return $this->repository->delete($id);
         });
     }
 
     /**
-     * Get paginated charity activities.
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
     }
 
-    /**
-     * Get total count of activities.
-     */
     public function getTotalActivities(): int
     {
         return $this->repository->getTotalActivities();
     }
 
-    /**
-     * Get total count of soft-deleted activities.
-     */
     public function getTotalDeletedData(): int
     {
         return $this->repository->getTotalDeletedData();
     }
 
-    /**
-     * Get total count of cancelled activities.
-     */
     public function getTotalHiddenData(): int
     {
         return $this->repository->getTotalHiddenData();
     }
 
-    /**
-     * Update charity activity status with optimistic concurrency control.
-     */
     public function updateStatus(int $id, string $status, ?int $userId = null, ?int $version = null): CharityActivityEntity
     {
-        return DB::transaction(function () use ($id, $status, $userId, $version) {
-            return $this->repository->quickStatusUpdate($id, $status, $userId, $version);
-        });
+        return $this->transaction(
+            fn (): CharityActivityEntity => $this->repository->quickStatusUpdate($id, $status, $userId, $version)
+        );
     }
 
-    /**
-     * Check if DTO carries modified values compared to existing entity.
-     */
-    private function hasChanges(CharityActivityEntity $existing, CharityActivityDTO $dto, string $slug): bool
+    private function resolveSlugForUpdate(CharityActivityEntity $existing, CharityActivityDTO $dto): string
     {
-        if ($existing->getFundId() !== $dto->fund_id) {
-            return true;
+        $titleChanged = trim($existing->getTitle()) !== trim($dto->title);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug($dto->slug);
         }
 
-        if (trim((string) $existing->getTitle()) !== trim((string) $dto->title)) {
-            return true;
+        if ($titleChanged) {
+            $modelInstance = CharityActivityModel::where('id', $dto->id)->first();
+
+            return $modelInstance
+                ? generateSlug($modelInstance, $dto->title)
+                : Str::slug($dto->title);
         }
 
-        if ($existing->getSlug() !== $slug) {
-            return true;
-        }
-
-        $existingDesc = $existing->getDescription() !== null ? str_replace(["\r\n", "\r"], "\n", trim($existing->getDescription())) : '';
-        $dtoDesc = $dto->description !== null ? str_replace(["\r\n", "\r"], "\n", trim($dto->description)) : '';
-        if ($existingDesc !== $dtoDesc) {
-            return true;
-        }
-
-        $existingContent = str_replace(["\r\n", "\r"], "\n", trim($existing->getContent()));
-        $dtoContent = str_replace(["\r\n", "\r"], "\n", trim($dto->content));
-        if ($existingContent !== $dtoContent) {
-            return true;
-        }
-
-        $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('d-m-Y') : null;
-        $dtoStart = $dto->start_date ? Carbon::parse($dto->start_date)->format('d-m-Y') : null;
-        if ($existingStart !== $dtoStart) {
-            return true;
-        }
-
-        $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('d-m-Y') : null;
-        $dtoEnd = $dto->end_date ? Carbon::parse($dto->end_date)->format('d-m-Y') : null;
-        if ($existingEnd !== $dtoEnd) {
-            return true;
-        }
-
-        $existingTarget = $existing->getTargetAmount() !== null ? (float) $existing->getTargetAmount() : null;
-        $dtoTarget = $dto->target_amount !== null ? (float) $dto->target_amount : null;
-        if ($existingTarget === null && $dtoTarget !== null) {
-            return true;
-        }
-        if ($existingTarget !== null && $dtoTarget === null) {
-            return true;
-        }
-        if ($existingTarget !== null && $dtoTarget !== null && abs($existingTarget - $dtoTarget) > 0.0001) {
-            return true;
-        }
-
-        if ($existing->getStatus() !== $dto->status) {
-            return true;
-        }
-
-        if (trim((string) $existing->getType()) !== trim((string) $dto->type)) {
-            return true;
-        }
-
-        if (trim((string) $existing->getAddress()) !== trim((string) $dto->address)) {
-            return true;
-        }
-
-        if ($dto->remove_thumbnail && ! empty($existing->getThumbnail())) {
-            return true;
-        }
-
-        if ($dto->remove_banner && ! empty($existing->getBanner())) {
-            return true;
-        }
-
-        if ($dto->thumbnail !== null && $existing->getThumbnail() !== $dto->thumbnail) {
-            return true;
-        }
-
-        if ($dto->banner !== null && $existing->getBanner() !== $dto->banner) {
-            return true;
-        }
-
-        if ($dto->content_setting !== null) {
-            $esc = $existing->getContentSetting() ?? [];
-            $dsc = $dto->content_setting;
-
-            if (
-                (int) ($esc['sort_order'] ?? 1) !== (int) ($dsc['sort_order'] ?? 1)
-                || trim((string) ($esc['notification_method'] ?? 'none')) !== trim((string) ($dsc['notification_method'] ?? 'none'))
-                || (bool) ($esc['is_public'] ?? true) !== (bool) ($dsc['is_public'] ?? true)
-                || (bool) ($esc['is_featured'] ?? false) !== (bool) ($dsc['is_featured'] ?? false)
-                || (bool) ($esc['is_breaking'] ?? false) !== (bool) ($dsc['is_breaking'] ?? false)
-                || (bool) ($esc['is_repeated'] ?? false) !== (bool) ($dsc['is_repeated'] ?? false)
-                || (bool) ($esc['allow_comment'] ?? true) !== (bool) ($dsc['allow_comment'] ?? true)
-                || (bool) ($esc['allow_share'] ?? true) !== (bool) ($dsc['allow_share'] ?? true)
-                || (bool) ($esc['allow_download'] ?? false) !== (bool) ($dsc['allow_download'] ?? false)
-                || trim((string) ($esc['meta_title'] ?? '')) !== trim((string) ($dsc['meta_title'] ?? ''))
-                || trim((string) ($esc['meta_description'] ?? '')) !== trim((string) ($dsc['meta_description'] ?? ''))
-                || trim((string) ($esc['meta_keywords'] ?? '')) !== trim((string) ($dsc['meta_keywords'] ?? ''))
-            ) {
-                return true;
-            }
-        }
-
-        if ($dto->tags !== null) {
-            $existingTagIds = [];
-            if (! empty($existing->getTags())) {
-                foreach ($existing->getTags() as $t) {
-                    $existingTagIds[] = (int) (is_array($t) ? ($t['id'] ?? 0) : ($t->id ?? 0));
-                }
-            }
-            sort($existingTagIds);
-
-            $resolvedTagIds = $this->resolveTagIds($dto->tags, null, false);
-            sort($resolvedTagIds);
-
-            if ($existingTagIds !== $resolvedTagIds) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Synchronize tags for a charity activity.
-     */
-    private function syncTags(int $activityId, array $tags, ?int $userId): void
-    {
-        $activity = CharityActivityModel::find($activityId);
-        if (! $activity) {
-            return;
-        }
-
-        $tagIds = $this->resolveTagIds($tags, $userId, true);
-        $activity->tags()->sync($tagIds);
-    }
-
-    /**
-     * Resolve tag IDs from input (existing IDs or tag names).
-     *
-     * @return int[]
-     */
-    private function resolveTagIds(array $tags, ?int $userId, bool $createIfMissing): array
-    {
-        $tagIds = [];
-        foreach ($tags as $tagItem) {
-            $tagItem = trim((string) $tagItem);
-            if ($tagItem === '') {
-                continue;
-            }
-
-            if (is_numeric($tagItem)) {
-                $existing = TempleTag::find((int) $tagItem);
-                if ($existing) {
-                    $tagIds[] = (int) $existing->id;
-
-                    continue;
-                }
-            }
-
-            $existing = TempleTag::where('name', $tagItem)
-                ->orWhere('slug', Str::slug($tagItem))
-                ->first();
-
-            if ($existing) {
-                $tagIds[] = (int) $existing->id;
-            } elseif ($createIfMissing) {
-                $newTag = TempleTag::create([
-                    'name' => $tagItem,
-                    'slug' => generateSlug(new TempleTag, $tagItem),
-                    'created_by' => $userId,
-                    'updated_by' => $userId,
-                ]);
-                $tagIds[] = (int) $newTag->id;
-            } else {
-                // Flag new tag that doesn't exist yet as unique negative int for dirty check
-                $tagIds[] = -abs(crc32($tagItem));
-            }
-        }
-
-        return array_values(array_unique($tagIds));
+        return $existing->getSlug();
     }
 }

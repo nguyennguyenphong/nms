@@ -1,72 +1,91 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\TempleGalleryCategory;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /** Data transfer object for TempleGalleryCategory operations. */
-class TempleGalleryCategoryDTO
+class TempleGalleryCategoryDTO extends BaseDTO
 {
     public function __construct(
         public readonly ?int $id,
-        public readonly ?int $parent_id,
-        public readonly string $gallery_category_name,
+        public readonly ?int $parentId,
+        public readonly string $galleryCategoryName,
         public readonly ?string $slug,
         public readonly ?string $description,
-        public readonly ?string $cover_image,
-        public readonly int $display_order,
-        public readonly bool $is_active,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly bool $remove_cover_image = false,
+        public readonly ?string $coverImage,
+        public readonly int $displayOrder,
+        public readonly bool $isActive,
+        public readonly ?int $createdBy = null,
+        public readonly ?int $updatedBy = null,
+        public readonly bool $removeCoverImage = false,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        private readonly string $operation = 'create',
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId = null): self
     {
         return new self(
             id: null,
-            parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
-            gallery_category_name: $data['gallery_category_name'],
-            slug: $data['slug'] ?? null,
-            description: $data['description'] ?? null,
-            cover_image: $data['cover_image'] ?? null,
-            display_order: isset($data['display_order']) ? (int) $data['display_order'] : 1,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            created_by: $userId,
-            updated_by: $userId, operation: 'create');
+            parentId: self::parsePositiveInt($data['parent_id'] ?? null),
+            galleryCategoryName: (string) $data['gallery_category_name'],
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            coverImage: isset($data['cover_image']) ? (string) $data['cover_image'] : null,
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 1,
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            createdBy: $userId,
+            updatedBy: $userId,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(int $id, array $data, ?int $userId = null): self
     {
         return new self(
             id: $id,
-            parent_id: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
-            gallery_category_name: $data['gallery_category_name'],
-            slug: $data['slug'] ?? null,
-            description: $data['description'] ?? null,
-            cover_image: $data['cover_image'] ?? null,
-            remove_cover_image: (bool) ($data['remove_cover_image'] ?? false),
-            display_order: isset($data['display_order']) ? (int) $data['display_order'] : 1,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
+            parentId: self::parsePositiveInt($data['parent_id'] ?? null),
+            galleryCategoryName: (string) $data['gallery_category_name'],
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            coverImage: isset($data['cover_image']) ? (string) $data['cover_image'] : null,
+            removeCoverImage: self::parseBool($data['remove_cover_image'] ?? null),
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 1,
+            isActive: self::parseBool($data['is_active'] ?? null, true),
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId, operation: 'update');
+            updatedBy: $userId,
+            operation: 'update',
+        );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
-            'parent_id' => $this->parent_id,
-            'gallery_category_name' => $this->gallery_category_name,
+            'parent_id' => $this->parentId,
+            'gallery_category_name' => $this->galleryCategoryName,
             'slug' => $this->slug,
             'description' => $this->description,
-            'cover_image' => $this->cover_image,
-            'display_order' => $this->display_order,
-            'is_active' => $this->is_active,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'cover_image' => $this->coverImage,
+            'display_order' => $this->displayOrder,
+            'is_active' => $this->isActive,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 }

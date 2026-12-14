@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 
-interface ActivityLogRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<ActivityLogEntity>
+ */
+interface ActivityLogRepositoryInterface extends BaseRepositoryInterface
 {
-    /** @return ActivityLogEntity[] */
+    /**
+     * @return array<int, ActivityLogEntity>
+     */
     public function getAll(): array;
 
     public function create(ActivityLogEntity $entity): ActivityLogEntity;
@@ -15,7 +22,8 @@ interface ActivityLogRepositoryInterface
 
     public function update(ActivityLogEntity $entity): ActivityLogEntity;
 
-    public function delete(int $id): bool;
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function save(array $data): void;
 }

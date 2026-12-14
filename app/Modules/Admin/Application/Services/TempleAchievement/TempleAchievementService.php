@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleAchievement;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
-use Illuminate\Support\Facades\DB;
 
-class TempleAchievementService
+class TempleAchievementService extends BaseService
 {
-    protected TempleAchievementRepositoryInterface $repository;
+    public function __construct(
+        protected TempleAchievementRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleAchievementRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleAchievementEntity[] */
+    /** @return array<int, TempleAchievementEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class TempleAchievementService
 
     public function create(TempleAchievementEntity $entity): TempleAchievementEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleAchievementEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleAchievementEntity
@@ -33,11 +32,11 @@ class TempleAchievementService
 
     public function update(TempleAchievementEntity $entity): TempleAchievementEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TempleAchievementEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

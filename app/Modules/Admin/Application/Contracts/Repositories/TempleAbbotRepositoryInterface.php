@@ -1,32 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\OrderableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface TempleAbbotRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<TempleAbbotEntity>
+ */
+interface TempleAbbotRepositoryInterface extends BaseRepositoryInterface, OrderableRepositoryInterface, PaginatableRepositoryInterface, TrashCountRepositoryInterface
 {
-    /** @return TempleAbbotEntity[] */
-    public function getAll(): array;
-
     public function create(TempleAbbotEntity $entity): TempleAbbotEntity;
 
     public function findById(int $id): TempleAbbotEntity;
 
     public function update(TempleAbbotEntity $entity): TempleAbbotEntity;
 
-    public function delete(int $id): bool;
-
     public function findByDisplayOrder(int $displayOrder): ?TempleAbbotEntity;
 
     public function getTotalBiographies(): int;
 
-    public function getTotalDeletedData(): int;
-
     public function getTotalHiddenData(): int;
-
-    public function getMaxDisplayOrder(): int;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
 }

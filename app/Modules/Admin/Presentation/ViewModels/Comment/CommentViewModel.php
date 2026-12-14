@@ -1,55 +1,89 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\Comment;
 
-class CommentViewModel
+use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class CommentViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $commentable_type,
-        public readonly int $commentable_id,
-        public readonly int $user_id,
-        public readonly ?int $parent_id,
+        public readonly string $commentableType,
+        public readonly int $commentableId,
+        public readonly int $userId,
+        public readonly ?int $parentId,
         public readonly string $content,
-        public readonly bool $is_approved,
-        public readonly ?int $approved_by,
-        public readonly ?string $approved_at,
-        public readonly bool $is_pinned,
-        public readonly bool $is_spam,
-        public readonly ?string $spam_reason,
-        public readonly int $like_count,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly bool $isApproved,
+        public readonly ?int $approvedBy,
+        public readonly ?string $approvedAt,
+        public readonly bool $isPinned,
+        public readonly bool $isSpam,
+        public readonly ?string $spamReason,
+        public readonly int $likeCount,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(CommentEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            commentable_type: $entity->getCommentableType(),
-            commentable_id: $entity->getCommentableId(),
-            user_id: $entity->getUserId(),
-            parent_id: $entity->getParentId(),
+            commentableType: $entity->getCommentableType(),
+            commentableId: $entity->getCommentableId(),
+            userId: $entity->getUserId(),
+            parentId: $entity->getParentId(),
             content: $entity->getContent(),
-            is_approved: $entity->getIsApproved(),
-            approved_by: $entity->getApprovedBy(),
-            approved_at: $entity->getApprovedAt()?->toDateTimeString(),
-            is_pinned: $entity->getIsPinned(),
-            is_spam: $entity->getIsSpam(),
-            spam_reason: $entity->getSpamReason(),
-            like_count: $entity->getLikeCount(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            isApproved: $entity->getIsApproved(),
+            approvedBy: $entity->getApprovedBy(),
+            approvedAt: $entity->getApprovedAt()?->toDateTimeString(),
+            isPinned: $entity->getIsPinned(),
+            isSpam: $entity->getIsSpam(),
+            spamReason: $entity->getSpamReason(),
+            likeCount: $entity->getLikeCount(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'commentable_type' => $this->commentableType,
+            'commentable_id' => $this->commentableId,
+            'user_id' => $this->userId,
+            'parent_id' => $this->parentId,
+            'content' => $this->content,
+            'is_approved' => $this->isApproved,
+            'approved_by' => $this->approvedBy,
+            'approved_at' => $this->approvedAt,
+            'is_pinned' => $this->isPinned,
+            'is_spam' => $this->isSpam,
+            'spam_reason' => $this->spamReason,
+            'like_count' => $this->likeCount,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

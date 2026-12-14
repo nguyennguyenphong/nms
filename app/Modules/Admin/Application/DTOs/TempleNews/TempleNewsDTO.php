@@ -1,79 +1,101 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\TempleNews;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /** Data transfer object for TempleNews operations. */
-class TempleNewsDTO
+class TempleNewsDTO extends BaseDTO
 {
+    /**
+     * @param  array<string, mixed>|null  $contentSetting
+     */
     public function __construct(
-        public readonly int $category_id,
+        public readonly int $categoryId,
         public readonly string $title,
         public readonly ?string $slug,
         public readonly string $summary,
         public readonly string $content,
-        public readonly ?string $video_url,
-        public readonly ?int $author_id,
-        public readonly int $priority_level,
+        public readonly ?string $videoUrl,
+        public readonly ?int $authorId,
+        public readonly int $priorityLevel,
         public readonly string $status,
-        public readonly ?string $published_at,
+        public readonly ?string $publishedAt,
         public readonly ?string $thumbnail,
         public readonly ?string $banner,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?array $content_setting = null,
+        public readonly ?int $createdBy = null,
+        public readonly ?int $updatedBy = null,
+        public readonly ?array $contentSetting = null,
         public readonly ?int $id = null,
-        public readonly ?bool $remove_thumbnail = null,
-        public readonly ?bool $remove_banner = null,
+        public readonly ?bool $removeThumbnail = null,
+        public readonly ?bool $removeBanner = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            category_id: (int) $data['category_id'],
+            categoryId: (int) $data['category_id'],
             title: (string) $data['title'],
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
             summary: (string) ($data['summary'] ?? ''),
             content: (string) ($data['content'] ?? ''),
-            video_url: isset($data['video_url']) && trim((string) $data['video_url']) !== '' ? (string) $data['video_url'] : null,
-            author_id: ! empty($data['author_id']) ? (int) $data['author_id'] : $userId,
-            priority_level: isset($data['priority_level']) ? (int) $data['priority_level'] : 1,
-            status: $data['status'] ?? 'draft',
-            published_at: ! empty($data['published_at']) ? (string) $data['published_at'] : null,
-            thumbnail: isset($data['thumbnail']) && is_string($data['thumbnail']) ? (string) $data['thumbnail'] : null,
-            banner: isset($data['banner']) && is_string($data['banner']) ? (string) $data['banner'] : null,
-            created_by: $userId,
-            updated_by: $userId,
-            content_setting: $data['content_setting'] ?? null,
-            id: null, operation: 'create');
+            videoUrl: self::normalizeNullableString($data['video_url'] ?? null),
+            authorId: self::parsePositiveInt($data['author_id'] ?? null) ?? $userId,
+            priorityLevel: isset($data['priority_level']) ? (int) $data['priority_level'] : 1,
+            status: (string) ($data['status'] ?? 'draft'),
+            publishedAt: self::normalizeNullableString($data['published_at'] ?? null),
+            thumbnail: isset($data['thumbnail']) && is_string($data['thumbnail']) ? $data['thumbnail'] : null,
+            banner: isset($data['banner']) && is_string($data['banner']) ? $data['banner'] : null,
+            createdBy: $userId,
+            updatedBy: $userId,
+            contentSetting: $data['content_setting'] ?? null,
+            id: null,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
             id: $id,
-            category_id: (int) $data['category_id'],
+            categoryId: (int) $data['category_id'],
             title: (string) $data['title'],
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
             summary: (string) ($data['summary'] ?? ''),
             content: (string) ($data['content'] ?? ''),
-            video_url: isset($data['video_url']) && trim((string) $data['video_url']) !== '' ? (string) $data['video_url'] : null,
-            author_id: ! empty($data['author_id']) ? (int) $data['author_id'] : null,
-            priority_level: isset($data['priority_level']) ? (int) $data['priority_level'] : 1,
-            status: $data['status'] ?? 'draft',
-            published_at: ! empty($data['published_at']) ? (string) $data['published_at'] : null,
+            videoUrl: self::normalizeNullableString($data['video_url'] ?? null),
+            authorId: self::parsePositiveInt($data['author_id'] ?? null),
+            priorityLevel: isset($data['priority_level']) ? (int) $data['priority_level'] : 1,
+            status: (string) ($data['status'] ?? 'draft'),
+            publishedAt: self::normalizeNullableString($data['published_at'] ?? null),
             thumbnail: array_key_exists('thumbnail', $data) && is_string($data['thumbnail']) ? $data['thumbnail'] : null,
             banner: array_key_exists('banner', $data) && is_string($data['banner']) ? $data['banner'] : null,
-            remove_thumbnail: (bool) ($data['remove_thumbnail'] ?? false),
-            remove_banner: (bool) ($data['remove_banner'] ?? false),
+            removeThumbnail: self::parseBool($data['remove_thumbnail'] ?? null),
+            removeBanner: self::parseBool($data['remove_banner'] ?? null),
             version: isset($data['version']) ? (int) $data['version'] : 1,
-            updated_by: $userId,
-            content_setting: $data['content_setting'] ?? null, operation: 'update');
+            updatedBy: $userId,
+            contentSetting: $data['content_setting'] ?? null,
+            operation: 'update',
+        );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return match ($this->operation) {
@@ -83,49 +105,55 @@ class TempleNewsDTO
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toCreateArray(): array
     {
         return [
             'id' => $this->id,
-            'category_id' => $this->category_id,
+            'category_id' => $this->categoryId,
             'title' => $this->title,
             'slug' => $this->slug,
             'summary' => $this->summary,
             'content' => $this->content,
-            'video_url' => $this->video_url,
-            'author_id' => $this->author_id,
-            'priority_level' => $this->priority_level,
+            'video_url' => $this->videoUrl,
+            'author_id' => $this->authorId,
+            'priority_level' => $this->priorityLevel,
             'status' => $this->status,
-            'published_at' => $this->published_at,
+            'published_at' => $this->publishedAt,
             'thumbnail' => $this->thumbnail,
             'banner' => $this->banner,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'content_setting' => $this->content_setting,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'content_setting' => $this->contentSetting,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toUpdateArray(): array
     {
         return [
             'id' => $this->id,
-            'category_id' => $this->category_id,
+            'category_id' => $this->categoryId,
             'title' => $this->title,
             'slug' => $this->slug,
             'summary' => $this->summary,
             'content' => $this->content,
-            'video_url' => $this->video_url,
-            'author_id' => $this->author_id,
-            'priority_level' => $this->priority_level,
+            'video_url' => $this->videoUrl,
+            'author_id' => $this->authorId,
+            'priority_level' => $this->priorityLevel,
             'status' => $this->status,
-            'published_at' => $this->published_at,
+            'published_at' => $this->publishedAt,
             'thumbnail' => $this->thumbnail,
             'banner' => $this->banner,
-            'remove_thumbnail' => $this->remove_thumbnail,
-            'remove_banner' => $this->remove_banner,
+            'remove_thumbnail' => $this->removeThumbnail,
+            'remove_banner' => $this->removeBanner,
             'version' => $this->version,
-            'updated_by' => $this->updated_by,
-            'content_setting' => $this->content_setting,
+            'updated_by' => $this->updatedBy,
+            'content_setting' => $this->contentSetting,
         ];
     }
 }

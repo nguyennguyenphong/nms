@@ -1,37 +1,62 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\PersonalAccessToken;
 
-class PersonalAccessTokenViewModel
+use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class PersonalAccessTokenViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $tokenable_type,
-        public readonly int $tokenable_id,
+        public readonly string $tokenableType,
+        public readonly int $tokenableId,
         public readonly string $name,
-        public readonly string $token_hash,
+        public readonly string $tokenHash,
         public readonly ?array $abilities,
-        public readonly ?string $last_used_at,
-        public readonly ?string $expires_at,
-        public readonly ?string $revoked_at,
-        public readonly string $created_at,
-        public readonly string $updated_at
+        public readonly ?string $lastUsedAt,
+        public readonly ?string $expiresAt,
+        public readonly ?string $revokedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(PersonalAccessTokenEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            tokenable_type: $entity->getTokenableType(),
-            tokenable_id: $entity->getTokenableId(),
+            tokenableType: $entity->getTokenableType(),
+            tokenableId: $entity->getTokenableId(),
             name: $entity->getName(),
-            token_hash: $entity->getTokenHash(),
+            tokenHash: $entity->getTokenHash(),
             abilities: $entity->getAbilities(),
-            last_used_at: $entity->getLastUsedAt()?->toDateTimeString(),
-            expires_at: $entity->getExpiresAt()?->toDateTimeString(),
-            revoked_at: $entity->getRevokedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString()
+            lastUsedAt: $entity->getLastUsedAt()?->toDateTimeString(),
+            expiresAt: $entity->getExpiresAt()?->toDateTimeString(),
+            revokedAt: $entity->getRevokedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'tokenable_type' => $this->tokenableType,
+            'tokenable_id' => $this->tokenableId,
+            'name' => $this->name,
+            'token_hash' => $this->tokenHash,
+            'abilities' => $this->abilities,
+            'last_used_at' => self::formatNullableDatetime($this->lastUsedAt),
+            'expires_at' => self::formatNullableDatetime($this->expiresAt),
+            'revoked_at' => self::formatNullableDatetime($this->revokedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+        ];
     }
 }

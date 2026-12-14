@@ -1,27 +1,47 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\Like;
 
-class LikeViewModel
+use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class LikeViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $likeable_type,
-        public readonly int $likeable_id,
-        public readonly int $user_id,
-        public readonly string $reaction_type,
-        public readonly string $created_at
+        public readonly string $likeableType,
+        public readonly int $likeableId,
+        public readonly int $userId,
+        public readonly string $reactionType,
+        public readonly string $createdAt,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(LikeEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            likeable_type: $entity->getLikeableType(),
-            likeable_id: $entity->getLikeableId(),
-            user_id: $entity->getUserId(),
-            reaction_type: $entity->getReactionType(),
-            created_at: $entity->getCreatedAt()->toDateTimeString()
+            likeableType: $entity->getLikeableType(),
+            likeableId: $entity->getLikeableId(),
+            userId: $entity->getUserId(),
+            reactionType: $entity->getReactionType(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'likeable_type' => $this->likeableType,
+            'likeable_id' => $this->likeableId,
+            'user_id' => $this->userId,
+            'reaction_type' => $this->reactionType,
+            'created_at' => $this->createdAt,
+        ];
     }
 }

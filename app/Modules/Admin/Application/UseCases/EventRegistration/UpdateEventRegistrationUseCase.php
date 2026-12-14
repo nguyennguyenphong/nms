@@ -1,40 +1,41 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\EventRegistration;
 
 use App\Modules\Admin\Application\Services\EventRegistration\EventRegistrationService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
-use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
-class UpdateEventRegistrationUseCase
+class UpdateEventRegistrationUseCase extends BaseUseCase
 {
-    protected EventRegistrationService $service;
+    public function __construct(protected EventRegistrationService $service) {}
 
-    public function __construct(EventRegistrationService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): EventRegistrationEntity
     {
         $existing = $this->service->findById($id);
         $entity = EventRegistrationEntity::update(
             id: $existing->getId(),
-            registrable_type: isset($data['registrable_type']) ? $data['registrable_type'] : $existing->getRegistrableType(),
-            registrable_id: isset($data['registrable_id']) ? $data['registrable_id'] : $existing->getRegistrableId(),
-            buddhist_id: isset($data['buddhist_id']) ? $data['buddhist_id'] : $existing->getBuddhistId(),
-            full_name: isset($data['full_name']) ? $data['full_name'] : $existing->getFullName(),
-            phone: isset($data['phone']) ? $data['phone'] : $existing->getPhone(),
-            email: isset($data['email']) ? $data['email'] : $existing->getEmail(),
-            number_of_guests: isset($data['number_of_guests']) ? $data['number_of_guests'] : $existing->getNumberOfGuests(),
-            special_request: isset($data['special_request']) ? $data['special_request'] : $existing->getSpecialRequest(),
-            status: isset($data['status']) ? $data['status'] : $existing->getStatus(),
-            approved_by: isset($data['approved_by']) ? $data['approved_by'] : $existing->getApprovedBy(),
-            approved_at: isset($data['approved_at']) ? $data['approved_at'] : $existing->getApprovedAt(),
-            checked_in_at: isset($data['checked_in_at']) ? $data['checked_in_at'] : $existing->getCheckedInAt(),
-            payment_required: isset($data['payment_required']) ? $data['payment_required'] : $existing->getPaymentRequired(),
-            donation_id: isset($data['donation_id']) ? $data['donation_id'] : $existing->getDonationId(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            registrableType: isset($data['registrable_type']) ? (string) $data['registrable_type'] : $existing->getRegistrableType(),
+            registrableId: isset($data['registrable_id']) ? (int) $data['registrable_id'] : $existing->getRegistrableId(),
+            buddhistId: isset($data['buddhist_id']) ? (int) $data['buddhist_id'] : $existing->getBuddhistId(),
+            fullName: isset($data['full_name']) ? (string) $data['full_name'] : $existing->getFullName(),
+            phone: isset($data['phone']) ? (string) $data['phone'] : $existing->getPhone(),
+            email: isset($data['email']) ? (string) $data['email'] : $existing->getEmail(),
+            numberOfGuests: isset($data['number_of_guests']) ? (int) $data['number_of_guests'] : $existing->getNumberOfGuests(),
+            specialRequest: isset($data['special_request']) ? (string) $data['special_request'] : $existing->getSpecialRequest(),
+            status: isset($data['status']) ? (string) $data['status'] : $existing->getStatus(),
+            approvedBy: isset($data['approved_by']) ? (int) $data['approved_by'] : $existing->getApprovedBy(),
+            approvedAt: isset($data['approved_at']) ? ($data['approved_at'] instanceof Carbon ? $data['approved_at'] : Carbon::parse((string) $data['approved_at'])) : $existing->getApprovedAt(),
+            checkedInAt: isset($data['checked_in_at']) ? ($data['checked_in_at'] instanceof Carbon ? $data['checked_in_at'] : Carbon::parse((string) $data['checked_in_at'])) : $existing->getCheckedInAt(),
+            paymentRequired: isset($data['payment_required']) ? (bool) $data['payment_required'] : $existing->getPaymentRequired(),
+            donationId: isset($data['donation_id']) ? (int) $data['donation_id'] : $existing->getDonationId(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\UseCases\DharmaVoiceCategory;
 
 use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class GetAllDharmaVoiceCategoryUseCase
+class GetAllDharmaVoiceCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         private readonly DharmaVoiceCategoryService $service

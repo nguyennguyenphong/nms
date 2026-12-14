@@ -2,7 +2,7 @@
 
 namespace App\View\Components\Ui;
 
-use App\Support\VietnameseLunarCalendar;
+use App\Modules\Common\Infrastructure\Support\VietnameseLunarCalendar;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\View\View;

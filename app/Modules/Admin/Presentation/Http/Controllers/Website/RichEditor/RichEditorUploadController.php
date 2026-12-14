@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RichEditor;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Admin\Presentation\Http\Requests\RichEditor\RichEditorUploadRequest;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -34,9 +34,9 @@ class RichEditorUploadController extends Controller
                 'success' => true,
                 'data' => $result,
             ], 201);
-        } catch (Throwable $e) {
+        } catch (Throwable $exception) {
             Log::error('RichEditor file upload failed', [
-                'error' => $e->getMessage(),
+                'error' => $exception->getMessage(),
                 'user_id' => $request->user('admin')?->getKey() ?? $request->user()?->getKey(),
             ]);
 

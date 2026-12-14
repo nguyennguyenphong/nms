@@ -1,10 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Monastic;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 class MonasticRequest extends BaseFormRequest
@@ -23,6 +23,9 @@ class MonasticRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         $userIdRules = ['nullable', 'integer', 'exists:users,id'];
@@ -58,6 +61,9 @@ class MonasticRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -82,21 +88,5 @@ class MonasticRequest extends BaseFormRequest
             'display_order.required' => 'Vui lòng chọn thứ tự hiển thị.',
             'display_order.min' => 'Thứ tự hiển thị phải từ 1 trở lên.',
         ];
-    }
-
-    protected function failedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Đã có lỗi xảy ra, vui lòng kiểm tra lại dữ liệu.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
     }
 }

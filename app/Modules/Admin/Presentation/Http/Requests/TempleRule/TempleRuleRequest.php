@@ -1,10 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleRule;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 
 class TempleRuleRequest extends BaseFormRequest
 {
@@ -23,6 +23,9 @@ class TempleRuleRequest extends BaseFormRequest
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -30,6 +33,9 @@ class TempleRuleRequest extends BaseFormRequest
             : $this->storeRules();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -44,22 +50,6 @@ class TempleRuleRequest extends BaseFormRequest
             'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
             'display_order.integer' => 'Thứ tự hiển thị phải là số nguyên hợp lệ.',
         ];
-    }
-
-    protected function failedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
     }
 
     private function storeRules(): array
@@ -95,10 +85,5 @@ class TempleRuleRequest extends BaseFormRequest
             'display_order' => 'nullable|integer|min:1|max:9999',
             'version' => 'required|integer|min:1',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

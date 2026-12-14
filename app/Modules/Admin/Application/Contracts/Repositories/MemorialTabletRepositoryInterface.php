@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 
-interface MemorialTabletRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<MemorialTabletEntity>
+ */
+interface MemorialTabletRepositoryInterface extends BaseRepositoryInterface
 {
-    /** @return MemorialTabletEntity[] */
-    public function getAll(): array;
-
     public function getTotalMemorialTablets(): int;
 
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity;
@@ -16,6 +18,4 @@ interface MemorialTabletRepositoryInterface
     public function findById(int $id): MemorialTabletEntity;
 
     public function update(MemorialTabletEntity $entity): MemorialTabletEntity;
-
-    public function delete(int $id): bool;
 }

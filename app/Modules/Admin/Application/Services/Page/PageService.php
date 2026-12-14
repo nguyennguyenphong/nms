@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Page;
 
 use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
-use Illuminate\Support\Facades\DB;
 
-class PageService
+class PageService extends BaseService
 {
-    protected PageRepositoryInterface $repository;
+    public function __construct(
+        protected PageRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(PageRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return PageEntity[] */
+    /** @return array<int, PageEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class PageService
 
     public function create(PageEntity $entity): PageEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): PageEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): PageEntity
@@ -33,11 +32,11 @@ class PageService
 
     public function update(PageEntity $entity): PageEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): PageEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

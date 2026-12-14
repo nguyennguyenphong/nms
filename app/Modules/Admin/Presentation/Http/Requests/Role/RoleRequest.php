@@ -1,16 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Role;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class RoleRequest extends FormRequest
+class RoleRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -28,6 +33,9 @@ class RoleRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function updateRules(): array
     {
         return [
@@ -36,10 +44,5 @@ class RoleRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

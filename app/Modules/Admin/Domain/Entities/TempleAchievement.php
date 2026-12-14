@@ -1,190 +1,204 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleAchievement
+/**
+ * Domain entity representing a temple achievement.
+ */
+class TempleAchievement extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private string $achievement_name;
+    private string $achievementName;
 
-    private ?string $achievement_image;
+    private ?string $achievementImage;
 
-    private ?string $achievement_icon;
+    private ?string $achievementIcon;
 
-    private ?string $achievement_icon_color;
+    private ?string $achievementIconColor;
 
-    private bool $is_active;
+    private int $displayOrder;
 
-    private int $display_order;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        bool $is_active,
-        int $display_order,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        bool $isActive,
+        int $displayOrder,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->achievement_name = $achievement_name;
-        $this->achievement_image = $achievement_image;
-        $this->achievement_icon = $achievement_icon;
-        $this->achievement_icon_color = $achievement_icon_color;
-        $this->is_active = $is_active;
-        $this->display_order = $display_order;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->achievementName = $achievementName;
+        $this->achievementImage = $achievementImage;
+        $this->achievementIcon = $achievementIcon;
+        $this->achievementIconColor = $achievementIconColor;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $achievement_name,
-            $achievement_image,
-            $achievement_icon,
-            $achievement_icon_color,
-            $is_active,
-            $display_order,
+            (string) ($achievementName ?? ''),
+            $achievementImage,
+            $achievementIcon,
+            $achievementIconColor,
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $updated_by
+        ?string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $achievement_name,
-            $achievement_image,
-            $achievement_icon,
-            $achievement_icon_color,
-            $is_active,
-            $display_order,
+            (string) ($achievementName ?? ''),
+            $achievementImage,
+            $achievementIcon,
+            $achievementIconColor,
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            achievementName: (string) ($attributes['achievement_name'] ?? ''),
+            achievementImage: self::normalizeNullableString($attributes['achievement_image'] ?? null),
+            achievementIcon: self::normalizeNullableString($attributes['achievement_icon'] ?? null),
+            achievementIconColor: self::normalizeNullableString($attributes['achievement_icon_color'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getAchievementName(): string
     {
-        return $this->achievement_name;
+        return $this->achievementName;
     }
 
     public function getAchievementImage(): ?string
     {
-        return $this->achievement_image;
+        return $this->achievementImage;
     }
 
     public function getAchievementIcon(): ?string
     {
-        return $this->achievement_icon;
+        return $this->achievementIcon;
     }
 
     public function getAchievementIconColor(): ?string
     {
-        return $this->achievement_icon_color;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->achievementIconColor;
     }
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

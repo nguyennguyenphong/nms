@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 
-interface FaqRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<FaqEntity>
+ */
+interface FaqRepositoryInterface extends BaseRepositoryInterface
 {
-    /** @return FaqEntity[] */
+    /**
+     * @return array<int, FaqEntity>
+     */
     public function getAll(): array;
 
     public function create(FaqEntity $entity): FaqEntity;
@@ -14,6 +21,4 @@ interface FaqRepositoryInterface
     public function findById(int $id): FaqEntity;
 
     public function update(FaqEntity $entity): FaqEntity;
-
-    public function delete(int $id): bool;
 }

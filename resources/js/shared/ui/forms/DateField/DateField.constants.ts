@@ -12,7 +12,7 @@ export const DATE_FIELD_MODES = {
 export const DATE_FIELD_DEFAULTS = {
     date: {
         placeholder: 'Select date',
-        valueFormat: 'DD/MM/YYYY',
+        valueFormat: 'DD-MM-YYYY',
     },
 
     time: {
@@ -21,7 +21,7 @@ export const DATE_FIELD_DEFAULTS = {
 
     datetime: {
         placeholder: 'Select date and time',
-        valueFormat: 'DD/MM/YYYY HH:mm',
+        valueFormat: 'DD-MM-YYYY HH:mm',
     },
 
     year: {
@@ -30,7 +30,7 @@ export const DATE_FIELD_DEFAULTS = {
 
     week: {
         placeholder: 'Select week',
-        valueFormat: 'DD/MM/YYYY',
+        valueFormat: 'DD-MM-YYYY',
     },
 
     quarter: {

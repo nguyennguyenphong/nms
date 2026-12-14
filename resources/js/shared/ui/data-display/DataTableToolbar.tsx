@@ -1,4 +1,4 @@
-import { Checkbox, Group, Popover, Stack, Text } from "@mantine/core";
+import { Checkbox, Divider, Group, Popover, ScrollArea, Stack, Text } from "@mantine/core";
 import {
     IconAdjustmentsHorizontal,
     IconFilterX,
@@ -109,6 +109,7 @@ export default function DataTableToolbar({
                         withArrow
                         shadow="md"
                         withinPortal
+                        middlewares={{ flip: true, shift: { padding: 8 } }}
                     >
                         <Popover.Target>
                             <div>
@@ -123,30 +124,36 @@ export default function DataTableToolbar({
                                 </AppButton>
                             </div>
                         </Popover.Target>
-                        <Popover.Dropdown>
+                        <Popover.Dropdown miw={240} maw="calc(100vw - 24px)" p="sm">
                             <Stack gap="xs">
                                 <Text size="sm" fw={600}>
                                     {columnVisibility.label}
                                 </Text>
-                                {columnsToggle
-                                    .filter((column) => column.toggleable)
-                                    .map((column) => (
-                                        <Checkbox
-                                            key={column.accessor}
-                                            label={
-                                                columnVisibility.labels?.[
-                                                    column.accessor
-                                                ] ?? column.accessor
-                                            }
-                                            checked={column.toggled}
-                                            onChange={(event) =>
-                                                onToggleColumn(
-                                                    column.accessor,
-                                                    event.currentTarget.checked,
-                                                )
-                                            }
-                                        />
-                                    ))}
+                                <Divider />
+                                <ScrollArea.Autosize mah={280} type="auto" offsetScrollbars>
+                                    <Stack gap="xs" py={2}>
+                                        {columnsToggle
+                                            .filter((column) => column.toggleable)
+                                            .map((column) => (
+                                                <Checkbox
+                                                    key={column.accessor}
+                                                    label={
+                                                        columnVisibility.labels?.[
+                                                            column.accessor
+                                                        ] ?? column.accessor
+                                                    }
+                                                    checked={column.toggled}
+                                                    onChange={(event) =>
+                                                        onToggleColumn(
+                                                            column.accessor,
+                                                            event.currentTarget.checked,
+                                                        )
+                                                    }
+                                                />
+                                            ))}
+                                    </Stack>
+                                </ScrollArea.Autosize>
+                                <Divider />
                                 <AppButton
                                     type="button"
                                     variant="subtle"

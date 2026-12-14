@@ -180,17 +180,19 @@ class TempleNews extends Model
     public function scopeCategoryFeed(Builder $query, int $categoryId): Builder
     {
         return $query->where('category_id', $categoryId)
+            ->where('status', 'published')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->orderByDesc('published_at');
     }
 
     /**
-     * Scope a query to filter only draft or scheduled items that are not live yet.
+     * Scope a query to filter only published items whose scheduled publish time has arrived.
      */
     public function scopeIsLive(Builder $query): Builder
     {
-        return $query->whereNotNull('published_at')
+        return $query->where('status', 'published')
+            ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
     }
 

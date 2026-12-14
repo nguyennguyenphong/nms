@@ -1,16 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Retreat
+/**
+ * Domain entity representing a temple retreat.
+ */
+class Retreat extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private int $retreat_category_id;
+    private int $retreatCategoryId;
 
-    private string $retreat_name;
+    private string $retreatName;
 
     private string $slug;
 
@@ -18,15 +27,15 @@ class Retreat
 
     private string $content;
 
-    private Carbon $start_time;
+    private Carbon $startTime;
 
-    private Carbon $end_time;
+    private Carbon $endTime;
 
-    private ?int $max_participants;
+    private ?int $maxParticipants;
 
-    private int $current_participants;
+    private int $currentParticipants;
 
-    private float $fee_amount;
+    private float $feeAmount;
 
     private string $status;
 
@@ -36,150 +45,140 @@ class Retreat
 
     private ?string $avatar;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
+    private ?string $updatedName;
 
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private int $version;
-
-    private ?string $category_name;
+    private ?string $categoryName;
 
     public function __construct(
         int $id,
-        int $retreat_category_id,
-        string $retreat_name,
+        int $retreatCategoryId,
+        string $retreatName,
         string $slug,
         ?string $description,
         string $content,
-        Carbon $start_time,
-        Carbon $end_time,
-        ?int $max_participants,
-        int $current_participants,
-        float $fee_amount,
+        Carbon $startTime,
+        Carbon $endTime,
+        ?int $maxParticipants,
+        int $currentParticipants,
+        float $feeAmount,
         string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
         int $version = 1,
-        ?string $category_name = null,
+        ?string $categoryName = null,
     ) {
         $this->id = $id;
-        $this->retreat_category_id = $retreat_category_id;
-        $this->retreat_name = $retreat_name;
+        $this->retreatCategoryId = $retreatCategoryId;
+        $this->retreatName = $retreatName;
         $this->slug = $slug;
         $this->description = $description;
         $this->content = $content;
-        $this->start_time = $start_time;
-        $this->end_time = $end_time;
-        $this->max_participants = $max_participants;
-        $this->current_participants = $current_participants;
-        $this->fee_amount = $fee_amount;
+        $this->startTime = $startTime;
+        $this->endTime = $endTime;
+        $this->maxParticipants = $maxParticipants;
+        $this->currentParticipants = $currentParticipants;
+        $this->feeAmount = $feeAmount;
         $this->status = $status;
         $this->thumbnail = $thumbnail;
         $this->banner = $banner;
         $this->avatar = $avatar;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
         $this->version = $version;
-        $this->category_name = $category_name;
+        $this->categoryName = $categoryName;
     }
 
     public static function create(
-        ?int $retreat_category_id,
-        ?string $retreat_name,
+        ?int $retreatCategoryId,
+        ?string $retreatName,
         ?string $slug,
         ?string $description,
         ?string $content,
-        ?Carbon $start_time,
-        ?Carbon $end_time,
-        ?int $max_participants,
-        ?int $current_participants,
-        ?float $fee_amount,
+        ?Carbon $startTime,
+        ?Carbon $endTime,
+        ?int $maxParticipants,
+        ?int $currentParticipants,
+        ?float $feeAmount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $retreat_category_id,
-            $retreat_name,
-            $slug,
+            (int) ($retreatCategoryId ?? 0),
+            (string) ($retreatName ?? ''),
+            (string) ($slug ?? ''),
             $description,
-            $content,
-            $start_time,
-            $end_time,
-            $max_participants,
-            $current_participants,
-            $fee_amount,
-            $status,
+            (string) ($content ?? ''),
+            $startTime ?? Carbon::now(),
+            $endTime ?? Carbon::now(),
+            $maxParticipants,
+            (int) ($currentParticipants ?? 0),
+            (float) ($feeAmount ?? 0.0),
+            (string) ($status ?? ''),
             $thumbnail,
             $banner,
             $avatar,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $retreat_category_id,
-        ?string $retreat_name,
+        ?int $retreatCategoryId,
+        ?string $retreatName,
         ?string $slug,
         ?string $description,
         ?string $content,
-        ?Carbon $start_time,
-        ?Carbon $end_time,
-        ?int $max_participants,
-        ?int $current_participants,
-        ?float $fee_amount,
+        ?Carbon $startTime,
+        ?Carbon $endTime,
+        ?int $maxParticipants,
+        ?int $currentParticipants,
+        ?float $feeAmount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?int $updated_by,
+        ?int $updatedBy,
         int $version = 1
     ): self {
         return new self(
             $id,
-            $retreat_category_id,
-            $retreat_name,
-            $slug,
+            (int) ($retreatCategoryId ?? 0),
+            (string) ($retreatName ?? ''),
+            (string) ($slug ?? ''),
             $description,
-            $content,
-            $start_time,
-            $end_time,
-            $max_participants,
-            $current_participants,
-            $fee_amount,
-            $status,
+            (string) ($content ?? ''),
+            $startTime ?? Carbon::now(),
+            $endTime ?? Carbon::now(),
+            $maxParticipants,
+            (int) ($currentParticipants ?? 0),
+            (float) ($feeAmount ?? 0.0),
+            (string) ($status ?? ''),
             $thumbnail,
             $banner,
             $avatar,
@@ -187,7 +186,7 @@ class Retreat
             null,
             null,
             null,
-            $updated_by,
+            $updatedBy,
             null,
             null,
             $version,
@@ -195,19 +194,51 @@ class Retreat
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            retreatCategoryId: (int) ($attributes['retreat_category_id'] ?? 0),
+            retreatName: (string) ($attributes['retreat_name'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            description: isset($attributes['description']) ? (string) $attributes['description'] : null,
+            content: (string) ($attributes['content'] ?? ''),
+            startTime: self::parseNullableCarbon($attributes['start_time'] ?? null) ?? Carbon::now(),
+            endTime: self::parseNullableCarbon($attributes['end_time'] ?? null) ?? Carbon::now(),
+            maxParticipants: self::parseNullableInt($attributes['max_participants'] ?? null),
+            currentParticipants: (int) ($attributes['current_participants'] ?? 0),
+            feeAmount: (float) ($attributes['fee_amount'] ?? 0.0),
+            status: (string) ($attributes['status'] ?? ''),
+            thumbnail: isset($attributes['thumbnail']) ? (string) $attributes['thumbnail'] : null,
+            banner: isset($attributes['banner']) ? (string) $attributes['banner'] : null,
+            avatar: isset($attributes['avatar']) ? (string) $attributes['avatar'] : null,
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            version: (int) ($attributes['version'] ?? 1),
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+        );
     }
 
     public function getRetreatCategoryId(): int
     {
-        return $this->retreat_category_id;
+        return $this->retreatCategoryId;
     }
 
     public function getRetreatName(): string
     {
-        return $this->retreat_name;
+        return $this->retreatName;
     }
 
     public function getSlug(): string
@@ -227,27 +258,27 @@ class Retreat
 
     public function getStartTime(): Carbon
     {
-        return $this->start_time;
+        return $this->startTime;
     }
 
     public function getEndTime(): Carbon
     {
-        return $this->end_time;
+        return $this->endTime;
     }
 
     public function getMaxParticipants(): ?int
     {
-        return $this->max_participants;
+        return $this->maxParticipants;
     }
 
     public function getCurrentParticipants(): int
     {
-        return $this->current_participants;
+        return $this->currentParticipants;
     }
 
     public function getFeeAmount(): float
     {
-        return $this->fee_amount;
+        return $this->feeAmount;
     }
 
     public function getStatus(): string
@@ -272,46 +303,41 @@ class Retreat
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return $this->updatedName;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 }

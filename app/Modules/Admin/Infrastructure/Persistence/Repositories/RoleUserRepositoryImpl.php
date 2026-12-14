@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\RoleUser as RoleUserModel;
 use App\Modules\Admin\Application\Contracts\Repositories\RoleUserRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\RoleUser as RoleUserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class RoleUserRepositoryImpl implements RoleUserRepositoryInterface
+class RoleUserRepositoryImpl extends BaseRepository implements RoleUserRepositoryInterface
 {
-    protected RoleUserModel $model;
+    public function __construct(
+        protected RoleUserModel $model
+    ) {}
 
-    public function __construct(RoleUserModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return RoleUserEntity[] */
+    /**
+     * @return array<int, RoleUserEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, RoleUserModel> $models */
@@ -28,8 +28,7 @@ class RoleUserRepositoryImpl implements RoleUserRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (RoleUserModel $model): RoleUserEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (RoleUserModel $model): RoleUserEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -88,22 +87,22 @@ class RoleUserRepositoryImpl implements RoleUserRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(RoleUserModel $m): RoleUserEntity
+    private function mapToEntity(RoleUserModel $model): RoleUserEntity
     {
         return new RoleUserEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            role_id: $m->role_id,
-            assigned_at: $m->assigned_at ? Carbon::parse($m->assigned_at) : null,
-            assigned_by: $m->assigned_by,
-            revoked_at: $m->revoked_at ? Carbon::parse($m->revoked_at) : null,
-            revoked_by: $m->revoked_by,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            userId: $model->user_id,
+            roleId: $model->role_id,
+            assignedAt: $this->parseCarbon($model->assigned_at),
+            assignedBy: $model->assigned_by,
+            revokedAt: $this->parseCarbon($model->revoked_at),
+            revokedBy: $model->revoked_by,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

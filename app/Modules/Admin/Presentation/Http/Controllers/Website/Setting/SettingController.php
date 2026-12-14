@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Setting;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class SettingController extends Controller
 {
-    private SettingRepositoryInterface $settingRepository;
+    public function __construct(
+        private readonly SettingRepositoryInterface $settingRepository,
+    ) {}
 
-    public function __construct(SettingRepositoryInterface $settingRepository)
-    {
-        $this->settingRepository = $settingRepository;
-    }
-
-    public function index(string $section = 'account')
+    public function index(string $section = 'account'): View
     {
         $validSections = ['account', 'appearance', 'website', 'seo'];
         if (! in_array($section, $validSections)) {
@@ -60,16 +60,18 @@ class SettingController extends Controller
                 Artisan::call('view:clear');
                 Artisan::call('route:clear');
 
-                return redirect()->route('admin.setting.index', $section)->with('toast', [
+                $cacheResponse = redirect()->route('admin.setting.index', $section)->with('toast', [
                     'type' => 'success',
                     'message' => 'Dọn dẹp cache hệ thống thành công!',
                 ]);
-            } catch (\Exception $e) {
-                return redirect()->back()->with('toast', [
+            } catch (\Exception $exception) {
+                $cacheResponse = redirect()->back()->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Lỗi dọn dẹp cache: '.$e->getMessage(),
+                    'message' => 'Lỗi dọn dẹp cache: '.$exception->getMessage(),
                 ]);
             }
+
+            return $cacheResponse;
         }
 
         // 2. Process Profile Settings
@@ -144,15 +146,17 @@ class SettingController extends Controller
                 $this->settingRepository->updateValueByKey($key, $value);
             }
 
-            return redirect()->route('admin.setting.index', $section)->with('toast', [
+            $response = redirect()->route('admin.setting.index', $section)->with('toast', [
                 'type' => 'success',
                 'message' => 'Lưu cấu hình hệ thống thành công!',
             ]);
-        } catch (\Exception $e) {
-            return redirect()->back()->withInput()->with('toast', [
+        } catch (\Exception $exception) {
+            $response = redirect()->back()->withInput()->with('toast', [
                 'type' => 'danger',
-                'message' => 'Có lỗi xảy ra: '.$e->getMessage(),
+                'message' => 'Có lỗi xảy ra: '.$exception->getMessage(),
             ]);
         }
+
+        return $response;
     }
 }

@@ -6,10 +6,10 @@ namespace App\Modules\Admin\Application\UseCases\TempleEventCategory;
 
 use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
 use App\Modules\Admin\Application\Services\TempleEventCategory\TempleEventCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleEventCategory as TempleEventCategoryEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateTempleEventCategoryUseCase
+class CreateTempleEventCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         private readonly TempleEventCategoryService $service
@@ -20,10 +20,9 @@ class CreateTempleEventCategoryUseCase
      */
     public function execute(array $data): TempleEventCategoryEntity
     {
-        $authId = Auth::id();
         $dto = TempleEventCategoryDTO::forCreate(
             data: $data,
-            userId: $authId !== null ? (int) $authId : null,
+            userId: $this->resolveAuthId(),
         );
 
         return $this->service->create($dto);

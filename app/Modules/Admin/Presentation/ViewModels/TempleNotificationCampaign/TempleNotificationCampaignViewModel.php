@@ -9,9 +9,9 @@ use App\Modules\Admin\Domain\Enums\NotificationCampaignStatus;
 use App\Modules\Admin\Domain\Enums\NotificationChannel;
 use App\Modules\Admin\Domain\Enums\NotificationScheduleType;
 use App\Modules\Admin\Domain\Enums\NotificationTargetType;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleNotificationCampaignViewModel implements JsonSerializable
+class TempleNotificationCampaignViewModel extends BaseViewModel
 {
     /**
      * @param  array<string, mixed>|null  $segmentFilter
@@ -25,6 +25,7 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
         public readonly ?string $description,
         public readonly string $channel,
         public readonly string $targetType,
+        /** @var array<string, mixed>|null */
         public readonly ?array $segmentFilter,
         public readonly int $recipientCount,
         public readonly int $sentCount,
@@ -131,21 +132,13 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
             'channel_label' => $channelEnum?->label() ?? $this->channel,
             'target_type_label' => $targetTypeEnum?->label() ?? $this->targetType,
             'schedule_type_label' => $scheduleTypeEnum?->label() ?? $this->scheduleType,
-            'created_at_formatted' => formatDatetime($this->createdAt),
-            'updated_at_formatted' => formatDatetime($this->updatedAt),
-            'scheduled_at_formatted' => $this->scheduledAt ? formatDatetime($this->scheduledAt) : null,
-            'sent_at_formatted' => $this->sentAt ? formatDatetime($this->sentAt) : null,
+            'created_at_formatted' => self::formatNullableDatetime($this->createdAt),
+            'updated_at_formatted' => self::formatNullableDatetime($this->updatedAt),
+            'scheduled_at_formatted' => self::formatNullableDatetime($this->scheduledAt),
+            'sent_at_formatted' => self::formatNullableDatetime($this->sentAt),
             'detail_url' => route('admin.temple-notification-campaign.detail', $this->id),
             'delete_confirmation_url' => route('admin.temple-notification-campaign.confirmDelete', $this->id),
             'delete_url' => route('admin.temple-notification-campaign.delete', $this->id),
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

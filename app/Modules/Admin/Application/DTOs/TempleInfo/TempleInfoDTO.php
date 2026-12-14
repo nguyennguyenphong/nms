@@ -1,81 +1,95 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\TempleInfo;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /** Data transfer object for TempleInfo operations. */
-class TempleInfoDTO
+class TempleInfoDTO extends BaseDTO
 {
     public function __construct(
         public readonly string $name,
         public readonly string $slug,
         public readonly string $address,
-        public readonly int $founding_year,
+        public readonly int $foundingYear,
         public readonly ?string $description,
         public readonly string $history,
-        public readonly string $open_hours,
-        public readonly string $close_hours,
+        public readonly string $openHours,
+        public readonly string $closeHours,
         public readonly string $phone,
         public readonly string $email,
         public readonly string $logo,
         public readonly string $slogan,
-        public readonly ?string $facebook_url,
-        public readonly ?string $youtube_url,
-        public readonly ?string $tiktok_url,
-        public readonly ?string $zalo_url,
-        public readonly ?string $contact_person,
-        public readonly ?string $bank_account_name,
-        public readonly ?string $bank_account_number,
-        public readonly ?string $bank_name,
-        public readonly ?string $tax_code,
-        public readonly string $map_embedded,
-        public readonly ?float $map_latitude,
-        public readonly ?float $map_longitude,
-        public readonly string $future_direction_title,
-        public readonly string $orientation_content,
-        public readonly string $orientation_slogan,
-        public readonly ?int $updated_by,
-        public readonly ?int $created_by = null,
+        public readonly ?string $facebookUrl,
+        public readonly ?string $youtubeUrl,
+        public readonly ?string $tiktokUrl,
+        public readonly ?string $zaloUrl,
+        public readonly ?string $contactPerson,
+        public readonly ?string $bankAccountName,
+        public readonly ?string $bankAccountNumber,
+        public readonly ?string $bankName,
+        public readonly ?string $taxCode,
+        public readonly string $mapEmbedded,
+        public readonly ?float $mapLatitude,
+        public readonly ?float $mapLongitude,
+        public readonly string $futureDirectionTitle,
+        public readonly string $orientationContent,
+        public readonly string $orientationSlogan,
+        public readonly ?int $updatedBy,
+        public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        private readonly string $operation = 'create',
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
             name: (string) ($data['name'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
             address: (string) ($data['address'] ?? ''),
-            founding_year: isset($data['founding_year']) ? (int) $data['founding_year'] : null,
+            foundingYear: isset($data['founding_year']) ? (int) $data['founding_year'] : null,
             description: isset($data['description']) ? (string) $data['description'] : null,
             history: isset($data['history']) ? (string) $data['history'] : null,
-            open_hours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
-            close_hours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
-            phone: $data['phone'] ?? null,
-            email: $data['email'] ?? null,
+            openHours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
+            closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
+            phone: isset($data['phone']) ? (string) $data['phone'] : null,
+            email: isset($data['email']) ? (string) $data['email'] : null,
             logo: (string) ($data['logo'] ?? ''),
             slogan: (string) ($data['slogan'] ?? ''),
-            facebook_url: $data['facebook_url'] ?? null,
-            youtube_url: $data['youtube_url'] ?? null,
-            tiktok_url: $data['tiktok_url'] ?? null,
-            zalo_url: $data['zalo_url'] ?? null,
-            contact_person: $data['contact_person'] ?? null,
-            bank_account_name: $data['bank_account_name'] ?? null,
-            bank_account_number: $data['bank_account_number'] ?? null,
-            bank_name: $data['bank_name'] ?? null,
-            tax_code: $data['tax_code'] ?? null,
-            map_embedded: $data['map_embedded'] ?? null,
-            map_latitude: isset($data['map_latitude']) ? (float) $data['map_latitude'] : null,
-            map_longitude: isset($data['map_longitude']) ? (float) $data['map_longitude'] : null,
-            future_direction_title: (string) ($data['future_direction_title'] ?? ''),
-            orientation_content: (string) ($data['orientation_content'] ?? ''),
-            orientation_slogan: (string) ($data['orientation_slogan'] ?? ''),
-            created_by: $userId,
-            updated_by: $userId, operation: 'create');
+            facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
+            youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
+            tiktokUrl: isset($data['tiktok_url']) ? (string) $data['tiktok_url'] : null,
+            zaloUrl: isset($data['zalo_url']) ? (string) $data['zalo_url'] : null,
+            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
+            bankAccountName: isset($data['bank_account_name']) ? (string) $data['bank_account_name'] : null,
+            bankAccountNumber: isset($data['bank_account_number']) ? (string) $data['bank_account_number'] : null,
+            bankName: isset($data['bank_name']) ? (string) $data['bank_name'] : null,
+            taxCode: isset($data['tax_code']) ? (string) $data['tax_code'] : null,
+            mapEmbedded: isset($data['map_embedded']) ? (string) $data['map_embedded'] : null,
+            mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
+            mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
+            futureDirectionTitle: (string) ($data['future_direction_title'] ?? ''),
+            orientationContent: (string) ($data['orientation_content'] ?? ''),
+            orientationSlogan: (string) ($data['orientation_slogan'] ?? ''),
+            createdBy: $userId,
+            updatedBy: $userId,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         return new self(
@@ -83,34 +97,39 @@ class TempleInfoDTO
             name: (string) ($data['name'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
             address: (string) ($data['address'] ?? ''),
-            founding_year: isset($data['founding_year']) ? (int) $data['founding_year'] : null,
+            foundingYear: isset($data['founding_year']) ? (int) $data['founding_year'] : null,
             description: isset($data['description']) ? (string) $data['description'] : null,
             history: isset($data['history']) ? (string) $data['history'] : null,
-            open_hours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
-            close_hours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
-            phone: $data['phone'] ?? null,
-            email: $data['email'] ?? null,
+            openHours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
+            closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
+            phone: isset($data['phone']) ? (string) $data['phone'] : null,
+            email: isset($data['email']) ? (string) $data['email'] : null,
             logo: (string) ($data['logo'] ?? ''),
             slogan: (string) ($data['slogan'] ?? ''),
-            facebook_url: $data['facebook_url'] ?? null,
-            youtube_url: $data['youtube_url'] ?? null,
-            tiktok_url: $data['tiktok_url'] ?? null,
-            zalo_url: $data['zalo_url'] ?? null,
-            contact_person: $data['contact_person'] ?? null,
-            bank_account_name: $data['bank_account_name'] ?? null,
-            bank_account_number: $data['bank_account_number'] ?? null,
-            bank_name: $data['bank_name'] ?? null,
-            tax_code: $data['tax_code'] ?? null,
-            map_embedded: $data['map_embedded'] ?? null,
-            map_latitude: isset($data['map_latitude']) ? (float) $data['map_latitude'] : null,
-            map_longitude: isset($data['map_longitude']) ? (float) $data['map_longitude'] : null,
-            future_direction_title: (string) ($data['future_direction_title'] ?? ''),
-            orientation_content: (string) ($data['orientation_content'] ?? ''),
-            orientation_slogan: (string) ($data['orientation_slogan'] ?? ''),
+            facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
+            youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
+            tiktokUrl: isset($data['tiktok_url']) ? (string) $data['tiktok_url'] : null,
+            zaloUrl: isset($data['zalo_url']) ? (string) $data['zalo_url'] : null,
+            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
+            bankAccountName: isset($data['bank_account_name']) ? (string) $data['bank_account_name'] : null,
+            bankAccountNumber: isset($data['bank_account_number']) ? (string) $data['bank_account_number'] : null,
+            bankName: isset($data['bank_name']) ? (string) $data['bank_name'] : null,
+            taxCode: isset($data['tax_code']) ? (string) $data['tax_code'] : null,
+            mapEmbedded: isset($data['map_embedded']) ? (string) $data['map_embedded'] : null,
+            mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
+            mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
+            futureDirectionTitle: (string) ($data['future_direction_title'] ?? ''),
+            orientationContent: (string) ($data['orientation_content'] ?? ''),
+            orientationSlogan: (string) ($data['orientation_slogan'] ?? ''),
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId, operation: 'update');
+            updatedBy: $userId,
+            operation: 'update',
+        );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return match ($this->operation) {
@@ -120,73 +139,79 @@ class TempleInfoDTO
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toCreateArray(): array
     {
         return [
             'name' => $this->name,
             'slug' => $this->slug,
             'address' => $this->address,
-            'founding_year' => $this->founding_year,
+            'founding_year' => $this->foundingYear,
             'description' => $this->description,
             'history' => $this->history,
-            'open_hours' => $this->open_hours,
-            'close_hours' => $this->close_hours,
+            'open_hours' => $this->openHours,
+            'close_hours' => $this->closeHours,
             'phone' => $this->phone,
             'email' => $this->email,
             'logo' => $this->logo,
             'slogan' => $this->slogan,
-            'facebook_url' => $this->facebook_url,
-            'youtube_url' => $this->youtube_url,
-            'tiktok_url' => $this->tiktok_url,
-            'zalo_url' => $this->zalo_url,
-            'contact_person' => $this->contact_person,
-            'bank_account_name' => $this->bank_account_name,
-            'bank_account_number' => $this->bank_account_number,
-            'bank_name' => $this->bank_name,
-            'tax_code' => $this->tax_code,
-            'map_embedded' => $this->map_embedded,
-            'map_latitude' => $this->map_latitude,
-            'map_longitude' => $this->map_longitude,
-            'future_direction_title' => $this->future_direction_title,
-            'orientation_content' => $this->orientation_content,
-            'orientation_slogan' => $this->orientation_slogan,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'facebook_url' => $this->facebookUrl,
+            'youtube_url' => $this->youtubeUrl,
+            'tiktok_url' => $this->tiktokUrl,
+            'zalo_url' => $this->zaloUrl,
+            'contact_person' => $this->contactPerson,
+            'bank_account_name' => $this->bankAccountName,
+            'bank_account_number' => $this->bankAccountNumber,
+            'bank_name' => $this->bankName,
+            'tax_code' => $this->taxCode,
+            'map_embedded' => $this->mapEmbedded,
+            'map_latitude' => $this->mapLatitude,
+            'map_longitude' => $this->mapLongitude,
+            'future_direction_title' => $this->futureDirectionTitle,
+            'orientation_content' => $this->orientationContent,
+            'orientation_slogan' => $this->orientationSlogan,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toUpdateArray(): array
     {
         return [
             'name' => $this->name,
             'slug' => $this->slug,
             'address' => $this->address,
-            'founding_year' => $this->founding_year,
+            'founding_year' => $this->foundingYear,
             'description' => $this->description,
             'history' => $this->history,
-            'open_hours' => $this->open_hours,
-            'close_hours' => $this->close_hours,
+            'open_hours' => $this->openHours,
+            'close_hours' => $this->closeHours,
             'phone' => $this->phone,
             'email' => $this->email,
             'logo' => $this->logo,
             'slogan' => $this->slogan,
-            'facebook_url' => $this->facebook_url,
-            'youtube_url' => $this->youtube_url,
-            'tiktok_url' => $this->tiktok_url,
-            'zalo_url' => $this->zalo_url,
-            'contact_person' => $this->contact_person,
-            'bank_account_name' => $this->bank_account_name,
-            'bank_account_number' => $this->bank_account_number,
-            'bank_name' => $this->bank_name,
-            'tax_code' => $this->tax_code,
-            'map_embedded' => $this->map_embedded,
-            'map_latitude' => $this->map_latitude,
-            'map_longitude' => $this->map_longitude,
-            'future_direction_title' => $this->future_direction_title,
-            'orientation_content' => $this->orientation_content,
-            'orientation_slogan' => $this->orientation_slogan,
+            'facebook_url' => $this->facebookUrl,
+            'youtube_url' => $this->youtubeUrl,
+            'tiktok_url' => $this->tiktokUrl,
+            'zalo_url' => $this->zaloUrl,
+            'contact_person' => $this->contactPerson,
+            'bank_account_name' => $this->bankAccountName,
+            'bank_account_number' => $this->bankAccountNumber,
+            'bank_name' => $this->bankName,
+            'tax_code' => $this->taxCode,
+            'map_embedded' => $this->mapEmbedded,
+            'map_latitude' => $this->mapLatitude,
+            'map_longitude' => $this->mapLongitude,
+            'future_direction_title' => $this->futureDirectionTitle,
+            'orientation_content' => $this->orientationContent,
+            'orientation_slogan' => $this->orientationSlogan,
             'version' => $this->version,
-            'updated_by' => $this->updated_by,
+            'updated_by' => $this->updatedBy,
         ];
     }
 }

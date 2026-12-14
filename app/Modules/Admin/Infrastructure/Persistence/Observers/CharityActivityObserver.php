@@ -3,7 +3,9 @@
 namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\Services\CharityActivity\CharityActivityService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Class CharityActivityObserver
@@ -27,6 +29,8 @@ class CharityActivityObserver
      */
     public function created(Model $charityActivity): void
     {
+        Cache::forget(CharityActivityService::STATS_CACHE_KEY);
+
         $this->logger->log('create', $charityActivity, [], $charityActivity->toArray());
     }
 
@@ -41,6 +45,8 @@ class CharityActivityObserver
         unset($changes['updated_at']);
 
         if (! empty($changes)) {
+            Cache::forget(CharityActivityService::STATS_CACHE_KEY);
+
             $oldValues = array_intersect_key($charityActivity->getOriginal(), $changes);
 
             $this->logger->log('update', $charityActivity, $oldValues, $changes);
@@ -52,6 +58,8 @@ class CharityActivityObserver
      */
     public function deleted(Model $charityActivity): void
     {
+        Cache::forget(CharityActivityService::STATS_CACHE_KEY);
+
         $this->logger->log('delete', $charityActivity, $charityActivity->getOriginal(), []);
     }
 }

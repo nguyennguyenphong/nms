@@ -38,7 +38,7 @@ export default function useTempleEventForm({
 
         setData(latestData);
         setDefaults(latestData);
-    }, [item?.version, setData, setDefaults]);
+    }, [item?.id, item?.version, setData, setDefaults]);
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();

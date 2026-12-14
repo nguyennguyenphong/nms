@@ -1,13 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleMenu
+/**
+ * Domain entity representing a temple navigation menu item.
+ */
+class TempleMenu extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
+    /**
+     * @var array<string, mixed>
+     */
     private array $title;
 
     private ?string $slug;
@@ -18,38 +30,29 @@ class TempleMenu
 
     private string $target;
 
-    private ?int $parent_id;
+    private ?int $parentId;
 
-    private int $display_order;
+    private int $displayOrder;
 
     private int $depth;
 
-    private string $guard_name;
+    private string $guardName;
 
     private string $visibility;
 
     private string $type;
 
-    private ?int $reference_id;
+    private ?int $referenceId;
 
-    private bool $is_active;
+    private bool $isSystem;
 
-    private bool $is_system;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
+    /**
+     * @param  array<string, mixed>  $title
+     */
     public function __construct(
         int $id,
         array $title,
@@ -57,22 +60,22 @@ class TempleMenu
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->title = $title;
@@ -80,41 +83,46 @@ class TempleMenu
         $this->link = $link;
         $this->icon = $icon;
         $this->target = $target;
-        $this->parent_id = $parent_id;
-        $this->display_order = $display_order;
+        $this->parentId = $parentId;
+        $this->displayOrder = $displayOrder;
         $this->depth = $depth;
-        $this->guard_name = $guard_name;
+        $this->guardName = $guardName;
         $this->visibility = $visibility;
         $this->type = $type;
-        $this->reference_id = $reference_id;
-        $this->is_active = $is_active;
-        $this->is_system = $is_system;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->referenceId = $referenceId;
+        $this->isActive = $isActive;
+        $this->isSystem = $isSystem;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
+    /**
+     * @param  array<string, mixed>|string  $title
+     */
     public static function create(
         array|string $title,
         ?string $slug,
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
@@ -123,23 +131,26 @@ class TempleMenu
             $link,
             $icon,
             $target,
-            $parent_id,
-            $display_order,
+            $parentId,
+            $displayOrder,
             $depth,
-            $guard_name,
+            $guardName,
             $visibility,
             $type,
-            $reference_id,
-            $is_active,
-            $is_system,
+            $referenceId,
+            $isActive,
+            $isSystem,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
+    /**
+     * @param  array<string, mixed>|string  $title
+     */
     public static function update(
         int $id,
         array|string $title,
@@ -147,16 +158,16 @@ class TempleMenu
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?int $updated_by
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
@@ -165,33 +176,71 @@ class TempleMenu
             $link,
             $icon,
             $target,
-            $parent_id,
-            $display_order,
+            $parentId,
+            $displayOrder,
             $depth,
-            $guard_name,
+            $guardName,
             $visibility,
             $type,
-            $reference_id,
-            $is_active,
-            $is_system,
+            $referenceId,
+            $isActive,
+            $isSystem,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $rawTitle = $attributes['title'] ?? [];
+        $title = is_array($rawTitle) ? $rawTitle : self::normalizeTitle((string) $rawTitle);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            title: $title,
+            slug: self::normalizeNullableString($attributes['slug'] ?? null),
+            link: self::normalizeNullableString($attributes['link'] ?? null),
+            icon: self::normalizeNullableString($attributes['icon'] ?? null),
+            target: (string) ($attributes['target'] ?? '_self'),
+            parentId: self::parseNullableInt($attributes['parent_id'] ?? null),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
+            depth: (int) ($attributes['depth'] ?? 0),
+            guardName: (string) ($attributes['guard_name'] ?? 'web'),
+            visibility: (string) ($attributes['visibility'] ?? 'public'),
+            type: (string) ($attributes['type'] ?? 'custom'),
+            referenceId: self::parseNullableInt($attributes['reference_id'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            isSystem: (bool) ($attributes['is_system'] ?? false),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getTitle(): array
     {
         return $this->title;
     }
 
+    /**
+     * @param  array<string, mixed>|string  $title
+     * @return array<string, mixed>
+     */
     private static function normalizeTitle(array|string $title): array
     {
         return is_array($title) ? $title : ['vi' => $title];
@@ -219,12 +268,12 @@ class TempleMenu
 
     public function getParentId(): ?int
     {
-        return $this->parent_id;
+        return $this->parentId;
     }
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getDepth(): int
@@ -234,7 +283,7 @@ class TempleMenu
 
     public function getGuardName(): string
     {
-        return $this->guard_name;
+        return $this->guardName;
     }
 
     public function getVisibility(): string
@@ -249,51 +298,46 @@ class TempleMenu
 
     public function getReferenceId(): ?int
     {
-        return $this->reference_id;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->referenceId;
     }
 
     public function getIsSystem(): bool
     {
-        return $this->is_system;
+        return $this->isSystem;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

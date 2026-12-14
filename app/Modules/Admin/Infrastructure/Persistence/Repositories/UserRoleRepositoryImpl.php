@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Role;
@@ -7,7 +9,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\UserRoleRepositoryInter
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use Illuminate\Support\Facades\DB;
 
-class UserRoleRepositoryImpl implements UserRoleRepositoryInterface
+class UserRoleRepositoryImpl extends BaseRepository implements UserRoleRepositoryInterface
 {
     public function getCurrentRole(int $userId): ?RoleEntity
     {

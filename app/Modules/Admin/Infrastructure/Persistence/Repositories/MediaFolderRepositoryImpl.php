@@ -1,16 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleMediaFolder as TempleMediaFolderModel;
 use App\Modules\Admin\Application\Contracts\Repositories\MediaFolderRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
+class MediaFolderRepositoryImpl extends BaseRepository implements MediaFolderRepositoryInterface
 {
     protected TempleMediaFolderModel $model;
 
@@ -19,7 +21,9 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return MediaFolderEntity[] */
+    /**
+     * @return array<int, MediaFolderEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleMediaFolderModel> $models */
@@ -92,14 +96,17 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         return $model ? $this->mapToEntity($model) : null;
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
+            $query->where(function (Builder $subQuery) use ($search): void {
+                $subQuery->where(function (Builder $idQuery) use ($search): void {
                     $searchId = trim((string) $search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
@@ -114,36 +121,36 @@ class MediaFolderRepositoryImpl implements MediaFolderRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'name', 'slug', 'created_at', 'updated_at',
+            'id', 'name', 'slug', 'created_at', 'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
+        if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (TempleMediaFolderModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleMediaFolderModel $model): MediaFolderEntity => $this->mapToEntity($model));
     }
 
-    private function mapToEntity(TempleMediaFolderModel $m): MediaFolderEntity
+    private function mapToEntity(TempleMediaFolderModel $model): MediaFolderEntity
     {
         return new MediaFolderEntity(
-            id: $m->id,
-            parent_id: $m->parent_id,
-            name: $m->name,
-            slug: $m->slug,
-            path: $m->path,
-            description: $m->description,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null
+            id: $model->id,
+            parentId: $model->parent_id,
+            name: $model->name,
+            slug: $model->slug,
+            path: $model->path,
+            description: $model->description,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null
         );
     }
 }

@@ -1,20 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PermissionRole;
 
 use App\Modules\Admin\Application\Services\PermissionRole\PermissionRoleService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PermissionRole;
 
-class GetAllPermissionRoleUseCase
+class GetAllPermissionRoleUseCase extends BaseUseCase
 {
-    protected PermissionRoleService $service;
+    public function __construct(
+        protected PermissionRoleService $service
+    ) {}
 
-    public function __construct(PermissionRoleService $service)
-    {
-        $this->service = $service;
-    }
-
-    /** @return PermissionRole[] */
+    /**
+     * @return array<int, PermissionRole>
+     */
     public function execute(): array
     {
         return $this->service->getAll();

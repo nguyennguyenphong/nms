@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\ExportTemplate;
 
 use App\Modules\Admin\Domain\Enums\ExportTemplateOrientation;
@@ -14,6 +16,9 @@ class ExportTemplateRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -21,6 +26,9 @@ class ExportTemplateRequest extends BaseFormRequest
             : $this->storeRules();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -71,10 +79,5 @@ class ExportTemplateRequest extends BaseFormRequest
             'paper_size' => 'required|string|max:50',
             'is_active' => 'required|boolean',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

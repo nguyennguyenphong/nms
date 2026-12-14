@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Retreat;
 
 use App\Models\TempleRetreat;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\Services\Retreat\RetreatService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -12,12 +15,15 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
-class UpdateRetreatUseCase
+class UpdateRetreatUseCase extends BaseUseCase
 {
     public function __construct(
         protected readonly RetreatService $service
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
         $existing = $this->service->findById($id);
@@ -25,58 +31,19 @@ class UpdateRetreatUseCase
             throw new NotFoundException('Retreat not found.');
         }
 
-        $expectedVersion = isset($data['version']) && $data['version'] !== '' ? (int) $data['version'] : $existing->getVersion();
+        $expectedVersion = isset($data['version']) && $data['version'] !== ''
+            ? (int) $data['version']
+            : $existing->getVersion();
+
         if ($expectedVersion !== null && $existing->getVersion() !== null && $existing->getVersion() !== $expectedVersion) {
             throw new ConcurrencyException(
                 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.'
             );
         }
 
-        $retreatCategoryId = isset($data['retreat_category_id']) ? (int) $data['retreat_category_id'] : $existing->getRetreatCategoryId();
-        $retreatName = isset($data['retreat_name']) ? trim($data['retreat_name']) : $existing->getRetreatName();
-        $nameChanged = trim($existing->getRetreatName()) !== $retreatName;
-        $slugManuallyChanged = ! empty($data['slug']) && Str::slug($data['slug']) !== $existing->getSlug();
+        $resolved = $this->resolveAttributes($existing, $data);
 
-        if ($slugManuallyChanged) {
-            $slug = Str::slug($data['slug']);
-        } elseif ($nameChanged || empty($data['slug'])) {
-            $modelInstance = TempleRetreat::where('id', $existing->getId())->first();
-            if ($modelInstance) {
-                $slug = generateSlug($modelInstance, $retreatName);
-            } else {
-                $slug = Str::slug($retreatName);
-            }
-        } else {
-            $slug = $existing->getSlug();
-        }
-        $description = array_key_exists('description', $data) ? $data['description'] : $existing->getDescription();
-        $content = isset($data['content']) ? $data['content'] : $existing->getContent();
-        $startTime = isset($data['start_time']) ? Carbon::parse($data['start_time']) : $existing->getStartTime();
-        $endTime = isset($data['end_time']) ? Carbon::parse($data['end_time']) : $existing->getEndTime();
-        $maxParticipants = array_key_exists('max_participants', $data) ? ($data['max_participants'] !== null ? (int) $data['max_participants'] : null) : $existing->getMaxParticipants();
-        $currentParticipants = array_key_exists('current_participants', $data) ? ($data['current_participants'] !== null ? (int) $data['current_participants'] : 0) : $existing->getCurrentParticipants();
-        $feeAmount = isset($data['fee_amount']) ? (float) $data['fee_amount'] : $existing->getFeeAmount();
-        $status = isset($data['status']) ? $data['status'] : $existing->getStatus();
-        $thumbnail = array_key_exists('thumbnail', $data) ? $data['thumbnail'] : $existing->getThumbnail();
-        $banner = array_key_exists('banner', $data) ? $data['banner'] : $existing->getBanner();
-        $avatar = array_key_exists('avatar', $data) ? $data['avatar'] : $existing->getAvatar();
-
-        $isDirty = (int) $existing->getRetreatCategoryId() !== $retreatCategoryId
-            || trim($existing->getRetreatName()) !== $retreatName
-            || (string) $existing->getSlug() !== (string) $slug
-            || (string) $existing->getDescription() !== (string) $description
-            || (string) $existing->getContent() !== (string) $content
-            || $existing->getStartTime()?->toDateTimeString() !== $startTime?->toDateTimeString()
-            || $existing->getEndTime()?->toDateTimeString() !== $endTime?->toDateTimeString()
-            || (int) $existing->getMaxParticipants() !== (int) $maxParticipants
-            || (int) $existing->getCurrentParticipants() !== (int) $currentParticipants
-            || (float) $existing->getFeeAmount() !== (float) $feeAmount
-            || (string) $existing->getStatus() !== (string) $status
-            || (string) $existing->getThumbnail() !== (string) $thumbnail
-            || (string) $existing->getBanner() !== (string) $banner
-            || (string) $existing->getAvatar() !== (string) $avatar;
-
-        if (! $isDirty) {
+        if (! $this->hasChanges($existing, $resolved)) {
             return new UpdateResult($existing, false);
         }
 
@@ -84,26 +51,98 @@ class UpdateRetreatUseCase
 
         $entity = RetreatEntity::update(
             id: $existing->getId(),
-            retreat_category_id: $retreatCategoryId,
-            retreat_name: $retreatName,
-            slug: $slug,
-            description: $description,
-            content: $content,
-            start_time: $startTime,
-            end_time: $endTime,
-            max_participants: $maxParticipants,
-            current_participants: $currentParticipants,
-            fee_amount: $feeAmount,
-            status: $status,
-            thumbnail: $thumbnail,
-            banner: $banner,
-            avatar: $avatar,
-            updated_by: $userId ? (int) $userId : null,
+            retreatCategoryId: $resolved['retreat_category_id'],
+            retreatName: $resolved['retreat_name'],
+            slug: $resolved['slug'],
+            description: $resolved['description'],
+            content: $resolved['content'],
+            startTime: $resolved['start_time'],
+            endTime: $resolved['end_time'],
+            maxParticipants: $resolved['max_participants'],
+            currentParticipants: $resolved['current_participants'],
+            feeAmount: $resolved['fee_amount'],
+            status: $resolved['status'],
+            thumbnail: $resolved['thumbnail'],
+            banner: $resolved['banner'],
+            avatar: $resolved['avatar'],
+            updatedBy: $userId ? (int) $userId : null,
             version: $expectedVersion
         );
 
-        $updated = $this->service->update($entity);
+        return new UpdateResult($this->service->update($entity), true);
+    }
 
-        return new UpdateResult($updated, true);
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function resolveAttributes(RetreatEntity $existing, array $data): array
+    {
+        $retreatName = isset($data['retreat_name']) ? trim((string) $data['retreat_name']) : $existing->getRetreatName();
+
+        return [
+            'retreat_category_id' => isset($data['retreat_category_id']) ? (int) $data['retreat_category_id'] : $existing->getRetreatCategoryId(),
+            'retreat_name' => $retreatName,
+            'slug' => $this->resolveSlugForUpdate($existing, $retreatName, $data),
+            'description' => array_key_exists('description', $data) ? ($data['description'] !== null ? (string) $data['description'] : null) : $existing->getDescription(),
+            'content' => isset($data['content']) ? (string) $data['content'] : $existing->getContent(),
+            'start_time' => isset($data['start_time']) ? Carbon::parse($data['start_time']) : $existing->getStartTime(),
+            'end_time' => isset($data['end_time']) ? Carbon::parse($data['end_time']) : $existing->getEndTime(),
+            'max_participants' => array_key_exists('max_participants', $data)
+                ? ($data['max_participants'] !== null && $data['max_participants'] !== '' ? (int) $data['max_participants'] : null)
+                : $existing->getMaxParticipants(),
+            'current_participants' => array_key_exists('current_participants', $data)
+                ? ($data['current_participants'] !== null ? (int) $data['current_participants'] : 0)
+                : $existing->getCurrentParticipants(),
+            'fee_amount' => isset($data['fee_amount']) ? (float) $data['fee_amount'] : $existing->getFeeAmount(),
+            'status' => isset($data['status']) ? (string) $data['status'] : $existing->getStatus(),
+            'thumbnail' => array_key_exists('thumbnail', $data) ? ($data['thumbnail'] !== null ? (string) $data['thumbnail'] : null) : $existing->getThumbnail(),
+            'banner' => array_key_exists('banner', $data) ? ($data['banner'] !== null ? (string) $data['banner'] : null) : $existing->getBanner(),
+            'avatar' => array_key_exists('avatar', $data) ? ($data['avatar'] !== null ? (string) $data['avatar'] : null) : $existing->getAvatar(),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveSlugForUpdate(RetreatEntity $existing, string $retreatName, array $data): string
+    {
+        $nameChanged = trim($existing->getRetreatName()) !== $retreatName;
+        $slugManuallyChanged = ! empty($data['slug']) && Str::slug((string) $data['slug']) !== $existing->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug((string) $data['slug']);
+        }
+
+        if ($nameChanged || empty($data['slug'])) {
+            $modelInstance = TempleRetreat::query()->where('id', $existing->getId())->first();
+
+            return $modelInstance
+                ? generateSlug($modelInstance, $retreatName)
+                : Str::slug($retreatName);
+        }
+
+        return $existing->getSlug();
+    }
+
+    /**
+     * @param  array<string, mixed>  $resolved
+     */
+    private function hasChanges(RetreatEntity $existing, array $resolved): bool
+    {
+        return (int) $existing->getRetreatCategoryId() !== $resolved['retreat_category_id']
+            || trim($existing->getRetreatName()) !== $resolved['retreat_name']
+            || (string) $existing->getSlug() !== (string) $resolved['slug']
+            || (string) $existing->getDescription() !== (string) $resolved['description']
+            || (string) $existing->getContent() !== (string) $resolved['content']
+            || $existing->getStartTime()?->toDateTimeString() !== $resolved['start_time']?->toDateTimeString()
+            || $existing->getEndTime()?->toDateTimeString() !== $resolved['end_time']?->toDateTimeString()
+            || $existing->getMaxParticipants() !== $resolved['max_participants']
+            || (int) $existing->getCurrentParticipants() !== (int) $resolved['current_participants']
+            || (float) $existing->getFeeAmount() !== (float) $resolved['fee_amount']
+            || (string) $existing->getStatus() !== (string) $resolved['status']
+            || (string) $existing->getThumbnail() !== (string) $resolved['thumbnail']
+            || (string) $existing->getBanner() !== (string) $resolved['banner']
+            || (string) $existing->getAvatar() !== (string) $resolved['avatar'];
     }
 }

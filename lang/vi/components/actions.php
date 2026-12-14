@@ -22,4 +22,7 @@ return [
     'create' => 'Tạo mới',
     'appAction' => 'Thanh tác vụ ứng dụng',
     'insertYoutube' => 'Chèn video YouTube',
+    'update' => 'Cập nhật',
+    'yes' => 'Có',
+    'no' => 'Không',
 ];

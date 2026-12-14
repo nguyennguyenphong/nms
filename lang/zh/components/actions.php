@@ -22,4 +22,7 @@ return [
     'create' => '创建',
     'appAction' => '应用操作',
     'insertYoutube' => '插入YouTube视频',
+    'update' => '更新',
+    'yes' => '是',
+    'no' => '否',
 ];

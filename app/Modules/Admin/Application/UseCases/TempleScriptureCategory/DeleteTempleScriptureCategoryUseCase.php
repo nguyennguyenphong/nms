@@ -1,17 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleScriptureCategory;
 
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteTempleScriptureCategoryUseCase
+class DeleteTempleScriptureCategoryUseCase extends BaseUseCase
 {
-    protected TempleScriptureCategoryService $service;
-
-    public function __construct(TempleScriptureCategoryService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected TempleScriptureCategoryService $service
+    ) {}
 
     public function execute(int $id): bool
     {

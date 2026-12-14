@@ -1,140 +1,163 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class ModelHasMedia
+/**
+ * Domain entity representing a model-to-media attachment pivot.
+ */
+class ModelHasMedia extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $media_id;
+    private int $mediaId;
 
-    private string $model_type;
+    private string $modelType;
 
-    private int $model_id;
+    private int $modelId;
 
-    private string $collection_name;
+    private string $collectionName;
 
     private ?string $name;
 
-    private int $order_column;
+    private int $orderColumn;
 
-    private ?Carbon $created_at;
+    private ?string $createdName;
 
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        int $media_id,
-        string $model_type,
-        int $model_id,
-        string $collection_name,
+        int $mediaId,
+        string $modelType,
+        int $modelId,
+        string $collectionName,
         ?string $name,
-        int $order_column,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $orderColumn,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->media_id = $media_id;
-        $this->model_type = $model_type;
-        $this->model_id = $model_id;
-        $this->collection_name = $collection_name;
+        $this->mediaId = $mediaId;
+        $this->modelType = $modelType;
+        $this->modelId = $modelId;
+        $this->collectionName = $collectionName;
         $this->name = $name;
-        $this->order_column = $order_column;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->orderColumn = $orderColumn;
+        $this->audit = new AuditMetadata(
+            deletedAt: null,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $media_id,
-        ?string $model_type,
-        ?int $model_id,
-        ?string $collection_name,
+        ?int $mediaId,
+        ?string $modelType,
+        ?int $modelId,
+        ?string $collectionName,
         ?string $name,
-        ?int $order_column,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $orderColumn,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $media_id,
-            $model_type,
-            $model_id,
-            $collection_name,
+            (int) ($mediaId ?? 0),
+            (string) ($modelType ?? ''),
+            (int) ($modelId ?? 0),
+            (string) ($collectionName ?? ''),
             $name,
-            $order_column,
+            (int) ($orderColumn ?? 0),
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $media_id,
-        ?string $model_type,
-        ?int $model_id,
-        ?string $collection_name,
+        ?int $mediaId,
+        ?string $modelType,
+        ?int $modelId,
+        ?string $collectionName,
         ?string $name,
-        ?int $order_column,
-        ?int $updated_by
+        ?int $orderColumn,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $media_id,
-            $model_type,
-            $model_id,
-            $collection_name,
+            (int) ($mediaId ?? 0),
+            (string) ($modelType ?? ''),
+            (int) ($modelId ?? 0),
+            (string) ($collectionName ?? ''),
             $name,
-            $order_column,
+            (int) ($orderColumn ?? 0),
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            mediaId: (int) ($attributes['media_id'] ?? 0),
+            modelType: (string) ($attributes['model_type'] ?? ''),
+            modelId: (int) ($attributes['model_id'] ?? 0),
+            collectionName: (string) ($attributes['collection_name'] ?? ''),
+            name: isset($attributes['name']) ? (string) $attributes['name'] : null,
+            orderColumn: (int) ($attributes['order_column'] ?? 0),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getMediaId(): int
     {
-        return $this->media_id;
+        return $this->mediaId;
     }
 
     public function getModelType(): string
     {
-        return $this->model_type;
+        return $this->modelType;
     }
 
     public function getModelId(): int
     {
-        return $this->model_id;
+        return $this->modelId;
     }
 
     public function getCollectionName(): string
     {
-        return $this->collection_name;
+        return $this->collectionName;
     }
 
     public function getName(): ?string
@@ -144,36 +167,36 @@ class ModelHasMedia
 
     public function getOrderColumn(): int
     {
-        return $this->order_column;
+        return $this->orderColumn;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

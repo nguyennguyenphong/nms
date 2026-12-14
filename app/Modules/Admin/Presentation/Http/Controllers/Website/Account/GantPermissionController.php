@@ -1,17 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Account;
 
-use App\Http\Controllers\Controller;
 use App\Models\Permissions;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
 use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Controller for granting permissions and assigning roles to users.
+ */
 class GantPermissionController extends Controller
 {
     protected $roleService;
@@ -24,12 +32,12 @@ class GantPermissionController extends Controller
 
     public function __construct() {}
 
-    public function index(Request $request, int $page = 1)
+    public function index(Request $request, int $page = 1): View|string
     {
-        Paginator::currentPageResolver(function () use ($page) {
+        Paginator::currentPageResolver(function () use ($page): int {
             return $page;
         });
-        // Get all permission
+
         $permissions = Permissions::all();
         $userItems = User::all();
 
@@ -40,14 +48,12 @@ class GantPermissionController extends Controller
             )->render();
         }
 
-        // Get all roles
         $roles = Role::all();
 
         return view('pages.admin.account.gant', compact('roles', 'permissions', 'userItems'));
     }
 
-    // Update role
-    public function update(RoleRequest $request, int $id)
+    public function update(RoleRequest $request, int $id): RedirectResponse
     {
         $this->roleService->update($id, $request->validated());
 
@@ -59,8 +65,7 @@ class GantPermissionController extends Controller
             ]);
     }
 
-    //
-    public function getUserRole(User $user)
+    public function getUserRole(User $user): JsonResponse
     {
         $role = $this->userRoleService->getUserRole($user->id);
 
@@ -69,8 +74,7 @@ class GantPermissionController extends Controller
         ]);
     }
 
-    // Gant permission for user
-    public function assignRole(AssignRoleRequest $request)
+    public function assignRole(AssignRoleRequest $request): RedirectResponse
     {
         $currentAdminId = Auth::id();
 

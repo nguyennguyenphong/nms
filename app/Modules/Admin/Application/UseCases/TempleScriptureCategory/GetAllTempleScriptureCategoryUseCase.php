@@ -1,26 +1,30 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleScriptureCategory;
 
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
+use App\Modules\Admin\Domain\Entities\TempleScriptureCategory;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class GetAllTempleScriptureCategoryUseCase
+class GetAllTempleScriptureCategoryUseCase extends BaseUseCase
 {
-    protected TempleScriptureCategoryService $service;
+    public function __construct(
+        private readonly TempleScriptureCategoryService $service
+    ) {}
 
-    public function __construct(TempleScriptureCategoryService $service)
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator|array<int, TempleScriptureCategory>
+     */
+    public function execute(array $filters = [], bool $paginated = true): LengthAwarePaginator|array
     {
-        $this->service = $service;
-    }
+        if ($paginated) {
+            return $this->service->getPaginated($filters);
+        }
 
-    public function execute(array $filters = []): LengthAwarePaginator
-    {
-        return $this->service->getPaginated($filters);
-    }
-
-    public function getAll(): array
-    {
         return $this->service->getAll();
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\TempleScriptureCategoryFactory;
@@ -51,7 +53,6 @@ class TempleScriptureCategory extends Model
         'parent_id',
         'scripture_category_name',
         'slug',
-        'icon',
         'description',
         'display_order',
         'version',

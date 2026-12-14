@@ -1,24 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class SecurityLog
+/**
+ * Domain entity representing a security log entry.
+ */
+class SecurityLog extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private ?int $user_id;
+    private ?int $userId;
 
-    private string $event_type;
+    private string $eventType;
 
     private ?string $description;
 
     private ?string $location;
 
-    private ?string $ip_address;
+    private ?string $ipAddress;
 
-    private ?string $user_agent;
+    private ?string $userAgent;
 
     private string $device;
 
@@ -26,100 +33,115 @@ class SecurityLog
 
     private string $severity;
 
-    private ?Carbon $created_at;
-
     public function __construct(
         int $id,
-        ?int $user_id,
-        string $event_type,
+        ?int $userId,
+        string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $device,
         string $status,
         string $severity,
-        ?Carbon $created_at
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->event_type = $event_type;
+        $this->userId = $userId;
+        $this->eventType = $eventType;
         $this->description = $description;
         $this->location = $location;
-        $this->ip_address = $ip_address;
-        $this->user_agent = $user_agent;
+        $this->ipAddress = $ipAddress;
+        $this->userAgent = $userAgent;
         $this->device = $device;
         $this->status = $status;
         $this->severity = $severity;
-        $this->created_at = $created_at;
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?int $user_id,
-        ?string $event_type,
+        ?int $userId,
+        ?string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $device,
         ?string $status,
         ?string $severity
     ): self {
         return new self(
             0,
-            $user_id,
-            $event_type,
+            $userId,
+            (string) ($eventType ?? ''),
             $description,
             $location,
-            $ip_address,
-            $user_agent,
-            $device,
-            $status,
-            $severity,
+            $ipAddress,
+            $userAgent,
+            (string) ($device ?? ''),
+            (string) ($status ?? ''),
+            (string) ($severity ?? ''),
             null
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?string $event_type,
+        ?int $userId,
+        ?string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $device,
         ?string $status,
         ?string $severity
     ): self {
         return new self(
             $id,
-            $user_id,
-            $event_type,
+            $userId,
+            (string) ($eventType ?? ''),
             $description,
             $location,
-            $ip_address,
-            $user_agent,
-            $device,
-            $status,
-            $severity,
+            $ipAddress,
+            $userAgent,
+            (string) ($device ?? ''),
+            (string) ($status ?? ''),
+            (string) ($severity ?? ''),
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            userId: self::parseNullableInt($attributes['user_id'] ?? null),
+            eventType: (string) ($attributes['event_type'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            location: self::normalizeNullableString($attributes['location'] ?? null),
+            ipAddress: self::normalizeNullableString($attributes['ip_address'] ?? null),
+            userAgent: self::normalizeNullableString($attributes['user_agent'] ?? null),
+            device: (string) ($attributes['device'] ?? ''),
+            status: (string) ($attributes['status'] ?? ''),
+            severity: (string) ($attributes['severity'] ?? ''),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+        );
     }
 
     public function getUserId(): ?int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getEventType(): string
     {
-        return $this->event_type;
+        return $this->eventType;
     }
 
     public function getDescription(): ?string
@@ -134,12 +156,12 @@ class SecurityLog
 
     public function getIpAddress(): ?string
     {
-        return $this->ip_address;
+        return $this->ipAddress;
     }
 
     public function getUserAgent(): ?string
     {
-        return $this->user_agent;
+        return $this->userAgent;
     }
 
     public function getDevice(): string
@@ -159,6 +181,6 @@ class SecurityLog
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }

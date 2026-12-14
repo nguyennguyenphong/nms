@@ -1,18 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Role;
 
 use App\Modules\Admin\Application\Services\Role\RoleService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 
-class GetRoleDetailUseCase
+class GetRoleDetailUseCase extends BaseUseCase
 {
-    protected RoleService $service;
-
-    public function __construct(RoleService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected RoleService $service) {}
 
     public function execute(int $id): RoleEntity
     {

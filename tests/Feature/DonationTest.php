@@ -4,7 +4,10 @@ use App\Models\ActivityLog;
 use App\Models\Donation;
 use App\Models\DonationFund;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\Donation\DonationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -22,7 +25,7 @@ beforeEach(function () {
     ]);
 });
 
-test('index page lists donations successfully', function () {
+test('index page renders inertia component with donations, stats, and camelCase filters', function () {
     Donation::create([
         'fund_id' => $this->fund->id,
         'donor_name' => 'Nguyễn Văn A',
@@ -32,19 +35,34 @@ test('index page lists donations successfully', function () {
         'status' => 'confirmed',
     ]);
 
-    $response = $this->get(route('admin.donation.index'));
+    $this->get(route('admin.donation.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation/index')
+            ->has('donations.data', 1)
+            ->where('donations.data.0.donor_name', 'Nguyễn Văn A')
+            ->where('stats.total', 1)
+            ->where('stats.confirmed', 1)
+            ->where('filters.sortBy', 'updatedAt')
+            ->where('filters.sortDir', 'desc')
+            ->where('filters.perPage', 10)
+            ->has('urls.index')
+            ->has('urls.create')
+        );
+});
 
-    $response->assertStatus(200);
-    $response->assertSee('Nguyễn Văn A');
-})->group('legacy-blade');
-
-test('create page renders successfully without showing audit storage information', function () {
-    $response = $this->get(route('admin.donation.create'));
-
-    $response->assertStatus(200);
-    $response->assertSee('Ghi nhận công đức cúng dường');
-    $response->assertDontSee('Thông tin lưu trữ hệ thống');
-})->group('legacy-blade');
+test('create page renders inertia form with options', function () {
+    $this->get(route('admin.donation.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation/create')
+            ->has('funds', 1)
+            ->has('statuses')
+            ->has('paymentMethods')
+            ->has('urls.index')
+            ->has('urls.store')
+        );
+});
 
 test('store action creates a new donation and records activity log', function () {
     $payload = [
@@ -71,6 +89,31 @@ test('store action creates a new donation and records activity log', function ()
         ->exists();
 
     expect($logExists)->toBeTrue();
+});
+
+test('store action supports in-kind donations without monetary amount when item description is provided', function () {
+    $invalid = $this->post(route('admin.donation.store'), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Hiện Vật',
+        'payment_method' => 'in_kind',
+        'amount' => 0,
+    ]);
+    $invalid->assertSessionHasErrors('payment_reference');
+
+    $valid = $this->post(route('admin.donation.store'), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Hiện Vật',
+        'payment_method' => 'in_kind',
+        'amount' => 0,
+        'payment_reference' => '100 kg gạo và 20 thùng nước suối',
+        'status' => 'confirmed',
+    ]);
+
+    $donation = Donation::where('donor_name', 'Phật Tử Hiện Vật')->first();
+    expect($donation)->not->toBeNull();
+    expect($donation->amount)->toBe(0.0);
+    expect($donation->payment_method)->toBe('in_kind');
+    $valid->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
 });
 
 test('store action fails when fund_id is missing or non-existent', function () {
@@ -169,7 +212,7 @@ test('update action returns info toast when no fields are modified', function ()
     $response = $this->put(route('admin.donation.update', $donation->id), $payload);
 
     $response->assertRedirect(route('admin.donation.detail', ['id' => $donation->id]));
-    $response->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info');
+    $response->assertSessionHas('type', 'info');
     $donation->refresh();
     expect($donation->version)->toBe(1);
 });
@@ -196,7 +239,7 @@ test('update action fails with optimistic locking error when version is stale', 
 
     $response = $this->put(route('admin.donation.update', $donation->id), $stalePayload);
 
-    $response->assertSessionHas('toast');
+    $response->assertSessionHas('type', 'error');
     $donation->refresh();
     expect($donation->version)->toBe(5);
     expect($donation->amount)->toBe(500000.0);
@@ -276,13 +319,13 @@ test('update status action fails with optimistic locking error when version is s
         'version' => 1, // Stale version
     ]);
 
-    $response->assertSessionHas('toast');
+    $response->assertSessionHas('type', 'error');
     $donation->refresh();
     expect($donation->status)->toBe('pending');
     expect($donation->version)->toBe(3);
 });
 
-test('detail page renders successfully with donation information', function () {
+test('detail and delete confirmation pages render inertia views', function () {
     $donation = Donation::create([
         'fund_id' => $this->fund->id,
         'donor_name' => 'Nguyễn Thị Cúc',
@@ -292,12 +335,23 @@ test('detail page renders successfully with donation information', function () {
         'status' => 'confirmed',
     ]);
 
-    $response = $this->get(route('admin.donation.detail', $donation->id));
+    $this->get(route('admin.donation.detail', $donation->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation/show')
+            ->where('item.donor_name', 'Nguyễn Thị Cúc')
+            ->has('urls.update')
+            ->has('urls.deleteConfirmation')
+        );
 
-    $response->assertStatus(200);
-    $response->assertSee('Nguyễn Thị Cúc');
-    $response->assertSee('DON-DETAIL-001');
-})->group('legacy-blade');
+    $this->get(route('admin.donation.confirmDelete', $donation->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/donation/delete')
+            ->where('item.donor_name', 'Nguyễn Thị Cúc')
+            ->has('urls.delete')
+        );
+});
 
 test('index datatable returns structured json response when requested via ajax or format query', function () {
     Donation::create([
@@ -346,4 +400,115 @@ test('index datatable returns structured json response when requested via ajax o
     expect($response->json('success'))->toBeTrue();
     expect($response->json('recordsTotal'))->toBeGreaterThanOrEqual(1);
     expect($response->json('data.0.detail_url'))->toBe(route('admin.donation.detail', $response->json('data.0.id')));
+});
+
+test('update action fails with optimistic locking error when version is stale even without field changes', function () {
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Trần Văn K',
+        'amount' => 500000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+        'version' => 4,
+    ]);
+
+    $response = $this->put(route('admin.donation.update', $donation->id), [
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Trần Văn K',
+        'amount' => 500000,
+        'payment_method' => 'cash',
+        'status' => 'pending',
+        'version' => 2,
+    ]);
+
+    $response->assertSessionHas('type', 'error');
+    $donation->refresh();
+    expect($donation->version)->toBe(4);
+});
+
+test('index search filters donations by fund name, enum label, and date format', function () {
+    $otherFund = DonationFund::create([
+        'fund_name' => 'Quỹ Từ Thiện Mùa Đông',
+        'description' => 'Quỹ hỗ trợ mùa đông',
+        'goal_amount' => 100000000,
+        'raised_amount' => 0,
+        'is_active' => true,
+        'display_order' => 2,
+    ]);
+
+    Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử A',
+        'amount' => 200000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+    ]);
+
+    $target = Donation::create([
+        'fund_id' => $otherFund->id,
+        'donor_name' => 'Phật Tử B',
+        'amount' => 300000,
+        'currency' => 'VND',
+        'payment_method' => 'momo',
+        'status' => 'confirmed',
+    ]);
+
+    $this->getJson(route('admin.donation.index', ['search' => 'Mùa Đông']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $target->id);
+
+    $this->getJson(route('admin.donation.index', ['search' => 'Ví MoMo']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $target->id);
+
+    $this->getJson(route('admin.donation.index', ['search' => now()->format('d/m/Y')]))
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+test('donation stats cache is populated and invalidated on create, update, and delete', function () {
+    $this->get(route('admin.donation.index'))->assertOk();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeTrue();
+
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Cache',
+        'amount' => 100000,
+        'currency' => 'VND',
+        'payment_method' => 'cash',
+        'status' => 'pending',
+    ]);
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
+
+    $this->get(route('admin.donation.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('stats.total', 1));
+
+    $donation->update(['status' => 'confirmed']);
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
+
+    $donation->delete();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
+});
+
+test('export pdf action downloads pdf receipt for donation', function () {
+    $donation = Donation::create([
+        'fund_id' => $this->fund->id,
+        'donor_name' => 'Phật Tử Xuất PDF',
+        'amount' => 500000,
+        'currency' => 'VND',
+        'payment_method' => 'bank_transfer',
+        'status' => 'confirmed',
+    ]);
+
+    $response = $this->get(route('admin.donation.export-pdf', $donation->id));
+
+    $response->assertOk();
+    expect((string) $response->headers->get('content-type'))->toContain('application/pdf');
+    preg_match_all('/\/Type\s*\/Page\b/', (string) $response->getContent(), $pageMatches);
+    expect(count($pageMatches[0]))->toBe(2);
 });

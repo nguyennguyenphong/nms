@@ -1,20 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Auth;
 
-use App\Domain\ValueObjects\OtpCode;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
+use App\Modules\User\Domain\ValueObjects\OtpCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class AdminAuthService
+class AdminAuthService extends BaseService
 {
     /**
      * Authenticate an administrator.
+     *
+     * @param  array<string, mixed>  $credentials
      */
     public function login(array $credentials, bool $remember = false): string
     {
@@ -23,6 +28,14 @@ class AdminAuthService
         if (! $user) {
             throw ValidationException::withMessages([
                 'email' => __('admin.validation.emailNotFound'),
+            ]);
+        }
+
+        // Reset expired lockout counter so user gets a fresh set of attempts
+        if ($user->locked_until && $user->locked_until->isPast()) {
+            $user->update([
+                'login_attempts' => 0,
+                'locked_until' => null,
             ]);
         }
 
@@ -66,9 +79,6 @@ class AdminAuthService
             ]);
         }
 
-        // Regenerate session first to prevent session/cookie synchronization issues
-        request()->session()->regenerate();
-
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([
@@ -76,8 +86,11 @@ class AdminAuthService
             ]);
         }
 
-        // Initialize admin activity session for auto-logout timer
-        session(['admin_last_activity' => time()]);
+        // Regenerate session after login to prevent session fixation
+        request()->session()->regenerate();
+
+        // Initialize admin activity session for auto-logout timer (matches AdminMiddleware)
+        session(['admin_last_activity_time' => time()]);
 
         // Reset login attempts
         $user->update([
@@ -140,7 +153,7 @@ class AdminAuthService
         }
 
         if (now()->timestamp >= $data['expires_at']) {
-            Cache::forget($cacheKey);
+            $this->forgetCacheKeys($cacheKey);
             throw ValidationException::withMessages([
                 'otp' => __('admin.validation.otpExpired'),
             ]);
@@ -160,7 +173,7 @@ class AdminAuthService
             ]);
         }
 
-        Cache::forget($cacheKey);
+        $this->forgetCacheKeys($cacheKey);
         session([
             'admin_reset_otp_verified' => true,
             'admin_reset_otp_verified_until' => now()->addMinutes(5)->timestamp,
@@ -222,7 +235,7 @@ class AdminAuthService
             'admin_reset_otp_verified',
             'admin_reset_otp_verified_until',
         ]);
-        Cache::forget($this->passwordResetOtpCacheKey($email));
+        $this->forgetCacheKeys($this->passwordResetOtpCacheKey($email));
     }
 
     private function passwordResetOtpCacheKey(string $email): string

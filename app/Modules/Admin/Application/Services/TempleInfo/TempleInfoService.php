@@ -1,17 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleInfo;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleInfo\TempleInfoDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-class TempleInfoService
+class TempleInfoService extends BaseService
 {
     private const STORAGE_PREFIX = 'storage/';
 
@@ -34,7 +37,7 @@ class TempleInfoService
      */
     public function create(TempleInfoDTO $dto): TempleInfoEntity
     {
-        return DB::transaction(function () use ($dto): TempleInfoEntity {
+        return $this->transaction(function () use ($dto): TempleInfoEntity {
             // Business Rule: Restrict creation if the system record has already been initialized
             if ($this->repository->hasRecord()) {
                 throw new BusinessException('Temple information record already exists. Use update instead.');
@@ -44,32 +47,32 @@ class TempleInfoService
                 slug: $dto->slug,
                 name: $dto->name,
                 address: $dto->address,
-                founding_year: $dto->founding_year,
+                foundingYear: $dto->foundingYear,
                 description: $dto->description,
                 history: $dto->history,
-                open_hours: $dto->open_hours,
-                close_hours: $dto->close_hours,
+                openHours: $dto->openHours,
+                closeHours: $dto->closeHours,
                 phone: $dto->phone,
                 email: $dto->email,
                 logo: $dto->logo,
                 slogan: $dto->slogan,
-                contact_person: $dto->contact_person,
-                facebook_url: $dto->facebook_url,
-                youtube_url: $dto->youtube_url,
-                tiktok_url: $dto->tiktok_url,
-                zalo_url: $dto->zalo_url,
-                map_embedded: $dto->map_embedded,
-                map_latitude: $dto->map_latitude,
-                map_longitude: $dto->map_longitude,
-                future_direction_title: $dto->future_direction_title,
-                orientation_content: $dto->orientation_content,
-                orientation_slogan: $dto->orientation_slogan,
-                bank_account_name: $dto->bank_account_name,
-                bank_account_number: $dto->bank_account_number,
-                bank_name: $dto->bank_name,
-                tax_code: $dto->tax_code,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
+                contactPerson: $dto->contactPerson,
+                facebookUrl: $dto->facebookUrl,
+                youtubeUrl: $dto->youtubeUrl,
+                tiktokUrl: $dto->tiktokUrl,
+                zaloUrl: $dto->zaloUrl,
+                mapEmbedded: $dto->mapEmbedded,
+                mapLatitude: $dto->mapLatitude,
+                mapLongitude: $dto->mapLongitude,
+                futureDirectionTitle: $dto->futureDirectionTitle,
+                orientationContent: $dto->orientationContent,
+                orientationSlogan: $dto->orientationSlogan,
+                bankAccountName: $dto->bankAccountName,
+                bankAccountNumber: $dto->bankAccountNumber,
+                bankName: $dto->bankName,
+                taxCode: $dto->taxCode,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy
             );
 
             return $this->repository->create($entity);
@@ -83,7 +86,7 @@ class TempleInfoService
      */
     public function update(TempleInfoDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->get();
 
             if (! $existingEntity) {
@@ -102,32 +105,32 @@ class TempleInfoService
                 slug: $dto->slug,
                 name: $dto->name,
                 address: $dto->address,
-                founding_year: $dto->founding_year,
+                foundingYear: $dto->foundingYear,
                 description: $dto->description,
                 history: $dto->history,
-                open_hours: $dto->open_hours,
-                close_hours: $dto->close_hours,
+                openHours: $dto->openHours,
+                closeHours: $dto->closeHours,
                 phone: $dto->phone,
                 email: $dto->email,
                 logo: $logoPath,
                 slogan: $dto->slogan,
-                contact_person: $dto->contact_person,
-                facebook_url: $dto->facebook_url,
-                youtube_url: $dto->youtube_url,
-                tiktok_url: $dto->tiktok_url,
-                zalo_url: $dto->zalo_url,
-                map_embedded: $dto->map_embedded,
-                map_latitude: $dto->map_latitude,
-                map_longitude: $dto->map_longitude,
-                future_direction_title: $dto->future_direction_title,
-                orientation_content: $dto->orientation_content,
-                orientation_slogan: $dto->orientation_slogan,
-                bank_account_name: $dto->bank_account_name,
-                bank_account_number: $dto->bank_account_number,
-                bank_name: $dto->bank_name,
-                tax_code: $dto->tax_code,
+                contactPerson: $dto->contactPerson,
+                facebookUrl: $dto->facebookUrl,
+                youtubeUrl: $dto->youtubeUrl,
+                tiktokUrl: $dto->tiktokUrl,
+                zaloUrl: $dto->zaloUrl,
+                mapEmbedded: $dto->mapEmbedded,
+                mapLatitude: $dto->mapLatitude,
+                mapLongitude: $dto->mapLongitude,
+                futureDirectionTitle: $dto->futureDirectionTitle,
+                orientationContent: $dto->orientationContent,
+                orientationSlogan: $dto->orientationSlogan,
+                bankAccountName: $dto->bankAccountName,
+                bankAccountNumber: $dto->bankAccountNumber,
+                bankName: $dto->bankName,
+                taxCode: $dto->taxCode,
                 version: $dto->version,
-                updated_by: $dto->updated_by
+                updatedBy: $dto->updatedBy
             );
 
             $updated = $this->repository->update($entity);
@@ -182,36 +185,36 @@ class TempleInfoService
         return $entity->getName() !== $dto->name
             || $entity->getSlug() !== $dto->slug
             || $entity->getAddress() !== $dto->address
-            || $entity->getFoundingYear() !== $dto->founding_year
+            || $entity->getFoundingYear() !== $dto->foundingYear
             || $entity->getDescription() !== $dto->description
             || $entity->getHistory() !== $dto->history
-            || $entity->getOpenHours() !== $dto->open_hours
-            || $entity->getCloseHours() !== $dto->close_hours
+            || $entity->getOpenHours() !== $dto->openHours
+            || $entity->getCloseHours() !== $dto->closeHours
             || $entity->getSlogan() !== $dto->slogan
-            || $entity->getMapEmbedded() !== $dto->map_embedded
-            || $entity->getMapLatitude() !== $dto->map_latitude
-            || $entity->getMapLongitude() !== $dto->map_longitude;
+            || $entity->getMapEmbedded() !== $dto->mapEmbedded
+            || $entity->getMapLatitude() !== $dto->mapLatitude
+            || $entity->getMapLongitude() !== $dto->mapLongitude;
     }
 
     private function hasContactAndSocialChanged(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
     {
         return $entity->getPhone() !== $dto->phone
             || $entity->getEmail() !== $dto->email
-            || $entity->getContactPerson() !== $dto->contact_person
-            || $entity->getFacebookUrl() !== $dto->facebook_url
-            || $entity->getYoutubeUrl() !== $dto->youtube_url
-            || $entity->getTikTokUrl() !== $dto->tiktok_url
-            || $entity->getZaloUrl() !== $dto->zalo_url;
+            || $entity->getContactPerson() !== $dto->contactPerson
+            || $entity->getFacebookUrl() !== $dto->facebookUrl
+            || $entity->getYoutubeUrl() !== $dto->youtubeUrl
+            || $entity->getTikTokUrl() !== $dto->tiktokUrl
+            || $entity->getZaloUrl() !== $dto->zaloUrl;
     }
 
     private function hasOrientationAndBankChanged(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
     {
-        return $entity->getFutureDirectionTitle() !== $dto->future_direction_title
-            || $entity->getOrientationContent() !== $dto->orientation_content
-            || $entity->getOrientationSlogan() !== $dto->orientation_slogan
-            || $entity->getBankAccountName() !== $dto->bank_account_name
-            || $entity->getBankAccountNumber() !== $dto->bank_account_number
-            || $entity->getBankName() !== $dto->bank_name
-            || $entity->getTaxCode() !== $dto->tax_code;
+        return $entity->getFutureDirectionTitle() !== $dto->futureDirectionTitle
+            || $entity->getOrientationContent() !== $dto->orientationContent
+            || $entity->getOrientationSlogan() !== $dto->orientationSlogan
+            || $entity->getBankAccountName() !== $dto->bankAccountName
+            || $entity->getBankAccountNumber() !== $dto->bankAccountNumber
+            || $entity->getBankName() !== $dto->bankName
+            || $entity->getTaxCode() !== $dto->taxCode;
     }
 }

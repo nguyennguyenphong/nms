@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\PermissionModel;
 
 use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
-use Illuminate\Support\Facades\DB;
 
-class PermissionModelService
+class PermissionModelService extends BaseService
 {
-    protected PermissionModelRepositoryInterface $repository;
+    public function __construct(
+        protected PermissionModelRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(PermissionModelRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return PermissionModelEntity[] */
+    /** @return array<int, PermissionModelEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class PermissionModelService
 
     public function create(PermissionModelEntity $entity): PermissionModelEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): PermissionModelEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): PermissionModelEntity
@@ -33,11 +32,11 @@ class PermissionModelService
 
     public function update(PermissionModelEntity $entity): PermissionModelEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): PermissionModelEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

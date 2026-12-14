@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 const sourceFiles = ['resources/js/**/*.{js,jsx,ts,tsx}'];
+const scriptFiles = ['scripts/**/*.{js,mjs,cjs}'];
 
 const hooksRules = reactHooks.configs.recommended.rules;
 
@@ -21,6 +22,18 @@ export default [
 
     js.configs.recommended,
 
+    // Node.js scripts
+    {
+        files: scriptFiles,
+
+        languageOptions: {
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
+
+    // Frontend
     {
         files: sourceFiles,
 

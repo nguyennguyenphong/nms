@@ -1,12 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ContentSetting;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use Illuminate\Support\Str;
 
-class ContentSettingService
+class ContentSettingService extends BaseService
 {
     public function __construct(
         protected ContentSettingRepositoryInterface $settingRepository
@@ -22,32 +25,34 @@ class ContentSettingService
 
     /**
      * Create a new content configuration.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function createSetting(array $data, string $contentType, int $contentId, int $id): ContentSettingEntity
     {
         $id = (string) Str::uuid7();
 
         $settingEntity = ContentSettingEntity::create(
-            content_type: $contentType,
-            content_id: $contentId,
+            contentType: $contentType,
+            contentId: $contentId,
             status: $data['status'] ?? 0,
-            sort_order: $data['sort_order'] ?? 1,
-            is_public: $data['is_public'] ?? false,
-            is_featured: $data['is_featured'] ?? false,
-            is_breaking: $data['is_breaking'] ?? false,
-            is_repeated: $data['is_repeated'] ?? false,
-            allow_comment: $data['allow_comment'] ?? true,
-            allow_share: $data['allow_share'] ?? true,
-            allow_download: $data['allow_download'] ?? false,
-            allow_print: $data['allow_print'] ?? false,
-            notification_method: $data['notification_method'] ?? 'none',
+            sortOrder: $data['sort_order'] ?? 1,
+            isPublic: $data['is_public'] ?? false,
+            isFeatured: $data['is_featured'] ?? false,
+            isBreaking: $data['is_breaking'] ?? false,
+            isRepeated: $data['is_repeated'] ?? false,
+            allowComment: $data['allow_comment'] ?? true,
+            allowShare: $data['allow_share'] ?? true,
+            allowDownload: $data['allow_download'] ?? false,
+            allowPrint: $data['allow_print'] ?? false,
+            notificationMethod: $data['notification_method'] ?? 'none',
             slug: $data['slug'],
-            meta_title: $data['meta_title'] ?? null,
-            meta_description: $data['meta_description'] ?? null,
-            meta_keywords: $data['meta_keywords'] ?? null,
-            canonical_url: $data['canonical_url'] ?? null,
-            created_by: $data['created_by'],
-            updated_by: $data['updated_by']
+            metaTitle: $data['meta_title'] ?? null,
+            metaDescription: $data['meta_description'] ?? null,
+            metaKeywords: $data['meta_keywords'] ?? null,
+            canonicalUrl: $data['canonical_url'] ?? null,
+            createdBy: $data['created_by'],
+            updatedBy: $data['updated_by']
         );
 
         return $this->settingRepository->create($settingEntity);
@@ -55,30 +60,32 @@ class ContentSettingService
 
     /**
      * Update a new content configuration.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function updateSetting(ContentSettingEntity $existingSetting, array $data): ContentSettingEntity
     {
         $updatedSettingEntity = ContentSettingEntity::update(
             id: $existingSetting->getId(),
-            content_type: $existingSetting->getContentType(),
-            content_id: $existingSetting->getContentId(),
+            contentType: $existingSetting->getContentType(),
+            contentId: $existingSetting->getContentId(),
             status: $data['status'] ?? 0,
-            sort_order: $data['sort_order'] ?? 1,
-            is_public: $data['is_public'] ?? 0,
-            is_featured: $data['is_featured'] ?? 0,
-            is_breaking: $data['is_breaking'] ?? 0,
-            is_repeated: $data['is_repeated'] ?? 0,
-            allow_comment: $data['allow_comment'] ?? 1,
-            allow_share: $data['allow_share'] ?? 1,
-            allow_download: $data['allow_download'] ?? 0,
-            allow_print: $data['allow_print'] ?? 0,
-            notification_method: $data['notification_method'] ?? 'none',
+            sortOrder: $data['sort_order'] ?? 1,
+            isPublic: $data['is_public'] ?? 0,
+            isFeatured: $data['is_featured'] ?? 0,
+            isBreaking: $data['is_breaking'] ?? 0,
+            isRepeated: $data['is_repeated'] ?? 0,
+            allowComment: $data['allow_comment'] ?? 1,
+            allowShare: $data['allow_share'] ?? 1,
+            allowDownload: $data['allow_download'] ?? 0,
+            allowPrint: $data['allow_print'] ?? 0,
+            notificationMethod: $data['notification_method'] ?? 'none',
             slug: $data['slug'],
-            meta_title: $data['meta_title'] ?? null,
-            meta_description: $data['meta_description'] ?? null,
-            meta_keywords: $data['meta_keywords'] ?? null,
-            canonical_url: $data['canonical_url'] ?? null,
-            updated_by: $data['updated_by']
+            metaTitle: $data['meta_title'] ?? null,
+            metaDescription: $data['meta_description'] ?? null,
+            metaKeywords: $data['meta_keywords'] ?? null,
+            canonicalUrl: $data['canonical_url'] ?? null,
+            updatedBy: $data['updated_by']
         );
 
         return $this->settingRepository->update($updatedSettingEntity);
@@ -86,6 +93,8 @@ class ContentSettingService
 
     /**
      * Check for changes to configuration data (Dirty Check).
+     *
+     * @param  array<string, mixed>  $data
      */
     public function hasChanges(ContentSettingEntity $setting, array $data): bool
     {

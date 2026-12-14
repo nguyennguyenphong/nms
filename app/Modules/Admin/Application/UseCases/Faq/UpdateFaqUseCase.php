@@ -1,31 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Faq;
 
 use App\Modules\Admin\Application\Services\Faq\FaqService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
-use Illuminate\Support\Facades\Auth;
 
-class UpdateFaqUseCase
+class UpdateFaqUseCase extends BaseUseCase
 {
-    protected FaqService $service;
+    public function __construct(protected FaqService $service) {}
 
-    public function __construct(FaqService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): FaqEntity
     {
         $existing = $this->service->findById($id);
         $entity = FaqEntity::update(
             id: $existing->getId(),
-            category: isset($data['category']) ? $data['category'] : $existing->getCategory(),
-            question: isset($data['question']) ? $data['question'] : $existing->getQuestion(),
-            answer: isset($data['answer']) ? $data['answer'] : $existing->getAnswer(),
-            is_active: isset($data['is_active']) ? $data['is_active'] : $existing->getIsActive(),
-            display_order: isset($data['display_order']) ? $data['display_order'] : $existing->getDisplayOrder(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            category: isset($data['category']) ? (string) $data['category'] : $existing->getCategory(),
+            question: isset($data['question']) ? (string) $data['question'] : $existing->getQuestion(),
+            answer: isset($data['answer']) ? (string) $data['answer'] : $existing->getAnswer(),
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive(),
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : $existing->getDisplayOrder(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

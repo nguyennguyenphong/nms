@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Modules\User\Presentation\Http\Controllers\Website\EmailSubscriber;
+
+use App\Models\EmailSubscriber;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+
+class SubscriptionController extends Controller
+{
+    /**
+     * Handle AJAX email registrations for newsletters/updates.
+     */
+    public function subscribe(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|max:255',
+            'name' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:20',
+        ], [
+            'email.required' => 'Vui lòng nhập địa chỉ email.',
+            'email.email' => 'Địa chỉ email không đúng định dạng.',
+            'email.max' => 'Địa chỉ email quá dài.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->input('email')));
+
+        // Check if subscriber already exists
+        $subscriber = EmailSubscriber::where('email', $email)->first();
+
+        if ($subscriber) {
+            if ($subscriber->status === 'unsubscribed') {
+                $subscriber->status = 'active';
+                $subscriber->unsubscribed_at = null;
+                $subscriber->subscribed_at = now();
+                $subscriber->save();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Đăng ký nhận tin lại thành công!',
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Email này đã đăng ký nhận tin từ trước.',
+            ], 409);
+        }
+
+        // Create new subscriber
+        EmailSubscriber::create([
+            'id' => (string) Str::uuid(),
+            'email' => $email,
+            'name' => $request->input('name') ?? explode('@', $email)[0],
+            'phone' => $request->input('phone'),
+            'subscription_type' => 'Tất cả',
+            'frequency' => 'Mặc định',
+            'status' => 'active',
+            'subscribed_at' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đăng ký nhận tin thành công! Cảm ơn bạn đã quan tâm.',
+        ]);
+    }
+}

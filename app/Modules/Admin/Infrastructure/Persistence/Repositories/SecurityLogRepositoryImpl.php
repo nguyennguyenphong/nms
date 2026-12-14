@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\SecurityLog as SecurityLogModel;
 use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
+class SecurityLogRepositoryImpl extends BaseRepository implements SecurityLogRepositoryInterface
 {
-    protected SecurityLogModel $model;
+    public function __construct(
+        protected SecurityLogModel $model
+    ) {}
 
-    public function __construct(SecurityLogModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return SecurityLogEntity[] */
+    /**
+     * @return array<int, SecurityLogEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, SecurityLogModel> $models */
@@ -28,8 +28,7 @@ class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (SecurityLogModel $model): SecurityLogEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (SecurityLogModel $model): SecurityLogEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -139,20 +138,20 @@ class SecurityLogRepositoryImpl implements SecurityLogRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(SecurityLogModel $m): SecurityLogEntity
+    private function mapToEntity(SecurityLogModel $model): SecurityLogEntity
     {
         return new SecurityLogEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            event_type: $m->event_type,
-            description: $m->description,
-            location: $m->location,
-            ip_address: $m->ip_address,
-            user_agent: $m->user_agent,
-            device: $m->device,
-            status: $m->status,
-            severity: $m->severity,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            userId: $model->user_id,
+            eventType: $model->event_type,
+            description: $model->description,
+            location: $model->location,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
+            device: $model->device,
+            status: $model->status,
+            severity: $model->severity,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

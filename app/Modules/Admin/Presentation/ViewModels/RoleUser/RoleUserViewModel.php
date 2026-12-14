@@ -1,45 +1,74 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\RoleUser;
 
-class RoleUserViewModel
+use App\Modules\Admin\Domain\Entities\RoleUser as RoleUserEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class RoleUserViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $user_id,
-        public readonly int $role_id,
-        public readonly string $assigned_at,
-        public readonly ?int $assigned_by,
-        public readonly ?string $revoked_at,
-        public readonly ?int $revoked_by,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly int $userId,
+        public readonly int $roleId,
+        public readonly string $assignedAt,
+        public readonly ?int $assignedBy,
+        public readonly ?string $revokedAt,
+        public readonly ?int $revokedBy,
+        public readonly bool $isActive,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(RoleUserEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            user_id: $entity->getUserId(),
-            role_id: $entity->getRoleId(),
-            assigned_at: $entity->getAssignedAt()?->toDateTimeString(),
-            assigned_by: $entity->getAssignedBy(),
-            revoked_at: $entity->getRevokedAt()?->toDateTimeString(),
-            revoked_by: $entity->getRevokedBy(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            userId: $entity->getUserId(),
+            roleId: $entity->getRoleId(),
+            assignedAt: $entity->getAssignedAt()->toDateTimeString(),
+            assignedBy: $entity->getAssignedBy(),
+            revokedAt: $entity->getRevokedAt()?->toDateTimeString(),
+            revokedBy: $entity->getRevokedBy(),
+            isActive: $entity->getIsActive(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'user_id' => $this->userId,
+            'role_id' => $this->roleId,
+            'assigned_at' => self::formatNullableDatetime($this->assignedAt),
+            'assigned_by' => $this->assignedBy,
+            'revoked_at' => self::formatNullableDatetime($this->revokedAt),
+            'revoked_by' => $this->revokedBy,
+            'is_active' => $this->isActive,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

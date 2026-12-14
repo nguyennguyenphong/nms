@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\UserSession as UserSessionModel;
 use App\Modules\Admin\Application\Contracts\Repositories\UserSessionRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
+class UserSessionRepositoryImpl extends BaseRepository implements UserSessionRepositoryInterface
 {
     protected UserSessionModel $model;
 
@@ -17,13 +18,15 @@ class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return UserSessionEntity[] */
+    /**
+     * @return array<int, UserSessionEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (UserSessionModel $m) => $this->mapToEntity($m))
+            ->map(fn (UserSessionModel $model): UserSessionEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -82,19 +85,19 @@ class UserSessionRepositoryImpl implements UserSessionRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(UserSessionModel $m): UserSessionEntity
+    private function mapToEntity(UserSessionModel $model): UserSessionEntity
     {
         return new UserSessionEntity(
-            id: $m->id,
-            user_id: $m->user_id,
-            ip_address: $m->ip_address,
-            user_agent: $m->user_agent,
-            payload: $m->payload,
-            last_activity: (int) $m->last_activity,
-            device: $m->device,
-            expires_at: $m->expires_at ? Carbon::parse($m->expires_at) : null,
-            revoked_at: $m->revoked_at ? Carbon::parse($m->revoked_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            userId: $model->user_id,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
+            payload: $model->payload,
+            lastActivity: (int) $model->last_activity,
+            device: $model->device,
+            expiresAt: $this->parseCarbon($model->expires_at),
+            revokedAt: $this->parseCarbon($model->revoked_at),
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

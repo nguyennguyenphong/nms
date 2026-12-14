@@ -1,18 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Bookmark;
 
 use App\Modules\Admin\Application\Services\Bookmark\BookmarkService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 
-class GetBookmarkDetailUseCase
+class GetBookmarkDetailUseCase extends BaseUseCase
 {
-    protected BookmarkService $service;
-
-    public function __construct(BookmarkService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected BookmarkService $service) {}
 
     public function execute(int $id): BookmarkEntity
     {

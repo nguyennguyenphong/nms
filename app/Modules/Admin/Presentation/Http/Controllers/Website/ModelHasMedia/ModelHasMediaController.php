@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ModelHasMedia;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\CreateModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\DeleteModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\GetAllModelHasMediaUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\ModelHasMedia\GetModelHasMediaDetailU
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\UpdateModelHasMediaUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ModelHasMedia\ModelHasMediaRequest;
 use App\Modules\Admin\Presentation\ViewModels\ModelHasMedia\ModelHasMediaViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Model Has Media relationships.
+ */
 class ModelHasMediaController extends Controller
 {
-    protected CreateModelHasMediaUseCase $createUseCase;
-
-    protected GetAllModelHasMediaUseCase $getAllUseCase;
-
-    protected GetModelHasMediaDetailUseCase $getDetailUseCase;
-
-    protected UpdateModelHasMediaUseCase $updateUseCase;
-
-    protected DeleteModelHasMediaUseCase $deleteUseCase;
-
     public function __construct(
-        CreateModelHasMediaUseCase $createUseCase,
-        GetAllModelHasMediaUseCase $getAllUseCase,
-        GetModelHasMediaDetailUseCase $getDetailUseCase,
-        UpdateModelHasMediaUseCase $updateUseCase,
-        DeleteModelHasMediaUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateModelHasMediaUseCase $createUseCase,
+        protected readonly GetAllModelHasMediaUseCase $getAllUseCase,
+        protected readonly GetModelHasMediaDetailUseCase $getDetailUseCase,
+        protected readonly UpdateModelHasMediaUseCase $updateUseCase,
+        protected readonly DeleteModelHasMediaUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => ModelHasMediaViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => ModelHasMediaViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.model-has-media.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class ModelHasMediaController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = ModelHasMediaViewModel::fromEntity($entity);

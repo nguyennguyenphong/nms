@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\EventRegistration as EventRegistrationModel;
 use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInterface
+class EventRegistrationRepositoryImpl extends BaseRepository implements EventRegistrationRepositoryInterface
 {
     protected EventRegistrationModel $model;
 
@@ -18,7 +19,9 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
         $this->model = $model;
     }
 
-    /** @return EventRegistrationEntity[] */
+    /**
+     * @return array<int, EventRegistrationEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, EventRegistrationModel> $models */
@@ -27,8 +30,7 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
             ->get();
 
         return $models
-            ->map(fn (EventRegistrationModel $model): EventRegistrationEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (EventRegistrationModel $model): EventRegistrationEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -101,29 +103,29 @@ class EventRegistrationRepositoryImpl implements EventRegistrationRepositoryInte
         return true;
     }
 
-    private function mapToEntity(EventRegistrationModel $m): EventRegistrationEntity
+    private function mapToEntity(EventRegistrationModel $model): EventRegistrationEntity
     {
         return new EventRegistrationEntity(
-            id: $m->id,
-            registrable_type: $m->registrable_type,
-            registrable_id: $m->registrable_id,
-            buddhist_id: $m->buddhist_id,
-            full_name: $m->full_name,
-            phone: $m->phone,
-            email: $m->email,
-            number_of_guests: $m->number_of_guests,
-            special_request: $m->special_request,
-            status: $m->status,
-            approved_by: $m->approved_by,
-            approved_at: $m->approved_at ? Carbon::parse($m->approved_at) : null,
-            checked_in_at: $m->checked_in_at ? Carbon::parse($m->checked_in_at) : null,
-            payment_required: $m->payment_required,
-            donation_id: $m->donation_id,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            registrableType: $model->registrable_type,
+            registrableId: $model->registrable_id,
+            buddhistId: $model->buddhist_id,
+            fullName: $model->full_name,
+            phone: $model->phone,
+            email: $model->email,
+            numberOfGuests: $model->number_of_guests,
+            specialRequest: $model->special_request,
+            status: $model->status,
+            approvedBy: $model->approved_by,
+            approvedAt: $this->parseCarbon($model->approved_at),
+            checkedInAt: $this->parseCarbon($model->checked_in_at),
+            paymentRequired: $model->payment_required,
+            donationId: $model->donation_id,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentRevision;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentRevision\CreateContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\DeleteContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\GetAllContentRevisionUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\ContentRevision\GetContentRevisionDet
 use App\Modules\Admin\Application\UseCases\ContentRevision\UpdateContentRevisionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ContentRevision\ContentRevisionRequest;
 use App\Modules\Admin\Presentation\ViewModels\ContentRevision\ContentRevisionViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Content Revisions.
+ */
 class ContentRevisionController extends Controller
 {
-    protected CreateContentRevisionUseCase $createUseCase;
-
-    protected GetAllContentRevisionUseCase $getAllUseCase;
-
-    protected GetContentRevisionDetailUseCase $getDetailUseCase;
-
-    protected UpdateContentRevisionUseCase $updateUseCase;
-
-    protected DeleteContentRevisionUseCase $deleteUseCase;
-
     public function __construct(
-        CreateContentRevisionUseCase $createUseCase,
-        GetAllContentRevisionUseCase $getAllUseCase,
-        GetContentRevisionDetailUseCase $getDetailUseCase,
-        UpdateContentRevisionUseCase $updateUseCase,
-        DeleteContentRevisionUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateContentRevisionUseCase $createUseCase,
+        protected readonly GetAllContentRevisionUseCase $getAllUseCase,
+        protected readonly GetContentRevisionDetailUseCase $getDetailUseCase,
+        protected readonly UpdateContentRevisionUseCase $updateUseCase,
+        protected readonly DeleteContentRevisionUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => ContentRevisionViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => ContentRevisionViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.content-revision.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class ContentRevisionController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = ContentRevisionViewModel::fromEntity($entity);

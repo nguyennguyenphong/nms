@@ -1,43 +1,71 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleAchievement;
 
-class TempleAchievementViewModel
+use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class TempleAchievementViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $achievement_name,
-        public readonly ?string $achievement_image,
-        public readonly ?string $achievement_icon,
-        public readonly ?string $achievement_icon_color,
-        public readonly bool $is_active,
-        public readonly int $display_order,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly string $achievementName,
+        public readonly ?string $achievementImage,
+        public readonly ?string $achievementIcon,
+        public readonly ?string $achievementIconColor,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleAchievementEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            achievement_name: $entity->getAchievementName(),
-            achievement_image: $entity->getAchievementImage(),
-            achievement_icon: $entity->getAchievementIcon(),
-            achievement_icon_color: $entity->getAchievementIconColor(),
-            is_active: $entity->getIsActive(),
-            display_order: $entity->getDisplayOrder(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            achievementName: $entity->getAchievementName(),
+            achievementImage: $entity->getAchievementImage(),
+            achievementIcon: $entity->getAchievementIcon(),
+            achievementIconColor: $entity->getAchievementIconColor(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'achievement_name' => $this->achievementName,
+            'achievement_image' => $this->achievementImage,
+            'achievement_icon' => $this->achievementIcon,
+            'achievement_icon_color' => $this->achievementIconColor,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

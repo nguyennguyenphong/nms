@@ -1,28 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PermissionRole;
 
 use App\Modules\Admin\Application\Services\PermissionRole\PermissionRoleService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PermissionRole as PermissionRoleEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreatePermissionRoleUseCase
+class CreatePermissionRoleUseCase extends BaseUseCase
 {
-    protected PermissionRoleService $service;
+    public function __construct(
+        protected PermissionRoleService $service
+    ) {}
 
-    public function __construct(PermissionRoleService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): PermissionRoleEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = PermissionRoleEntity::create(
-            role_id: isset($data['role_id']) ? $data['role_id'] : null,
-            permission_id: isset($data['permission_id']) ? $data['permission_id'] : null,
-            is_active: isset($data['is_active']) ? $data['is_active'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            roleId: isset($data['role_id']) ? (int) $data['role_id'] : null,
+            permissionId: isset($data['permission_id']) ? (int) $data['permission_id'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

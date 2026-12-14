@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ModelHasMedia;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ModelHasMediaRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
-use Illuminate\Support\Facades\DB;
 
-class ModelHasMediaService
+class ModelHasMediaService extends BaseService
 {
-    protected ModelHasMediaRepositoryInterface $repository;
+    public function __construct(
+        protected ModelHasMediaRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(ModelHasMediaRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return ModelHasMediaEntity[] */
+    /** @return array<int, ModelHasMediaEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class ModelHasMediaService
 
     public function create(ModelHasMediaEntity $entity): ModelHasMediaEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): ModelHasMediaEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): ModelHasMediaEntity
@@ -33,11 +32,11 @@ class ModelHasMediaService
 
     public function update(ModelHasMediaEntity $entity): ModelHasMediaEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): ModelHasMediaEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

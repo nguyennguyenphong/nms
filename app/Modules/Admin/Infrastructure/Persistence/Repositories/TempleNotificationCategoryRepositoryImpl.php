@@ -8,14 +8,15 @@ use App\Models\TempleNotificationCampaign;
 use App\Models\TempleNotificationCategory as TempleNotificationCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCategoryRepositoryInterface
+class TempleNotificationCategoryRepositoryImpl extends BaseRepository implements TempleNotificationCategoryRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
     protected TempleNotificationCategoryQueryHelper $queryHelper;
 
     public function __construct(
@@ -43,7 +44,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             ->get();
 
         return $models
-            ->map(fn (TempleNotificationCategoryModel $m): TempleNotificationCategoryEntity => $this->mapToEntity($m))
+            ->map(fn (TempleNotificationCategoryModel $model): TempleNotificationCategoryEntity => $this->mapToEntity($model))
             ->values()
             ->all();
     }
@@ -106,11 +107,7 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'parent_id' => $entity->getParentId(),
@@ -149,11 +146,11 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
         $this->queryHelper->applyFilters($query, $filters);
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
-        $page = (int) ($filters['page'] ?? 1);
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
-        return $query->paginate($perPage, ['*'], 'page', $page > 0 ? $page : 1)
-            ->through(fn (TempleNotificationCategoryModel $m): TempleNotificationCategoryEntity => $this->mapToEntity($m));
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (TempleNotificationCategoryModel $model): TempleNotificationCategoryEntity => $this->mapToEntity($model));
     }
 
     public function findByDisplayOrder(int $displayOrder): ?TempleNotificationCategoryEntity
@@ -245,58 +242,30 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             ->all();
     }
 
-    public function getMaxDisplayOrder(): int
+    protected function mapToEntity(TempleNotificationCategoryModel $model): TempleNotificationCategoryEntity
     {
-        return (int) ($this->model->newQuery()->max('display_order') ?? 0);
-    }
-
-    /**
-     * @return array{total: int, active: int, hidden: int, deleted: int}
-     */
-    public function getStats(): array
-    {
-        $row = $this->model->newQuery()
-            ->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total_count,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active_count,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden_count,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted_count
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row->total_count ?? 0),
-            'active' => (int) ($row->active_count ?? 0),
-            'hidden' => (int) ($row->hidden_count ?? 0),
-            'deleted' => (int) ($row->deleted_count ?? 0),
-        ];
-    }
-
-    protected function mapToEntity(TempleNotificationCategoryModel $m): TempleNotificationCategoryEntity
-    {
-        $depthLevel = $m->parent_id === null
+        $depthLevel = $model->parent_id === null
             ? 1
-            : ($m->parent?->parent_id === null ? 2 : 3);
+            : ($model->parent?->parent_id === null ? 2 : 3);
 
-        return TempleNotificationCategoryEntity::fromPersistence(
-            id: (int) $m->id,
-            parent_id: $m->parent_id !== null ? (int) $m->parent_id : null,
-            notification_category_name: (string) $m->notification_category_name,
-            slug: (string) $m->slug,
-            description: $m->description !== null ? (string) $m->description : null,
-            display_order: (int) $m->display_order,
-            version: (int) ($m->version ?? 1),
-            is_active: (bool) $m->is_active,
-            depth_level: $depthLevel,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_by: $m->created_by !== null ? (int) $m->created_by : null,
-            updated_by: $m->updated_by !== null ? (int) $m->updated_by : null,
-            created_name: $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : null),
-            updated_name: $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : null),
-            parent_name: $m->parent?->notification_category_name ?? null,
-        );
+        return TempleNotificationCategoryEntity::reconstitute([
+            'id' => (int) $model->id,
+            'parent_id' => $this->parseNullableInt($model->parent_id),
+            'notification_category_name' => (string) $model->notification_category_name,
+            'slug' => (string) $model->slug,
+            'description' => $model->description !== null ? (string) $model->description : null,
+            'display_order' => (int) $model->display_order,
+            'version' => (int) ($model->version ?? 1),
+            'is_active' => (bool) $model->is_active,
+            'depth_level' => $depthLevel,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'deleted_at' => $model->deleted_at,
+            'created_by' => $this->parseNullableInt($model->created_by),
+            'updated_by' => $this->parseNullableInt($model->updated_by),
+            'created_name' => $model->creator?->username ?? ($model->creator?->id ? (string) $model->creator->id : null),
+            'updated_name' => $model->updater?->username ?? ($model->updater?->id ? (string) $model->updater->id : null),
+            'parent_name' => $model->parent?->notification_category_name ?? null,
+        ]);
     }
 }

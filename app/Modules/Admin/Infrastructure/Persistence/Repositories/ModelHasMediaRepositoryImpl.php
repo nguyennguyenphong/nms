@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleModelHasMedia as TempleModelHasMediaModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ModelHasMediaRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
+class ModelHasMediaRepositoryImpl extends BaseRepository implements ModelHasMediaRepositoryInterface
 {
     protected TempleModelHasMediaModel $model;
 
@@ -18,7 +19,9 @@ class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return ModelHasMediaEntity[] */
+    /**
+     * @return array<int, ModelHasMediaEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleModelHasMediaModel> $models */
@@ -86,20 +89,20 @@ class ModelHasMediaRepositoryImpl implements ModelHasMediaRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleModelHasMediaModel $m): ModelHasMediaEntity
+    private function mapToEntity(TempleModelHasMediaModel $model): ModelHasMediaEntity
     {
         return new ModelHasMediaEntity(
-            id: $m->id,
-            media_id: $m->media_id,
-            model_type: $m->model_type,
-            model_id: $m->model_id,
-            collection_name: $m->collection_name,
-            name: $m->name,
-            order_column: $m->order_column,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            mediaId: $model->media_id,
+            modelType: $model->model_type,
+            modelId: $model->model_id,
+            collectionName: $model->collection_name,
+            name: $model->name,
+            orderColumn: $model->order_column,
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

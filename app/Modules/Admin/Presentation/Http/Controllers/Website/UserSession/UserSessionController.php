@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\UserSession;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\UserSession\CreateUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\DeleteUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\GetAllUserSessionUseCase;
@@ -10,38 +11,24 @@ use App\Modules\Admin\Application\UseCases\UserSession\GetUserSessionDetailUseCa
 use App\Modules\Admin\Application\UseCases\UserSession\UpdateUserSessionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\UserSession\UserSessionRequest;
 use App\Modules\Admin\Presentation\ViewModels\UserSession\UserSessionViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class UserSessionController extends Controller
 {
-    protected CreateUserSessionUseCase $createUseCase;
-
-    protected GetAllUserSessionUseCase $getAllUseCase;
-
-    protected GetUserSessionDetailUseCase $getDetailUseCase;
-
-    protected UpdateUserSessionUseCase $updateUseCase;
-
-    protected DeleteUserSessionUseCase $deleteUseCase;
-
     public function __construct(
-        CreateUserSessionUseCase $createUseCase,
-        GetAllUserSessionUseCase $getAllUseCase,
-        GetUserSessionDetailUseCase $getDetailUseCase,
-        UpdateUserSessionUseCase $updateUseCase,
-        DeleteUserSessionUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateUserSessionUseCase $createUseCase,
+        protected readonly GetAllUserSessionUseCase $getAllUseCase,
+        protected readonly GetUserSessionDetailUseCase $getDetailUseCase,
+        protected readonly UpdateUserSessionUseCase $updateUseCase,
+        protected readonly DeleteUserSessionUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => UserSessionViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => UserSessionViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.user-session.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class UserSessionController extends Controller
         ]);
     }
 
-    public function show(string $id)
+    public function show(string $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = UserSessionViewModel::fromEntity($entity);

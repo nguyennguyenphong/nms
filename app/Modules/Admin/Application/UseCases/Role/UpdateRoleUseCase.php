@@ -1,30 +1,30 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Role;
 
 use App\Modules\Admin\Application\Services\Role\RoleService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
-use Illuminate\Support\Facades\Auth;
 
-class UpdateRoleUseCase
+class UpdateRoleUseCase extends BaseUseCase
 {
-    protected RoleService $service;
+    public function __construct(protected RoleService $service) {}
 
-    public function __construct(RoleService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): RoleEntity
     {
         $existing = $this->service->findById($id);
         $entity = RoleEntity::update(
             id: $existing->getId(),
-            role_name: isset($data['role_name']) ? $data['role_name'] : $existing->getRoleName(),
-            description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
-            is_system: isset($data['is_system']) ? $data['is_system'] : $existing->getIsSystem(),
-            is_active: isset($data['is_active']) ? $data['is_active'] : $existing->getIsActive(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            roleName: isset($data['role_name']) ? (string) $data['role_name'] : $existing->getRoleName(),
+            description: isset($data['description']) ? (string) $data['description'] : $existing->getDescription(),
+            isSystem: isset($data['is_system']) ? (bool) $data['is_system'] : $existing->getIsSystem(),
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

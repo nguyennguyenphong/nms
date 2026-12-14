@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Faq;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Faq\CreateFaqUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\DeleteFaqUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\GetAllFaqUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\Faq\GetFaqDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Faq\UpdateFaqUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Faq\FaqRequest;
 use App\Modules\Admin\Presentation\ViewModels\Faq\FaqViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing FAQs.
+ */
 class FaqController extends Controller
 {
-    protected CreateFaqUseCase $createUseCase;
-
-    protected GetAllFaqUseCase $getAllUseCase;
-
-    protected GetFaqDetailUseCase $getDetailUseCase;
-
-    protected UpdateFaqUseCase $updateUseCase;
-
-    protected DeleteFaqUseCase $deleteUseCase;
-
     public function __construct(
-        CreateFaqUseCase $createUseCase,
-        GetAllFaqUseCase $getAllUseCase,
-        GetFaqDetailUseCase $getDetailUseCase,
-        UpdateFaqUseCase $updateUseCase,
-        DeleteFaqUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateFaqUseCase $createUseCase,
+        protected readonly GetAllFaqUseCase $getAllUseCase,
+        protected readonly GetFaqDetailUseCase $getDetailUseCase,
+        protected readonly UpdateFaqUseCase $updateUseCase,
+        protected readonly DeleteFaqUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => FaqViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => FaqViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.faq.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class FaqController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = FaqViewModel::fromEntity($entity);

@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\EmailSubscriber as EmailSubscriberModel;
 use App\Modules\Admin\Application\Contracts\Repositories\EmailSubscriberRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterface
+class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubscriberRepositoryInterface
 {
     protected EmailSubscriberModel $model;
 
@@ -19,7 +20,9 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         $this->model = $model;
     }
 
-    /** @return EmailSubscriberEntity[] */
+    /**
+     * @return array<int, EmailSubscriberEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, EmailSubscriberModel> $models */
@@ -28,8 +31,7 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (EmailSubscriberModel $model): EmailSubscriberEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (EmailSubscriberModel $model): EmailSubscriberEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -97,41 +99,45 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         return true;
     }
 
-    private function mapToEntity(EmailSubscriberModel $m): EmailSubscriberEntity
+    private function mapToEntity(EmailSubscriberModel $model): EmailSubscriberEntity
     {
         return new EmailSubscriberEntity(
-            id: $m->id,
-            email: $m->email,
-            name: $m->name,
-            phone: $m->phone,
-            buddhist_id: $m->buddhist_id,
-            user_id: $m->user_id,
-            subscription_type: $m->subscription_type,
-            frequency: $m->frequency,
-            status: $m->status,
-            verification_token: $m->verification_token,
-            verified_at: $m->verified_at ? Carbon::parse($m->verified_at) : null,
-            last_sent_at: $m->last_sent_at ? Carbon::parse($m->last_sent_at) : null,
-            subscribed_at: $m->subscribed_at ? Carbon::parse($m->subscribed_at) : null,
-            unsubscribed_at: $m->unsubscribed_at ? Carbon::parse($m->unsubscribed_at) : null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? null,
-            updated_name: $m->updater?->username ?? null
+            id: $model->id,
+            email: $model->email,
+            name: $model->name,
+            phone: $model->phone,
+            buddhistId: $model->buddhist_id,
+            userId: $model->user_id,
+            subscriptionType: $model->subscription_type,
+            frequency: $model->frequency,
+            status: $model->status,
+            verificationToken: $model->verification_token,
+            verifiedAt: $this->parseCarbon($model->verified_at),
+            lastSentAt: $this->parseCarbon($model->last_sent_at),
+            subscribedAt: $this->parseCarbon($model->subscribed_at),
+            unsubscribedAt: $this->parseCarbon($model->unsubscribed_at),
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->username ?? null,
+            updatedName: $model->updater?->username ?? null
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, EmailSubscriberEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where(function ($idQuery) use ($search): void {
                     $searchId = trim((string) $search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
@@ -151,7 +157,7 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'email', 'name', 'phone', 'subscription_type', 'frequency', 'status', 'created_at', 'updated_at',
+            'id', 'email', 'name', 'phone', 'subscription_type', 'frequency', 'status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -159,12 +165,15 @@ class EmailSubscriberRepositoryImpl implements EmailSubscriberRepositoryInterfac
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (EmailSubscriberModel $m) => $this->mapToEntity($m));
+            ->through(fn (EmailSubscriberModel $model): EmailSubscriberEntity => $this->mapToEntity($model));
     }
 
+    /**
+     * @return array{active: int, unsubscribed: int, pending: int, total: int}
+     */
     public function getCounts(): array
     {
         $active = $this->model->query()->whereIn('status', ['active', 'verified'])->count();

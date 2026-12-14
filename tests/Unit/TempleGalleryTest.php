@@ -24,16 +24,16 @@ test('create temple gallery dto instantiates and formats correctly', function ()
     $dto = TempleGalleryDTO::forCreate($data, 42);
 
     expect($dto->id)->toBeNull();
-    expect($dto->gallery_category_id)->toBe(1);
+    expect($dto->galleryCategoryId)->toBe(1);
     expect($dto->title)->toBe('Lễ Phật Đản 2026');
     expect($dto->slug)->toBe('le-phat-dan-2026');
     expect($dto->status)->toBe('published');
-    expect($dto->is_featured)->toBeTrue();
-    expect($dto->display_order)->toBe(1);
+    expect($dto->isFeatured)->toBeTrue();
+    expect($dto->displayOrder)->toBe(1);
     expect($dto->location)->toBe('Chánh điện');
     expect($dto->photographer)->toBe('Ban truyền thông');
-    expect($dto->created_by)->toBe(42);
-    expect($dto->updated_by)->toBe(42);
+    expect($dto->createdBy)->toBe(42);
+    expect($dto->updatedBy)->toBe(42);
 });
 
 test('update temple gallery dto parses flags and version correctly', function () {
@@ -54,39 +54,39 @@ test('update temple gallery dto parses flags and version correctly', function ()
     $dto = TempleGalleryDTO::forUpdate(2, $data, 55);
 
     expect($dto->id)->toBe(2);
-    expect($dto->gallery_category_id)->toBe(2);
+    expect($dto->galleryCategoryId)->toBe(2);
     expect($dto->title)->toBe('Đại Lễ Vu Lan');
     expect($dto->status)->toBe('draft');
-    expect($dto->is_featured)->toBeFalse();
-    expect($dto->display_order)->toBe(5);
+    expect($dto->isFeatured)->toBeFalse();
+    expect($dto->displayOrder)->toBe(5);
     expect($dto->version)->toBe(3);
-    expect($dto->remove_thumbnail)->toBeTrue();
-    expect($dto->remove_banner)->toBeFalse();
-    expect($dto->updated_by)->toBe(55);
+    expect($dto->removeThumbnail)->toBeTrue();
+    expect($dto->removeBanner)->toBeFalse();
+    expect($dto->updatedBy)->toBe(55);
 });
 
 test('temple gallery domain entity methods return valid properties', function () {
-    $entity = new TempleGalleryEntity(
-        id: 7,
-        gallery_category_id: 3,
-        title: 'Khóa Tu Mùa Hè',
-        slug: 'khoa-tu-mua-he',
-        description: 'Mô tả tóm tắt',
-        content: 'Nội dung',
-        thumbnail: 'thumb.jpg',
-        banner: 'banner.jpg',
-        event_date: Carbon::parse('2026-07-10'),
-        location: 'Khuôn viên chùa',
-        photographer: 'Phật tử Tâm Thiện',
-        status: 'published',
-        is_featured: 1,
-        display_order: 2,
-        view_count: 150,
-        like_count: 20,
-        share_count: 5,
-        version: 1,
-        category_name: 'Khóa Tu'
-    );
+    $entity = TempleGalleryEntity::reconstitute([
+        'id' => 7,
+        'gallery_category_id' => 3,
+        'title' => 'Khóa Tu Mùa Hè',
+        'slug' => 'khoa-tu-mua-he',
+        'description' => 'Mô tả tóm tắt',
+        'content' => 'Nội dung',
+        'thumbnail' => 'thumb.jpg',
+        'banner' => 'banner.jpg',
+        'event_date' => Carbon::parse('2026-07-10'),
+        'location' => 'Khuôn viên chùa',
+        'photographer' => 'Phật tử Tâm Thiện',
+        'status' => 'published',
+        'is_featured' => 1,
+        'display_order' => 2,
+        'view_count' => 150,
+        'like_count' => 20,
+        'share_count' => 5,
+        'version' => 1,
+        'category_name' => 'Khóa Tu',
+    ]);
 
     expect($entity->getId())->toBe(7);
     expect($entity->getTitle())->toBe('Khóa Tu Mùa Hè');

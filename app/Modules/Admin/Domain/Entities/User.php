@@ -1,12 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class User
+/**
+ * Domain entity representing an administrative user.
+ */
+class User extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
     private string $username;
 
@@ -16,43 +25,31 @@ class User
 
     private ?string $phone;
 
-    private bool $is_active;
+    private ?string $userAvatar;
 
-    private ?string $user_avatar;
+    private ?Carbon $lastLoginAt;
 
-    private ?Carbon $last_login_at;
+    private ?string $lastLoginIp;
 
-    private ?string $last_login_ip;
+    private int $loginAttempts;
 
-    private int $login_attempts;
+    private ?Carbon $lockedUntil;
 
-    private ?Carbon $locked_until;
+    private ?Carbon $emailVerifiedAt;
 
-    private ?Carbon $email_verified_at;
+    private ?Carbon $phoneVerifiedAt;
 
-    private ?Carbon $phone_verified_at;
+    private bool $twoFactorEnabled;
 
-    private bool $two_factor_enabled;
+    private ?string $twoFactorSecret;
 
-    private ?string $two_factor_secret;
+    private ?string $rememberToken;
 
-    private ?string $remember_token;
+    private ?string $imageQr;
 
-    private ?string $image_qr;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -60,50 +57,52 @@ class User
         string $email,
         string $password,
         ?string $phone,
-        bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->username = $username;
         $this->email = $email;
         $this->password = $password;
         $this->phone = $phone;
-        $this->is_active = $is_active;
-        $this->user_avatar = $user_avatar;
-        $this->last_login_at = $last_login_at;
-        $this->last_login_ip = $last_login_ip;
-        $this->login_attempts = $login_attempts;
-        $this->locked_until = $locked_until;
-        $this->email_verified_at = $email_verified_at;
-        $this->phone_verified_at = $phone_verified_at;
-        $this->two_factor_enabled = $two_factor_enabled;
-        $this->two_factor_secret = $two_factor_secret;
-        $this->remember_token = $remember_token;
-        $this->image_qr = $image_qr;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isActive = $isActive;
+        $this->userAvatar = $userAvatar;
+        $this->lastLoginAt = $lastLoginAt;
+        $this->lastLoginIp = $lastLoginIp;
+        $this->loginAttempts = $loginAttempts;
+        $this->lockedUntil = $lockedUntil;
+        $this->emailVerifiedAt = $emailVerifiedAt;
+        $this->phoneVerifiedAt = $phoneVerifiedAt;
+        $this->twoFactorEnabled = $twoFactorEnabled;
+        $this->twoFactorSecret = $twoFactorSecret;
+        $this->rememberToken = $rememberToken;
+        $this->imageQr = $imageQr;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
@@ -111,44 +110,44 @@ class User
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        ?int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        ?bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        ?int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        ?bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $username,
-            $email,
-            $password,
+            (string) ($username ?? ''),
+            (string) ($email ?? ''),
+            (string) ($password ?? ''),
             $phone,
-            $is_active,
-            $user_avatar,
-            $last_login_at,
-            $last_login_ip,
-            $login_attempts,
-            $locked_until,
-            $email_verified_at,
-            $phone_verified_at,
-            $two_factor_enabled,
-            $two_factor_secret,
-            $remember_token,
-            $image_qr,
+            (bool) ($isActive ?? true),
+            $userAvatar,
+            $lastLoginAt,
+            $lastLoginIp,
+            (int) ($loginAttempts ?? 0),
+            $lockedUntil,
+            $emailVerifiedAt,
+            $phoneVerifiedAt,
+            (bool) ($twoFactorEnabled ?? false),
+            $twoFactorSecret,
+            $rememberToken,
+            $imageQr,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -158,49 +157,79 @@ class User
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        ?int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        ?bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?int $updated_by
+        ?bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        ?int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        ?bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $username,
-            $email,
-            $password,
+            (string) ($username ?? ''),
+            (string) ($email ?? ''),
+            (string) ($password ?? ''),
             $phone,
-            $is_active,
-            $user_avatar,
-            $last_login_at,
-            $last_login_ip,
-            $login_attempts,
-            $locked_until,
-            $email_verified_at,
-            $phone_verified_at,
-            $two_factor_enabled,
-            $two_factor_secret,
-            $remember_token,
-            $image_qr,
+            (bool) ($isActive ?? true),
+            $userAvatar,
+            $lastLoginAt,
+            $lastLoginIp,
+            (int) ($loginAttempts ?? 0),
+            $lockedUntil,
+            $emailVerifiedAt,
+            $phoneVerifiedAt,
+            (bool) ($twoFactorEnabled ?? false),
+            $twoFactorSecret,
+            $rememberToken,
+            $imageQr,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            username: (string) ($attributes['username'] ?? ''),
+            email: (string) ($attributes['email'] ?? ''),
+            password: (string) ($attributes['password'] ?? ''),
+            phone: self::normalizeNullableString($attributes['phone'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            userAvatar: self::normalizeNullableString($attributes['user_avatar'] ?? null),
+            lastLoginAt: self::parseNullableCarbon($attributes['last_login_at'] ?? null),
+            lastLoginIp: self::normalizeNullableString($attributes['last_login_ip'] ?? null),
+            loginAttempts: (int) ($attributes['login_attempts'] ?? 0),
+            lockedUntil: self::parseNullableCarbon($attributes['locked_until'] ?? null),
+            emailVerifiedAt: self::parseNullableCarbon($attributes['email_verified_at'] ?? null),
+            phoneVerifiedAt: self::parseNullableCarbon($attributes['phone_verified_at'] ?? null),
+            twoFactorEnabled: (bool) ($attributes['two_factor_enabled'] ?? false),
+            twoFactorSecret: self::normalizeNullableString($attributes['two_factor_secret'] ?? null),
+            rememberToken: self::normalizeNullableString($attributes['remember_token'] ?? null),
+            imageQr: self::normalizeNullableString($attributes['image_qr'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getUsername(): string
@@ -225,96 +254,96 @@ class User
 
     public function getUserStatus(): bool
     {
-        return $this->is_active;
+        return $this->isActive;
     }
 
     public function getUserAvatar(): ?string
     {
-        return $this->user_avatar;
+        return $this->userAvatar;
     }
 
     public function getLastLoginAt(): ?Carbon
     {
-        return $this->last_login_at;
+        return $this->lastLoginAt;
     }
 
     public function getLastLoginIp(): ?string
     {
-        return $this->last_login_ip;
+        return $this->lastLoginIp;
     }
 
     public function getLoginAttempts(): int
     {
-        return $this->login_attempts;
+        return $this->loginAttempts;
     }
 
     public function getLockedUntil(): ?Carbon
     {
-        return $this->locked_until;
+        return $this->lockedUntil;
     }
 
     public function getEmailVerifiedAt(): ?Carbon
     {
-        return $this->email_verified_at;
+        return $this->emailVerifiedAt;
     }
 
     public function getPhoneVerifiedAt(): ?Carbon
     {
-        return $this->phone_verified_at;
+        return $this->phoneVerifiedAt;
     }
 
     public function getTwoFactorEnabled(): bool
     {
-        return $this->two_factor_enabled;
+        return $this->twoFactorEnabled;
     }
 
     public function getTwoFactorSecret(): ?string
     {
-        return $this->two_factor_secret;
+        return $this->twoFactorSecret;
     }
 
     public function getRememberToken(): ?string
     {
-        return $this->remember_token;
+        return $this->rememberToken;
     }
 
     public function getImageQr(): ?string
     {
-        return $this->image_qr;
+        return $this->imageQr;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Buddhist;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\Buddhist\CreateBuddhistUseCase;
 use App\Modules\Admin\Application\UseCases\Buddhist\DeleteBuddhistUseCase;
@@ -15,10 +16,15 @@ use App\Modules\Admin\Application\UseCases\Buddhist\UpdateBuddhistUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Buddhist\BuddhistRequest;
 use App\Modules\Admin\Presentation\ViewModels\Buddhist\BuddhistViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Controller for managing Buddhist profiles.
+ */
 class BuddhistController extends Controller
 {
     public function __construct(
@@ -33,7 +39,7 @@ class BuddhistController extends Controller
         private readonly UserService $userService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -59,14 +65,14 @@ class BuddhistController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $users = $this->userService->getAll();
 
         return view('pages.admin.buddhist.create', compact('users'));
     }
 
-    public function edit(int $id)
+    public function edit(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getBuddhistDetailUseCase->execute($id);
@@ -77,7 +83,7 @@ class BuddhistController extends Controller
                 'buddhist' => $viewModel,
                 'users' => $users,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.buddhist.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ phật tử hoặc đã bị xóa.',
@@ -119,7 +125,7 @@ class BuddhistController extends Controller
                     'type' => 'success',
                     'message' => 'Cập nhật hồ sơ phật tử thành công.',
                 ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.buddhist.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ phật tử hoặc đã bị xóa.',
@@ -127,7 +133,7 @@ class BuddhistController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getBuddhistDetailUseCase->execute($id);
@@ -136,7 +142,7 @@ class BuddhistController extends Controller
             return view('pages.admin.buddhist.delete', [
                 'buddhist' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.buddhist.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ phật tử hoặc đã bị xóa.',
@@ -155,7 +161,7 @@ class BuddhistController extends Controller
                     'type' => 'success',
                     'message' => 'Xóa hồ sơ phật tử thành công.',
                 ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.buddhist.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ phật tử hoặc đã bị xóa.',

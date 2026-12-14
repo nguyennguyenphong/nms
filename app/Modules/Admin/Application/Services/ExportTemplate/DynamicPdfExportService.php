@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ExportTemplate;
 
 use App\Models\ExportTemplate;
@@ -8,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPDFInstance;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class DynamicPdfExportService
@@ -16,7 +19,7 @@ class DynamicPdfExportService
      * Render PDF dynamically from ExportTemplate DB record or fallback to Blade view.
      *
      * @param  string  $modelCode  Target model code or table name (e.g. 'temple_abbots')
-     * @param  array  $data  Data payload passed into the template/view
+     * @param  array<string, mixed>  $data  Data payload passed into the template/view
      * @param  string  $fallbackView  Fallback Blade view path (e.g. 'pages.admin.temple-abbot.pdf')
      */
     public function render(string $modelCode, array $data, string $fallbackView): DomPDFInstance
@@ -31,6 +34,10 @@ class DynamicPdfExportService
 
                 $htmlWithCss = $css.$template->html_content;
 
+                if (preg_match('/@php\b|<\?php|<\?=/i', $htmlWithCss) === 1) {
+                    throw new \RuntimeException('Unsafe PHP/Blade directive detected in export template.');
+                }
+
                 $renderedHtml = Blade::render($htmlWithCss, $data);
                 $renderedHtml = $this->ensureUtf8AndFontSupport($renderedHtml);
 
@@ -39,12 +46,12 @@ class DynamicPdfExportService
                         $template->paper_size ?? 'A4',
                         $template->orientation ?? 'portrait'
                     );
-            } catch (\Throwable $e) {
+            } catch (\Throwable $exception) {
                 Log::warning(sprintf(
                     'DynamicPdfExportService failed rendering DB template for model [%s], template code [%s]. Error: %s. Falling back to view [%s].',
                     $modelCode,
                     $template->id ?? 'N/A',
-                    $e->getMessage(),
+                    $exception->getMessage(),
                     $fallbackView
                 ));
             }
@@ -119,6 +126,8 @@ class DynamicPdfExportService
 
     /**
      * Render PDF and trigger download response.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function renderAndDownload(string $modelCode, array $data, string $fallbackView, string $filename): Response
     {
@@ -132,9 +141,16 @@ class DynamicPdfExportService
      */
     public function findActiveTemplate(string $modelCode): ?ExportTemplate
     {
+        if (! Schema::hasColumn('export_templates', 'model_id')) {
+            return null;
+        }
+
         $model = Model::query()
-            ->where('id', $modelCode)
-            ->orWhere('table_name', $modelCode)
+            ->when(
+                is_numeric($modelCode),
+                static fn ($query) => $query->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
+                static fn ($query) => $query->where('table_name', $modelCode)
+            )
             ->first();
 
         if (! $model) {

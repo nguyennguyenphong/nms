@@ -1,30 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PersonalAccessToken;
 
 use App\Modules\Admin\Application\Services\PersonalAccessToken\PersonalAccessTokenService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
 
-class CreatePersonalAccessTokenUseCase
+class CreatePersonalAccessTokenUseCase extends BaseUseCase
 {
-    protected PersonalAccessTokenService $service;
+    public function __construct(
+        protected PersonalAccessTokenService $service
+    ) {}
 
-    public function __construct(PersonalAccessTokenService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): PersonalAccessTokenEntity
     {
         $entity = PersonalAccessTokenEntity::create(
-            tokenable_type: isset($data['tokenable_type']) ? $data['tokenable_type'] : null,
-            tokenable_id: isset($data['tokenable_id']) ? $data['tokenable_id'] : null,
-            name: isset($data['name']) ? $data['name'] : null,
-            token_hash: isset($data['token_hash']) ? $data['token_hash'] : null,
-            abilities: isset($data['abilities']) ? $data['abilities'] : null,
-            last_used_at: isset($data['last_used_at']) ? $data['last_used_at'] : null,
-            expires_at: isset($data['expires_at']) ? $data['expires_at'] : null,
-            revoked_at: isset($data['revoked_at']) ? $data['revoked_at'] : null
+            tokenableType: isset($data['tokenable_type']) ? (string) $data['tokenable_type'] : null,
+            tokenableId: isset($data['tokenable_id']) ? (int) $data['tokenable_id'] : null,
+            name: isset($data['name']) ? (string) $data['name'] : null,
+            tokenHash: isset($data['token_hash']) ? (string) $data['token_hash'] : null,
+            abilities: isset($data['abilities']) ? (array) $data['abilities'] : null,
+            lastUsedAt: $data['last_used_at'] ?? null,
+            expiresAt: $data['expires_at'] ?? null,
+            revokedAt: $data['revoked_at'] ?? null
         );
 
         return $this->service->create($entity);

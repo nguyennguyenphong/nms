@@ -1,22 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleMedia;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
-class TempleMediaService
+class TempleMediaService extends BaseService
 {
-    protected TempleMediaRepositoryInterface $repository;
+    public function __construct(
+        protected TempleMediaRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleMediaRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleMediaEntity[] */
+    /** @return array<int, TempleMediaEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -24,7 +23,7 @@ class TempleMediaService
 
     public function create(TempleMediaEntity $entity): TempleMediaEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleMediaEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleMediaEntity
@@ -34,14 +33,17 @@ class TempleMediaService
 
     public function update(TempleMediaEntity $entity): TempleMediaEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TempleMediaEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);

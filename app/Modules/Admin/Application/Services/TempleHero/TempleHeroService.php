@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleHero;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleHeroRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
-use Illuminate\Support\Facades\DB;
 
-class TempleHeroService
+class TempleHeroService extends BaseService
 {
-    protected TempleHeroRepositoryInterface $repository;
+    public function __construct(
+        protected TempleHeroRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleHeroRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleHeroEntity[] */
+    /** @return array<int, TempleHeroEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class TempleHeroService
 
     public function create(TempleHeroEntity $entity): TempleHeroEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleHeroEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleHeroEntity
@@ -33,11 +32,11 @@ class TempleHeroService
 
     public function update(TempleHeroEntity $entity): TempleHeroEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TempleHeroEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

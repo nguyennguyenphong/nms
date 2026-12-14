@@ -1,13 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface EmailSubscriberRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<EmailSubscriberEntity>
+ */
+interface EmailSubscriberRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface
 {
-    /** @return EmailSubscriberEntity[] */
+    /**
+     * @return array<int, EmailSubscriberEntity>
+     */
     public function getAll(): array;
 
     public function create(EmailSubscriberEntity $entity): EmailSubscriberEntity;
@@ -16,9 +23,8 @@ interface EmailSubscriberRepositoryInterface
 
     public function update(EmailSubscriberEntity $entity): EmailSubscriberEntity;
 
-    public function delete(int $id): bool;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
+    /**
+     * @return array<string, mixed>
+     */
     public function getCounts(): array;
 }

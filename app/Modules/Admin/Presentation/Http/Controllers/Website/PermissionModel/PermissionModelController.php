@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionModel;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PermissionModel\CreatePermissionModelUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionModel\DeletePermissionModelUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionModel\GetAllPermissionModelUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\PermissionModel\GetPermissionModelDet
 use App\Modules\Admin\Application\UseCases\PermissionModel\UpdatePermissionModelUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PermissionModel\PermissionModelRequest;
 use App\Modules\Admin\Presentation\ViewModels\PermissionModel\PermissionModelViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Permission Models.
+ */
 class PermissionModelController extends Controller
 {
-    protected CreatePermissionModelUseCase $createUseCase;
-
-    protected GetAllPermissionModelUseCase $getAllUseCase;
-
-    protected GetPermissionModelDetailUseCase $getDetailUseCase;
-
-    protected UpdatePermissionModelUseCase $updateUseCase;
-
-    protected DeletePermissionModelUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePermissionModelUseCase $createUseCase,
-        GetAllPermissionModelUseCase $getAllUseCase,
-        GetPermissionModelDetailUseCase $getDetailUseCase,
-        UpdatePermissionModelUseCase $updateUseCase,
-        DeletePermissionModelUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePermissionModelUseCase $createUseCase,
+        protected readonly GetAllPermissionModelUseCase $getAllUseCase,
+        protected readonly GetPermissionModelDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePermissionModelUseCase $updateUseCase,
+        protected readonly DeletePermissionModelUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PermissionModelViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PermissionModelViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.permission-model.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class PermissionModelController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PermissionModelViewModel::fromEntity($entity);

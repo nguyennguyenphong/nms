@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Model as ModelModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class ModelRepositoryImpl implements ModelRepositoryInterface
+class ModelRepositoryImpl extends BaseRepository implements ModelRepositoryInterface
 {
     protected ModelModel $model;
 
@@ -18,7 +19,9 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return ModelEntity[] */
+    /**
+     * @return array<int, ModelEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, ModelModel> $models */
@@ -82,19 +85,19 @@ class ModelRepositoryImpl implements ModelRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(ModelModel $m): ModelEntity
+    private function mapToEntity(ModelModel $model): ModelEntity
     {
         return new ModelEntity(
-            id: $m->id,
-            model_name: $m->model_name,
-            table_name: $m->table_name,
-            display_name: $m->display_name,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            modelName: $model->model_name,
+            tableName: $model->table_name,
+            displayName: $model->display_name,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

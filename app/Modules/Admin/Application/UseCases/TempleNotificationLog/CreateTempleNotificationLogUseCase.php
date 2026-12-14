@@ -1,37 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleNotificationLog;
 
 use App\Modules\Admin\Application\Services\TempleNotificationLog\TempleNotificationLogService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
 
-class CreateTempleNotificationLogUseCase
+class CreateTempleNotificationLogUseCase extends BaseUseCase
 {
-    protected TempleNotificationLogService $service;
+    public function __construct(
+        protected TempleNotificationLogService $service,
+    ) {}
 
-    public function __construct(TempleNotificationLogService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): TempleNotificationLogEntity
     {
         $entity = TempleNotificationLogEntity::create(
-            campaign_id: isset($data['campaign_id']) ? $data['campaign_id'] : null,
-            subscriber_id: isset($data['subscriber_id']) ? $data['subscriber_id'] : null,
-            recipient_email: isset($data['recipient_email']) ? $data['recipient_email'] : null,
-            recipient_phone: isset($data['recipient_phone']) ? $data['recipient_phone'] : null,
-            channel: isset($data['channel']) ? $data['channel'] : null,
-            subject: isset($data['subject']) ? $data['subject'] : null,
-            content: isset($data['content']) ? $data['content'] : null,
-            status: isset($data['status']) ? $data['status'] : null,
-            error_message: isset($data['error_message']) ? $data['error_message'] : null,
-            provider: isset($data['provider']) ? $data['provider'] : null,
-            provider_message_id: isset($data['provider_message_id']) ? $data['provider_message_id'] : null,
-            sent_at: isset($data['sent_at']) ? $data['sent_at'] : null,
-            delivered_at: isset($data['delivered_at']) ? $data['delivered_at'] : null,
-            opened_at: isset($data['opened_at']) ? $data['opened_at'] : null,
-            clicked_at: isset($data['clicked_at']) ? $data['clicked_at'] : null
+            campaignId: isset($data['campaign_id']) ? (int) $data['campaign_id'] : null,
+            subscriberId: isset($data['subscriber_id']) ? (int) $data['subscriber_id'] : null,
+            recipientEmail: isset($data['recipient_email']) ? (string) $data['recipient_email'] : null,
+            recipientPhone: isset($data['recipient_phone']) ? (string) $data['recipient_phone'] : null,
+            channel: isset($data['channel']) ? (string) $data['channel'] : null,
+            subject: isset($data['subject']) ? (string) $data['subject'] : null,
+            content: isset($data['content']) ? (string) $data['content'] : null,
+            status: isset($data['status']) ? (string) $data['status'] : null,
+            errorMessage: isset($data['error_message']) ? (string) $data['error_message'] : null,
+            provider: isset($data['provider']) ? (string) $data['provider'] : null,
+            providerMessageId: isset($data['provider_message_id']) ? (string) $data['provider_message_id'] : null,
+            sentAt: isset($data['sent_at']) ? $data['sent_at'] : null,
+            deliveredAt: isset($data['delivered_at']) ? $data['delivered_at'] : null,
+            openedAt: isset($data['opened_at']) ? $data['opened_at'] : null,
+            clickedAt: isset($data['clicked_at']) ? $data['clicked_at'] : null
         );
 
         return $this->service->create($entity);

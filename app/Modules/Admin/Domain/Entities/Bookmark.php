@@ -1,86 +1,99 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Bookmark
+class Bookmark extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $user_id;
+    private int $userId;
 
-    private string $bookmarkable_type;
+    private string $bookmarkableType;
 
-    private int $bookmarkable_id;
-
-    private ?Carbon $created_at;
+    private int $bookmarkableId;
 
     public function __construct(
         int $id,
-        int $user_id,
-        string $bookmarkable_type,
-        int $bookmarkable_id,
-        ?Carbon $created_at
+        int $userId,
+        string $bookmarkableType,
+        int $bookmarkableId,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->bookmarkable_type = $bookmarkable_type;
-        $this->bookmarkable_id = $bookmarkable_id;
-        $this->created_at = $created_at;
+        $this->userId = $userId;
+        $this->bookmarkableType = $bookmarkableType;
+        $this->bookmarkableId = $bookmarkableId;
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?int $user_id,
-        ?string $bookmarkable_type,
-        ?int $bookmarkable_id
+        ?int $userId,
+        ?string $bookmarkableType,
+        ?int $bookmarkableId
     ): self {
         return new self(
             0,
-            $user_id,
-            $bookmarkable_type,
-            $bookmarkable_id,
+            (int) $userId,
+            (string) $bookmarkableType,
+            (int) $bookmarkableId,
             null
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?string $bookmarkable_type,
-        ?int $bookmarkable_id
+        ?int $userId,
+        ?string $bookmarkableType,
+        ?int $bookmarkableId
     ): self {
         return new self(
             $id,
-            $user_id,
-            $bookmarkable_type,
-            $bookmarkable_id,
+            (int) $userId,
+            (string) $bookmarkableType,
+            (int) $bookmarkableId,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            userId: (int) ($attributes['user_id'] ?? 0),
+            bookmarkableType: (string) ($attributes['bookmarkable_type'] ?? ''),
+            bookmarkableId: (int) ($attributes['bookmarkable_id'] ?? 0),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+        );
     }
 
     public function getUserId(): int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getBookmarkableType(): string
     {
-        return $this->bookmarkable_type;
+        return $this->bookmarkableType;
     }
 
     public function getBookmarkableId(): int
     {
-        return $this->bookmarkable_id;
+        return $this->bookmarkableId;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }

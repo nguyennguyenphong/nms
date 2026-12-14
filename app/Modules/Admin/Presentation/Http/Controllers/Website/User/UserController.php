@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
-use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Admin\Application\UseCases\User\CreateUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\DeleteUserUseCase;
@@ -12,38 +13,24 @@ use App\Modules\Admin\Application\UseCases\User\UpdateUserUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    protected CreateUserUseCase $createUseCase;
-
-    protected GetAllUserUseCase $getAllUseCase;
-
-    protected GetUserDetailUseCase $getDetailUseCase;
-
-    protected UpdateUserUseCase $updateUseCase;
-
-    protected DeleteUserUseCase $deleteUseCase;
-
     public function __construct(
-        CreateUserUseCase $createUseCase,
-        GetAllUserUseCase $getAllUseCase,
-        GetUserDetailUseCase $getDetailUseCase,
-        UpdateUserUseCase $updateUseCase,
-        DeleteUserUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateUserUseCase $createUseCase,
+        protected readonly GetAllUserUseCase $getAllUseCase,
+        protected readonly GetUserDetailUseCase $getDetailUseCase,
+        protected readonly UpdateUserUseCase $updateUseCase,
+        protected readonly DeleteUserUseCase $deleteUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -76,7 +63,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         return view('pages.admin.user.create');
     }
@@ -99,7 +86,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -108,7 +95,7 @@ class UserController extends Controller
             return view('pages.admin.user.show', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
@@ -133,7 +120,7 @@ class UserController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
@@ -141,7 +128,7 @@ class UserController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -150,7 +137,7 @@ class UserController extends Controller
             return view('pages.admin.user.delete', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
@@ -167,7 +154,7 @@ class UserController extends Controller
                 'type' => 'success',
                 'message' => 'Xóa thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
@@ -206,10 +193,10 @@ class UserController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật trạng thái khóa tài khoản thành công!',
             ]);
-        } catch (\Exception $e) {
+        } catch (\Exception $exception) {
             return redirect()->route('admin.user.list')->with('toast', [
                 'type' => 'error',
-                'message' => 'Lỗi: '.$e->getMessage(),
+                'message' => 'Lỗi: '.$exception->getMessage(),
             ]);
         }
     }

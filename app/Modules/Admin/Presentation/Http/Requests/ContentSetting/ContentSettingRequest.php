@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\ContentSetting;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -25,6 +27,9 @@ class ContentSettingRequest extends BaseFormRequest
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -47,6 +52,9 @@ class ContentSettingRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -81,10 +89,5 @@ class ContentSettingRequest extends BaseFormRequest
             'meta_description.required' => 'Trường Meta Description không được để trống.',
             'meta_description.string' => 'Trường Meta Description phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

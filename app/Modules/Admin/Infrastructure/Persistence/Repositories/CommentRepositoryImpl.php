@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Comment as CommentModel;
 use App\Modules\Admin\Application\Contracts\Repositories\CommentRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Comment as CommentEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class CommentRepositoryImpl implements CommentRepositoryInterface
+class CommentRepositoryImpl extends BaseRepository implements CommentRepositoryInterface
 {
     protected CommentModel $model;
 
@@ -18,7 +19,9 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return CommentEntity[] */
+    /**
+     * @return array<int, CommentEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, CommentModel> $models */
@@ -28,8 +31,7 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (CommentModel $model): CommentEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (CommentModel $model): CommentEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -98,27 +100,27 @@ class CommentRepositoryImpl implements CommentRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(CommentModel $m): CommentEntity
+    private function mapToEntity(CommentModel $model): CommentEntity
     {
         return new CommentEntity(
-            id: $m->id,
-            commentable_type: $m->commentable_type,
-            commentable_id: $m->commentable_id,
-            user_id: $m->user_id,
-            parent_id: $m->parent_id,
-            content: $m->content,
-            is_approved: $m->is_approved,
-            approved_by: $m->approved_by,
-            approved_at: $m->approved_at ? Carbon::parse($m->approved_at) : null,
-            is_pinned: $m->is_pinned,
-            is_spam: $m->is_spam,
-            spam_reason: $m->spam_reason,
-            like_count: $m->like_count,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            commentableType: $model->commentable_type,
+            commentableId: $model->commentable_id,
+            userId: $model->user_id,
+            parentId: $model->parent_id,
+            content: $model->content,
+            isApproved: $model->is_approved,
+            approvedBy: $model->approved_by,
+            approvedAt: $this->parseCarbon($model->approved_at),
+            isPinned: $model->is_pinned,
+            isSpam: $model->is_spam,
+            spamReason: $model->spam_reason,
+            likeCount: $model->like_count,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

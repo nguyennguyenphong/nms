@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleMenu;
 
 use App\Modules\Admin\Domain\Enums\TempleMenuGuard;
@@ -22,6 +24,9 @@ class TempleMenuRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -43,6 +48,9 @@ class TempleMenuRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -75,10 +83,5 @@ class TempleMenuRequest extends BaseFormRequest
             'is_system.required' => 'Trường Is System không được để trống.',
             'is_system.boolean' => 'Trường Is System không hợp lệ.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

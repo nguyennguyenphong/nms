@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleAchievement;
 
 use App\Modules\Admin\Application\Services\TempleAchievement\TempleAchievementService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteTempleAchievementUseCase
+class DeleteTempleAchievementUseCase extends BaseUseCase
 {
-    protected TempleAchievementService $service;
-
-    public function __construct(TempleAchievementService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected TempleAchievementService $service) {}
 
     public function execute(int $id): bool
     {

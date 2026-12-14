@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Setting;
 
 use App\Modules\Admin\Application\Services\Setting\SettingService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteSettingUseCase
+class DeleteSettingUseCase extends BaseUseCase
 {
-    protected SettingService $service;
-
-    public function __construct(SettingService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected SettingService $service) {}
 
     public function execute(int $id): bool
     {

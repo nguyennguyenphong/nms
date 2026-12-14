@@ -1,18 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Model;
 
 use App\Modules\Admin\Application\Services\Model\ModelService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
 
-class GetModelDetailUseCase
+class GetModelDetailUseCase extends BaseUseCase
 {
-    protected ModelService $service;
-
-    public function __construct(ModelService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected ModelService $service
+    ) {}
 
     public function execute(int $id): ModelEntity
     {

@@ -1,39 +1,65 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\PermissionModel;
 
-class PermissionModelViewModel
+use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class PermissionModelViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $model_id,
-        public readonly int $permission_id,
-        public readonly ?int $record_id,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly int $modelId,
+        public readonly int $permissionId,
+        public readonly ?int $recordId,
+        public readonly bool $isActive,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(PermissionModelEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            model_id: $entity->getModelId(),
-            permission_id: $entity->getPermissionId(),
-            record_id: $entity->getRecordId(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            modelId: $entity->getModelId(),
+            permissionId: $entity->getPermissionId(),
+            recordId: $entity->getRecordId(),
+            isActive: $entity->getIsActive(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'model_id' => $this->modelId,
+            'permission_id' => $this->permissionId,
+            'record_id' => $this->recordId,
+            'is_active' => $this->isActive,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

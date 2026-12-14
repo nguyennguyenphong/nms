@@ -64,6 +64,9 @@ class ProcessTempleScriptureFile implements ShouldQueue
             $dbPath = 'storage/'.$finalDiskPath;
 
             $fileSize = $disk->size($this->tempPath);
+            $pageCount = $this->fileType === 'pdf'
+                ? $this->detectPdfPageCount($disk->path($this->tempPath))
+                : null;
 
             $disk->move($this->tempPath, $finalDiskPath);
 
@@ -71,6 +74,7 @@ class ProcessTempleScriptureFile implements ShouldQueue
             if ($this->fileType === 'pdf') {
                 $updateData['pdf_url'] = $dbPath;
                 $updateData['pdf_file_size'] = $fileSize;
+                $updateData['pdf_page_count'] = $pageCount;
             } else {
                 $updateData['epub_url'] = $dbPath;
             }
@@ -130,5 +134,27 @@ class ProcessTempleScriptureFile implements ShouldQueue
 
             throw $e;
         }
+    }
+
+    private function detectPdfPageCount(string $filePath): ?int
+    {
+        if (! is_file($filePath) || ! is_readable($filePath)) {
+            return null;
+        }
+
+        $content = @file_get_contents($filePath);
+        if (! is_string($content) || $content === '') {
+            return null;
+        }
+
+        if (preg_match_all('/\/Type\s*\/Page\b/', $content, $matches) && count($matches[0]) > 0) {
+            return count($matches[0]);
+        }
+
+        if (preg_match('/\/Count\s+(\d+)/', $content, $match) && (int) $match[1] > 0) {
+            return (int) $match[1];
+        }
+
+        return null;
     }
 }

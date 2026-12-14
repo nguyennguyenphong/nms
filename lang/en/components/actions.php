@@ -22,4 +22,7 @@ return [
     'create' => 'Create',
     'appAction' => 'App Actions',
     'insertYoutube' => 'Insert YouTube Video',
+    'update' => 'Update',
+    'yes' => 'Yes',
+    'no' => 'No',
 ];

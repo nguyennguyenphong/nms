@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Admin\Application\Services\CharityActivity;
+
+use App\Modules\Admin\Application\DTOs\CharityActivity\CharityActivityDTO;
+use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
+use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
+use Carbon\Carbon;
+
+class CharityActivityChangeDetector
+{
+    public function __construct(
+        private readonly CharityActivityContentSettingHelper $contentSettingHelper,
+        private readonly ModelTagSyncService $tagSyncService,
+    ) {}
+
+    public function hasChanges(CharityActivityEntity $existing, CharityActivityDTO $dto, string $slug): bool
+    {
+        return $this->hasCoreFieldsChanged($existing, $dto, $slug)
+            || $this->hasScheduleOrTargetChanged($existing, $dto)
+            || $this->hasMediaChanged($existing, $dto)
+            || $this->contentSettingHelper->hasChanged($existing, $dto)
+            || $this->tagSyncService->hasChanged($existing->getTags() ?? [], $dto->tags);
+    }
+
+    private function hasCoreFieldsChanged(CharityActivityEntity $existing, CharityActivityDTO $dto, string $slug): bool
+    {
+        $existingDesc = $existing->getDescription() !== null
+            ? $this->normalizeText($existing->getDescription())
+            : '';
+        $dtoDesc = $dto->description !== null
+            ? $this->normalizeText($dto->description)
+            : '';
+
+        return $existing->getFundId() !== $dto->fundId
+            || trim((string) $existing->getTitle()) !== trim((string) $dto->title)
+            || $existing->getSlug() !== $slug
+            || $existingDesc !== $dtoDesc
+            || $this->normalizeText($existing->getContent()) !== $this->normalizeText($dto->content)
+            || $existing->getStatus() !== $dto->status
+            || trim((string) $existing->getType()) !== trim((string) $dto->type)
+            || trim((string) $existing->getAddress()) !== trim((string) $dto->address);
+    }
+
+    private function hasScheduleOrTargetChanged(CharityActivityEntity $existing, CharityActivityDTO $dto): bool
+    {
+        $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('d-m-Y') : null;
+        $dtoStart = $dto->startDate ? Carbon::parse($dto->startDate)->format('d-m-Y') : null;
+        $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('d-m-Y') : null;
+        $dtoEnd = $dto->endDate ? Carbon::parse($dto->endDate)->format('d-m-Y') : null;
+
+        if ($existingStart !== $dtoStart || $existingEnd !== $dtoEnd) {
+            return true;
+        }
+
+        $existingTarget = $existing->getTargetAmount() !== null ? (float) $existing->getTargetAmount() : null;
+        $dtoTarget = $dto->targetAmount !== null ? (float) $dto->targetAmount : null;
+
+        if ($existingTarget === null || $dtoTarget === null) {
+            return $existingTarget !== $dtoTarget;
+        }
+
+        return abs($existingTarget - $dtoTarget) > 0.0001;
+    }
+
+    private function hasMediaChanged(CharityActivityEntity $existing, CharityActivityDTO $dto): bool
+    {
+        return ($dto->removeThumbnail && ! empty($existing->getThumbnail()))
+            || ($dto->removeBanner && ! empty($existing->getBanner()))
+            || ($dto->thumbnail !== null && $dto->thumbnail !== $existing->getThumbnail())
+            || ($dto->banner !== null && $dto->banner !== $existing->getBanner());
+    }
+
+    private function normalizeText(string $value): string
+    {
+        return str_replace(["\r\n", "\r"], "\n", trim($value));
+    }
+}

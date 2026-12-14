@@ -1,24 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\UserSession;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 
-class CreateUserSessionDTO
+/**
+ * Data transfer object for creating a UserSession.
+ */
+class CreateUserSessionDTO extends BaseDTO
 {
     public function __construct(
         public readonly string $id,
-        public readonly ?int $user_id,
-        public readonly ?string $ip_address,
-        public readonly ?string $user_agent,
+        public readonly ?int $userId,
+        public readonly ?string $ipAddress,
+        public readonly ?string $userAgent,
         public readonly string $payload,
-        public readonly int $last_activity,
+        public readonly int $lastActivity,
         public readonly string $device,
-        public readonly ?Carbon $expires_at,
-        public readonly ?Carbon $revoked_at
+        public readonly ?Carbon $expiresAt,
+        public readonly ?Carbon $revokedAt
     ) {}
 
+    /**
+     * Create a user session DTO from request or session data.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function fromArray(array $data): self
     {
         $id = $data['id'] ?? $data['session_token'] ?? null;
@@ -29,14 +40,14 @@ class CreateUserSessionDTO
 
         return new self(
             id: is_string($id) && $id !== '' ? $id : (string) Str::uuid(),
-            user_id: isset($data['user_id']) ? (int) $data['user_id'] : null,
-            ip_address: $data['ip_address'] ?? null,
-            user_agent: $data['user_agent'] ?? null,
+            userId: self::parseNullableInt($data['user_id'] ?? null),
+            ipAddress: $data['ip_address'] ?? null,
+            userAgent: $data['user_agent'] ?? null,
             payload: (string) ($data['payload'] ?? ''),
-            last_activity: is_numeric($lastActivity) ? (int) $lastActivity : time(),
+            lastActivity: is_numeric($lastActivity) ? (int) $lastActivity : time(),
             device: (string) ($data['device'] ?? 'other'),
-            expires_at: ! empty($data['expires_at']) ? Carbon::parse($data['expires_at']) : null,
-            revoked_at: ! empty($data['revoked_at']) ? Carbon::parse($data['revoked_at']) : null
+            expiresAt: ! empty($data['expires_at']) ? Carbon::parse($data['expires_at']) : null,
+            revokedAt: ! empty($data['revoked_at']) ? Carbon::parse($data['revoked_at']) : null
         );
     }
 }

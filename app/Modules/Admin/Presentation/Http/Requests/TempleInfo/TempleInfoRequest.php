@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleInfo;
 
 use App\Models\TempleInfo;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Support\Str;
 
 class TempleInfoRequest extends BaseFormRequest
@@ -48,6 +48,8 @@ class TempleInfoRequest extends BaseFormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
@@ -58,24 +60,14 @@ class TempleInfoRequest extends BaseFormRequest
 
     /**
      * Get custom error messages for defined validation rules.
+     *
+     * @return array<string, string>
      */
     public function messages(): array
     {
         return $this->isUpdateRequest()
             ? $this->updateMessages()
             : $this->storeMessages();
-    }
-
-    /**
-     * Handle a failed validation attempt and flash custom toast metadata.
-     *
-     * @throws HttpResponseException
-     */
-    protected function failedValidation(Validator $validator)
-    {
-        return $this->isUpdateRequest()
-            ? $this->updateFailedValidation($validator)
-            : $this->storeFailedValidation($validator);
     }
 
     private function storePrepareForValidation(): void
@@ -404,42 +396,5 @@ class TempleInfoRequest extends BaseFormRequest
             'orientation_slogan.string' => 'Slogan định hướng phải là một chuỗi ký tự.',
             'orientation_slogan.max' => 'Sứ mệnh không được vượt quá 255 ký tự.',
         ];
-    }
-
-    private function storeFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function updateFailedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Dữ liệu chỉnh sửa không hợp lệ. Vui lòng kiểm tra lại.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

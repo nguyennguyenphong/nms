@@ -1,23 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\RetreatCategory;
 
 use App\Modules\Admin\Application\Services\RetreatCategory\RetreatCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
+use App\Modules\Admin\Domain\Entities\RetreatCategory;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class GetAllRetreatCategoryUseCase
+class GetAllRetreatCategoryUseCase extends BaseUseCase
 {
-    protected RetreatCategoryService $service;
-
-    public function __construct(RetreatCategoryService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected RetreatCategoryService $service
+    ) {}
 
     /**
      * Execute usecase
      *
-     * @return LengthAwarePaginator|array
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator|array<int, RetreatCategory>
      */
     public function execute(array $filters = [], bool $paginated = true): mixed
     {

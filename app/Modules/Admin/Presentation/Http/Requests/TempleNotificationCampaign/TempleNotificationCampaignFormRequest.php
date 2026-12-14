@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign;
 
 use App\Modules\Admin\Domain\Enums\NotificationCampaignStatus;
@@ -9,7 +11,7 @@ use App\Modules\Admin\Domain\Enums\NotificationTargetType;
 use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
 use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Validation\Rule;
 
 /**

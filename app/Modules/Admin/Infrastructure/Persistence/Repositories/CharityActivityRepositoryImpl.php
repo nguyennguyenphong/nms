@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\CharityActivity as CharityActivityModel;
@@ -7,7 +9,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityReposito
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -16,19 +17,24 @@ use Illuminate\Pagination\LengthAwarePaginator;
  *
  * Eloquent implementation of CharityActivityRepositoryInterface with optimistic concurrency control.
  */
-class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterface
+class CharityActivityRepositoryImpl extends BaseRepository implements CharityActivityRepositoryInterface
 {
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
+
     private const RELATIONS = ['fund', 'creator', 'updater', 'contentSetting', 'tags'];
 
     protected CharityActivityModel $model;
 
-    public function __construct(CharityActivityModel $model)
+    protected CharityActivityQueryHelper $queryHelper;
+
+    public function __construct(CharityActivityModel $model, CharityActivityQueryHelper $queryHelper)
     {
         $this->model = $model;
+        $this->queryHelper = $queryHelper;
     }
 
     /**
-     * @return CharityActivityEntity[]
+     * @return array<int, CharityActivityEntity>
      */
     public function getAll(): array
     {
@@ -40,8 +46,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (CharityActivityModel $model): CharityActivityEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (CharityActivityModel $model): CharityActivityEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -92,6 +97,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         $model = $this->model->query()
             ->with(self::RELATIONS)
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -103,11 +109,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         $expectedVersion = $entity->getVersion();
 
         // Perform memory-level optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         // 2. Perform atomic database-level update check
         $affected = $this->model->query()
@@ -116,9 +118,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
             ->update(['version' => $expectedVersion + 1]);
 
         if ($affected === 0) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // 3. Update model attributes and save to trigger Eloquent lifecycle events for CharityActivityObserver
@@ -155,46 +155,49 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, CharityActivityEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $search = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', $search)
-                    ->orWhere('description', 'like', $search)
-                    ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    });
-            });
+            $this->queryHelper->applySearchFilter($query, (string) $filters['search']);
         }
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
-        if (! empty($filters['fund_id'])) {
-            $query->where('fund_id', $filters['fund_id']);
-        }
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (CharityActivityModel $model): CharityActivityEntity => $this->mapToEntity($model));
+    }
 
-        $allowedSorts = ['id', 'id', 'title', 'status', 'start_date', 'end_date', 'target_amount', 'raised_amount', 'address', 'created_by', 'updated_by', 'created_at', 'updated_at'];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status IN ('ongoing', 'planned') THEN 1 END) as active,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'cancelled' THEN 1 END) as hidden,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
+            ")
+            ->first();
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
-
-        return $query->paginate($perPage)
-            ->through(fn (CharityActivityModel $m) => $this->mapToEntity($m));
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'active' => (int) ($row->active ?? 0),
+            'hidden' => (int) ($row->hidden ?? 0),
+            'deleted' => (int) ($row->deleted ?? 0),
+        ];
     }
 
     public function getTotalActivities(): int
@@ -220,10 +223,8 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
         }
 
         $dbVersion = (int) ($model->version ?? 1);
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $newVersion = ($expectedVersion ?? $dbVersion) + 1;
@@ -235,9 +236,7 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
                 ->update(['version' => $newVersion]);
 
             if ($affected === 0) {
-                throw new ConcurrencyException(
-                    'The record has been updated by another request. Please reload the page and try again.'
-                );
+                throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
             }
         }
 
@@ -255,43 +254,43 @@ class CharityActivityRepositoryImpl implements CharityActivityRepositoryInterfac
     /**
      * Map an Eloquent model instance to an immutable Domain Entity.
      */
-    private function mapToEntity(CharityActivityModel $m): CharityActivityEntity
+    private function mapToEntity(CharityActivityModel $model): CharityActivityEntity
     {
         $contentSetting = null;
-        if ($m->relationLoaded('contentSetting') && $m->contentSetting) {
-            $contentSetting = $m->contentSetting->toArray();
+        if ($model->relationLoaded('contentSetting') && $model->contentSetting) {
+            $contentSetting = $model->contentSetting->toArray();
         }
 
         return new CharityActivityEntity(
-            id: $m->id,
-            fund_id: $m->fund_id,
-            title: $m->title,
-            slug: $m->slug ?? '',
-            description: $m->description,
-            content: $m->content,
-            start_date: $m->start_date,
-            end_date: $m->end_date,
-            target_amount: $m->target_amount ? (float) $m->target_amount : null,
-            raised_amount: $m->raised_amount ? (float) $m->raised_amount : 0.0,
-            status: $m->status,
-            thumbnail: $m->thumbnail,
-            banner: $m->banner,
-            content_setting: $contentSetting,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->name ?? null,
-            updated_name: $m->updater?->username ?? $m->updater?->name ?? null,
-            fund_name: $m->fund?->fund_name,
-            type: $m->type ?? 'difficult_circumstances',
-            address: $m->address,
-            tags: $m->relationLoaded('tags') ? $m->tags->map(fn ($t) => [
-                'id' => $t->id,
-                'name' => $t->name,
-                'slug' => $t->slug,
+            id: $model->id,
+            fundId: $model->fund_id,
+            title: $model->title,
+            slug: $model->slug ?? '',
+            description: $model->description,
+            content: $model->content,
+            startDate: $model->start_date,
+            endDate: $model->end_date,
+            targetAmount: $model->target_amount ? (float) $model->target_amount : null,
+            raisedAmount: $model->raised_amount ? (float) $model->raised_amount : 0.0,
+            status: $model->status,
+            thumbnail: $model->thumbnail,
+            banner: $model->banner,
+            contentSetting: $contentSetting,
+            version: (int) ($model->version ?? 1),
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->username ?? $model->creator?->name ?? null,
+            updatedName: $model->updater?->username ?? $model->updater?->name ?? null,
+            fundName: $model->fund?->fund_name,
+            type: $model->type ?? 'difficult_circumstances',
+            address: $model->address,
+            tags: $model->relationLoaded('tags') ? $model->tags->map(fn ($tag) => [
+                'id' => $tag->id,
+                'name' => $tag->name,
+                'slug' => $tag->slug,
             ])->all() : null
         );
     }

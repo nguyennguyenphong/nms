@@ -1,14 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleMedia
+/**
+ * Domain entity representing a temple media file.
+ */
+class TempleMedia extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private ?int $folder_id;
+    private ?int $folderId;
 
     private string $disk;
 
@@ -16,13 +23,13 @@ class TempleMedia
 
     private string $url;
 
-    private ?string $thumbnail_url;
+    private ?string $thumbnailUrl;
 
-    private string $file_name;
+    private string $fileName;
 
-    private string $original_name;
+    private string $originalName;
 
-    private string $mime_type;
+    private string $mimeType;
 
     private string $extension;
 
@@ -34,202 +41,239 @@ class TempleMedia
 
     private ?int $duration;
 
-    private ?string $alt_text;
+    private ?string $altText;
 
     private ?string $title;
 
     private ?string $caption;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     private ?array $conversions;
 
-    private bool $is_public;
+    private bool $isPublic;
 
-    private bool $is_optimized;
+    private bool $isOptimized;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
+    private ?string $updatedName;
 
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
+    /**
+     * @param  array<string, mixed>|null  $conversions
+     */
     public function __construct(
         int $id,
-        ?int $folder_id,
+        ?int $folderId,
         string $disk,
         string $path,
         string $url,
-        ?string $thumbnail_url,
-        string $file_name,
-        string $original_name,
-        string $mime_type,
+        ?string $thumbnailUrl,
+        string $fileName,
+        string $originalName,
+        string $mimeType,
         string $extension,
         int $size,
         ?int $width,
         ?int $height,
         ?int $duration,
-        ?string $alt_text,
+        ?string $altText,
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        bool $is_public,
-        bool $is_optimized,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isPublic,
+        bool $isOptimized,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->folder_id = $folder_id;
+        $this->folderId = $folderId;
         $this->disk = $disk;
         $this->path = $path;
         $this->url = $url;
-        $this->thumbnail_url = $thumbnail_url;
-        $this->file_name = $file_name;
-        $this->original_name = $original_name;
-        $this->mime_type = $mime_type;
+        $this->thumbnailUrl = $thumbnailUrl;
+        $this->fileName = $fileName;
+        $this->originalName = $originalName;
+        $this->mimeType = $mimeType;
         $this->extension = $extension;
         $this->size = $size;
         $this->width = $width;
         $this->height = $height;
         $this->duration = $duration;
-        $this->alt_text = $alt_text;
+        $this->altText = $altText;
         $this->title = $title;
         $this->caption = $caption;
         $this->conversions = $conversions;
-        $this->is_public = $is_public;
-        $this->is_optimized = $is_optimized;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isPublic = $isPublic;
+        $this->isOptimized = $isOptimized;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
+    /**
+     * @param  array<string, mixed>|null  $conversions
+     */
     public static function create(
-        ?int $folder_id,
+        ?int $folderId,
         ?string $disk,
         ?string $path,
         ?string $url,
-        ?string $thumbnail_url,
-        ?string $file_name,
-        ?string $original_name,
-        ?string $mime_type,
+        ?string $thumbnailUrl,
+        ?string $fileName,
+        ?string $originalName,
+        ?string $mimeType,
         ?string $extension,
         ?int $size,
         ?int $width,
         ?int $height,
         ?int $duration,
-        ?string $alt_text,
+        ?string $altText,
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        ?bool $is_public,
-        ?bool $is_optimized,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isPublic,
+        ?bool $isOptimized,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $folder_id,
-            $disk,
-            $path,
-            $url,
-            $thumbnail_url,
-            $file_name,
-            $original_name,
-            $mime_type,
-            $extension,
-            $size,
+            $folderId,
+            (string) ($disk ?? ''),
+            (string) ($path ?? ''),
+            (string) ($url ?? ''),
+            $thumbnailUrl,
+            (string) ($fileName ?? ''),
+            (string) ($originalName ?? ''),
+            (string) ($mimeType ?? ''),
+            (string) ($extension ?? ''),
+            (int) ($size ?? 0),
             $width,
             $height,
             $duration,
-            $alt_text,
+            $altText,
             $title,
             $caption,
             $conversions,
-            $is_public,
-            $is_optimized,
+            (bool) ($isPublic ?? true),
+            (bool) ($isOptimized ?? false),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $conversions
+     */
     public static function update(
         int $id,
-        ?int $folder_id,
+        ?int $folderId,
         ?string $disk,
         ?string $path,
         ?string $url,
-        ?string $thumbnail_url,
-        ?string $file_name,
-        ?string $original_name,
-        ?string $mime_type,
+        ?string $thumbnailUrl,
+        ?string $fileName,
+        ?string $originalName,
+        ?string $mimeType,
         ?string $extension,
         ?int $size,
         ?int $width,
         ?int $height,
         ?int $duration,
-        ?string $alt_text,
+        ?string $altText,
         ?string $title,
         ?string $caption,
         ?array $conversions,
-        ?bool $is_public,
-        ?bool $is_optimized,
-        ?int $updated_by
+        ?bool $isPublic,
+        ?bool $isOptimized,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $folder_id,
-            $disk,
-            $path,
-            $url,
-            $thumbnail_url,
-            $file_name,
-            $original_name,
-            $mime_type,
-            $extension,
-            $size,
+            $folderId,
+            (string) ($disk ?? ''),
+            (string) ($path ?? ''),
+            (string) ($url ?? ''),
+            $thumbnailUrl,
+            (string) ($fileName ?? ''),
+            (string) ($originalName ?? ''),
+            (string) ($mimeType ?? ''),
+            (string) ($extension ?? ''),
+            (int) ($size ?? 0),
             $width,
             $height,
             $duration,
-            $alt_text,
+            $altText,
             $title,
             $caption,
             $conversions,
-            $is_public,
-            $is_optimized,
+            (bool) ($isPublic ?? true),
+            (bool) ($isOptimized ?? false),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            folderId: self::parseNullableInt($attributes['folder_id'] ?? null),
+            disk: (string) ($attributes['disk'] ?? ''),
+            path: (string) ($attributes['path'] ?? ''),
+            url: (string) ($attributes['url'] ?? ''),
+            thumbnailUrl: self::normalizeNullableString($attributes['thumbnail_url'] ?? null),
+            fileName: (string) ($attributes['file_name'] ?? ''),
+            originalName: (string) ($attributes['original_name'] ?? ''),
+            mimeType: (string) ($attributes['mime_type'] ?? ''),
+            extension: (string) ($attributes['extension'] ?? ''),
+            size: (int) ($attributes['size'] ?? 0),
+            width: self::parseNullableInt($attributes['width'] ?? null),
+            height: self::parseNullableInt($attributes['height'] ?? null),
+            duration: self::parseNullableInt($attributes['duration'] ?? null),
+            altText: self::normalizeNullableString($attributes['alt_text'] ?? null),
+            title: self::normalizeNullableString($attributes['title'] ?? null),
+            caption: self::normalizeNullableString($attributes['caption'] ?? null),
+            conversions: is_array($attributes['conversions'] ?? null) ? $attributes['conversions'] : null,
+            isPublic: (bool) ($attributes['is_public'] ?? true),
+            isOptimized: (bool) ($attributes['is_optimized'] ?? false),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getFolderId(): ?int
     {
-        return $this->folder_id;
+        return $this->folderId;
     }
 
     public function getDisk(): string
@@ -249,22 +293,22 @@ class TempleMedia
 
     public function getThumbnailUrl(): ?string
     {
-        return $this->thumbnail_url;
+        return $this->thumbnailUrl;
     }
 
     public function getFileName(): string
     {
-        return $this->file_name;
+        return $this->fileName;
     }
 
     public function getOriginalName(): string
     {
-        return $this->original_name;
+        return $this->originalName;
     }
 
     public function getMimeType(): string
     {
-        return $this->mime_type;
+        return $this->mimeType;
     }
 
     public function getExtension(): string
@@ -294,7 +338,7 @@ class TempleMedia
 
     public function getAltText(): ?string
     {
-        return $this->alt_text;
+        return $this->altText;
     }
 
     public function getTitle(): ?string
@@ -307,6 +351,9 @@ class TempleMedia
         return $this->caption;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getConversions(): ?array
     {
         return $this->conversions;
@@ -314,46 +361,46 @@ class TempleMedia
 
     public function getIsPublic(): bool
     {
-        return $this->is_public;
+        return $this->isPublic;
     }
 
     public function getIsOptimized(): bool
     {
-        return $this->is_optimized;
+        return $this->isOptimized;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

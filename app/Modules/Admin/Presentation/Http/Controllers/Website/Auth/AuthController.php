@@ -1,25 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Auth;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Auth\AdminAuthService;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\ConfirmPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\LoginRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\VerifyOtpRequest;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Controller for admin authentication and password recovery.
+ */
 class AuthController extends Controller
 {
     public function __construct(
-        protected AdminAuthService $authService
+        protected readonly AdminAuthService $authService
     ) {}
 
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse|Response
     {
         if ($request->has('timeout')) {
             if (auth()->guard('admin')->check()) {
@@ -36,7 +43,7 @@ class AuthController extends Controller
         return Inertia::render('admin/auth/login');
     }
 
-    public function loginPost(LoginRequest $request)
+    public function loginPost(LoginRequest $request): RedirectResponse
     {
         try {
             $redirectUrl = $this->authService->login(
@@ -48,11 +55,11 @@ class AuthController extends Controller
                 'type' => 'success',
                 'message' => __('admin.messages.success'),
             ]);
-        } catch (Exception $e) {
-            if ($e instanceof ValidationException) {
-                return back()->withInput()->withErrors($e->errors())->with([
+        } catch (Exception $exception) {
+            if ($exception instanceof ValidationException) {
+                return back()->withInput()->withErrors($exception->errors())->with([
                     'type' => 'error',
-                    'message' => collect($e->errors())->flatten()->first(),
+                    'message' => collect($exception->errors())->flatten()->first(),
                 ]);
             }
 
@@ -63,7 +70,7 @@ class AuthController extends Controller
         }
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         $this->authService->logout();
 
@@ -78,12 +85,12 @@ class AuthController extends Controller
         ]);
     }
 
-    public function forgotPassword()
+    public function forgotPassword(): Response
     {
         return Inertia::render('admin/auth/forgot-password');
     }
 
-    public function forgotPasswordPost(ForgotPasswordRequest $request)
+    public function forgotPasswordPost(ForgotPasswordRequest $request): RedirectResponse
     {
         $this->authService->sendPasswordResetOtp(
             $request->string('email')->toString()
@@ -95,7 +102,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function verifyOtp()
+    public function verifyOtp(): RedirectResponse|Response
     {
         if (! session('admin_reset_email')) {
             return redirect()->route('admin.auth.forgotPassword')->with([
@@ -109,7 +116,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function verifyOtpPost(VerifyOtpRequest $request)
+    public function verifyOtpPost(VerifyOtpRequest $request): RedirectResponse
     {
         $email = session('admin_reset_email');
         if (! $email) {
@@ -127,7 +134,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function confirmPassword()
+    public function confirmPassword(): RedirectResponse|Response
     {
         if (! $this->authService->canResetPassword()) {
             return redirect()->route('admin.auth.forgotPassword')->with([
@@ -139,7 +146,7 @@ class AuthController extends Controller
         return Inertia::render('admin/auth/confirm-password');
     }
 
-    public function confirmPasswordPost(ConfirmPasswordRequest $request)
+    public function confirmPasswordPost(ConfirmPasswordRequest $request): RedirectResponse
     {
         $email = session('admin_reset_email');
         if (! $email || ! $this->authService->canResetPassword()) {
@@ -157,7 +164,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function resendOtp()
+    public function resendOtp(): RedirectResponse
     {
         $email = session('admin_reset_email');
         if (! $email) {

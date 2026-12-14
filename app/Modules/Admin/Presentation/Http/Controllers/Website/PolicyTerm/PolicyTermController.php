@@ -1,43 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PolicyTerm;
 
-use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Modules\Admin\Application\UseCases\Page\CreatePageUseCase;
 use App\Modules\Admin\Application\UseCases\Page\GetPageDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Page\UpdatePageUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\ViewModels\Page\PageViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
+/**
+ * Controller for managing Policies and Terms pages.
+ */
 class PolicyTermController extends Controller
 {
-    protected GetPageDetailUseCase $getDetailUseCase;
-
-    protected UpdatePageUseCase $updateUseCase;
-
-    protected CreatePageUseCase $createUseCase;
-
     public function __construct(
-        GetPageDetailUseCase $getDetailUseCase,
-        UpdatePageUseCase $updateUseCase,
-        CreatePageUseCase $createUseCase
-    ) {
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->createUseCase = $createUseCase;
-    }
+        protected readonly GetPageDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePageUseCase $updateUseCase,
+        protected readonly CreatePageUseCase $createUseCase,
+    ) {}
 
     /**
      * Display the policies and terms management page.
-     *
-     * @return View
      */
-    public function index(string $code = 'account-policy')
+    public function index(string $code = 'account-policy'): View
     {
         $validCodes = ['account-policy', 'privacy-policy'];
         if (! in_array($code, $validCodes)) {
@@ -120,7 +113,7 @@ class PolicyTermController extends Controller
     {
         try {
             return $this->getDetailUseCase->execute($id);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             // Manually insert or run through create use case.
             // Note: CreatePageUseCase generates a new UUID for code, but we want to force the specific code.
             // So we can temporarily insert it directly via Eloquent, then get it.

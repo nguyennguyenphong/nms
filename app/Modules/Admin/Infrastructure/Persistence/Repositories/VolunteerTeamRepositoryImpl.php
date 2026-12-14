@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\VolunteerTeam as VolunteerTeamModel;
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\VolunteerTeam as VolunteerTeamEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
+class VolunteerTeamRepositoryImpl extends BaseRepository implements VolunteerTeamRepositoryInterface
 {
     protected VolunteerTeamModel $model;
 
@@ -17,13 +18,15 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return VolunteerTeamEntity[] */
+    /**
+     * @return array<int, VolunteerTeamEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (VolunteerTeamModel $m) => $this->mapToEntity($m))
+            ->map(fn (VolunteerTeamModel $model): VolunteerTeamEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -81,19 +84,19 @@ class VolunteerTeamRepositoryImpl implements VolunteerTeamRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(VolunteerTeamModel $m): VolunteerTeamEntity
+    private function mapToEntity(VolunteerTeamModel $model): VolunteerTeamEntity
     {
         return new VolunteerTeamEntity(
-            id: $m->id,
-            team_name: $m->team_name,
-            description: $m->description,
-            leader_id: $m->leader_id,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            teamName: $model->team_name,
+            description: $model->description,
+            leaderId: $model->leader_id,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

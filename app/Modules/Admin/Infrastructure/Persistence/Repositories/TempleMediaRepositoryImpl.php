@@ -1,33 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleMedia as TempleMediaModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleMediaRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleMedia as TempleMediaEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
+class TempleMediaRepositoryImpl extends BaseRepository implements TempleMediaRepositoryInterface
 {
-    protected TempleMediaModel $model;
+    public function __construct(
+        protected TempleMediaModel $model
+    ) {}
 
-    public function __construct(TempleMediaModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleMediaEntity[] */
+    /**
+     * @return array<int, TempleMediaEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleMediaModel> $models */
         $models = $this->model->query()->orderByDesc('updated_at')->get();
 
         return $models
-            ->map(fn (TempleMediaModel $model): TempleMediaEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleMediaModel $model): TempleMediaEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -110,15 +109,18 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         return true;
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
+            $search = (string) $filters['search'];
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where(function ($idQuery) use ($search): void {
+                    $searchId = trim($search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
                     }
@@ -136,50 +138,50 @@ class TempleMediaRepositoryImpl implements TempleMediaRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'title', 'size', 'created_at', 'updated_at',
+            'id', 'title', 'size', 'created_at', 'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
+        if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (TempleMediaModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleMediaModel $model): TempleMediaEntity => $this->mapToEntity($model));
     }
 
-    private function mapToEntity(TempleMediaModel $m): TempleMediaEntity
+    private function mapToEntity(TempleMediaModel $model): TempleMediaEntity
     {
         return new TempleMediaEntity(
-            id: $m->id,
-            folder_id: $m->folder_id,
-            disk: $m->disk,
-            path: $m->path,
-            url: $m->url,
-            thumbnail_url: $m->thumbnail_url,
-            file_name: $m->file_name,
-            original_name: $m->original_name,
-            mime_type: $m->mime_type,
-            extension: $m->extension,
-            size: $m->size,
-            width: $m->width,
-            height: $m->height,
-            duration: $m->duration,
-            alt_text: $m->alt_text,
-            title: $m->title,
-            caption: $m->caption,
-            conversions: $m->conversions,
-            is_public: $m->is_public,
-            is_optimized: $m->is_optimized,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null
+            id: $model->id,
+            folderId: $model->folder_id,
+            disk: $model->disk,
+            path: $model->path,
+            url: $model->url,
+            thumbnailUrl: $model->thumbnail_url,
+            fileName: $model->file_name,
+            originalName: $model->original_name,
+            mimeType: $model->mime_type,
+            extension: $model->extension,
+            size: $model->size,
+            width: $model->width,
+            height: $model->height,
+            duration: $model->duration,
+            altText: $model->alt_text,
+            title: $model->title,
+            caption: $model->caption,
+            conversions: $model->conversions,
+            isPublic: $model->is_public,
+            isOptimized: $model->is_optimized,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null
         );
     }
 }

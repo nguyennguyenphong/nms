@@ -1,16 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface TempleNotificationTemplateRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<TempleNotificationTemplateEntity>
+ */
+interface TempleNotificationTemplateRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface
 {
-    /** @return TempleNotificationTemplateEntity[] */
+    /**
+     * @return array<int, TempleNotificationTemplateEntity>
+     */
     public function getAll(): array;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
 
     public function getTotalTemplates(): int;
 
@@ -23,6 +28,4 @@ interface TempleNotificationTemplateRepositoryInterface
     public function findById(int $id): TempleNotificationTemplateEntity;
 
     public function update(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity;
-
-    public function delete(int $id): bool;
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign;
 
 use App\Models\TempleNotificationCampaign;
@@ -11,7 +13,7 @@ use App\Modules\Admin\Domain\Enums\NotificationTargetType;
 use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
 use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Validation\Rule;
 
 /**
@@ -231,10 +233,5 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
             'status.required' => 'Vui lòng chọn trạng thái chiến dịch.',
             'status.in' => 'Trạng thái chiến dịch không hợp lệ.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

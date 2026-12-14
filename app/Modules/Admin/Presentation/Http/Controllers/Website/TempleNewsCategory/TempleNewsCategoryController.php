@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNewsCategory;
 
-use App\Http\Controllers\Controller;
 use App\Models\TempleNews;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleNewsCategory\TempleNewsCategoryService;
@@ -20,6 +19,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesAdminCategoryController;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNewsCategory\TempleNewsCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory\TempleNewsCategoryViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,10 +116,10 @@ class TempleNewsCategoryController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            $response = $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store temple news category', $e);
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store temple news category', $exception);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -162,12 +162,12 @@ class TempleNewsCategoryController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
-            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update temple news category', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update temple news category', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -213,8 +213,8 @@ class TempleNewsCategoryController extends Controller
                 ]);
         } catch (NotFoundException) {
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple news category', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple news category', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -231,8 +231,8 @@ class TempleNewsCategoryController extends Controller
             $result = $onLoaded($entity);
         } catch (NotFoundException) {
             $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
             $result = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
 

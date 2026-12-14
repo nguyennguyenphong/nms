@@ -1,20 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\ExportTemplate;
 
 use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateExportTemplateUseCase
+class CreateExportTemplateUseCase extends BaseUseCase
 {
-    protected ExportTemplateService $service;
+    public function __construct(protected ExportTemplateService $service) {}
 
-    public function __construct(ExportTemplateService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): ExportTemplateEntity
     {
         // Decode variables JSON if uploaded as a raw string or keep as array
@@ -23,19 +23,21 @@ class CreateExportTemplateUseCase
             $variables = json_decode($variables, true) ?? [];
         }
 
+        $authId = $this->resolveAuthId();
+
         $entity = ExportTemplateEntity::create(
-            name: $data['name'] ?? '',
-            slug: $data['slug'] ?? null,
-            type: $data['type'] ?? 'other',
-            description: $data['description'] ?? null,
-            html_content: $data['html_content'] ?? '',
-            css_content: $data['css_content'] ?? null,
-            variables: $variables,
-            orientation: $data['orientation'] ?? 'portrait',
-            paper_size: $data['paper_size'] ?? 'A4',
-            is_active: $data['is_active'] ?? true,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            name: (string) ($data['name'] ?? ''),
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            type: (string) ($data['type'] ?? 'other'),
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            htmlContent: (string) ($data['html_content'] ?? ''),
+            cssContent: isset($data['css_content']) ? (string) $data['css_content'] : null,
+            variables: (array) $variables,
+            orientation: (string) ($data['orientation'] ?? 'portrait'),
+            paperSize: (string) ($data['paper_size'] ?? 'A4'),
+            isActive: (bool) ($data['is_active'] ?? true),
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

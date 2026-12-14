@@ -1,11 +1,21 @@
+export type TempleEventColumnAccessor =
+    | 'title'
+    | 'slug'
+    | 'eventType'
+    | 'startDate'
+    | 'endDate'
+    | 'status'
+    | 'createdAt'
+    | 'updatedAt';
+
 export type TempleEventSortBy =
     | 'title'
     | 'slug'
     | 'status'
-    | 'start_date'
-    | 'end_date'
-    | 'created_at'
-    | 'updated_at';
+    | 'startDate'
+    | 'endDate'
+    | 'createdAt'
+    | 'updatedAt';
 
 export type TempleEventSortDirection = 'asc' | 'desc';
 
@@ -43,6 +53,8 @@ export interface TempleEvent {
     content: string | null;
     start_date: string | null;
     end_date: string | null;
+    start_date_formatted?: string;
+    end_date_formatted?: string;
     location: string | null;
     map_latitude: number | null;
     map_longitude: number | null;
@@ -89,9 +101,9 @@ export interface TempleEventCategoryOption {
 
 export interface TempleEventFilters {
     search: string | null;
-    sort_by: TempleEventSortBy;
-    sort_dir: TempleEventSortDirection;
-    per_page: number;
+    sortBy: TempleEventSortBy;
+    sortDir: TempleEventSortDirection;
+    perPage: number;
     page: number;
 }
 

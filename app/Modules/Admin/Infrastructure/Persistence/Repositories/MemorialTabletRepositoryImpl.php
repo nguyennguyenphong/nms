@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\MemorialTablet as MemorialTabletModel;
 use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
+class MemorialTabletRepositoryImpl extends BaseRepository implements MemorialTabletRepositoryInterface
 {
     protected MemorialTabletModel $model;
 
@@ -18,7 +19,9 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return MemorialTabletEntity[] */
+    /**
+     * @return array<int, MemorialTabletEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, MemorialTabletModel> $models */
@@ -105,28 +108,28 @@ class MemorialTabletRepositoryImpl implements MemorialTabletRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(MemorialTabletModel $m): MemorialTabletEntity
+    private function mapToEntity(MemorialTabletModel $model): MemorialTabletEntity
     {
         return new MemorialTabletEntity(
-            id: $m->id,
-            tablet_type: $m->tablet_type,
-            registrant_buddhist_id: $m->registrant_buddhist_id,
-            subject_name: $m->subject_name,
-            dharma_name: $m->dharma_name,
-            date_of_birth: $m->date_of_birth ? Carbon::parse($m->date_of_birth) : null,
-            date_of_death: $m->date_of_death ? Carbon::parse($m->date_of_death) : null,
-            relationship: $m->relationship,
-            location_in_hall: $m->location_in_hall,
-            start_date: $m->start_date ? Carbon::parse($m->start_date) : null,
-            end_date: $m->end_date ? Carbon::parse($m->end_date) : null,
-            fee_donation_id: $m->fee_donation_id,
-            status: $m->status,
-            note: $m->note,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            tabletType: $model->tablet_type,
+            registrantBuddhistId: $model->registrant_buddhist_id,
+            subjectName: $model->subject_name,
+            dharmaName: $model->dharma_name,
+            dateOfBirth: $this->parseCarbon($model->date_of_birth),
+            dateOfDeath: $this->parseCarbon($model->date_of_death),
+            relationship: $model->relationship,
+            locationInHall: $model->location_in_hall,
+            startDate: $this->parseCarbon($model->start_date),
+            endDate: $this->parseCarbon($model->end_date),
+            feeDonationId: $model->fee_donation_id,
+            status: $model->status,
+            note: $model->note,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

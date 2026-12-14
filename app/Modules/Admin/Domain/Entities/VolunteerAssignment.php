@@ -1,164 +1,184 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class VolunteerAssignment
+/**
+ * Domain entity representing a volunteer shift assignment.
+ */
+class VolunteerAssignment extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $team_id;
+    private int $teamId;
 
-    private ?int $event_id;
+    private ?int $eventId;
 
-    private int $buddhist_id;
+    private int $buddhistId;
 
-    private string $task_description;
+    private string $taskDescription;
 
-    private Carbon $shift_start;
+    private Carbon $shiftStart;
 
-    private Carbon $shift_end;
+    private Carbon $shiftEnd;
 
     private string $status;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        int $team_id,
-        ?int $event_id,
-        int $buddhist_id,
-        string $task_description,
-        Carbon $shift_start,
-        Carbon $shift_end,
+        int $teamId,
+        ?int $eventId,
+        int $buddhistId,
+        string $taskDescription,
+        Carbon $shiftStart,
+        Carbon $shiftEnd,
         string $status,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->team_id = $team_id;
-        $this->event_id = $event_id;
-        $this->buddhist_id = $buddhist_id;
-        $this->task_description = $task_description;
-        $this->shift_start = $shift_start;
-        $this->shift_end = $shift_end;
+        $this->teamId = $teamId;
+        $this->eventId = $eventId;
+        $this->buddhistId = $buddhistId;
+        $this->taskDescription = $taskDescription;
+        $this->shiftStart = $shiftStart;
+        $this->shiftEnd = $shiftEnd;
         $this->status = $status;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $team_id,
-        ?int $event_id,
-        ?int $buddhist_id,
-        ?string $task_description,
-        ?Carbon $shift_start,
-        ?Carbon $shift_end,
+        ?int $teamId,
+        ?int $eventId,
+        ?int $buddhistId,
+        ?string $taskDescription,
+        ?Carbon $shiftStart,
+        ?Carbon $shiftEnd,
         ?string $status,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $team_id,
-            $event_id,
-            $buddhist_id,
-            $task_description,
-            $shift_start,
-            $shift_end,
-            $status,
+            (int) ($teamId ?? 0),
+            $eventId,
+            (int) ($buddhistId ?? 0),
+            (string) ($taskDescription ?? ''),
+            $shiftStart ?? Carbon::now(),
+            $shiftEnd ?? Carbon::now(),
+            (string) ($status ?? ''),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $team_id,
-        ?int $event_id,
-        ?int $buddhist_id,
-        ?string $task_description,
-        ?Carbon $shift_start,
-        ?Carbon $shift_end,
+        ?int $teamId,
+        ?int $eventId,
+        ?int $buddhistId,
+        ?string $taskDescription,
+        ?Carbon $shiftStart,
+        ?Carbon $shiftEnd,
         ?string $status,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $team_id,
-            $event_id,
-            $buddhist_id,
-            $task_description,
-            $shift_start,
-            $shift_end,
-            $status,
+            (int) ($teamId ?? 0),
+            $eventId,
+            (int) ($buddhistId ?? 0),
+            (string) ($taskDescription ?? ''),
+            $shiftStart ?? Carbon::now(),
+            $shiftEnd ?? Carbon::now(),
+            (string) ($status ?? ''),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            teamId: (int) ($attributes['team_id'] ?? 0),
+            eventId: self::parseNullableInt($attributes['event_id'] ?? null),
+            buddhistId: (int) ($attributes['buddhist_id'] ?? 0),
+            taskDescription: (string) ($attributes['task_description'] ?? ''),
+            shiftStart: self::parseNullableCarbon($attributes['shift_start'] ?? null) ?? Carbon::now(),
+            shiftEnd: self::parseNullableCarbon($attributes['shift_end'] ?? null) ?? Carbon::now(),
+            status: (string) ($attributes['status'] ?? ''),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTeamId(): int
     {
-        return $this->team_id;
+        return $this->teamId;
     }
 
     public function getEventId(): ?int
     {
-        return $this->event_id;
+        return $this->eventId;
     }
 
     public function getBuddhistId(): int
     {
-        return $this->buddhist_id;
+        return $this->buddhistId;
     }
 
     public function getTaskDescription(): string
     {
-        return $this->task_description;
+        return $this->taskDescription;
     }
 
     public function getShiftStart(): Carbon
     {
-        return $this->shift_start;
+        return $this->shiftStart;
     }
 
     public function getShiftEnd(): Carbon
     {
-        return $this->shift_end;
+        return $this->shiftEnd;
     }
 
     public function getStatus(): string
@@ -168,36 +188,36 @@ class VolunteerAssignment
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

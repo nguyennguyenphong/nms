@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\ExportTemplate as ExportTemplateModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ExportTemplateRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ExportTemplate as ExportTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
+class ExportTemplateRepositoryImpl extends BaseRepository implements ExportTemplateRepositoryInterface
 {
     protected ExportTemplateModel $model;
 
@@ -19,6 +20,9 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         $this->model = $model;
     }
 
+    /**
+     * @return array<int, ExportTemplateEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, ExportTemplateModel> $models */
@@ -27,8 +31,7 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (ExportTemplateModel $model): ExportTemplateEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (ExportTemplateModel $model): ExportTemplateEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -95,14 +98,18 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         return true;
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, ExportTemplateEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['model', 'creator', 'updater']);
 
         if (! empty($filters['search'])) {
             $search = '%'.$filters['search'].'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', $search)
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where('name', 'like', $search)
                     ->orWhere('type', 'like', $search);
             });
         }
@@ -125,10 +132,10 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = $filters['per_page'] ?? 10;
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (ExportTemplateModel $m) => $this->mapToEntity($m));
+            ->through(fn (ExportTemplateModel $model): ExportTemplateEntity => $this->mapToEntity($model));
     }
 
     public function getTotalTemplates(): int
@@ -146,30 +153,30 @@ class ExportTemplateRepositoryImpl implements ExportTemplateRepositoryInterface
         return $this->model->query()->where('is_active', false)->count('*');
     }
 
-    private function mapToEntity(ExportTemplateModel $m): ExportTemplateEntity
+    private function mapToEntity(ExportTemplateModel $model): ExportTemplateEntity
     {
         return new ExportTemplateEntity(
-            id: $m->id,
-            name: $m->name,
-            slug: $m->slug,
-            type: $m->type,
-            description: $m->description,
-            html_content: $m->html_content,
-            css_content: $m->css_content,
-            variables: $m->variables ?? [],
-            orientation: $m->orientation,
-            paper_size: $m->paper_size,
-            is_active: true,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->name,
-            updated_name: $m->updater?->username ?? $m->updater?->name,
-            model_id: $m->model_id,
-            model_name: $m->model?->model_name,
-            model_display_name: $m->model?->display_name ?? $m->model?->id
+            id: $model->id,
+            name: $model->name,
+            slug: $model->slug,
+            type: $model->type,
+            description: $model->description,
+            htmlContent: $model->html_content,
+            cssContent: $model->css_content,
+            variables: $model->variables ?? [],
+            orientation: $model->orientation,
+            paperSize: $model->paper_size,
+            isActive: true,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->username ?? $model->creator?->name,
+            updatedName: $model->updater?->username ?? $model->updater?->name,
+            modelId: $model->model_id,
+            modelName: $model->model?->model_name,
+            modelDisplayName: $model->model?->display_name ?? $model->model?->id
         );
     }
 }

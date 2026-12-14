@@ -1,131 +1,150 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Setting
+/**
+ * Domain entity representing a system setting.
+ */
+class Setting extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $key_name;
+    private string $keyName;
 
     private ?string $value;
 
     private string $type;
 
-    private string $group_name;
+    private string $groupName;
 
     private ?string $description;
 
-    private bool $is_encrypted;
+    private bool $isEncrypted;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
-        string $key_name,
+        string $keyName,
         ?string $value,
         string $type,
-        string $group_name,
+        string $groupName,
         ?string $description,
-        bool $is_encrypted,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isEncrypted,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->key_name = $key_name;
+        $this->keyName = $keyName;
         $this->value = $value;
         $this->type = $type;
-        $this->group_name = $group_name;
+        $this->groupName = $groupName;
         $this->description = $description;
-        $this->is_encrypted = $is_encrypted;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isEncrypted = $isEncrypted;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+        );
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $key_name,
+        ?string $keyName,
         ?string $value,
         ?string $type,
-        ?string $group_name,
+        ?string $groupName,
         ?string $description,
-        ?bool $is_encrypted,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isEncrypted,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $key_name,
+            (string) ($keyName ?? ''),
             $value,
-            $type,
-            $group_name,
+            (string) ($type ?? ''),
+            (string) ($groupName ?? ''),
             $description,
-            $is_encrypted,
+            (bool) ($isEncrypted ?? false),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $key_name,
+        ?string $keyName,
         ?string $value,
         ?string $type,
-        ?string $group_name,
+        ?string $groupName,
         ?string $description,
-        ?bool $is_encrypted,
-        ?int $updated_by
+        ?bool $isEncrypted,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $key_name,
+            (string) ($keyName ?? ''),
             $value,
-            $type,
-            $group_name,
+            (string) ($type ?? ''),
+            (string) ($groupName ?? ''),
             $description,
-            $is_encrypted,
+            (bool) ($isEncrypted ?? false),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            keyName: (string) ($attributes['key_name'] ?? ''),
+            value: isset($attributes['value']) ? (string) $attributes['value'] : null,
+            type: (string) ($attributes['type'] ?? ''),
+            groupName: (string) ($attributes['group_name'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            isEncrypted: (bool) ($attributes['is_encrypted'] ?? false),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getKeyName(): string
     {
-        return $this->key_name;
+        return $this->keyName;
     }
 
     public function getValue(): ?string
@@ -140,7 +159,7 @@ class Setting
 
     public function getGroupName(): string
     {
-        return $this->group_name;
+        return $this->groupName;
     }
 
     public function getDescription(): ?string
@@ -150,41 +169,41 @@ class Setting
 
     public function getIsEncrypted(): bool
     {
-        return $this->is_encrypted;
+        return $this->isEncrypted;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

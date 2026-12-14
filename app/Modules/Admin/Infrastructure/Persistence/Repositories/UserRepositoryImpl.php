@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\User as UserModel;
 use App\Modules\Admin\Application\Contracts\Repositories\UserRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class UserRepositoryImpl implements UserRepositoryInterface
+class UserRepositoryImpl extends BaseRepository implements UserRepositoryInterface
 {
     protected UserModel $model;
 
@@ -18,13 +19,15 @@ class UserRepositoryImpl implements UserRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return UserEntity[] */
+    /**
+     * @return array<int, UserEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (UserModel $m) => $this->mapToEntity($m))
+            ->map(fn (UserModel $model): UserEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -101,6 +104,9 @@ class UserRepositoryImpl implements UserRepositoryInterface
         return true;
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
@@ -136,12 +142,15 @@ class UserRepositoryImpl implements UserRepositoryInterface
             $query->orderBy('id', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (UserModel $m) => $this->mapToEntity($m));
+            ->through(fn (UserModel $model): UserEntity => $this->mapToEntity($model));
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function getForCombobox(): array
     {
         return UserModel::query()
@@ -151,33 +160,33 @@ class UserRepositoryImpl implements UserRepositoryInterface
             ->toArray();
     }
 
-    private function mapToEntity(UserModel $m): UserEntity
+    private function mapToEntity(UserModel $model): UserEntity
     {
         return new UserEntity(
-            id: $m->id,
-            username: $m->username,
-            email: $m->email,
-            password: $m->password,
-            phone: $m->phone,
-            is_active: $m->is_active,
-            user_avatar: $m->user_avatar,
-            last_login_at: $m->last_login_at ? Carbon::parse($m->last_login_at) : null,
-            last_login_ip: $m->last_login_ip,
-            login_attempts: $m->login_attempts,
-            locked_until: $m->locked_until ? Carbon::parse($m->locked_until) : null,
-            email_verified_at: $m->email_verified_at ? Carbon::parse($m->email_verified_at) : null,
-            phone_verified_at: $m->phone_verified_at ? Carbon::parse($m->phone_verified_at) : null,
-            two_factor_enabled: $m->two_factor_enabled,
-            two_factor_secret: $m->two_factor_secret,
-            remember_token: $m->remember_token,
-            image_qr: $m->image_qr,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null
+            id: $model->id,
+            username: $model->username,
+            email: $model->email,
+            password: $model->password,
+            phone: $model->phone,
+            isActive: $model->is_active,
+            userAvatar: $model->user_avatar,
+            lastLoginAt: $this->parseCarbon($model->last_login_at),
+            lastLoginIp: $model->last_login_ip,
+            loginAttempts: $model->login_attempts,
+            lockedUntil: $this->parseCarbon($model->locked_until),
+            emailVerifiedAt: $this->parseCarbon($model->email_verified_at),
+            phoneVerifiedAt: $this->parseCarbon($model->phone_verified_at),
+            twoFactorEnabled: $model->two_factor_enabled,
+            twoFactorSecret: $model->two_factor_secret,
+            rememberToken: $model->remember_token,
+            imageQr: $model->image_qr,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null
         );
     }
 }

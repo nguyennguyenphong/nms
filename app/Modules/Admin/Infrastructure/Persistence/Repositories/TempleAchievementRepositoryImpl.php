@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleAchievement as TempleAchievementModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleAchievementRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInterface
+class TempleAchievementRepositoryImpl extends BaseRepository implements TempleAchievementRepositoryInterface
 {
-    protected TempleAchievementModel $model;
+    public function __construct(
+        protected TempleAchievementModel $model
+    ) {}
 
-    public function __construct(TempleAchievementModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleAchievementEntity[] */
+    /**
+     * @return array<int, TempleAchievementEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleAchievementModel> $models */
@@ -28,8 +28,7 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
             ->get();
 
         return $models
-            ->map(fn (TempleAchievementModel $model): TempleAchievementEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleAchievementModel $model): TempleAchievementEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -86,21 +85,21 @@ class TempleAchievementRepositoryImpl implements TempleAchievementRepositoryInte
         return true;
     }
 
-    private function mapToEntity(TempleAchievementModel $m): TempleAchievementEntity
+    private function mapToEntity(TempleAchievementModel $model): TempleAchievementEntity
     {
         return new TempleAchievementEntity(
-            id: $m->id,
-            achievement_name: $m->achievement_name,
-            achievement_image: $m->achievement_image,
-            achievement_icon: $m->achievement_icon,
-            achievement_icon_color: $m->achievement_icon_color,
-            is_active: $m->is_active,
-            display_order: $m->display_order,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            achievementName: $model->achievement_name,
+            achievementImage: $model->achievement_image,
+            achievementIcon: $model->achievement_icon,
+            achievementIconColor: $model->achievement_icon_color,
+            isActive: $model->is_active,
+            displayOrder: $model->display_order,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

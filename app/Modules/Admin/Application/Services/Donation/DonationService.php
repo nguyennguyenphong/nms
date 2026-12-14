@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Donation;
 
 use App\Models\CharityActivity;
@@ -8,25 +10,29 @@ use App\Models\DonationFund;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Donation\DonationDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Core business service for managing donations and maintaining financial integrity.
  */
-class DonationService
+class DonationService extends BaseService
 {
+    public const STATS_CACHE_KEY = 'donation_stats';
+
     public function __construct(
-        protected DonationRepositoryInterface $repository
+        protected DonationRepositoryInterface $repository,
+        protected DonationChangeDetector $changeDetector,
     ) {}
 
     /**
      * Retrieve all donations.
      *
-     * @return DonationEntity[]
+     * @return array<int, DonationEntity>
      */
     public function getAll(): array
     {
@@ -35,6 +41,8 @@ class DonationService
 
     /**
      * Retrieve paginated donations matching filters.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
@@ -42,43 +50,57 @@ class DonationService
     }
 
     /**
+     * Retrieve aggregated donation statistics.
+     *
+     * @return array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float}
+     */
+    public function getStats(): array
+    {
+        /** @var array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float} */
+        return $this->rememberStats(
+            self::STATS_CACHE_KEY,
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
      * Create a new donation record and adjust running fund totals if confirmed.
      */
     public function create(DonationDTO $dto): DonationEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): DonationEntity {
             $id = ! empty($dto->id) ? $dto->id : '';
 
-            $confirmedAt = $dto->confirmed_at;
-            $confirmedBy = $dto->confirmed_by;
+            $confirmedAt = $dto->confirmedAt;
+            $confirmedBy = $dto->confirmedBy;
 
             // Auto-timestamp and stamp approver when recorded directly as confirmed
             if ($dto->status === DonationStatus::CONFIRMED->value) {
                 $confirmedAt = $confirmedAt ?? now();
-                $confirmedBy = $confirmedBy ?? $dto->created_by;
+                $confirmedBy = $confirmedBy ?? $dto->createdBy;
             }
 
             $entity = DonationEntity::create(
-                fund_id: $dto->fund_id,
-                buddhist_id: $dto->buddhist_id,
-                donor_name: $dto->donor_name,
-                donor_phone: $dto->donor_phone,
-                donor_email: $dto->donor_email,
-                is_anonymous: $dto->is_anonymous,
+                fundId: $dto->fundId,
+                buddhistId: $dto->buddhistId,
+                donorName: $dto->donorName,
+                donorPhone: $dto->donorPhone,
+                donorEmail: $dto->donorEmail,
+                isAnonymous: $dto->isAnonymous,
                 amount: $dto->amount,
                 currency: $dto->currency,
-                payment_method: $dto->payment_method,
-                payment_reference: $dto->payment_reference,
-                dedication_note: $dto->dedication_note,
-                related_event_id: $dto->related_event_id,
+                paymentMethod: $dto->paymentMethod,
+                paymentReference: $dto->paymentReference,
+                dedicationNote: $dto->dedicationNote,
+                relatedEventId: $dto->relatedEventId,
                 status: $dto->status,
-                confirmed_at: $confirmedAt,
-                confirmed_by: $confirmedBy,
-                receipt_issued: $dto->receipt_issued,
-                receipt_url: $dto->receipt_url,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                charity_activity_id: $dto->charity_activity_id
+                confirmedAt: $confirmedAt,
+                confirmedBy: $confirmedBy,
+                receiptIssued: $dto->receiptIssued,
+                receiptUrl: $dto->receiptUrl,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
+                charityActivityId: $dto->charityActivityId
             );
 
             $created = $this->repository->create($entity);
@@ -88,7 +110,7 @@ class DonationService
                 $this->syncFundAndActivityBalance($created->getFundId(), $created->getCharityActivityId());
             }
 
-            return $created;
+            return $this->repository->findById($created->getId());
         });
     }
 
@@ -105,24 +127,30 @@ class DonationService
      */
     public function update(DonationDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
                 throw new NotFoundException('Not found donation by code: '.$dto->id);
             }
 
-            if (! $this->hasChanges($existing, $dto)) {
+            if ($existing->getVersion() !== $dto->version) {
+                throw new ConcurrencyException(
+                    'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.'
+                );
+            }
+
+            if (! $this->changeDetector->hasChanges($existing, $dto)) {
                 return new UpdateResult($existing, false);
             }
 
-            $confirmedAt = $dto->confirmed_at;
-            $confirmedBy = $dto->confirmed_by;
+            $confirmedAt = $dto->confirmedAt;
+            $confirmedBy = $dto->confirmedBy;
 
             // If transitioning to confirmed, set confirmation metadata
             if ($dto->status === DonationStatus::CONFIRMED->value && $existing->getStatus() !== DonationStatus::CONFIRMED->value) {
                 $confirmedAt = $confirmedAt ?? now();
-                $confirmedBy = $confirmedBy ?? $dto->updated_by;
+                $confirmedBy = $confirmedBy ?? $dto->updatedBy;
             } elseif ($dto->status !== DonationStatus::CONFIRMED->value) {
                 // If moving away from confirmed, clear confirmation timestamps
                 $confirmedAt = null;
@@ -131,26 +159,26 @@ class DonationService
 
             $entity = DonationEntity::update(
                 id: $existing->getId(),
-                fund_id: $dto->fund_id,
-                buddhist_id: $dto->buddhist_id,
-                donor_name: $dto->donor_name,
-                donor_phone: $dto->donor_phone,
-                donor_email: $dto->donor_email,
-                is_anonymous: $dto->is_anonymous,
+                fundId: $dto->fundId,
+                buddhistId: $dto->buddhistId,
+                donorName: $dto->donorName,
+                donorPhone: $dto->donorPhone,
+                donorEmail: $dto->donorEmail,
+                isAnonymous: $dto->isAnonymous,
                 amount: $dto->amount,
                 currency: $dto->currency,
-                payment_method: $dto->payment_method,
-                payment_reference: $dto->payment_reference,
-                dedication_note: $dto->dedication_note,
-                related_event_id: $dto->related_event_id,
+                paymentMethod: $dto->paymentMethod,
+                paymentReference: $dto->paymentReference,
+                dedicationNote: $dto->dedicationNote,
+                relatedEventId: $dto->relatedEventId,
                 status: $dto->status,
-                confirmed_at: $confirmedAt,
-                confirmed_by: $confirmedBy,
-                receipt_issued: $dto->receipt_issued,
-                receipt_url: $dto->receipt_url,
+                confirmedAt: $confirmedAt,
+                confirmedBy: $confirmedBy,
+                receiptIssued: $dto->receiptIssued,
+                receiptUrl: $dto->receiptUrl,
                 version: $dto->version,
-                updated_by: $dto->updated_by,
-                charity_activity_id: $dto->charity_activity_id
+                updatedBy: $dto->updatedBy,
+                charityActivityId: $dto->charityActivityId
             );
 
             $updated = $this->repository->update($entity);
@@ -170,7 +198,7 @@ class DonationService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return $this->transaction(function () use ($id): bool {
             $existing = $this->repository->findById($id);
             $deleted = $this->repository->delete($id);
 
@@ -187,7 +215,7 @@ class DonationService
      */
     public function confirmDonation(int $id, int $userId): DonationEntity
     {
-        return DB::transaction(function () use ($id, $userId) {
+        return $this->transaction(function () use ($id, $userId): DonationEntity {
             $updated = $this->repository->quickStatusUpdate($id, DonationStatus::CONFIRMED->value, $userId);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
@@ -200,7 +228,7 @@ class DonationService
      */
     public function updateStatus(int $id, string $status, int $userId, ?int $version = null): DonationEntity
     {
-        return DB::transaction(function () use ($id, $status, $userId, $version) {
+        return $this->transaction(function () use ($id, $status, $userId, $version): DonationEntity {
             $updated = $this->repository->quickStatusUpdate($id, $status, $userId, $version);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
@@ -261,37 +289,5 @@ class DonationService
                 ->where('id', $charityActivityId)
                 ->update(['raised_amount' => (float) $activityTotal]);
         }
-    }
-
-    /**
-     * Determine if attributes changed between existing entity and update DTO.
-     */
-    private function hasChanges(DonationEntity $entity, DonationDTO $dto): bool
-    {
-        $entityBuddhistId = $entity->getBuddhistId() ? (int) $entity->getBuddhistId() : null;
-        $dtoBuddhistId = $dto->buddhist_id ? (int) $dto->buddhist_id : null;
-
-        $entityRelatedEventId = $entity->getRelatedEventId() ? (int) $entity->getRelatedEventId() : null;
-        $dtoRelatedEventId = $dto->related_event_id ? (int) $dto->related_event_id : null;
-
-        $entityCharityActivityId = $entity->getCharityActivityId() ? (int) $entity->getCharityActivityId() : null;
-        $dtoCharityActivityId = $dto->charity_activity_id ? (int) $dto->charity_activity_id : null;
-
-        return (int) $entity->getFundId() !== (int) $dto->fund_id
-            || $entityBuddhistId !== $dtoBuddhistId
-            || trim((string) $entity->getDonorName()) !== trim((string) $dto->donor_name)
-            || trim((string) $entity->getDonorPhone()) !== trim((string) $dto->donor_phone)
-            || trim((string) $entity->getDonorEmail()) !== trim((string) $dto->donor_email)
-            || $entity->getIsAnonymous() !== $dto->is_anonymous
-            || $entity->getAmount() !== $dto->amount
-            || trim((string) $entity->getCurrency()) !== trim((string) $dto->currency)
-            || trim((string) $entity->getPaymentMethod()) !== trim((string) $dto->payment_method)
-            || trim((string) $entity->getPaymentReference()) !== trim((string) $dto->payment_reference)
-            || str_replace(["\r\n", "\r"], "\n", trim((string) $entity->getDedicationNote())) !== str_replace(["\r\n", "\r"], "\n", trim((string) $dto->dedication_note))
-            || $entityRelatedEventId !== $dtoRelatedEventId
-            || $entityCharityActivityId !== $dtoCharityActivityId
-            || trim((string) $entity->getStatus()) !== trim((string) $dto->status)
-            || $entity->getReceiptIssued() !== $dto->receipt_issued
-            || ($dto->receipt_url !== null && trim((string) $entity->getReceiptUrl()) !== trim((string) $dto->receipt_url));
     }
 }

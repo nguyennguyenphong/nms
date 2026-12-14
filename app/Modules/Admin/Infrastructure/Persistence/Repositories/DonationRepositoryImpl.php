@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Donation as DonationModel;
@@ -8,16 +10,19 @@ use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Eloquent implementation of the DonationRepositoryInterface.
  */
-class DonationRepositoryImpl implements DonationRepositoryInterface
+class DonationRepositoryImpl extends BaseRepository implements DonationRepositoryInterface
 {
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
+
     protected DonationModel $model;
+
+    protected DonationQueryHelper $queryHelper;
 
     /**
      * Standard relationships to eager load across queries to avoid N+1 issues.
@@ -32,13 +37,14 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         'confirmedBy',
     ];
 
-    public function __construct(DonationModel $model)
+    public function __construct(DonationModel $model, DonationQueryHelper $queryHelper)
     {
         $this->model = $model;
+        $this->queryHelper = $queryHelper;
     }
 
     /**
-     * @return DonationEntity[]
+     * @return array<int, DonationEntity>
      */
     public function getAll(): array
     {
@@ -50,8 +56,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -109,7 +114,9 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     public function update(DonationEntity $entity): DonationEntity
     {
         $model = $this->model->query()
+            ->with(self::RELATIONS)
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -121,11 +128,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $expectedVersion = $entity->getVersion();
 
         // 1. In-memory optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         // 2. Atomic database-level optimistic lock check
         $affectedRows = $this->model->query()
@@ -136,9 +139,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ]);
 
         if ($affectedRows === 0) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // 3. Update model attributes and save to trigger Eloquent lifecycle events for DonationObserver
@@ -184,56 +185,50 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, DonationEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
 
         if (! empty($filters['search'])) {
-            $search = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('donor_name', 'like', $search)
-                    ->orWhere('donor_phone', 'like', $search)
-                    ->orWhere('donor_email', 'like', $search)
-                    ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    })
-                    ->orWhere('payment_reference', 'like', $search);
-            });
+            $this->queryHelper->applySearchFilter($query, (string) $filters['search']);
         }
 
-        if (! empty($filters['fund_id'])) {
-            $query->where('fund_id', $filters['fund_id']);
-        }
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
-        if (! empty($filters['payment_method'])) {
-            $query->where('payment_method', $filters['payment_method']);
-        }
+        return $query->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model));
+    }
 
-        if (! empty($filters['charity_activity_id'])) {
-            $query->where('charity_activity_id', $filters['charity_activity_id']);
-        }
+    /**
+     * @return array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'confirmed' THEN 1 END) as confirmed,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'pending' THEN 1 END) as pending,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted,
+                COALESCE(SUM(CASE WHEN deleted_at IS NULL AND status = 'confirmed' THEN amount ELSE 0 END), 0) as total_confirmed_amount
+            ")
+            ->first();
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
-
-        $allowedSorts = ['id', 'id', 'donor_name', 'amount', 'status', 'created_at', 'confirmed_at'];
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
-
-        $perPage = (int) ($filters['per_page'] ?? 10);
-
-        return $query->paginate($perPage)
-            ->through(fn (DonationModel $m) => $this->mapToEntity($m));
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'confirmed' => (int) ($row?->confirmed ?? 0),
+            'pending' => (int) ($row?->pending ?? 0),
+            'deleted' => (int) ($row?->deleted ?? 0),
+            'totalConfirmedAmount' => (float) ($row?->total_confirmed_amount ?? 0),
+        ];
     }
 
     public function getTotalDonations(): int
@@ -269,10 +264,8 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         }
 
         $dbVersion = (int) ($model->version ?? 1);
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $newVersion = ($expectedVersion ?? $dbVersion) + 1;
@@ -284,9 +277,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
                 ->update(['version' => $newVersion]);
 
             if ($affected === 0) {
-                throw new ConcurrencyException(
-                    'The record has been updated by another request. Please reload the page and try again.'
-                );
+                throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
             }
         }
 
@@ -311,41 +302,41 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     /**
      * Map an Eloquent model instance to an immutable Domain Entity.
      */
-    private function mapToEntity(DonationModel $m): DonationEntity
+    private function mapToEntity(DonationModel $model): DonationEntity
     {
         return new DonationEntity(
-            id: $m->id,
-            fund_id: $m->fund_id,
-            buddhist_id: $m->buddhist_id,
-            donor_name: $m->donor_name,
-            donor_phone: $m->donor_phone,
-            donor_email: $m->donor_email,
-            is_anonymous: $m->is_anonymous,
-            amount: (float) $m->amount,
-            currency: $m->currency,
-            payment_method: $m->payment_method,
-            payment_reference: $m->payment_reference,
-            dedication_note: $m->dedication_note,
-            related_event_id: $m->related_event_id,
-            status: $m->status,
-            confirmed_at: $m->confirmed_at ? Carbon::parse($m->confirmed_at) : null,
-            confirmed_by: $m->confirmed_by,
-            receipt_issued: $m->receipt_issued,
-            receipt_url: $m->receipt_url,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            fund_name: $m->fund?->fund_name ?? null,
-            buddhist_name: $m->buddhist?->full_name ?? null,
-            charity_activity_id: $m->charity_activity_id,
-            buddhist_phap_danh: $m->buddhist?->phap_danh ?? null,
-            event_title: $m->relatedEvent?->title ?? null,
-            charity_activity_title: $m->charityActivity?->title ?? null
+            id: $model->id,
+            fundId: $model->fund_id,
+            buddhistId: $model->buddhist_id,
+            donorName: $model->donor_name,
+            donorPhone: $model->donor_phone,
+            donorEmail: $model->donor_email,
+            isAnonymous: $model->is_anonymous,
+            amount: (float) $model->amount,
+            currency: $model->currency,
+            paymentMethod: $model->payment_method,
+            paymentReference: $model->payment_reference,
+            dedicationNote: $model->dedication_note,
+            relatedEventId: $model->related_event_id,
+            status: $model->status,
+            confirmedAt: $this->parseCarbon($model->confirmed_at),
+            confirmedBy: $model->confirmed_by,
+            receiptIssued: $model->receipt_issued,
+            receiptUrl: $model->receipt_url,
+            version: (int) ($model->version ?? 1),
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username ?? null,
+            updatedName: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username ?? null,
+            fundName: $model->fund?->fund_name ?? null,
+            buddhistName: $model->buddhist?->full_name ?? null,
+            charityActivityId: $model->charity_activity_id,
+            buddhistPhapDanh: $model->buddhist?->phap_danh ?? null,
+            eventTitle: $model->relatedEvent?->title ?? null,
+            charityActivityTitle: $model->charityActivity?->title ?? null
         );
     }
 }

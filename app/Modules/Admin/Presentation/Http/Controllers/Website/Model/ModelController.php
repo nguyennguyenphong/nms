@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Model;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Model\CreateModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\DeleteModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\GetAllModelUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\Model\GetModelDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Model\UpdateModelUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Model\ModelRequest;
 use App\Modules\Admin\Presentation\ViewModels\Model\ModelViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Models.
+ */
 class ModelController extends Controller
 {
-    protected CreateModelUseCase $createUseCase;
-
-    protected GetAllModelUseCase $getAllUseCase;
-
-    protected GetModelDetailUseCase $getDetailUseCase;
-
-    protected UpdateModelUseCase $updateUseCase;
-
-    protected DeleteModelUseCase $deleteUseCase;
-
     public function __construct(
-        CreateModelUseCase $createUseCase,
-        GetAllModelUseCase $getAllUseCase,
-        GetModelDetailUseCase $getDetailUseCase,
-        UpdateModelUseCase $updateUseCase,
-        DeleteModelUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateModelUseCase $createUseCase,
+        protected readonly GetAllModelUseCase $getAllUseCase,
+        protected readonly GetModelDetailUseCase $getDetailUseCase,
+        protected readonly UpdateModelUseCase $updateUseCase,
+        protected readonly DeleteModelUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => ModelViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => ModelViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.model.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class ModelController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = ModelViewModel::fromEntity($entity);

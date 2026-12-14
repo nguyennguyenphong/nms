@@ -1,20 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleNotificationLog
+/**
+ * Domain entity representing a temple notification delivery log.
+ */
+class TempleNotificationLog extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $campaign_id;
+    private int $campaignId;
 
-    private int $subscriber_id;
+    private int $subscriberId;
 
-    private ?string $recipient_email;
+    private ?string $recipientEmail;
 
-    private ?string $recipient_phone;
+    private ?string $recipientPhone;
 
     private string $channel;
 
@@ -24,98 +31,96 @@ class TempleNotificationLog
 
     private string $status;
 
-    private ?string $error_message;
+    private ?string $errorMessage;
 
     private ?string $provider;
 
-    private ?string $provider_message_id;
+    private ?string $providerMessageId;
 
-    private ?Carbon $sent_at;
+    private ?Carbon $sentAt;
 
-    private ?Carbon $delivered_at;
+    private ?Carbon $deliveredAt;
 
-    private ?Carbon $opened_at;
+    private ?Carbon $openedAt;
 
-    private ?Carbon $clicked_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
+    private ?Carbon $clickedAt;
 
     public function __construct(
         int $id,
-        int $campaign_id,
-        int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        int $campaignId,
+        int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         string $channel,
         ?string $subject,
         ?string $content,
         string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt
     ) {
         $this->id = $id;
-        $this->campaign_id = $campaign_id;
-        $this->subscriber_id = $subscriber_id;
-        $this->recipient_email = $recipient_email;
-        $this->recipient_phone = $recipient_phone;
+        $this->campaignId = $campaignId;
+        $this->subscriberId = $subscriberId;
+        $this->recipientEmail = $recipientEmail;
+        $this->recipientPhone = $recipientPhone;
         $this->channel = $channel;
         $this->subject = $subject;
         $this->content = $content;
         $this->status = $status;
-        $this->error_message = $error_message;
+        $this->errorMessage = $errorMessage;
         $this->provider = $provider;
-        $this->provider_message_id = $provider_message_id;
-        $this->sent_at = $sent_at;
-        $this->delivered_at = $delivered_at;
-        $this->opened_at = $opened_at;
-        $this->clicked_at = $clicked_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
+        $this->providerMessageId = $providerMessageId;
+        $this->sentAt = $sentAt;
+        $this->deliveredAt = $deliveredAt;
+        $this->openedAt = $openedAt;
+        $this->clickedAt = $clickedAt;
+        $this->audit = new AuditMetadata(
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+        );
     }
 
     public static function create(
-        ?int $campaign_id,
-        ?int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        ?int $campaignId,
+        ?int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         ?string $channel,
         ?string $subject,
         ?string $content,
         ?string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt
     ): self {
         return new self(
             0,
-            $campaign_id,
-            $subscriber_id,
-            $recipient_email,
-            $recipient_phone,
-            $channel,
+            (int) ($campaignId ?? 0),
+            (int) ($subscriberId ?? 0),
+            $recipientEmail,
+            $recipientPhone,
+            (string) ($channel ?? ''),
             $subject,
             $content,
-            $status,
-            $error_message,
+            (string) ($status ?? ''),
+            $errorMessage,
             $provider,
-            $provider_message_id,
-            $sent_at,
-            $delivered_at,
-            $opened_at,
-            $clicked_at,
+            $providerMessageId,
+            $sentAt,
+            $deliveredAt,
+            $openedAt,
+            $clickedAt,
             null,
             null
         );
@@ -123,67 +128,91 @@ class TempleNotificationLog
 
     public static function update(
         int $id,
-        ?int $campaign_id,
-        ?int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        ?int $campaignId,
+        ?int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         ?string $channel,
         ?string $subject,
         ?string $content,
         ?string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt
     ): self {
         return new self(
             $id,
-            $campaign_id,
-            $subscriber_id,
-            $recipient_email,
-            $recipient_phone,
-            $channel,
+            (int) ($campaignId ?? 0),
+            (int) ($subscriberId ?? 0),
+            $recipientEmail,
+            $recipientPhone,
+            (string) ($channel ?? ''),
             $subject,
             $content,
-            $status,
-            $error_message,
+            (string) ($status ?? ''),
+            $errorMessage,
             $provider,
-            $provider_message_id,
-            $sent_at,
-            $delivered_at,
-            $opened_at,
-            $clicked_at,
+            $providerMessageId,
+            $sentAt,
+            $deliveredAt,
+            $openedAt,
+            $clickedAt,
             null,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            campaignId: (int) ($attributes['campaign_id'] ?? 0),
+            subscriberId: (int) ($attributes['subscriber_id'] ?? 0),
+            recipientEmail: self::normalizeNullableString($attributes['recipient_email'] ?? null),
+            recipientPhone: self::normalizeNullableString($attributes['recipient_phone'] ?? null),
+            channel: (string) ($attributes['channel'] ?? ''),
+            subject: self::normalizeNullableString($attributes['subject'] ?? null),
+            content: isset($attributes['content']) ? (string) $attributes['content'] : null,
+            status: (string) ($attributes['status'] ?? ''),
+            errorMessage: self::normalizeNullableString($attributes['error_message'] ?? null),
+            provider: self::normalizeNullableString($attributes['provider'] ?? null),
+            providerMessageId: self::normalizeNullableString($attributes['provider_message_id'] ?? null),
+            sentAt: self::parseNullableCarbon($attributes['sent_at'] ?? null),
+            deliveredAt: self::parseNullableCarbon($attributes['delivered_at'] ?? null),
+            openedAt: self::parseNullableCarbon($attributes['opened_at'] ?? null),
+            clickedAt: self::parseNullableCarbon($attributes['clicked_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+        );
     }
 
     public function getCampaignId(): int
     {
-        return $this->campaign_id;
+        return $this->campaignId;
     }
 
     public function getSubscriberId(): int
     {
-        return $this->subscriber_id;
+        return $this->subscriberId;
     }
 
     public function getRecipientEmail(): ?string
     {
-        return $this->recipient_email;
+        return $this->recipientEmail;
     }
 
     public function getRecipientPhone(): ?string
     {
-        return $this->recipient_phone;
+        return $this->recipientPhone;
     }
 
     public function getChannel(): string
@@ -208,7 +237,7 @@ class TempleNotificationLog
 
     public function getErrorMessage(): ?string
     {
-        return $this->error_message;
+        return $this->errorMessage;
     }
 
     public function getProvider(): ?string
@@ -218,36 +247,36 @@ class TempleNotificationLog
 
     public function getProviderMessageId(): ?string
     {
-        return $this->provider_message_id;
+        return $this->providerMessageId;
     }
 
     public function getSentAt(): ?Carbon
     {
-        return $this->sent_at;
+        return $this->sentAt;
     }
 
     public function getDeliveredAt(): ?Carbon
     {
-        return $this->delivered_at;
+        return $this->deliveredAt;
     }
 
     public function getOpenedAt(): ?Carbon
     {
-        return $this->opened_at;
+        return $this->openedAt;
     }
 
     public function getClickedAt(): ?Carbon
     {
-        return $this->clicked_at;
+        return $this->clickedAt;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 }

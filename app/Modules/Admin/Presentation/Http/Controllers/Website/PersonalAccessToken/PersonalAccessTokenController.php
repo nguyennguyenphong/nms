@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PersonalAccessToken;
 
-use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\CreatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\DeletePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetAllPersonalAccessTokenUseCase;
@@ -10,38 +11,27 @@ use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetPersonalAccess
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\UpdatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PersonalAccessToken\PersonalAccessTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PersonalAccessToken\PersonalAccessTokenViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Personal Access Tokens.
+ */
 class PersonalAccessTokenController extends Controller
 {
-    protected CreatePersonalAccessTokenUseCase $createUseCase;
-
-    protected GetAllPersonalAccessTokenUseCase $getAllUseCase;
-
-    protected GetPersonalAccessTokenDetailUseCase $getDetailUseCase;
-
-    protected UpdatePersonalAccessTokenUseCase $updateUseCase;
-
-    protected DeletePersonalAccessTokenUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePersonalAccessTokenUseCase $createUseCase,
-        GetAllPersonalAccessTokenUseCase $getAllUseCase,
-        GetPersonalAccessTokenDetailUseCase $getDetailUseCase,
-        UpdatePersonalAccessTokenUseCase $updateUseCase,
-        DeletePersonalAccessTokenUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePersonalAccessTokenUseCase $createUseCase,
+        protected readonly GetAllPersonalAccessTokenUseCase $getAllUseCase,
+        protected readonly GetPersonalAccessTokenDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePersonalAccessTokenUseCase $updateUseCase,
+        protected readonly DeletePersonalAccessTokenUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PersonalAccessTokenViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PersonalAccessTokenViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.personal-access-token.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class PersonalAccessTokenController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PersonalAccessTokenViewModel::fromEntity($entity);

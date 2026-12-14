@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\ContentRevision;
 
 use App\Modules\Admin\Application\Services\ContentRevision\ContentRevisionService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteContentRevisionUseCase
+class DeleteContentRevisionUseCase extends BaseUseCase
 {
-    protected ContentRevisionService $service;
-
-    public function __construct(ContentRevisionService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected ContentRevisionService $service) {}
 
     public function execute(int $id): bool
     {

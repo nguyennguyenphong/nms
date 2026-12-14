@@ -23,17 +23,17 @@ test('DonationDTO correctly parses array input with charity activity and receipt
 
     $dto = DonationDTO::forCreate($data, 99);
 
-    expect($dto->fund_id)->toBe(3)
-        ->and($dto->buddhist_id)->toBe(12)
-        ->and($dto->donor_name)->toBe('Lê Văn E')
-        ->and($dto->is_anonymous)->toBeTrue()
+    expect($dto->fundId)->toBe(3)
+        ->and($dto->buddhistId)->toBe(12)
+        ->and($dto->donorName)->toBe('Lê Văn E')
+        ->and($dto->isAnonymous)->toBeTrue()
         ->and($dto->amount)->toBe(750000.0)
-        ->and($dto->payment_method)->toBe('bank_transfer')
-        ->and($dto->charity_activity_id)->toBe(8)
-        ->and($dto->related_event_id)->toBe(4)
+        ->and($dto->paymentMethod)->toBe('bank_transfer')
+        ->and($dto->charityActivityId)->toBe(8)
+        ->and($dto->relatedEventId)->toBe(4)
         ->and($dto->status)->toBe('confirmed')
-        ->and($dto->receipt_issued)->toBeTrue()
-        ->and($dto->created_by)->toBe(99);
+        ->and($dto->receiptIssued)->toBeTrue()
+        ->and($dto->createdBy)->toBe(99);
 
     $array = $dto->toArray();
     expect($array['fund_id'])->toBe(3)
@@ -49,8 +49,8 @@ test('DonationDTO defaults payment_method and status when omitted', function () 
 
     $dto = DonationDTO::forCreate($data, 1);
 
-    expect($dto->donor_name)->toBe('Nguyễn Thị Hoa')
-        ->and($dto->payment_method)->toBe('cash')
+    expect($dto->donorName)->toBe('Nguyễn Thị Hoa')
+        ->and($dto->paymentMethod)->toBe('cash')
         ->and($dto->status)->toBe('pending');
 });
 
@@ -67,10 +67,10 @@ test('DonationDTO correctly parses array input and preserves version', function 
     $dto = DonationDTO::forUpdate($data, 12345, 10);
 
     expect($dto->id)->toBe(12345)
-        ->and($dto->donor_name)->toBe('Phạm Thị F')
-        ->and($dto->payment_method)->toBe('cash')
+        ->and($dto->donorName)->toBe('Phạm Thị F')
+        ->and($dto->paymentMethod)->toBe('cash')
         ->and($dto->status)->toBe('pending')
         ->and($dto->version)->toBe(4)
-        ->and($dto->charity_activity_id)->toBe(2)
-        ->and($dto->updated_by)->toBe(10);
+        ->and($dto->charityActivityId)->toBe(2)
+        ->and($dto->updatedBy)->toBe(10);
 });

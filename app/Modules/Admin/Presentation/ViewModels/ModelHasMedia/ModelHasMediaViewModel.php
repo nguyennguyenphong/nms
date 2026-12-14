@@ -1,41 +1,68 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\ModelHasMedia;
 
-class ModelHasMediaViewModel
+use App\Modules\Admin\Domain\Entities\ModelHasMedia as ModelHasMediaEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class ModelHasMediaViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $media_id,
-        public readonly string $model_type,
-        public readonly int $model_id,
-        public readonly string $collection_name,
+        public readonly int $mediaId,
+        public readonly string $modelType,
+        public readonly int $modelId,
+        public readonly string $collectionName,
         public readonly ?string $name,
-        public readonly int $order_column,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly int $orderColumn,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(ModelHasMediaEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            media_id: $entity->getMediaId(),
-            model_type: $entity->getModelType(),
-            model_id: $entity->getModelId(),
-            collection_name: $entity->getCollectionName(),
+            mediaId: $entity->getMediaId(),
+            modelType: $entity->getModelType(),
+            modelId: $entity->getModelId(),
+            collectionName: $entity->getCollectionName(),
             name: $entity->getName(),
-            order_column: $entity->getOrderColumn(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            orderColumn: $entity->getOrderColumn(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'media_id' => $this->mediaId,
+            'model_type' => $this->modelType,
+            'model_id' => $this->modelId,
+            'collection_name' => $this->collectionName,
+            'name' => $this->name,
+            'order_column' => $this->orderColumn,
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

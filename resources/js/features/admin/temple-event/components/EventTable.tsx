@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { DataTableSortStatus } from 'mantine-datatable';
 
+import { QUERY_TO_COLUMN_ACCESSOR } from '@/features/admin/temple-event/constants';
 import type {
     PaginatedData,
     TempleEvent,
@@ -46,8 +47,8 @@ export default function EventTable({
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleEvent> = {
-        columnAccessor: filters.sort_by,
-        direction: filters.sort_dir,
+        columnAccessor: QUERY_TO_COLUMN_ACCESSOR[filters.sortBy] ?? 'updated_at',
+        direction: filters.sortDir,
     };
 
     return (

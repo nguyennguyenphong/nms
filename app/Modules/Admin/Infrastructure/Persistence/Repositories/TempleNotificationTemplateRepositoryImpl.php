@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleNotificationTemplate as TempleNotificationTemplateModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationTemplateRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemplateRepositoryInterface
+class TempleNotificationTemplateRepositoryImpl extends BaseRepository implements TempleNotificationTemplateRepositoryInterface
 {
     protected TempleNotificationTemplateModel $model;
 
@@ -18,17 +19,22 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
         $this->model = $model;
     }
 
-    /** @return TempleNotificationTemplateEntity[] */
+    /**
+     * @return array<int, TempleNotificationTemplateEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->with(['creator', 'updater'])
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (TempleNotificationTemplateModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleNotificationTemplateModel $model): TempleNotificationTemplateEntity => $this->mapToEntity($model))
             ->all();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
@@ -72,11 +78,11 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
         $sortDirection = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $perPage = (int) ($filters['per_page'] ?? 10);
         $perPage = $perPage > 0 && $perPage <= 200 ? $perPage : 10;
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $page = $this->resolvePage($filters);
 
         return $query->orderBy($sortBy, $sortDirection)
             ->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleNotificationTemplateModel $model) => $this->mapToEntity($model));
+            ->through(fn (TempleNotificationTemplateModel $model): TempleNotificationTemplateEntity => $this->mapToEntity($model));
     }
 
     public function getTotalTemplates(): int
@@ -159,28 +165,28 @@ class TempleNotificationTemplateRepositoryImpl implements TempleNotificationTemp
         return (bool) $model->delete();
     }
 
-    private function mapToEntity(TempleNotificationTemplateModel $m): TempleNotificationTemplateEntity
+    private function mapToEntity(TempleNotificationTemplateModel $model): TempleNotificationTemplateEntity
     {
         return new TempleNotificationTemplateEntity(
-            id: $m->id,
-            slug: $m->slug,
-            name: $m->name,
-            description: $m->description,
-            channel: $m->channel,
-            subject: $m->subject,
-            email_content: $m->email_content,
-            sms_content: $m->sms_content,
-            push_content: $m->push_content,
-            in_app_content: $m->in_app_content,
-            variables: $m->variables,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username,
+            id: $model->id,
+            slug: $model->slug,
+            name: $model->name,
+            description: $model->description,
+            channel: $model->channel,
+            subject: $model->subject,
+            emailContent: $model->email_content,
+            smsContent: $model->sms_content,
+            pushContent: $model->push_content,
+            inAppContent: $model->in_app_content,
+            variables: $model->variables,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username,
+            updatedName: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username,
         );
     }
 }

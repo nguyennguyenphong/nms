@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Like as LikeModel;
 use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class LikeRepositoryImpl implements LikeRepositoryInterface
+class LikeRepositoryImpl extends BaseRepository implements LikeRepositoryInterface
 {
     protected LikeModel $model;
 
@@ -18,7 +19,9 @@ class LikeRepositoryImpl implements LikeRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return LikeEntity[] */
+    /**
+     * @return array<int, LikeEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, LikeModel> $models */
@@ -27,8 +30,7 @@ class LikeRepositoryImpl implements LikeRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (LikeModel $model): LikeEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (LikeModel $model): LikeEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -78,15 +80,15 @@ class LikeRepositoryImpl implements LikeRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(LikeModel $m): LikeEntity
+    private function mapToEntity(LikeModel $model): LikeEntity
     {
         return new LikeEntity(
-            id: $m->id,
-            likeable_type: $m->likeable_type,
-            likeable_id: $m->likeable_id,
-            user_id: $m->user_id,
-            reaction_type: $m->reaction_type,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            likeableType: $model->likeable_type,
+            likeableId: $model->likeable_id,
+            userId: $model->user_id,
+            reactionType: $model->reaction_type,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }
