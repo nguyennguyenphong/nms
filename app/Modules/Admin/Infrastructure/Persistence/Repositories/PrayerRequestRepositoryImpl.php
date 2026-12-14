@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\PrayerRequest as PrayerRequestModel;
 use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
+class PrayerRequestRepositoryImpl extends BaseRepository implements PrayerRequestRepositoryInterface
 {
     protected PrayerRequestModel $model;
 
@@ -18,7 +19,9 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return PrayerRequestEntity[] */
+    /**
+     * @return array<int, PrayerRequestEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, PrayerRequestModel> $models */
@@ -97,24 +100,24 @@ class PrayerRequestRepositoryImpl implements PrayerRequestRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(PrayerRequestModel $m): PrayerRequestEntity
+    private function mapToEntity(PrayerRequestModel $model): PrayerRequestEntity
     {
         return new PrayerRequestEntity(
-            id: $m->id,
-            requester_buddhist_id: $m->requester_buddhist_id,
-            requester_name: $m->requester_name,
-            requester_phone: $m->requester_phone,
-            requester_email: $m->requester_email,
-            request_type: $m->request_type,
-            content: $m->content,
-            is_public: $m->is_public,
-            status: $m->status,
-            scheduled_date: $m->scheduled_date ? Carbon::parse($m->scheduled_date) : null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            requester_buddhist_id: $model->requester_buddhist_id,
+            requester_name: $model->requester_name,
+            requester_phone: $model->requester_phone,
+            requester_email: $model->requester_email,
+            request_type: $model->request_type,
+            content: $model->content,
+            is_public: $model->is_public,
+            status: $model->status,
+            scheduled_date: $this->parseCarbon($model->scheduled_date),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

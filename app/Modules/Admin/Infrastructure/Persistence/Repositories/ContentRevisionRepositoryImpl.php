@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\ContentRevision as ContentRevisionModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ContentRevisionRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ContentRevision as ContentRevisionEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterface
+class ContentRevisionRepositoryImpl extends BaseRepository implements ContentRevisionRepositoryInterface
 {
     protected ContentRevisionModel $model;
 
@@ -18,7 +19,9 @@ class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterfac
         $this->model = $model;
     }
 
-    /** @return ContentRevisionEntity[] */
+    /**
+     * @return array<int, ContentRevisionEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, ContentRevisionModel> $models */
@@ -28,8 +31,7 @@ class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterfac
             ->get();
 
         return $models
-            ->map(fn (ContentRevisionModel $model): ContentRevisionEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (ContentRevisionModel $model): ContentRevisionEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -82,17 +84,17 @@ class ContentRevisionRepositoryImpl implements ContentRevisionRepositoryInterfac
         return true;
     }
 
-    private function mapToEntity(ContentRevisionModel $m): ContentRevisionEntity
+    private function mapToEntity(ContentRevisionModel $model): ContentRevisionEntity
     {
         return new ContentRevisionEntity(
-            id: $m->id,
-            revisionable_type: $m->revisionable_type,
-            revisionable_id: $m->revisionable_id,
-            version_number: $m->version_number,
-            snapshot: $m->snapshot,
-            change_summary: $m->change_summary,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            created_by: $m->created_by
+            id: $model->id,
+            revisionable_type: $model->revisionable_type,
+            revisionable_id: $model->revisionable_id,
+            version_number: $model->version_number,
+            snapshot: $model->snapshot,
+            change_summary: $model->change_summary,
+            created_at: $this->parseCarbon($model->created_at),
+            created_by: $model->created_by
         );
     }
 }

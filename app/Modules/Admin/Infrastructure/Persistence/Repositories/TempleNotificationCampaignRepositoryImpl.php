@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleNotificationCampaign as TempleNotificationCampaignModel;
@@ -7,11 +9,10 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampa
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
-class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCampaignRepositoryInterface
+class TempleNotificationCampaignRepositoryImpl extends BaseRepository implements TempleNotificationCampaignRepositoryInterface
 {
     protected TempleNotificationCampaignModel $model;
 
@@ -20,14 +21,16 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         $this->model = $model;
     }
 
-    /** @return TempleNotificationCampaignEntity[] */
+    /**
+     * @return array<int, TempleNotificationCampaignEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->with(['category', 'template', 'creator', 'updater'])
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (TempleNotificationCampaignModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleNotificationCampaignModel $model): TempleNotificationCampaignEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -92,11 +95,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         $dbVersion = (int) $model->version;
         $expectedVersion = $entity->getVersion();
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'notification_category_id' => $entity->getNotificationCategoryId(),
@@ -138,6 +137,9 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['category', 'template', 'creator', 'updater']);
@@ -266,10 +268,10 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         if ($perPage <= 0 || $perPage > 200) {
             $perPage = 10;
         }
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleNotificationCampaignModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleNotificationCampaignModel $model): TempleNotificationCampaignEntity => $this->mapToEntity($model));
     }
 
     public function getTotalCampaigns(): int
@@ -287,39 +289,39 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         return $this->model->query()->where('status', 'draft')->count();
     }
 
-    private function mapToEntity(TempleNotificationCampaignModel $m): TempleNotificationCampaignEntity
+    private function mapToEntity(TempleNotificationCampaignModel $model): TempleNotificationCampaignEntity
     {
         return new TempleNotificationCampaignEntity(
-            id: $m->id,
-            notification_category_id: $m->notification_category_id,
-            template_id: $m->template_id,
-            title: $m->title,
-            slug: $m->slug,
-            description: $m->description,
-            channel: $m->channel,
-            target_type: $m->target_type,
-            segment_filter: $m->segment_filter,
-            recipient_count: $m->recipient_count,
-            sent_count: $m->sent_count,
-            delivered_count: $m->delivered_count,
-            failed_count: $m->failed_count,
-            opened_count: $m->opened_count,
-            clicked_count: $m->clicked_count,
-            schedule_type: $m->schedule_type,
-            scheduled_at: $m->scheduled_at ? Carbon::parse($m->scheduled_at) : null,
-            recurrence_pattern: $m->recurrence_pattern,
-            status: $m->status,
-            version: (int) ($m->version ?? 1),
-            sent_at: $m->sent_at ? Carbon::parse($m->sent_at) : null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            category_name: $m->category?->notification_category_name ?? null,
-            template_title: $m->template?->name ?? null
+            id: $model->id,
+            notification_category_id: $model->notification_category_id,
+            template_id: $model->template_id,
+            title: $model->title,
+            slug: $model->slug,
+            description: $model->description,
+            channel: $model->channel,
+            target_type: $model->target_type,
+            segment_filter: $model->segment_filter,
+            recipient_count: $model->recipient_count,
+            sent_count: $model->sent_count,
+            delivered_count: $model->delivered_count,
+            failed_count: $model->failed_count,
+            opened_count: $model->opened_count,
+            clicked_count: $model->clicked_count,
+            schedule_type: $model->schedule_type,
+            scheduled_at: $this->parseCarbon($model->scheduled_at),
+            recurrence_pattern: $model->recurrence_pattern,
+            status: $model->status,
+            version: (int) ($model->version ?? 1),
+            sent_at: $this->parseCarbon($model->sent_at),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username ?? null,
+            updated_name: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username ?? null,
+            category_name: $model->category?->notification_category_name ?? null,
+            template_title: $model->template?->name ?? null
         );
     }
 }

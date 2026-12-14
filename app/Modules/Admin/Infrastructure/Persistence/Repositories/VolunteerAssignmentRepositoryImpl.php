@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\VolunteerAssignment as VolunteerAssignmentModel;
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerAssignmentRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\VolunteerAssignment as VolunteerAssignmentEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepositoryInterface
+class VolunteerAssignmentRepositoryImpl extends BaseRepository implements VolunteerAssignmentRepositoryInterface
 {
     protected VolunteerAssignmentModel $model;
 
@@ -17,13 +18,15 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
         $this->model = $model;
     }
 
-    /** @return VolunteerAssignmentEntity[] */
+    /**
+     * @return array<int, VolunteerAssignmentEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (VolunteerAssignmentModel $m) => $this->mapToEntity($m))
+            ->map(fn (VolunteerAssignmentModel $model): VolunteerAssignmentEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -82,22 +85,22 @@ class VolunteerAssignmentRepositoryImpl implements VolunteerAssignmentRepository
         return true;
     }
 
-    private function mapToEntity(VolunteerAssignmentModel $m): VolunteerAssignmentEntity
+    private function mapToEntity(VolunteerAssignmentModel $model): VolunteerAssignmentEntity
     {
         return new VolunteerAssignmentEntity(
-            id: $m->id,
-            team_id: $m->team_id,
-            event_id: $m->event_id,
-            buddhist_id: $m->buddhist_id,
-            task_description: $m->task_description,
-            shift_start: $m->shift_start ? Carbon::parse($m->shift_start) : null,
-            shift_end: $m->shift_end ? Carbon::parse($m->shift_end) : null,
-            status: $m->status,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            team_id: $model->team_id,
+            event_id: $model->event_id,
+            buddhist_id: $model->buddhist_id,
+            task_description: $model->task_description,
+            shift_start: $this->parseCarbon($model->shift_start),
+            shift_end: $this->parseCarbon($model->shift_end),
+            status: $model->status,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

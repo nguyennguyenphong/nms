@@ -1,22 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleGallery as TempleGalleryModel;
 use App\Models\TempleGalleryItem;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
+class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGalleryRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
+    protected const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
+
     public function __construct(
         protected TempleGalleryModel $model
     ) {}
 
+    /**
+     * @return array<int, TempleGalleryEntity>
+     */
     public function getAll(bool $onlyPublished = false): array
     {
         $query = $this->model->query()
@@ -32,8 +41,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         $models = $query->get();
 
         return $models
-            ->map(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -96,10 +104,8 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $model->fill([
@@ -135,24 +141,27 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['category', 'creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', $search)
+            $search = '%'.trim((string) $filters['search']).'%';
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where('title', 'like', $search)
                     ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim((string) $search, '%');
+                        $searchId = trim($search, '%');
                         if (is_numeric($searchId)) {
                             $idQuery->where('id', (int) $searchId);
                         }
                     })
                     ->orWhere('location', 'like', $search)
                     ->orWhere('photographer', 'like', $search)
-                    ->orWhereHas('category', function ($cq) use ($search) {
-                        $cq->where('gallery_category_name', 'like', $search);
+                    ->orWhereHas('category', function ($categoryQuery) use ($search): void {
+                        $categoryQuery->where('gallery_category_name', 'like', $search);
                     });
             });
         }
@@ -171,7 +180,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
 
         $sortBy = $filters['sortBy'] ?? 'created_at';
         $sortDirection = $filters['sortDirection'] ?? 'desc';
-        $allowedSorts = ['id', 'id', 'title', 'gallery_category_id', 'status', 'is_featured', 'display_order', 'view_count', 'event_date', 'created_at'];
+        $allowedSorts = ['id', 'title', 'gallery_category_id', 'status', 'is_featured', 'display_order', 'view_count', 'event_date', 'created_at'];
 
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDirection === 'desc' ? 'desc' : 'asc');
@@ -179,17 +188,12 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             $query->orderBy('created_at', 'desc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
         $paginator = $query->paginate($perPage);
 
-        $paginator->getCollection()->transform(fn ($m) => $this->mapToEntity($m));
+        $paginator->getCollection()->transform(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model));
 
         return $paginator;
-    }
-
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) $this->model->query()->max('display_order');
     }
 
     public function getTotalGalleries(): int
@@ -212,11 +216,6 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
         return $this->model->query()->where('is_featured', true)->count();
     }
 
-    public function getTotalDeletedData(): int
-    {
-        return $this->model->onlyTrashed()->count();
-    }
-
     public function getItemsCount(int $galleryId): int
     {
         return TempleGalleryItem::query()
@@ -224,57 +223,57 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             ->count();
     }
 
-    protected function mapToEntity(TempleGalleryModel $m): TempleGalleryEntity
+    protected function mapToEntity(TempleGalleryModel $model): TempleGalleryEntity
     {
-        $photos = $m->relationLoaded('photos')
-            ? $m->photos->map(fn ($p) => [
-                'id' => $p->id,
-                'file_path' => $p->file_path,
-                'url' => str_starts_with($p->file_path, 'http') ? $p->file_path : asset($p->file_path),
-                'title' => $p->title,
-                'file_size' => $p->file_size,
-                'display_order' => $p->display_order,
+        $photos = $model->relationLoaded('photos')
+            ? $model->photos->map(fn ($photo): array => [
+                'id' => $photo->id,
+                'file_path' => $photo->file_path,
+                'url' => str_starts_with((string) $photo->file_path, 'http') ? $photo->file_path : asset($photo->file_path),
+                'title' => $photo->title,
+                'file_size' => $photo->file_size,
+                'display_order' => $photo->display_order,
             ])->all()
             : [];
 
-        $videos = $m->relationLoaded('videos')
-            ? $m->videos->map(fn ($v) => [
-                'id' => $v->id,
-                'file_path' => $v->file_path,
-                'url' => str_starts_with($v->file_path, 'http') ? $v->file_path : asset($v->file_path),
-                'title' => $v->title,
-                'file_size' => $v->file_size,
-                'display_order' => $v->display_order,
+        $videos = $model->relationLoaded('videos')
+            ? $model->videos->map(fn ($video): array => [
+                'id' => $video->id,
+                'file_path' => $video->file_path,
+                'url' => str_starts_with((string) $video->file_path, 'http') ? $video->file_path : asset($video->file_path),
+                'title' => $video->title,
+                'file_size' => $video->file_size,
+                'display_order' => $video->display_order,
             ])->all()
             : [];
 
         return TempleGalleryEntity::reconstitute([
-            'id' => $m->id,
-            'gallery_category_id' => $m->gallery_category_id,
-            'title' => $m->title,
-            'slug' => $m->slug,
-            'description' => $m->description,
-            'content' => $m->content,
-            'thumbnail' => $m->thumbnail,
-            'banner' => $m->banner,
-            'event_date' => $m->event_date,
-            'location' => $m->location,
-            'photographer' => $m->photographer,
-            'status' => $m->status,
-            'is_featured' => $m->is_featured,
-            'display_order' => (int) $m->display_order,
-            'view_count' => (int) $m->view_count,
-            'like_count' => (int) $m->like_count,
-            'share_count' => (int) $m->share_count,
-            'version' => (int) ($m->version ?? 1),
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by,
-            'updated_by' => $m->updated_by,
-            'category_name' => $m->category?->gallery_category_name,
-            'created_name' => $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : '-'),
-            'updated_name' => $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : '-'),
+            'id' => $model->id,
+            'gallery_category_id' => $model->gallery_category_id,
+            'title' => $model->title,
+            'slug' => $model->slug,
+            'description' => $model->description,
+            'content' => $model->content,
+            'thumbnail' => $model->thumbnail,
+            'banner' => $model->banner,
+            'event_date' => $model->event_date,
+            'location' => $model->location,
+            'photographer' => $model->photographer,
+            'status' => $model->status,
+            'is_featured' => $model->is_featured,
+            'display_order' => (int) $model->display_order,
+            'view_count' => (int) $model->view_count,
+            'like_count' => (int) $model->like_count,
+            'share_count' => (int) $model->share_count,
+            'version' => (int) ($model->version ?? 1),
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $model->created_by,
+            'updated_by' => $model->updated_by,
+            'category_name' => $model->category?->gallery_category_name,
+            'created_name' => $model->creator?->username ?? ($model->creator?->id ? (string) $model->creator->id : '-'),
+            'updated_name' => $model->updater?->username ?? ($model->updater?->id ? (string) $model->updater->id : '-'),
             'photos' => $photos,
             'videos' => $videos,
         ]);

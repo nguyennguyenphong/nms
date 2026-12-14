@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleHistoryTimeline as TempleHistoryTimelineModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleHistoryTimelineRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineRepositoryInterface
+class TempleHistoryTimelineRepositoryImpl extends BaseRepository implements TempleHistoryTimelineRepositoryInterface
 {
-    protected TempleHistoryTimelineModel $model;
+    public function __construct(
+        protected TempleHistoryTimelineModel $model
+    ) {}
 
-    public function __construct(TempleHistoryTimelineModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleHistoryTimelineEntity[] */
+    /**
+     * @return array<int, TempleHistoryTimelineEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleHistoryTimelineModel> $models */
@@ -28,8 +28,7 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
             ->get();
 
         return $models
-            ->map(fn (TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -84,20 +83,20 @@ class TempleHistoryTimelineRepositoryImpl implements TempleHistoryTimelineReposi
         return true;
     }
 
-    private function mapToEntity(TempleHistoryTimelineModel $m): TempleHistoryTimelineEntity
+    private function mapToEntity(TempleHistoryTimelineModel $model): TempleHistoryTimelineEntity
     {
         return new TempleHistoryTimelineEntity(
-            id: $m->id,
-            history_year: $m->history_year,
-            history_timeline_name: $m->history_timeline_name,
-            description: $m->description,
-            is_active: $m->is_active,
-            display_order: $m->display_order,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            history_year: $model->history_year,
+            history_timeline_name: $model->history_timeline_name,
+            description: $model->description,
+            is_active: $model->is_active,
+            display_order: $model->display_order,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

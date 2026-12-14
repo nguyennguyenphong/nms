@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleHero as TempleHeroModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleHeroRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
+class TempleHeroRepositoryImpl extends BaseRepository implements TempleHeroRepositoryInterface
 {
-    protected TempleHeroModel $model;
+    public function __construct(
+        protected TempleHeroModel $model
+    ) {}
 
-    public function __construct(TempleHeroModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TempleHeroEntity[] */
+    /**
+     * @return array<int, TempleHeroEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleHeroModel> $models */
@@ -28,8 +28,7 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleHeroModel $model): TempleHeroEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleHeroModel $model): TempleHeroEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -94,25 +93,25 @@ class TempleHeroRepositoryImpl implements TempleHeroRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleHeroModel $m): TempleHeroEntity
+    private function mapToEntity(TempleHeroModel $model): TempleHeroEntity
     {
         return new TempleHeroEntity(
-            id: $m->id,
-            menu_id: $m->menu_id,
-            display_type: $m->display_type,
-            title: $m->title,
-            description: $m->description,
-            background_image: $m->background_image,
-            background_color: $m->background_color,
-            text_color: $m->text_color,
-            source_type: $m->source_type,
-            source_limit: $m->source_limit,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            menu_id: $model->menu_id,
+            display_type: $model->display_type,
+            title: $model->title,
+            description: $model->description,
+            background_image: $model->background_image,
+            background_color: $model->background_color,
+            text_color: $model->text_color,
+            source_type: $model->source_type,
+            source_limit: $model->source_limit,
+            is_active: $model->is_active,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

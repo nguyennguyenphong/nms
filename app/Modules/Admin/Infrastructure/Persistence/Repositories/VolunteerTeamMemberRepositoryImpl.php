@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\VolunteerTeamMember as VolunteerTeamMemberModel;
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamMemberRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\VolunteerTeamMember as VolunteerTeamMemberEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class VolunteerTeamMemberRepositoryImpl implements VolunteerTeamMemberRepositoryInterface
+class VolunteerTeamMemberRepositoryImpl extends BaseRepository implements VolunteerTeamMemberRepositoryInterface
 {
     protected VolunteerTeamMemberModel $model;
 
@@ -17,13 +18,15 @@ class VolunteerTeamMemberRepositoryImpl implements VolunteerTeamMemberRepository
         $this->model = $model;
     }
 
-    /** @return VolunteerTeamMemberEntity[] */
+    /**
+     * @return array<int, VolunteerTeamMemberEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (VolunteerTeamMemberModel $m) => $this->mapToEntity($m))
+            ->map(fn (VolunteerTeamMemberModel $model): VolunteerTeamMemberEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -78,19 +81,19 @@ class VolunteerTeamMemberRepositoryImpl implements VolunteerTeamMemberRepository
         return true;
     }
 
-    private function mapToEntity(VolunteerTeamMemberModel $m): VolunteerTeamMemberEntity
+    private function mapToEntity(VolunteerTeamMemberModel $model): VolunteerTeamMemberEntity
     {
         return new VolunteerTeamMemberEntity(
-            id: $m->id,
-            team_id: $m->team_id,
-            buddhist_id: $m->buddhist_id,
-            joined_at: $m->joined_at ? Carbon::parse($m->joined_at) : null,
-            left_at: $m->left_at ? Carbon::parse($m->left_at) : null,
-            is_active: $m->is_active,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            team_id: $model->team_id,
+            buddhist_id: $model->buddhist_id,
+            joined_at: $this->parseCarbon($model->joined_at),
+            left_at: $this->parseCarbon($model->left_at),
+            is_active: $model->is_active,
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

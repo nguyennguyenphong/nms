@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Faq as FaqModel;
 use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class FaqRepositoryImpl implements FaqRepositoryInterface
+class FaqRepositoryImpl extends BaseRepository implements FaqRepositoryInterface
 {
     protected FaqModel $model;
 
@@ -18,7 +19,9 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return FaqEntity[] */
+    /**
+     * @return array<int, FaqEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, FaqModel> $models */
@@ -27,8 +30,7 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (FaqModel $model): FaqEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (FaqModel $model): FaqEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -83,20 +85,20 @@ class FaqRepositoryImpl implements FaqRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(FaqModel $m): FaqEntity
+    private function mapToEntity(FaqModel $model): FaqEntity
     {
         return new FaqEntity(
-            id: $m->id,
-            category: $m->category,
-            question: $m->question,
-            answer: $m->answer,
-            is_active: $m->is_active,
-            display_order: $m->display_order,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            category: $model->category,
+            question: $model->question,
+            answer: $model->answer,
+            is_active: $model->is_active,
+            display_order: $model->display_order,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

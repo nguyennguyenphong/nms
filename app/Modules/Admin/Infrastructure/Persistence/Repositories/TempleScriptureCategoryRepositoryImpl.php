@@ -8,21 +8,26 @@ use App\Models\TempleScripture as TempleScriptureModel;
 use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
-class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRepositoryInterface
+class TempleScriptureCategoryRepositoryImpl extends BaseRepository implements TempleScriptureCategoryRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
     private const RELATIONS = ['parent', 'creator', 'updater'];
 
     public function __construct(
         protected TempleScriptureCategoryModel $model
     ) {}
 
+    /**
+     * @return array<int, TempleScriptureCategoryEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleScriptureCategoryModel> $models */
@@ -71,11 +76,6 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         return $this->mapToEntity($model);
     }
 
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) $this->model->query()->max('display_order');
-    }
-
     public function update(TempleScriptureCategoryEntity $entity): TempleScriptureCategoryEntity
     {
         $model = $this->model->query()
@@ -90,11 +90,7 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'parent_id' => $entity->getParentId(),
@@ -122,6 +118,9 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -147,30 +146,11 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
             $sortDir
         );
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleScriptureCategoryModel $m): TempleScriptureCategoryEntity => $this->mapToEntity($m));
-    }
-
-    public function getStats(): array
-    {
-        $row = $this->model->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row?->total ?? 0),
-            'active' => (int) ($row?->active ?? 0),
-            'hidden' => (int) ($row?->hidden ?? 0),
-            'deleted' => (int) ($row?->deleted ?? 0),
-        ];
+            ->through(fn (TempleScriptureCategoryModel $model): TempleScriptureCategoryEntity => $this->mapToEntity($model));
     }
 
     public function getTotalCategories(): int
@@ -281,9 +261,9 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
     private function applyDateSearch(Builder $query, string $rawSearch): void
     {
         $formatted = match (true) {
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches) => sprintf('%s-%02d-%02d%s', $matches[3], (int) $matches[2], (int) $matches[1], ! empty($matches[4]) ? ' '.$matches[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches) => sprintf('-%02d-%02d', (int) $matches[2], (int) $matches[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches) => sprintf('%s-%02d', $matches[2], (int) $matches[1]),
             default => null,
         };
 
@@ -294,23 +274,23 @@ class TempleScriptureCategoryRepositoryImpl implements TempleScriptureCategoryRe
         }
     }
 
-    private function mapToEntity(TempleScriptureCategoryModel $m): TempleScriptureCategoryEntity
+    private function mapToEntity(TempleScriptureCategoryModel $model): TempleScriptureCategoryEntity
     {
         return TempleScriptureCategoryEntity::reconstitute([
-            'id' => $m->id,
-            'parent_id' => $m->parent_id,
-            'scripture_category_name' => $m->scripture_category_name,
-            'slug' => $m->slug,
-            'description' => $m->description,
-            'display_order' => $m->display_order,
-            'version' => $m->version ?? 1,
-            'is_active' => $m->is_active,
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by,
-            'updated_by' => $m->updated_by,
-            'parent_name' => $m->parent?->scripture_category_name,
+            'id' => $model->id,
+            'parent_id' => $model->parent_id,
+            'scripture_category_name' => $model->scripture_category_name,
+            'slug' => $model->slug,
+            'description' => $model->description,
+            'display_order' => $model->display_order,
+            'version' => $model->version ?? 1,
+            'is_active' => $model->is_active,
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $model->created_by,
+            'updated_by' => $model->updated_by,
+            'parent_name' => $model->parent?->scripture_category_name,
         ]);
     }
 }

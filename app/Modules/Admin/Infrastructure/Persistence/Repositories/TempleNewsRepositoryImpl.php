@@ -7,14 +7,13 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 use App\Models\TempleNews as TempleNewsModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
+class TempleNewsRepositoryImpl extends BaseRepository implements TempleNewsRepositoryInterface
 {
-    private const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
+    protected const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
 
     public function __construct(
         protected TempleNewsModel $model,
@@ -96,9 +95,7 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'category_id' => $entity->getCategoryId(),
@@ -143,11 +140,11 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         $this->queryHelper->applyFilters($query, $filters);
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleNewsModel $m): TempleNewsEntity => $this->mapToEntity($m));
+            ->through(fn (TempleNewsModel $model): TempleNewsEntity => $this->mapToEntity($model));
     }
 
     public function getTotalNews(): int
@@ -188,42 +185,42 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
         ];
     }
 
-    private function mapToEntity(TempleNewsModel $m): TempleNewsEntity
+    private function mapToEntity(TempleNewsModel $model): TempleNewsEntity
     {
         $contentSetting = null;
-        if ($m->relationLoaded('contentSetting') && $m->contentSetting) {
-            $contentSetting = $m->contentSetting->toArray();
+        if ($model->relationLoaded('contentSetting') && $model->contentSetting) {
+            $contentSetting = $model->contentSetting->toArray();
         }
 
         return TempleNewsEntity::reconstitute([
-            'id' => (int) $m->id,
-            'category_id' => (int) $m->category_id,
-            'title' => (string) $m->title,
-            'slug' => (string) $m->slug,
-            'summary' => (string) $m->summary,
-            'content' => (string) $m->content,
-            'video_url' => $m->video_url,
-            'author_id' => $m->author_id !== null ? (int) $m->author_id : null,
-            'priority_level' => (int) ($m->priority_level ?? 1),
-            'view_count' => (int) ($m->view_count ?? 0),
-            'share_count' => (int) ($m->share_count ?? 0),
-            'comment_count' => (int) ($m->comment_count ?? 0),
-            'like_count' => (int) ($m->like_count ?? 0),
-            'status' => (string) ($m->status ?? 'draft'),
-            'published_at' => $m->published_at,
-            'thumbnail' => $m->thumbnail,
-            'banner' => $m->banner,
+            'id' => (int) $model->id,
+            'category_id' => (int) $model->category_id,
+            'title' => (string) $model->title,
+            'slug' => (string) $model->slug,
+            'summary' => (string) $model->summary,
+            'content' => (string) $model->content,
+            'video_url' => $model->video_url,
+            'author_id' => $this->parseNullableInt($model->author_id),
+            'priority_level' => (int) ($model->priority_level ?? 1),
+            'view_count' => (int) ($model->view_count ?? 0),
+            'share_count' => (int) ($model->share_count ?? 0),
+            'comment_count' => (int) ($model->comment_count ?? 0),
+            'like_count' => (int) ($model->like_count ?? 0),
+            'status' => (string) ($model->status ?? 'draft'),
+            'published_at' => $model->published_at,
+            'thumbnail' => $model->thumbnail,
+            'banner' => $model->banner,
             'content_setting' => $contentSetting,
-            'version' => (int) ($m->version ?? 1),
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
-            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
-            'category_name' => $m->category?->news_category_name,
-            'author_name' => $m->author?->username,
-            'created_name' => $m->creator?->username,
-            'updated_name' => $m->updater?->username,
+            'version' => (int) ($model->version ?? 1),
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $this->parseNullableInt($model->created_by),
+            'updated_by' => $this->parseNullableInt($model->updated_by),
+            'category_name' => $model->category?->news_category_name,
+            'author_name' => $model->author?->username,
+            'created_name' => $model->creator?->username,
+            'updated_name' => $model->updater?->username,
         ]);
     }
 }

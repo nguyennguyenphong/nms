@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Donation as DonationModel;
@@ -8,15 +10,16 @@ use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Eloquent implementation of the DonationRepositoryInterface.
  */
-class DonationRepositoryImpl implements DonationRepositoryInterface
+class DonationRepositoryImpl extends BaseRepository implements DonationRepositoryInterface
 {
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
+
     protected DonationModel $model;
 
     protected DonationQueryHelper $queryHelper;
@@ -41,7 +44,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     }
 
     /**
-     * @return DonationEntity[]
+     * @return array<int, DonationEntity>
      */
     public function getAll(): array
     {
@@ -53,8 +56,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -126,11 +128,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $expectedVersion = $entity->getVersion();
 
         // 1. In-memory optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         // 2. Atomic database-level optimistic lock check
         $affectedRows = $this->model->query()
@@ -141,9 +139,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
             ]);
 
         if ($affectedRows === 0) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // 3. Update model attributes and save to trigger Eloquent lifecycle events for DonationObserver
@@ -189,6 +185,10 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, DonationEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -200,13 +200,16 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         $this->queryHelper->applyFilters($query, $filters);
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (DonationModel $m): DonationEntity => $this->mapToEntity($m));
+            ->through(fn (DonationModel $model): DonationEntity => $this->mapToEntity($model));
     }
 
+    /**
+     * @return array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float}
+     */
     public function getStats(): array
     {
         $row = $this->model->withTrashed()
@@ -261,10 +264,8 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
         }
 
         $dbVersion = (int) ($model->version ?? 1);
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $newVersion = ($expectedVersion ?? $dbVersion) + 1;
@@ -276,9 +277,7 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
                 ->update(['version' => $newVersion]);
 
             if ($affected === 0) {
-                throw new ConcurrencyException(
-                    'The record has been updated by another request. Please reload the page and try again.'
-                );
+                throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
             }
         }
 
@@ -303,41 +302,41 @@ class DonationRepositoryImpl implements DonationRepositoryInterface
     /**
      * Map an Eloquent model instance to an immutable Domain Entity.
      */
-    private function mapToEntity(DonationModel $m): DonationEntity
+    private function mapToEntity(DonationModel $model): DonationEntity
     {
         return new DonationEntity(
-            id: $m->id,
-            fund_id: $m->fund_id,
-            buddhist_id: $m->buddhist_id,
-            donor_name: $m->donor_name,
-            donor_phone: $m->donor_phone,
-            donor_email: $m->donor_email,
-            is_anonymous: $m->is_anonymous,
-            amount: (float) $m->amount,
-            currency: $m->currency,
-            payment_method: $m->payment_method,
-            payment_reference: $m->payment_reference,
-            dedication_note: $m->dedication_note,
-            related_event_id: $m->related_event_id,
-            status: $m->status,
-            confirmed_at: $m->confirmed_at ? Carbon::parse($m->confirmed_at) : null,
-            confirmed_by: $m->confirmed_by,
-            receipt_issued: $m->receipt_issued,
-            receipt_url: $m->receipt_url,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
-            fund_name: $m->fund?->fund_name ?? null,
-            buddhist_name: $m->buddhist?->full_name ?? null,
-            charity_activity_id: $m->charity_activity_id,
-            buddhist_phap_danh: $m->buddhist?->phap_danh ?? null,
-            event_title: $m->relatedEvent?->title ?? null,
-            charity_activity_title: $m->charityActivity?->title ?? null
+            id: $model->id,
+            fund_id: $model->fund_id,
+            buddhist_id: $model->buddhist_id,
+            donor_name: $model->donor_name,
+            donor_phone: $model->donor_phone,
+            donor_email: $model->donor_email,
+            is_anonymous: $model->is_anonymous,
+            amount: (float) $model->amount,
+            currency: $model->currency,
+            payment_method: $model->payment_method,
+            payment_reference: $model->payment_reference,
+            dedication_note: $model->dedication_note,
+            related_event_id: $model->related_event_id,
+            status: $model->status,
+            confirmed_at: $this->parseCarbon($model->confirmed_at),
+            confirmed_by: $model->confirmed_by,
+            receipt_issued: $model->receipt_issued,
+            receipt_url: $model->receipt_url,
+            version: (int) ($model->version ?? 1),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username ?? null,
+            updated_name: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username ?? null,
+            fund_name: $model->fund?->fund_name ?? null,
+            buddhist_name: $model->buddhist?->full_name ?? null,
+            charity_activity_id: $model->charity_activity_id,
+            buddhist_phap_danh: $model->buddhist?->phap_danh ?? null,
+            event_title: $model->relatedEvent?->title ?? null,
+            charity_activity_title: $model->charityActivity?->title ?? null
         );
     }
 }

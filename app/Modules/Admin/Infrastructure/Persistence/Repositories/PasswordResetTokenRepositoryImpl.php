@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\PasswordResetToken as PasswordResetTokenModel;
 use App\Modules\Admin\Application\Contracts\Repositories\PasswordResetTokenRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PasswordResetToken as PasswordResetTokenEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryInterface
+class PasswordResetTokenRepositoryImpl extends BaseRepository implements PasswordResetTokenRepositoryInterface
 {
     protected PasswordResetTokenModel $model;
 
@@ -18,7 +19,9 @@ class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryIn
         $this->model = $model;
     }
 
-    /** @return PasswordResetTokenEntity[] */
+    /**
+     * @return array<int, PasswordResetTokenEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, PasswordResetTokenModel> $models */
@@ -79,15 +82,15 @@ class PasswordResetTokenRepositoryImpl implements PasswordResetTokenRepositoryIn
         return true;
     }
 
-    private function mapToEntity(PasswordResetTokenModel $m): PasswordResetTokenEntity
+    private function mapToEntity(PasswordResetTokenModel $model): PasswordResetTokenEntity
     {
         return new PasswordResetTokenEntity(
-            id: $m->id,
-            email: $m->email,
-            token: $m->token,
-            expires_at: $m->expires_at ? Carbon::parse($m->expires_at) : null,
-            used_at: $m->used_at ? Carbon::parse($m->used_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null
+            id: $model->id,
+            email: $model->email,
+            token: $model->token,
+            expires_at: $this->parseCarbon($model->expires_at),
+            used_at: $this->parseCarbon($model->used_at),
+            created_at: $this->parseCarbon($model->created_at)
         );
     }
 }

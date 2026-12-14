@@ -9,12 +9,11 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureReposito
 use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
-class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterface
+class TempleScriptureRepositoryImpl extends BaseRepository implements TempleScriptureRepositoryInterface
 {
     private const RELATIONS = ['category', 'creator', 'updater'];
 
@@ -22,13 +21,16 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         protected TempleScriptureModel $model,
     ) {}
 
+    /**
+     * @return array<int, TempleScriptureEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->with(self::RELATIONS)
             ->orderByDesc('id')
             ->get()
-            ->map(fn (TempleScriptureModel $m): TempleScriptureEntity => $this->mapToEntity($m))
+            ->map(fn (TempleScriptureModel $model): TempleScriptureEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -132,6 +134,9 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -163,11 +168,11 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
             $sortDir
         );
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleScriptureModel $m): TempleScriptureEntity => $this->mapToEntity($m));
+            ->through(fn (TempleScriptureModel $model): TempleScriptureEntity => $this->mapToEntity($model));
     }
 
     public function getStats(): array
@@ -261,9 +266,9 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
     private function applyDateSearch(Builder $query, string $rawSearch): void
     {
         $formatted = match (true) {
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches) => sprintf('%s-%02d-%02d%s', $matches[3], (int) $matches[2], (int) $matches[1], ! empty($matches[4]) ? ' '.$matches[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches) => sprintf('-%02d-%02d', (int) $matches[2], (int) $matches[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches) => sprintf('%s-%02d', $matches[2], (int) $matches[1]),
             default => null,
         };
 
@@ -274,36 +279,36 @@ class TempleScriptureRepositoryImpl implements TempleScriptureRepositoryInterfac
         }
     }
 
-    private function mapToEntity(TempleScriptureModel $m): TempleScriptureEntity
+    private function mapToEntity(TempleScriptureModel $model): TempleScriptureEntity
     {
         return new TempleScriptureEntity(
-            id: $m->id,
-            category_id: $m->category_id,
-            title: $m->title,
-            slug: $m->slug,
-            author: $m->author,
-            translator: $m->translator,
-            summary: $m->summary,
-            content: $m->content,
-            pdf_url: $m->pdf_url,
-            pdf_file_size: $m->pdf_file_size,
-            pdf_page_count: $m->pdf_page_count,
-            epub_url: $m->epub_url,
-            cover_image: $m->cover_image,
-            download_count: $m->download_count,
-            view_count: $m->view_count,
-            is_featured: (bool) $m->is_featured,
-            is_public: (bool) $m->is_public,
-            is_downloaded: (bool) $m->is_downloaded,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->name,
-            updated_name: $m->updater?->username ?? $m->updater?->name,
-            category_name: $m->category?->scripture_category_name,
+            id: $model->id,
+            category_id: $model->category_id,
+            title: $model->title,
+            slug: $model->slug,
+            author: $model->author,
+            translator: $model->translator,
+            summary: $model->summary,
+            content: $model->content,
+            pdf_url: $model->pdf_url,
+            pdf_file_size: $model->pdf_file_size,
+            pdf_page_count: $model->pdf_page_count,
+            epub_url: $model->epub_url,
+            cover_image: $model->cover_image,
+            download_count: $model->download_count,
+            view_count: $model->view_count,
+            is_featured: (bool) $model->is_featured,
+            is_public: (bool) $model->is_public,
+            is_downloaded: (bool) $model->is_downloaded,
+            version: (int) ($model->version ?? 1),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator?->username ?? $model->creator?->name,
+            updated_name: $model->updater?->username ?? $model->updater?->name,
+            category_name: $model->category?->scripture_category_name,
         );
     }
 }

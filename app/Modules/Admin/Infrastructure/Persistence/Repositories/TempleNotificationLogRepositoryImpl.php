@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleNotificationLog as TempleNotificationLogModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class TempleNotificationLogRepositoryImpl implements TempleNotificationLogRepositoryInterface
+class TempleNotificationLogRepositoryImpl extends BaseRepository implements TempleNotificationLogRepositoryInterface
 {
     protected TempleNotificationLogModel $model;
 
@@ -17,13 +18,15 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
         $this->model = $model;
     }
 
-    /** @return TempleNotificationLogEntity[] */
+    /**
+     * @return array<int, TempleNotificationLogEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (TempleNotificationLogModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleNotificationLogModel $model): TempleNotificationLogEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -95,27 +98,27 @@ class TempleNotificationLogRepositoryImpl implements TempleNotificationLogReposi
         return true;
     }
 
-    private function mapToEntity(TempleNotificationLogModel $m): TempleNotificationLogEntity
+    private function mapToEntity(TempleNotificationLogModel $model): TempleNotificationLogEntity
     {
         return new TempleNotificationLogEntity(
-            id: $m->id,
-            campaign_id: $m->campaign_id,
-            subscriber_id: $m->subscriber_id,
-            recipient_email: $m->recipient_email,
-            recipient_phone: $m->recipient_phone,
-            channel: $m->channel,
-            subject: $m->subject,
-            content: $m->content,
-            status: $m->status,
-            error_message: $m->error_message,
-            provider: $m->provider,
-            provider_message_id: $m->provider_message_id,
-            sent_at: $m->sent_at ? Carbon::parse($m->sent_at) : null,
-            delivered_at: $m->delivered_at ? Carbon::parse($m->delivered_at) : null,
-            opened_at: $m->opened_at ? Carbon::parse($m->opened_at) : null,
-            clicked_at: $m->clicked_at ? Carbon::parse($m->clicked_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null
+            id: $model->id,
+            campaign_id: $model->campaign_id,
+            subscriber_id: $model->subscriber_id,
+            recipient_email: $model->recipient_email,
+            recipient_phone: $model->recipient_phone,
+            channel: $model->channel,
+            subject: $model->subject,
+            content: $model->content,
+            status: $model->status,
+            error_message: $model->error_message,
+            provider: $model->provider,
+            provider_message_id: $model->provider_message_id,
+            sent_at: $this->parseCarbon($model->sent_at),
+            delivered_at: $this->parseCarbon($model->delivered_at),
+            opened_at: $this->parseCarbon($model->opened_at),
+            clicked_at: $this->parseCarbon($model->clicked_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at)
         );
     }
 }

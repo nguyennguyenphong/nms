@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Page as PageModel;
 use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Page as PageEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class PageRepositoryImpl implements PageRepositoryInterface
+class PageRepositoryImpl extends BaseRepository implements PageRepositoryInterface
 {
     protected PageModel $model;
 
@@ -18,7 +19,9 @@ class PageRepositoryImpl implements PageRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return PageEntity[] */
+    /**
+     * @return array<int, PageEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, PageModel> $models */
@@ -103,23 +106,23 @@ class PageRepositoryImpl implements PageRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(PageModel $m): PageEntity
+    private function mapToEntity(PageModel $model): PageEntity
     {
         return new PageEntity(
-            id: $m->id,
-            title: $m->title,
-            slug: $m->slug,
-            content: $m->content,
-            meta_title: $m->meta_title,
-            meta_description: $m->meta_description,
-            is_active: $m->is_active,
-            is_system: $m->is_system,
-            version: $m->version,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            title: $model->title,
+            slug: $model->slug,
+            content: $model->content,
+            meta_title: $model->meta_title,
+            meta_description: $model->meta_description,
+            is_active: $model->is_active,
+            is_system: $model->is_system,
+            version: $model->version,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

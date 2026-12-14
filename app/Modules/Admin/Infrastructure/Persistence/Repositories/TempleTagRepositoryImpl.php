@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleTag as TempleTagModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleTagRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
+class TempleTagRepositoryImpl extends BaseRepository implements TempleTagRepositoryInterface
 {
     protected TempleTagModel $model;
 
@@ -17,13 +18,15 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return TempleTagEntity[] */
+    /**
+     * @return array<int, TempleTagEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (TempleTagModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleTagModel $model): TempleTagEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -72,17 +75,17 @@ class TempleTagRepositoryImpl implements TempleTagRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleTagModel $m): TempleTagEntity
+    private function mapToEntity(TempleTagModel $model): TempleTagEntity
     {
         return new TempleTagEntity(
-            id: $m->id,
-            name: $m->name,
-            slug: $m->slug,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            name: $model->name,
+            slug: $model->slug,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

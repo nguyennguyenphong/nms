@@ -7,14 +7,13 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 use App\Models\DharmaVoice as DharmaVoiceModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
-class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
+class DharmaVoiceRepositoryImpl extends BaseRepository implements DharmaVoiceRepositoryInterface
 {
     private const RELATIONS = ['category', 'monastic', 'creator', 'updater'];
 
@@ -22,6 +21,9 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         protected DharmaVoiceModel $model
     ) {}
 
+    /**
+     * @return array<int, DharmaVoiceEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, DharmaVoiceModel> $models */
@@ -88,11 +90,7 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, (int) $expectedVersion);
 
         $model->fill([
             'category_id' => $entity->getCategoryId(),
@@ -127,6 +125,10 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, DharmaVoiceEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -167,13 +169,16 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
             $sortDir
         );
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (DharmaVoiceModel $m): DharmaVoiceEntity => $this->mapToEntity($m));
+            ->through(fn (DharmaVoiceModel $model): DharmaVoiceEntity => $this->mapToEntity($model));
     }
 
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
     public function getStats(): array
     {
         $row = $this->model->withTrashed()
@@ -213,24 +218,24 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
         $search = '%'.$escapedSearch.'%';
 
-        $query->where(function (Builder $q) use ($search, $rawSearch): void {
+        $query->where(function (Builder $subQuery) use ($search, $rawSearch): void {
             if (is_numeric($rawSearch)) {
-                $q->where('id', (int) $rawSearch);
+                $subQuery->where('id', (int) $rawSearch);
             } else {
-                $q->whereRaw('1 = 0');
+                $subQuery->whereRaw('1 = 0');
             }
 
-            $q->orWhere('title', 'like', $search)
+            $subQuery->orWhere('title', 'like', $search)
                 ->orWhere('slug', 'like', $search)
                 ->orWhere('description', 'like', $search)
                 ->orWhere('monastic_name', 'like', $search)
                 ->orWhere('type', 'like', $search)
                 ->orWhere('status', 'like', $search);
 
-            $this->applyStatusKeywordSearch($q, $rawSearch);
-            $this->applyRelationSearch($q, 'category', 'dharma_category_name', $search);
-            $this->applyRelationSearch($q, 'monastic', 'dharma_name', $search, 'full_name');
-            $this->applyDateSearch($q, $rawSearch);
+            $this->applyStatusKeywordSearch($subQuery, $rawSearch);
+            $this->applyRelationSearch($subQuery, 'category', 'dharma_category_name', $search);
+            $this->applyRelationSearch($subQuery, 'monastic', 'dharma_name', $search, 'full_name');
+            $this->applyDateSearch($subQuery, $rawSearch);
         });
     }
 
@@ -265,9 +270,9 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
     private function applyDateSearch(Builder $query, string $rawSearch): void
     {
         $formatted = match (true) {
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches) => sprintf('%s-%02d-%02d%s', $matches[3], (int) $matches[2], (int) $matches[1], ! empty($matches[4]) ? ' '.$matches[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches) => sprintf('-%02d-%02d', (int) $matches[2], (int) $matches[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches) => sprintf('%s-%02d', $matches[2], (int) $matches[1]),
             default => null,
         };
 
@@ -277,32 +282,32 @@ class DharmaVoiceRepositoryImpl implements DharmaVoiceRepositoryInterface
         }
     }
 
-    private function mapToEntity(DharmaVoiceModel $m): DharmaVoiceEntity
+    private function mapToEntity(DharmaVoiceModel $model): DharmaVoiceEntity
     {
         return DharmaVoiceEntity::reconstitute([
-            'id' => $m->id,
-            'category_id' => $m->category_id,
-            'monastic_id' => $m->monastic_id,
-            'monastic_name' => $m->monastic_name,
-            'title' => $m->title,
-            'slug' => $m->slug,
-            'description' => $m->description,
-            'content' => $m->content,
-            'type' => $m->type,
-            'media_url' => $m->media_url,
-            'duration' => $m->duration,
-            'view_count' => $m->view_count ?? 0,
-            'is_featured' => $m->is_featured,
-            'status' => $m->status,
-            'thumbnail' => $m->thumbnail,
-            'version' => $m->version ?? 1,
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by,
-            'updated_by' => $m->updated_by,
-            'category_name' => $m->category?->dharma_category_name,
-            'monastic_display_name' => $m->monastic?->dharma_name ?? $m->monastic?->full_name ?? $m->monastic_name,
+            'id' => $model->id,
+            'category_id' => $model->category_id,
+            'monastic_id' => $model->monastic_id,
+            'monastic_name' => $model->monastic_name,
+            'title' => $model->title,
+            'slug' => $model->slug,
+            'description' => $model->description,
+            'content' => $model->content,
+            'type' => $model->type,
+            'media_url' => $model->media_url,
+            'duration' => $model->duration,
+            'view_count' => $model->view_count ?? 0,
+            'is_featured' => $model->is_featured,
+            'status' => $model->status,
+            'thumbnail' => $model->thumbnail,
+            'version' => $model->version ?? 1,
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $model->created_by,
+            'updated_by' => $model->updated_by,
+            'category_name' => $model->category?->dharma_category_name,
+            'monastic_display_name' => $model->monastic?->dharma_name ?? $model->monastic?->full_name ?? $model->monastic_name,
         ]);
     }
 }

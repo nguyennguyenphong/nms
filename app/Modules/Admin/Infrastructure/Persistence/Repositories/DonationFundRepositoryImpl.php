@@ -9,7 +9,7 @@ use App\Models\DonationFund as DonationFundModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -17,14 +17,19 @@ use Illuminate\Support\Str;
 /**
  * Implementation of DonationFundRepositoryInterface using Eloquent ORM.
  */
-class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
+class DonationFundRepositoryImpl extends BaseRepository implements DonationFundRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
     private const RELATIONS = ['creator', 'updater'];
 
     public function __construct(
         protected DonationFundModel $model,
     ) {}
 
+    /**
+     * @return array<int, DonationFundEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
@@ -113,6 +118,10 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, DonationFundEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -146,45 +155,26 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
             $sortDir
         );
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (DonationFundModel $m): DonationFundEntity => $this->mapToEntity($m));
+            ->through(fn (DonationFundModel $model): DonationFundEntity => $this->mapToEntity($model));
     }
 
     public function findByDisplayOrder(int $displayOrder): ?DonationFundEntity
     {
-        $m = $this->model->query()
+        $model = $this->model->query()
             ->with(self::RELATIONS)
             ->where('display_order', $displayOrder)
             ->first();
 
-        return $m ? $this->mapToEntity($m) : null;
-    }
-
-    public function getStats(): array
-    {
-        $row = $this->model->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row?->total ?? 0),
-            'active' => (int) ($row?->active ?? 0),
-            'hidden' => (int) ($row?->hidden ?? 0),
-            'deleted' => (int) ($row?->deleted ?? 0),
-        ];
+        return $model ? $this->mapToEntity($model) : null;
     }
 
     public function getTotalActiveFunds(): int
     {
-        return $this->model->query()->where('is_active', true)->count();
+        return $this->countByActiveStatus(true);
     }
 
     public function getTotalFunds(): int
@@ -194,17 +184,12 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
 
     public function getTotalDeletedFunds(): int
     {
-        return $this->model->onlyTrashed()->count();
+        return $this->getTotalDeletedData();
     }
 
     public function getTotalHiddenFunds(): int
     {
-        return $this->model->query()->where('is_active', false)->count();
-    }
-
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) ($this->model->query()->max('display_order') ?? 0);
+        return $this->countByActiveStatus(false);
     }
 
     public function getDeleteDependencies(int $id): array
@@ -234,22 +219,22 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], Str::lower($rawSearch));
         $search = '%'.$escapedSearch.'%';
 
-        $query->where(function (Builder $q) use ($search, $rawSearch): void {
+        $query->where(function (Builder $subQuery) use ($search, $rawSearch): void {
             if (is_numeric($rawSearch)) {
-                $q->where('id', (int) $rawSearch);
+                $subQuery->where('id', (int) $rawSearch);
             } else {
-                $q->whereRaw('1 = 0');
+                $subQuery->whereRaw('1 = 0');
             }
 
-            $q->orWhereRaw('LOWER(fund_name) LIKE ?', [$search])
+            $subQuery->orWhereRaw('LOWER(fund_name) LIKE ?', [$search])
                 ->orWhereRaw("LOWER(COALESCE(slug, '')) LIKE ?", [$search])
                 ->orWhereRaw("LOWER(COALESCE(description, '')) LIKE ?", [$search])
                 ->orWhereRaw('CAST(display_order AS TEXT) LIKE ?', [$search]);
 
-            $this->applyActiveStatusSearch($q, $rawSearch);
-            $this->applyUserRelationSearch($q, 'creator', $search, $rawSearch);
-            $this->applyUserRelationSearch($q, 'updater', $search, $rawSearch);
-            $this->applyDateSearch($q, $rawSearch);
+            $this->applyActiveStatusSearch($subQuery, $rawSearch);
+            $this->applyUserRelationSearch($subQuery, 'creator', $search, $rawSearch);
+            $this->applyUserRelationSearch($subQuery, 'updater', $search, $rawSearch);
+            $this->applyDateSearch($subQuery, $rawSearch);
         });
     }
 
@@ -285,9 +270,9 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
     private function applyDateSearch(Builder $query, string $rawSearch): void
     {
         $formatted = match (true) {
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches) => sprintf('%s-%02d-%02d%s', $matches[3], (int) $matches[2], (int) $matches[1], ! empty($matches[4]) ? ' '.$matches[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches) => sprintf('-%02d-%02d', (int) $matches[2], (int) $matches[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches) => sprintf('%s-%02d', $matches[2], (int) $matches[1]),
             default => null,
         };
 
@@ -298,26 +283,26 @@ class DonationFundRepositoryImpl implements DonationFundRepositoryInterface
         }
     }
 
-    private function mapToEntity(DonationFundModel $m): DonationFundEntity
+    private function mapToEntity(DonationFundModel $model): DonationFundEntity
     {
         return new DonationFundEntity(
-            id: $m->id,
-            slug: $m->slug,
-            fund_name: $m->fund_name,
-            description: $m->description,
-            goal_amount: $m->goal_amount !== null ? (float) $m->goal_amount : null,
-            raised_amount: (float) $m->raised_amount,
-            start_date: $m->start_date ? Carbon::parse($m->start_date) : null,
-            end_date: $m->end_date ? Carbon::parse($m->end_date) : null,
-            is_active: (bool) $m->is_active,
-            display_order: (int) $m->display_order,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
+            id: $model->id,
+            slug: $model->slug,
+            fund_name: $model->fund_name,
+            description: $model->description,
+            goal_amount: $model->goal_amount !== null ? (float) $model->goal_amount : null,
+            raised_amount: (float) $model->raised_amount,
+            start_date: $this->parseCarbon($model->start_date),
+            end_date: $this->parseCarbon($model->end_date),
+            is_active: (bool) $model->is_active,
+            display_order: (int) $model->display_order,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username ?? null,
+            updated_name: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username ?? null,
         );
     }
 }

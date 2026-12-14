@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Setting as SettingModel;
 use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class SettingRepositoryImpl implements SettingRepositoryInterface
+class SettingRepositoryImpl extends BaseRepository implements SettingRepositoryInterface
 {
-    protected SettingModel $model;
+    public function __construct(
+        protected SettingModel $model
+    ) {}
 
-    public function __construct(SettingModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return SettingEntity[] */
+    /**
+     * @return array<int, SettingEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, SettingModel> $models */
@@ -28,8 +28,7 @@ class SettingRepositoryImpl implements SettingRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (SettingModel $model): SettingEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (SettingModel $model): SettingEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -94,21 +93,21 @@ class SettingRepositoryImpl implements SettingRepositoryInterface
         );
     }
 
-    private function mapToEntity(SettingModel $m): SettingEntity
+    private function mapToEntity(SettingModel $model): SettingEntity
     {
         return new SettingEntity(
-            id: $m->id,
-            key_name: $m->key_name,
-            value: $m->value,
-            type: $m->type,
-            group_name: $m->group_name,
-            description: $m->description,
-            is_encrypted: $m->is_encrypted,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            key_name: $model->key_name,
+            value: $model->value,
+            type: $model->type,
+            group_name: $model->group_name,
+            description: $model->description,
+            is_encrypted: $model->is_encrypted,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleRule as TempleRuleModel;
@@ -8,10 +10,11 @@ use App\Modules\Admin\Domain\Entities\TempleRule;
 use App\Modules\Admin\Domain\Entities\TempleRule as TempleRuleEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 
-class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
+class TempleRuleRepositoryImpl extends BaseRepository implements TempleRuleRepositoryInterface
 {
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
+
     protected TempleRuleModel $model;
 
     public function __construct(TempleRuleModel $model)
@@ -19,7 +22,9 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         $this->model = $model;
     }
 
-    /** @return TempleRuleEntity[] */
+    /**
+     * @return array<int, TempleRuleEntity>
+     */
     public function getAll(): array
     {
         return $this->model->query()
@@ -27,7 +32,7 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
             ->orderBy('display_order', 'asc')
             ->orderBy('id', 'desc')
             ->get()
-            ->map(fn (TempleRuleModel $m) => $this->mapToEntity($m))
+            ->map(fn (TempleRuleModel $model): TempleRuleEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -80,11 +85,7 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         $expectedVersion = $entity->getVersion();
 
         // Perform optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $updatedRows = $this->model->query()
             ->where('id', $internalId)
@@ -125,36 +126,36 @@ class TempleRuleRepositoryImpl implements TempleRuleRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleRuleModel $m): TempleRuleEntity
+    private function mapToEntity(TempleRuleModel $model): TempleRuleEntity
     {
         return new TempleRuleEntity(
-            id: $m->id,
-            motto: $m->motto,
-            description: $m->description,
-            preamble: $m->preamble,
-            general_regulations: $m->general_regulations,
-            retreatant_rules: $m->retreatant_rules,
-            schedule_content: $m->schedule_content,
-            prohibited_items: $m->prohibited_items,
-            note: $m->note,
-            is_active: $m->is_active,
-            display_order: $m->display_order,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator->username ?? null,
-            updated_name: $m->updater->username ?? null,
+            id: $model->id,
+            motto: $model->motto,
+            description: $model->description,
+            preamble: $model->preamble,
+            general_regulations: $model->general_regulations,
+            retreatant_rules: $model->retreatant_rules,
+            schedule_content: $model->schedule_content,
+            prohibited_items: $model->prohibited_items,
+            note: $model->note,
+            is_active: $model->is_active,
+            display_order: $model->display_order,
+            version: (int) ($model->version ?? 1),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator->username ?? null,
+            updated_name: $model->updater->username ?? null,
         );
     }
 
     public function get(): ?TempleRule
     {
-        $m = $this->model->query()->with(['creator', 'updater'])->first();
+        $model = $this->model->query()->with(['creator', 'updater'])->first();
 
-        return $m ? $this->mapToEntity($m) : null;
+        return $model ? $this->mapToEntity($model) : null;
     }
 
     public function hasRecord(): bool

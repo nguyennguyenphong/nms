@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\ContentSetting as ContentSettingModel;
 use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
+class ContentSettingRepositoryImpl extends BaseRepository implements ContentSettingRepositoryInterface
 {
     protected ContentSettingModel $model;
 
@@ -32,7 +33,9 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
         return $this->mapToEntity($model);
     }
 
-    /** @return ContentSettingEntity[] */
+    /**
+     * @return array<int, ContentSettingEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, ContentSettingModel> $models */
@@ -42,8 +45,7 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (ContentSettingModel $model): ContentSettingEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (ContentSettingModel $model): ContentSettingEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -124,35 +126,35 @@ class ContentSettingRepositoryImpl implements ContentSettingRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(ContentSettingModel $m): ContentSettingEntity
+    private function mapToEntity(ContentSettingModel $model): ContentSettingEntity
     {
         return new ContentSettingEntity(
-            id: $m->id,
-            content_type: $m->content_type,
-            content_id: $m->content_id,
-            status: $m->status,
-            sort_order: $m->sort_order,
-            is_featured: $m->is_featured ?? null,
-            is_public: $m->is_public,
-            is_breaking: $m->is_breaking,
-            is_repeated: $m->is_repeated,
-            allow_comment: $m->allow_comment,
-            allow_share: $m->allow_share,
-            allow_download: $m->allow_download,
-            allow_print: $m->allow_print,
-            notification_method: $m->notification_method,
-            meta_title: $m->meta_title,
-            slug: $m->slug,
-            meta_description: $m->meta_description,
-            meta_keywords: $m->meta_keywords ?? null,
-            canonical_url: $m->canonical_url ?? null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->created_name ?? null,
-            updated_name: $m->updated_name ?? null,
+            id: $model->id,
+            content_type: $model->content_type,
+            content_id: $model->content_id,
+            status: $model->status,
+            sort_order: $model->sort_order,
+            is_featured: $model->is_featured ?? null,
+            is_public: $model->is_public,
+            is_breaking: $model->is_breaking,
+            is_repeated: $model->is_repeated,
+            allow_comment: $model->allow_comment,
+            allow_share: $model->allow_share,
+            allow_download: $model->allow_download,
+            allow_print: $model->allow_print,
+            notification_method: $model->notification_method,
+            meta_title: $model->meta_title,
+            slug: $model->slug,
+            meta_description: $model->meta_description,
+            meta_keywords: $model->meta_keywords ?? null,
+            canonical_url: $model->canonical_url ?? null,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->created_name ?? null,
+            updated_name: $model->updated_name ?? null,
         );
     }
 }

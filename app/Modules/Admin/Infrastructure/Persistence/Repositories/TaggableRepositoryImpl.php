@@ -1,24 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Taggable as TaggableModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TaggableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Taggable as TaggableEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class TaggableRepositoryImpl implements TaggableRepositoryInterface
+class TaggableRepositoryImpl extends BaseRepository implements TaggableRepositoryInterface
 {
-    protected TaggableModel $model;
+    public function __construct(
+        protected TaggableModel $model
+    ) {}
 
-    public function __construct(TaggableModel $model)
-    {
-        $this->model = $model;
-    }
-
-    /** @return TaggableEntity[] */
+    /**
+     * @return array<int, TaggableEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TaggableModel> $models */
@@ -28,8 +28,7 @@ class TaggableRepositoryImpl implements TaggableRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TaggableModel $model): TaggableEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TaggableModel $model): TaggableEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -77,16 +76,16 @@ class TaggableRepositoryImpl implements TaggableRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TaggableModel $m): TaggableEntity
+    private function mapToEntity(TaggableModel $model): TaggableEntity
     {
         return new TaggableEntity(
-            id: $m->id,
-            tag_id: $m->tag_id,
-            taggable_type: $m->taggable_type,
-            taggable_id: $m->taggable_id,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null
+            id: $model->id,
+            tag_id: $model->tag_id,
+            taggable_type: $model->taggable_type,
+            taggable_id: $model->taggable_id,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at)
         );
     }
 }

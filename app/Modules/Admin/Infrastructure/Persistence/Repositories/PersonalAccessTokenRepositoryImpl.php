@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\PersonalAccessToken as PersonalAccessTokenModel;
 use App\Modules\Admin\Application\Contracts\Repositories\PersonalAccessTokenRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepositoryInterface
+class PersonalAccessTokenRepositoryImpl extends BaseRepository implements PersonalAccessTokenRepositoryInterface
 {
     protected PersonalAccessTokenModel $model;
 
@@ -18,7 +19,9 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
         $this->model = $model;
     }
 
-    /** @return PersonalAccessTokenEntity[] */
+    /**
+     * @return array<int, PersonalAccessTokenEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, PersonalAccessTokenModel> $models */
@@ -87,20 +90,20 @@ class PersonalAccessTokenRepositoryImpl implements PersonalAccessTokenRepository
         return true;
     }
 
-    private function mapToEntity(PersonalAccessTokenModel $m): PersonalAccessTokenEntity
+    private function mapToEntity(PersonalAccessTokenModel $model): PersonalAccessTokenEntity
     {
         return new PersonalAccessTokenEntity(
-            id: $m->id,
-            tokenable_type: $m->tokenable_type,
-            tokenable_id: $m->tokenable_id,
-            name: $m->name,
-            token_hash: $m->token_hash,
-            abilities: $m->abilities,
-            last_used_at: $m->last_used_at ? Carbon::parse($m->last_used_at) : null,
-            expires_at: $m->expires_at ? Carbon::parse($m->expires_at) : null,
-            revoked_at: $m->revoked_at ? Carbon::parse($m->revoked_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null
+            id: $model->id,
+            tokenable_type: $model->tokenable_type,
+            tokenable_id: $model->tokenable_id,
+            name: $model->name,
+            token_hash: $model->token_hash,
+            abilities: $model->abilities,
+            last_used_at: $this->parseCarbon($model->last_used_at),
+            expires_at: $this->parseCarbon($model->expires_at),
+            revoked_at: $this->parseCarbon($model->revoked_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at)
         );
     }
 }

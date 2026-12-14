@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\RetreatCategory as RetreatCategoryModel;
@@ -7,6 +9,8 @@ use App\Modules\Admin\Application\Contracts\Repositories\RetreatCategoryReposito
 use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -14,8 +18,10 @@ use Illuminate\Support\Str;
 /**
  * Repository implementation for managing Retreat Categories.
  */
-class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterface
+class RetreatCategoryRepositoryImpl extends BaseRepository implements RetreatCategoryRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
     protected RetreatCategoryModel $model;
 
     public function __construct(RetreatCategoryModel $model)
@@ -23,7 +29,9 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         $this->model = $model;
     }
 
-    /** @return RetreatCategoryEntity[] */
+    /**
+     * @return array<int, RetreatCategoryEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, RetreatCategoryModel> $models */
@@ -89,10 +97,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $affected = $this->model->query()
@@ -101,9 +107,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             ->update(['version' => $dbVersion + 1]);
 
         if ($affected === 0) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         $model->fill([
@@ -131,6 +135,9 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
@@ -145,65 +152,77 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
         $this->applySorting($query, $filters);
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (RetreatCategoryModel $m): RetreatCategoryEntity => $this->mapToEntity($m));
+            ->through(fn (RetreatCategoryModel $model): RetreatCategoryEntity => $this->mapToEntity($model));
     }
 
-    private function applySearchFilter($query, string $rawSearchInput): void
+    /**
+     * @param  Builder<RetreatCategoryModel>  $query
+     */
+    private function applySearchFilter(Builder $query, string $rawSearchInput): void
     {
         $rawSearch = trim($rawSearchInput);
         $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
         $search = '%'.$escapedSearch.'%';
 
-        $query->where(function ($q) use ($search, $rawSearch): void {
+        $query->where(function (Builder $subQuery) use ($search, $rawSearch): void {
             if (is_numeric($rawSearch)) {
-                $q->where('id', (int) $rawSearch)
+                $subQuery->where('id', (int) $rawSearch)
                     ->orWhere('display_order', (int) $rawSearch);
             }
 
-            $q->orWhere('retreat_category_name', 'like', $search)
+            $subQuery->orWhere('retreat_category_name', 'like', $search)
                 ->orWhere('description', 'like', $search)
                 ->orWhere('slug', 'like', $search);
 
-            $this->applyActiveStatusCondition($q, $rawSearch);
-            $this->applyRelationConditions($q, $search, $rawSearch);
-            $this->applyDateConditions($q, $rawSearch);
+            $this->applyActiveStatusCondition($subQuery, $rawSearch);
+            $this->applyRelationConditions($subQuery, $search, $rawSearch);
+            $this->applyDateConditions($subQuery, $rawSearch);
         });
     }
 
-    private function applyActiveStatusCondition($q, string $rawSearch): void
+    /**
+     * @param  Builder<RetreatCategoryModel>  $subQuery
+     */
+    private function applyActiveStatusCondition(Builder $subQuery, string $rawSearch): void
     {
         $normalized = Str::lower($rawSearch);
         $ascii = Str::ascii($normalized);
 
         if (str_contains($normalized, 'hiển') || str_contains($ascii, 'hien') || str_contains($ascii, 'active')) {
-            $q->orWhere('is_active', true);
+            $subQuery->orWhere('is_active', true);
         } elseif (str_contains($normalized, 'ẩn') || $ascii === 'an' || str_contains($ascii, 'inactive') || str_contains($ascii, 'hidden')) {
-            $q->orWhere('is_active', false);
+            $subQuery->orWhere('is_active', false);
         }
     }
 
-    private function applyRelationConditions($q, string $search, string $rawSearch): void
+    /**
+     * @param  Builder<RetreatCategoryModel>  $subQuery
+     */
+    private function applyRelationConditions(Builder $subQuery, string $search, string $rawSearch): void
     {
         foreach (['creator', 'updater'] as $relation) {
-            $q->orWhereHas($relation, function ($userQuery) use ($search, $rawSearch): void {
-                $userQuery->where(function ($sub) use ($search, $rawSearch): void {
-                    $sub->where('username', 'like', $search)
+            $subQuery->orWhereHas($relation, function (Builder $userQuery) use ($search, $rawSearch): void {
+                $userQuery->where(function (Builder $nestedQuery) use ($search, $rawSearch): void {
+                    $nestedQuery->where('username', 'like', $search)
                         ->orWhere('email', 'like', $search)
                         ->orWhere('phone', 'like', $search);
 
                     if (is_numeric($rawSearch)) {
-                        $sub->orWhere('id', (int) $rawSearch);
+                        $nestedQuery->orWhere('id', (int) $rawSearch);
                     }
                 });
             });
         }
     }
 
-    private function applyDateConditions($q, string $rawSearch): void
+    /**
+     * @param  Builder<RetreatCategoryModel>  $subQuery
+     */
+    private function applyDateConditions(Builder $subQuery, string $rawSearch): void
     {
         $datePattern = $this->extractDatePattern($rawSearch);
         if ($datePattern === null) {
@@ -211,40 +230,36 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         }
 
         $like = '%'.$datePattern.'%';
-        $q->orWhere('created_at', 'like', $like)
+        $subQuery->orWhere('created_at', 'like', $like)
             ->orWhere('updated_at', 'like', $like);
     }
 
     private function extractDatePattern(string $rawSearch): ?string
     {
-        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m)) {
-            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
-            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
-            $time = ! empty($m[4]) ? ' '.$m[4] : '';
+        $pattern = null;
 
-            return "{$m[3]}-{$month}-{$day}{$time}";
+        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $time = ! empty($matches[4]) ? ' '.$matches[4] : '';
+            $pattern = "{$matches[3]}-{$month}-{$day}{$time}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches)) {
+            $day = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($matches[2], 2, '0', STR_PAD_LEFT);
+            $pattern = "-{$month}-{$day}";
+        } elseif (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches)) {
+            $month = str_pad($matches[1], 2, '0', STR_PAD_LEFT);
+            $pattern = "{$matches[2]}-{$month}";
         }
 
-        if (preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m)) {
-            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
-            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
-
-            return "-{$month}-{$day}";
-        }
-
-        if (preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m)) {
-            $month = str_pad($m[1], 2, '0', STR_PAD_LEFT);
-
-            return "{$m[2]}-{$month}";
-        }
-
-        return null;
+        return $pattern;
     }
 
     /**
+     * @param  Builder<RetreatCategoryModel>  $query
      * @param  array<string, mixed>  $filters
      */
-    private function applySorting($query, array $filters): void
+    private function applySorting(Builder $query, array $filters): void
     {
         $sortBy = $filters['sort_by'] ?? 'display_order';
         $sortDir = ($filters['sort_dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
@@ -262,11 +277,6 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
         return $model ? $this->mapToEntity($model) : null;
     }
 
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) ($this->model->query()->max('display_order') ?? 0);
-    }
-
     public function getTotalCategories(): int
     {
         return $this->model->query()->count();
@@ -274,7 +284,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
     public function getTotalActiveCategories(): int
     {
-        return $this->model->query()->where('is_active', true)->count();
+        return $this->countByActiveStatus(true);
     }
 
     public function getTotalRetreatCategories(): int
@@ -289,46 +299,26 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
     public function getTotalHiddenCategories(): int
     {
-        return $this->model->query()->where('is_active', false)->count();
+        return $this->countByActiveStatus(false);
     }
 
-    public function getStats(): array
-    {
-        $row = $this->model->query()
-            ->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row->total ?? 0),
-            'active' => (int) ($row->active ?? 0),
-            'hidden' => (int) ($row->hidden ?? 0),
-            'deleted' => (int) ($row->deleted ?? 0),
-        ];
-    }
-
-    private function mapToEntity(RetreatCategoryModel $m): RetreatCategoryEntity
+    private function mapToEntity(RetreatCategoryModel $model): RetreatCategoryEntity
     {
         return RetreatCategoryEntity::reconstitute([
-            'id' => (int) $m->id,
-            'retreat_category_name' => (string) $m->retreat_category_name,
-            'display_order' => (int) $m->display_order,
-            'is_active' => (bool) $m->is_active,
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
-            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
-            'created_name' => $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : '-'),
-            'updated_name' => $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : '-'),
-            'slug' => $m->slug,
-            'version' => (int) ($m->version ?? 1),
-            'description' => $m->description,
+            'id' => (int) $model->id,
+            'retreat_category_name' => (string) $model->retreat_category_name,
+            'display_order' => (int) $model->display_order,
+            'is_active' => (bool) $model->is_active,
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $this->parseNullableInt($model->created_by),
+            'updated_by' => $this->parseNullableInt($model->updated_by),
+            'created_name' => $model->creator?->username ?? ($model->creator?->id ? (string) $model->creator->id : '-'),
+            'updated_name' => $model->updater?->username ?? ($model->updater?->id ? (string) $model->updater->id : '-'),
+            'slug' => $model->slug,
+            'version' => (int) ($model->version ?? 1),
+            'description' => $model->description,
         ]);
     }
 }

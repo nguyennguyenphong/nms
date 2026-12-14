@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\Role as RoleModel;
 use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class RoleRepositoryImpl implements RoleRepositoryInterface
+class RoleRepositoryImpl extends BaseRepository implements RoleRepositoryInterface
 {
     protected RoleModel $model;
 
@@ -25,7 +26,9 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
         return (int) ceil($totalRecords / $perPage);
     }
 
-    /** @return RoleEntity[] */
+    /**
+     * @return array<int, RoleEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, RoleModel> $models */
@@ -89,22 +92,25 @@ class RoleRepositoryImpl implements RoleRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(RoleModel $m): RoleEntity
+    private function mapToEntity(RoleModel $model): RoleEntity
     {
         return new RoleEntity(
-            id: $m->id,
-            role_name: $m->role_name,
-            description: $m->description,
-            is_system: $m->is_system,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            role_name: $model->role_name,
+            description: $model->description,
+            is_system: $model->is_system,
+            is_active: $model->is_active,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 
+    /**
+     * @param  array<int, int>  $permissionIds
+     */
     public function syncPermissions(int $roleId, array $permissionIds): void
     {
         $model = $this->model->find($roleId);

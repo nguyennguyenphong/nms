@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleAbbot as TempleAbbotModel;
@@ -7,19 +9,23 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleAbbotRepositoryIn
 use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
+class TempleAbbotRepositoryImpl extends BaseRepository implements TempleAbbotRepositoryInterface
 {
-    protected TempleAbbotModel $model;
+    use ProvidesSoftDeleteStats;
 
-    public function __construct(TempleAbbotModel $model)
-    {
-        $this->model = $model;
-    }
+    protected const CONCURRENCY_MESSAGE = 'The record has been updated by another request. Please reload the page and try again.';
 
+    public function __construct(
+        protected TempleAbbotModel $model
+    ) {}
+
+    /**
+     * @return array<int, TempleAbbotEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleAbbotModel> $models */
@@ -29,8 +35,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleAbbotModel $model): TempleAbbotEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleAbbotModel $model): TempleAbbotEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -96,11 +101,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         $expectedVersion = $entity->getVersion();
 
         // Perform optimistic lock check
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         if ($entity->getIsCurrent() === true) {
             $this->model->query()->where('id', '!=', $internalId)->update(['is_current' => false]);
@@ -138,9 +139,7 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
             ]);
 
         if ($updatedRows === 0) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // Retrieve the updated model by internal ID
@@ -159,39 +158,39 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         return true;
     }
 
-    private function mapToEntity(TempleAbbotModel $m): TempleAbbotEntity
+    private function mapToEntity(TempleAbbotModel $model): TempleAbbotEntity
     {
         return new TempleAbbotEntity(
-            id: $m->id,
-            dharma_name: $m->dharma_name,
-            han_nom_name: $m->han_nom_name,
-            full_name: $m->full_name,
-            date_of_birth: $m->date_of_birth,
-            date_of_death: $m->date_of_death,
-            ordination_year: $m->ordination_year,
-            tenure: $m->tenure,
-            tenure_start_year: $m->tenure_start_year,
-            tenure_end_year: $m->tenure_end_year,
-            is_current: $m->is_current ?? false,
-            achievements: $m->achievements,
-            note: $m->note,
-            education: $m->education,
-            lineage_sect: $m->lineage_sect,
-            teacher_name: $m->teacher_name,
-            monastic_id: $m->monastic_id,
-            home_town: $m->home_town,
-            is_published: $m->is_published,
-            status: $m->status ?? 0,
-            avatar: $m->avatar,
-            display_order: $m->display_order,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->name ?? $m->creator?->full_name ?? $m->creator?->username ?? null,
-            updated_name: $m->updater?->name ?? $m->updater?->full_name ?? $m->updater?->username ?? null,
+            id: $model->id,
+            dharma_name: $model->dharma_name,
+            han_nom_name: $model->han_nom_name,
+            full_name: $model->full_name,
+            date_of_birth: $model->date_of_birth,
+            date_of_death: $model->date_of_death,
+            ordination_year: $model->ordination_year,
+            tenure: $model->tenure,
+            tenure_start_year: $model->tenure_start_year,
+            tenure_end_year: $model->tenure_end_year,
+            is_current: $model->is_current ?? false,
+            achievements: $model->achievements,
+            note: $model->note,
+            education: $model->education,
+            lineage_sect: $model->lineage_sect,
+            teacher_name: $model->teacher_name,
+            monastic_id: $model->monastic_id,
+            home_town: $model->home_town,
+            is_published: $model->is_published,
+            status: $model->status ?? 0,
+            avatar: $model->avatar,
+            display_order: $model->display_order,
+            version: (int) ($model->version ?? 1),
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by,
+            created_name: $model->creator?->name ?? $model->creator?->full_name ?? $model->creator?->username ?? null,
+            updated_name: $model->updater?->name ?? $model->updater?->full_name ?? $model->updater?->username ?? null,
         );
     }
 
@@ -207,30 +206,23 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         return $this->model->query()->count('*');
     }
 
-    public function getTotalDeletedData(): int
-    {
-        return $this->model->onlyTrashed()->count('*');
-    }
-
     public function getTotalHiddenData(): int
     {
         return $this->model->query()->where('is_published', false)->count('*');
     }
 
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) ($this->model->query()->max('display_order') ?? 0);
-    }
-
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
+            $search = (string) $filters['search'];
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where(function ($idQuery) use ($search): void {
+                    $searchId = trim($search, '%');
                     if (is_numeric($searchId)) {
                         $idQuery->where('id', (int) $searchId);
                     }
@@ -246,18 +238,18 @@ class TempleAbbotRepositoryImpl implements TempleAbbotRepositoryInterface
         $sortDir = $filters['sort_dir'] ?? 'asc';
 
         $allowedSorts = [
-            'id', 'id', 'dharma_name', 'full_name', 'date_of_birth',
+            'id', 'dharma_name', 'full_name', 'date_of_birth',
             'tenure', 'tenure_start_year', 'is_current', 'is_published', 'display_order', 'created_at', 'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
+        if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
             $query->orderBy('display_order', 'asc');
         }
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (TempleAbbotModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleAbbotModel $model): TempleAbbotEntity => $this->mapToEntity($model));
     }
 }

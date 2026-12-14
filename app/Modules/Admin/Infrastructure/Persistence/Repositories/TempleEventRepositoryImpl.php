@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\TempleEvent as TempleEventModel;
@@ -10,20 +12,18 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
+class TempleEventRepositoryImpl extends BaseRepository implements TempleEventRepositoryInterface
 {
     private const RELATIONS = ['creator', 'updater', 'category', 'contentSetting', 'tags'];
 
-    protected TempleEventModel $model;
+    public function __construct(
+        protected TempleEventModel $model,
+        protected TempleEventQueryHelper $queryHelper
+    ) {}
 
-    protected TempleEventQueryHelper $queryHelper;
-
-    public function __construct(TempleEventModel $model, TempleEventQueryHelper $queryHelper)
-    {
-        $this->model = $model;
-        $this->queryHelper = $queryHelper;
-    }
-
+    /**
+     * @return array<int, TempleEventEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, TempleEventModel> $models */
@@ -34,8 +34,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             ->get();
 
         return $models
-            ->map(fn (TempleEventModel $model): TempleEventEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (TempleEventModel $model): TempleEventEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -104,11 +103,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         $dbVersion = (int) ($model->version ?? 1);
         $expectedVersion = $entity->getVersion();
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $affected = $this->model->query()
             ->where('id', $internalId)
@@ -116,9 +111,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             ->update(['version' => $expectedVersion + 1]);
 
         if ($affected === 0) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         $model->fill([
@@ -163,6 +156,9 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -173,12 +169,15 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
 
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = (int) ($filters['per_page'] ?? 10);
+        $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
-            ->through(fn (TempleEventModel $m) => $this->mapToEntity($m));
+            ->through(fn (TempleEventModel $model): TempleEventEntity => $this->mapToEntity($model));
     }
 
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
     public function getStats(): array
     {
         $row = $this->model->query()
@@ -199,49 +198,49 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
         ];
     }
 
-    private function mapToEntity(TempleEventModel $m): TempleEventEntity
+    private function mapToEntity(TempleEventModel $model): TempleEventEntity
     {
         $contentSetting = null;
-        if ($m->relationLoaded('contentSetting') && $m->contentSetting) {
-            $contentSetting = $m->contentSetting->toArray();
+        if ($model->relationLoaded('contentSetting') && $model->contentSetting) {
+            $contentSetting = $model->contentSetting->toArray();
         }
 
         return TempleEventEntity::reconstitute([
-            'id' => $m->id,
-            'event_category_id' => $m->event_category_id,
-            'title' => $m->title,
-            'slug' => $m->slug,
-            'description' => $m->description,
-            'content' => $m->content,
-            'event_type' => $m->event_type,
-            'location' => $m->location,
-            'map_latitude' => $m->map_latitude,
-            'map_longitude' => $m->map_longitude,
-            'start_date' => $m->start_date,
-            'end_date' => $m->end_date,
-            'requires_approval' => (bool) $m->requires_approval,
-            'requires_registration' => (bool) $m->requires_registration,
-            'max_participants' => $m->max_participants,
-            'current_participants' => $m->current_participants,
-            'status' => $m->status,
-            'contact_person' => $m->contact_person,
-            'contact_phone' => $m->contact_phone,
-            'contact_email' => $m->contact_email,
-            'view_count' => $m->view_count,
-            'thumbnail' => $m->thumbnail,
-            'banner' => $m->banner,
+            'id' => $model->id,
+            'event_category_id' => $model->event_category_id,
+            'title' => $model->title,
+            'slug' => $model->slug,
+            'description' => $model->description,
+            'content' => $model->content,
+            'event_type' => $model->event_type,
+            'location' => $model->location,
+            'map_latitude' => $model->map_latitude,
+            'map_longitude' => $model->map_longitude,
+            'start_date' => $model->start_date,
+            'end_date' => $model->end_date,
+            'requires_approval' => (bool) $model->requires_approval,
+            'requires_registration' => (bool) $model->requires_registration,
+            'max_participants' => $model->max_participants,
+            'current_participants' => $model->current_participants,
+            'status' => $model->status,
+            'contact_person' => $model->contact_person,
+            'contact_phone' => $model->contact_phone,
+            'contact_email' => $model->contact_email,
+            'view_count' => $model->view_count,
+            'thumbnail' => $model->thumbnail,
+            'banner' => $model->banner,
             'content_setting' => $contentSetting,
-            'version' => (int) ($m->version ?? 1),
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by,
-            'updated_by' => $m->updated_by,
-            'created_name' => $m->creator?->username ?? $m->creator?->name,
-            'updated_name' => $m->updater?->username ?? $m->updater?->name,
-            'category_name' => $m->category?->event_category_name,
-            'tags' => $m->relationLoaded('tags')
-                ? $m->tags->map(static fn ($tag): array => [
+            'version' => (int) ($model->version ?? 1),
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $model->created_by,
+            'updated_by' => $model->updated_by,
+            'created_name' => $model->creator?->username ?? $model->creator?->name,
+            'updated_name' => $model->updater?->username ?? $model->updater?->name,
+            'category_name' => $model->category?->event_category_name,
+            'tags' => $model->relationLoaded('tags')
+                ? $model->tags->map(static fn ($tag): array => [
                     'id' => (int) $tag->id,
                     'name' => (string) $tag->name,
                     'slug' => (string) $tag->slug,

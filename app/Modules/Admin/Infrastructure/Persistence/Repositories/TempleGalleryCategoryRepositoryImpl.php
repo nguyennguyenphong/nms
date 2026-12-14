@@ -8,14 +8,16 @@ use App\Models\TempleGallery;
 use App\Models\TempleGalleryCategory as TempleGalleryCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryRepositoryInterface
+class TempleGalleryCategoryRepositoryImpl extends BaseRepository implements TempleGalleryCategoryRepositoryInterface
 {
-    private const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
+    use ProvidesSoftDeleteStats;
+
+    protected const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
 
     public function __construct(
         protected TempleGalleryCategoryModel $model,
@@ -23,7 +25,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     ) {}
 
     /**
-     * @return list<TempleGalleryCategoryEntity>
+     * @return array<int, TempleGalleryCategoryEntity>
      */
     public function getAll(bool $onlyActive = false): array
     {
@@ -46,7 +48,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     }
 
     /**
-     * @return list<TempleGalleryCategoryEntity>
+     * @return array<int, TempleGalleryCategoryEntity>
      */
     public function getActive(): array
     {
@@ -108,9 +110,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(self::CONCURRENCY_MESSAGE);
-        }
+        $this->assertOptimisticLock($dbVersion, $expectedVersion);
 
         $model->fill([
             'parent_id' => $entity->getParentId(),
@@ -149,16 +149,11 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         $this->queryHelper->applyFilters($query, $filters);
         $this->queryHelper->applySorting($query, $filters);
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (TempleGalleryCategoryModel $m): TempleGalleryCategoryEntity => $this->mapToEntity($m));
-    }
-
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) $this->model->query()->max('display_order');
+            ->through(fn (TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity => $this->mapToEntity($model));
     }
 
     public function getTotalCategories(): int
@@ -181,36 +176,8 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
         return $this->model->query()->whereNull('parent_id')->count();
     }
 
-    public function getTotalDeletedData(): int
-    {
-        return $this->model->onlyTrashed()->count();
-    }
-
     /**
-     * @return array{total: int, active: int, hidden: int, deleted: int}
-     */
-    public function getStats(): array
-    {
-        $row = $this->model->query()
-            ->withTrashed()
-            ->selectRaw('
-                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active,
-                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as hidden,
-                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted
-            ')
-            ->first();
-
-        return [
-            'total' => (int) ($row->total ?? 0),
-            'active' => (int) ($row->active ?? 0),
-            'hidden' => (int) ($row->hidden ?? 0),
-            'deleted' => (int) ($row->deleted ?? 0),
-        ];
-    }
-
-    /**
-     * @return list<TempleGalleryCategoryEntity>
+     * @return array<int, TempleGalleryCategoryEntity>
      */
     public function getChildCategories(int $parentId): array
     {
@@ -244,7 +211,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
     }
 
     /**
-     * @return list<TempleGalleryCategoryEntity>
+     * @return array<int, TempleGalleryCategoryEntity>
      */
     public function getAvailableParents(?int $excludeId = null): array
     {
@@ -275,27 +242,27 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             ->all();
     }
 
-    protected function mapToEntity(TempleGalleryCategoryModel $m): TempleGalleryCategoryEntity
+    protected function mapToEntity(TempleGalleryCategoryModel $model): TempleGalleryCategoryEntity
     {
         return TempleGalleryCategoryEntity::reconstitute([
-            'id' => (int) $m->id,
-            'parent_id' => $m->parent_id !== null ? (int) $m->parent_id : null,
-            'slug' => (string) $m->slug,
-            'gallery_category_name' => (string) $m->gallery_category_name,
-            'description' => $m->description,
-            'cover_image' => $m->cover_image,
-            'is_active' => (bool) $m->is_active,
-            'display_order' => (int) $m->display_order,
-            'depth_level' => $m->getDepthLevel(),
-            'version' => (int) ($m->version ?? 1),
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
-            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
-            'parent_name' => $m->parent?->gallery_category_name,
-            'created_name' => $m->creator?->username,
-            'updated_name' => $m->updater?->username,
+            'id' => (int) $model->id,
+            'parent_id' => $this->parseNullableInt($model->parent_id),
+            'slug' => (string) $model->slug,
+            'gallery_category_name' => (string) $model->gallery_category_name,
+            'description' => $model->description,
+            'cover_image' => $model->cover_image,
+            'is_active' => (bool) $model->is_active,
+            'display_order' => (int) $model->display_order,
+            'depth_level' => $model->getDepthLevel(),
+            'version' => (int) ($model->version ?? 1),
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $this->parseNullableInt($model->created_by),
+            'updated_by' => $this->parseNullableInt($model->updated_by),
+            'parent_name' => $model->parent?->gallery_category_name,
+            'created_name' => $model->creator?->username,
+            'updated_name' => $model->updater?->username,
         ]);
     }
 }

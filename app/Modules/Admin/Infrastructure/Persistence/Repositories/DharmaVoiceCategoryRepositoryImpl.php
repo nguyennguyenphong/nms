@@ -7,14 +7,16 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 use App\Models\DharmaVoiceCategory as DharmaVoiceCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceCategoryRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
-class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepositoryInterface
+class DharmaVoiceCategoryRepositoryImpl extends BaseRepository implements DharmaVoiceCategoryRepositoryInterface
 {
+    use ProvidesSoftDeleteStats;
+
     private const RELATIONS = ['creator', 'updater'];
 
     protected DharmaVoiceCategoryModel $model;
@@ -24,6 +26,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         $this->model = $model;
     }
 
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getAll(bool $onlyActive = false): array
     {
         /** @var Collection<int, DharmaVoiceCategoryModel> $models */
@@ -38,6 +43,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             ->all();
     }
 
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getActive(): array
     {
         /** @var Collection<int, DharmaVoiceCategoryModel> $models */
@@ -48,8 +56,7 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             ->get();
 
         return $models
-            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity => $this->mapToEntity($model)
-            )
+            ->map(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity => $this->mapToEntity($model))
             ->all();
     }
 
@@ -93,14 +100,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
 
     public function findByDisplayOrder(int $displayOrder): ?DharmaVoiceCategoryEntity
     {
-        $m = $this->model->query()->with(self::RELATIONS)->where('display_order', $displayOrder)->first();
+        $model = $this->model->query()->with(self::RELATIONS)->where('display_order', $displayOrder)->first();
 
-        return $m ? $this->mapToEntity($m) : null;
-    }
-
-    public function getMaxDisplayOrder(): int
-    {
-        return (int) $this->model->query()->max('display_order');
+        return $model ? $this->mapToEntity($model) : null;
     }
 
     public function update(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity
@@ -117,10 +119,8 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         $expectedVersion = $entity->getVersion();
         $dbVersion = (int) ($model->version ?? 1);
 
-        if ($expectedVersion !== null && $dbVersion !== $expectedVersion) {
-            throw new ConcurrencyException(
-                'Data has been updated by another session. Please reload and try again.'
-            );
+        if ($expectedVersion !== null) {
+            $this->assertOptimisticLock($dbVersion, $expectedVersion);
         }
 
         $model->fill([
@@ -148,6 +148,10 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         return (bool) $model->delete();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, DharmaVoiceCategoryEntity>
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         $query = $this->model->query()->with(self::RELATIONS);
@@ -175,24 +179,11 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
             $sortDir
         );
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? 10));
-        $page = max(1, (int) ($filters['page'] ?? 1));
+        $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
         return $query->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (DharmaVoiceCategoryModel $m): DharmaVoiceCategoryEntity => $this->mapToEntity($m));
-    }
-
-    /**
-     * @return array{total: int, active: int, hidden: int, deleted: int}
-     */
-    public function getStats(): array
-    {
-        return [
-            'total' => $this->getTotalCategories(),
-            'active' => $this->getTotalActiveCategories(),
-            'hidden' => $this->getTotalHiddenCategories(),
-            'deleted' => $this->getTotalDeletedCategories(),
-        ];
+            ->through(fn (DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity => $this->mapToEntity($model));
     }
 
     private function applySearchFilter($query, string $rawSearch): void
@@ -200,24 +191,24 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
         $search = '%'.$escapedSearch.'%';
 
-        $query->where(function ($q) use ($search, $rawSearch): void {
+        $query->where(function ($subQuery) use ($search, $rawSearch): void {
             if (is_numeric($rawSearch)) {
-                $q->where('id', (int) $rawSearch);
+                $subQuery->where('id', (int) $rawSearch);
             } else {
-                $q->whereRaw('1 = 0');
+                $subQuery->whereRaw('1 = 0');
             }
 
-            $q->orWhere('dharma_category_name', 'like', $search)
+            $subQuery->orWhere('dharma_category_name', 'like', $search)
                 ->orWhere('slug', 'like', $search)
                 ->orWhere('description', 'like', $search)
                 ->orWhere('display_order', 'like', $search)
                 ->orWhere('created_at', 'like', $search)
                 ->orWhere('updated_at', 'like', $search);
 
-            $this->applyActiveStatusSearch($q, $rawSearch);
-            $this->applyRelationSearch($q, 'creator', $search, $rawSearch);
-            $this->applyRelationSearch($q, 'updater', $search, $rawSearch);
-            $this->applyDateSearch($q, $rawSearch);
+            $this->applyActiveStatusSearch($subQuery, $rawSearch);
+            $this->applyRelationSearch($subQuery, 'creator', $search, $rawSearch);
+            $this->applyRelationSearch($subQuery, 'updater', $search, $rawSearch);
+            $this->applyDateSearch($subQuery, $rawSearch);
         });
     }
 
@@ -253,9 +244,9 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
     private function applyDateSearch($query, string $rawSearch): void
     {
         $formatted = match (true) {
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $m) => sprintf('%s-%02d-%02d%s', $m[3], (int) $m[2], (int) $m[1], ! empty($m[4]) ? ' '.$m[4] : ''),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $m) => sprintf('-%02d-%02d', (int) $m[2], (int) $m[1]),
-            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $m) => sprintf('%s-%02d', $m[2], (int) $m[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}:\d{2}))?$/', $rawSearch, $matches) => sprintf('%s-%02d-%02d%s', $matches[3], (int) $matches[2], (int) $matches[1], ! empty($matches[4]) ? ' '.$matches[4] : ''),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{1,2})$/', $rawSearch, $matches) => sprintf('-%02d-%02d', (int) $matches[2], (int) $matches[1]),
+            (bool) preg_match('/^(\d{1,2})[\/\-](\d{4})$/', $rawSearch, $matches) => sprintf('%s-%02d', $matches[2], (int) $matches[1]),
             default => null,
         };
 
@@ -272,22 +263,17 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
 
     public function getTotalActiveCategories(): int
     {
-        return $this->model->query()->where('is_active', true)->count();
+        return $this->countByActiveStatus(true);
     }
 
     public function getTotalDeletedCategories(): int
     {
-        return $this->model->onlyTrashed()->count();
+        return $this->getTotalDeletedData();
     }
 
     public function getTotalHiddenCategories(): int
     {
-        return $this->model->query()->where('is_active', false)->count();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->getTotalDeletedCategories();
+        return $this->countByActiveStatus(false);
     }
 
     public function getTotalHiddenData(): int
@@ -295,21 +281,21 @@ class DharmaVoiceCategoryRepositoryImpl implements DharmaVoiceCategoryRepository
         return $this->getTotalHiddenCategories();
     }
 
-    private function mapToEntity(DharmaVoiceCategoryModel $m): DharmaVoiceCategoryEntity
+    private function mapToEntity(DharmaVoiceCategoryModel $model): DharmaVoiceCategoryEntity
     {
         return DharmaVoiceCategoryEntity::reconstitute([
-            'id' => $m->id,
-            'dharma_category_name' => $m->dharma_category_name,
-            'slug' => $m->slug,
-            'description' => $m->description,
-            'display_order' => $m->display_order,
-            'is_active' => $m->is_active,
-            'version' => $m->version ?? 1,
-            'deleted_at' => $m->deleted_at,
-            'created_at' => $m->created_at,
-            'updated_at' => $m->updated_at,
-            'created_by' => $m->created_by,
-            'updated_by' => $m->updated_by,
+            'id' => $model->id,
+            'dharma_category_name' => $model->dharma_category_name,
+            'slug' => $model->slug,
+            'description' => $model->description,
+            'display_order' => $model->display_order,
+            'is_active' => $model->is_active,
+            'version' => $model->version ?? 1,
+            'deleted_at' => $model->deleted_at,
+            'created_at' => $model->created_at,
+            'updated_at' => $model->updated_at,
+            'created_by' => $model->created_by,
+            'updated_by' => $model->updated_by,
         ]);
     }
 }

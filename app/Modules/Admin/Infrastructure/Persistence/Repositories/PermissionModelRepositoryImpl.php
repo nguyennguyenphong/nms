@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Repositories;
 
 use App\Models\PermissionModel as PermissionModelModel;
 use App\Modules\Admin\Application\Contracts\Repositories\PermissionModelRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\PermissionModel as PermissionModelEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
-class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterface
+class PermissionModelRepositoryImpl extends BaseRepository implements PermissionModelRepositoryInterface
 {
     protected PermissionModelModel $model;
 
@@ -18,7 +19,9 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
         $this->model = $model;
     }
 
-    /** @return PermissionModelEntity[] */
+    /**
+     * @return array<int, PermissionModelEntity>
+     */
     public function getAll(): array
     {
         /** @var Collection<int, PermissionModelModel> $models */
@@ -82,19 +85,19 @@ class PermissionModelRepositoryImpl implements PermissionModelRepositoryInterfac
         return true;
     }
 
-    private function mapToEntity(PermissionModelModel $m): PermissionModelEntity
+    private function mapToEntity(PermissionModelModel $model): PermissionModelEntity
     {
         return new PermissionModelEntity(
-            id: $m->id,
-            model_id: $m->model_id,
-            permission_id: $m->permission_id,
-            record_id: $m->record_id,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by
+            id: $model->id,
+            model_id: $model->model_id,
+            permission_id: $model->permission_id,
+            record_id: $model->record_id,
+            is_active: $model->is_active,
+            deleted_at: $this->parseCarbon($model->deleted_at),
+            created_at: $this->parseCarbon($model->created_at),
+            updated_at: $this->parseCarbon($model->updated_at),
+            created_by: $model->created_by,
+            updated_by: $model->updated_by
         );
     }
 }
