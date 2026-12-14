@@ -56,6 +56,7 @@ export default function CampaignInformationSection({
                             data={categories.map((category) => ({
                                 value: String(category.id),
                                 label: category.notification_category_name,
+                                disabled: !category.is_active,
                             }))}
                             value={value.notification_category_id || null}
                             error={errors.notification_category_id}
@@ -75,6 +76,7 @@ export default function CampaignInformationSection({
                             data={templates.map((template) => ({
                                 value: String(template.id),
                                 label: template.name,
+                                disabled: !template.is_active,
                             }))}
                             value={value.template_id || null}
                             error={errors.template_id}

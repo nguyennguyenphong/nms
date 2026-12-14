@@ -137,6 +137,7 @@ function CategoryForm({ item, parentCategories, indexUrl, actionUrl, deleteUrl }
 						span: 12,
 						children: /* @__PURE__ */ jsx(SwitchField, {
 							label: t("input.labels.active"),
+							description: t("input.helptexts.active"),
 							checked: form.data.is_active,
 							error: form.errors.is_active,
 							onChange: (event) => {
@@ -166,4 +167,4 @@ function CategoryForm({ item, parentCategories, indexUrl, actionUrl, deleteUrl }
 }
 export { CategoryForm as t };
 
-//# sourceMappingURL=CategoryForm-B4L6OAMK.js.map
+//# sourceMappingURL=CategoryForm-Bp1AFNkB.js.map

@@ -106,7 +106,8 @@ function CampaignInformationSection({ value, errors, categories, templates, chan
 						placeholder: t("templeNotificationCampaign.categoryPlaceholder"),
 						data: categories.map((category) => ({
 							value: String(category.id),
-							label: category.notification_category_name
+							label: category.notification_category_name,
+							disabled: !category.is_active
 						})),
 						value: value.notification_category_id || null,
 						error: errors.notification_category_id,
@@ -126,7 +127,8 @@ function CampaignInformationSection({ value, errors, categories, templates, chan
 						placeholder: t("templeNotificationCampaign.templatePlaceholder"),
 						data: templates.map((template) => ({
 							value: String(template.id),
-							label: template.name
+							label: template.name,
+							disabled: !template.is_active
 						})),
 						value: value.template_id || null,
 						error: errors.template_id,
@@ -459,4 +461,4 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 }
 export { TempleNotificationCampaignForm as t };
 
-//# sourceMappingURL=TempleNotificationCampaignForm-VT-n0v7Y.js.map
+//# sourceMappingURL=TempleNotificationCampaignForm-B8iAuah2.js.map

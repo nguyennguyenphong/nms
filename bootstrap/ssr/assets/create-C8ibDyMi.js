@@ -1,9 +1,9 @@
 import { Stack } from "@mantine/core";
-import { t as CategoryForm } from "./CategoryForm-B4L6OAMK.js";
+import { t as CategoryForm } from "./CategoryForm-Bp1AFNkB.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/temple-notification-category/create 2.tsx
+// resources/js/pages/admin/temple-notification-category/create.tsx
 function NotificationCategoryCreate({ parentCategories, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
@@ -31,4 +31,4 @@ function NotificationCategoryCreate({ parentCategories, urls }) {
 }
 export { NotificationCategoryCreate as default };
 
-//# sourceMappingURL=create%202-LNfLTFfN.js.map
+//# sourceMappingURL=create-C8ibDyMi.js.map

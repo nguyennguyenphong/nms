@@ -168,6 +168,7 @@ export default function CategoryForm({
                         <Grid.Col span={12}>
                             <SwitchField
                                 label={t('input.labels.active')}
+                                description={t('input.helptexts.active')}
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) => {

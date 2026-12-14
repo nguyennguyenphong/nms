@@ -32,6 +32,7 @@ export interface SelectOption {
 export interface CampaignCategoryOption {
     id: number;
     notification_category_name: string;
+    is_active: boolean;
 }
 
 export interface CampaignTemplateOption {

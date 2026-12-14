@@ -342,17 +342,17 @@ class TempleNotificationCampaignController extends Controller
     }
 
     /**
-     * @return list<array{id: int, notification_category_name: string}>
+     * @return list<array{id: int, notification_category_name: string, is_active: bool}>
      */
     private function getCategoryOptions(): array
     {
         return TempleNotificationCategory::query()
-            ->where('is_active', true)
             ->orderBy('display_order', 'asc')
-            ->get(['id', 'notification_category_name'])
+            ->get(['id', 'notification_category_name', 'is_active'])
             ->map(static fn (TempleNotificationCategory $category): array => [
                 'id' => (int) $category->id,
                 'notification_category_name' => (string) $category->notification_category_name,
+                'is_active' => (bool) $category->is_active,
             ])
             ->values()
             ->all();
@@ -367,11 +367,8 @@ class TempleNotificationCampaignController extends Controller
             ->when(
                 $currentTemplateId !== null,
                 static fn ($query) => $query->withTrashed()->where(static function ($q) use ($currentTemplateId): void {
-                    $q->where(static function ($active) {
-                        $active->where('is_active', true)->whereNull('deleted_at');
-                    })->orWhere('id', $currentTemplateId);
+                    $q->whereNull('deleted_at')->orWhere('id', $currentTemplateId);
                 }),
-                static fn ($query) => $query->where('is_active', true),
             )
             ->orderBy('name')
             ->get(['id', 'name', 'channel', 'subject', 'is_active'])
