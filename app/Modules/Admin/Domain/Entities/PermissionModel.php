@@ -29,75 +29,75 @@ class PermissionModel extends BaseEntity
 
     public function __construct(
         int $id,
-        int $model_id,
-        int $permission_id,
-        ?int $record_id,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $modelId,
+        int $permissionId,
+        ?int $recordId,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->modelId = $model_id;
-        $this->permissionId = $permission_id;
-        $this->recordId = $record_id;
-        $this->isActive = $is_active;
+        $this->modelId = $modelId;
+        $this->permissionId = $permissionId;
+        $this->recordId = $recordId;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $model_id,
-        ?int $permission_id,
-        ?int $record_id,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $modelId,
+        ?int $permissionId,
+        ?int $recordId,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($model_id ?? 0),
-            (int) ($permission_id ?? 0),
-            $record_id,
-            (bool) ($is_active ?? true),
+            (int) ($modelId ?? 0),
+            (int) ($permissionId ?? 0),
+            $recordId,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $model_id,
-        ?int $permission_id,
-        ?int $record_id,
-        ?bool $is_active,
-        ?int $updated_by
+        ?int $modelId,
+        ?int $permissionId,
+        ?int $recordId,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (int) ($model_id ?? 0),
-            (int) ($permission_id ?? 0),
-            $record_id,
-            (bool) ($is_active ?? true),
+            (int) ($modelId ?? 0),
+            (int) ($permissionId ?? 0),
+            $recordId,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -112,17 +112,17 @@ class PermissionModel extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            model_id: (int) ($attributes['model_id'] ?? 0),
-            permission_id: (int) ($attributes['permission_id'] ?? 0),
-            record_id: self::parseNullableInt($attributes['record_id'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: $audit->getDeletedAt(),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            modelId: (int) ($attributes['model_id'] ?? 0),
+            permissionId: (int) ($attributes['permission_id'] ?? 0),
+            recordId: self::parseNullableInt($attributes['record_id'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

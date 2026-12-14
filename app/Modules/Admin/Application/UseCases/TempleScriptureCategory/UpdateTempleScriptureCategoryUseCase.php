@@ -7,9 +7,10 @@ namespace App\Modules\Admin\Application\UseCases\TempleScriptureCategory;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use Illuminate\Support\Facades\Auth;
 
-class UpdateTempleScriptureCategoryUseCase
+class UpdateTempleScriptureCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         protected readonly TempleScriptureCategoryService $service
@@ -20,8 +21,9 @@ class UpdateTempleScriptureCategoryUseCase
      */
     public function execute(int $id, array $data): UpdateResult
     {
-        $userId = Auth::guard('admin')->id() ?? Auth::id();
-        $dto = TempleScriptureCategoryDTO::forUpdate($data, $id, $userId ? (int) $userId : null);
+        $adminId = Auth::guard('admin')->id();
+        $userId = $adminId !== null ? (int) $adminId : $this->resolveAuthId();
+        $dto = TempleScriptureCategoryDTO::forUpdate($data, $id, $userId);
 
         return $this->service->update($dto);
     }

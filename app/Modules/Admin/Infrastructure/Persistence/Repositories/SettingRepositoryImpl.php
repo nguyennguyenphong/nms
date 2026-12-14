@@ -97,17 +97,17 @@ class SettingRepositoryImpl extends BaseRepository implements SettingRepositoryI
     {
         return new SettingEntity(
             id: $model->id,
-            key_name: $model->key_name,
+            keyName: $model->key_name,
             value: $model->value,
             type: $model->type,
-            group_name: $model->group_name,
+            groupName: $model->group_name,
             description: $model->description,
-            is_encrypted: $model->is_encrypted,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            isEncrypted: $model->is_encrypted,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

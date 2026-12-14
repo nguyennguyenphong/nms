@@ -1,125 +1,147 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\TempleAbbot;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /** Data transfer object for TempleAbbot operations. */
-class TempleAbbotDTO
+class TempleAbbotDTO extends BaseDTO
 {
     public function __construct(
-        public readonly string $dharma_name,
-        public readonly string $full_name,
-        public readonly int $date_of_birth,
-        public readonly ?int $date_of_death,
+        public readonly string $dharmaName,
+        public readonly string $fullName,
+        public readonly int $dateOfBirth,
+        public readonly ?int $dateOfDeath,
         public readonly string $tenure,
         public readonly ?string $achievements,
         public readonly ?string $note,
         public readonly ?string $education,
         public readonly bool $status,
-        public readonly bool $is_published,
+        public readonly bool $isPublished,
         public readonly ?string $avatar,
-        public readonly ?int $display_order,
-        public readonly ?int $updated_by,
-        public readonly ?string $han_nom_name = null,
-        public readonly ?int $ordination_year = null,
-        public readonly ?int $tenure_start_year = null,
-        public readonly ?int $tenure_end_year = null,
-        public readonly bool $is_current = false,
-        public readonly ?string $lineage_sect = null,
-        public readonly ?string $teacher_name = null,
-        public readonly ?int $monastic_id = null,
-        public readonly ?string $home_town = null,
-        public readonly ?int $created_by = null,
-        public readonly ?string $created_at = null,
-        public readonly ?string $updated_at = null,
+        public readonly ?int $displayOrder,
+        public readonly ?int $updatedBy,
+        public readonly ?string $hanNomName = null,
+        public readonly ?int $ordinationYear = null,
+        public readonly ?int $tenureStartYear = null,
+        public readonly ?int $tenureEndYear = null,
+        public readonly bool $isCurrent = false,
+        public readonly ?string $lineageSect = null,
+        public readonly ?string $teacherName = null,
+        public readonly ?int $monasticId = null,
+        public readonly ?string $homeTown = null,
+        public readonly ?int $createdBy = null,
+        public readonly ?string $createdAt = null,
+        public readonly ?string $updatedAt = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        private readonly string $operation = 'create',
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            dharma_name: (string) $data['dharma_name'],
-            han_nom_name: $data['han_nom_name'] ?? null,
-            full_name: (string) $data['full_name'],
-            date_of_birth: (int) $data['date_of_birth'],
-            date_of_death: ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
-            ordination_year: ! empty($data['ordination_year']) ? (int) $data['ordination_year'] : null,
+            dharmaName: (string) $data['dharma_name'],
+            hanNomName: isset($data['han_nom_name']) ? (string) $data['han_nom_name'] : null,
+            fullName: (string) $data['full_name'],
+            dateOfBirth: (int) $data['date_of_birth'],
+            dateOfDeath: self::parsePositiveInt($data['date_of_death'] ?? null),
+            ordinationYear: self::parsePositiveInt($data['ordination_year'] ?? null),
             tenure: (string) $data['tenure'],
-            tenure_start_year: ! empty($data['tenure_start_year']) ? (int) $data['tenure_start_year'] : null,
-            tenure_end_year: ! empty($data['tenure_end_year']) ? (int) $data['tenure_end_year'] : null,
-            is_current: ! empty($data['is_current']),
-            achievements: $data['achievements'] ?? null,
-            note: $data['note'] ?? null,
-            education: $data['education'] ?? null,
-            lineage_sect: $data['lineage_sect'] ?? null,
-            teacher_name: $data['teacher_name'] ?? null,
-            monastic_id: ! empty($data['monastic_id']) ? (int) $data['monastic_id'] : null,
-            home_town: $data['home_town'] ?? null,
-            status: isset($data['status']) ? (bool) $data['status'] : true,
-            is_published: isset($data['is_published']) ? (bool) $data['is_published'] : true,
-            avatar: $data['avatar'] ?? null,
-            display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            created_by: $userId,
-            updated_by: $userId,
-            operation: 'create');
+            tenureStartYear: self::parsePositiveInt($data['tenure_start_year'] ?? null),
+            tenureEndYear: self::parsePositiveInt($data['tenure_end_year'] ?? null),
+            isCurrent: self::parseBool($data['is_current'] ?? null),
+            achievements: isset($data['achievements']) ? (string) $data['achievements'] : null,
+            note: isset($data['note']) ? (string) $data['note'] : null,
+            education: isset($data['education']) ? (string) $data['education'] : null,
+            lineageSect: isset($data['lineage_sect']) ? (string) $data['lineage_sect'] : null,
+            teacherName: isset($data['teacher_name']) ? (string) $data['teacher_name'] : null,
+            monasticId: self::parsePositiveInt($data['monastic_id'] ?? null),
+            homeTown: isset($data['home_town']) ? (string) $data['home_town'] : null,
+            status: self::parseBool($data['status'] ?? null, true),
+            isPublished: self::parseBool($data['is_published'] ?? null, true),
+            avatar: isset($data['avatar']) ? (string) $data['avatar'] : null,
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
+            createdBy: $userId,
+            updatedBy: $userId,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the read workflow. */
+    /**
+     * Build the DTO for the read workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function fromRecord(array $data, ?int $userId): self
     {
         return new self(
-            dharma_name: (string) $data['dharma_name'],
-            full_name: (string) $data['full_name'],
-            date_of_birth: (int) $data['date_of_birth'],
-            date_of_death: isset($data['date_of_death']) ? (int) $data['date_of_death'] : null,
+            dharmaName: (string) $data['dharma_name'],
+            fullName: (string) $data['full_name'],
+            dateOfBirth: (int) $data['date_of_birth'],
+            dateOfDeath: self::parseNullableInt($data['date_of_death'] ?? null),
             tenure: (string) $data['tenure'],
             achievements: (string) $data['achievements'],
-            note: $data['note'] ?? null,
+            note: isset($data['note']) ? (string) $data['note'] : null,
             education: (string) $data['education'],
-            status: (bool) $data['status'],
-            is_published: (bool) $data['is_published'],
-            avatar: $data['avatar'] ?? null,
-            display_order: (int) $data['display_order'],
-            created_at: $data['created_at'] ?? null,
-            updated_at: $data['updated_at'] ?? null,
-            created_by: $userId,
-            updated_by: $userId,
-            operation: 'read');
+            status: self::parseBool($data['status'] ?? null),
+            isPublished: self::parseBool($data['is_published'] ?? null),
+            avatar: isset($data['avatar']) ? (string) $data['avatar'] : null,
+            displayOrder: (int) $data['display_order'],
+            createdAt: isset($data['created_at']) ? (string) $data['created_at'] : null,
+            updatedAt: isset($data['updated_at']) ? (string) $data['updated_at'] : null,
+            createdBy: $userId,
+            updatedBy: $userId,
+            operation: 'read',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
             id: $id,
-            dharma_name: (string) $data['dharma_name'],
-            han_nom_name: $data['han_nom_name'] ?? null,
-            full_name: (string) $data['full_name'],
-            date_of_birth: (int) $data['date_of_birth'],
-            date_of_death: ! empty($data['date_of_death']) ? (int) $data['date_of_death'] : null,
-            ordination_year: ! empty($data['ordination_year']) ? (int) $data['ordination_year'] : null,
-            tenure: $data['tenure'] ?? null,
-            tenure_start_year: ! empty($data['tenure_start_year']) ? (int) $data['tenure_start_year'] : null,
-            tenure_end_year: ! empty($data['tenure_end_year']) ? (int) $data['tenure_end_year'] : null,
-            is_current: ! empty($data['is_current']),
-            achievements: $data['achievements'] ?? null,
-            note: $data['note'] ?? null,
-            education: $data['education'] ?? null,
-            lineage_sect: $data['lineage_sect'] ?? null,
-            teacher_name: $data['teacher_name'] ?? null,
-            monastic_id: ! empty($data['monastic_id']) ? (int) $data['monastic_id'] : null,
-            home_town: $data['home_town'] ?? null,
-            status: isset($data['status']) ? (bool) $data['status'] : true,
-            is_published: isset($data['is_published']) ? (bool) $data['is_published'] : true,
-            avatar: $data['avatar'] ?? null,
-            display_order: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
+            dharmaName: (string) $data['dharma_name'],
+            hanNomName: isset($data['han_nom_name']) ? (string) $data['han_nom_name'] : null,
+            fullName: (string) $data['full_name'],
+            dateOfBirth: (int) $data['date_of_birth'],
+            dateOfDeath: self::parsePositiveInt($data['date_of_death'] ?? null),
+            ordinationYear: self::parsePositiveInt($data['ordination_year'] ?? null),
+            tenure: (string) ($data['tenure'] ?? ''),
+            tenureStartYear: self::parsePositiveInt($data['tenure_start_year'] ?? null),
+            tenureEndYear: self::parsePositiveInt($data['tenure_end_year'] ?? null),
+            isCurrent: self::parseBool($data['is_current'] ?? null),
+            achievements: isset($data['achievements']) ? (string) $data['achievements'] : null,
+            note: isset($data['note']) ? (string) $data['note'] : null,
+            education: isset($data['education']) ? (string) $data['education'] : null,
+            lineageSect: isset($data['lineage_sect']) ? (string) $data['lineage_sect'] : null,
+            teacherName: isset($data['teacher_name']) ? (string) $data['teacher_name'] : null,
+            monasticId: self::parsePositiveInt($data['monastic_id'] ?? null),
+            homeTown: isset($data['home_town']) ? (string) $data['home_town'] : null,
+            status: self::parseBool($data['status'] ?? null, true),
+            isPublished: self::parseBool($data['is_published'] ?? null, true),
+            avatar: isset($data['avatar']) ? (string) $data['avatar'] : null,
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId,
-            operation: 'update');
+            updatedBy: $userId,
+            operation: 'update',
+        );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return match ($this->operation) {
@@ -129,54 +151,60 @@ class TempleAbbotDTO
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toCreateArray(): array
     {
         return [
-            'dharma_name' => $this->dharma_name,
-            'han_nom_name' => $this->han_nom_name,
-            'full_name' => $this->full_name,
-            'date_of_birth' => $this->date_of_birth,
-            'date_of_death' => $this->date_of_death,
-            'ordination_year' => $this->ordination_year,
+            'dharma_name' => $this->dharmaName,
+            'han_nom_name' => $this->hanNomName,
+            'full_name' => $this->fullName,
+            'date_of_birth' => $this->dateOfBirth,
+            'date_of_death' => $this->dateOfDeath,
+            'ordination_year' => $this->ordinationYear,
             'tenure' => $this->tenure,
-            'tenure_start_year' => $this->tenure_start_year,
-            'tenure_end_year' => $this->tenure_end_year,
-            'is_current' => $this->is_current,
+            'tenure_start_year' => $this->tenureStartYear,
+            'tenure_end_year' => $this->tenureEndYear,
+            'is_current' => $this->isCurrent,
             'achievements' => $this->achievements,
             'note' => $this->note,
             'education' => $this->education,
-            'lineage_sect' => $this->lineage_sect,
-            'teacher_name' => $this->teacher_name,
-            'monastic_id' => $this->monastic_id,
-            'home_town' => $this->home_town,
+            'lineage_sect' => $this->lineageSect,
+            'teacher_name' => $this->teacherName,
+            'monastic_id' => $this->monasticId,
+            'home_town' => $this->homeTown,
             'status' => $this->status,
-            'is_published' => $this->is_published,
+            'is_published' => $this->isPublished,
             'avatar' => $this->avatar,
-            'display_order' => $this->display_order,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'display_order' => $this->displayOrder,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toReadArray(): array
     {
         return [
-            'dharma_name' => $this->dharma_name,
-            'full_name' => $this->full_name,
-            'date_of_birth' => $this->date_of_birth,
-            'date_of_death' => $this->date_of_death,
+            'dharma_name' => $this->dharmaName,
+            'full_name' => $this->fullName,
+            'date_of_birth' => $this->dateOfBirth,
+            'date_of_death' => $this->dateOfDeath,
             'tenure' => $this->tenure,
             'achievements' => $this->achievements,
             'note' => $this->note,
             'education' => $this->education,
             'status' => $this->status,
-            'is_published' => $this->is_published,
+            'is_published' => $this->isPublished,
             'avatar' => $this->avatar,
-            'display_order' => $this->display_order,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'display_order' => $this->displayOrder,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 }

@@ -31,77 +31,77 @@ class VolunteerTeamMember extends BaseEntity
 
     public function __construct(
         int $id,
-        int $team_id,
-        int $buddhist_id,
-        Carbon $joined_at,
-        ?Carbon $left_at,
-        bool $is_active,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $teamId,
+        int $buddhistId,
+        Carbon $joinedAt,
+        ?Carbon $leftAt,
+        bool $isActive,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->teamId = $team_id;
-        $this->buddhistId = $buddhist_id;
-        $this->joinedAt = $joined_at;
-        $this->leftAt = $left_at;
-        $this->isActive = $is_active;
+        $this->teamId = $teamId;
+        $this->buddhistId = $buddhistId;
+        $this->joinedAt = $joinedAt;
+        $this->leftAt = $leftAt;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $team_id,
-        ?int $buddhist_id,
-        ?Carbon $joined_at,
-        ?Carbon $left_at,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $teamId,
+        ?int $buddhistId,
+        ?Carbon $joinedAt,
+        ?Carbon $leftAt,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($team_id ?? 0),
-            (int) ($buddhist_id ?? 0),
-            $joined_at ?? Carbon::now(),
-            $left_at,
-            (bool) ($is_active ?? true),
+            (int) ($teamId ?? 0),
+            (int) ($buddhistId ?? 0),
+            $joinedAt ?? Carbon::now(),
+            $leftAt,
+            (bool) ($isActive ?? true),
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $team_id,
-        ?int $buddhist_id,
-        ?Carbon $joined_at,
-        ?Carbon $left_at,
-        ?bool $is_active,
-        ?int $updated_by
+        ?int $teamId,
+        ?int $buddhistId,
+        ?Carbon $joinedAt,
+        ?Carbon $leftAt,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (int) ($team_id ?? 0),
-            (int) ($buddhist_id ?? 0),
-            $joined_at ?? Carbon::now(),
-            $left_at,
-            (bool) ($is_active ?? true),
+            (int) ($teamId ?? 0),
+            (int) ($buddhistId ?? 0),
+            $joinedAt ?? Carbon::now(),
+            $leftAt,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -114,17 +114,17 @@ class VolunteerTeamMember extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            team_id: (int) ($attributes['team_id'] ?? 0),
-            buddhist_id: (int) ($attributes['buddhist_id'] ?? 0),
-            joined_at: self::parseNullableCarbon($attributes['joined_at'] ?? null) ?? Carbon::now(),
-            left_at: self::parseNullableCarbon($attributes['left_at'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            teamId: (int) ($attributes['team_id'] ?? 0),
+            buddhistId: (int) ($attributes['buddhist_id'] ?? 0),
+            joinedAt: self::parseNullableCarbon($attributes['joined_at'] ?? null) ?? Carbon::now(),
+            leftAt: self::parseNullableCarbon($attributes['left_at'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

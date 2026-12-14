@@ -89,17 +89,17 @@ class TempleAchievementRepositoryImpl extends BaseRepository implements TempleAc
     {
         return new TempleAchievementEntity(
             id: $model->id,
-            achievement_name: $model->achievement_name,
-            achievement_image: $model->achievement_image,
-            achievement_icon: $model->achievement_icon,
-            achievement_icon_color: $model->achievement_icon_color,
-            is_active: $model->is_active,
-            display_order: $model->display_order,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            achievementName: $model->achievement_name,
+            achievementImage: $model->achievement_image,
+            achievementIcon: $model->achievement_icon,
+            achievementIconColor: $model->achievement_icon_color,
+            isActive: $model->is_active,
+            displayOrder: $model->display_order,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

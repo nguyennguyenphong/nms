@@ -26,63 +26,63 @@ class ContentRevision extends BaseEntity
 
     public function __construct(
         int $id,
-        string $revisionable_type,
-        int $revisionable_id,
-        int $version_number,
+        string $revisionableType,
+        int $revisionableId,
+        int $versionNumber,
         array $snapshot,
-        ?string $change_summary,
-        ?Carbon $created_at,
-        ?int $created_by,
-        ?string $created_name = null,
+        ?string $changeSummary,
+        ?Carbon $createdAt,
+        ?int $createdBy,
+        ?string $createdName = null,
     ) {
         $this->id = $id;
-        $this->revisionableType = $revisionable_type;
-        $this->revisionableId = $revisionable_id;
-        $this->versionNumber = $version_number;
+        $this->revisionableType = $revisionableType;
+        $this->revisionableId = $revisionableId;
+        $this->versionNumber = $versionNumber;
         $this->snapshot = $snapshot;
-        $this->changeSummary = $change_summary;
+        $this->changeSummary = $changeSummary;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
-            createdBy: $created_by,
+            createdAt: $createdAt,
+            createdBy: $createdBy,
         );
-        $this->createdName = $created_name;
+        $this->createdName = $createdName;
     }
 
     public static function create(
-        ?string $revisionable_type,
-        ?int $revisionable_id,
-        ?int $version_number,
+        ?string $revisionableType,
+        ?int $revisionableId,
+        ?int $versionNumber,
         ?array $snapshot,
-        ?string $change_summary,
-        ?int $created_by
+        ?string $changeSummary,
+        ?int $createdBy
     ): self {
         return new self(
             0,
-            (string) $revisionable_type,
-            (int) $revisionable_id,
-            (int) $version_number,
+            (string) $revisionableType,
+            (int) $revisionableId,
+            (int) $versionNumber,
             $snapshot ?? [],
-            $change_summary,
+            $changeSummary,
             null,
-            $created_by
+            $createdBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $revisionable_type,
-        ?int $revisionable_id,
-        ?int $version_number,
+        ?string $revisionableType,
+        ?int $revisionableId,
+        ?int $versionNumber,
         ?array $snapshot,
-        ?string $change_summary
+        ?string $changeSummary
     ): self {
         return new self(
             $id,
-            (string) $revisionable_type,
-            (int) $revisionable_id,
-            (int) $version_number,
+            (string) $revisionableType,
+            (int) $revisionableId,
+            (int) $versionNumber,
             $snapshot ?? [],
-            $change_summary,
+            $changeSummary,
             null,
             null
         );
@@ -97,14 +97,14 @@ class ContentRevision extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            revisionable_type: (string) ($attributes['revisionable_type'] ?? ''),
-            revisionable_id: (int) ($attributes['revisionable_id'] ?? 0),
-            version_number: (int) ($attributes['version_number'] ?? 1),
+            revisionableType: (string) ($attributes['revisionable_type'] ?? ''),
+            revisionableId: (int) ($attributes['revisionable_id'] ?? 0),
+            versionNumber: (int) ($attributes['version_number'] ?? 1),
             snapshot: isset($attributes['snapshot']) && is_array($attributes['snapshot']) ? $attributes['snapshot'] : [],
-            change_summary: self::normalizeNullableString($attributes['change_summary'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            changeSummary: self::normalizeNullableString($attributes['change_summary'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
         );
     }
 

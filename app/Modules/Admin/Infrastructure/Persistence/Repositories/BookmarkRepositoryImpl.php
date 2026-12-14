@@ -83,10 +83,10 @@ class BookmarkRepositoryImpl extends BaseRepository implements BookmarkRepositor
     {
         return new BookmarkEntity(
             id: $model->id,
-            user_id: $model->user_id,
-            bookmarkable_type: $model->bookmarkable_type,
-            bookmarkable_id: $model->bookmarkable_id,
-            created_at: $this->parseCarbon($model->created_at)
+            userId: $model->user_id,
+            bookmarkableType: $model->bookmarkable_type,
+            bookmarkableId: $model->bookmarkable_id,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

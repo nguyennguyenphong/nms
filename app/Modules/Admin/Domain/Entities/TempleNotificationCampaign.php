@@ -68,72 +68,72 @@ class TempleNotificationCampaign extends BaseEntity
     private ?string $templateTitle;
 
     /**
-     * @param  array<string, mixed>|null  $segment_filter
+     * @param  array<string, mixed>|null  $segmentFilter
      */
     public function __construct(
         int $id,
-        int $notification_category_id,
-        int $template_id,
+        int $notificationCategoryId,
+        int $templateId,
         string $title,
         ?string $slug,
         ?string $description,
         string $channel,
-        string $target_type,
-        ?array $segment_filter,
-        int $recipient_count,
-        int $sent_count,
-        int $delivered_count,
-        int $failed_count,
-        int $opened_count,
-        int $clicked_count,
-        string $schedule_type,
-        ?Carbon $scheduled_at,
-        ?string $recurrence_pattern,
+        string $targetType,
+        ?array $segmentFilter,
+        int $recipientCount,
+        int $sentCount,
+        int $deliveredCount,
+        int $failedCount,
+        int $openedCount,
+        int $clickedCount,
+        string $scheduleType,
+        ?Carbon $scheduledAt,
+        ?string $recurrencePattern,
         string $status,
         int $version,
-        ?Carbon $sent_at,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $category_name = null,
-        ?string $template_title = null
+        ?Carbon $sentAt,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
+        ?string $categoryName = null,
+        ?string $templateTitle = null
     ) {
         $this->id = $id;
-        $this->notificationCategoryId = $notification_category_id;
-        $this->templateId = $template_id;
+        $this->notificationCategoryId = $notificationCategoryId;
+        $this->templateId = $templateId;
         $this->title = $title;
         $this->slug = $slug;
         $this->description = $description;
         $this->channel = $channel;
-        $this->targetType = $target_type;
-        $this->segmentFilter = $segment_filter;
-        $this->recipientCount = $recipient_count;
-        $this->sentCount = $sent_count;
-        $this->deliveredCount = $delivered_count;
-        $this->failedCount = $failed_count;
-        $this->openedCount = $opened_count;
-        $this->clickedCount = $clicked_count;
-        $this->scheduleType = $schedule_type;
-        $this->scheduledAt = $scheduled_at;
-        $this->recurrencePattern = $recurrence_pattern;
+        $this->targetType = $targetType;
+        $this->segmentFilter = $segmentFilter;
+        $this->recipientCount = $recipientCount;
+        $this->sentCount = $sentCount;
+        $this->deliveredCount = $deliveredCount;
+        $this->failedCount = $failedCount;
+        $this->openedCount = $openedCount;
+        $this->clickedCount = $clickedCount;
+        $this->scheduleType = $scheduleType;
+        $this->scheduledAt = $scheduledAt;
+        $this->recurrencePattern = $recurrencePattern;
         $this->status = $status;
         $this->version = $version;
-        $this->sentAt = $sent_at;
+        $this->sentAt = $sentAt;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
-        $this->categoryName = $category_name;
-        $this->templateTitle = $template_title;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
+        $this->categoryName = $categoryName;
+        $this->templateTitle = $templateTitle;
     }
 
     /**
@@ -154,105 +154,105 @@ class TempleNotificationCampaign extends BaseEntity
     }
 
     /**
-     * @param  array<string, mixed>|null  $segment_filter
+     * @param  array<string, mixed>|null  $segmentFilter
      */
     public static function create(
-        int $notification_category_id,
-        int $template_id,
+        int $notificationCategoryId,
+        int $templateId,
         string $title,
         ?string $slug,
         ?string $description,
         string $channel,
-        string $target_type,
-        ?array $segment_filter,
-        string $schedule_type,
-        ?Carbon $scheduled_at,
-        ?string $recurrence_pattern,
+        string $targetType,
+        ?array $segmentFilter,
+        string $scheduleType,
+        ?Carbon $scheduledAt,
+        ?string $recurrencePattern,
         string $status,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
-        self::validateBusinessLogic($title, $notification_category_id);
+        self::validateBusinessLogic($title, $notificationCategoryId);
 
         return new self(
             id: 0,
-            notification_category_id: $notification_category_id,
-            template_id: $template_id,
+            notificationCategoryId: $notificationCategoryId,
+            templateId: $templateId,
             title: $title,
             slug: $slug,
             description: $description,
             channel: $channel,
-            target_type: $target_type,
-            segment_filter: $segment_filter,
-            recipient_count: 0,
-            sent_count: 0,
-            delivered_count: 0,
-            failed_count: 0,
-            opened_count: 0,
-            clicked_count: 0,
-            schedule_type: $schedule_type,
-            scheduled_at: $scheduled_at,
-            recurrence_pattern: $recurrence_pattern,
+            targetType: $targetType,
+            segmentFilter: $segmentFilter,
+            recipientCount: 0,
+            sentCount: 0,
+            deliveredCount: 0,
+            failedCount: 0,
+            openedCount: 0,
+            clickedCount: 0,
+            scheduleType: $scheduleType,
+            scheduledAt: $scheduledAt,
+            recurrencePattern: $recurrencePattern,
             status: $status,
             version: 1,
-            sent_at: null,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            sentAt: null,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy
         );
     }
 
     /**
-     * @param  array<string, mixed>|null  $segment_filter
+     * @param  array<string, mixed>|null  $segmentFilter
      */
     public static function update(
         int $id,
-        int $notification_category_id,
-        int $template_id,
+        int $notificationCategoryId,
+        int $templateId,
         string $title,
         ?string $slug,
         ?string $description,
         string $channel,
-        string $target_type,
-        ?array $segment_filter,
-        string $schedule_type,
-        ?Carbon $scheduled_at,
-        ?string $recurrence_pattern,
+        string $targetType,
+        ?array $segmentFilter,
+        string $scheduleType,
+        ?Carbon $scheduledAt,
+        ?string $recurrencePattern,
         string $status,
         int $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
-        self::validateBusinessLogic($title, $notification_category_id);
+        self::validateBusinessLogic($title, $notificationCategoryId);
 
         return new self(
             id: $id,
-            notification_category_id: $notification_category_id,
-            template_id: $template_id,
+            notificationCategoryId: $notificationCategoryId,
+            templateId: $templateId,
             title: $title,
             slug: $slug,
             description: $description,
             channel: $channel,
-            target_type: $target_type,
-            segment_filter: $segment_filter,
-            recipient_count: 0,
-            sent_count: 0,
-            delivered_count: 0,
-            failed_count: 0,
-            opened_count: 0,
-            clicked_count: 0,
-            schedule_type: $schedule_type,
-            scheduled_at: $scheduled_at,
-            recurrence_pattern: $recurrence_pattern,
+            targetType: $targetType,
+            segmentFilter: $segmentFilter,
+            recipientCount: 0,
+            sentCount: 0,
+            deliveredCount: 0,
+            failedCount: 0,
+            openedCount: 0,
+            clickedCount: 0,
+            scheduleType: $scheduleType,
+            scheduledAt: $scheduledAt,
+            recurrencePattern: $recurrencePattern,
             status: $status,
             version: $version,
-            sent_at: null,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
+            sentAt: null,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy
         );
     }
 
@@ -265,35 +265,35 @@ class TempleNotificationCampaign extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            notification_category_id: (int) ($attributes['notification_category_id'] ?? 0),
-            template_id: (int) ($attributes['template_id'] ?? 0),
+            notificationCategoryId: (int) ($attributes['notification_category_id'] ?? 0),
+            templateId: (int) ($attributes['template_id'] ?? 0),
             title: (string) ($attributes['title'] ?? ''),
             slug: self::normalizeNullableString($attributes['slug'] ?? null),
             description: self::normalizeNullableString($attributes['description'] ?? null),
             channel: (string) ($attributes['channel'] ?? ''),
-            target_type: (string) ($attributes['target_type'] ?? ''),
-            segment_filter: is_array($attributes['segment_filter'] ?? null) ? $attributes['segment_filter'] : null,
-            recipient_count: (int) ($attributes['recipient_count'] ?? 0),
-            sent_count: (int) ($attributes['sent_count'] ?? 0),
-            delivered_count: (int) ($attributes['delivered_count'] ?? 0),
-            failed_count: (int) ($attributes['failed_count'] ?? 0),
-            opened_count: (int) ($attributes['opened_count'] ?? 0),
-            clicked_count: (int) ($attributes['clicked_count'] ?? 0),
-            schedule_type: (string) ($attributes['schedule_type'] ?? ''),
-            scheduled_at: self::parseNullableCarbon($attributes['scheduled_at'] ?? null),
-            recurrence_pattern: self::normalizeNullableString($attributes['recurrence_pattern'] ?? null),
+            targetType: (string) ($attributes['target_type'] ?? ''),
+            segmentFilter: is_array($attributes['segment_filter'] ?? null) ? $attributes['segment_filter'] : null,
+            recipientCount: (int) ($attributes['recipient_count'] ?? 0),
+            sentCount: (int) ($attributes['sent_count'] ?? 0),
+            deliveredCount: (int) ($attributes['delivered_count'] ?? 0),
+            failedCount: (int) ($attributes['failed_count'] ?? 0),
+            openedCount: (int) ($attributes['opened_count'] ?? 0),
+            clickedCount: (int) ($attributes['clicked_count'] ?? 0),
+            scheduleType: (string) ($attributes['schedule_type'] ?? ''),
+            scheduledAt: self::parseNullableCarbon($attributes['scheduled_at'] ?? null),
+            recurrencePattern: self::normalizeNullableString($attributes['recurrence_pattern'] ?? null),
             status: (string) ($attributes['status'] ?? ''),
             version: (int) ($attributes['version'] ?? 1),
-            sent_at: self::parseNullableCarbon($attributes['sent_at'] ?? null),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
-            category_name: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
-            template_title: isset($attributes['template_title']) ? (string) $attributes['template_title'] : null,
+            sentAt: self::parseNullableCarbon($attributes['sent_at'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            templateTitle: isset($attributes['template_title']) ? (string) $attributes['template_title'] : null,
         );
     }
 

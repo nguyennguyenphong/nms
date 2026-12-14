@@ -1,31 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleAchievement;
 
 use App\Modules\Admin\Application\Services\TempleAchievement\TempleAchievementService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleAchievement as TempleAchievementEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateTempleAchievementUseCase
+class CreateTempleAchievementUseCase extends BaseUseCase
 {
-    protected TempleAchievementService $service;
+    public function __construct(protected TempleAchievementService $service) {}
 
-    public function __construct(TempleAchievementService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): TempleAchievementEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = TempleAchievementEntity::create(
-            achievement_name: isset($data['achievement_name']) ? $data['achievement_name'] : null,
-            achievement_image: isset($data['achievement_image']) ? $data['achievement_image'] : null,
-            achievement_icon: isset($data['achievement_icon']) ? $data['achievement_icon'] : null,
-            achievement_icon_color: isset($data['achievement_icon_color']) ? $data['achievement_icon_color'] : null,
-            is_active: isset($data['is_active']) ? $data['is_active'] : null,
-            display_order: isset($data['display_order']) ? $data['display_order'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            achievementName: isset($data['achievement_name']) ? (string) $data['achievement_name'] : null,
+            achievementImage: isset($data['achievement_image']) ? (string) $data['achievement_image'] : null,
+            achievementIcon: isset($data['achievement_icon']) ? (string) $data['achievement_icon'] : null,
+            achievementIconColor: isset($data['achievement_icon_color']) ? (string) $data['achievement_icon_color'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

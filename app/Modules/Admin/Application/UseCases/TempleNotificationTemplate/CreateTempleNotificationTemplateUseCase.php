@@ -1,50 +1,54 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleNotificationTemplate;
 
 use App\Models\TempleNotificationTemplate as TempleNotificationTemplateModel;
 use App\Modules\Admin\Application\DTOs\TempleNotificationTemplate\CreateTempleNotificationTemplateDTO;
 use App\Modules\Admin\Application\Services\TempleNotificationTemplate\TempleNotificationTemplateService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
 use Illuminate\Support\Facades\Auth;
 
-class CreateTempleNotificationTemplateUseCase
+class CreateTempleNotificationTemplateUseCase extends BaseUseCase
 {
-    protected TempleNotificationTemplateService $service;
+    public function __construct(
+        protected TempleNotificationTemplateService $service,
+    ) {}
 
-    public function __construct(TempleNotificationTemplateService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): TempleNotificationTemplateEntity
     {
-        $userId = Auth::guard('admin')->id() ?? Auth::id();
-        $dto = CreateTempleNotificationTemplateDTO::fromArray($data, $userId ? (int) $userId : null);
+        $adminId = Auth::guard('admin')->id();
+        $userId = $adminId !== null ? (int) $adminId : $this->resolveAuthId();
+        $dto = CreateTempleNotificationTemplateDTO::fromArray($data, $userId);
         $slug = $dto->slug !== null
             ? generateSlug(new TempleNotificationTemplateModel, $dto->slug)
             : generateSlug(new TempleNotificationTemplateModel, $dto->name);
 
         $channel = $dto->channel;
         $subject = $channel === 'email' ? $dto->subject : null;
-        $emailContent = $channel === 'email' ? $dto->email_content : null;
-        $smsContent = $channel === 'sms' ? $dto->sms_content : null;
-        $pushContent = $channel === 'push' ? $dto->push_content : null;
-        $inAppContent = $channel === 'in_app' ? $dto->in_app_content : null;
+        $emailContent = $channel === 'email' ? $dto->emailContent : null;
+        $smsContent = $channel === 'sms' ? $dto->smsContent : null;
+        $pushContent = $channel === 'push' ? $dto->pushContent : null;
+        $inAppContent = $channel === 'in_app' ? $dto->inAppContent : null;
 
         $entity = TempleNotificationTemplateEntity::create(
             name: $dto->name,
             description: $dto->description,
             channel: $dto->channel,
             subject: $subject,
-            email_content: $emailContent,
-            sms_content: $smsContent,
-            push_content: $pushContent,
-            in_app_content: $inAppContent,
+            emailContent: $emailContent,
+            smsContent: $smsContent,
+            pushContent: $pushContent,
+            inAppContent: $inAppContent,
             variables: $dto->variables,
-            is_active: $dto->is_active,
-            created_by: $dto->created_by,
-            updated_by: $dto->updated_by,
+            isActive: $dto->isActive,
+            createdBy: $dto->createdBy,
+            updatedBy: $dto->updatedBy,
             slug: $slug
         );
 

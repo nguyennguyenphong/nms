@@ -31,81 +31,81 @@ class TempleHistoryTimeline extends BaseEntity
 
     public function __construct(
         int $id,
-        int $history_year,
-        string $history_timeline_name,
+        int $historyYear,
+        string $historyTimelineName,
         string $description,
-        bool $is_active,
-        int $display_order,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isActive,
+        int $displayOrder,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->historyYear = $history_year;
-        $this->historyTimelineName = $history_timeline_name;
+        $this->historyYear = $historyYear;
+        $this->historyTimelineName = $historyTimelineName;
         $this->description = $description;
-        $this->isActive = $is_active;
-        $this->displayOrder = $display_order;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $history_year,
-        ?string $history_timeline_name,
+        ?int $historyYear,
+        ?string $historyTimelineName,
         ?string $description,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($history_year ?? 0),
-            (string) ($history_timeline_name ?? ''),
+            (int) ($historyYear ?? 0),
+            (string) ($historyTimelineName ?? ''),
             (string) ($description ?? ''),
-            (bool) ($is_active ?? true),
-            (int) ($display_order ?? 0),
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $history_year,
-        ?string $history_timeline_name,
+        ?int $historyYear,
+        ?string $historyTimelineName,
         ?string $description,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $updated_by
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (int) ($history_year ?? 0),
-            (string) ($history_timeline_name ?? ''),
+            (int) ($historyYear ?? 0),
+            (string) ($historyTimelineName ?? ''),
             (string) ($description ?? ''),
-            (bool) ($is_active ?? true),
-            (int) ($display_order ?? 0),
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -118,18 +118,18 @@ class TempleHistoryTimeline extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            history_year: (int) ($attributes['history_year'] ?? 0),
-            history_timeline_name: (string) ($attributes['history_timeline_name'] ?? ''),
+            historyYear: (int) ($attributes['history_year'] ?? 0),
+            historyTimelineName: (string) ($attributes['history_timeline_name'] ?? ''),
             description: (string) ($attributes['description'] ?? ''),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            display_order: (int) ($attributes['display_order'] ?? 0),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

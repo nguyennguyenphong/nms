@@ -96,15 +96,15 @@ class RoleRepositoryImpl extends BaseRepository implements RoleRepositoryInterfa
     {
         return new RoleEntity(
             id: $model->id,
-            role_name: $model->role_name,
+            roleName: $model->role_name,
             description: $model->description,
-            is_system: $model->is_system,
-            is_active: $model->is_active,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            isSystem: $model->is_system,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 

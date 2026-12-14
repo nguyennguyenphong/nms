@@ -60,57 +60,57 @@ class CharityActivity extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $fund_id,
+        ?int $fundId,
         string $title,
         ?string $slug,
         ?string $description,
         string $content,
-        ?string $start_date,
-        ?string $end_date,
-        ?float $target_amount,
-        float $raised_amount,
+        ?string $startDate,
+        ?string $endDate,
+        ?float $targetAmount,
+        float $raisedAmount,
         string $status,
         ?string $thumbnail,
         ?string $banner = null,
-        ?array $content_setting = null,
+        ?array $contentSetting = null,
         int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $fund_name = null,
+        ?Carbon $deletedAt = null,
+        ?Carbon $createdAt = null,
+        ?Carbon $updatedAt = null,
+        ?int $createdBy = null,
+        ?int $updatedBy = null,
+        ?string $createdName = null,
+        ?string $updatedName = null,
+        ?string $fundName = null,
         string $type = 'difficult_circumstances',
         ?string $address = null,
         ?array $tags = null
     ) {
         $this->id = $id;
-        $this->fundId = $fund_id;
+        $this->fundId = $fundId;
         $this->title = $title;
         $this->slug = $slug;
         $this->description = $description;
         $this->content = $content;
-        $this->startDate = $start_date;
-        $this->endDate = $end_date;
-        $this->targetAmount = $target_amount;
-        $this->raisedAmount = $raised_amount;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->targetAmount = $targetAmount;
+        $this->raisedAmount = $raisedAmount;
         $this->status = $status;
         $this->thumbnail = $thumbnail;
         $this->banner = $banner;
-        $this->contentSetting = $content_setting;
+        $this->contentSetting = $contentSetting;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
-        $this->fundName = $fund_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
+        $this->fundName = $fundName;
         $this->type = $type;
         $this->address = $address;
         $this->tags = $tags;
@@ -124,21 +124,21 @@ class CharityActivity extends BaseEntity
     }
 
     public static function create(
-        ?int $fund_id,
+        ?int $fundId,
         string $title,
         ?string $slug,
         ?string $description,
         string $content,
-        ?string $start_date,
-        ?string $end_date,
-        ?float $target_amount,
+        ?string $startDate,
+        ?string $endDate,
+        ?float $targetAmount,
         string $status,
         ?string $thumbnail,
         ?string $banner = null,
-        ?array $content_setting = null,
+        ?array $contentSetting = null,
         int $version = 1,
-        ?int $created_by = null,
-        ?int $updated_by = null,
+        ?int $createdBy = null,
+        ?int $updatedBy = null,
         string $type = 'difficult_circumstances',
         ?string $address = null,
         ?array $tags = null
@@ -147,25 +147,25 @@ class CharityActivity extends BaseEntity
 
         return new self(
             id: 0,
-            fund_id: $fund_id,
+            fundId: $fundId,
             title: $title,
             slug: $slug,
             description: $description,
             content: $content,
-            start_date: $start_date,
-            end_date: $end_date,
-            target_amount: $target_amount,
-            raised_amount: 0.0,
+            startDate: $startDate,
+            endDate: $endDate,
+            targetAmount: $targetAmount,
+            raisedAmount: 0.0,
             status: $status,
             thumbnail: $thumbnail,
             banner: $banner,
-            content_setting: $content_setting,
+            contentSetting: $contentSetting,
             version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
             type: $type,
             address: $address,
             tags: $tags
@@ -174,20 +174,20 @@ class CharityActivity extends BaseEntity
 
     public static function update(
         int $id,
-        ?int $fund_id,
+        ?int $fundId,
         string $title,
         ?string $slug,
         ?string $description,
         string $content,
-        ?string $start_date,
-        ?string $end_date,
-        ?float $target_amount,
+        ?string $startDate,
+        ?string $endDate,
+        ?float $targetAmount,
         string $status,
         ?string $thumbnail,
         ?string $banner = null,
-        ?array $content_setting = null,
+        ?array $contentSetting = null,
         int $version = 1,
-        ?int $updated_by = null,
+        ?int $updatedBy = null,
         string $type = 'difficult_circumstances',
         ?string $address = null,
         ?array $tags = null
@@ -196,25 +196,25 @@ class CharityActivity extends BaseEntity
 
         return new self(
             id: $id,
-            fund_id: $fund_id,
+            fundId: $fundId,
             title: $title,
             slug: $slug,
             description: $description,
             content: $content,
-            start_date: $start_date,
-            end_date: $end_date,
-            target_amount: $target_amount,
-            raised_amount: 0.0,
+            startDate: $startDate,
+            endDate: $endDate,
+            targetAmount: $targetAmount,
+            raisedAmount: 0.0,
             status: $status,
             thumbnail: $thumbnail,
             banner: $banner,
-            content_setting: $content_setting,
+            contentSetting: $contentSetting,
             version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy,
             type: $type,
             address: $address,
             tags: $tags
@@ -230,28 +230,28 @@ class CharityActivity extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            fund_id: self::parseNullableInt($attributes['fund_id'] ?? null),
+            fundId: self::parseNullableInt($attributes['fund_id'] ?? null),
             title: (string) ($attributes['title'] ?? ''),
             slug: self::normalizeNullableString($attributes['slug'] ?? null),
             description: self::normalizeNullableString($attributes['description'] ?? null),
             content: (string) ($attributes['content'] ?? ''),
-            start_date: self::normalizeNullableString($attributes['start_date'] ?? null),
-            end_date: self::normalizeNullableString($attributes['end_date'] ?? null),
-            target_amount: self::parseNullableFloat($attributes['target_amount'] ?? null),
-            raised_amount: (float) ($attributes['raised_amount'] ?? 0),
+            startDate: self::normalizeNullableString($attributes['start_date'] ?? null),
+            endDate: self::normalizeNullableString($attributes['end_date'] ?? null),
+            targetAmount: self::parseNullableFloat($attributes['target_amount'] ?? null),
+            raisedAmount: (float) ($attributes['raised_amount'] ?? 0),
             status: (string) ($attributes['status'] ?? ''),
             thumbnail: self::normalizeNullableString($attributes['thumbnail'] ?? null),
             banner: self::normalizeNullableString($attributes['banner'] ?? null),
-            content_setting: isset($attributes['content_setting']) && is_array($attributes['content_setting']) ? $attributes['content_setting'] : null,
+            contentSetting: isset($attributes['content_setting']) && is_array($attributes['content_setting']) ? $attributes['content_setting'] : null,
             version: (int) ($attributes['version'] ?? 1),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
-            fund_name: self::normalizeNullableString($attributes['fund_name'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            fundName: self::normalizeNullableString($attributes['fund_name'] ?? null),
             type: (string) ($attributes['type'] ?? 'difficult_circumstances'),
             address: self::normalizeNullableString($attributes['address'] ?? null),
             tags: isset($attributes['tags']) && is_array($attributes['tags']) ? $attributes['tags'] : null,

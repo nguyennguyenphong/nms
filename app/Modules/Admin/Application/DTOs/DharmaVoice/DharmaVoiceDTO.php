@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\DTOs\DharmaVoice;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /**
  * Data transfer object for DharmaVoice operations.
  */
-class DharmaVoiceDTO
+class DharmaVoiceDTO extends BaseDTO
 {
     public function __construct(
         public readonly ?int $id,
@@ -30,49 +32,50 @@ class DharmaVoiceDTO
     ) {}
 
     /**
+     * Build the DTO for the create workflow.
+     *
      * @param  array<string, mixed>  $data
      */
     public static function forCreate(array $data, ?int $userId): self
     {
-        $hasAccount = array_key_exists('has_account', $data)
-            ? (bool) $data['has_account']
-            : ! empty($data['monastic_id']);
+        return self::fromArray($data, $userId, id: null, createdBy: $userId, version: 1);
+    }
 
-        $monasticId = $hasAccount && ! empty($data['monastic_id']) ? (int) $data['monastic_id'] : null;
-        $monasticName = ! $hasAccount && ! empty($data['monastic_name']) ? trim((string) $data['monastic_name']) : null;
-
-        return new self(
-            id: null,
-            categoryId: (int) ($data['category_id'] ?? 0),
-            monasticId: $monasticId,
-            monasticName: $monasticName,
-            title: trim((string) ($data['title'] ?? '')),
-            slug: ! empty($data['slug']) ? trim((string) $data['slug']) : null,
-            description: isset($data['description']) && trim((string) $data['description']) !== '' ? trim((string) $data['description']) : null,
-            content: isset($data['content']) ? (string) $data['content'] : null,
-            type: (string) ($data['type'] ?? 'video'),
-            mediaUrl: isset($data['media_url']) && trim((string) $data['media_url']) !== '' ? trim((string) $data['media_url']) : null,
-            duration: isset($data['duration']) && $data['duration'] !== '' && $data['duration'] !== null ? (int) $data['duration'] : null,
-            isFeatured: (bool) ($data['is_featured'] ?? false),
-            status: (string) ($data['status'] ?? 'published'),
-            thumbnail: isset($data['thumbnail']) && is_string($data['thumbnail']) && trim($data['thumbnail']) !== '' ? trim($data['thumbnail']) : null,
-            updatedBy: $userId,
-            createdBy: $userId,
-            version: 1,
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function forUpdate(int $id, array $data, ?int $userId): self
+    {
+        return self::fromArray(
+            $data,
+            $userId,
+            id: $id,
+            createdBy: null,
+            version: self::parseNullableInt($data['version'] ?? null),
         );
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    public static function forUpdate(int $id, array $data, ?int $userId): self
-    {
+    private static function fromArray(
+        array $data,
+        ?int $userId,
+        ?int $id,
+        ?int $createdBy,
+        ?int $version,
+    ): self {
         $hasAccount = array_key_exists('has_account', $data)
-            ? (bool) $data['has_account']
+            ? self::parseBool($data['has_account'])
             : ! empty($data['monastic_id']);
 
-        $monasticId = $hasAccount && ! empty($data['monastic_id']) ? (int) $data['monastic_id'] : null;
-        $monasticName = ! $hasAccount && ! empty($data['monastic_name']) ? trim((string) $data['monastic_name']) : null;
+        $monasticId = $hasAccount ? self::parsePositiveInt($data['monastic_id'] ?? null) : null;
+        $monasticName = ! $hasAccount ? self::normalizeNullableString($data['monastic_name'] ?? null) : null;
+        $thumbnail = isset($data['thumbnail']) && is_string($data['thumbnail'])
+            ? self::normalizeNullableString($data['thumbnail'])
+            : null;
 
         return new self(
             id: $id,
@@ -80,23 +83,18 @@ class DharmaVoiceDTO
             monasticId: $monasticId,
             monasticName: $monasticName,
             title: trim((string) ($data['title'] ?? '')),
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? trim((string) $data['slug']) : null,
-            description: array_key_exists('description', $data) && $data['description'] !== null && trim((string) $data['description']) !== ''
-                ? trim((string) $data['description'])
-                : null,
-            content: array_key_exists('content', $data) ? ($data['content'] !== null ? (string) $data['content'] : null) : null,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            description: self::normalizeNullableString($data['description'] ?? null),
+            content: isset($data['content']) ? (string) $data['content'] : null,
             type: (string) ($data['type'] ?? 'video'),
-            mediaUrl: array_key_exists('media_url', $data) && $data['media_url'] !== null && trim((string) $data['media_url']) !== ''
-                ? trim((string) $data['media_url'])
-                : null,
-            duration: isset($data['duration']) && $data['duration'] !== '' && $data['duration'] !== null ? (int) $data['duration'] : null,
-            isFeatured: (bool) ($data['is_featured'] ?? false),
+            mediaUrl: self::normalizeNullableString($data['media_url'] ?? null),
+            duration: self::parseNullableInt($data['duration'] ?? null),
+            isFeatured: self::parseBool($data['is_featured'] ?? null),
             status: (string) ($data['status'] ?? 'published'),
-            thumbnail: array_key_exists('thumbnail', $data) && is_string($data['thumbnail']) && trim($data['thumbnail']) !== ''
-                ? trim($data['thumbnail'])
-                : null,
+            thumbnail: $thumbnail,
             updatedBy: $userId,
-            version: isset($data['version']) && $data['version'] !== '' ? (int) $data['version'] : null,
+            createdBy: $createdBy,
+            version: $version,
         );
     }
 }

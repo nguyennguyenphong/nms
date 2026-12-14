@@ -54,159 +54,159 @@ class ContentSetting extends BaseEntity
 
     public function __construct(
         int $id,
-        string $content_type,
-        int $content_id,
+        string $contentType,
+        int $contentId,
         string $status,
-        int $sort_order,
-        bool $is_featured,
-        bool $is_public,
-        bool $is_breaking,
-        bool $is_repeated,
-        bool $allow_comment,
-        bool $allow_share,
-        bool $allow_download,
-        bool $allow_print,
-        string $notification_method,
-        ?string $meta_title,
+        int $sortOrder,
+        bool $isFeatured,
+        bool $isPublic,
+        bool $isBreaking,
+        bool $isRepeated,
+        bool $allowComment,
+        bool $allowShare,
+        bool $allowDownload,
+        bool $allowPrint,
+        string $notificationMethod,
+        ?string $metaTitle,
         string $slug,
-        ?string $meta_description,
-        ?string $meta_keywords,
-        ?string $canonical_url,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?string $metaDescription,
+        ?string $metaKeywords,
+        ?string $canonicalUrl,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->contentType = $content_type;
-        $this->contentId = $content_id;
+        $this->contentType = $contentType;
+        $this->contentId = $contentId;
         $this->status = $status;
-        $this->sortOrder = $sort_order;
-        $this->isFeatured = $is_featured;
-        $this->isPublic = $is_public;
-        $this->isBreaking = $is_breaking;
-        $this->isRepeated = $is_repeated;
-        $this->allowComment = $allow_comment;
-        $this->allowShare = $allow_share;
-        $this->allowDownload = $allow_download;
-        $this->allowPrint = $allow_print;
-        $this->notificationMethod = $notification_method;
-        $this->metaTitle = $meta_title;
+        $this->sortOrder = $sortOrder;
+        $this->isFeatured = $isFeatured;
+        $this->isPublic = $isPublic;
+        $this->isBreaking = $isBreaking;
+        $this->isRepeated = $isRepeated;
+        $this->allowComment = $allowComment;
+        $this->allowShare = $allowShare;
+        $this->allowDownload = $allowDownload;
+        $this->allowPrint = $allowPrint;
+        $this->notificationMethod = $notificationMethod;
+        $this->metaTitle = $metaTitle;
         $this->slug = $slug;
-        $this->metaDescription = $meta_description;
-        $this->metaKeywords = $meta_keywords;
-        $this->canonicalUrl = $canonical_url;
+        $this->metaDescription = $metaDescription;
+        $this->metaKeywords = $metaKeywords;
+        $this->canonicalUrl = $canonicalUrl;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $content_type,
-        ?int $content_id,
+        ?string $contentType,
+        ?int $contentId,
         ?string $status,
-        ?int $sort_order,
-        ?bool $is_featured,
-        ?bool $is_public,
-        ?bool $is_breaking,
-        ?bool $is_repeated,
-        ?bool $allow_comment,
-        ?bool $allow_share,
-        ?bool $allow_download,
-        ?bool $allow_print,
-        ?string $notification_method,
-        ?string $meta_title,
+        ?int $sortOrder,
+        ?bool $isFeatured,
+        ?bool $isPublic,
+        ?bool $isBreaking,
+        ?bool $isRepeated,
+        ?bool $allowComment,
+        ?bool $allowShare,
+        ?bool $allowDownload,
+        ?bool $allowPrint,
+        ?string $notificationMethod,
+        ?string $metaTitle,
         ?string $slug,
-        ?string $meta_description,
-        ?string $meta_keywords,
-        ?string $canonical_url,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $metaDescription,
+        ?string $metaKeywords,
+        ?string $canonicalUrl,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (string) $content_type,
-            (int) $content_id,
+            (string) $contentType,
+            (int) $contentId,
             (string) $status,
-            (int) $sort_order,
-            (bool) $is_featured,
-            (bool) $is_public,
-            (bool) $is_breaking,
-            (bool) $is_repeated,
-            (bool) $allow_comment,
-            (bool) $allow_share,
-            (bool) $allow_download,
-            (bool) $allow_print,
-            (string) $notification_method,
-            $meta_title,
+            (int) $sortOrder,
+            (bool) $isFeatured,
+            (bool) $isPublic,
+            (bool) $isBreaking,
+            (bool) $isRepeated,
+            (bool) $allowComment,
+            (bool) $allowShare,
+            (bool) $allowDownload,
+            (bool) $allowPrint,
+            (string) $notificationMethod,
+            $metaTitle,
             (string) $slug,
-            $meta_description,
-            $meta_keywords,
-            $canonical_url,
+            $metaDescription,
+            $metaKeywords,
+            $canonicalUrl,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $content_type,
-        ?int $content_id,
+        ?string $contentType,
+        ?int $contentId,
         ?string $status,
-        ?int $sort_order,
-        ?bool $is_featured,
-        ?bool $is_public,
-        ?bool $is_breaking,
-        ?bool $is_repeated,
-        ?bool $allow_comment,
-        ?bool $allow_share,
-        ?bool $allow_download,
-        ?bool $allow_print,
-        ?string $notification_method,
-        ?string $meta_title,
+        ?int $sortOrder,
+        ?bool $isFeatured,
+        ?bool $isPublic,
+        ?bool $isBreaking,
+        ?bool $isRepeated,
+        ?bool $allowComment,
+        ?bool $allowShare,
+        ?bool $allowDownload,
+        ?bool $allowPrint,
+        ?string $notificationMethod,
+        ?string $metaTitle,
         ?string $slug,
-        ?string $meta_description,
-        ?string $meta_keywords,
-        ?string $canonical_url,
-        ?int $updated_by
+        ?string $metaDescription,
+        ?string $metaKeywords,
+        ?string $canonicalUrl,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (string) $content_type,
-            (int) $content_id,
+            (string) $contentType,
+            (int) $contentId,
             (string) $status,
-            (int) $sort_order,
-            (bool) $is_featured,
-            (bool) $is_public,
-            (bool) $is_breaking,
-            (bool) $is_repeated,
-            (bool) $allow_comment,
-            (bool) $allow_share,
-            (bool) $allow_download,
-            (bool) $allow_print,
-            (string) $notification_method,
-            $meta_title,
+            (int) $sortOrder,
+            (bool) $isFeatured,
+            (bool) $isPublic,
+            (bool) $isBreaking,
+            (bool) $isRepeated,
+            (bool) $allowComment,
+            (bool) $allowShare,
+            (bool) $allowDownload,
+            (bool) $allowPrint,
+            (string) $notificationMethod,
+            $metaTitle,
             (string) $slug,
-            $meta_description,
-            $meta_keywords,
-            $canonical_url,
+            $metaDescription,
+            $metaKeywords,
+            $canonicalUrl,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -219,31 +219,31 @@ class ContentSetting extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            content_type: (string) ($attributes['content_type'] ?? ''),
-            content_id: (int) ($attributes['content_id'] ?? 0),
+            contentType: (string) ($attributes['content_type'] ?? ''),
+            contentId: (int) ($attributes['content_id'] ?? 0),
             status: (string) ($attributes['status'] ?? ''),
-            sort_order: (int) ($attributes['sort_order'] ?? 0),
-            is_featured: (bool) ($attributes['is_featured'] ?? false),
-            is_public: (bool) ($attributes['is_public'] ?? true),
-            is_breaking: (bool) ($attributes['is_breaking'] ?? false),
-            is_repeated: (bool) ($attributes['is_repeated'] ?? false),
-            allow_comment: (bool) ($attributes['allow_comment'] ?? true),
-            allow_share: (bool) ($attributes['allow_share'] ?? true),
-            allow_download: (bool) ($attributes['allow_download'] ?? false),
-            allow_print: (bool) ($attributes['allow_print'] ?? false),
-            notification_method: (string) ($attributes['notification_method'] ?? ''),
-            meta_title: self::normalizeNullableString($attributes['meta_title'] ?? null),
+            sortOrder: (int) ($attributes['sort_order'] ?? 0),
+            isFeatured: (bool) ($attributes['is_featured'] ?? false),
+            isPublic: (bool) ($attributes['is_public'] ?? true),
+            isBreaking: (bool) ($attributes['is_breaking'] ?? false),
+            isRepeated: (bool) ($attributes['is_repeated'] ?? false),
+            allowComment: (bool) ($attributes['allow_comment'] ?? true),
+            allowShare: (bool) ($attributes['allow_share'] ?? true),
+            allowDownload: (bool) ($attributes['allow_download'] ?? false),
+            allowPrint: (bool) ($attributes['allow_print'] ?? false),
+            notificationMethod: (string) ($attributes['notification_method'] ?? ''),
+            metaTitle: self::normalizeNullableString($attributes['meta_title'] ?? null),
             slug: (string) ($attributes['slug'] ?? ''),
-            meta_description: self::normalizeNullableString($attributes['meta_description'] ?? null),
-            meta_keywords: self::normalizeNullableString($attributes['meta_keywords'] ?? null),
-            canonical_url: self::normalizeNullableString($attributes['canonical_url'] ?? null),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            metaDescription: self::normalizeNullableString($attributes['meta_description'] ?? null),
+            metaKeywords: self::normalizeNullableString($attributes['meta_keywords'] ?? null),
+            canonicalUrl: self::normalizeNullableString($attributes['canonical_url'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
         );
     }
 

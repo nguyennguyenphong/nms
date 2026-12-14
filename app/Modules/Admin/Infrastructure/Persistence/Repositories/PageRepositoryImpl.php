@@ -113,16 +113,16 @@ class PageRepositoryImpl extends BaseRepository implements PageRepositoryInterfa
             title: $model->title,
             slug: $model->slug,
             content: $model->content,
-            meta_title: $model->meta_title,
-            meta_description: $model->meta_description,
-            is_active: $model->is_active,
-            is_system: $model->is_system,
+            metaTitle: $model->meta_title,
+            metaDescription: $model->meta_description,
+            isActive: $model->is_active,
+            isSystem: $model->is_system,
             version: $model->version,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

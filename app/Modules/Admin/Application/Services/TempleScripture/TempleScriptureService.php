@@ -103,30 +103,30 @@ class TempleScriptureService extends BaseService
     public function create(TempleScriptureDTO $dto): TempleScriptureEntity
     {
         return $this->transaction(function () use ($dto): TempleScriptureEntity {
-            $this->ensureCategoryIsActive($dto->category_id);
+            $this->ensureCategoryIsActive($dto->categoryId);
 
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->title;
             $slug = generateSlug(new TempleScriptureModel, $slugSource);
 
             $entity = TempleScriptureEntity::create(
-                category_id: $dto->category_id,
+                categoryId: $dto->categoryId,
                 title: $dto->title,
                 slug: $slug,
                 author: $dto->author,
                 translator: $dto->translator,
                 summary: $dto->summary,
                 content: $dto->content,
-                pdf_url: $dto->pdf_url,
-                pdf_file_size: $dto->pdf_file_size,
-                pdf_page_count: $dto->pdf_page_count,
-                epub_url: $dto->epub_url,
-                cover_image: $dto->cover_image,
-                is_featured: $dto->is_featured,
-                is_public: $dto->is_public,
-                is_downloaded: $dto->is_downloaded ?? true,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                category_name: $dto->category_name
+                pdfUrl: $dto->pdfUrl,
+                pdfFileSize: $dto->pdfFileSize,
+                pdfPageCount: $dto->pdfPageCount,
+                epubUrl: $dto->epubUrl,
+                coverImage: $dto->coverImage,
+                isFeatured: $dto->isFeatured,
+                isPublic: $dto->isPublic,
+                isDownloaded: $dto->isDownloaded ?? true,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
+                categoryName: $dto->categoryName
             );
 
             $created = $this->repository->create($entity);
@@ -147,8 +147,8 @@ class TempleScriptureService extends BaseService
         return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById((int) $dto->id);
 
-            if ($existingEntity->getCategoryId() !== $dto->category_id) {
-                $this->ensureCategoryIsActive($dto->category_id);
+            if ($existingEntity->getCategoryId() !== $dto->categoryId) {
+                $this->ensureCategoryIsActive($dto->categoryId);
             }
 
             $slug = $this->resolveSlugForUpdate($existingEntity, $dto);
@@ -161,39 +161,39 @@ class TempleScriptureService extends BaseService
             $oldPdf = $existingEntity->getPdfUrl();
             $oldEpub = $existingEntity->getEpubUrl();
 
-            $newCover = $this->resolveUpdatedPath($dto->cover_image, $oldCover);
-            $newPdf = $this->resolveUpdatedPath($dto->pdf_url, $oldPdf);
-            $newEpub = $this->resolveUpdatedPath($dto->epub_url, $oldEpub);
+            $newCover = $this->resolveUpdatedPath($dto->coverImage, $oldCover);
+            $newPdf = $this->resolveUpdatedPath($dto->pdfUrl, $oldPdf);
+            $newEpub = $this->resolveUpdatedPath($dto->epubUrl, $oldEpub);
 
             $newPdfSize = $existingEntity->getPdfFileSize();
             $newPdfPageCount = $existingEntity->getPdfPageCount();
-            if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
-                $newPdfSize = $dto->pdf_file_size ?? $existingEntity->getPdfFileSize();
-            } elseif ($dto->pdf_url === '') {
+            if ($dto->pdfUrl && str_contains($dto->pdfUrl, 'temp')) {
+                $newPdfSize = $dto->pdfFileSize ?? $existingEntity->getPdfFileSize();
+            } elseif ($dto->pdfUrl === '') {
                 $newPdfSize = null;
                 $newPdfPageCount = null;
             }
 
             $entity = TempleScriptureEntity::update(
                 id: $existingEntity->getId(),
-                category_id: $dto->category_id,
+                categoryId: $dto->categoryId,
                 title: $dto->title,
                 slug: $slug,
                 author: $dto->author,
                 translator: $dto->translator,
                 summary: $dto->summary,
                 content: $dto->content,
-                pdf_url: $newPdf,
-                pdf_file_size: $newPdfSize,
-                pdf_page_count: $newPdfPageCount,
-                epub_url: $newEpub,
-                cover_image: $newCover,
-                is_featured: $dto->is_featured,
-                is_public: $dto->is_public,
-                is_downloaded: $dto->is_downloaded ?? $existingEntity->getIsDownloaded(),
+                pdfUrl: $newPdf,
+                pdfFileSize: $newPdfSize,
+                pdfPageCount: $newPdfPageCount,
+                epubUrl: $newEpub,
+                coverImage: $newCover,
+                isFeatured: $dto->isFeatured,
+                isPublic: $dto->isPublic,
+                isDownloaded: $dto->isDownloaded ?? $existingEntity->getIsDownloaded(),
                 version: $dto->version,
-                updated_by: $dto->updated_by,
-                category_name: $dto->category_name ?? $existingEntity->getCategoryName()
+                updatedBy: $dto->updatedBy,
+                categoryName: $dto->categoryName ?? $existingEntity->getCategoryName()
             );
 
             $updated = $this->repository->update($entity);
@@ -292,26 +292,26 @@ class TempleScriptureService extends BaseService
         ?string $oldPdf = null,
         ?string $oldEpub = null,
     ): void {
-        if ($dto->cover_image && str_contains($dto->cover_image, 'temp')) {
+        if ($dto->coverImage && str_contains($dto->coverImage, 'temp')) {
             ProcessTempleScriptureImage::dispatchSync(
-                tempPath: $dto->cover_image,
+                tempPath: $dto->coverImage,
                 templeScriptureId: $scriptureId,
                 oldPath: $oldCover
             );
         }
 
-        if ($dto->pdf_url && str_contains($dto->pdf_url, 'temp')) {
+        if ($dto->pdfUrl && str_contains($dto->pdfUrl, 'temp')) {
             ProcessTempleScriptureFile::dispatchSync(
-                tempPath: $dto->pdf_url,
+                tempPath: $dto->pdfUrl,
                 templeScriptureId: $scriptureId,
                 fileType: 'pdf',
                 oldPath: $oldPdf
             );
         }
 
-        if ($dto->epub_url && str_contains($dto->epub_url, 'temp')) {
+        if ($dto->epubUrl && str_contains($dto->epubUrl, 'temp')) {
             ProcessTempleScriptureFile::dispatchSync(
-                tempPath: $dto->epub_url,
+                tempPath: $dto->epubUrl,
                 templeScriptureId: $scriptureId,
                 fileType: 'epub',
                 oldPath: $oldEpub
@@ -331,21 +331,21 @@ class TempleScriptureService extends BaseService
 
     private function hasChanges(TempleScriptureEntity $entity, TempleScriptureDTO $dto, ?string $slug): bool
     {
-        return $entity->getCategoryId() !== $dto->category_id
+        return $entity->getCategoryId() !== $dto->categoryId
             || trim($entity->getTitle()) !== trim($dto->title)
             || trim((string) $entity->getSlug()) !== trim((string) $slug)
             || trim((string) $entity->getAuthor()) !== trim((string) $dto->author)
             || trim((string) $entity->getTranslator()) !== trim((string) $dto->translator)
             || trim((string) $entity->getSummary()) !== trim((string) $dto->summary)
             || trim((string) $entity->getContent()) !== trim((string) $dto->content)
-            || ($dto->pdf_url === '' && $entity->getPdfUrl() !== null)
-            || ($dto->pdf_url !== null && $dto->pdf_url !== '' && $entity->getPdfUrl() !== $dto->pdf_url)
-            || ($dto->epub_url === '' && $entity->getEpubUrl() !== null)
-            || ($dto->epub_url !== null && $dto->epub_url !== '' && $entity->getEpubUrl() !== $dto->epub_url)
-            || ($dto->cover_image === '' && $entity->getCoverImage() !== null)
-            || ($dto->cover_image !== null && $dto->cover_image !== '' && $entity->getCoverImage() !== $dto->cover_image)
-            || $entity->getIsFeatured() !== $dto->is_featured
-            || $entity->getIsPublic() !== $dto->is_public
-            || ($dto->is_downloaded !== null && $entity->getIsDownloaded() !== $dto->is_downloaded);
+            || ($dto->pdfUrl === '' && $entity->getPdfUrl() !== null)
+            || ($dto->pdfUrl !== null && $dto->pdfUrl !== '' && $entity->getPdfUrl() !== $dto->pdfUrl)
+            || ($dto->epubUrl === '' && $entity->getEpubUrl() !== null)
+            || ($dto->epubUrl !== null && $dto->epubUrl !== '' && $entity->getEpubUrl() !== $dto->epubUrl)
+            || ($dto->coverImage === '' && $entity->getCoverImage() !== null)
+            || ($dto->coverImage !== null && $dto->coverImage !== '' && $entity->getCoverImage() !== $dto->coverImage)
+            || $entity->getIsFeatured() !== $dto->isFeatured
+            || $entity->getIsPublic() !== $dto->isPublic
+            || ($dto->isDownloaded !== null && $entity->getIsDownloaded() !== $dto->isDownloaded);
     }
 }

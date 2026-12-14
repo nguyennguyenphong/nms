@@ -72,72 +72,72 @@ class Donation extends BaseEntity
 
     public function __construct(
         int $id,
-        int $fund_id,
-        ?int $buddhist_id,
-        string $donor_name,
-        ?string $donor_phone,
-        ?string $donor_email,
-        bool $is_anonymous,
+        int $fundId,
+        ?int $buddhistId,
+        string $donorName,
+        ?string $donorPhone,
+        ?string $donorEmail,
+        bool $isAnonymous,
         float $amount,
         string $currency,
-        string $payment_method,
-        ?string $payment_reference,
-        ?string $dedication_note,
-        ?int $related_event_id,
+        string $paymentMethod,
+        ?string $paymentReference,
+        ?string $dedicationNote,
+        ?int $relatedEventId,
         string $status,
-        ?Carbon $confirmed_at,
-        ?int $confirmed_by,
-        bool $receipt_issued,
-        ?string $receipt_url,
+        ?Carbon $confirmedAt,
+        ?int $confirmedBy,
+        bool $receiptIssued,
+        ?string $receiptUrl,
         int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $fund_name = null,
-        ?string $buddhist_name = null,
-        ?int $charity_activity_id = null,
-        ?string $buddhist_phap_danh = null,
-        ?string $event_title = null,
-        ?string $charity_activity_title = null
+        ?Carbon $deletedAt = null,
+        ?Carbon $createdAt = null,
+        ?Carbon $updatedAt = null,
+        ?int $createdBy = null,
+        ?int $updatedBy = null,
+        ?string $createdName = null,
+        ?string $updatedName = null,
+        ?string $fundName = null,
+        ?string $buddhistName = null,
+        ?int $charityActivityId = null,
+        ?string $buddhistPhapDanh = null,
+        ?string $eventTitle = null,
+        ?string $charityActivityTitle = null
     ) {
         $this->id = $id;
-        $this->fundId = $fund_id;
-        $this->buddhistId = $buddhist_id;
-        $this->donorName = $donor_name;
-        $this->donorPhone = $donor_phone;
-        $this->donorEmail = $donor_email;
-        $this->isAnonymous = $is_anonymous;
+        $this->fundId = $fundId;
+        $this->buddhistId = $buddhistId;
+        $this->donorName = $donorName;
+        $this->donorPhone = $donorPhone;
+        $this->donorEmail = $donorEmail;
+        $this->isAnonymous = $isAnonymous;
         $this->amount = $amount;
         $this->currency = $currency;
-        $this->paymentMethod = $payment_method;
-        $this->paymentReference = $payment_reference;
-        $this->dedicationNote = $dedication_note;
-        $this->relatedEventId = $related_event_id;
-        $this->charityActivityId = $charity_activity_id;
+        $this->paymentMethod = $paymentMethod;
+        $this->paymentReference = $paymentReference;
+        $this->dedicationNote = $dedicationNote;
+        $this->relatedEventId = $relatedEventId;
+        $this->charityActivityId = $charityActivityId;
         $this->status = $status;
-        $this->confirmedAt = $confirmed_at;
-        $this->confirmedBy = $confirmed_by;
-        $this->receiptIssued = $receipt_issued;
-        $this->receiptUrl = $receipt_url;
+        $this->confirmedAt = $confirmedAt;
+        $this->confirmedBy = $confirmedBy;
+        $this->receiptIssued = $receiptIssued;
+        $this->receiptUrl = $receiptUrl;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
-        $this->fundName = $fund_name;
-        $this->buddhistName = $buddhist_name;
-        $this->buddhistPhapDanh = $buddhist_phap_danh;
-        $this->eventTitle = $event_title;
-        $this->charityActivityTitle = $charity_activity_title;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
+        $this->fundName = $fundName;
+        $this->buddhistName = $buddhistName;
+        $this->buddhistPhapDanh = $buddhistPhapDanh;
+        $this->eventTitle = $eventTitle;
+        $this->charityActivityTitle = $charityActivityTitle;
     }
 
     /**
@@ -189,55 +189,55 @@ class Donation extends BaseEntity
      * Factory method for creating a brand new Donation entity instance.
      */
     public static function create(
-        ?int $fund_id,
-        ?int $buddhist_id,
-        ?string $donor_name,
-        ?string $donor_phone,
-        ?string $donor_email,
-        ?bool $is_anonymous,
+        ?int $fundId,
+        ?int $buddhistId,
+        ?string $donorName,
+        ?string $donorPhone,
+        ?string $donorEmail,
+        ?bool $isAnonymous,
         ?float $amount,
         ?string $currency,
-        ?string $payment_method,
-        ?string $payment_reference,
-        ?string $dedication_note,
-        ?int $related_event_id,
+        ?string $paymentMethod,
+        ?string $paymentReference,
+        ?string $dedicationNote,
+        ?int $relatedEventId,
         ?string $status,
-        ?Carbon $confirmed_at,
-        ?int $confirmed_by,
-        ?bool $receipt_issued,
-        ?string $receipt_url,
-        ?int $created_by,
-        ?int $updated_by,
-        ?int $charity_activity_id = null
+        ?Carbon $confirmedAt,
+        ?int $confirmedBy,
+        ?bool $receiptIssued,
+        ?string $receiptUrl,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?int $charityActivityId = null
     ): self {
-        self::validateBusinessLogic($fund_id, $donor_name, $is_anonymous, $amount, $payment_method, $status);
+        self::validateBusinessLogic($fundId, $donorName, $isAnonymous, $amount, $paymentMethod, $status);
 
         return new self(
             id: 0,
-            fund_id: (int) $fund_id,
-            buddhist_id: $buddhist_id,
-            donor_name: $donor_name ?: 'Phật tử ẩn danh',
-            donor_phone: $donor_phone,
-            donor_email: $donor_email,
-            is_anonymous: $is_anonymous ?? false,
+            fundId: (int) $fundId,
+            buddhistId: $buddhistId,
+            donorName: $donorName ?: 'Phật tử ẩn danh',
+            donorPhone: $donorPhone,
+            donorEmail: $donorEmail,
+            isAnonymous: $isAnonymous ?? false,
             amount: (float) $amount,
             currency: $currency ?? 'VND',
-            payment_method: $payment_method ?: 'cash',
-            payment_reference: $payment_reference,
-            dedication_note: $dedication_note,
-            related_event_id: $related_event_id,
+            paymentMethod: $paymentMethod ?: 'cash',
+            paymentReference: $paymentReference,
+            dedicationNote: $dedicationNote,
+            relatedEventId: $relatedEventId,
             status: $status ?: DonationStatus::PENDING->value,
-            confirmed_at: $confirmed_at,
-            confirmed_by: $confirmed_by,
-            receipt_issued: $receipt_issued ?? false,
-            receipt_url: $receipt_url,
+            confirmedAt: $confirmedAt,
+            confirmedBy: $confirmedBy,
+            receiptIssued: $receiptIssued ?? false,
+            receiptUrl: $receiptUrl,
             version: 1,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
-            charity_activity_id: $charity_activity_id
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            charityActivityId: $charityActivityId
         );
     }
 
@@ -246,55 +246,55 @@ class Donation extends BaseEntity
      */
     public static function update(
         int $id,
-        ?int $fund_id,
-        ?int $buddhist_id,
-        ?string $donor_name,
-        ?string $donor_phone,
-        ?string $donor_email,
-        ?bool $is_anonymous,
+        ?int $fundId,
+        ?int $buddhistId,
+        ?string $donorName,
+        ?string $donorPhone,
+        ?string $donorEmail,
+        ?bool $isAnonymous,
         ?float $amount,
         ?string $currency,
-        ?string $payment_method,
-        ?string $payment_reference,
-        ?string $dedication_note,
-        ?int $related_event_id,
+        ?string $paymentMethod,
+        ?string $paymentReference,
+        ?string $dedicationNote,
+        ?int $relatedEventId,
         ?string $status,
-        ?Carbon $confirmed_at,
-        ?int $confirmed_by,
-        ?bool $receipt_issued,
-        ?string $receipt_url,
+        ?Carbon $confirmedAt,
+        ?int $confirmedBy,
+        ?bool $receiptIssued,
+        ?string $receiptUrl,
         int $version,
-        ?int $updated_by,
-        ?int $charity_activity_id = null
+        ?int $updatedBy,
+        ?int $charityActivityId = null
     ): self {
-        self::validateBusinessLogic($fund_id, $donor_name, $is_anonymous, $amount, $payment_method, $status);
+        self::validateBusinessLogic($fundId, $donorName, $isAnonymous, $amount, $paymentMethod, $status);
 
         return new self(
             id: $id,
-            fund_id: (int) $fund_id,
-            buddhist_id: $buddhist_id,
-            donor_name: $donor_name ?: 'Phật tử ẩn danh',
-            donor_phone: $donor_phone,
-            donor_email: $donor_email,
-            is_anonymous: $is_anonymous ?? false,
+            fundId: (int) $fundId,
+            buddhistId: $buddhistId,
+            donorName: $donorName ?: 'Phật tử ẩn danh',
+            donorPhone: $donorPhone,
+            donorEmail: $donorEmail,
+            isAnonymous: $isAnonymous ?? false,
             amount: (float) $amount,
             currency: $currency ?? 'VND',
-            payment_method: $payment_method ?: 'cash',
-            payment_reference: $payment_reference,
-            dedication_note: $dedication_note,
-            related_event_id: $related_event_id,
+            paymentMethod: $paymentMethod ?: 'cash',
+            paymentReference: $paymentReference,
+            dedicationNote: $dedicationNote,
+            relatedEventId: $relatedEventId,
             status: $status ?: DonationStatus::PENDING->value,
-            confirmed_at: $confirmed_at,
-            confirmed_by: $confirmed_by,
-            receipt_issued: $receipt_issued ?? false,
-            receipt_url: $receipt_url,
+            confirmedAt: $confirmedAt,
+            confirmedBy: $confirmedBy,
+            receiptIssued: $receiptIssued ?? false,
+            receiptUrl: $receiptUrl,
             version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
-            charity_activity_id: $charity_activity_id
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy,
+            charityActivityId: $charityActivityId
         );
     }
 
@@ -307,37 +307,37 @@ class Donation extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            fund_id: (int) ($attributes['fund_id'] ?? 1),
-            buddhist_id: self::parseNullableInt($attributes['buddhist_id'] ?? null),
-            donor_name: (string) ($attributes['donor_name'] ?? 'Phật tử ẩn danh'),
-            donor_phone: self::normalizeNullableString($attributes['donor_phone'] ?? null),
-            donor_email: self::normalizeNullableString($attributes['donor_email'] ?? null),
-            is_anonymous: (bool) ($attributes['is_anonymous'] ?? false),
+            fundId: (int) ($attributes['fund_id'] ?? 1),
+            buddhistId: self::parseNullableInt($attributes['buddhist_id'] ?? null),
+            donorName: (string) ($attributes['donor_name'] ?? 'Phật tử ẩn danh'),
+            donorPhone: self::normalizeNullableString($attributes['donor_phone'] ?? null),
+            donorEmail: self::normalizeNullableString($attributes['donor_email'] ?? null),
+            isAnonymous: (bool) ($attributes['is_anonymous'] ?? false),
             amount: (float) ($attributes['amount'] ?? 0),
             currency: (string) ($attributes['currency'] ?? 'VND'),
-            payment_method: (string) ($attributes['payment_method'] ?? 'cash'),
-            payment_reference: self::normalizeNullableString($attributes['payment_reference'] ?? null),
-            dedication_note: self::normalizeNullableString($attributes['dedication_note'] ?? null),
-            related_event_id: self::parseNullableInt($attributes['related_event_id'] ?? null),
+            paymentMethod: (string) ($attributes['payment_method'] ?? 'cash'),
+            paymentReference: self::normalizeNullableString($attributes['payment_reference'] ?? null),
+            dedicationNote: self::normalizeNullableString($attributes['dedication_note'] ?? null),
+            relatedEventId: self::parseNullableInt($attributes['related_event_id'] ?? null),
             status: (string) ($attributes['status'] ?? DonationStatus::PENDING->value),
-            confirmed_at: self::parseNullableCarbon($attributes['confirmed_at'] ?? null),
-            confirmed_by: self::parseNullableInt($attributes['confirmed_by'] ?? null),
-            receipt_issued: (bool) ($attributes['receipt_issued'] ?? false),
-            receipt_url: self::normalizeNullableString($attributes['receipt_url'] ?? null),
+            confirmedAt: self::parseNullableCarbon($attributes['confirmed_at'] ?? null),
+            confirmedBy: self::parseNullableInt($attributes['confirmed_by'] ?? null),
+            receiptIssued: (bool) ($attributes['receipt_issued'] ?? false),
+            receiptUrl: self::normalizeNullableString($attributes['receipt_url'] ?? null),
             version: (int) ($attributes['version'] ?? 1),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
-            fund_name: self::normalizeNullableString($attributes['fund_name'] ?? null),
-            buddhist_name: self::normalizeNullableString($attributes['buddhist_name'] ?? null),
-            charity_activity_id: self::parseNullableInt($attributes['charity_activity_id'] ?? null),
-            buddhist_phap_danh: self::normalizeNullableString($attributes['buddhist_phap_danh'] ?? null),
-            event_title: self::normalizeNullableString($attributes['event_title'] ?? null),
-            charity_activity_title: self::normalizeNullableString($attributes['charity_activity_title'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            fundName: self::normalizeNullableString($attributes['fund_name'] ?? null),
+            buddhistName: self::normalizeNullableString($attributes['buddhist_name'] ?? null),
+            charityActivityId: self::parseNullableInt($attributes['charity_activity_id'] ?? null),
+            buddhistPhapDanh: self::normalizeNullableString($attributes['buddhist_phap_danh'] ?? null),
+            eventTitle: self::normalizeNullableString($attributes['event_title'] ?? null),
+            charityActivityTitle: self::normalizeNullableString($attributes['charity_activity_title'] ?? null),
         );
     }
 

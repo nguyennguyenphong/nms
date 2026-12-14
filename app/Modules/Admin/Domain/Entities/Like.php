@@ -22,49 +22,49 @@ class Like extends BaseEntity
 
     public function __construct(
         int $id,
-        string $likeable_type,
-        int $likeable_id,
-        int $user_id,
-        string $reaction_type,
-        ?Carbon $created_at
+        string $likeableType,
+        int $likeableId,
+        int $userId,
+        string $reactionType,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->likeableType = $likeable_type;
-        $this->likeableId = $likeable_id;
-        $this->userId = $user_id;
-        $this->reactionType = $reaction_type;
-        $this->audit = new AuditMetadata(createdAt: $created_at);
+        $this->likeableType = $likeableType;
+        $this->likeableId = $likeableId;
+        $this->userId = $userId;
+        $this->reactionType = $reactionType;
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?string $likeable_type,
-        ?int $likeable_id,
-        ?int $user_id,
-        ?string $reaction_type
+        ?string $likeableType,
+        ?int $likeableId,
+        ?int $userId,
+        ?string $reactionType
     ): self {
         return new self(
             0,
-            (string) $likeable_type,
-            (int) $likeable_id,
-            (int) $user_id,
-            (string) $reaction_type,
+            (string) $likeableType,
+            (int) $likeableId,
+            (int) $userId,
+            (string) $reactionType,
             null
         );
     }
 
     public static function update(
         int $id,
-        ?string $likeable_type,
-        ?int $likeable_id,
-        ?int $user_id,
-        ?string $reaction_type
+        ?string $likeableType,
+        ?int $likeableId,
+        ?int $userId,
+        ?string $reactionType
     ): self {
         return new self(
             $id,
-            (string) $likeable_type,
-            (int) $likeable_id,
-            (int) $user_id,
-            (string) $reaction_type,
+            (string) $likeableType,
+            (int) $likeableId,
+            (int) $userId,
+            (string) $reactionType,
             null
         );
     }
@@ -78,11 +78,11 @@ class Like extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            likeable_type: (string) ($attributes['likeable_type'] ?? ''),
-            likeable_id: (int) ($attributes['likeable_id'] ?? 0),
-            user_id: (int) ($attributes['user_id'] ?? 0),
-            reaction_type: (string) ($attributes['reaction_type'] ?? ''),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            likeableType: (string) ($attributes['likeable_type'] ?? ''),
+            likeableId: (int) ($attributes['likeable_id'] ?? 0),
+            userId: (int) ($attributes['user_id'] ?? 0),
+            reactionType: (string) ($attributes['reaction_type'] ?? ''),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
         );
     }
 

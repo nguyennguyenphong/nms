@@ -23,34 +23,34 @@ class Taggable extends BaseEntity
 
     public function __construct(
         int $id,
-        int $tag_id,
-        string $taggable_type,
-        int $taggable_id,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at
+        int $tagId,
+        string $taggableType,
+        int $taggableId,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt
     ) {
         $this->id = $id;
-        $this->tagId = $tag_id;
-        $this->taggableType = $taggable_type;
-        $this->taggableId = $taggable_id;
+        $this->tagId = $tagId;
+        $this->taggableType = $taggableType;
+        $this->taggableId = $taggableId;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
         );
     }
 
     public static function create(
-        ?int $tag_id,
-        ?string $taggable_type,
-        ?int $taggable_id
+        ?int $tagId,
+        ?string $taggableType,
+        ?int $taggableId
     ): self {
         return new self(
             0,
-            (int) ($tag_id ?? 0),
-            (string) ($taggable_type ?? ''),
-            (int) ($taggable_id ?? 0),
+            (int) ($tagId ?? 0),
+            (string) ($taggableType ?? ''),
+            (int) ($taggableId ?? 0),
             null,
             null,
             null
@@ -59,15 +59,15 @@ class Taggable extends BaseEntity
 
     public static function update(
         int $id,
-        ?int $tag_id,
-        ?string $taggable_type,
-        ?int $taggable_id
+        ?int $tagId,
+        ?string $taggableType,
+        ?int $taggableId
     ): self {
         return new self(
             $id,
-            (int) ($tag_id ?? 0),
-            (string) ($taggable_type ?? ''),
-            (int) ($taggable_id ?? 0),
+            (int) ($tagId ?? 0),
+            (string) ($taggableType ?? ''),
+            (int) ($taggableId ?? 0),
             null,
             null,
             null
@@ -83,12 +83,12 @@ class Taggable extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            tag_id: (int) ($attributes['tag_id'] ?? 0),
-            taggable_type: (string) ($attributes['taggable_type'] ?? ''),
-            taggable_id: (int) ($attributes['taggable_id'] ?? 0),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            tagId: (int) ($attributes['tag_id'] ?? 0),
+            taggableType: (string) ($attributes['taggable_type'] ?? ''),
+            taggableId: (int) ($attributes['taggable_id'] ?? 0),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
         );
     }
 

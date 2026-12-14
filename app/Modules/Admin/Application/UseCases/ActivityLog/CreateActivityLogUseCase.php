@@ -1,34 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\ActivityLog;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 
-class CreateActivityLogUseCase
+class CreateActivityLogUseCase extends BaseUseCase
 {
-    protected ActivityLogService $service;
+    public function __construct(protected ActivityLogService $service) {}
 
-    public function __construct(ActivityLogService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): ActivityLogEntity
     {
         $entity = ActivityLogEntity::create(
-            user_id: isset($data['user_id']) ? $data['user_id'] : null,
-            action: isset($data['action']) ? $data['action'] : null,
-            model_type: isset($data['model_type']) ? $data['model_type'] : null,
-            model_name: isset($data['model_name']) ? $data['model_name'] : null,
-            record_id: isset($data['record_id']) ? $data['record_id'] : null,
-            description: isset($data['description']) ? $data['description'] : null,
-            old_values: isset($data['old_values']) ? $data['old_values'] : null,
-            new_values: isset($data['new_values']) ? $data['new_values'] : null,
-            ip_address: isset($data['ip_address']) ? $data['ip_address'] : null,
-            user_agent: isset($data['user_agent']) ? $data['user_agent'] : null,
-            status: isset($data['status']) ? $data['status'] : null,
-            error_message: isset($data['error_message']) ? $data['error_message'] : null
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
+            action: isset($data['action']) ? (string) $data['action'] : null,
+            modelType: isset($data['model_type']) ? (string) $data['model_type'] : null,
+            modelName: isset($data['model_name']) ? (string) $data['model_name'] : null,
+            recordId: isset($data['record_id']) ? (int) $data['record_id'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            oldValues: isset($data['old_values']) ? (array) $data['old_values'] : null,
+            newValues: isset($data['new_values']) ? (array) $data['new_values'] : null,
+            ipAddress: isset($data['ip_address']) ? (string) $data['ip_address'] : null,
+            userAgent: isset($data['user_agent']) ? (string) $data['user_agent'] : null,
+            status: isset($data['status']) ? (string) $data['status'] : null,
+            errorMessage: isset($data['error_message']) ? (string) $data['error_message'] : null
         );
 
         return $this->service->create($entity);

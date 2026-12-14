@@ -1,30 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Permissions;
 
 use App\Modules\Admin\Application\Services\Permission\PermissionService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Permission as PermissionEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreatePermissionsUseCase
+class CreatePermissionsUseCase extends BaseUseCase
 {
-    protected PermissionService $service;
+    public function __construct(
+        protected PermissionService $service
+    ) {}
 
-    public function __construct(PermissionService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): PermissionEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = PermissionEntity::create(
-            permission_name: isset($data['permission_name']) ? $data['permission_name'] : null,
-            description: isset($data['description']) ? $data['description'] : null,
-            resource: isset($data['resource']) ? $data['resource'] : null,
-            action: isset($data['action']) ? $data['action'] : null,
-            is_active: isset($data['is_active']) ? $data['is_active'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            permissionName: isset($data['permission_name']) ? (string) $data['permission_name'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            resource: isset($data['resource']) ? (string) $data['resource'] : null,
+            action: isset($data['action']) ? (string) $data['action'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

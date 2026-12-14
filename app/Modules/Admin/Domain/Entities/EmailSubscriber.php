@@ -47,86 +47,86 @@ class EmailSubscriber extends BaseEntity
         string $email,
         ?string $name,
         ?string $phone,
-        ?int $buddhist_id,
-        ?int $user_id,
-        string $subscription_type,
+        ?int $buddhistId,
+        ?int $userId,
+        string $subscriptionType,
         string $frequency,
         string $status,
-        ?string $verification_token,
-        ?Carbon $verified_at,
-        ?Carbon $last_sent_at,
-        Carbon $subscribed_at,
-        ?Carbon $unsubscribed_at,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null
+        ?string $verificationToken,
+        ?Carbon $verifiedAt,
+        ?Carbon $lastSentAt,
+        Carbon $subscribedAt,
+        ?Carbon $unsubscribedAt,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy = null,
+        ?int $updatedBy = null,
+        ?string $createdName = null,
+        ?string $updatedName = null
     ) {
         $this->id = $id;
         $this->email = $email;
         $this->name = $name;
         $this->phone = $phone;
-        $this->buddhistId = $buddhist_id;
-        $this->userId = $user_id;
-        $this->subscriptionType = $subscription_type;
+        $this->buddhistId = $buddhistId;
+        $this->userId = $userId;
+        $this->subscriptionType = $subscriptionType;
         $this->frequency = $frequency;
         $this->status = $status;
-        $this->verificationToken = $verification_token;
-        $this->verifiedAt = $verified_at;
-        $this->lastSentAt = $last_sent_at;
-        $this->subscribedAt = $subscribed_at;
-        $this->unsubscribedAt = $unsubscribed_at;
+        $this->verificationToken = $verificationToken;
+        $this->verifiedAt = $verifiedAt;
+        $this->lastSentAt = $lastSentAt;
+        $this->subscribedAt = $subscribedAt;
+        $this->unsubscribedAt = $unsubscribedAt;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $email,
         ?string $name,
         ?string $phone,
-        ?int $buddhist_id,
-        ?int $user_id,
-        ?string $subscription_type,
+        ?int $buddhistId,
+        ?int $userId,
+        ?string $subscriptionType,
         ?string $frequency,
         ?string $status,
-        ?string $verification_token,
-        ?Carbon $verified_at,
-        ?Carbon $last_sent_at,
-        ?Carbon $subscribed_at,
-        ?Carbon $unsubscribed_at,
-        ?int $created_by = null,
-        ?int $updated_by = null
+        ?string $verificationToken,
+        ?Carbon $verifiedAt,
+        ?Carbon $lastSentAt,
+        ?Carbon $subscribedAt,
+        ?Carbon $unsubscribedAt,
+        ?int $createdBy = null,
+        ?int $updatedBy = null
     ): self {
         return new self(
             0,
             (string) $email,
             $name,
             $phone,
-            $buddhist_id,
-            $user_id,
-            (string) $subscription_type,
+            $buddhistId,
+            $userId,
+            (string) $subscriptionType,
             (string) $frequency,
             (string) $status,
-            $verification_token,
-            $verified_at,
-            $last_sent_at,
-            $subscribed_at ?? Carbon::now(),
-            $unsubscribed_at,
+            $verificationToken,
+            $verifiedAt,
+            $lastSentAt,
+            $subscribedAt ?? Carbon::now(),
+            $unsubscribedAt,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -135,38 +135,38 @@ class EmailSubscriber extends BaseEntity
         ?string $email,
         ?string $name,
         ?string $phone,
-        ?int $buddhist_id,
-        ?int $user_id,
-        ?string $subscription_type,
+        ?int $buddhistId,
+        ?int $userId,
+        ?string $subscriptionType,
         ?string $frequency,
         ?string $status,
-        ?string $verification_token,
-        ?Carbon $verified_at,
-        ?Carbon $last_sent_at,
-        ?Carbon $subscribed_at,
-        ?Carbon $unsubscribed_at,
-        ?int $updated_by = null
+        ?string $verificationToken,
+        ?Carbon $verifiedAt,
+        ?Carbon $lastSentAt,
+        ?Carbon $subscribedAt,
+        ?Carbon $unsubscribedAt,
+        ?int $updatedBy = null
     ): self {
         return new self(
             $id,
             (string) $email,
             $name,
             $phone,
-            $buddhist_id,
-            $user_id,
-            (string) $subscription_type,
+            $buddhistId,
+            $userId,
+            (string) $subscriptionType,
             (string) $frequency,
             (string) $status,
-            $verification_token,
-            $verified_at,
-            $last_sent_at,
-            $subscribed_at ?? Carbon::now(),
-            $unsubscribed_at,
+            $verificationToken,
+            $verifiedAt,
+            $lastSentAt,
+            $subscribedAt ?? Carbon::now(),
+            $unsubscribedAt,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -182,23 +182,23 @@ class EmailSubscriber extends BaseEntity
             email: (string) ($attributes['email'] ?? ''),
             name: self::normalizeNullableString($attributes['name'] ?? null),
             phone: self::normalizeNullableString($attributes['phone'] ?? null),
-            buddhist_id: self::parseNullableInt($attributes['buddhist_id'] ?? null),
-            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
-            subscription_type: (string) ($attributes['subscription_type'] ?? ''),
+            buddhistId: self::parseNullableInt($attributes['buddhist_id'] ?? null),
+            userId: self::parseNullableInt($attributes['user_id'] ?? null),
+            subscriptionType: (string) ($attributes['subscription_type'] ?? ''),
             frequency: (string) ($attributes['frequency'] ?? ''),
             status: (string) ($attributes['status'] ?? ''),
-            verification_token: self::normalizeNullableString($attributes['verification_token'] ?? null),
-            verified_at: self::parseNullableCarbon($attributes['verified_at'] ?? null),
-            last_sent_at: self::parseNullableCarbon($attributes['last_sent_at'] ?? null),
-            subscribed_at: self::parseNullableCarbon($attributes['subscribed_at'] ?? null) ?? Carbon::now(),
-            unsubscribed_at: self::parseNullableCarbon($attributes['unsubscribed_at'] ?? null),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            verificationToken: self::normalizeNullableString($attributes['verification_token'] ?? null),
+            verifiedAt: self::parseNullableCarbon($attributes['verified_at'] ?? null),
+            lastSentAt: self::parseNullableCarbon($attributes['last_sent_at'] ?? null),
+            subscribedAt: self::parseNullableCarbon($attributes['subscribed_at'] ?? null) ?? Carbon::now(),
+            unsubscribedAt: self::parseNullableCarbon($attributes['unsubscribed_at'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
         );
     }
 

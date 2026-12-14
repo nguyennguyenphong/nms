@@ -93,16 +93,16 @@ class ModelHasMediaRepositoryImpl extends BaseRepository implements ModelHasMedi
     {
         return new ModelHasMediaEntity(
             id: $model->id,
-            media_id: $model->media_id,
-            model_type: $model->model_type,
-            model_id: $model->model_id,
-            collection_name: $model->collection_name,
+            mediaId: $model->media_id,
+            modelType: $model->model_type,
+            modelId: $model->model_id,
+            collectionName: $model->collection_name,
             name: $model->name,
-            order_column: $model->order_column,
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            orderColumn: $model->order_column,
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

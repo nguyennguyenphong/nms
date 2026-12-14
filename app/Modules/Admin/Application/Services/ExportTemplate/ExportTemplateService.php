@@ -53,14 +53,14 @@ class ExportTemplateService extends BaseService
                 slug: $dto->slug,
                 type: $dto->type,
                 description: $dto->description,
-                html_content: $dto->html_content,
-                css_content: $dto->css_content,
+                htmlContent: $dto->htmlContent,
+                cssContent: $dto->cssContent,
                 variables: $dto->variables,
                 orientation: $dto->orientation,
-                paper_size: $dto->paper_size,
-                is_active: $dto->is_active,
-                updated_by: $dto->updated_by,
-                model_id: $dto->model_id
+                paperSize: $dto->paperSize,
+                isActive: $dto->isActive,
+                updatedBy: $dto->updatedBy,
+                modelId: $dto->modelId
             );
 
             $updated = $this->repository->update($entity);
@@ -105,12 +105,12 @@ class ExportTemplateService extends BaseService
             || $normalizeStr($entity->getSlug()) !== $normalizeStr($dto->slug)
             || trim($entity->getType()) !== trim($dto->type)
             || $normalizeStr($entity->getDescription()) !== $normalizeStr($dto->description)
-            || $normalizeStr($entity->getHtmlContent()) !== $normalizeStr($dto->html_content)
-            || $normalizeStr($entity->getCssContent()) !== $normalizeStr($dto->css_content)
+            || $normalizeStr($entity->getHtmlContent()) !== $normalizeStr($dto->htmlContent)
+            || $normalizeStr($entity->getCssContent()) !== $normalizeStr($dto->cssContent)
             || json_encode($entity->getVariables()) !== json_encode($dto->variables)
             || trim($entity->getOrientation()) !== trim($dto->orientation)
-            || trim($entity->getPaperSize()) !== trim($dto->paper_size)
-            || $entity->getIsActive() !== $dto->is_active
-            || $entity->getModelId() !== $dto->model_id;
+            || trim($entity->getPaperSize()) !== trim($dto->paperSize)
+            || $entity->getIsActive() !== $dto->isActive
+            || $entity->getModelId() !== $dto->modelId;
     }
 }

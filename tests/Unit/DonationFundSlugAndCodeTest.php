@@ -16,7 +16,7 @@ test('DonationFundDTO preserves custom slug when provided', function () {
         'slug' => 'quy-xay-chanh-dien-custom',
     ], 1);
 
-    expect($dto->fund_name)->toBe('Quỹ Xây Chánh Điện');
+    expect($dto->fundName)->toBe('Quỹ Xây Chánh Điện');
     expect($dto->slug)->toBe('quy-xay-chanh-dien-custom');
 });
 
@@ -26,7 +26,7 @@ test('DonationFundDTO sets slug to null when omitted or empty', function () {
         'slug' => '',
     ], 1);
 
-    expect($dto->fund_name)->toBe('Quỹ Tam Bảo');
+    expect($dto->fundName)->toBe('Quỹ Tam Bảo');
     expect($dto->slug)->toBeNull();
 });
 

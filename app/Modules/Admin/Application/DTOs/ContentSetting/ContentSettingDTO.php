@@ -1,144 +1,138 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\ContentSetting;
 
-/** Data transfer object for ContentSetting operations. */
-class ContentSettingDTO
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
+/**
+ * Data transfer object for ContentSetting operations.
+ */
+class ContentSettingDTO extends BaseDTO
 {
     public function __construct(
-        public readonly string $content_type,
-        public readonly int $content_id,
+        public readonly string $contentType,
+        public readonly int $contentId,
         public readonly string $status,
-        public readonly int $sort_order,
-        public readonly bool $is_public,
-        public readonly bool $is_featured,
-        public readonly bool $is_breaking,
-        public readonly bool $is_repeated,
-        public readonly bool $allow_comment,
-        public readonly bool $allow_share,
-        public readonly bool $allow_download,
-        public readonly bool $allow_print,
-        public readonly string $notification_method,
+        public readonly int $sortOrder,
+        public readonly bool $isPublic,
+        public readonly bool $isFeatured,
+        public readonly bool $isBreaking,
+        public readonly bool $isRepeated,
+        public readonly bool $allowComment,
+        public readonly bool $allowShare,
+        public readonly bool $allowDownload,
+        public readonly bool $allowPrint,
+        public readonly string $notificationMethod,
         public readonly string $slug,
-        public readonly ?string $meta_title,
-        public readonly ?string $meta_description,
-        public readonly ?string $meta_keywords,
-        public readonly ?string $canonical_url,
-        public readonly ?int $updated_by,
-        public readonly ?int $created_by = null,
+        public readonly ?string $metaTitle,
+        public readonly ?string $metaDescription,
+        public readonly ?string $metaKeywords,
+        public readonly ?string $canonicalUrl,
+        public readonly ?int $updatedBy,
+        public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         private readonly string $operation = 'create'
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
-            content_type: (string) $data['content_type'],
-            content_id: (int) $data['content_id'],
+            contentType: (string) $data['content_type'],
+            contentId: (int) $data['content_id'],
             status: (string) ($data['status'] ?? 'draft'),
-            sort_order: isset($data['sort_order']) ? (int) $data['sort_order'] : 1,
-            is_public: isset($data['is_public']) ? (bool) $data['is_public'] : false,
-            is_featured: isset($data['is_featured']) ? (bool) $data['is_featured'] : false,
-            is_breaking: isset($data['is_breaking']) ? (bool) $data['is_breaking'] : false,
-            is_repeated: isset($data['is_repeated']) ? (bool) $data['is_repeated'] : false,
-            allow_comment: isset($data['allow_comment']) ? (bool) $data['allow_comment'] : true,
-            allow_share: isset($data['allow_share']) ? (bool) $data['allow_share'] : true,
-            allow_download: isset($data['allow_download']) ? (bool) $data['allow_download'] : false,
-            allow_print: isset($data['allow_print']) ? (bool) $data['allow_print'] : false,
-            notification_method: $data['notification_method'] ?? 'none',
+            sortOrder: self::parseNullableInt($data['sort_order'] ?? null) ?? 1,
+            isPublic: self::parseBool($data['is_public'] ?? null),
+            isFeatured: self::parseBool($data['is_featured'] ?? null),
+            isBreaking: self::parseBool($data['is_breaking'] ?? null),
+            isRepeated: self::parseBool($data['is_repeated'] ?? null),
+            allowComment: self::parseBool($data['allow_comment'] ?? null, true),
+            allowShare: self::parseBool($data['allow_share'] ?? null, true),
+            allowDownload: self::parseBool($data['allow_download'] ?? null),
+            allowPrint: self::parseBool($data['allow_print'] ?? null),
+            notificationMethod: (string) ($data['notification_method'] ?? 'none'),
             slug: (string) $data['slug'],
-            meta_title: $data['meta_title'] ?? null,
-            meta_description: $data['meta_description'] ?? null,
-            meta_keywords: $data['meta_keywords'] ?? null,
-            canonical_url: $data['canonical_url'] ?? null,
-            created_by: $userId,
-            updated_by: $userId, operation: 'create');
+            metaTitle: self::normalizeNullableString($data['meta_title'] ?? null),
+            metaDescription: self::normalizeNullableString($data['meta_description'] ?? null),
+            metaKeywords: self::normalizeNullableString($data['meta_keywords'] ?? null),
+            canonicalUrl: self::normalizeNullableString($data['canonical_url'] ?? null),
+            updatedBy: $userId,
+            createdBy: $userId,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, string $slug, ?int $userId): self
     {
         return new self(
-            id: $id,
-            slug: $slug,
-            content_type: (string) $data['content_type'],
-            content_id: (int) $data['content_id'],
+            contentType: (string) $data['content_type'],
+            contentId: (int) $data['content_id'],
             status: (string) $data['status'],
-            sort_order: (int) $data['sort_order'],
-            is_public: (bool) $data['is_public'],
-            is_featured: (bool) $data['is_featured'],
-            is_breaking: (bool) $data['is_breaking'],
-            is_repeated: (bool) $data['is_repeated'],
-            allow_comment: (bool) $data['allow_comment'],
-            allow_share: (bool) $data['allow_share'],
-            allow_download: (bool) $data['allow_download'],
-            allow_print: (bool) $data['allow_print'],
-            notification_method: (string) $data['notification_method'],
-            meta_title: $data['meta_title'] ?? null,
-            meta_description: $data['meta_description'] ?? null,
-            meta_keywords: $data['meta_keywords'] ?? null,
-            canonical_url: $data['canonical_url'] ?? null,
-            updated_by: $userId, operation: 'update');
+            sortOrder: (int) $data['sort_order'],
+            isPublic: self::parseBool($data['is_public']),
+            isFeatured: self::parseBool($data['is_featured']),
+            isBreaking: self::parseBool($data['is_breaking']),
+            isRepeated: self::parseBool($data['is_repeated']),
+            allowComment: self::parseBool($data['allow_comment']),
+            allowShare: self::parseBool($data['allow_share']),
+            allowDownload: self::parseBool($data['allow_download']),
+            allowPrint: self::parseBool($data['allow_print']),
+            notificationMethod: (string) $data['notification_method'],
+            slug: $slug,
+            metaTitle: self::normalizeNullableString($data['meta_title'] ?? null),
+            metaDescription: self::normalizeNullableString($data['meta_description'] ?? null),
+            metaKeywords: self::normalizeNullableString($data['meta_keywords'] ?? null),
+            canonicalUrl: self::normalizeNullableString($data['canonical_url'] ?? null),
+            updatedBy: $userId,
+            id: $id,
+            operation: 'update',
+        );
     }
 
+    /**
+     * Convert the DTO to an array payload.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
-        return match ($this->operation) {
-            'create' => $this->toCreateArray(),
-            'update' => $this->toUpdateArray(),
-            default => $this->toCreateArray(),
-        };
-    }
-
-    private function toCreateArray(): array
-    {
-        return [
-            'content_type' => $this->content_type,
-            'content_id' => $this->content_id,
+        $payload = [
+            'content_type' => $this->contentType,
+            'content_id' => $this->contentId,
             'status' => $this->status,
-            'sort_order' => $this->sort_order,
-            'is_public' => $this->is_public,
-            'is_featured' => $this->is_featured,
-            'is_breaking' => $this->is_breaking,
-            'is_repeated' => $this->is_repeated,
-            'allow_comment' => $this->allow_comment,
-            'allow_share' => $this->allow_share,
-            'allow_download' => $this->allow_download,
-            'allow_print' => $this->allow_print,
-            'notification_method' => $this->notification_method,
+            'sort_order' => $this->sortOrder,
+            'is_public' => $this->isPublic,
+            'is_featured' => $this->isFeatured,
+            'is_breaking' => $this->isBreaking,
+            'is_repeated' => $this->isRepeated,
+            'allow_comment' => $this->allowComment,
+            'allow_share' => $this->allowShare,
+            'allow_download' => $this->allowDownload,
+            'allow_print' => $this->allowPrint,
+            'notification_method' => $this->notificationMethod,
             'slug' => $this->slug,
-            'meta_title' => $this->meta_title,
-            'meta_description' => $this->meta_description,
-            'meta_keywords' => $this->meta_keywords,
-            'canonical_url' => $this->canonical_url,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'meta_title' => $this->metaTitle,
+            'meta_description' => $this->metaDescription,
+            'meta_keywords' => $this->metaKeywords,
+            'canonical_url' => $this->canonicalUrl,
+            'updated_by' => $this->updatedBy,
         ];
-    }
 
-    private function toUpdateArray(): array
-    {
-        return [
-            'slug' => $this->slug,
-            'content_type' => $this->content_type,
-            'content_id' => $this->content_id,
-            'status' => $this->status,
-            'sort_order' => $this->sort_order,
-            'is_public' => $this->is_public,
-            'is_featured' => $this->is_featured,
-            'is_breaking' => $this->is_breaking,
-            'is_repeated' => $this->is_repeated,
-            'allow_comment' => $this->allow_comment,
-            'allow_share' => $this->allow_share,
-            'allow_download' => $this->allow_download,
-            'allow_print' => $this->allow_print,
-            'notification_method' => $this->notification_method,
-            'meta_title' => $this->meta_title,
-            'meta_description' => $this->meta_description,
-            'meta_keywords' => $this->meta_keywords,
-            'canonical_url' => $this->canonical_url,
-            'updated_by' => $this->updated_by,
-        ];
+        if ($this->operation !== 'update') {
+            $payload['created_by'] = $this->createdBy;
+        }
+
+        return $payload;
     }
 }

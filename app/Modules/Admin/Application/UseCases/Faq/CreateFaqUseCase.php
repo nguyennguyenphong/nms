@@ -1,30 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Faq;
 
 use App\Modules\Admin\Application\Services\Faq\FaqService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateFaqUseCase
+class CreateFaqUseCase extends BaseUseCase
 {
-    protected FaqService $service;
+    public function __construct(protected FaqService $service) {}
 
-    public function __construct(FaqService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): FaqEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = FaqEntity::create(
-            category: isset($data['category']) ? $data['category'] : null,
-            question: isset($data['question']) ? $data['question'] : null,
-            answer: isset($data['answer']) ? $data['answer'] : null,
-            is_active: isset($data['is_active']) ? $data['is_active'] : null,
-            display_order: isset($data['display_order']) ? $data['display_order'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            category: isset($data['category']) ? (string) $data['category'] : null,
+            question: isset($data['question']) ? (string) $data['question'] : null,
+            answer: isset($data['answer']) ? (string) $data['answer'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

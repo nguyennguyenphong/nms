@@ -85,15 +85,15 @@ class VolunteerTeamMemberRepositoryImpl extends BaseRepository implements Volunt
     {
         return new VolunteerTeamMemberEntity(
             id: $model->id,
-            team_id: $model->team_id,
-            buddhist_id: $model->buddhist_id,
-            joined_at: $this->parseCarbon($model->joined_at),
-            left_at: $this->parseCarbon($model->left_at),
-            is_active: $model->is_active,
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            teamId: $model->team_id,
+            buddhistId: $model->buddhist_id,
+            joinedAt: $this->parseCarbon($model->joined_at),
+            leftAt: $this->parseCarbon($model->left_at),
+            isActive: $model->is_active,
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

@@ -70,27 +70,27 @@ class TempleNotificationCategoryService extends BaseService
     public function create(TempleNotificationCategoryDTO $dto): TempleNotificationCategoryEntity
     {
         return $this->transaction(function () use ($dto): TempleNotificationCategoryEntity {
-            $this->validateParentDepth($dto->parent_id);
+            $this->validateParentDepth($dto->parentId);
 
-            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
-                ? $dto->display_order
+            $displayOrder = ($dto->displayOrder !== null && $dto->displayOrder > 0)
+                ? $dto->displayOrder
                 : ($this->repository->getMaxDisplayOrder() + 1);
 
             $modelInstance = new TempleNotificationCategoryModel;
-            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->notification_category_name;
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->notificationCategoryName;
             $slug = generateSlug($modelInstance, $slugSource);
 
             $entity = TempleNotificationCategoryEntity::create(
-                notificationCategoryName: $dto->notification_category_name,
+                notificationCategoryName: $dto->notificationCategoryName,
                 options: [
-                    'parent_id' => $dto->parent_id,
+                    'parent_id' => $dto->parentId,
                     'slug' => $slug,
                     'description' => $dto->description,
                     'display_order' => $displayOrder,
-                    'is_active' => $dto->is_active,
-                    'created_by' => $dto->created_by,
-                    'updated_by' => $dto->updated_by,
-                    'depth_level' => $this->calculateDepthLevel($dto->parent_id),
+                    'is_active' => $dto->isActive,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
+                    'depth_level' => $this->calculateDepthLevel($dto->parentId),
                 ],
             );
 
@@ -105,10 +105,10 @@ class TempleNotificationCategoryService extends BaseService
     {
         return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
-            $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
+            $this->validateParentForUpdate($existing->getId(), $dto->parentId);
 
-            $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
-                ? $dto->display_order
+            $displayOrder = ($dto->displayOrder !== null && $dto->displayOrder > 0)
+                ? $dto->displayOrder
                 : $existing->getDisplayOrder();
 
             $slug = $this->resolveSlugForUpdate($existing, $dto);
@@ -118,14 +118,14 @@ class TempleNotificationCategoryService extends BaseService
             }
 
             $existing->applyUpdate(
-                parentId: $dto->parent_id,
-                notificationCategoryName: $dto->notification_category_name,
+                parentId: $dto->parentId,
+                notificationCategoryName: $dto->notificationCategoryName,
                 description: $dto->description,
-                isActive: $dto->is_active,
+                isActive: $dto->isActive,
                 displayOrder: $displayOrder,
-                depthLevel: $this->calculateDepthLevel($dto->parent_id),
+                depthLevel: $this->calculateDepthLevel($dto->parentId),
                 slug: $slug,
-                updatedBy: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
@@ -230,7 +230,7 @@ class TempleNotificationCategoryService extends BaseService
     ): string {
         $modelInstance = TempleNotificationCategoryModel::query()->where('id', $dto->id)->first()
             ?? new TempleNotificationCategoryModel;
-        $nameChanged = trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name);
+        $nameChanged = trim($existing->getNotificationCategoryName()) !== trim($dto->notificationCategoryName);
         $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existing->getSlug();
 
         if ($slugManuallyChanged) {
@@ -238,7 +238,7 @@ class TempleNotificationCategoryService extends BaseService
         }
 
         if ($nameChanged || empty($dto->slug)) {
-            return generateSlug($modelInstance, $dto->notification_category_name);
+            return generateSlug($modelInstance, $dto->notificationCategoryName);
         }
 
         return $existing->getSlug() ?? '';
@@ -299,11 +299,11 @@ class TempleNotificationCategoryService extends BaseService
         string $newSlug,
         int $displayOrder,
     ): bool {
-        return $existing->getParentId() !== $dto->parent_id
-            || trim($existing->getNotificationCategoryName()) !== trim($dto->notification_category_name)
+        return $existing->getParentId() !== $dto->parentId
+            || trim($existing->getNotificationCategoryName()) !== trim($dto->notificationCategoryName)
             || $existing->getSlug() !== $newSlug
             || (string) $existing->getDescription() !== (string) $dto->description
-            || $existing->getIsActive() !== $dto->is_active
+            || $existing->getIsActive() !== $dto->isActive
             || $existing->getDisplayOrder() !== $displayOrder;
     }
 }

@@ -47,80 +47,80 @@ class TempleNotificationLog extends BaseEntity
 
     public function __construct(
         int $id,
-        int $campaign_id,
-        int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        int $campaignId,
+        int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         string $channel,
         ?string $subject,
         ?string $content,
         string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt
     ) {
         $this->id = $id;
-        $this->campaignId = $campaign_id;
-        $this->subscriberId = $subscriber_id;
-        $this->recipientEmail = $recipient_email;
-        $this->recipientPhone = $recipient_phone;
+        $this->campaignId = $campaignId;
+        $this->subscriberId = $subscriberId;
+        $this->recipientEmail = $recipientEmail;
+        $this->recipientPhone = $recipientPhone;
         $this->channel = $channel;
         $this->subject = $subject;
         $this->content = $content;
         $this->status = $status;
-        $this->errorMessage = $error_message;
+        $this->errorMessage = $errorMessage;
         $this->provider = $provider;
-        $this->providerMessageId = $provider_message_id;
-        $this->sentAt = $sent_at;
-        $this->deliveredAt = $delivered_at;
-        $this->openedAt = $opened_at;
-        $this->clickedAt = $clicked_at;
+        $this->providerMessageId = $providerMessageId;
+        $this->sentAt = $sentAt;
+        $this->deliveredAt = $deliveredAt;
+        $this->openedAt = $openedAt;
+        $this->clickedAt = $clickedAt;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
-            updatedAt: $updated_at,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
         );
     }
 
     public static function create(
-        ?int $campaign_id,
-        ?int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        ?int $campaignId,
+        ?int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         ?string $channel,
         ?string $subject,
         ?string $content,
         ?string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt
     ): self {
         return new self(
             0,
-            (int) ($campaign_id ?? 0),
-            (int) ($subscriber_id ?? 0),
-            $recipient_email,
-            $recipient_phone,
+            (int) ($campaignId ?? 0),
+            (int) ($subscriberId ?? 0),
+            $recipientEmail,
+            $recipientPhone,
             (string) ($channel ?? ''),
             $subject,
             $content,
             (string) ($status ?? ''),
-            $error_message,
+            $errorMessage,
             $provider,
-            $provider_message_id,
-            $sent_at,
-            $delivered_at,
-            $opened_at,
-            $clicked_at,
+            $providerMessageId,
+            $sentAt,
+            $deliveredAt,
+            $openedAt,
+            $clickedAt,
             null,
             null
         );
@@ -128,39 +128,39 @@ class TempleNotificationLog extends BaseEntity
 
     public static function update(
         int $id,
-        ?int $campaign_id,
-        ?int $subscriber_id,
-        ?string $recipient_email,
-        ?string $recipient_phone,
+        ?int $campaignId,
+        ?int $subscriberId,
+        ?string $recipientEmail,
+        ?string $recipientPhone,
         ?string $channel,
         ?string $subject,
         ?string $content,
         ?string $status,
-        ?string $error_message,
+        ?string $errorMessage,
         ?string $provider,
-        ?string $provider_message_id,
-        ?Carbon $sent_at,
-        ?Carbon $delivered_at,
-        ?Carbon $opened_at,
-        ?Carbon $clicked_at
+        ?string $providerMessageId,
+        ?Carbon $sentAt,
+        ?Carbon $deliveredAt,
+        ?Carbon $openedAt,
+        ?Carbon $clickedAt
     ): self {
         return new self(
             $id,
-            (int) ($campaign_id ?? 0),
-            (int) ($subscriber_id ?? 0),
-            $recipient_email,
-            $recipient_phone,
+            (int) ($campaignId ?? 0),
+            (int) ($subscriberId ?? 0),
+            $recipientEmail,
+            $recipientPhone,
             (string) ($channel ?? ''),
             $subject,
             $content,
             (string) ($status ?? ''),
-            $error_message,
+            $errorMessage,
             $provider,
-            $provider_message_id,
-            $sent_at,
-            $delivered_at,
-            $opened_at,
-            $clicked_at,
+            $providerMessageId,
+            $sentAt,
+            $deliveredAt,
+            $openedAt,
+            $clickedAt,
             null,
             null
         );
@@ -175,23 +175,23 @@ class TempleNotificationLog extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            campaign_id: (int) ($attributes['campaign_id'] ?? 0),
-            subscriber_id: (int) ($attributes['subscriber_id'] ?? 0),
-            recipient_email: self::normalizeNullableString($attributes['recipient_email'] ?? null),
-            recipient_phone: self::normalizeNullableString($attributes['recipient_phone'] ?? null),
+            campaignId: (int) ($attributes['campaign_id'] ?? 0),
+            subscriberId: (int) ($attributes['subscriber_id'] ?? 0),
+            recipientEmail: self::normalizeNullableString($attributes['recipient_email'] ?? null),
+            recipientPhone: self::normalizeNullableString($attributes['recipient_phone'] ?? null),
             channel: (string) ($attributes['channel'] ?? ''),
             subject: self::normalizeNullableString($attributes['subject'] ?? null),
             content: isset($attributes['content']) ? (string) $attributes['content'] : null,
             status: (string) ($attributes['status'] ?? ''),
-            error_message: self::normalizeNullableString($attributes['error_message'] ?? null),
+            errorMessage: self::normalizeNullableString($attributes['error_message'] ?? null),
             provider: self::normalizeNullableString($attributes['provider'] ?? null),
-            provider_message_id: self::normalizeNullableString($attributes['provider_message_id'] ?? null),
-            sent_at: self::parseNullableCarbon($attributes['sent_at'] ?? null),
-            delivered_at: self::parseNullableCarbon($attributes['delivered_at'] ?? null),
-            opened_at: self::parseNullableCarbon($attributes['opened_at'] ?? null),
-            clicked_at: self::parseNullableCarbon($attributes['clicked_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            providerMessageId: self::normalizeNullableString($attributes['provider_message_id'] ?? null),
+            sentAt: self::parseNullableCarbon($attributes['sent_at'] ?? null),
+            deliveredAt: self::parseNullableCarbon($attributes['delivered_at'] ?? null),
+            openedAt: self::parseNullableCarbon($attributes['opened_at'] ?? null),
+            clickedAt: self::parseNullableCarbon($attributes['clicked_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
         );
     }
 

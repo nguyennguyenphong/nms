@@ -51,56 +51,56 @@ class Buddhist extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $user_id,
-        ?string $dharma_name,
-        string $full_name,
-        ?Carbon $date_of_birth,
+        ?int $userId,
+        ?string $dharmaName,
+        string $fullName,
+        ?Carbon $dateOfBirth,
         ?string $gender,
         ?string $address,
         ?string $city,
         ?string $ward,
-        ?Carbon $refuge_date,
-        ?string $refuge_master,
-        ?string $refuge_certificate_number,
+        ?Carbon $refugeDate,
+        ?string $refugeMaster,
+        ?string $refugeCertificateNumber,
         ?string $occupation,
-        ?string $education_level,
-        ?array $volunteer_skills,
-        ?string $url_qualification,
-        bool $member_status,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null
+        ?string $educationLevel,
+        ?array $volunteerSkills,
+        ?string $urlQualification,
+        bool $memberStatus,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null
     ) {
         $this->id = $id;
-        $this->userId = $user_id;
-        $this->dharmaName = $dharma_name;
-        $this->fullName = $full_name;
-        $this->dateOfBirth = $date_of_birth;
+        $this->userId = $userId;
+        $this->dharmaName = $dharmaName;
+        $this->fullName = $fullName;
+        $this->dateOfBirth = $dateOfBirth;
         $this->gender = $gender;
         $this->address = $address;
         $this->city = $city;
         $this->ward = $ward;
-        $this->refugeDate = $refuge_date;
-        $this->refugeMaster = $refuge_master;
-        $this->refugeCertificateNumber = $refuge_certificate_number;
+        $this->refugeDate = $refugeDate;
+        $this->refugeMaster = $refugeMaster;
+        $this->refugeCertificateNumber = $refugeCertificateNumber;
         $this->occupation = $occupation;
-        $this->educationLevel = $education_level;
-        $this->volunteerSkills = $volunteer_skills;
-        $this->urlQualification = $url_qualification;
-        $this->memberStatus = $member_status;
+        $this->educationLevel = $educationLevel;
+        $this->volunteerSkills = $volunteerSkills;
+        $this->urlQualification = $urlQualification;
+        $this->memberStatus = $memberStatus;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     private static function validateBusinessLogic(string $fullName): void
@@ -111,98 +111,98 @@ class Buddhist extends BaseEntity
     }
 
     public static function create(
-        ?int $user_id,
-        ?string $dharma_name,
-        string $full_name,
-        ?Carbon $date_of_birth,
+        ?int $userId,
+        ?string $dharmaName,
+        string $fullName,
+        ?Carbon $dateOfBirth,
         ?string $gender,
         ?string $address,
         ?string $city,
         ?string $ward,
-        ?Carbon $refuge_date,
-        ?string $refuge_master,
-        ?string $refuge_certificate_number,
+        ?Carbon $refugeDate,
+        ?string $refugeMaster,
+        ?string $refugeCertificateNumber,
         ?string $occupation,
-        ?string $education_level,
-        ?array $volunteer_skills,
-        ?string $url_qualification,
-        bool $member_status,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $educationLevel,
+        ?array $volunteerSkills,
+        ?string $urlQualification,
+        bool $memberStatus,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
-        self::validateBusinessLogic($full_name);
+        self::validateBusinessLogic($fullName);
 
         return new self(
             id: 0,
-            user_id: $user_id,
-            dharma_name: $dharma_name,
-            full_name: $full_name,
-            date_of_birth: $date_of_birth,
+            userId: $userId,
+            dharmaName: $dharmaName,
+            fullName: $fullName,
+            dateOfBirth: $dateOfBirth,
             gender: $gender,
             address: $address,
             city: $city,
             ward: $ward,
-            refuge_date: $refuge_date,
-            refuge_master: $refuge_master,
-            refuge_certificate_number: $refuge_certificate_number,
+            refugeDate: $refugeDate,
+            refugeMaster: $refugeMaster,
+            refugeCertificateNumber: $refugeCertificateNumber,
             occupation: $occupation,
-            education_level: $education_level,
-            volunteer_skills: $volunteer_skills,
-            url_qualification: $url_qualification,
-            member_status: $member_status,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            educationLevel: $educationLevel,
+            volunteerSkills: $volunteerSkills,
+            urlQualification: $urlQualification,
+            memberStatus: $memberStatus,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?string $dharma_name,
-        string $full_name,
-        ?Carbon $date_of_birth,
+        ?int $userId,
+        ?string $dharmaName,
+        string $fullName,
+        ?Carbon $dateOfBirth,
         ?string $gender,
         ?string $address,
         ?string $city,
         ?string $ward,
-        ?Carbon $refuge_date,
-        ?string $refuge_master,
-        ?string $refuge_certificate_number,
+        ?Carbon $refugeDate,
+        ?string $refugeMaster,
+        ?string $refugeCertificateNumber,
         ?string $occupation,
-        ?string $education_level,
-        ?array $volunteer_skills,
-        ?string $url_qualification,
-        bool $member_status,
-        ?int $updated_by
+        ?string $educationLevel,
+        ?array $volunteerSkills,
+        ?string $urlQualification,
+        bool $memberStatus,
+        ?int $updatedBy
     ): self {
-        self::validateBusinessLogic($full_name);
+        self::validateBusinessLogic($fullName);
 
         return new self(
             id: $id,
-            user_id: $user_id,
-            dharma_name: $dharma_name,
-            full_name: $full_name,
-            date_of_birth: $date_of_birth,
+            userId: $userId,
+            dharmaName: $dharmaName,
+            fullName: $fullName,
+            dateOfBirth: $dateOfBirth,
             gender: $gender,
             address: $address,
             city: $city,
             ward: $ward,
-            refuge_date: $refuge_date,
-            refuge_master: $refuge_master,
-            refuge_certificate_number: $refuge_certificate_number,
+            refugeDate: $refugeDate,
+            refugeMaster: $refugeMaster,
+            refugeCertificateNumber: $refugeCertificateNumber,
             occupation: $occupation,
-            education_level: $education_level,
-            volunteer_skills: $volunteer_skills,
-            url_qualification: $url_qualification,
-            member_status: $member_status,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
+            educationLevel: $educationLevel,
+            volunteerSkills: $volunteerSkills,
+            urlQualification: $urlQualification,
+            memberStatus: $memberStatus,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy
         );
     }
 
@@ -215,29 +215,29 @@ class Buddhist extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
-            dharma_name: self::normalizeNullableString($attributes['dharma_name'] ?? null),
-            full_name: (string) ($attributes['full_name'] ?? ''),
-            date_of_birth: self::parseNullableCarbon($attributes['date_of_birth'] ?? null),
+            userId: self::parseNullableInt($attributes['user_id'] ?? null),
+            dharmaName: self::normalizeNullableString($attributes['dharma_name'] ?? null),
+            fullName: (string) ($attributes['full_name'] ?? ''),
+            dateOfBirth: self::parseNullableCarbon($attributes['date_of_birth'] ?? null),
             gender: self::normalizeNullableString($attributes['gender'] ?? null),
             address: self::normalizeNullableString($attributes['address'] ?? null),
             city: self::normalizeNullableString($attributes['city'] ?? null),
             ward: self::normalizeNullableString($attributes['ward'] ?? null),
-            refuge_date: self::parseNullableCarbon($attributes['refuge_date'] ?? null),
-            refuge_master: self::normalizeNullableString($attributes['refuge_master'] ?? null),
-            refuge_certificate_number: self::normalizeNullableString($attributes['refuge_certificate_number'] ?? null),
+            refugeDate: self::parseNullableCarbon($attributes['refuge_date'] ?? null),
+            refugeMaster: self::normalizeNullableString($attributes['refuge_master'] ?? null),
+            refugeCertificateNumber: self::normalizeNullableString($attributes['refuge_certificate_number'] ?? null),
             occupation: self::normalizeNullableString($attributes['occupation'] ?? null),
-            education_level: self::normalizeNullableString($attributes['education_level'] ?? null),
-            volunteer_skills: isset($attributes['volunteer_skills']) && is_array($attributes['volunteer_skills']) ? $attributes['volunteer_skills'] : null,
-            url_qualification: self::normalizeNullableString($attributes['url_qualification'] ?? null),
-            member_status: (bool) ($attributes['member_status'] ?? true),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            educationLevel: self::normalizeNullableString($attributes['education_level'] ?? null),
+            volunteerSkills: isset($attributes['volunteer_skills']) && is_array($attributes['volunteer_skills']) ? $attributes['volunteer_skills'] : null,
+            urlQualification: self::normalizeNullableString($attributes['url_qualification'] ?? null),
+            memberStatus: (bool) ($attributes['member_status'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
         );
     }
 

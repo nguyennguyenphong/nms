@@ -46,15 +46,15 @@ class TempleRuleService extends BaseService
                 motto: $dto->motto,
                 description: $dto->description,
                 preamble: $dto->preamble,
-                general_regulations: $dto->general_regulations,
-                retreatant_rules: $dto->retreatant_rules,
+                generalRegulations: $dto->generalRegulations,
+                retreatantRules: $dto->retreatantRules,
                 note: $dto->note,
-                schedule_content: $dto->schedule_content,
-                prohibited_items: $dto->prohibited_items,
-                is_active: $dto->is_active,
-                display_order: $dto->display_order,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
+                scheduleContent: $dto->scheduleContent,
+                prohibitedItems: $dto->prohibitedItems,
+                isActive: $dto->isActive,
+                displayOrder: $dto->displayOrder,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy
             );
 
             $created = $this->repository->create($entity);
@@ -84,15 +84,15 @@ class TempleRuleService extends BaseService
                 motto: $dto->motto,
                 description: $dto->description,
                 preamble: $dto->preamble,
-                general_regulations: $dto->general_regulations,
-                retreatant_rules: $dto->retreatant_rules,
+                generalRegulations: $dto->generalRegulations,
+                retreatantRules: $dto->retreatantRules,
                 note: $dto->note,
-                schedule_content: $dto->schedule_content,
-                prohibited_items: $dto->prohibited_items,
-                is_active: $dto->is_active,
-                display_order: $dto->display_order,
+                scheduleContent: $dto->scheduleContent,
+                prohibitedItems: $dto->prohibitedItems,
+                isActive: $dto->isActive,
+                displayOrder: $dto->displayOrder,
                 version: $dto->version,
-                updated_by: $dto->updated_by
+                updatedBy: $dto->updatedBy
             );
 
             $updated = $this->repository->update($entity);
@@ -109,12 +109,12 @@ class TempleRuleService extends BaseService
         return trim($entity->getMotto()) !== trim($dto->motto)
         || trim($entity->getDescription()) !== trim($dto->description)
         || trim($entity->getPreamble()) !== trim($dto->preamble)
-        || trim($entity->getGeneralRegulations()) !== trim($dto->general_regulations)
-        || trim($entity->getRetreatantRules()) !== trim($dto->retreatant_rules)
+        || trim($entity->getGeneralRegulations()) !== trim($dto->generalRegulations)
+        || trim($entity->getRetreatantRules()) !== trim($dto->retreatantRules)
         || trim($entity->getNote()) !== trim($dto->note)
-        || trim($entity->getScheduleContent()) !== trim($dto->schedule_content)
-        || trim($entity->getProhibitedItems()) !== trim($dto->prohibited_items)
-        || $entity->getIsActive() !== $dto->is_active
-        || (int) $entity->getDisplayOrder() !== (int) $dto->display_order;
+        || trim($entity->getScheduleContent()) !== trim($dto->scheduleContent)
+        || trim($entity->getProhibitedItems()) !== trim($dto->prohibitedItems)
+        || $entity->getIsActive() !== $dto->isActive
+        || (int) $entity->getDisplayOrder() !== (int) $dto->displayOrder;
     }
 }

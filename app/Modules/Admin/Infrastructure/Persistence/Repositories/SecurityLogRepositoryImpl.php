@@ -142,16 +142,16 @@ class SecurityLogRepositoryImpl extends BaseRepository implements SecurityLogRep
     {
         return new SecurityLogEntity(
             id: $model->id,
-            user_id: $model->user_id,
-            event_type: $model->event_type,
+            userId: $model->user_id,
+            eventType: $model->event_type,
             description: $model->description,
             location: $model->location,
-            ip_address: $model->ip_address,
-            user_agent: $model->user_agent,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
             device: $model->device,
             status: $model->status,
             severity: $model->severity,
-            created_at: $this->parseCarbon($model->created_at)
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

@@ -1,32 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PersonalAccessToken;
 
 use App\Modules\Admin\Application\Services\PersonalAccessToken\PersonalAccessTokenService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
 
-class UpdatePersonalAccessTokenUseCase
+class UpdatePersonalAccessTokenUseCase extends BaseUseCase
 {
-    protected PersonalAccessTokenService $service;
+    public function __construct(
+        protected PersonalAccessTokenService $service
+    ) {}
 
-    public function __construct(PersonalAccessTokenService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): PersonalAccessTokenEntity
     {
         $existing = $this->service->findById($id);
         $entity = PersonalAccessTokenEntity::update(
             id: $existing->getId(),
-            tokenable_type: isset($data['tokenable_type']) ? $data['tokenable_type'] : $existing->getTokenableType(),
-            tokenable_id: isset($data['tokenable_id']) ? $data['tokenable_id'] : $existing->getTokenableId(),
-            name: isset($data['name']) ? $data['name'] : $existing->getName(),
-            token_hash: isset($data['token_hash']) ? $data['token_hash'] : $existing->getTokenHash(),
-            abilities: isset($data['abilities']) ? $data['abilities'] : $existing->getAbilities(),
-            last_used_at: isset($data['last_used_at']) ? $data['last_used_at'] : $existing->getLastUsedAt(),
-            expires_at: isset($data['expires_at']) ? $data['expires_at'] : $existing->getExpiresAt(),
-            revoked_at: isset($data['revoked_at']) ? $data['revoked_at'] : $existing->getRevokedAt()
+            tokenableType: isset($data['tokenable_type']) ? (string) $data['tokenable_type'] : $existing->getTokenableType(),
+            tokenableId: isset($data['tokenable_id']) ? (int) $data['tokenable_id'] : $existing->getTokenableId(),
+            name: isset($data['name']) ? (string) $data['name'] : $existing->getName(),
+            tokenHash: isset($data['token_hash']) ? (string) $data['token_hash'] : $existing->getTokenHash(),
+            abilities: isset($data['abilities']) ? (array) $data['abilities'] : $existing->getAbilities(),
+            lastUsedAt: $data['last_used_at'] ?? $existing->getLastUsedAt(),
+            expiresAt: $data['expires_at'] ?? $existing->getExpiresAt(),
+            revokedAt: $data['revoked_at'] ?? $existing->getRevokedAt()
         );
 
         return $this->service->update($entity);

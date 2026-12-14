@@ -27,33 +27,33 @@ class TempleTag extends BaseEntity
         int $id,
         string $name,
         string $slug,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->name = $name;
         $this->slug = $slug;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $name,
         ?string $slug,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
@@ -62,8 +62,8 @@ class TempleTag extends BaseEntity
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -71,7 +71,7 @@ class TempleTag extends BaseEntity
         int $id,
         ?string $name,
         ?string $slug,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
@@ -81,7 +81,7 @@ class TempleTag extends BaseEntity
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -96,13 +96,13 @@ class TempleTag extends BaseEntity
             id: (int) ($attributes['id'] ?? 0),
             name: (string) ($attributes['name'] ?? ''),
             slug: (string) ($attributes['slug'] ?? ''),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

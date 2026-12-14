@@ -39,27 +39,27 @@ class MonasticService extends BaseService
         return $this->transaction(function () use ($dto): MonasticEntity {
 
             $entity = MonasticEntity::create(
-                user_id: $dto->user_id,
-                dharma_name: $dto->dharma_name,
-                full_name: $dto->full_name,
-                han_nom_name: $dto->han_nom_name,
-                lineage_sect: $dto->lineage_sect,
-                teacher_name: $dto->teacher_name,
+                userId: $dto->userId,
+                dharmaName: $dto->dharmaName,
+                fullName: $dto->fullName,
+                hanNomName: $dto->hanNomName,
+                lineageSect: $dto->lineageSect,
+                teacherName: $dto->teacherName,
                 gender: $dto->gender,
-                role_at_temple: $dto->role_at_temple,
-                rank_title: $dto->rank_title,
+                roleAtTemple: $dto->roleAtTemple,
+                rankTitle: $dto->rankTitle,
                 avatar: $dto->avatar,
-                display_order: $dto->display_order,
-                is_current: $dto->is_current,
-                is_published: $dto->is_published,
-                is_deceased: $dto->is_deceased,
-                date_of_death: $dto->date_of_death,
-                ordination_date: $dto->ordination_date,
-                precept_date: $dto->precept_date,
-                education_level: $dto->education_level,
+                displayOrder: $dto->displayOrder,
+                isCurrent: $dto->isCurrent,
+                isPublished: $dto->isPublished,
+                isDeceased: $dto->isDeceased,
+                dateOfDeath: $dto->dateOfDeath,
+                ordinationDate: $dto->ordinationDate,
+                preceptDate: $dto->preceptDate,
+                educationLevel: $dto->educationLevel,
                 biography: $dto->biography,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
                 version: 1
             );
 
@@ -86,30 +86,30 @@ class MonasticService extends BaseService
             }
 
             $oldAvatarPath = $existing->getAvatar();
-            $avatarPath = $dto->avatar ?? ($dto->remove_avatar ? null : $oldAvatarPath);
+            $avatarPath = $dto->avatar ?? ($dto->removeAvatar ? null : $oldAvatarPath);
 
             $entity = MonasticEntity::update(
                 id: $existing->getId(),
-                user_id: $dto->user_id,
-                dharma_name: $dto->dharma_name,
-                full_name: $dto->full_name,
-                han_nom_name: $dto->han_nom_name,
-                lineage_sect: $dto->lineage_sect,
-                teacher_name: $dto->teacher_name,
+                userId: $dto->userId,
+                dharmaName: $dto->dharmaName,
+                fullName: $dto->fullName,
+                hanNomName: $dto->hanNomName,
+                lineageSect: $dto->lineageSect,
+                teacherName: $dto->teacherName,
                 gender: $dto->gender,
-                role_at_temple: $dto->role_at_temple,
-                rank_title: $dto->rank_title,
+                roleAtTemple: $dto->roleAtTemple,
+                rankTitle: $dto->rankTitle,
                 avatar: $avatarPath,
-                display_order: $dto->display_order,
-                is_current: $dto->is_current,
-                is_published: $dto->is_published,
-                is_deceased: $dto->is_deceased,
-                date_of_death: $dto->date_of_death,
-                ordination_date: $dto->ordination_date,
-                precept_date: $dto->precept_date,
-                education_level: $dto->education_level,
+                displayOrder: $dto->displayOrder,
+                isCurrent: $dto->isCurrent,
+                isPublished: $dto->isPublished,
+                isDeceased: $dto->isDeceased,
+                dateOfDeath: $dto->dateOfDeath,
+                ordinationDate: $dto->ordinationDate,
+                preceptDate: $dto->preceptDate,
+                educationLevel: $dto->educationLevel,
                 biography: $dto->biography,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version ?? $existing->getVersion()
             );
 
@@ -152,25 +152,25 @@ class MonasticService extends BaseService
 
     private function hasChanges(MonasticEntity $entity, MonasticDTO $dto): bool
     {
-        return $entity->getUserId() !== $dto->user_id
-            || trim($entity->getDharmaName()) !== trim($dto->dharma_name)
-            || trim((string) $entity->getFullName()) !== trim((string) $dto->full_name)
-            || trim((string) $entity->getHanNomName()) !== trim((string) $dto->han_nom_name)
-            || trim((string) $entity->getLineageSect()) !== trim((string) $dto->lineage_sect)
-            || trim((string) $entity->getTeacherName()) !== trim((string) $dto->teacher_name)
+        return $entity->getUserId() !== $dto->userId
+            || trim($entity->getDharmaName()) !== trim($dto->dharmaName)
+            || trim((string) $entity->getFullName()) !== trim((string) $dto->fullName)
+            || trim((string) $entity->getHanNomName()) !== trim((string) $dto->hanNomName)
+            || trim((string) $entity->getLineageSect()) !== trim((string) $dto->lineageSect)
+            || trim((string) $entity->getTeacherName()) !== trim((string) $dto->teacherName)
             || $entity->getGender() !== $dto->gender
-            || trim((string) $entity->getRoleAtTemple()) !== trim((string) $dto->role_at_temple)
-            || trim((string) $entity->getRankTitle()) !== trim((string) $dto->rank_title)
+            || trim((string) $entity->getRoleAtTemple()) !== trim((string) $dto->roleAtTemple)
+            || trim((string) $entity->getRankTitle()) !== trim((string) $dto->rankTitle)
             || ($dto->avatar !== null && $entity->getAvatar() !== $dto->avatar)
-            || ($dto->remove_avatar && $dto->avatar === null && ! empty($entity->getAvatar()))
-            || $entity->getDisplayOrder() !== $dto->display_order
-            || $entity->getIsCurrent() !== $dto->is_current
-            || $entity->getIsPublished() !== $dto->is_published
-            || ($entity->getIsDeceased() ?? false) !== $dto->is_deceased
-            || $entity->getDateOfDeath() !== $dto->date_of_death
-            || ($entity->getOrdinationDate()?->toDateString() !== $dto->ordination_date?->toDateString())
-            || ($entity->getPreceptDate()?->toDateString() !== $dto->precept_date?->toDateString())
-            || trim((string) $entity->getEducationLevel()) !== trim((string) $dto->education_level)
+            || ($dto->removeAvatar && $dto->avatar === null && ! empty($entity->getAvatar()))
+            || $entity->getDisplayOrder() !== $dto->displayOrder
+            || $entity->getIsCurrent() !== $dto->isCurrent
+            || $entity->getIsPublished() !== $dto->isPublished
+            || ($entity->getIsDeceased() ?? false) !== $dto->isDeceased
+            || $entity->getDateOfDeath() !== $dto->dateOfDeath
+            || ($entity->getOrdinationDate()?->toDateString() !== $dto->ordinationDate?->toDateString())
+            || ($entity->getPreceptDate()?->toDateString() !== $dto->preceptDate?->toDateString())
+            || trim((string) $entity->getEducationLevel()) !== trim((string) $dto->educationLevel)
             || trim((string) $entity->getBiography()) !== trim((string) $dto->biography);
     }
 }

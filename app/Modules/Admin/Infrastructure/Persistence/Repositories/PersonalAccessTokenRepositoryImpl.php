@@ -94,16 +94,16 @@ class PersonalAccessTokenRepositoryImpl extends BaseRepository implements Person
     {
         return new PersonalAccessTokenEntity(
             id: $model->id,
-            tokenable_type: $model->tokenable_type,
-            tokenable_id: $model->tokenable_id,
+            tokenableType: $model->tokenable_type,
+            tokenableId: $model->tokenable_id,
             name: $model->name,
-            token_hash: $model->token_hash,
+            tokenHash: $model->token_hash,
             abilities: $model->abilities,
-            last_used_at: $this->parseCarbon($model->last_used_at),
-            expires_at: $this->parseCarbon($model->expires_at),
-            revoked_at: $this->parseCarbon($model->revoked_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at)
+            lastUsedAt: $this->parseCarbon($model->last_used_at),
+            expiresAt: $this->parseCarbon($model->expires_at),
+            revokedAt: $this->parseCarbon($model->revoked_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at)
         );
     }
 }

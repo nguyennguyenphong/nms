@@ -49,46 +49,46 @@ class ExportTemplate extends BaseEntity
         string $slug,
         string $type,
         ?string $description,
-        string $html_content,
-        ?string $css_content,
+        string $htmlContent,
+        ?string $cssContent,
         array $variables,
         string $orientation,
-        string $paper_size,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?int $model_id = null,
-        ?string $model_name = null,
-        ?string $model_display_name = null
+        string $paperSize,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
+        ?int $modelId = null,
+        ?string $modelName = null,
+        ?string $modelDisplayName = null
     ) {
         $this->id = $id;
-        $this->modelId = $model_id;
+        $this->modelId = $modelId;
         $this->name = $name;
         $this->slug = $slug;
         $this->type = $type;
         $this->description = $description;
-        $this->htmlContent = $html_content;
-        $this->cssContent = $css_content;
+        $this->htmlContent = $htmlContent;
+        $this->cssContent = $cssContent;
         $this->variables = $variables;
         $this->orientation = $orientation;
-        $this->paperSize = $paper_size;
-        $this->isActive = $is_active;
+        $this->paperSize = $paperSize;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
-        $this->modelName = $model_name;
-        $this->modelDisplayName = $model_display_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
+        $this->modelName = $modelName;
+        $this->modelDisplayName = $modelDisplayName;
     }
 
     private static function validateBusinessLogic(string $name, ?string $slug): void
@@ -103,15 +103,15 @@ class ExportTemplate extends BaseEntity
         ?string $slug,
         string $type,
         ?string $description,
-        string $html_content,
-        ?string $css_content,
+        string $htmlContent,
+        ?string $cssContent,
         array $variables,
         string $orientation,
-        string $paper_size,
-        bool $is_active,
-        ?int $created_by,
-        ?int $updated_by,
-        ?int $model_id = null
+        string $paperSize,
+        bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?int $modelId = null
     ): self {
         self::validateBusinessLogic($name, $slug);
 
@@ -121,18 +121,18 @@ class ExportTemplate extends BaseEntity
             slug: (string) $slug,
             type: $type,
             description: $description,
-            html_content: $html_content,
-            css_content: $css_content,
+            htmlContent: $htmlContent,
+            cssContent: $cssContent,
             variables: $variables,
             orientation: $orientation,
-            paper_size: $paper_size,
-            is_active: $is_active,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
-            model_id: $model_id
+            paperSize: $paperSize,
+            isActive: $isActive,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            modelId: $modelId
         );
     }
 
@@ -142,14 +142,14 @@ class ExportTemplate extends BaseEntity
         ?string $slug,
         string $type,
         ?string $description,
-        string $html_content,
-        ?string $css_content,
+        string $htmlContent,
+        ?string $cssContent,
         array $variables,
         string $orientation,
-        string $paper_size,
-        bool $is_active,
-        ?int $updated_by,
-        ?int $model_id = null
+        string $paperSize,
+        bool $isActive,
+        ?int $updatedBy,
+        ?int $modelId = null
     ): self {
         self::validateBusinessLogic($name, $slug);
 
@@ -159,18 +159,18 @@ class ExportTemplate extends BaseEntity
             slug: (string) $slug,
             type: $type,
             description: $description,
-            html_content: $html_content,
-            css_content: $css_content,
+            htmlContent: $htmlContent,
+            cssContent: $cssContent,
             variables: $variables,
             orientation: $orientation,
-            paper_size: $paper_size,
-            is_active: $is_active,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
-            model_id: $model_id
+            paperSize: $paperSize,
+            isActive: $isActive,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy,
+            modelId: $modelId
         );
     }
 
@@ -187,22 +187,22 @@ class ExportTemplate extends BaseEntity
             slug: (string) ($attributes['slug'] ?? ''),
             type: (string) ($attributes['type'] ?? ''),
             description: self::normalizeNullableString($attributes['description'] ?? null),
-            html_content: (string) ($attributes['html_content'] ?? ''),
-            css_content: isset($attributes['css_content']) ? (string) $attributes['css_content'] : null,
+            htmlContent: (string) ($attributes['html_content'] ?? ''),
+            cssContent: isset($attributes['css_content']) ? (string) $attributes['css_content'] : null,
             variables: isset($attributes['variables']) && is_array($attributes['variables']) ? $attributes['variables'] : [],
             orientation: (string) ($attributes['orientation'] ?? 'portrait'),
-            paper_size: (string) ($attributes['paper_size'] ?? 'A4'),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
-            model_id: self::parseNullableInt($attributes['model_id'] ?? null),
-            model_name: self::normalizeNullableString($attributes['model_name'] ?? null),
-            model_display_name: self::normalizeNullableString($attributes['model_display_name'] ?? null),
+            paperSize: (string) ($attributes['paper_size'] ?? 'A4'),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            modelId: self::parseNullableInt($attributes['model_id'] ?? null),
+            modelName: self::normalizeNullableString($attributes['model_name'] ?? null),
+            modelDisplayName: self::normalizeNullableString($attributes['model_display_name'] ?? null),
         );
     }
 

@@ -1,20 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\UserSession;
 
 use App\Modules\Admin\Application\Services\UserSession\UserSessionService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 use Carbon\Carbon;
 
-class UpdateUserSessionUseCase
+class UpdateUserSessionUseCase extends BaseUseCase
 {
-    protected UserSessionService $service;
+    public function __construct(
+        protected UserSessionService $service,
+    ) {}
 
-    public function __construct(UserSessionService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(string $id, array $data): UserSessionEntity
     {
         $existing = $this->service->findById($id);
@@ -27,14 +30,14 @@ class UpdateUserSessionUseCase
 
         $entity = UserSessionEntity::update(
             id: $existing->getId(),
-            user_id: isset($data['user_id']) ? $data['user_id'] : $existing->getUserId(),
-            ip_address: isset($data['ip_address']) ? $data['ip_address'] : $existing->getIpAddress(),
-            user_agent: isset($data['user_agent']) ? $data['user_agent'] : $existing->getUserAgent(),
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : $existing->getUserId(),
+            ipAddress: isset($data['ip_address']) ? (string) $data['ip_address'] : $existing->getIpAddress(),
+            userAgent: isset($data['user_agent']) ? (string) $data['user_agent'] : $existing->getUserAgent(),
             payload: isset($data['payload']) ? (string) $data['payload'] : $existing->getPayload(),
-            last_activity: $lastActivity,
-            device: isset($data['device']) ? $data['device'] : $existing->getDevice(),
-            expires_at: ! empty($data['expires_at']) ? Carbon::parse($data['expires_at']) : $existing->getExpiresAt(),
-            revoked_at: ! empty($data['revoked_at']) ? Carbon::parse($data['revoked_at']) : $existing->getRevokedAt()
+            lastActivity: $lastActivity,
+            device: isset($data['device']) ? (string) $data['device'] : $existing->getDevice(),
+            expiresAt: ! empty($data['expires_at']) ? Carbon::parse($data['expires_at']) : $existing->getExpiresAt(),
+            revokedAt: ! empty($data['revoked_at']) ? Carbon::parse($data['revoked_at']) : $existing->getRevokedAt()
         );
 
         return $this->service->update($entity);

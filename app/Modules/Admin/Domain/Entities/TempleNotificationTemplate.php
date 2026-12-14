@@ -53,19 +53,19 @@ class TempleNotificationTemplate extends BaseEntity
         ?string $description,
         string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
         ?string $slug = null
     ) {
         $this->id = $id;
@@ -73,21 +73,21 @@ class TempleNotificationTemplate extends BaseEntity
         $this->description = $description;
         $this->channel = $channel;
         $this->subject = $subject;
-        $this->emailContent = $email_content;
-        $this->smsContent = $sms_content;
-        $this->pushContent = $push_content;
-        $this->inAppContent = $in_app_content;
+        $this->emailContent = $emailContent;
+        $this->smsContent = $smsContent;
+        $this->pushContent = $pushContent;
+        $this->inAppContent = $inAppContent;
         $this->variables = $variables;
-        $this->isActive = $is_active;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
         $this->slug = $slug;
     }
 
@@ -99,14 +99,14 @@ class TempleNotificationTemplate extends BaseEntity
         ?string $description,
         ?string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy,
         ?string $slug = null
     ): self {
         return new self(
@@ -115,17 +115,17 @@ class TempleNotificationTemplate extends BaseEntity
             $description,
             (string) ($channel ?? ''),
             $subject,
-            $email_content,
-            $sms_content,
-            $push_content,
-            $in_app_content,
+            $emailContent,
+            $smsContent,
+            $pushContent,
+            $inAppContent,
             $variables,
-            (bool) ($is_active ?? true),
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by,
+            $createdBy,
+            $updatedBy,
             slug: $slug
         );
     }
@@ -139,13 +139,13 @@ class TempleNotificationTemplate extends BaseEntity
         ?string $description,
         ?string $channel,
         ?string $subject,
-        ?string $email_content,
-        ?string $sms_content,
-        ?string $push_content,
-        ?string $in_app_content,
+        ?string $emailContent,
+        ?string $smsContent,
+        ?string $pushContent,
+        ?string $inAppContent,
         ?array $variables,
-        ?bool $is_active,
-        ?int $updated_by,
+        ?bool $isActive,
+        ?int $updatedBy,
         ?string $slug = null
     ): self {
         return new self(
@@ -154,17 +154,17 @@ class TempleNotificationTemplate extends BaseEntity
             $description,
             (string) ($channel ?? ''),
             $subject,
-            $email_content,
-            $sms_content,
-            $push_content,
-            $in_app_content,
+            $emailContent,
+            $smsContent,
+            $pushContent,
+            $inAppContent,
             $variables,
-            (bool) ($is_active ?? true),
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by,
+            $updatedBy,
             slug: $slug
         );
     }
@@ -182,19 +182,19 @@ class TempleNotificationTemplate extends BaseEntity
             description: self::normalizeNullableString($attributes['description'] ?? null),
             channel: (string) ($attributes['channel'] ?? ''),
             subject: self::normalizeNullableString($attributes['subject'] ?? null),
-            email_content: isset($attributes['email_content']) ? (string) $attributes['email_content'] : null,
-            sms_content: isset($attributes['sms_content']) ? (string) $attributes['sms_content'] : null,
-            push_content: isset($attributes['push_content']) ? (string) $attributes['push_content'] : null,
-            in_app_content: isset($attributes['in_app_content']) ? (string) $attributes['in_app_content'] : null,
+            emailContent: isset($attributes['email_content']) ? (string) $attributes['email_content'] : null,
+            smsContent: isset($attributes['sms_content']) ? (string) $attributes['sms_content'] : null,
+            pushContent: isset($attributes['push_content']) ? (string) $attributes['push_content'] : null,
+            inAppContent: isset($attributes['in_app_content']) ? (string) $attributes['in_app_content'] : null,
             variables: is_array($attributes['variables'] ?? null) ? $attributes['variables'] : null,
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
             slug: self::normalizeNullableString($attributes['slug'] ?? null),
         );
     }

@@ -38,12 +38,12 @@ class PermissionService extends BaseService
 
         $updatedEntity = PermissionEntity::update(
             id: $id,
-            permission_name: $data['permission_name'] ?? $permission->getPermissionName(),
+            permissionName: $data['permission_name'] ?? $permission->getPermissionName(),
             description: $data['description'] ?? $permission->getDescription(),
             resource: $data['resource'] ?? $permission->getResource(),
             action: $data['action'] ?? $permission->getAction(),
-            is_active: $data['is_active'] ?? $permission->getIsActive(),
-            updated_by: $data['updated_by'] ?? null
+            isActive: $data['is_active'] ?? $permission->getIsActive(),
+            updatedBy: $data['updated_by'] ?? null
         );
 
         return $this->permissionRepositoryInterface->update($updatedEntity);

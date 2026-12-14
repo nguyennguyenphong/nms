@@ -71,36 +71,36 @@ class DonationService extends BaseService
         return $this->transaction(function () use ($dto): DonationEntity {
             $id = ! empty($dto->id) ? $dto->id : '';
 
-            $confirmedAt = $dto->confirmed_at;
-            $confirmedBy = $dto->confirmed_by;
+            $confirmedAt = $dto->confirmedAt;
+            $confirmedBy = $dto->confirmedBy;
 
             // Auto-timestamp and stamp approver when recorded directly as confirmed
             if ($dto->status === DonationStatus::CONFIRMED->value) {
                 $confirmedAt = $confirmedAt ?? now();
-                $confirmedBy = $confirmedBy ?? $dto->created_by;
+                $confirmedBy = $confirmedBy ?? $dto->createdBy;
             }
 
             $entity = DonationEntity::create(
-                fund_id: $dto->fund_id,
-                buddhist_id: $dto->buddhist_id,
-                donor_name: $dto->donor_name,
-                donor_phone: $dto->donor_phone,
-                donor_email: $dto->donor_email,
-                is_anonymous: $dto->is_anonymous,
+                fundId: $dto->fundId,
+                buddhistId: $dto->buddhistId,
+                donorName: $dto->donorName,
+                donorPhone: $dto->donorPhone,
+                donorEmail: $dto->donorEmail,
+                isAnonymous: $dto->isAnonymous,
                 amount: $dto->amount,
                 currency: $dto->currency,
-                payment_method: $dto->payment_method,
-                payment_reference: $dto->payment_reference,
-                dedication_note: $dto->dedication_note,
-                related_event_id: $dto->related_event_id,
+                paymentMethod: $dto->paymentMethod,
+                paymentReference: $dto->paymentReference,
+                dedicationNote: $dto->dedicationNote,
+                relatedEventId: $dto->relatedEventId,
                 status: $dto->status,
-                confirmed_at: $confirmedAt,
-                confirmed_by: $confirmedBy,
-                receipt_issued: $dto->receipt_issued,
-                receipt_url: $dto->receipt_url,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                charity_activity_id: $dto->charity_activity_id
+                confirmedAt: $confirmedAt,
+                confirmedBy: $confirmedBy,
+                receiptIssued: $dto->receiptIssued,
+                receiptUrl: $dto->receiptUrl,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
+                charityActivityId: $dto->charityActivityId
             );
 
             $created = $this->repository->create($entity);
@@ -144,13 +144,13 @@ class DonationService extends BaseService
                 return new UpdateResult($existing, false);
             }
 
-            $confirmedAt = $dto->confirmed_at;
-            $confirmedBy = $dto->confirmed_by;
+            $confirmedAt = $dto->confirmedAt;
+            $confirmedBy = $dto->confirmedBy;
 
             // If transitioning to confirmed, set confirmation metadata
             if ($dto->status === DonationStatus::CONFIRMED->value && $existing->getStatus() !== DonationStatus::CONFIRMED->value) {
                 $confirmedAt = $confirmedAt ?? now();
-                $confirmedBy = $confirmedBy ?? $dto->updated_by;
+                $confirmedBy = $confirmedBy ?? $dto->updatedBy;
             } elseif ($dto->status !== DonationStatus::CONFIRMED->value) {
                 // If moving away from confirmed, clear confirmation timestamps
                 $confirmedAt = null;
@@ -159,26 +159,26 @@ class DonationService extends BaseService
 
             $entity = DonationEntity::update(
                 id: $existing->getId(),
-                fund_id: $dto->fund_id,
-                buddhist_id: $dto->buddhist_id,
-                donor_name: $dto->donor_name,
-                donor_phone: $dto->donor_phone,
-                donor_email: $dto->donor_email,
-                is_anonymous: $dto->is_anonymous,
+                fundId: $dto->fundId,
+                buddhistId: $dto->buddhistId,
+                donorName: $dto->donorName,
+                donorPhone: $dto->donorPhone,
+                donorEmail: $dto->donorEmail,
+                isAnonymous: $dto->isAnonymous,
                 amount: $dto->amount,
                 currency: $dto->currency,
-                payment_method: $dto->payment_method,
-                payment_reference: $dto->payment_reference,
-                dedication_note: $dto->dedication_note,
-                related_event_id: $dto->related_event_id,
+                paymentMethod: $dto->paymentMethod,
+                paymentReference: $dto->paymentReference,
+                dedicationNote: $dto->dedicationNote,
+                relatedEventId: $dto->relatedEventId,
                 status: $dto->status,
-                confirmed_at: $confirmedAt,
-                confirmed_by: $confirmedBy,
-                receipt_issued: $dto->receipt_issued,
-                receipt_url: $dto->receipt_url,
+                confirmedAt: $confirmedAt,
+                confirmedBy: $confirmedBy,
+                receiptIssued: $dto->receiptIssued,
+                receiptUrl: $dto->receiptUrl,
                 version: $dto->version,
-                updated_by: $dto->updated_by,
-                charity_activity_id: $dto->charity_activity_id
+                updatedBy: $dto->updatedBy,
+                charityActivityId: $dto->charityActivityId
             );
 
             $updated = $this->repository->update($entity);

@@ -7,9 +7,9 @@ namespace App\Modules\Admin\Application\UseCases\TempleEventCategory;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEventCategory\TempleEventCategoryDTO;
 use App\Modules\Admin\Application\Services\TempleEventCategory\TempleEventCategoryService;
-use Illuminate\Support\Facades\Auth;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class UpdateTempleEventCategoryUseCase
+class UpdateTempleEventCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         private readonly TempleEventCategoryService $service
@@ -20,11 +20,10 @@ class UpdateTempleEventCategoryUseCase
      */
     public function execute(int $id, array $data): UpdateResult
     {
-        $authId = Auth::id();
         $dto = TempleEventCategoryDTO::forUpdate(
             id: $id,
             data: $data,
-            userId: $authId !== null ? (int) $authId : null,
+            userId: $this->resolveAuthId(),
         );
 
         return $this->service->update($dto);

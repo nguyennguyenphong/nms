@@ -1,20 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Faq;
 
 use App\Modules\Admin\Application\Services\Faq\FaqService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Faq;
 
-class GetAllFaqUseCase
+class GetAllFaqUseCase extends BaseUseCase
 {
-    protected FaqService $service;
+    public function __construct(protected FaqService $service) {}
 
-    public function __construct(FaqService $service)
-    {
-        $this->service = $service;
-    }
-
-    /** @return Faq[] */
+    /**
+     * @return array<int, Faq>
+     */
     public function execute(): array
     {
         return $this->service->getAll();

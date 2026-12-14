@@ -46,77 +46,77 @@ class TempleRule extends BaseEntity
         string $motto,
         ?string $description,
         string $preamble,
-        string $general_regulations,
-        ?string $retreatant_rules,
-        string $schedule_content,
-        ?string $prohibited_items,
+        string $generalRegulations,
+        ?string $retreatantRules,
+        string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        bool $is_active,
-        int $display_order,
+        bool $isActive,
+        int $displayOrder,
         int $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->motto = $motto;
         $this->description = $description;
         $this->preamble = $preamble;
-        $this->generalRegulations = $general_regulations;
-        $this->retreatantRules = $retreatant_rules;
-        $this->scheduleContent = $schedule_content;
-        $this->prohibitedItems = $prohibited_items;
+        $this->generalRegulations = $generalRegulations;
+        $this->retreatantRules = $retreatantRules;
+        $this->scheduleContent = $scheduleContent;
+        $this->prohibitedItems = $prohibitedItems;
         $this->note = $note;
-        $this->isActive = $is_active;
-        $this->displayOrder = $display_order;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $motto,
         ?string $description,
         ?string $preamble,
-        ?string $general_regulations,
-        ?string $retreatant_rules,
-        ?string $schedule_content,
-        ?string $prohibited_items,
+        ?string $generalRegulations,
+        ?string $retreatantRules,
+        ?string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             id: 0,
             motto: (string) ($motto ?? ''),
             description: $description,
             preamble: (string) ($preamble ?? ''),
-            general_regulations: (string) ($general_regulations ?? ''),
-            retreatant_rules: $retreatant_rules,
-            schedule_content: (string) ($schedule_content ?? ''),
-            prohibited_items: $prohibited_items,
+            generalRegulations: (string) ($generalRegulations ?? ''),
+            retreatantRules: $retreatantRules,
+            scheduleContent: (string) ($scheduleContent ?? ''),
+            prohibitedItems: $prohibitedItems,
             note: $note,
-            is_active: (bool) ($is_active ?? true),
-            display_order: (int) ($display_order ?? 1),
+            isActive: (bool) ($isActive ?? true),
+            displayOrder: (int) ($displayOrder ?? 1),
             version: 1,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy
         );
     }
 
@@ -125,34 +125,34 @@ class TempleRule extends BaseEntity
         ?string $motto,
         ?string $description,
         ?string $preamble,
-        ?string $general_regulations,
-        ?string $retreatant_rules,
-        ?string $schedule_content,
-        ?string $prohibited_items,
+        ?string $generalRegulations,
+        ?string $retreatantRules,
+        ?string $scheduleContent,
+        ?string $prohibitedItems,
         ?string $note,
-        ?bool $is_active,
-        ?int $display_order,
+        ?bool $isActive,
+        ?int $displayOrder,
         ?int $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             id: $id,
             motto: (string) ($motto ?? ''),
             description: $description,
             preamble: (string) ($preamble ?? ''),
-            general_regulations: (string) ($general_regulations ?? ''),
-            retreatant_rules: $retreatant_rules,
-            schedule_content: (string) ($schedule_content ?? ''),
-            prohibited_items: $prohibited_items,
+            generalRegulations: (string) ($generalRegulations ?? ''),
+            retreatantRules: $retreatantRules,
+            scheduleContent: (string) ($scheduleContent ?? ''),
+            prohibitedItems: $prohibitedItems,
             note: $note,
-            is_active: (bool) ($is_active ?? true),
-            display_order: (int) ($display_order ?? 1),
+            isActive: (bool) ($isActive ?? true),
+            displayOrder: (int) ($displayOrder ?? 1),
             version: (int) ($version ?? 1),
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy
         );
     }
 
@@ -168,21 +168,21 @@ class TempleRule extends BaseEntity
             motto: (string) ($attributes['motto'] ?? ''),
             description: self::normalizeNullableString($attributes['description'] ?? null),
             preamble: (string) ($attributes['preamble'] ?? ''),
-            general_regulations: (string) ($attributes['general_regulations'] ?? ''),
-            retreatant_rules: isset($attributes['retreatant_rules']) ? (string) $attributes['retreatant_rules'] : null,
-            schedule_content: (string) ($attributes['schedule_content'] ?? ''),
-            prohibited_items: isset($attributes['prohibited_items']) ? (string) $attributes['prohibited_items'] : null,
+            generalRegulations: (string) ($attributes['general_regulations'] ?? ''),
+            retreatantRules: isset($attributes['retreatant_rules']) ? (string) $attributes['retreatant_rules'] : null,
+            scheduleContent: (string) ($attributes['schedule_content'] ?? ''),
+            prohibitedItems: isset($attributes['prohibited_items']) ? (string) $attributes['prohibited_items'] : null,
             note: self::normalizeNullableString($attributes['note'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            display_order: (int) ($attributes['display_order'] ?? 1),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 1),
             version: (int) ($attributes['version'] ?? 1),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

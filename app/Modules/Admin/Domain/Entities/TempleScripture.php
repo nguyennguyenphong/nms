@@ -60,62 +60,62 @@ class TempleScripture extends BaseEntity
 
     public function __construct(
         int $id,
-        int $category_id,
+        int $categoryId,
         string $title,
         string $slug,
         ?string $author,
         ?string $translator,
         string $summary,
         ?string $content,
-        ?string $pdf_url,
-        ?int $pdf_file_size,
-        ?int $pdf_page_count,
-        ?string $epub_url,
-        ?string $cover_image,
-        int $download_count,
-        int $view_count,
-        bool $is_featured,
-        bool $is_public,
-        bool $is_downloaded,
+        ?string $pdfUrl,
+        ?int $pdfFileSize,
+        ?int $pdfPageCount,
+        ?string $epubUrl,
+        ?string $coverImage,
+        int $downloadCount,
+        int $viewCount,
+        bool $isFeatured,
+        bool $isPublic,
+        bool $isDownloaded,
         int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        ?string $category_name = null,
+        ?Carbon $deletedAt = null,
+        ?Carbon $createdAt = null,
+        ?Carbon $updatedAt = null,
+        ?int $createdBy = null,
+        ?int $updatedBy = null,
+        ?string $createdName = null,
+        ?string $updatedName = null,
+        ?string $categoryName = null,
     ) {
         $this->id = $id;
-        $this->categoryId = $category_id;
+        $this->categoryId = $categoryId;
         $this->title = $title;
         $this->slug = $slug;
         $this->author = $author;
         $this->translator = $translator;
         $this->summary = $summary;
         $this->content = $content;
-        $this->pdfUrl = $pdf_url;
-        $this->pdfFileSize = $pdf_file_size;
-        $this->pdfPageCount = $pdf_page_count;
-        $this->epubUrl = $epub_url;
-        $this->coverImage = $cover_image;
-        $this->downloadCount = $download_count;
-        $this->viewCount = $view_count;
-        $this->isFeatured = $is_featured;
-        $this->isPublic = $is_public;
-        $this->isDownloaded = $is_downloaded;
+        $this->pdfUrl = $pdfUrl;
+        $this->pdfFileSize = $pdfFileSize;
+        $this->pdfPageCount = $pdfPageCount;
+        $this->epubUrl = $epubUrl;
+        $this->coverImage = $coverImage;
+        $this->downloadCount = $downloadCount;
+        $this->viewCount = $viewCount;
+        $this->isFeatured = $isFeatured;
+        $this->isPublic = $isPublic;
+        $this->isDownloaded = $isDownloaded;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
-        $this->categoryName = $category_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
+        $this->categoryName = $categoryName;
     }
 
     private static function validateBusinessLogic(string $title, string $summary): void
@@ -130,109 +130,109 @@ class TempleScripture extends BaseEntity
     }
 
     public static function create(
-        int $category_id,
+        int $categoryId,
         string $title,
         ?string $slug,
         ?string $author,
         ?string $translator,
         string $summary,
         ?string $content,
-        ?string $pdf_url,
-        ?int $pdf_file_size,
-        ?int $pdf_page_count,
-        ?string $epub_url,
-        ?string $cover_image,
-        bool $is_featured,
-        bool $is_public,
-        bool $is_downloaded,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $category_name = null
+        ?string $pdfUrl,
+        ?int $pdfFileSize,
+        ?int $pdfPageCount,
+        ?string $epubUrl,
+        ?string $coverImage,
+        bool $isFeatured,
+        bool $isPublic,
+        bool $isDownloaded,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $categoryName = null
     ): self {
         self::validateBusinessLogic($title, $summary);
 
         return new self(
             id: 0,
-            category_id: $category_id,
+            categoryId: $categoryId,
             title: $title,
             slug: (string) $slug,
             author: $author,
             translator: $translator,
             summary: $summary,
             content: $content,
-            pdf_url: $pdf_url,
-            pdf_file_size: $pdf_file_size,
-            pdf_page_count: $pdf_page_count,
-            epub_url: $epub_url,
-            cover_image: $cover_image,
-            download_count: 0,
-            view_count: 0,
-            is_featured: $is_featured,
-            is_public: $is_public,
-            is_downloaded: $is_downloaded,
+            pdfUrl: $pdfUrl,
+            pdfFileSize: $pdfFileSize,
+            pdfPageCount: $pdfPageCount,
+            epubUrl: $epubUrl,
+            coverImage: $coverImage,
+            downloadCount: 0,
+            viewCount: 0,
+            isFeatured: $isFeatured,
+            isPublic: $isPublic,
+            isDownloaded: $isDownloaded,
             version: 1,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
-            category_name: $category_name,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            createdName: null,
+            updatedName: null,
+            categoryName: $categoryName,
         );
     }
 
     public static function update(
         int $id,
-        int $category_id,
+        int $categoryId,
         string $title,
         ?string $slug,
         ?string $author,
         ?string $translator,
         string $summary,
         ?string $content,
-        ?string $pdf_url,
-        ?int $pdf_file_size,
-        ?int $pdf_page_count,
-        ?string $epub_url,
-        ?string $cover_image,
-        bool $is_featured,
-        bool $is_public,
-        bool $is_downloaded,
+        ?string $pdfUrl,
+        ?int $pdfFileSize,
+        ?int $pdfPageCount,
+        ?string $epubUrl,
+        ?string $coverImage,
+        bool $isFeatured,
+        bool $isPublic,
+        bool $isDownloaded,
         int $version,
-        ?int $updated_by,
-        ?string $category_name = null
+        ?int $updatedBy,
+        ?string $categoryName = null
     ): self {
         self::validateBusinessLogic($title, $summary);
 
         return new self(
             id: $id,
-            category_id: $category_id,
+            categoryId: $categoryId,
             title: $title,
             slug: (string) $slug,
             author: $author,
             translator: $translator,
             summary: $summary,
             content: $content,
-            pdf_url: $pdf_url,
-            pdf_file_size: $pdf_file_size,
-            pdf_page_count: $pdf_page_count,
-            epub_url: $epub_url,
-            cover_image: $cover_image,
-            download_count: 0,
-            view_count: 0,
-            is_featured: $is_featured,
-            is_public: $is_public,
-            is_downloaded: $is_downloaded,
+            pdfUrl: $pdfUrl,
+            pdfFileSize: $pdfFileSize,
+            pdfPageCount: $pdfPageCount,
+            epubUrl: $epubUrl,
+            coverImage: $coverImage,
+            downloadCount: 0,
+            viewCount: 0,
+            isFeatured: $isFeatured,
+            isPublic: $isPublic,
+            isDownloaded: $isDownloaded,
             version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
-            category_name: $category_name,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy,
+            createdName: null,
+            updatedName: null,
+            categoryName: $categoryName,
         );
     }
 
@@ -245,32 +245,32 @@ class TempleScripture extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            category_id: (int) ($attributes['category_id'] ?? 0),
+            categoryId: (int) ($attributes['category_id'] ?? 0),
             title: (string) ($attributes['title'] ?? ''),
             slug: (string) ($attributes['slug'] ?? ''),
             author: self::normalizeNullableString($attributes['author'] ?? null),
             translator: self::normalizeNullableString($attributes['translator'] ?? null),
             summary: (string) ($attributes['summary'] ?? ''),
             content: isset($attributes['content']) ? (string) $attributes['content'] : null,
-            pdf_url: self::normalizeNullableString($attributes['pdf_url'] ?? null),
-            pdf_file_size: self::parseNullableInt($attributes['pdf_file_size'] ?? null),
-            pdf_page_count: self::parseNullableInt($attributes['pdf_page_count'] ?? null),
-            epub_url: self::normalizeNullableString($attributes['epub_url'] ?? null),
-            cover_image: self::normalizeNullableString($attributes['cover_image'] ?? null),
-            download_count: (int) ($attributes['download_count'] ?? 0),
-            view_count: (int) ($attributes['view_count'] ?? 0),
-            is_featured: (bool) ($attributes['is_featured'] ?? false),
-            is_public: (bool) ($attributes['is_public'] ?? true),
-            is_downloaded: (bool) ($attributes['is_downloaded'] ?? false),
+            pdfUrl: self::normalizeNullableString($attributes['pdf_url'] ?? null),
+            pdfFileSize: self::parseNullableInt($attributes['pdf_file_size'] ?? null),
+            pdfPageCount: self::parseNullableInt($attributes['pdf_page_count'] ?? null),
+            epubUrl: self::normalizeNullableString($attributes['epub_url'] ?? null),
+            coverImage: self::normalizeNullableString($attributes['cover_image'] ?? null),
+            downloadCount: (int) ($attributes['download_count'] ?? 0),
+            viewCount: (int) ($attributes['view_count'] ?? 0),
+            isFeatured: (bool) ($attributes['is_featured'] ?? false),
+            isPublic: (bool) ($attributes['is_public'] ?? true),
+            isDownloaded: (bool) ($attributes['is_downloaded'] ?? false),
             version: (int) ($attributes['version'] ?? 1),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
-            category_name: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
         );
     }
 

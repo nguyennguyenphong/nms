@@ -46,135 +46,135 @@ class EventRegistration extends BaseEntity
 
     public function __construct(
         int $id,
-        string $registrable_type,
-        int $registrable_id,
-        ?int $buddhist_id,
-        string $full_name,
+        string $registrableType,
+        int $registrableId,
+        ?int $buddhistId,
+        string $fullName,
         string $phone,
         ?string $email,
-        int $number_of_guests,
-        ?string $special_request,
+        int $numberOfGuests,
+        ?string $specialRequest,
         string $status,
-        ?int $approved_by,
-        ?Carbon $approved_at,
-        ?Carbon $checked_in_at,
-        bool $payment_required,
-        ?int $donation_id,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?int $approvedBy,
+        ?Carbon $approvedAt,
+        ?Carbon $checkedInAt,
+        bool $paymentRequired,
+        ?int $donationId,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->registrableType = $registrable_type;
-        $this->registrableId = $registrable_id;
-        $this->buddhistId = $buddhist_id;
-        $this->fullName = $full_name;
+        $this->registrableType = $registrableType;
+        $this->registrableId = $registrableId;
+        $this->buddhistId = $buddhistId;
+        $this->fullName = $fullName;
         $this->phone = $phone;
         $this->email = $email;
-        $this->numberOfGuests = $number_of_guests;
-        $this->specialRequest = $special_request;
+        $this->numberOfGuests = $numberOfGuests;
+        $this->specialRequest = $specialRequest;
         $this->status = $status;
-        $this->approvedBy = $approved_by;
-        $this->approvedAt = $approved_at;
-        $this->checkedInAt = $checked_in_at;
-        $this->paymentRequired = $payment_required;
-        $this->donationId = $donation_id;
+        $this->approvedBy = $approvedBy;
+        $this->approvedAt = $approvedAt;
+        $this->checkedInAt = $checkedInAt;
+        $this->paymentRequired = $paymentRequired;
+        $this->donationId = $donationId;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $registrable_type,
-        ?int $registrable_id,
-        ?int $buddhist_id,
-        ?string $full_name,
+        ?string $registrableType,
+        ?int $registrableId,
+        ?int $buddhistId,
+        ?string $fullName,
         ?string $phone,
         ?string $email,
-        ?int $number_of_guests,
-        ?string $special_request,
+        ?int $numberOfGuests,
+        ?string $specialRequest,
         ?string $status,
-        ?int $approved_by,
-        ?Carbon $approved_at,
-        ?Carbon $checked_in_at,
-        ?bool $payment_required,
-        ?int $donation_id,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $approvedBy,
+        ?Carbon $approvedAt,
+        ?Carbon $checkedInAt,
+        ?bool $paymentRequired,
+        ?int $donationId,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (string) $registrable_type,
-            (int) $registrable_id,
-            $buddhist_id,
-            (string) $full_name,
+            (string) $registrableType,
+            (int) $registrableId,
+            $buddhistId,
+            (string) $fullName,
             (string) $phone,
             $email,
-            (int) $number_of_guests,
-            $special_request,
+            (int) $numberOfGuests,
+            $specialRequest,
             (string) $status,
-            $approved_by,
-            $approved_at,
-            $checked_in_at,
-            (bool) $payment_required,
-            $donation_id,
+            $approvedBy,
+            $approvedAt,
+            $checkedInAt,
+            (bool) $paymentRequired,
+            $donationId,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $registrable_type,
-        ?int $registrable_id,
-        ?int $buddhist_id,
-        ?string $full_name,
+        ?string $registrableType,
+        ?int $registrableId,
+        ?int $buddhistId,
+        ?string $fullName,
         ?string $phone,
         ?string $email,
-        ?int $number_of_guests,
-        ?string $special_request,
+        ?int $numberOfGuests,
+        ?string $specialRequest,
         ?string $status,
-        ?int $approved_by,
-        ?Carbon $approved_at,
-        ?Carbon $checked_in_at,
-        ?bool $payment_required,
-        ?int $donation_id,
-        ?int $updated_by
+        ?int $approvedBy,
+        ?Carbon $approvedAt,
+        ?Carbon $checkedInAt,
+        ?bool $paymentRequired,
+        ?int $donationId,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (string) $registrable_type,
-            (int) $registrable_id,
-            $buddhist_id,
-            (string) $full_name,
+            (string) $registrableType,
+            (int) $registrableId,
+            $buddhistId,
+            (string) $fullName,
             (string) $phone,
             $email,
-            (int) $number_of_guests,
-            $special_request,
+            (int) $numberOfGuests,
+            $specialRequest,
             (string) $status,
-            $approved_by,
-            $approved_at,
-            $checked_in_at,
-            (bool) $payment_required,
-            $donation_id,
+            $approvedBy,
+            $approvedAt,
+            $checkedInAt,
+            (bool) $paymentRequired,
+            $donationId,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -187,27 +187,27 @@ class EventRegistration extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            registrable_type: (string) ($attributes['registrable_type'] ?? ''),
-            registrable_id: (int) ($attributes['registrable_id'] ?? 0),
-            buddhist_id: self::parseNullableInt($attributes['buddhist_id'] ?? null),
-            full_name: (string) ($attributes['full_name'] ?? ''),
+            registrableType: (string) ($attributes['registrable_type'] ?? ''),
+            registrableId: (int) ($attributes['registrable_id'] ?? 0),
+            buddhistId: self::parseNullableInt($attributes['buddhist_id'] ?? null),
+            fullName: (string) ($attributes['full_name'] ?? ''),
             phone: (string) ($attributes['phone'] ?? ''),
             email: self::normalizeNullableString($attributes['email'] ?? null),
-            number_of_guests: (int) ($attributes['number_of_guests'] ?? 1),
-            special_request: self::normalizeNullableString($attributes['special_request'] ?? null),
+            numberOfGuests: (int) ($attributes['number_of_guests'] ?? 1),
+            specialRequest: self::normalizeNullableString($attributes['special_request'] ?? null),
             status: (string) ($attributes['status'] ?? ''),
-            approved_by: self::parseNullableInt($attributes['approved_by'] ?? null),
-            approved_at: self::parseNullableCarbon($attributes['approved_at'] ?? null),
-            checked_in_at: self::parseNullableCarbon($attributes['checked_in_at'] ?? null),
-            payment_required: (bool) ($attributes['payment_required'] ?? false),
-            donation_id: self::parseNullableInt($attributes['donation_id'] ?? null),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            approvedBy: self::parseNullableInt($attributes['approved_by'] ?? null),
+            approvedAt: self::parseNullableCarbon($attributes['approved_at'] ?? null),
+            checkedInAt: self::parseNullableCarbon($attributes['checked_in_at'] ?? null),
+            paymentRequired: (bool) ($attributes['payment_required'] ?? false),
+            donationId: self::parseNullableInt($attributes['donation_id'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
         );
     }
 

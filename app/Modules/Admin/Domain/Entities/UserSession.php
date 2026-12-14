@@ -38,76 +38,76 @@ class UserSession
 
     public function __construct(
         string $id,
-        ?int $user_id,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?int $userId,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $payload,
-        int $last_activity,
+        int $lastActivity,
         string $device,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at,
-        ?Carbon $created_at
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->userId = $user_id;
-        $this->ipAddress = $ip_address;
-        $this->userAgent = $user_agent;
+        $this->userId = $userId;
+        $this->ipAddress = $ipAddress;
+        $this->userAgent = $userAgent;
         $this->payload = $payload;
-        $this->lastActivity = $last_activity;
+        $this->lastActivity = $lastActivity;
         $this->device = $device;
-        $this->expiresAt = $expires_at;
-        $this->revokedAt = $revoked_at;
+        $this->expiresAt = $expiresAt;
+        $this->revokedAt = $revokedAt;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
+            createdAt: $createdAt,
         );
     }
 
     public static function create(
         string $id,
-        ?int $user_id,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?int $userId,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $payload,
-        int $last_activity,
+        int $lastActivity,
         string $device,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             $id,
-            $user_id,
-            $ip_address,
-            $user_agent,
+            $userId,
+            $ipAddress,
+            $userAgent,
             $payload,
-            $last_activity,
+            $lastActivity,
             $device,
-            $expires_at,
-            $revoked_at,
+            $expiresAt,
+            $revokedAt,
             null
         );
     }
 
     public static function update(
         string $id,
-        ?int $user_id,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?int $userId,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $payload,
-        int $last_activity,
+        int $lastActivity,
         string $device,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             $id,
-            $user_id,
-            $ip_address,
-            $user_agent,
+            $userId,
+            $ipAddress,
+            $userAgent,
             $payload,
-            $last_activity,
+            $lastActivity,
             $device,
-            $expires_at,
-            $revoked_at,
+            $expiresAt,
+            $revokedAt,
             null
         );
     }
@@ -121,15 +121,15 @@ class UserSession
     {
         return new self(
             id: (string) ($attributes['id'] ?? ''),
-            user_id: isset($attributes['user_id']) ? (int) $attributes['user_id'] : null,
-            ip_address: isset($attributes['ip_address']) ? (string) $attributes['ip_address'] : null,
-            user_agent: isset($attributes['user_agent']) ? (string) $attributes['user_agent'] : null,
+            userId: isset($attributes['user_id']) ? (int) $attributes['user_id'] : null,
+            ipAddress: isset($attributes['ip_address']) ? (string) $attributes['ip_address'] : null,
+            userAgent: isset($attributes['user_agent']) ? (string) $attributes['user_agent'] : null,
             payload: (string) ($attributes['payload'] ?? ''),
-            last_activity: (int) ($attributes['last_activity'] ?? 0),
+            lastActivity: (int) ($attributes['last_activity'] ?? 0),
             device: (string) ($attributes['device'] ?? ''),
-            expires_at: self::parseCarbon($attributes['expires_at'] ?? null),
-            revoked_at: self::parseCarbon($attributes['revoked_at'] ?? null),
-            created_at: self::parseCarbon($attributes['created_at'] ?? null),
+            expiresAt: self::parseCarbon($attributes['expires_at'] ?? null),
+            revokedAt: self::parseCarbon($attributes['revoked_at'] ?? null),
+            createdAt: self::parseCarbon($attributes['created_at'] ?? null),
         );
     }
 

@@ -66,245 +66,245 @@ class TempleAbbot extends BaseEntity
 
     public function __construct(
         int $id,
-        string $dharma_name,
-        ?string $han_nom_name,
-        string $full_name,
-        ?int $date_of_birth,
-        ?int $date_of_death,
-        ?int $ordination_year,
+        string $dharmaName,
+        ?string $hanNomName,
+        string $fullName,
+        ?int $dateOfBirth,
+        ?int $dateOfDeath,
+        ?int $ordinationYear,
         string $tenure,
-        ?int $tenure_start_year,
-        ?int $tenure_end_year,
-        bool $is_current,
+        ?int $tenureStartYear,
+        ?int $tenureEndYear,
+        bool $isCurrent,
         ?string $achievements,
         ?string $note,
         ?string $education,
-        ?string $lineage_sect,
-        ?string $teacher_name,
-        ?int $monastic_id,
-        ?string $home_town,
-        bool $is_published,
+        ?string $lineageSect,
+        ?string $teacherName,
+        ?int $monasticId,
+        ?string $homeTown,
+        bool $isPublished,
         bool $status,
         ?string $avatar,
-        int $display_order,
+        int $displayOrder,
         int $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name,
-        ?string $updated_name,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName,
+        ?string $updatedName,
     ) {
         $this->id = $id;
-        $this->dharmaName = $dharma_name;
-        $this->hanNomName = $han_nom_name;
-        $this->fullName = $full_name;
-        $this->dateOfBirth = $date_of_birth;
-        $this->dateOfDeath = $date_of_death;
-        $this->ordinationYear = $ordination_year;
+        $this->dharmaName = $dharmaName;
+        $this->hanNomName = $hanNomName;
+        $this->fullName = $fullName;
+        $this->dateOfBirth = $dateOfBirth;
+        $this->dateOfDeath = $dateOfDeath;
+        $this->ordinationYear = $ordinationYear;
         $this->tenure = $tenure;
-        $this->tenureStartYear = $tenure_start_year;
-        $this->tenureEndYear = $tenure_end_year;
-        $this->isCurrent = $is_current;
+        $this->tenureStartYear = $tenureStartYear;
+        $this->tenureEndYear = $tenureEndYear;
+        $this->isCurrent = $isCurrent;
         $this->achievements = $achievements;
         $this->note = $note;
         $this->education = $education;
-        $this->lineageSect = $lineage_sect;
-        $this->teacherName = $teacher_name;
-        $this->monasticId = $monastic_id;
-        $this->homeTown = $home_town;
-        $this->isPublished = $is_published;
+        $this->lineageSect = $lineageSect;
+        $this->teacherName = $teacherName;
+        $this->monasticId = $monasticId;
+        $this->homeTown = $homeTown;
+        $this->isPublished = $isPublished;
         $this->status = $status;
         $this->avatar = $avatar;
-        $this->displayOrder = $display_order;
+        $this->displayOrder = $displayOrder;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     private static function validateBusinessLogic(
-        string $dharma_name,
-        string $full_name,
-        ?int $date_of_birth,
-        ?int $date_of_death,
-        ?int $ordination_year,
-        ?int $tenure_start_year,
-        ?int $tenure_end_year,
-        int $display_order
+        string $dharmaName,
+        string $fullName,
+        ?int $dateOfBirth,
+        ?int $dateOfDeath,
+        ?int $ordinationYear,
+        ?int $tenureStartYear,
+        ?int $tenureEndYear,
+        int $displayOrder
     ): void {
-        if (strlen(trim($dharma_name)) < 2) {
+        if (strlen(trim($dharmaName)) < 2) {
             throw new BusinessException('Pháp danh quá ngắn');
         }
-        if (strlen(trim($full_name)) < 2) {
+        if (strlen(trim($fullName)) < 2) {
             throw new BusinessException('Họ và tên quá ngắn');
         }
-        if ($date_of_birth !== null && $date_of_birth < 0) {
+        if ($dateOfBirth !== null && $dateOfBirth < 0) {
             throw new BusinessException('Năm sinh phải lớn hơn 0');
         }
-        if ($date_of_death !== null && $date_of_death < 0) {
+        if ($dateOfDeath !== null && $dateOfDeath < 0) {
             throw new BusinessException('Năm viên tịch phải lớn hơn 0');
         }
-        if ($ordination_year !== null && $ordination_year < 0) {
+        if ($ordinationYear !== null && $ordinationYear < 0) {
             throw new BusinessException('Năm thọ giới phải lớn hơn 0');
         }
-        if ($display_order < 0) {
+        if ($displayOrder < 0) {
             throw new BusinessException('Sắp xếp phải lớn hơn hoặc bằng 0');
         }
 
         // Domain validation rules for dates timeline
-        if ($ordination_year !== null && $date_of_birth !== null && $ordination_year < $date_of_birth) {
+        if ($ordinationYear !== null && $dateOfBirth !== null && $ordinationYear < $dateOfBirth) {
             throw new BusinessException('Năm thọ giới (xuất gia) không thể nhỏ hơn năm sinh');
         }
-        if ($date_of_death !== null && $date_of_birth !== null && $date_of_death < $date_of_birth) {
+        if ($dateOfDeath !== null && $dateOfBirth !== null && $dateOfDeath < $dateOfBirth) {
             throw new BusinessException('Năm viên tịch không thể nhỏ hơn năm sinh');
         }
-        if ($date_of_death !== null && $ordination_year !== null && $date_of_death < $ordination_year) {
+        if ($dateOfDeath !== null && $ordinationYear !== null && $dateOfDeath < $ordinationYear) {
             throw new BusinessException('Năm viên tịch không thể nhỏ hơn năm thọ giới (xuất gia)');
         }
-        if ($tenure_start_year !== null && $date_of_birth !== null && $tenure_start_year < $date_of_birth) {
+        if ($tenureStartYear !== null && $dateOfBirth !== null && $tenureStartYear < $dateOfBirth) {
             throw new BusinessException('Năm bắt đầu nhiệm kỳ không thể nhỏ hơn năm sinh');
         }
-        if ($tenure_start_year !== null && $tenure_end_year !== null && $tenure_end_year < $tenure_start_year) {
+        if ($tenureStartYear !== null && $tenureEndYear !== null && $tenureEndYear < $tenureStartYear) {
             throw new BusinessException('Năm kết thúc nhiệm kỳ không thể nhỏ hơn năm bắt đầu nhiệm kỳ');
         }
     }
 
     public static function create(
-        string $dharma_name,
-        ?string $han_nom_name,
-        string $full_name,
-        ?int $date_of_birth,
-        ?int $date_of_death,
-        ?int $ordination_year,
+        string $dharmaName,
+        ?string $hanNomName,
+        string $fullName,
+        ?int $dateOfBirth,
+        ?int $dateOfDeath,
+        ?int $ordinationYear,
         ?string $tenure,
-        ?int $tenure_start_year,
-        ?int $tenure_end_year,
-        bool $is_current,
+        ?int $tenureStartYear,
+        ?int $tenureEndYear,
+        bool $isCurrent,
         ?string $achievements,
         ?string $note,
         ?string $education,
-        ?string $lineage_sect,
-        ?string $teacher_name,
-        ?int $monastic_id,
-        ?string $home_town,
-        bool $is_published,
+        ?string $lineageSect,
+        ?string $teacherName,
+        ?int $monasticId,
+        ?string $homeTown,
+        bool $isPublished,
         bool $status,
         ?string $avatar,
-        int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         self::validateBusinessLogic(
-            $dharma_name, $full_name, $date_of_birth,
-            $date_of_death, $ordination_year,
-            $tenure_start_year, $tenure_end_year, $display_order
+            $dharmaName, $fullName, $dateOfBirth,
+            $dateOfDeath, $ordinationYear,
+            $tenureStartYear, $tenureEndYear, $displayOrder
         );
 
         return new self(
             id: 0,
-            dharma_name: $dharma_name,
-            han_nom_name: $han_nom_name,
-            full_name: $full_name,
-            date_of_birth: $date_of_birth,
-            date_of_death: $date_of_death,
-            ordination_year: $ordination_year,
+            dharmaName: $dharmaName,
+            hanNomName: $hanNomName,
+            fullName: $fullName,
+            dateOfBirth: $dateOfBirth,
+            dateOfDeath: $dateOfDeath,
+            ordinationYear: $ordinationYear,
             tenure: (string) ($tenure ?? ''),
-            tenure_start_year: $tenure_start_year,
-            tenure_end_year: $tenure_end_year,
-            is_current: $is_current,
+            tenureStartYear: $tenureStartYear,
+            tenureEndYear: $tenureEndYear,
+            isCurrent: $isCurrent,
             achievements: $achievements,
             note: $note,
             education: $education,
-            lineage_sect: $lineage_sect,
-            teacher_name: $teacher_name,
-            monastic_id: $monastic_id,
-            home_town: $home_town,
-            is_published: $is_published,
+            lineageSect: $lineageSect,
+            teacherName: $teacherName,
+            monasticId: $monasticId,
+            homeTown: $homeTown,
+            isPublished: $isPublished,
             status: $status,
             avatar: $avatar,
-            display_order: $display_order,
+            displayOrder: $displayOrder,
             version: 1,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
+            createdName: null,
+            updatedName: null,
         );
     }
 
     public static function update(
         int $id,
-        string $dharma_name,
-        ?string $han_nom_name,
-        string $full_name,
-        ?int $date_of_birth,
-        ?int $date_of_death,
-        ?int $ordination_year,
+        string $dharmaName,
+        ?string $hanNomName,
+        string $fullName,
+        ?int $dateOfBirth,
+        ?int $dateOfDeath,
+        ?int $ordinationYear,
         ?string $tenure,
-        ?int $tenure_start_year,
-        ?int $tenure_end_year,
-        bool $is_current,
+        ?int $tenureStartYear,
+        ?int $tenureEndYear,
+        bool $isCurrent,
         ?string $achievements,
         ?string $note,
         ?string $education,
-        ?string $lineage_sect,
-        ?string $teacher_name,
-        ?int $monastic_id,
-        ?string $home_town,
-        bool $is_published,
+        ?string $lineageSect,
+        ?string $teacherName,
+        ?int $monasticId,
+        ?string $homeTown,
+        bool $isPublished,
         bool $status,
         ?string $avatar,
-        int $display_order,
+        int $displayOrder,
         int $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         self::validateBusinessLogic(
-            $dharma_name, $full_name, $date_of_birth,
-            $date_of_death, $ordination_year,
-            $tenure_start_year, $tenure_end_year, $display_order
+            $dharmaName, $fullName, $dateOfBirth,
+            $dateOfDeath, $ordinationYear,
+            $tenureStartYear, $tenureEndYear, $displayOrder
         );
 
         return new self(
             id: $id,
-            dharma_name: $dharma_name,
-            han_nom_name: $han_nom_name,
-            full_name: $full_name,
-            date_of_birth: $date_of_birth,
-            date_of_death: $date_of_death,
-            ordination_year: $ordination_year,
+            dharmaName: $dharmaName,
+            hanNomName: $hanNomName,
+            fullName: $fullName,
+            dateOfBirth: $dateOfBirth,
+            dateOfDeath: $dateOfDeath,
+            ordinationYear: $ordinationYear,
             tenure: (string) ($tenure ?? ''),
-            tenure_start_year: $tenure_start_year,
-            tenure_end_year: $tenure_end_year,
-            is_current: $is_current,
+            tenureStartYear: $tenureStartYear,
+            tenureEndYear: $tenureEndYear,
+            isCurrent: $isCurrent,
             achievements: $achievements,
             note: $note,
             education: $education,
-            lineage_sect: $lineage_sect,
-            teacher_name: $teacher_name,
-            monastic_id: $monastic_id,
-            home_town: $home_town,
-            is_published: $is_published,
+            lineageSect: $lineageSect,
+            teacherName: $teacherName,
+            monasticId: $monasticId,
+            homeTown: $homeTown,
+            isPublished: $isPublished,
             status: $status,
             avatar: $avatar,
-            display_order: $display_order,
+            displayOrder: $displayOrder,
             version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by,
-            created_name: null,
-            updated_name: null,
+            deletedAt: null,
+            createdAt: null,
+            updatedAt: null,
+            createdBy: null,
+            updatedBy: $updatedBy,
+            createdName: null,
+            updatedName: null,
         );
     }
 
@@ -317,35 +317,35 @@ class TempleAbbot extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            dharma_name: (string) ($attributes['dharma_name'] ?? ''),
-            han_nom_name: self::normalizeNullableString($attributes['han_nom_name'] ?? null),
-            full_name: (string) ($attributes['full_name'] ?? ''),
-            date_of_birth: self::parseNullableInt($attributes['date_of_birth'] ?? null),
-            date_of_death: self::parseNullableInt($attributes['date_of_death'] ?? null),
-            ordination_year: self::parseNullableInt($attributes['ordination_year'] ?? null),
+            dharmaName: (string) ($attributes['dharma_name'] ?? ''),
+            hanNomName: self::normalizeNullableString($attributes['han_nom_name'] ?? null),
+            fullName: (string) ($attributes['full_name'] ?? ''),
+            dateOfBirth: self::parseNullableInt($attributes['date_of_birth'] ?? null),
+            dateOfDeath: self::parseNullableInt($attributes['date_of_death'] ?? null),
+            ordinationYear: self::parseNullableInt($attributes['ordination_year'] ?? null),
             tenure: (string) ($attributes['tenure'] ?? ''),
-            tenure_start_year: self::parseNullableInt($attributes['tenure_start_year'] ?? null),
-            tenure_end_year: self::parseNullableInt($attributes['tenure_end_year'] ?? null),
-            is_current: (bool) ($attributes['is_current'] ?? false),
+            tenureStartYear: self::parseNullableInt($attributes['tenure_start_year'] ?? null),
+            tenureEndYear: self::parseNullableInt($attributes['tenure_end_year'] ?? null),
+            isCurrent: (bool) ($attributes['is_current'] ?? false),
             achievements: self::normalizeNullableString($attributes['achievements'] ?? null),
             note: self::normalizeNullableString($attributes['note'] ?? null),
             education: self::normalizeNullableString($attributes['education'] ?? null),
-            lineage_sect: self::normalizeNullableString($attributes['lineage_sect'] ?? null),
-            teacher_name: self::normalizeNullableString($attributes['teacher_name'] ?? null),
-            monastic_id: self::parseNullableInt($attributes['monastic_id'] ?? null),
-            home_town: self::normalizeNullableString($attributes['home_town'] ?? null),
-            is_published: (bool) ($attributes['is_published'] ?? false),
+            lineageSect: self::normalizeNullableString($attributes['lineage_sect'] ?? null),
+            teacherName: self::normalizeNullableString($attributes['teacher_name'] ?? null),
+            monasticId: self::parseNullableInt($attributes['monastic_id'] ?? null),
+            homeTown: self::normalizeNullableString($attributes['home_town'] ?? null),
+            isPublished: (bool) ($attributes['is_published'] ?? false),
             status: (bool) ($attributes['status'] ?? false),
             avatar: self::normalizeNullableString($attributes['avatar'] ?? null),
-            display_order: (int) ($attributes['display_order'] ?? 0),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
             version: (int) ($attributes['version'] ?? 1),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

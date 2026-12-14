@@ -55,21 +55,21 @@ class CharityActivityService extends BaseService
     {
         return $this->transaction(function () use ($dto): CharityActivityEntity {
             $entity = CharityActivityEntity::create(
-                fund_id: $dto->fund_id,
+                fundId: $dto->fundId,
                 title: $dto->title,
                 slug: $dto->slug ?? '',
                 description: $dto->description,
                 content: $dto->content,
-                start_date: $dto->start_date,
-                end_date: $dto->end_date,
-                target_amount: $dto->target_amount,
+                startDate: $dto->startDate,
+                endDate: $dto->endDate,
+                targetAmount: $dto->targetAmount,
                 status: $dto->status,
                 thumbnail: $dto->thumbnail,
                 banner: $dto->banner,
-                content_setting: $dto->content_setting,
+                contentSetting: $dto->contentSetting,
                 version: 1,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy,
                 type: $dto->type,
                 address: $dto->address,
                 tags: $dto->tags
@@ -80,11 +80,11 @@ class CharityActivityService extends BaseService
             if (! empty($dto->tags)) {
                 $createdModel = CharityActivityModel::query()->find($created->getId());
                 if ($createdModel) {
-                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->created_by);
+                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->createdBy);
                 }
             }
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $created->getId(),
@@ -98,7 +98,7 @@ class CharityActivityService extends BaseService
                 thumbnail: $created->getThumbnail(),
                 banner: $created->getBanner(),
                 content: $created->getContent(),
-                actorId: $dto->created_by,
+                actorId: $dto->createdBy,
                 title: $created->getTitle(),
             );
 
@@ -135,37 +135,37 @@ class CharityActivityService extends BaseService
             $thumbnail = $this->mediaHelper->resolveMediaField(
                 $existing->getThumbnail(),
                 $dto->thumbnail,
-                (bool) $dto->remove_thumbnail
+                (bool) $dto->removeThumbnail
             );
             $banner = $this->mediaHelper->resolveMediaField(
                 $existing->getBanner(),
                 $dto->banner,
-                (bool) $dto->remove_banner
+                (bool) $dto->removeBanner
             );
 
-            if ($dto->remove_thumbnail) {
+            if ($dto->removeThumbnail) {
                 $this->mediaHelper->detachCollection($existing->getId(), 'thumbnail');
             }
-            if ($dto->remove_banner) {
+            if ($dto->removeBanner) {
                 $this->mediaHelper->detachCollection($existing->getId(), 'banner');
             }
 
             $entity = CharityActivityEntity::update(
                 id: $existing->getId(),
-                fund_id: $dto->fund_id,
+                fundId: $dto->fundId,
                 title: $dto->title,
                 slug: $slug,
                 description: $dto->description,
                 content: $dto->content,
-                start_date: $dto->start_date,
-                end_date: $dto->end_date,
-                target_amount: $dto->target_amount,
+                startDate: $dto->startDate,
+                endDate: $dto->endDate,
+                targetAmount: $dto->targetAmount,
                 status: $dto->status,
                 thumbnail: $thumbnail,
                 banner: $banner,
-                content_setting: $dto->content_setting ?? $existing->getContentSetting(),
+                contentSetting: $dto->contentSetting ?? $existing->getContentSetting(),
                 version: $dto->version,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 type: $dto->type,
                 address: $dto->address,
                 tags: $dto->tags
@@ -176,11 +176,11 @@ class CharityActivityService extends BaseService
             if ($dto->tags !== null) {
                 $updatedModel = CharityActivityModel::query()->find($existing->getId());
                 if ($updatedModel) {
-                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updated_by);
+                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updatedBy);
                 }
             }
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $existing->getId(),
@@ -194,7 +194,7 @@ class CharityActivityService extends BaseService
                 thumbnail: $thumbnail,
                 banner: $banner,
                 content: $dto->content,
-                actorId: $dto->updated_by,
+                actorId: $dto->updatedBy,
                 title: $dto->title,
             );
 

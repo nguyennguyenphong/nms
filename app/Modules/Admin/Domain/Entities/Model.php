@@ -29,75 +29,75 @@ class Model extends BaseEntity
 
     public function __construct(
         int $id,
-        string $model_name,
-        string $table_name,
-        string $display_name,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        string $modelName,
+        string $tableName,
+        string $displayName,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->modelName = $model_name;
-        $this->tableName = $table_name;
-        $this->displayName = $display_name;
-        $this->isActive = $is_active;
+        $this->modelName = $modelName;
+        $this->tableName = $tableName;
+        $this->displayName = $displayName;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $model_name,
-        ?string $table_name,
-        ?string $display_name,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $modelName,
+        ?string $tableName,
+        ?string $displayName,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (string) ($model_name ?? ''),
-            (string) ($table_name ?? ''),
-            (string) ($display_name ?? ''),
-            (bool) ($is_active ?? true),
+            (string) ($modelName ?? ''),
+            (string) ($tableName ?? ''),
+            (string) ($displayName ?? ''),
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $model_name,
-        ?string $table_name,
-        ?string $display_name,
-        ?bool $is_active,
-        ?int $updated_by
+        ?string $modelName,
+        ?string $tableName,
+        ?string $displayName,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (string) ($model_name ?? ''),
-            (string) ($table_name ?? ''),
-            (string) ($display_name ?? ''),
-            (bool) ($is_active ?? true),
+            (string) ($modelName ?? ''),
+            (string) ($tableName ?? ''),
+            (string) ($displayName ?? ''),
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -112,17 +112,17 @@ class Model extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            model_name: (string) ($attributes['model_name'] ?? ''),
-            table_name: (string) ($attributes['table_name'] ?? ''),
-            display_name: (string) ($attributes['display_name'] ?? ''),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: $audit->getDeletedAt(),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            modelName: (string) ($attributes['model_name'] ?? ''),
+            tableName: (string) ($attributes['table_name'] ?? ''),
+            displayName: (string) ($attributes['display_name'] ?? ''),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

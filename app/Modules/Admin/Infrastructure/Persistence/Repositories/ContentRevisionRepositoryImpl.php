@@ -88,13 +88,13 @@ class ContentRevisionRepositoryImpl extends BaseRepository implements ContentRev
     {
         return new ContentRevisionEntity(
             id: $model->id,
-            revisionable_type: $model->revisionable_type,
-            revisionable_id: $model->revisionable_id,
-            version_number: $model->version_number,
+            revisionableType: $model->revisionable_type,
+            revisionableId: $model->revisionable_id,
+            versionNumber: $model->version_number,
             snapshot: $model->snapshot,
-            change_summary: $model->change_summary,
-            created_at: $this->parseCarbon($model->created_at),
-            created_by: $model->created_by
+            changeSummary: $model->change_summary,
+            createdAt: $this->parseCarbon($model->created_at),
+            createdBy: $model->created_by
         );
     }
 }

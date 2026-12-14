@@ -52,39 +52,39 @@ class TempleNewsService extends BaseService
     public function create(TempleNewsDTO $dto): TempleNewsEntity
     {
         return $this->transaction(function () use ($dto): TempleNewsEntity {
-            $sortOrder = $this->contentSettingHelper->resolveSortOrder($dto->content_setting);
+            $sortOrder = $this->contentSettingHelper->resolveSortOrder($dto->contentSetting);
             $slug = ! empty($dto->slug)
                 ? generateSlug(new TempleNewsModel, $dto->slug)
                 : generateSlug(new TempleNewsModel, $dto->title);
 
-            $publishedAt = $dto->published_at
-                ? Carbon::parse($dto->published_at)
+            $publishedAt = $dto->publishedAt
+                ? Carbon::parse($dto->publishedAt)
                 : ($dto->status === 'published' ? now() : null);
 
             $entity = TempleNewsEntity::create(
-                categoryId: $dto->category_id,
+                categoryId: $dto->categoryId,
                 title: $dto->title,
                 summary: $dto->summary,
                 content: $dto->content,
                 options: [
                     'slug' => $slug,
-                    'video_url' => $dto->video_url,
-                    'author_id' => $dto->author_id,
-                    'priority_level' => $dto->priority_level,
+                    'video_url' => $dto->videoUrl,
+                    'author_id' => $dto->authorId,
+                    'priority_level' => $dto->priorityLevel,
                     'status' => $dto->status,
                     'published_at' => $publishedAt,
                     'thumbnail' => $dto->thumbnail,
                     'banner' => $dto->banner,
-                    'content_setting' => $dto->content_setting,
-                    'created_by' => $dto->created_by,
-                    'updated_by' => $dto->updated_by,
+                    'content_setting' => $dto->contentSetting,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
                     'version' => 1,
                 ],
             );
 
             $created = $this->repository->create($entity);
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $created->getId(),
@@ -99,7 +99,7 @@ class TempleNewsService extends BaseService
                 thumbnail: $created->getThumbnail(),
                 banner: $created->getBanner(),
                 content: $created->getContent(),
-                actorId: $dto->created_by,
+                actorId: $dto->createdBy,
                 title: $created->getTitle(),
             );
 
@@ -135,7 +135,7 @@ class TempleNewsService extends BaseService
                 );
             }
 
-            $sortOrder = $this->contentSettingHelper->resolveSortOrder($dto->content_setting, $existing);
+            $sortOrder = $this->contentSettingHelper->resolveSortOrder($dto->contentSetting, $existing);
             $slug = $this->resolveSlugForUpdate($existing, $dto);
 
             if (! $this->changeDetector->hasChanges($existing, $dto, $sortOrder, $slug)) {
@@ -145,41 +145,41 @@ class TempleNewsService extends BaseService
             $thumbnail = $this->mediaHelper->resolveMediaField(
                 $existing->getThumbnail(),
                 $dto->thumbnail,
-                (bool) $dto->remove_thumbnail
+                (bool) $dto->removeThumbnail
             );
             $banner = $this->mediaHelper->resolveMediaField(
                 $existing->getBanner(),
                 $dto->banner,
-                (bool) $dto->remove_banner
+                (bool) $dto->removeBanner
             );
 
-            $publishedAt = $dto->published_at
-                ? Carbon::parse($dto->published_at)
+            $publishedAt = $dto->publishedAt
+                ? Carbon::parse($dto->publishedAt)
                 : ($dto->status === 'published' && $existing->getPublishedAt() === null
                     ? now()
                     : $existing->getPublishedAt());
 
             $existing->applyUpdate(
-                categoryId: $dto->category_id,
+                categoryId: $dto->categoryId,
                 title: $dto->title,
                 slug: $slug,
                 summary: $dto->summary,
                 content: $dto->content,
-                videoUrl: $dto->video_url,
-                authorId: $dto->author_id ?? $existing->getAuthorId(),
-                priorityLevel: $dto->priority_level,
+                videoUrl: $dto->videoUrl,
+                authorId: $dto->authorId ?? $existing->getAuthorId(),
+                priorityLevel: $dto->priorityLevel,
                 status: $dto->status,
                 publishedAt: $publishedAt,
                 thumbnail: $thumbnail,
                 banner: $banner,
-                contentSetting: $dto->content_setting,
-                updatedBy: $dto->updated_by,
+                contentSetting: $dto->contentSetting,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version ?? 1,
             );
 
             $this->repository->update($existing);
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $existing->getId(),
@@ -194,7 +194,7 @@ class TempleNewsService extends BaseService
                 thumbnail: $thumbnail,
                 banner: $banner,
                 content: $dto->content,
-                actorId: $dto->updated_by,
+                actorId: $dto->updatedBy,
                 title: $dto->title,
             );
 

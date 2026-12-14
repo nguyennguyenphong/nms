@@ -19,8 +19,8 @@ test('TempleNotificationCampaignDTO captures custom slug when provided', functio
     expect($dto->title)->toBe('Vu Lan Campaign 2026');
     expect($dto->slug)->toBe('custom-vulan-slug');
     expect($dto->channel)->toBe('email');
-    expect($dto->target_type)->toBe('all_subscribers');
-    expect($dto->created_by)->toBe(1);
+    expect($dto->targetType)->toBe('all_subscribers');
+    expect($dto->createdBy)->toBe(1);
 });
 
 test('TempleNotificationCampaignDTO sets slug to null when empty or omitted', function () {
@@ -53,7 +53,7 @@ test('TempleNotificationCampaignDTO captures version and fields correctly', func
 
     expect($dto->id)->toBe(1);
     expect($dto->version)->toBe(3);
-    expect($dto->updated_by)->toBe(5);
+    expect($dto->updatedBy)->toBe(5);
     expect($dto->slug)->toBe('updated-campaign-slug');
 });
 
@@ -75,39 +75,39 @@ test('TempleNotificationCampaignDTO captures schedule and audience fields', func
         'version' => 4,
     ], 2, 5);
 
-    expect($dto->segment_filter)->toBe($segmentFilter)
-        ->and($dto->scheduled_at?->toDateTimeString())->toBe($scheduledAt)
-        ->and($dto->recurrence_pattern)->toBe('1,15');
+    expect($dto->segmentFilter)->toBe($segmentFilter)
+        ->and($dto->scheduledAt?->toDateTimeString())->toBe($scheduledAt)
+        ->and($dto->recurrencePattern)->toBe('1,15');
 });
 
 test('TempleNotificationCampaign Domain Entity getters and setters work correctly', function () {
     $entity = new TempleNotificationCampaign(
         id: 10,
-        notification_category_id: 1,
-        template_id: 7,
+        notificationCategoryId: 1,
+        templateId: 7,
         title: 'Domain Entity Test',
         slug: 'domain-entity-test',
         description: 'Test description',
         channel: 'email',
-        target_type: 'all_subscribers',
-        segment_filter: null,
-        recipient_count: 100,
-        sent_count: 90,
-        delivered_count: 85,
-        failed_count: 5,
-        opened_count: 50,
-        clicked_count: 20,
-        schedule_type: 'immediate',
-        scheduled_at: null,
-        recurrence_pattern: null,
+        targetType: 'all_subscribers',
+        segmentFilter: null,
+        recipientCount: 100,
+        sentCount: 90,
+        deliveredCount: 85,
+        failedCount: 5,
+        openedCount: 50,
+        clickedCount: 20,
+        scheduleType: 'immediate',
+        scheduledAt: null,
+        recurrencePattern: null,
         status: 'completed',
         version: 1,
-        sent_at: null,
-        deleted_at: null,
-        created_at: null,
-        updated_at: null,
-        created_by: '1',
-        updated_by: '1'
+        sentAt: null,
+        deletedAt: null,
+        createdAt: null,
+        updatedAt: null,
+        createdBy: '1',
+        updatedBy: '1'
     );
 
     expect($entity->getId())->toBe(10);
@@ -118,38 +118,38 @@ test('TempleNotificationCampaign Domain Entity getters and setters work correctl
 
 test('TempleNotificationCampaign Domain Entity throws BusinessException for short title', function () {
     expect(fn () => TempleNotificationCampaign::create(
-        notification_category_id: 1,
-        template_id: 7,
+        notificationCategoryId: 1,
+        templateId: 7,
         title: 'AB', // < 3 characters
         slug: null,
         description: null,
         channel: 'email',
-        target_type: 'all_subscribers',
-        segment_filter: null,
-        schedule_type: 'immediate',
-        scheduled_at: null,
-        recurrence_pattern: null,
+        targetType: 'all_subscribers',
+        segmentFilter: null,
+        scheduleType: 'immediate',
+        scheduledAt: null,
+        recurrencePattern: null,
         status: 'draft',
-        created_by: '1',
-        updated_by: '1'
+        createdBy: '1',
+        updatedBy: '1'
     ))->toThrow(BusinessException::class, 'Campaign title is too short');
 });
 
 test('TempleNotificationCampaign Domain Entity throws BusinessException for invalid category ID', function () {
     expect(fn () => TempleNotificationCampaign::create(
-        notification_category_id: 0, // invalid ID
-        template_id: 7,
+        notificationCategoryId: 0, // invalid ID
+        templateId: 7,
         title: 'Valid Campaign Title',
         slug: null,
         description: null,
         channel: 'email',
-        target_type: 'all_subscribers',
-        segment_filter: null,
-        schedule_type: 'immediate',
-        scheduled_at: null,
-        recurrence_pattern: null,
+        targetType: 'all_subscribers',
+        segmentFilter: null,
+        scheduleType: 'immediate',
+        scheduledAt: null,
+        recurrencePattern: null,
         status: 'draft',
-        created_by: '1',
-        updated_by: '1'
+        createdBy: '1',
+        updatedBy: '1'
     ))->toThrow(BusinessException::class, 'Invalid notification category selection');
 });

@@ -1,26 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Like;
 
 use App\Modules\Admin\Application\Services\Like\LikeService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
 
-class CreateLikeUseCase
+class CreateLikeUseCase extends BaseUseCase
 {
-    protected LikeService $service;
+    public function __construct(protected LikeService $service) {}
 
-    public function __construct(LikeService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): LikeEntity
     {
         $entity = LikeEntity::create(
-            likeable_type: isset($data['likeable_type']) ? $data['likeable_type'] : null,
-            likeable_id: isset($data['likeable_id']) ? $data['likeable_id'] : null,
-            user_id: isset($data['user_id']) ? $data['user_id'] : null,
-            reaction_type: isset($data['reaction_type']) ? $data['reaction_type'] : null
+            likeableType: isset($data['likeable_type']) ? (string) $data['likeable_type'] : null,
+            likeableId: isset($data['likeable_id']) ? (int) $data['likeable_id'] : null,
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
+            reactionType: isset($data['reaction_type']) ? (string) $data['reaction_type'] : null
         );
 
         return $this->service->create($entity);

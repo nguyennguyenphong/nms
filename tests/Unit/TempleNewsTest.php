@@ -21,18 +21,18 @@ test('create temple news dto instantiates and serializes correctly', function ()
     $dto = TempleNewsDTO::forCreate($data, 99);
 
     expect($dto->id)->toBeNull();
-    expect($dto->category_id)->toBe(10);
+    expect($dto->categoryId)->toBe(10);
     expect($dto->title)->toBe('Phật Sự Tháng 11 Tại Chùa Long Khánh');
     expect($dto->slug)->toBe('phat-su-thang-11');
     expect($dto->summary)->toBe('Tổng hợp tin tức hoạt động Phật sự');
     expect($dto->content)->toBe('<p>Chi tiết các khóa tu và hoạt động</p>');
-    expect($dto->video_url)->toBe('https://youtube.com/watch?v=sample');
-    expect($dto->author_id)->toBe(1);
-    expect($dto->priority_level)->toBe(2);
+    expect($dto->videoUrl)->toBe('https://youtube.com/watch?v=sample');
+    expect($dto->authorId)->toBe(1);
+    expect($dto->priorityLevel)->toBe(2);
     expect($dto->status)->toBe('published');
-    expect($dto->published_at)->toBe('2026-11-13 10:00:00');
-    expect($dto->created_by)->toBe(99);
-    expect($dto->updated_by)->toBe(99);
+    expect($dto->publishedAt)->toBe('2026-11-13 10:00:00');
+    expect($dto->createdBy)->toBe(99);
+    expect($dto->updatedBy)->toBe(99);
 
     $array = $dto->toArray();
     expect($array['title'])->toBe('Phật Sự Tháng 11 Tại Chùa Long Khánh');
@@ -59,13 +59,13 @@ test('update temple news dto handles version and image removal flags correctly',
     $dto = TempleNewsDTO::forUpdate($data, 2, 105);
 
     expect($dto->id)->toBe(2);
-    expect($dto->category_id)->toBe(15);
+    expect($dto->categoryId)->toBe(15);
     expect($dto->title)->toBe('Thông Bạch Phật Đản PL.2568');
     expect($dto->slug)->toBe('thong-bach-phat-dan-pl2568');
-    expect($dto->remove_thumbnail)->toBeTrue();
-    expect($dto->remove_banner)->toBeTrue();
+    expect($dto->removeThumbnail)->toBeTrue();
+    expect($dto->removeBanner)->toBeTrue();
     expect($dto->version)->toBe(3);
-    expect($dto->updated_by)->toBe(105);
+    expect($dto->updatedBy)->toBe(105);
 });
 
 test('domain entity getters and validation work correctly', function () {

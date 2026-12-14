@@ -1,49 +1,61 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\TempleRule;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /** Data transfer object for TempleRule operations. */
-class TempleRuleDTO
+class TempleRuleDTO extends BaseDTO
 {
     public function __construct(
         public readonly string $motto,
         public readonly ?string $description,
         public readonly string $preamble,
-        public readonly string $general_regulations,
-        public readonly string $retreatant_rules,
+        public readonly string $generalRegulations,
+        public readonly string $retreatantRules,
         public readonly ?string $note,
-        public readonly string $schedule_content,
-        public readonly ?string $prohibited_items,
-        public readonly bool $is_active,
-        public readonly int $display_order,
-        public readonly ?int $updated_by,
-        public readonly ?int $created_by = null,
+        public readonly string $scheduleContent,
+        public readonly ?string $prohibitedItems,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
+        public readonly ?int $updatedBy,
+        public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
             motto: (string) ($data['motto'] ?? ''),
             description: isset($data['description']) ? (string) $data['description'] : null,
             preamble: (string) ($data['preamble'] ?? ''),
-            general_regulations: (string) ($data['general_regulations'] ?? ''),
-            retreatant_rules: (string) ($data['retreatant_rules'] ?? ''),
+            generalRegulations: (string) ($data['general_regulations'] ?? ''),
+            retreatantRules: (string) ($data['retreatant_rules'] ?? ''),
             note: isset($data['note']) ? (string) $data['note'] : null,
-            schedule_content: (string) ($data['schedule_content'] ?? ''),
-            prohibited_items: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            display_order: isset($data['display_order']) ? (int) $data['display_order'] : 0,
-            created_by: $userId,
-            updated_by: $userId,
-            operation: 'create'
+            scheduleContent: (string) ($data['schedule_content'] ?? ''),
+            prohibitedItems: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 0,
+            createdBy: $userId,
+            updatedBy: $userId,
+            operation: 'create',
         );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(int $id, array $data, ?int $userId): self
     {
         return new self(
@@ -51,19 +63,22 @@ class TempleRuleDTO
             motto: (string) ($data['motto'] ?? ''),
             description: isset($data['description']) ? (string) $data['description'] : null,
             preamble: (string) ($data['preamble'] ?? ''),
-            general_regulations: (string) ($data['general_regulations'] ?? ''),
-            retreatant_rules: (string) ($data['retreatant_rules'] ?? ''),
+            generalRegulations: (string) ($data['general_regulations'] ?? ''),
+            retreatantRules: (string) ($data['retreatant_rules'] ?? ''),
             note: isset($data['note']) ? (string) $data['note'] : null,
-            schedule_content: (string) ($data['schedule_content'] ?? ''),
-            prohibited_items: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
-            is_active: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            display_order: isset($data['display_order']) ? (int) $data['display_order'] : 0,
+            scheduleContent: (string) ($data['schedule_content'] ?? ''),
+            prohibitedItems: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId,
-            operation: 'update'
+            updatedBy: $userId,
+            operation: 'update',
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return match ($this->operation) {
@@ -73,24 +88,30 @@ class TempleRuleDTO
         };
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toCreateArray(): array
     {
         return [
             'motto' => $this->motto,
             'description' => $this->description,
             'preamble' => $this->preamble,
-            'general_regulations' => $this->general_regulations,
-            'retreatant_rules' => $this->retreatant_rules,
+            'general_regulations' => $this->generalRegulations,
+            'retreatant_rules' => $this->retreatantRules,
             'note' => $this->note,
-            'schedule_content' => $this->schedule_content,
-            'prohibited_items' => $this->prohibited_items,
-            'is_active' => $this->is_active,
-            'display_order' => $this->display_order,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'schedule_content' => $this->scheduleContent,
+            'prohibited_items' => $this->prohibitedItems,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function toUpdateArray(): array
     {
         return [
@@ -98,14 +119,14 @@ class TempleRuleDTO
             'motto' => $this->motto,
             'description' => $this->description,
             'preamble' => $this->preamble,
-            'general_regulations' => $this->general_regulations,
-            'retreatant_rules' => $this->retreatant_rules,
+            'general_regulations' => $this->generalRegulations,
+            'retreatant_rules' => $this->retreatantRules,
             'note' => $this->note,
-            'schedule_content' => $this->schedule_content,
-            'prohibited_items' => $this->prohibited_items,
-            'is_active' => $this->is_active,
-            'display_order' => $this->display_order,
-            'updated_by' => $this->updated_by,
+            'schedule_content' => $this->scheduleContent,
+            'prohibited_items' => $this->prohibitedItems,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
+            'updated_by' => $this->updatedBy,
         ];
     }
 }

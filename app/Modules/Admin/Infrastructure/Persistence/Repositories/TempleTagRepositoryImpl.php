@@ -81,11 +81,11 @@ class TempleTagRepositoryImpl extends BaseRepository implements TempleTagReposit
             id: $model->id,
             name: $model->name,
             slug: $model->slug,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

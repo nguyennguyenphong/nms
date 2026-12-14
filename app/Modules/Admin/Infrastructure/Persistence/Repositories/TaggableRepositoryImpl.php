@@ -80,12 +80,12 @@ class TaggableRepositoryImpl extends BaseRepository implements TaggableRepositor
     {
         return new TaggableEntity(
             id: $model->id,
-            tag_id: $model->tag_id,
-            taggable_type: $model->taggable_type,
-            taggable_id: $model->taggable_id,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at)
+            tagId: $model->tag_id,
+            taggableType: $model->taggable_type,
+            taggableId: $model->taggable_id,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at)
         );
     }
 }

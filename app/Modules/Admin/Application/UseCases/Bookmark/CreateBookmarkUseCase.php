@@ -1,25 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Bookmark;
 
 use App\Modules\Admin\Application\Services\Bookmark\BookmarkService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Bookmark as BookmarkEntity;
 
-class CreateBookmarkUseCase
+class CreateBookmarkUseCase extends BaseUseCase
 {
-    protected BookmarkService $service;
+    public function __construct(protected BookmarkService $service) {}
 
-    public function __construct(BookmarkService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): BookmarkEntity
     {
         $entity = BookmarkEntity::create(
-            user_id: isset($data['user_id']) ? $data['user_id'] : null,
-            bookmarkable_type: isset($data['bookmarkable_type']) ? $data['bookmarkable_type'] : null,
-            bookmarkable_id: isset($data['bookmarkable_id']) ? $data['bookmarkable_id'] : null
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
+            bookmarkableType: isset($data['bookmarkable_type']) ? (string) $data['bookmarkable_type'] : null,
+            bookmarkableId: isset($data['bookmarkable_id']) ? (int) $data['bookmarkable_id'] : null
         );
 
         return $this->service->create($entity);

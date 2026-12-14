@@ -6,10 +6,11 @@ namespace App\Modules\Admin\Application\UseCases\TempleScriptureCategory;
 
 use App\Modules\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
 use Illuminate\Support\Facades\Auth;
 
-class CreateTempleScriptureCategoryUseCase
+class CreateTempleScriptureCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         protected readonly TempleScriptureCategoryService $service
@@ -20,8 +21,9 @@ class CreateTempleScriptureCategoryUseCase
      */
     public function execute(array $data): TempleScriptureCategoryEntity
     {
-        $userId = Auth::guard('admin')->id() ?? Auth::id();
-        $dto = TempleScriptureCategoryDTO::forCreate($data, $userId ? (int) $userId : null);
+        $adminId = Auth::guard('admin')->id();
+        $userId = $adminId !== null ? (int) $adminId : $this->resolveAuthId();
+        $dto = TempleScriptureCategoryDTO::forCreate($data, $userId);
 
         return $this->service->create($dto);
     }

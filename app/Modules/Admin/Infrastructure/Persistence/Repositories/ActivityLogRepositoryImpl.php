@@ -148,19 +148,19 @@ class ActivityLogRepositoryImpl extends BaseRepository implements ActivityLogRep
     {
         return new ActivityLogEntity(
             id: $model->id,
-            user_id: $model->user_id,
+            userId: $model->user_id,
             action: $model->action,
-            model_type: $model->model_type,
-            model_name: $model->model_name,
-            record_id: $model->record_id,
+            modelType: $model->model_type,
+            modelName: $model->model_name,
+            recordId: $model->record_id,
             description: $model->description,
-            old_values: $model->old_values,
-            new_values: $model->new_values,
-            ip_address: $model->ip_address,
-            user_agent: $model->user_agent,
+            oldValues: $model->old_values,
+            newValues: $model->new_values,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
             status: $model->status,
-            error_message: $model->error_message,
-            created_at: $this->parseCarbon($model->created_at)
+            errorMessage: $model->error_message,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

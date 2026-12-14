@@ -35,93 +35,93 @@ class RoleUser extends BaseEntity
 
     public function __construct(
         int $id,
-        int $user_id,
-        int $role_id,
-        Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $userId,
+        int $roleId,
+        Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->userId = $user_id;
-        $this->roleId = $role_id;
-        $this->assignedAt = $assigned_at;
-        $this->assignedBy = $assigned_by;
-        $this->revokedAt = $revoked_at;
-        $this->revokedBy = $revoked_by;
-        $this->isActive = $is_active;
+        $this->userId = $userId;
+        $this->roleId = $roleId;
+        $this->assignedAt = $assignedAt;
+        $this->assignedBy = $assignedBy;
+        $this->revokedAt = $revokedAt;
+        $this->revokedBy = $revokedBy;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $user_id,
-        ?int $role_id,
-        ?Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $userId,
+        ?int $roleId,
+        ?Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($user_id ?? 0),
-            (int) ($role_id ?? 0),
-            $assigned_at ?? Carbon::now(),
-            $assigned_by,
-            $revoked_at,
-            $revoked_by,
-            (bool) ($is_active ?? true),
+            (int) ($userId ?? 0),
+            (int) ($roleId ?? 0),
+            $assignedAt ?? Carbon::now(),
+            $assignedBy,
+            $revokedAt,
+            $revokedBy,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?int $role_id,
-        ?Carbon $assigned_at,
-        ?int $assigned_by,
-        ?Carbon $revoked_at,
-        ?int $revoked_by,
-        ?bool $is_active,
-        ?int $updated_by
+        ?int $userId,
+        ?int $roleId,
+        ?Carbon $assignedAt,
+        ?int $assignedBy,
+        ?Carbon $revokedAt,
+        ?int $revokedBy,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (int) ($user_id ?? 0),
-            (int) ($role_id ?? 0),
-            $assigned_at ?? Carbon::now(),
-            $assigned_by,
-            $revoked_at,
-            $revoked_by,
-            (bool) ($is_active ?? true),
+            (int) ($userId ?? 0),
+            (int) ($roleId ?? 0),
+            $assignedAt ?? Carbon::now(),
+            $assignedBy,
+            $revokedAt,
+            $revokedBy,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -134,20 +134,20 @@ class RoleUser extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            user_id: (int) ($attributes['user_id'] ?? 0),
-            role_id: (int) ($attributes['role_id'] ?? 0),
-            assigned_at: self::parseNullableCarbon($attributes['assigned_at'] ?? null) ?? Carbon::now(),
-            assigned_by: self::parseNullableInt($attributes['assigned_by'] ?? null),
-            revoked_at: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
-            revoked_by: self::parseNullableInt($attributes['revoked_by'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            userId: (int) ($attributes['user_id'] ?? 0),
+            roleId: (int) ($attributes['role_id'] ?? 0),
+            assignedAt: self::parseNullableCarbon($attributes['assigned_at'] ?? null) ?? Carbon::now(),
+            assignedBy: self::parseNullableInt($attributes['assigned_by'] ?? null),
+            revokedAt: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
+            revokedBy: self::parseNullableInt($attributes['revoked_by'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

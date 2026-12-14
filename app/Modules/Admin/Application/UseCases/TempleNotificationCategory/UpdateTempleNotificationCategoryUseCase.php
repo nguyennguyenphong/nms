@@ -1,22 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleNotificationCategory;
 
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCategory\TempleNotificationCategoryDTO;
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryService;
-use Illuminate\Support\Facades\Auth;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class UpdateTempleNotificationCategoryUseCase
+class UpdateTempleNotificationCategoryUseCase extends BaseUseCase
 {
     public function __construct(
         protected TempleNotificationCategoryService $service
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
-        $userId = Auth::id() ? (int) Auth::id() : null;
-        $dto = TempleNotificationCategoryDTO::forUpdate($data, $id, $userId);
+        $dto = TempleNotificationCategoryDTO::forUpdate($data, $id, $this->resolveAuthId());
 
         return $this->service->update($dto);
     }

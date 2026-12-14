@@ -104,23 +104,23 @@ class CommentRepositoryImpl extends BaseRepository implements CommentRepositoryI
     {
         return new CommentEntity(
             id: $model->id,
-            commentable_type: $model->commentable_type,
-            commentable_id: $model->commentable_id,
-            user_id: $model->user_id,
-            parent_id: $model->parent_id,
+            commentableType: $model->commentable_type,
+            commentableId: $model->commentable_id,
+            userId: $model->user_id,
+            parentId: $model->parent_id,
             content: $model->content,
-            is_approved: $model->is_approved,
-            approved_by: $model->approved_by,
-            approved_at: $this->parseCarbon($model->approved_at),
-            is_pinned: $model->is_pinned,
-            is_spam: $model->is_spam,
-            spam_reason: $model->spam_reason,
-            like_count: $model->like_count,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            isApproved: $model->is_approved,
+            approvedBy: $model->approved_by,
+            approvedAt: $this->parseCarbon($model->approved_at),
+            isPinned: $model->is_pinned,
+            isSpam: $model->is_spam,
+            spamReason: $model->spam_reason,
+            likeCount: $model->like_count,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

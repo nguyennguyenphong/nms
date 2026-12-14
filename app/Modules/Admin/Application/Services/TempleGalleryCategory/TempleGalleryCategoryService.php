@@ -67,30 +67,30 @@ class TempleGalleryCategoryService extends BaseService
     public function create(TempleGalleryCategoryDTO $dto): TempleGalleryCategoryEntity
     {
         return $this->transaction(function () use ($dto): TempleGalleryCategoryEntity {
-            $this->validateParentDepth($dto->parent_id);
+            $this->validateParentDepth($dto->parentId);
 
-            $displayOrder = $dto->display_order > 0
-                ? $dto->display_order
+            $displayOrder = $dto->displayOrder > 0
+                ? $dto->displayOrder
                 : ($this->repository->getMaxDisplayOrder() + 1);
 
             $modelInstance = new TempleGalleryCategoryModel;
-            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->gallery_category_name;
+            $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->galleryCategoryName;
             $slug = generateSlug($modelInstance, $slugSource);
 
-            $depthLevel = $this->calculateDepthLevel($dto->parent_id);
+            $depthLevel = $this->calculateDepthLevel($dto->parentId);
 
             $entity = TempleGalleryCategoryEntity::create(
-                galleryCategoryName: $dto->gallery_category_name,
+                galleryCategoryName: $dto->galleryCategoryName,
                 options: [
-                    'parent_id' => $dto->parent_id,
+                    'parent_id' => $dto->parentId,
                     'slug' => $slug,
                     'description' => $dto->description,
-                    'cover_image' => $dto->cover_image,
+                    'cover_image' => $dto->coverImage,
                     'display_order' => $displayOrder,
-                    'is_active' => $dto->is_active,
+                    'is_active' => $dto->isActive,
                     'depth_level' => $depthLevel,
-                    'created_by' => $dto->created_by,
-                    'updated_by' => $dto->updated_by,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
                 ],
             );
 
@@ -100,7 +100,7 @@ class TempleGalleryCategoryService extends BaseService
             $this->mediaHelper->dispatchSync(
                 categoryId: $created->getId(),
                 coverImage: $created->getCoverImage(),
-                actorId: $dto->created_by,
+                actorId: $dto->createdBy,
                 name: $created->getGalleryCategoryName(),
             );
 
@@ -112,18 +112,18 @@ class TempleGalleryCategoryService extends BaseService
     {
         return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
-            $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
+            $this->validateParentForUpdate($existing->getId(), $dto->parentId);
 
-            $displayOrder = $dto->display_order > 0
-                ? $dto->display_order
+            $displayOrder = $dto->displayOrder > 0
+                ? $dto->displayOrder
                 : $existing->getDisplayOrder();
 
             $existingCoverImage = $existing->getCoverImage();
             $slug = $this->resolveSlugForUpdate($existing, $dto);
             $coverImage = $this->mediaHelper->determineCoverImage(
                 $existingCoverImage,
-                $dto->cover_image,
-                $dto->remove_cover_image
+                $dto->coverImage,
+                $dto->removeCoverImage
             );
 
             if (! $this->hasChanges($existing, $dto, $slug, $coverImage, $displayOrder)) {
@@ -131,15 +131,15 @@ class TempleGalleryCategoryService extends BaseService
             }
 
             $existing->applyUpdate(
-                parentId: $dto->parent_id,
-                galleryCategoryName: $dto->gallery_category_name,
+                parentId: $dto->parentId,
+                galleryCategoryName: $dto->galleryCategoryName,
                 description: $dto->description,
                 coverImage: $coverImage,
-                isActive: $dto->is_active,
+                isActive: $dto->isActive,
                 displayOrder: $displayOrder,
-                depthLevel: $this->calculateDepthLevel($dto->parent_id),
+                depthLevel: $this->calculateDepthLevel($dto->parentId),
                 slug: $slug,
-                updatedBy: $dto->updated_by,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
@@ -153,7 +153,7 @@ class TempleGalleryCategoryService extends BaseService
             $this->mediaHelper->dispatchSync(
                 categoryId: $saved->getId(),
                 coverImage: $coverImage,
-                actorId: $dto->updated_by,
+                actorId: $dto->updatedBy,
                 name: $saved->getGalleryCategoryName(),
             );
 
@@ -264,7 +264,7 @@ class TempleGalleryCategoryService extends BaseService
         TempleGalleryCategoryDTO $dto
     ): string {
         $modelInstance = TempleGalleryCategoryModel::query()->where('id', $dto->id)->first() ?? new TempleGalleryCategoryModel;
-        $nameChanged = trim($existing->getGalleryCategoryName()) !== trim($dto->gallery_category_name);
+        $nameChanged = trim($existing->getGalleryCategoryName()) !== trim($dto->galleryCategoryName);
         $slugManuallyChanged = ! empty($dto->slug) && Str::slug((string) $dto->slug) !== $existing->getSlug();
 
         if ($slugManuallyChanged) {
@@ -272,7 +272,7 @@ class TempleGalleryCategoryService extends BaseService
         }
 
         if ($nameChanged || empty($dto->slug)) {
-            return generateSlug($modelInstance, $dto->gallery_category_name);
+            return generateSlug($modelInstance, $dto->galleryCategoryName);
         }
 
         return $existing->getSlug() ?? '';
@@ -335,12 +335,12 @@ class TempleGalleryCategoryService extends BaseService
         ?string $newCoverImage,
         int $displayOrder
     ): bool {
-        return $existing->getParentId() !== $dto->parent_id
-            || trim($existing->getGalleryCategoryName()) !== trim($dto->gallery_category_name)
+        return $existing->getParentId() !== $dto->parentId
+            || trim($existing->getGalleryCategoryName()) !== trim($dto->galleryCategoryName)
             || $existing->getSlug() !== $newSlug
             || (string) $existing->getDescription() !== (string) $dto->description
             || $existing->getCoverImage() !== $newCoverImage
-            || $existing->getIsActive() !== $dto->is_active
+            || $existing->getIsActive() !== $dto->isActive
             || $existing->getDisplayOrder() !== $displayOrder;
     }
 }

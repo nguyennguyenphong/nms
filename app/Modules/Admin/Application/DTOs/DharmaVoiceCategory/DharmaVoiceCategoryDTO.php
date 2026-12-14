@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\DTOs\DharmaVoiceCategory;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /**
  * Data transfer object for DharmaVoiceCategory operations.
  */
-class DharmaVoiceCategoryDTO
+class DharmaVoiceCategoryDTO extends BaseDTO
 {
     public function __construct(
         public readonly ?int $id,
@@ -29,18 +31,7 @@ class DharmaVoiceCategoryDTO
      */
     public static function forCreate(array $data, ?int $userId): self
     {
-        return new self(
-            id: null,
-            dharmaCategoryName: trim((string) ($data['dharma_category_name'] ?? '')),
-            slug: ! empty($data['slug']) ? trim((string) $data['slug']) : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            updatedBy: $userId,
-            createdBy: $userId,
-            version: 1,
-            operation: 'create',
-        );
+        return self::fromArray($data, $userId, id: null, createdBy: $userId, version: 1, operation: 'create');
     }
 
     /**
@@ -50,23 +41,19 @@ class DharmaVoiceCategoryDTO
      */
     public static function forUpdate(int $id, array $data, ?int $userId): self
     {
-        $description = $data['description'] ?? null;
-        $description = $description !== null ? (string) $description : null;
-
-        return new self(
+        return self::fromArray(
+            $data,
+            $userId,
             id: $id,
-            dharmaCategoryName: trim((string) ($data['dharma_category_name'] ?? '')),
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? trim((string) $data['slug']) : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            updatedBy: $userId,
-            version: isset($data['version']) && $data['version'] !== '' ? (int) $data['version'] : null,
+            createdBy: null,
+            version: self::parseNullableInt($data['version'] ?? null),
             operation: 'update',
         );
     }
 
     /**
+     * Convert the DTO to an array payload.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -79,15 +66,38 @@ class DharmaVoiceCategoryDTO
             'display_order' => $this->displayOrder,
             'description' => $this->description,
             'updated_by' => $this->updatedBy,
+            'version' => $this->operation === 'create' ? ($this->version ?? 1) : $this->version,
         ];
 
         if ($this->operation === 'create') {
             $payload['created_by'] = $this->createdBy;
-            $payload['version'] = $this->version ?? 1;
-        } else {
-            $payload['version'] = $this->version;
         }
 
         return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function fromArray(
+        array $data,
+        ?int $userId,
+        ?int $id,
+        ?int $createdBy,
+        ?int $version,
+        string $operation,
+    ): self {
+        return new self(
+            id: $id,
+            dharmaCategoryName: trim((string) ($data['dharma_category_name'] ?? '')),
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            updatedBy: $userId,
+            createdBy: $createdBy,
+            version: $version,
+            operation: $operation,
+        );
     }
 }

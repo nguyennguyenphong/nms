@@ -58,7 +58,7 @@ class TempleNewsContentSettingHelper
         int $sortOrder,
         bool $isCreate
     ): void {
-        $settingData = $dto->content_setting ?? [];
+        $settingData = $dto->contentSetting ?? [];
 
         $payload = [
             'status' => $dto->status === 'published' ? 'published' : 'draft',
@@ -78,11 +78,11 @@ class TempleNewsContentSettingHelper
             'meta_description' => $settingData['meta_description'] ?? null,
             'meta_keywords' => $settingData['meta_keywords'] ?? null,
             'canonical_url' => $settingData['canonical_url'] ?? null,
-            'updated_by' => $dto->updated_by,
+            'updated_by' => $dto->updatedBy,
         ];
 
         if ($isCreate) {
-            $payload['created_by'] = $dto->created_by;
+            $payload['created_by'] = $dto->createdBy;
         }
 
         ContentSetting::query()->updateOrCreate(

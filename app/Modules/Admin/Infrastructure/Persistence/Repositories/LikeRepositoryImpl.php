@@ -84,11 +84,11 @@ class LikeRepositoryImpl extends BaseRepository implements LikeRepositoryInterfa
     {
         return new LikeEntity(
             id: $model->id,
-            likeable_type: $model->likeable_type,
-            likeable_id: $model->likeable_id,
-            user_id: $model->user_id,
-            reaction_type: $model->reaction_type,
-            created_at: $this->parseCarbon($model->created_at)
+            likeableType: $model->likeable_type,
+            likeableId: $model->likeable_id,
+            userId: $model->user_id,
+            reactionType: $model->reaction_type,
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

@@ -91,18 +91,18 @@ class RoleUserRepositoryImpl extends BaseRepository implements RoleUserRepositor
     {
         return new RoleUserEntity(
             id: $model->id,
-            user_id: $model->user_id,
-            role_id: $model->role_id,
-            assigned_at: $this->parseCarbon($model->assigned_at),
-            assigned_by: $model->assigned_by,
-            revoked_at: $this->parseCarbon($model->revoked_at),
-            revoked_by: $model->revoked_by,
-            is_active: $model->is_active,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            userId: $model->user_id,
+            roleId: $model->role_id,
+            assignedAt: $this->parseCarbon($model->assigned_at),
+            assignedBy: $model->assigned_by,
+            revokedAt: $this->parseCarbon($model->revoked_at),
+            revokedBy: $model->revoked_by,
+            isActive: $model->is_active,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

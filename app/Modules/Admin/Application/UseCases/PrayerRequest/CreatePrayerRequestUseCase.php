@@ -1,34 +1,38 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PrayerRequest;
 
 use App\Modules\Admin\Application\Services\PrayerRequest\PrayerRequestService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreatePrayerRequestUseCase
+class CreatePrayerRequestUseCase extends BaseUseCase
 {
-    protected PrayerRequestService $service;
+    public function __construct(
+        protected PrayerRequestService $service
+    ) {}
 
-    public function __construct(PrayerRequestService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): PrayerRequestEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = PrayerRequestEntity::create(
-            requester_buddhist_id: isset($data['requester_buddhist_id']) ? $data['requester_buddhist_id'] : null,
-            requester_name: isset($data['requester_name']) ? $data['requester_name'] : null,
-            requester_phone: isset($data['requester_phone']) ? $data['requester_phone'] : null,
-            requester_email: isset($data['requester_email']) ? $data['requester_email'] : null,
-            request_type: isset($data['request_type']) ? $data['request_type'] : null,
-            content: isset($data['content']) ? $data['content'] : null,
-            is_public: isset($data['is_public']) ? $data['is_public'] : null,
-            status: isset($data['status']) ? $data['status'] : null,
-            scheduled_date: isset($data['scheduled_date']) ? $data['scheduled_date'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            requesterBuddhistId: isset($data['requester_buddhist_id']) ? (int) $data['requester_buddhist_id'] : null,
+            requesterName: isset($data['requester_name']) ? (string) $data['requester_name'] : null,
+            requesterPhone: isset($data['requester_phone']) ? (string) $data['requester_phone'] : null,
+            requesterEmail: isset($data['requester_email']) ? (string) $data['requester_email'] : null,
+            requestType: isset($data['request_type']) ? (string) $data['request_type'] : null,
+            content: isset($data['content']) ? (string) $data['content'] : null,
+            isPublic: isset($data['is_public']) ? (bool) $data['is_public'] : null,
+            status: isset($data['status']) ? (string) $data['status'] : null,
+            scheduledDate: $data['scheduled_date'] ?? null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

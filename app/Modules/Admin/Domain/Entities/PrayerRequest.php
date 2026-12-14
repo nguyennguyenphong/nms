@@ -39,105 +39,105 @@ class PrayerRequest extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $requester_buddhist_id,
-        string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        string $request_type,
+        ?int $requesterBuddhistId,
+        string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        string $requestType,
         string $content,
-        bool $is_public,
+        bool $isPublic,
         string $status,
-        ?Carbon $scheduled_date,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $scheduledDate,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->requesterBuddhistId = $requester_buddhist_id;
-        $this->requesterName = $requester_name;
-        $this->requesterPhone = $requester_phone;
-        $this->requesterEmail = $requester_email;
-        $this->requestType = $request_type;
+        $this->requesterBuddhistId = $requesterBuddhistId;
+        $this->requesterName = $requesterName;
+        $this->requesterPhone = $requesterPhone;
+        $this->requesterEmail = $requesterEmail;
+        $this->requestType = $requestType;
         $this->content = $content;
-        $this->isPublic = $is_public;
+        $this->isPublic = $isPublic;
         $this->status = $status;
-        $this->scheduledDate = $scheduled_date;
+        $this->scheduledDate = $scheduledDate;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $requester_buddhist_id,
-        ?string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        ?string $request_type,
+        ?int $requesterBuddhistId,
+        ?string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        ?string $requestType,
         ?string $content,
-        ?bool $is_public,
+        ?bool $isPublic,
         ?string $status,
-        ?Carbon $scheduled_date,
-        ?int $created_by,
-        ?int $updated_by
+        ?Carbon $scheduledDate,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $requester_buddhist_id,
-            (string) ($requester_name ?? ''),
-            $requester_phone,
-            $requester_email,
-            (string) ($request_type ?? ''),
+            $requesterBuddhistId,
+            (string) ($requesterName ?? ''),
+            $requesterPhone,
+            $requesterEmail,
+            (string) ($requestType ?? ''),
             (string) ($content ?? ''),
-            (bool) ($is_public ?? false),
+            (bool) ($isPublic ?? false),
             (string) ($status ?? ''),
-            $scheduled_date,
+            $scheduledDate,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $requester_buddhist_id,
-        ?string $requester_name,
-        ?string $requester_phone,
-        ?string $requester_email,
-        ?string $request_type,
+        ?int $requesterBuddhistId,
+        ?string $requesterName,
+        ?string $requesterPhone,
+        ?string $requesterEmail,
+        ?string $requestType,
         ?string $content,
-        ?bool $is_public,
+        ?bool $isPublic,
         ?string $status,
-        ?Carbon $scheduled_date,
-        ?int $updated_by
+        ?Carbon $scheduledDate,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $requester_buddhist_id,
-            (string) ($requester_name ?? ''),
-            $requester_phone,
-            $requester_email,
-            (string) ($request_type ?? ''),
+            $requesterBuddhistId,
+            (string) ($requesterName ?? ''),
+            $requesterPhone,
+            $requesterEmail,
+            (string) ($requestType ?? ''),
             (string) ($content ?? ''),
-            (bool) ($is_public ?? false),
+            (bool) ($isPublic ?? false),
             (string) ($status ?? ''),
-            $scheduled_date,
+            $scheduledDate,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -152,22 +152,22 @@ class PrayerRequest extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            requester_buddhist_id: self::parseNullableInt($attributes['requester_buddhist_id'] ?? null),
-            requester_name: (string) ($attributes['requester_name'] ?? ''),
-            requester_phone: isset($attributes['requester_phone']) ? (string) $attributes['requester_phone'] : null,
-            requester_email: isset($attributes['requester_email']) ? (string) $attributes['requester_email'] : null,
-            request_type: (string) ($attributes['request_type'] ?? ''),
+            requesterBuddhistId: self::parseNullableInt($attributes['requester_buddhist_id'] ?? null),
+            requesterName: (string) ($attributes['requester_name'] ?? ''),
+            requesterPhone: isset($attributes['requester_phone']) ? (string) $attributes['requester_phone'] : null,
+            requesterEmail: isset($attributes['requester_email']) ? (string) $attributes['requester_email'] : null,
+            requestType: (string) ($attributes['request_type'] ?? ''),
             content: (string) ($attributes['content'] ?? ''),
-            is_public: (bool) ($attributes['is_public'] ?? false),
+            isPublic: (bool) ($attributes['is_public'] ?? false),
             status: (string) ($attributes['status'] ?? ''),
-            scheduled_date: self::parseNullableCarbon($attributes['scheduled_date'] ?? null),
-            deleted_at: $audit->getDeletedAt(),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            scheduledDate: self::parseNullableCarbon($attributes['scheduled_date'] ?? null),
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

@@ -1,25 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\ExportTemplate;
 
-class ExportTemplateDTO
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
+/**
+ * Data transfer object for ExportTemplate operations.
+ */
+class ExportTemplateDTO extends BaseDTO
 {
+    /**
+     * @param  array<int|string, mixed>  $variables
+     */
     public function __construct(
         public readonly int $id,
         public readonly string $name,
         public readonly ?string $slug,
         public readonly string $type,
         public readonly ?string $description,
-        public readonly string $html_content,
-        public readonly ?string $css_content,
+        public readonly string $htmlContent,
+        public readonly ?string $cssContent,
         public readonly array $variables,
         public readonly string $orientation,
-        public readonly string $paper_size,
-        public readonly bool $is_active,
-        public readonly ?int $model_id,
-        public readonly ?int $updated_by
+        public readonly string $paperSize,
+        public readonly bool $isActive,
+        public readonly ?int $modelId,
+        public readonly ?int $updatedBy
     ) {}
 
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         $variables = $data['variables'] ?? [];
@@ -27,31 +42,33 @@ class ExportTemplateDTO
             $variables = json_decode($variables, true) ?? [];
         }
 
-        $normalizeText = function (?string $val): ?string {
-            if ($val === null) {
-                return null;
-            }
-            $val = str_replace("\r\n", "\n", $val);
-
-            return trim($val) === '' ? null : $val;
-        };
-
         $htmlContent = str_replace("\r\n", "\n", (string) ($data['html_content'] ?? ''));
 
         return new self(
             id: $id,
             name: trim((string) ($data['name'] ?? '')),
-            slug: isset($data['slug']) ? $normalizeText((string) $data['slug']) : null,
+            slug: isset($data['slug']) ? self::normalizeMultilineText((string) $data['slug']) : null,
             type: (string) ($data['type'] ?? 'other'),
-            description: isset($data['description']) ? $normalizeText((string) $data['description']) : null,
-            html_content: $htmlContent,
-            css_content: isset($data['css_content']) ? $normalizeText((string) $data['css_content']) : null,
+            description: isset($data['description']) ? self::normalizeMultilineText((string) $data['description']) : null,
+            htmlContent: $htmlContent,
+            cssContent: isset($data['css_content']) ? self::normalizeMultilineText((string) $data['css_content']) : null,
             variables: $variables,
             orientation: (string) ($data['orientation'] ?? 'portrait'),
-            paper_size: (string) ($data['paper_size'] ?? 'A4'),
-            is_active: (bool) ($data['is_active'] ?? true),
-            model_id: ! empty($data['model_id']) ? (int) $data['model_id'] : null,
-            updated_by: $userId
+            paperSize: (string) ($data['paper_size'] ?? 'A4'),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            modelId: self::parsePositiveInt($data['model_id'] ?? null),
+            updatedBy: $userId,
         );
+    }
+
+    private static function normalizeMultilineText(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $normalized = str_replace("\r\n", "\n", $value);
+
+        return trim($normalized) === '' ? null : $normalized;
     }
 }

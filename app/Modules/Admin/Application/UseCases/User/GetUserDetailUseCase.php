@@ -1,18 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\User;
 
 use App\Modules\Admin\Application\Services\User\UserService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 
-class GetUserDetailUseCase
+class GetUserDetailUseCase extends BaseUseCase
 {
-    protected UserService $service;
-
-    public function __construct(UserService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected UserService $service,
+    ) {}
 
     public function execute(int $id): UserEntity
     {

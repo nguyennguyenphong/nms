@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\EmailSubscriber;
 
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteEmailSubscriberUseCase
+class DeleteEmailSubscriberUseCase extends BaseUseCase
 {
-    protected EmailSubscriberService $service;
-
-    public function __construct(EmailSubscriberService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected EmailSubscriberService $service) {}
 
     public function execute(int $id): bool
     {

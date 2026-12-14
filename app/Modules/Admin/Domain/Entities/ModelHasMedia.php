@@ -33,84 +33,84 @@ class ModelHasMedia extends BaseEntity
 
     public function __construct(
         int $id,
-        int $media_id,
-        string $model_type,
-        int $model_id,
-        string $collection_name,
+        int $mediaId,
+        string $modelType,
+        int $modelId,
+        string $collectionName,
         ?string $name,
-        int $order_column,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        int $orderColumn,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->mediaId = $media_id;
-        $this->modelType = $model_type;
-        $this->modelId = $model_id;
-        $this->collectionName = $collection_name;
+        $this->mediaId = $mediaId;
+        $this->modelType = $modelType;
+        $this->modelId = $modelId;
+        $this->collectionName = $collectionName;
         $this->name = $name;
-        $this->orderColumn = $order_column;
+        $this->orderColumn = $orderColumn;
         $this->audit = new AuditMetadata(
             deletedAt: null,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $media_id,
-        ?string $model_type,
-        ?int $model_id,
-        ?string $collection_name,
+        ?int $mediaId,
+        ?string $modelType,
+        ?int $modelId,
+        ?string $collectionName,
         ?string $name,
-        ?int $order_column,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $orderColumn,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($media_id ?? 0),
-            (string) ($model_type ?? ''),
-            (int) ($model_id ?? 0),
-            (string) ($collection_name ?? ''),
+            (int) ($mediaId ?? 0),
+            (string) ($modelType ?? ''),
+            (int) ($modelId ?? 0),
+            (string) ($collectionName ?? ''),
             $name,
-            (int) ($order_column ?? 0),
+            (int) ($orderColumn ?? 0),
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $media_id,
-        ?string $model_type,
-        ?int $model_id,
-        ?string $collection_name,
+        ?int $mediaId,
+        ?string $modelType,
+        ?int $modelId,
+        ?string $collectionName,
         ?string $name,
-        ?int $order_column,
-        ?int $updated_by
+        ?int $orderColumn,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (int) ($media_id ?? 0),
-            (string) ($model_type ?? ''),
-            (int) ($model_id ?? 0),
-            (string) ($collection_name ?? ''),
+            (int) ($mediaId ?? 0),
+            (string) ($modelType ?? ''),
+            (int) ($modelId ?? 0),
+            (string) ($collectionName ?? ''),
             $name,
-            (int) ($order_column ?? 0),
+            (int) ($orderColumn ?? 0),
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -125,18 +125,18 @@ class ModelHasMedia extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            media_id: (int) ($attributes['media_id'] ?? 0),
-            model_type: (string) ($attributes['model_type'] ?? ''),
-            model_id: (int) ($attributes['model_id'] ?? 0),
-            collection_name: (string) ($attributes['collection_name'] ?? ''),
+            mediaId: (int) ($attributes['media_id'] ?? 0),
+            modelType: (string) ($attributes['model_type'] ?? ''),
+            modelId: (int) ($attributes['model_id'] ?? 0),
+            collectionName: (string) ($attributes['collection_name'] ?? ''),
             name: isset($attributes['name']) ? (string) $attributes['name'] : null,
-            order_column: (int) ($attributes['order_column'] ?? 0),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            orderColumn: (int) ($attributes['order_column'] ?? 0),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

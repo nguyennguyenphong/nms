@@ -52,18 +52,18 @@ class TempleGalleryService extends BaseService
                 throw new BusinessException('Bộ sưu tập chỉ được tải lên tối đa 2 video.');
             }
 
-            $displayOrder = $dto->display_order > 0
-                ? $dto->display_order
+            $displayOrder = $dto->displayOrder > 0
+                ? $dto->displayOrder
                 : ($this->repository->getMaxDisplayOrder() + 1);
 
             $slug = ! empty($dto->slug)
                 ? generateSlug(new TempleGalleryModel, $dto->slug)
                 : generateSlug(new TempleGalleryModel, $dto->title);
 
-            $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
+            $eventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate) : null;
 
             $entity = TempleGalleryEntity::create(
-                galleryCategoryId: (int) $dto->gallery_category_id,
+                galleryCategoryId: (int) $dto->galleryCategoryId,
                 title: (string) $dto->title,
                 options: [
                     'slug' => $slug,
@@ -75,10 +75,10 @@ class TempleGalleryService extends BaseService
                     'location' => $dto->location,
                     'photographer' => $dto->photographer,
                     'status' => $dto->status,
-                    'is_featured' => $dto->is_featured,
+                    'is_featured' => $dto->isFeatured,
                     'display_order' => $displayOrder,
-                    'created_by' => $dto->created_by,
-                    'updated_by' => $dto->updated_by,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
                     'version' => 1,
                 ],
             );
@@ -97,8 +97,8 @@ class TempleGalleryService extends BaseService
                         'title' => pathinfo($photoFile->getClientOriginalName(), PATHINFO_FILENAME),
                         'display_order' => $idx + 1,
                         'is_active' => true,
-                        'created_by' => $dto->created_by,
-                        'updated_by' => $dto->updated_by,
+                        'created_by' => $dto->createdBy,
+                        'updated_by' => $dto->updatedBy,
                     ]);
                 }
             }
@@ -115,8 +115,8 @@ class TempleGalleryService extends BaseService
                         'title' => pathinfo($videoFile->getClientOriginalName(), PATHINFO_FILENAME),
                         'display_order' => $idx + 1,
                         'is_active' => true,
-                        'created_by' => $dto->created_by,
-                        'updated_by' => $dto->updated_by,
+                        'created_by' => $dto->createdBy,
+                        'updated_by' => $dto->updatedBy,
                     ]);
                 }
             }
@@ -145,7 +145,7 @@ class TempleGalleryService extends BaseService
 
             // Handle thumbnail cleanup/replacement
             $thumbnail = $existing->getThumbnail();
-            if ($dto->remove_thumbnail) {
+            if ($dto->removeThumbnail) {
                 if ($thumbnail) {
                     $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
                     Storage::disk('public')->delete($cleanPath);
@@ -161,7 +161,7 @@ class TempleGalleryService extends BaseService
 
             // Handle banner cleanup/replacement
             $banner = $existing->getBanner();
-            if ($dto->remove_banner) {
+            if ($dto->removeBanner) {
                 if ($banner) {
                     $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
                     Storage::disk('public')->delete($cleanPath);
@@ -176,9 +176,9 @@ class TempleGalleryService extends BaseService
             }
 
             // Handle removal of deleted photos / videos
-            if (! empty($dto->removed_item_ids)) {
+            if (! empty($dto->removedItemIds)) {
                 $itemsToRemove = TempleGalleryItem::where('gallery_id', $existing->getId())
-                    ->whereIn('id', $dto->removed_item_ids)
+                    ->whereIn('id', $dto->removedItemIds)
                     ->get();
                 foreach ($itemsToRemove as $item) {
                     $cleanPath = ltrim(str_replace('storage/', '', $item->file_path), '/');
@@ -220,8 +220,8 @@ class TempleGalleryService extends BaseService
                         'title' => pathinfo($photoFile->getClientOriginalName(), PATHINFO_FILENAME),
                         'display_order' => $maxPhotoOrder + $idx + 1,
                         'is_active' => true,
-                        'created_by' => $dto->updated_by,
-                        'updated_by' => $dto->updated_by,
+                        'created_by' => $dto->updatedBy,
+                        'updated_by' => $dto->updatedBy,
                     ]);
                 }
             }
@@ -241,16 +241,16 @@ class TempleGalleryService extends BaseService
                         'title' => pathinfo($videoFile->getClientOriginalName(), PATHINFO_FILENAME),
                         'display_order' => $maxVideoOrder + $idx + 1,
                         'is_active' => true,
-                        'created_by' => $dto->updated_by,
-                        'updated_by' => $dto->updated_by,
+                        'created_by' => $dto->updatedBy,
+                        'updated_by' => $dto->updatedBy,
                     ]);
                 }
             }
 
-            $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
+            $eventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate) : null;
 
             $existing->applyUpdate(
-                galleryCategoryId: (int) $dto->gallery_category_id,
+                galleryCategoryId: (int) $dto->galleryCategoryId,
                 title: (string) $dto->title,
                 slug: $slug,
                 description: $dto->description,
@@ -261,9 +261,9 @@ class TempleGalleryService extends BaseService
                 location: $dto->location,
                 photographer: $dto->photographer,
                 status: (string) $dto->status,
-                isFeatured: (bool) $dto->is_featured,
-                displayOrder: (int) $dto->display_order,
-                updatedBy: $dto->updated_by,
+                isFeatured: (bool) $dto->isFeatured,
+                displayOrder: (int) $dto->displayOrder,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
@@ -312,9 +312,9 @@ class TempleGalleryService extends BaseService
     private function hasChanges(TempleGalleryEntity $entity, TempleGalleryDTO $dto, string $slug): bool
     {
         $existingEventDate = $entity->getEventDate()?->format('d-m-Y');
-        $dtoEventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date)->format('d-m-Y') : null;
+        $dtoEventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate)->format('d-m-Y') : null;
 
-        return $entity->getGalleryCategoryId() !== $dto->gallery_category_id
+        return $entity->getGalleryCategoryId() !== $dto->galleryCategoryId
             || $entity->getTitle() !== $dto->title
             || $entity->getSlug() !== $slug
             || $entity->getDescription() !== $dto->description
@@ -323,14 +323,14 @@ class TempleGalleryService extends BaseService
             || $entity->getLocation() !== $dto->location
             || $entity->getPhotographer() !== $dto->photographer
             || $entity->getStatus() !== $dto->status
-            || $entity->getIsFeatured() !== $dto->is_featured
-            || $entity->getDisplayOrder() !== $dto->display_order
-            || ($dto->remove_thumbnail && ! empty($entity->getThumbnail()))
+            || $entity->getIsFeatured() !== $dto->isFeatured
+            || $entity->getDisplayOrder() !== $dto->displayOrder
+            || ($dto->removeThumbnail && ! empty($entity->getThumbnail()))
             || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
-            || ($dto->remove_banner && ! empty($entity->getBanner()))
+            || ($dto->removeBanner && ! empty($entity->getBanner()))
             || ($dto->banner !== null && $entity->getBanner() !== $dto->banner)
             || ! empty($dto->photos)
             || ! empty($dto->videos)
-            || ! empty($dto->removed_item_ids);
+            || ! empty($dto->removedItemIds);
     }
 }

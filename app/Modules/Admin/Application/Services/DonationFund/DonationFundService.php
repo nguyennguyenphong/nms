@@ -52,22 +52,22 @@ class DonationFundService extends BaseService
         return $this->transaction(function () use ($dto): DonationFundEntity {
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
-            $displayOrder = $this->resolveDisplayOrderForCreate($dto->display_order);
-            $startDate = ! empty($dto->start_date) ? Carbon::parse($dto->start_date) : null;
-            $endDate = ! empty($dto->end_date) ? Carbon::parse($dto->end_date) : null;
+            $displayOrder = $this->resolveDisplayOrderForCreate($dto->displayOrder);
+            $startDate = ! empty($dto->startDate) ? Carbon::parse($dto->startDate) : null;
+            $endDate = ! empty($dto->endDate) ? Carbon::parse($dto->endDate) : null;
 
             $entity = DonationFundEntity::create(
                 slug: $slug,
-                fund_name: $dto->fund_name,
+                fundName: $dto->fundName,
                 description: $dto->description,
-                goal_amount: $dto->goal_amount,
-                raised_amount: $dto->raised_amount,
-                start_date: $startDate,
-                end_date: $endDate,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by
+                goalAmount: $dto->goalAmount,
+                raisedAmount: $dto->raisedAmount,
+                startDate: $startDate,
+                endDate: $endDate,
+                isActive: $dto->isActive,
+                displayOrder: $displayOrder,
+                createdBy: $dto->createdBy,
+                updatedBy: $dto->updatedBy
             );
 
             $created = $this->repository->create($entity);
@@ -91,11 +91,11 @@ class DonationFundService extends BaseService
                 throw new NotFoundException('Not found donation fund by '.$dto->id);
             }
 
-            $displayOrder = $this->resolveDisplayOrderForUpdate($existingModel, $dto->display_order);
+            $displayOrder = $this->resolveDisplayOrderForUpdate($existingModel, $dto->displayOrder);
             $slug = $this->resolveSlugForUpdate($existingModel, $dto);
 
-            $startDate = ! empty($dto->start_date) ? Carbon::parse($dto->start_date) : null;
-            $endDate = ! empty($dto->end_date) ? Carbon::parse($dto->end_date) : null;
+            $startDate = ! empty($dto->startDate) ? Carbon::parse($dto->startDate) : null;
+            $endDate = ! empty($dto->endDate) ? Carbon::parse($dto->endDate) : null;
 
             if (! $this->hasChanges($existingModel, $dto, $displayOrder, $slug, $startDate, $endDate)) {
                 return new UpdateResult($existingModel, false);
@@ -104,15 +104,15 @@ class DonationFundService extends BaseService
             $entity = DonationFundEntity::update(
                 id: $existingModel->getId(),
                 slug: $slug,
-                fund_name: $dto->fund_name,
+                fundName: $dto->fundName,
                 description: $dto->description,
-                goal_amount: $dto->goal_amount,
-                raised_amount: $dto->raised_amount,
-                start_date: $startDate,
-                end_date: $endDate,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                updated_by: $dto->updated_by
+                goalAmount: $dto->goalAmount,
+                raisedAmount: $dto->raisedAmount,
+                startDate: $startDate,
+                endDate: $endDate,
+                isActive: $dto->isActive,
+                displayOrder: $displayOrder,
+                updatedBy: $dto->updatedBy
             );
 
             $updated = $this->repository->update($entity);
@@ -209,7 +209,7 @@ class DonationFundService extends BaseService
 
     private function resolveSlugForUpdate(DonationFundEntity $existing, DonationFundDTO $dto): string
     {
-        $nameChanged = trim((string) $existing->getFundName()) !== trim((string) $dto->fund_name);
+        $nameChanged = trim((string) $existing->getFundName()) !== trim((string) $dto->fundName);
         $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existing->getSlug();
 
         if ($slugManuallyChanged) {
@@ -220,7 +220,7 @@ class DonationFundService extends BaseService
             $model = new DonationFundModel;
             $model->id = $existing->getId();
 
-            return generateSlug($model, $dto->fund_name);
+            return generateSlug($model, $dto->fundName);
         }
 
         return (string) $existing->getSlug();
@@ -241,19 +241,19 @@ class DonationFundService extends BaseService
         $dtoEndDate = $endDate ? $endDate->format('d-m-Y') : null;
 
         $entityGoal = $entity->getGoalAmount();
-        $dtoGoal = $dto->goal_amount;
+        $dtoGoal = $dto->goalAmount;
 
         $entityRaised = $entity->getRaisedAmount();
-        $dtoRaised = $dto->raised_amount ?? 0.0;
+        $dtoRaised = $dto->raisedAmount ?? 0.0;
 
-        return trim((string) $entity->getFundName()) !== trim((string) $dto->fund_name)
+        return trim((string) $entity->getFundName()) !== trim((string) $dto->fundName)
             || ($entity->getSlug() !== $slug)
             || str_replace(["\r\n", "\r"], "\n", trim((string) $entity->getDescription())) !== str_replace(["\r\n", "\r"], "\n", trim((string) $dto->description))
             || $entityGoal !== $dtoGoal
             || $entityRaised !== $dtoRaised
             || $entityStartDate !== $dtoStartDate
             || $entityEndDate !== $dtoEndDate
-            || $entity->getIsActive() !== $dto->is_active
+            || $entity->getIsActive() !== $dto->isActive
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
     }
 }

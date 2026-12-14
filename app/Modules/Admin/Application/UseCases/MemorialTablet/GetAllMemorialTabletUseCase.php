@@ -1,20 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\MemorialTablet;
 
 use App\Modules\Admin\Application\Services\MemorialTablet\MemorialTabletService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\MemorialTablet;
 
-class GetAllMemorialTabletUseCase
+class GetAllMemorialTabletUseCase extends BaseUseCase
 {
-    protected MemorialTabletService $service;
+    public function __construct(
+        protected MemorialTabletService $service
+    ) {}
 
-    public function __construct(MemorialTabletService $service)
-    {
-        $this->service = $service;
-    }
-
-    /** @return MemorialTablet[] */
+    /**
+     * @return array<int, MemorialTablet>
+     */
     public function execute(): array
     {
         return $this->service->getAll();

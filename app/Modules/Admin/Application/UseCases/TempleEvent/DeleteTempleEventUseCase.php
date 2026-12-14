@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleEvent;
 
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteTempleEventUseCase
+class DeleteTempleEventUseCase extends BaseUseCase
 {
-    protected TempleEventService $service;
-
-    public function __construct(TempleEventService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected TempleEventService $service) {}
 
     public function execute(int $id): bool
     {

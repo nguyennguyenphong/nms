@@ -1,30 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\MediaFolder;
 
 use App\Modules\Admin\Application\Services\MediaFolder\MediaFolderService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateMediaFolderUseCase
+class CreateMediaFolderUseCase extends BaseUseCase
 {
-    protected MediaFolderService $service;
+    public function __construct(
+        protected MediaFolderService $service
+    ) {}
 
-    public function __construct(MediaFolderService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): MediaFolderEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = MediaFolderEntity::create(
-            parent_id: isset($data['parent_id']) ? $data['parent_id'] : null,
-            name: isset($data['name']) ? $data['name'] : null,
-            slug: isset($data['slug']) ? $data['slug'] : null,
-            path: isset($data['path']) ? $data['path'] : null,
-            description: isset($data['description']) ? $data['description'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            parentId: isset($data['parent_id']) ? (int) $data['parent_id'] : null,
+            name: isset($data['name']) ? (string) $data['name'] : null,
+            slug: isset($data['slug']) ? (string) $data['slug'] : null,
+            path: isset($data['path']) ? (string) $data['path'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

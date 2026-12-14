@@ -62,22 +62,22 @@ class TempleEventService extends BaseService
             $contact = $this->resolveContactInfo($dto);
 
             $entity = TempleEventEntity::create(
-                eventCategoryId: (int) $dto->event_category_id,
+                eventCategoryId: (int) $dto->eventCategoryId,
                 title: (string) $dto->title,
                 description: (string) $dto->description,
                 content: (string) $dto->content,
                 options: [
                     'slug' => $slug,
-                    'event_type' => $dto->event_type,
+                    'event_type' => $dto->eventType,
                     'location' => $dto->location,
-                    'map_latitude' => $dto->map_latitude,
-                    'map_longitude' => $dto->map_longitude,
-                    'start_date' => $dto->start_date ? Carbon::parse($dto->start_date) : null,
-                    'end_date' => $dto->end_date ? Carbon::parse($dto->end_date) : null,
-                    'requires_approval' => $dto->requires_approval,
-                    'requires_registration' => $dto->requires_registration,
-                    'max_participants' => $dto->max_participants,
-                    'current_participants' => $dto->current_participants,
+                    'map_latitude' => $dto->mapLatitude,
+                    'map_longitude' => $dto->mapLongitude,
+                    'start_date' => $dto->startDate ? Carbon::parse($dto->startDate) : null,
+                    'end_date' => $dto->endDate ? Carbon::parse($dto->endDate) : null,
+                    'requires_approval' => $dto->requiresApproval,
+                    'requires_registration' => $dto->requiresRegistration,
+                    'max_participants' => $dto->maxParticipants,
+                    'current_participants' => $dto->currentParticipants,
                     'status' => $dto->status,
                     'contact_person' => $contact['contact_person'],
                     'contact_phone' => $contact['contact_phone'],
@@ -85,16 +85,16 @@ class TempleEventService extends BaseService
                     'view_count' => 0,
                     'thumbnail' => $dto->thumbnail,
                     'banner' => $dto->banner,
-                    'content_setting' => $dto->content_setting,
-                    'created_by' => $dto->created_by,
-                    'updated_by' => $dto->updated_by,
+                    'content_setting' => $dto->contentSetting,
+                    'created_by' => $dto->createdBy,
+                    'updated_by' => $dto->updatedBy,
                     'version' => 1,
                 ],
             );
 
             $created = $this->repository->create($entity);
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $created->getId(),
@@ -107,7 +107,7 @@ class TempleEventService extends BaseService
             if ($dto->tags !== null && $dto->tags !== []) {
                 $createdModel = TempleEventModel::query()->find($created->getId());
                 if ($createdModel) {
-                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->created_by);
+                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->createdBy);
                 }
             }
 
@@ -116,7 +116,7 @@ class TempleEventService extends BaseService
                 thumbnail: $created->getThumbnail(),
                 banner: $created->getBanner(),
                 content: $created->getContent(),
-                actorId: $dto->created_by,
+                actorId: $dto->createdBy,
                 title: $created->getTitle(),
             );
 
@@ -160,40 +160,40 @@ class TempleEventService extends BaseService
                 return new UpdateResult($existing, false);
             }
 
-            $thumbnail = $this->mediaHelper->resolveMediaField($existing->getThumbnail(), $dto->thumbnail, (bool) $dto->remove_thumbnail);
-            $banner = $this->mediaHelper->resolveMediaField($existing->getBanner(), $dto->banner, (bool) $dto->remove_banner);
+            $thumbnail = $this->mediaHelper->resolveMediaField($existing->getThumbnail(), $dto->thumbnail, (bool) $dto->removeThumbnail);
+            $banner = $this->mediaHelper->resolveMediaField($existing->getBanner(), $dto->banner, (bool) $dto->removeBanner);
 
             $existing->applyUpdate(
-                eventCategoryId: (int) $dto->event_category_id,
+                eventCategoryId: (int) $dto->eventCategoryId,
                 title: (string) $dto->title,
                 slug: $slug,
                 description: (string) $dto->description,
                 content: (string) $dto->content,
-                eventType: (string) $dto->event_type,
+                eventType: (string) $dto->eventType,
                 location: $dto->location,
-                mapLatitude: $dto->map_latitude,
-                mapLongitude: $dto->map_longitude,
-                startDate: $dto->start_date ? Carbon::parse($dto->start_date) : null,
-                endDate: $dto->end_date ? Carbon::parse($dto->end_date) : null,
-                requiresApproval: (bool) $dto->requires_approval,
-                requiresRegistration: (bool) $dto->requires_registration,
-                maxParticipants: $dto->max_participants,
-                currentParticipants: (int) ($dto->current_participants ?? 0),
+                mapLatitude: $dto->mapLatitude,
+                mapLongitude: $dto->mapLongitude,
+                startDate: $dto->startDate ? Carbon::parse($dto->startDate) : null,
+                endDate: $dto->endDate ? Carbon::parse($dto->endDate) : null,
+                requiresApproval: (bool) $dto->requiresApproval,
+                requiresRegistration: (bool) $dto->requiresRegistration,
+                maxParticipants: $dto->maxParticipants,
+                currentParticipants: (int) ($dto->currentParticipants ?? 0),
                 status: (string) $dto->status,
                 contactPerson: $contact['contact_person'],
                 contactPhone: $contact['contact_phone'],
                 contactEmail: $contact['contact_email'],
-                viewCount: (int) ($dto->view_count ?? $existing->getViewCount()),
+                viewCount: (int) ($dto->viewCount ?? $existing->getViewCount()),
                 thumbnail: $thumbnail,
                 banner: $banner,
-                contentSetting: $dto->content_setting,
-                updatedBy: $dto->updated_by,
+                contentSetting: $dto->contentSetting,
+                updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
             $this->repository->update($existing);
 
-            if ($dto->content_setting) {
+            if ($dto->contentSetting) {
                 $this->contentSettingHelper->sync(
                     dto: $dto,
                     contentId: $existing->getId(),
@@ -206,7 +206,7 @@ class TempleEventService extends BaseService
             if ($dto->tags !== null) {
                 $updatedModel = TempleEventModel::query()->find($existing->getId());
                 if ($updatedModel) {
-                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updated_by);
+                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updatedBy);
                 }
             }
 
@@ -215,7 +215,7 @@ class TempleEventService extends BaseService
                 thumbnail: $thumbnail,
                 banner: $banner,
                 content: $dto->content,
-                actorId: $dto->updated_by,
+                actorId: $dto->updatedBy,
                 title: $dto->title,
             );
 
@@ -266,9 +266,9 @@ class TempleEventService extends BaseService
         };
 
         return [
-            'contact_person' => filled($dto->contact_person) ? $dto->contact_person : $getInfo()?->getContactPerson(),
-            'contact_phone' => filled($dto->contact_phone) ? $dto->contact_phone : $getInfo()?->getPhone(),
-            'contact_email' => filled($dto->contact_email) ? $dto->contact_email : $getInfo()?->getEmail(),
+            'contact_person' => filled($dto->contactPerson) ? $dto->contactPerson : $getInfo()?->getContactPerson(),
+            'contact_phone' => filled($dto->contactPhone) ? $dto->contactPhone : $getInfo()?->getPhone(),
+            'contact_email' => filled($dto->contactEmail) ? $dto->contactEmail : $getInfo()?->getEmail(),
         ];
     }
 

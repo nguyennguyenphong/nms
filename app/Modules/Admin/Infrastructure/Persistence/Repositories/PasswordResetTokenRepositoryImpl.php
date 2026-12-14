@@ -88,9 +88,9 @@ class PasswordResetTokenRepositoryImpl extends BaseRepository implements Passwor
             id: $model->id,
             email: $model->email,
             token: $model->token,
-            expires_at: $this->parseCarbon($model->expires_at),
-            used_at: $this->parseCarbon($model->used_at),
-            created_at: $this->parseCarbon($model->created_at)
+            expiresAt: $this->parseCarbon($model->expires_at),
+            usedAt: $this->parseCarbon($model->used_at),
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

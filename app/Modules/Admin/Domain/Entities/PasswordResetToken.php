@@ -27,32 +27,32 @@ class PasswordResetToken extends BaseEntity
         int $id,
         string $email,
         string $token,
-        ?Carbon $expires_at,
-        ?Carbon $used_at,
-        ?Carbon $created_at
+        ?Carbon $expiresAt,
+        ?Carbon $usedAt,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
         $this->email = $email;
         $this->token = $token;
-        $this->expiresAt = $expires_at;
-        $this->usedAt = $used_at;
+        $this->expiresAt = $expiresAt;
+        $this->usedAt = $usedAt;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
+            createdAt: $createdAt,
         );
     }
 
     public static function create(
         ?string $email,
         ?string $token,
-        ?Carbon $expires_at,
-        ?Carbon $used_at
+        ?Carbon $expiresAt,
+        ?Carbon $usedAt
     ): self {
         return new self(
             0,
             (string) ($email ?? ''),
             (string) ($token ?? ''),
-            $expires_at,
-            $used_at,
+            $expiresAt,
+            $usedAt,
             null
         );
     }
@@ -61,15 +61,15 @@ class PasswordResetToken extends BaseEntity
         int $id,
         ?string $email,
         ?string $token,
-        ?Carbon $expires_at,
-        ?Carbon $used_at
+        ?Carbon $expiresAt,
+        ?Carbon $usedAt
     ): self {
         return new self(
             $id,
             (string) ($email ?? ''),
             (string) ($token ?? ''),
-            $expires_at,
-            $used_at,
+            $expiresAt,
+            $usedAt,
             null
         );
     }
@@ -87,9 +87,9 @@ class PasswordResetToken extends BaseEntity
             id: (int) ($attributes['id'] ?? 0),
             email: (string) ($attributes['email'] ?? ''),
             token: (string) ($attributes['token'] ?? ''),
-            expires_at: self::parseNullableCarbon($attributes['expires_at'] ?? null),
-            used_at: self::parseNullableCarbon($attributes['used_at'] ?? null),
-            created_at: $audit->getCreatedAt(),
+            expiresAt: self::parseNullableCarbon($attributes['expires_at'] ?? null),
+            usedAt: self::parseNullableCarbon($attributes['used_at'] ?? null),
+            createdAt: $audit->getCreatedAt(),
         );
     }
 

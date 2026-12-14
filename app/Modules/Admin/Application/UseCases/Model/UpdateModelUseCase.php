@@ -1,30 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Model;
 
 use App\Modules\Admin\Application\Services\Model\ModelService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
-use Illuminate\Support\Facades\Auth;
 
-class UpdateModelUseCase
+class UpdateModelUseCase extends BaseUseCase
 {
-    protected ModelService $service;
+    public function __construct(
+        protected ModelService $service
+    ) {}
 
-    public function __construct(ModelService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): ModelEntity
     {
         $existing = $this->service->findById($id);
         $entity = ModelEntity::update(
             id: $existing->getId(),
-            model_name: isset($data['model_name']) ? $data['model_name'] : $existing->getModelName(),
-            table_name: isset($data['table_name']) ? $data['table_name'] : $existing->getTableName(),
-            display_name: isset($data['display_name']) ? $data['display_name'] : $existing->getDisplayName(),
-            is_active: isset($data['is_active']) ? $data['is_active'] : $existing->getIsActive(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            modelName: isset($data['model_name']) ? (string) $data['model_name'] : $existing->getModelName(),
+            tableName: isset($data['table_name']) ? (string) $data['table_name'] : $existing->getTableName(),
+            displayName: isset($data['display_name']) ? (string) $data['display_name'] : $existing->getDisplayName(),
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : $existing->getIsActive(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

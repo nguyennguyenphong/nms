@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\DTOs\TempleEventCategory;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /**
  * Data transfer object for TempleEventCategory operations.
  */
-class TempleEventCategoryDTO
+class TempleEventCategoryDTO extends BaseDTO
 {
     public function __construct(
         public readonly ?int $id,
@@ -32,9 +34,9 @@ class TempleEventCategoryDTO
         return new self(
             id: null,
             eventCategoryName: (string) ($data['event_category_name'] ?? ''),
-            slug: ! empty($data['slug']) ? (string) $data['slug'] : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
             description: isset($data['description']) ? (string) $data['description'] : null,
             updatedBy: $userId,
             createdBy: $userId,
@@ -53,12 +55,12 @@ class TempleEventCategoryDTO
         return new self(
             id: $id,
             eventCategoryName: (string) ($data['event_category_name'] ?? ''),
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? (string) $data['slug'] : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
             description: isset($data['description']) ? (string) $data['description'] : null,
             updatedBy: $userId,
-            version: isset($data['version']) ? (int) $data['version'] : null,
+            version: self::parseNullableInt($data['version'] ?? null),
             operation: 'update',
         );
     }

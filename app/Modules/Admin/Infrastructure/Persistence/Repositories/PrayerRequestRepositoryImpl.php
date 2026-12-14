@@ -104,20 +104,20 @@ class PrayerRequestRepositoryImpl extends BaseRepository implements PrayerReques
     {
         return new PrayerRequestEntity(
             id: $model->id,
-            requester_buddhist_id: $model->requester_buddhist_id,
-            requester_name: $model->requester_name,
-            requester_phone: $model->requester_phone,
-            requester_email: $model->requester_email,
-            request_type: $model->request_type,
+            requesterBuddhistId: $model->requester_buddhist_id,
+            requesterName: $model->requester_name,
+            requesterPhone: $model->requester_phone,
+            requesterEmail: $model->requester_email,
+            requestType: $model->request_type,
             content: $model->content,
-            is_public: $model->is_public,
+            isPublic: $model->is_public,
             status: $model->status,
-            scheduled_date: $this->parseCarbon($model->scheduled_date),
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            scheduledDate: $this->parseCarbon($model->scheduled_date),
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

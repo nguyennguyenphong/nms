@@ -53,88 +53,88 @@ class Retreat extends BaseEntity
 
     public function __construct(
         int $id,
-        int $retreat_category_id,
-        string $retreat_name,
+        int $retreatCategoryId,
+        string $retreatName,
         string $slug,
         ?string $description,
         string $content,
-        Carbon $start_time,
-        Carbon $end_time,
-        ?int $max_participants,
-        int $current_participants,
-        float $fee_amount,
+        Carbon $startTime,
+        Carbon $endTime,
+        ?int $maxParticipants,
+        int $currentParticipants,
+        float $feeAmount,
         string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
         int $version = 1,
-        ?string $category_name = null,
+        ?string $categoryName = null,
     ) {
         $this->id = $id;
-        $this->retreatCategoryId = $retreat_category_id;
-        $this->retreatName = $retreat_name;
+        $this->retreatCategoryId = $retreatCategoryId;
+        $this->retreatName = $retreatName;
         $this->slug = $slug;
         $this->description = $description;
         $this->content = $content;
-        $this->startTime = $start_time;
-        $this->endTime = $end_time;
-        $this->maxParticipants = $max_participants;
-        $this->currentParticipants = $current_participants;
-        $this->feeAmount = $fee_amount;
+        $this->startTime = $startTime;
+        $this->endTime = $endTime;
+        $this->maxParticipants = $maxParticipants;
+        $this->currentParticipants = $currentParticipants;
+        $this->feeAmount = $feeAmount;
         $this->status = $status;
         $this->thumbnail = $thumbnail;
         $this->banner = $banner;
         $this->avatar = $avatar;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
         $this->version = $version;
-        $this->categoryName = $category_name;
+        $this->categoryName = $categoryName;
     }
 
     public static function create(
-        ?int $retreat_category_id,
-        ?string $retreat_name,
+        ?int $retreatCategoryId,
+        ?string $retreatName,
         ?string $slug,
         ?string $description,
         ?string $content,
-        ?Carbon $start_time,
-        ?Carbon $end_time,
-        ?int $max_participants,
-        ?int $current_participants,
-        ?float $fee_amount,
+        ?Carbon $startTime,
+        ?Carbon $endTime,
+        ?int $maxParticipants,
+        ?int $currentParticipants,
+        ?float $feeAmount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (int) ($retreat_category_id ?? 0),
-            (string) ($retreat_name ?? ''),
+            (int) ($retreatCategoryId ?? 0),
+            (string) ($retreatName ?? ''),
             (string) ($slug ?? ''),
             $description,
             (string) ($content ?? ''),
-            $start_time ?? Carbon::now(),
-            $end_time ?? Carbon::now(),
-            $max_participants,
-            (int) ($current_participants ?? 0),
-            (float) ($fee_amount ?? 0.0),
+            $startTime ?? Carbon::now(),
+            $endTime ?? Carbon::now(),
+            $maxParticipants,
+            (int) ($currentParticipants ?? 0),
+            (float) ($feeAmount ?? 0.0),
             (string) ($status ?? ''),
             $thumbnail,
             $banner,
@@ -142,42 +142,42 @@ class Retreat extends BaseEntity
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $retreat_category_id,
-        ?string $retreat_name,
+        ?int $retreatCategoryId,
+        ?string $retreatName,
         ?string $slug,
         ?string $description,
         ?string $content,
-        ?Carbon $start_time,
-        ?Carbon $end_time,
-        ?int $max_participants,
-        ?int $current_participants,
-        ?float $fee_amount,
+        ?Carbon $startTime,
+        ?Carbon $endTime,
+        ?int $maxParticipants,
+        ?int $currentParticipants,
+        ?float $feeAmount,
         ?string $status,
         ?string $thumbnail,
         ?string $banner,
         ?string $avatar,
-        ?int $updated_by,
+        ?int $updatedBy,
         int $version = 1
     ): self {
         return new self(
             $id,
-            (int) ($retreat_category_id ?? 0),
-            (string) ($retreat_name ?? ''),
+            (int) ($retreatCategoryId ?? 0),
+            (string) ($retreatName ?? ''),
             (string) ($slug ?? ''),
             $description,
             (string) ($content ?? ''),
-            $start_time ?? Carbon::now(),
-            $end_time ?? Carbon::now(),
-            $max_participants,
-            (int) ($current_participants ?? 0),
-            (float) ($fee_amount ?? 0.0),
+            $startTime ?? Carbon::now(),
+            $endTime ?? Carbon::now(),
+            $maxParticipants,
+            (int) ($currentParticipants ?? 0),
+            (float) ($feeAmount ?? 0.0),
             (string) ($status ?? ''),
             $thumbnail,
             $banner,
@@ -186,7 +186,7 @@ class Retreat extends BaseEntity
             null,
             null,
             null,
-            $updated_by,
+            $updatedBy,
             null,
             null,
             $version,
@@ -205,29 +205,29 @@ class Retreat extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            retreat_category_id: (int) ($attributes['retreat_category_id'] ?? 0),
-            retreat_name: (string) ($attributes['retreat_name'] ?? ''),
+            retreatCategoryId: (int) ($attributes['retreat_category_id'] ?? 0),
+            retreatName: (string) ($attributes['retreat_name'] ?? ''),
             slug: (string) ($attributes['slug'] ?? ''),
             description: isset($attributes['description']) ? (string) $attributes['description'] : null,
             content: (string) ($attributes['content'] ?? ''),
-            start_time: self::parseNullableCarbon($attributes['start_time'] ?? null) ?? Carbon::now(),
-            end_time: self::parseNullableCarbon($attributes['end_time'] ?? null) ?? Carbon::now(),
-            max_participants: self::parseNullableInt($attributes['max_participants'] ?? null),
-            current_participants: (int) ($attributes['current_participants'] ?? 0),
-            fee_amount: (float) ($attributes['fee_amount'] ?? 0.0),
+            startTime: self::parseNullableCarbon($attributes['start_time'] ?? null) ?? Carbon::now(),
+            endTime: self::parseNullableCarbon($attributes['end_time'] ?? null) ?? Carbon::now(),
+            maxParticipants: self::parseNullableInt($attributes['max_participants'] ?? null),
+            currentParticipants: (int) ($attributes['current_participants'] ?? 0),
+            feeAmount: (float) ($attributes['fee_amount'] ?? 0.0),
             status: (string) ($attributes['status'] ?? ''),
             thumbnail: isset($attributes['thumbnail']) ? (string) $attributes['thumbnail'] : null,
             banner: isset($attributes['banner']) ? (string) $attributes['banner'] : null,
             avatar: isset($attributes['avatar']) ? (string) $attributes['avatar'] : null,
-            deleted_at: $audit->getDeletedAt(),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
             version: (int) ($attributes['version'] ?? 1),
-            category_name: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
         );
     }
 

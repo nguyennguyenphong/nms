@@ -1,29 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Model;
 
 use App\Modules\Admin\Application\Services\Model\ModelService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateModelUseCase
+class CreateModelUseCase extends BaseUseCase
 {
-    protected ModelService $service;
+    public function __construct(
+        protected ModelService $service
+    ) {}
 
-    public function __construct(ModelService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): ModelEntity
     {
+        $authId = $this->resolveAuthId();
+
         $entity = ModelEntity::create(
-            model_name: isset($data['model_name']) ? $data['model_name'] : null,
-            table_name: isset($data['table_name']) ? $data['table_name'] : null,
-            display_name: isset($data['display_name']) ? $data['display_name'] : null,
-            is_active: isset($data['is_active']) ? $data['is_active'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null,
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            modelName: isset($data['model_name']) ? (string) $data['model_name'] : null,
+            tableName: isset($data['table_name']) ? (string) $data['table_name'] : null,
+            displayName: isset($data['display_name']) ? (string) $data['display_name'] : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            createdBy: $authId,
+            updatedBy: $authId
         );
 
         return $this->service->create($entity);

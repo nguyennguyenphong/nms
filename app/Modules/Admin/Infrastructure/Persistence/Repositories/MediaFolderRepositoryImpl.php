@@ -139,18 +139,18 @@ class MediaFolderRepositoryImpl extends BaseRepository implements MediaFolderRep
     {
         return new MediaFolderEntity(
             id: $model->id,
-            parent_id: $model->parent_id,
+            parentId: $model->parent_id,
             name: $model->name,
             slug: $model->slug,
             path: $model->path,
             description: $model->description,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by,
-            created_name: $model->creator->username ?? null,
-            updated_name: $model->updater->username ?? null
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator->username ?? null,
+            updatedName: $model->updater->username ?? null
         );
     }
 }

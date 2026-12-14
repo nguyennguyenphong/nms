@@ -57,52 +57,52 @@ class User extends BaseEntity
         string $email,
         string $password,
         ?string $phone,
-        bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->username = $username;
         $this->email = $email;
         $this->password = $password;
         $this->phone = $phone;
-        $this->isActive = $is_active;
-        $this->userAvatar = $user_avatar;
-        $this->lastLoginAt = $last_login_at;
-        $this->lastLoginIp = $last_login_ip;
-        $this->loginAttempts = $login_attempts;
-        $this->lockedUntil = $locked_until;
-        $this->emailVerifiedAt = $email_verified_at;
-        $this->phoneVerifiedAt = $phone_verified_at;
-        $this->twoFactorEnabled = $two_factor_enabled;
-        $this->twoFactorSecret = $two_factor_secret;
-        $this->rememberToken = $remember_token;
-        $this->imageQr = $image_qr;
+        $this->isActive = $isActive;
+        $this->userAvatar = $userAvatar;
+        $this->lastLoginAt = $lastLoginAt;
+        $this->lastLoginIp = $lastLoginIp;
+        $this->loginAttempts = $loginAttempts;
+        $this->lockedUntil = $lockedUntil;
+        $this->emailVerifiedAt = $emailVerifiedAt;
+        $this->phoneVerifiedAt = $phoneVerifiedAt;
+        $this->twoFactorEnabled = $twoFactorEnabled;
+        $this->twoFactorSecret = $twoFactorSecret;
+        $this->rememberToken = $rememberToken;
+        $this->imageQr = $imageQr;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
@@ -110,20 +110,20 @@ class User extends BaseEntity
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        ?int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        ?bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?int $created_by,
-        ?int $updated_by
+        ?bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        ?int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        ?bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
@@ -131,23 +131,23 @@ class User extends BaseEntity
             (string) ($email ?? ''),
             (string) ($password ?? ''),
             $phone,
-            (bool) ($is_active ?? true),
-            $user_avatar,
-            $last_login_at,
-            $last_login_ip,
-            (int) ($login_attempts ?? 0),
-            $locked_until,
-            $email_verified_at,
-            $phone_verified_at,
-            (bool) ($two_factor_enabled ?? false),
-            $two_factor_secret,
-            $remember_token,
-            $image_qr,
+            (bool) ($isActive ?? true),
+            $userAvatar,
+            $lastLoginAt,
+            $lastLoginIp,
+            (int) ($loginAttempts ?? 0),
+            $lockedUntil,
+            $emailVerifiedAt,
+            $phoneVerifiedAt,
+            (bool) ($twoFactorEnabled ?? false),
+            $twoFactorSecret,
+            $rememberToken,
+            $imageQr,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -157,19 +157,19 @@ class User extends BaseEntity
         ?string $email,
         ?string $password,
         ?string $phone,
-        ?bool $is_active,
-        ?string $user_avatar,
-        ?Carbon $last_login_at,
-        ?string $last_login_ip,
-        ?int $login_attempts,
-        ?Carbon $locked_until,
-        ?Carbon $email_verified_at,
-        ?Carbon $phone_verified_at,
-        ?bool $two_factor_enabled,
-        ?string $two_factor_secret,
-        ?string $remember_token,
-        ?string $image_qr,
-        ?int $updated_by
+        ?bool $isActive,
+        ?string $userAvatar,
+        ?Carbon $lastLoginAt,
+        ?string $lastLoginIp,
+        ?int $loginAttempts,
+        ?Carbon $lockedUntil,
+        ?Carbon $emailVerifiedAt,
+        ?Carbon $phoneVerifiedAt,
+        ?bool $twoFactorEnabled,
+        ?string $twoFactorSecret,
+        ?string $rememberToken,
+        ?string $imageQr,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
@@ -177,23 +177,23 @@ class User extends BaseEntity
             (string) ($email ?? ''),
             (string) ($password ?? ''),
             $phone,
-            (bool) ($is_active ?? true),
-            $user_avatar,
-            $last_login_at,
-            $last_login_ip,
-            (int) ($login_attempts ?? 0),
-            $locked_until,
-            $email_verified_at,
-            $phone_verified_at,
-            (bool) ($two_factor_enabled ?? false),
-            $two_factor_secret,
-            $remember_token,
-            $image_qr,
+            (bool) ($isActive ?? true),
+            $userAvatar,
+            $lastLoginAt,
+            $lastLoginIp,
+            (int) ($loginAttempts ?? 0),
+            $lockedUntil,
+            $emailVerifiedAt,
+            $phoneVerifiedAt,
+            (bool) ($twoFactorEnabled ?? false),
+            $twoFactorSecret,
+            $rememberToken,
+            $imageQr,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -210,25 +210,25 @@ class User extends BaseEntity
             email: (string) ($attributes['email'] ?? ''),
             password: (string) ($attributes['password'] ?? ''),
             phone: self::normalizeNullableString($attributes['phone'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            user_avatar: self::normalizeNullableString($attributes['user_avatar'] ?? null),
-            last_login_at: self::parseNullableCarbon($attributes['last_login_at'] ?? null),
-            last_login_ip: self::normalizeNullableString($attributes['last_login_ip'] ?? null),
-            login_attempts: (int) ($attributes['login_attempts'] ?? 0),
-            locked_until: self::parseNullableCarbon($attributes['locked_until'] ?? null),
-            email_verified_at: self::parseNullableCarbon($attributes['email_verified_at'] ?? null),
-            phone_verified_at: self::parseNullableCarbon($attributes['phone_verified_at'] ?? null),
-            two_factor_enabled: (bool) ($attributes['two_factor_enabled'] ?? false),
-            two_factor_secret: self::normalizeNullableString($attributes['two_factor_secret'] ?? null),
-            remember_token: self::normalizeNullableString($attributes['remember_token'] ?? null),
-            image_qr: self::normalizeNullableString($attributes['image_qr'] ?? null),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            userAvatar: self::normalizeNullableString($attributes['user_avatar'] ?? null),
+            lastLoginAt: self::parseNullableCarbon($attributes['last_login_at'] ?? null),
+            lastLoginIp: self::normalizeNullableString($attributes['last_login_ip'] ?? null),
+            loginAttempts: (int) ($attributes['login_attempts'] ?? 0),
+            lockedUntil: self::parseNullableCarbon($attributes['locked_until'] ?? null),
+            emailVerifiedAt: self::parseNullableCarbon($attributes['email_verified_at'] ?? null),
+            phoneVerifiedAt: self::parseNullableCarbon($attributes['phone_verified_at'] ?? null),
+            twoFactorEnabled: (bool) ($attributes['two_factor_enabled'] ?? false),
+            twoFactorSecret: self::normalizeNullableString($attributes['two_factor_secret'] ?? null),
+            rememberToken: self::normalizeNullableString($attributes['remember_token'] ?? null),
+            imageQr: self::normalizeNullableString($attributes['image_qr'] ?? null),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

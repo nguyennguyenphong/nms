@@ -107,25 +107,25 @@ class EventRegistrationRepositoryImpl extends BaseRepository implements EventReg
     {
         return new EventRegistrationEntity(
             id: $model->id,
-            registrable_type: $model->registrable_type,
-            registrable_id: $model->registrable_id,
-            buddhist_id: $model->buddhist_id,
-            full_name: $model->full_name,
+            registrableType: $model->registrable_type,
+            registrableId: $model->registrable_id,
+            buddhistId: $model->buddhist_id,
+            fullName: $model->full_name,
             phone: $model->phone,
             email: $model->email,
-            number_of_guests: $model->number_of_guests,
-            special_request: $model->special_request,
+            numberOfGuests: $model->number_of_guests,
+            specialRequest: $model->special_request,
             status: $model->status,
-            approved_by: $model->approved_by,
-            approved_at: $this->parseCarbon($model->approved_at),
-            checked_in_at: $this->parseCarbon($model->checked_in_at),
-            payment_required: $model->payment_required,
-            donation_id: $model->donation_id,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            approvedBy: $model->approved_by,
+            approvedAt: $this->parseCarbon($model->approved_at),
+            checkedInAt: $this->parseCarbon($model->checked_in_at),
+            paymentRequired: $model->payment_required,
+            donationId: $model->donation_id,
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

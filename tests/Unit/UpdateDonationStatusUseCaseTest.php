@@ -8,25 +8,25 @@ use Carbon\Carbon;
 test('UpdateDonationStatusUseCase delegates to DonationService with current auth or default user', function () {
     $mockService = Mockery::mock(DonationService::class);
     $dummyEntity = Donation::create(
-        fund_id: 1,
-        buddhist_id: null,
-        donor_name: 'Phật tử Thiện Tâm',
-        donor_phone: null,
-        donor_email: null,
-        is_anonymous: 0,
+        fundId: 1,
+        buddhistId: null,
+        donorName: 'Phật tử Thiện Tâm',
+        donorPhone: null,
+        donorEmail: null,
+        isAnonymous: false,
         amount: 200000,
         currency: 'VND',
-        payment_method: 'cash',
-        payment_reference: null,
-        dedication_note: null,
-        related_event_id: null,
+        paymentMethod: 'cash',
+        paymentReference: null,
+        dedicationNote: null,
+        relatedEventId: null,
         status: 'confirmed',
-        confirmed_at: Carbon::now(),
-        confirmed_by: 1,
-        receipt_issued: 0,
-        receipt_url: null,
-        created_by: 1,
-        updated_by: 1
+        confirmedAt: Carbon::now(),
+        confirmedBy: 1,
+        receiptIssued: false,
+        receiptUrl: null,
+        createdBy: 1,
+        updatedBy: 1
     );
 
     $mockService->shouldReceive('updateStatus')

@@ -27,40 +27,40 @@ class TempleEventChangeDetector
 
     private function hasCoreFieldsChanged(TempleEventEntity $entity, TempleEventDTO $dto, string $slug): bool
     {
-        return $entity->getEventCategoryId() !== $dto->event_category_id
+        return $entity->getEventCategoryId() !== $dto->eventCategoryId
             || $entity->getTitle() !== $dto->title
             || $entity->getSlug() !== $slug
             || $entity->getDescription() !== $dto->description
             || $entity->getContent() !== $dto->content
-            || $entity->getEventType() !== $dto->event_type
+            || $entity->getEventType() !== $dto->eventType
             || $entity->getStatus() !== $dto->status
             || $entity->getLocation() !== $dto->location
-            || $entity->getMapLatitude() !== $dto->map_latitude
-            || $entity->getMapLongitude() !== $dto->map_longitude
-            || $entity->getRequiresApproval() !== $dto->requires_approval
-            || $entity->getRequiresRegistration() !== $dto->requires_registration
-            || $entity->getMaxParticipants() !== $dto->max_participants;
+            || $entity->getMapLatitude() !== $dto->mapLatitude
+            || $entity->getMapLongitude() !== $dto->mapLongitude
+            || $entity->getRequiresApproval() !== $dto->requiresApproval
+            || $entity->getRequiresRegistration() !== $dto->requiresRegistration
+            || $entity->getMaxParticipants() !== $dto->maxParticipants;
     }
 
     private function hasDateOrContactChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
     {
-        $startChanged = $dto->start_date
-            && (! $entity->getStartDate() || ! $entity->getStartDate()->eq(Carbon::parse($dto->start_date)));
-        $endChanged = $dto->end_date
-            && (! $entity->getEndDate() || ! $entity->getEndDate()->eq(Carbon::parse($dto->end_date)));
+        $startChanged = $dto->startDate
+            && (! $entity->getStartDate() || ! $entity->getStartDate()->eq(Carbon::parse($dto->startDate)));
+        $endChanged = $dto->endDate
+            && (! $entity->getEndDate() || ! $entity->getEndDate()->eq(Carbon::parse($dto->endDate)));
 
         return $startChanged
             || $endChanged
-            || $entity->getContactPerson() !== $dto->contact_person
-            || $entity->getContactPhone() !== $dto->contact_phone
-            || $entity->getContactEmail() !== $dto->contact_email;
+            || $entity->getContactPerson() !== $dto->contactPerson
+            || $entity->getContactPhone() !== $dto->contactPhone
+            || $entity->getContactEmail() !== $dto->contactEmail;
     }
 
     private function hasMediaChanged(TempleEventEntity $entity, TempleEventDTO $dto): bool
     {
-        return ($dto->remove_thumbnail && ! empty($entity->getThumbnail()))
+        return ($dto->removeThumbnail && ! empty($entity->getThumbnail()))
             || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
-            || ($dto->remove_banner && ! empty($entity->getBanner()))
+            || ($dto->removeBanner && ! empty($entity->getBanner()))
             || ($dto->banner !== null && $entity->getBanner() !== $dto->banner);
     }
 }

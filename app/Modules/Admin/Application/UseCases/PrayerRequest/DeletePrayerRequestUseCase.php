@@ -1,17 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\PrayerRequest;
 
 use App\Modules\Admin\Application\Services\PrayerRequest\PrayerRequestService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeletePrayerRequestUseCase
+class DeletePrayerRequestUseCase extends BaseUseCase
 {
-    protected PrayerRequestService $service;
-
-    public function __construct(PrayerRequestService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected PrayerRequestService $service
+    ) {}
 
     public function execute(int $id): bool
     {

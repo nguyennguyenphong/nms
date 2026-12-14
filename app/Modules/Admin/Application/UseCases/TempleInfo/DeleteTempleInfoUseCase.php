@@ -1,17 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleInfo;
 
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class DeleteTempleInfoUseCase
+class DeleteTempleInfoUseCase extends BaseUseCase
 {
-    protected TempleInfoService $service;
-
-    public function __construct(TempleInfoService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(protected TempleInfoService $service) {}
 
     public function execute(int $id): bool
     {

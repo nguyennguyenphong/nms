@@ -1,28 +1,30 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleTag;
 
 use App\Modules\Admin\Application\Services\TempleTag\TempleTagService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\TempleTag as TempleTagEntity;
-use Illuminate\Support\Facades\Auth;
 
-class UpdateTempleTagUseCase
+class UpdateTempleTagUseCase extends BaseUseCase
 {
-    protected TempleTagService $service;
+    public function __construct(
+        protected TempleTagService $service,
+    ) {}
 
-    public function __construct(TempleTagService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): TempleTagEntity
     {
         $existing = $this->service->findById($id);
         $entity = TempleTagEntity::update(
             id: $existing->getId(),
-            name: isset($data['name']) ? $data['name'] : $existing->getName(),
-            slug: isset($data['slug']) ? $data['slug'] : $existing->getSlug(),
-            updated_by: Auth::id() ? (int) Auth::id() : null
+            name: isset($data['name']) ? (string) $data['name'] : $existing->getName(),
+            slug: isset($data['slug']) ? (string) $data['slug'] : $existing->getSlug(),
+            updatedBy: $this->resolveAuthId()
         );
 
         return $this->service->update($entity);

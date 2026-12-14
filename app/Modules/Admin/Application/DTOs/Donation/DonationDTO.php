@@ -1,134 +1,145 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\DTOs\Donation;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use Carbon\Carbon;
 
-/** Data transfer object for Donation operations. */
-class DonationDTO
+/**
+ * Data transfer object for Donation operations.
+ */
+class DonationDTO extends BaseDTO
 {
     public function __construct(
-        public readonly int $fund_id,
-        public readonly ?int $buddhist_id,
-        public readonly ?string $donor_name,
-        public readonly ?string $donor_phone,
-        public readonly ?string $donor_email,
-        public readonly bool $is_anonymous,
+        public readonly int $fundId,
+        public readonly ?int $buddhistId,
+        public readonly ?string $donorName,
+        public readonly ?string $donorPhone,
+        public readonly ?string $donorEmail,
+        public readonly bool $isAnonymous,
         public readonly float $amount,
         public readonly string $currency,
-        public readonly string $payment_method,
-        public readonly ?string $payment_reference,
-        public readonly ?string $dedication_note,
-        public readonly ?int $related_event_id,
-        public readonly ?int $charity_activity_id,
+        public readonly string $paymentMethod,
+        public readonly ?string $paymentReference,
+        public readonly ?string $dedicationNote,
+        public readonly ?int $relatedEventId,
+        public readonly ?int $charityActivityId,
         public readonly string $status,
-        public readonly ?Carbon $confirmed_at,
-        public readonly ?int $confirmed_by,
-        public readonly bool $receipt_issued,
-        public readonly ?string $receipt_url,
-        public readonly ?int $updated_by,
-        public readonly ?int $created_by = null,
+        public readonly ?Carbon $confirmedAt,
+        public readonly ?int $confirmedBy,
+        public readonly bool $receiptIssued,
+        public readonly ?string $receiptUrl,
+        public readonly ?int $updatedBy,
+        public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create'
     ) {}
 
-    /** Build the DTO for the create workflow. */
+    /**
+     * Build the DTO for the create workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forCreate(array $data, ?int $userId): self
     {
-        $isAnonymous = ! empty($data['is_anonymous']) ? true : false;
-        $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
-        $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
-        $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
-
-        $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
-        $id = ! empty($data['id']) ? trim((string) $data['id']) : null;
-
-        return new self(
-            fund_id: $fundId,
-            buddhist_id: ! empty($data['buddhist_id']) ? (int) $data['buddhist_id'] : null,
-            donor_name: $donorName,
-            donor_phone: ! empty($data['donor_phone']) ? trim((string) $data['donor_phone']) : null,
-            donor_email: ! empty($data['donor_email']) ? trim((string) $data['donor_email']) : null,
-            is_anonymous: $isAnonymous,
-            amount: (float) $data['amount'],
-            currency: ! empty($data['currency']) ? trim((string) $data['currency']) : 'VND',
-            payment_method: $paymentMethod,
-            payment_reference: ! empty($data['payment_reference']) ? trim((string) $data['payment_reference']) : null,
-            dedication_note: ! empty($data['dedication_note']) ? trim((string) $data['dedication_note']) : null,
-            related_event_id: ! empty($data['related_event_id']) ? (int) $data['related_event_id'] : null,
-            charity_activity_id: ! empty($data['charity_activity_id']) ? (int) $data['charity_activity_id'] : null,
-            status: $status,
-            confirmed_at: ! empty($data['confirmed_at']) ? Carbon::parse($data['confirmed_at']) : null,
-            confirmed_by: ! empty($data['confirmed_by']) ? (int) $data['confirmed_by'] : null,
-            receipt_issued: ! empty($data['receipt_issued']) ? true : false,
-            receipt_url: ! empty($data['receipt_url']) ? trim((string) $data['receipt_url']) : null,
-            created_by: $userId,
-            updated_by: $userId,
-            id: $id,
-            operation: 'create');
+        return self::fromArray(
+            $data,
+            $userId,
+            id: self::parsePositiveInt($data['id'] ?? null),
+            createdBy: $userId,
+            version: null,
+            operation: 'create',
+        );
     }
 
-    /** Build the DTO for the update workflow. */
+    /**
+     * Build the DTO for the update workflow.
+     *
+     * @param  array<string, mixed>  $data
+     */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
-        $isAnonymous = ! empty($data['is_anonymous']) ? true : false;
-        $donorName = isset($data['donor_name']) ? trim((string) $data['donor_name']) : '';
-        $paymentMethod = ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash';
-        $status = ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value;
-
-        $fundId = ! empty($data['fund_id']) ? (int) $data['fund_id'] : 1;
-
-        return new self(
+        return self::fromArray(
+            $data,
+            $userId,
             id: $id,
-            fund_id: $fundId,
-            buddhist_id: ! empty($data['buddhist_id']) ? (int) $data['buddhist_id'] : null,
-            donor_name: $donorName,
-            donor_phone: ! empty($data['donor_phone']) ? trim((string) $data['donor_phone']) : null,
-            donor_email: ! empty($data['donor_email']) ? trim((string) $data['donor_email']) : null,
-            is_anonymous: $isAnonymous,
-            amount: (float) $data['amount'],
-            currency: ! empty($data['currency']) ? trim((string) $data['currency']) : 'VND',
-            payment_method: $paymentMethod,
-            payment_reference: ! empty($data['payment_reference']) ? trim((string) $data['payment_reference']) : null,
-            dedication_note: ! empty($data['dedication_note']) ? trim((string) $data['dedication_note']) : null,
-            related_event_id: ! empty($data['related_event_id']) ? (int) $data['related_event_id'] : null,
-            charity_activity_id: ! empty($data['charity_activity_id']) ? (int) $data['charity_activity_id'] : null,
-            status: $status,
-            confirmed_at: ! empty($data['confirmed_at']) ? Carbon::parse($data['confirmed_at']) : null,
-            confirmed_by: ! empty($data['confirmed_by']) ? (int) $data['confirmed_by'] : null,
-            receipt_issued: ! empty($data['receipt_issued']) ? true : false,
-            receipt_url: ! empty($data['receipt_url']) ? trim((string) $data['receipt_url']) : null,
+            createdBy: null,
             version: (int) ($data['version'] ?? 1),
-            updated_by: $userId,
-            operation: 'update');
+            operation: 'update',
+        );
     }
 
+    /**
+     * Convert the DTO to an array payload.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [
-            'fund_id' => $this->fund_id,
-            'buddhist_id' => $this->buddhist_id,
-            'donor_name' => $this->donor_name,
-            'donor_phone' => $this->donor_phone,
-            'donor_email' => $this->donor_email,
-            'is_anonymous' => $this->is_anonymous,
+            'fund_id' => $this->fundId,
+            'buddhist_id' => $this->buddhistId,
+            'donor_name' => $this->donorName,
+            'donor_phone' => $this->donorPhone,
+            'donor_email' => $this->donorEmail,
+            'is_anonymous' => $this->isAnonymous,
             'amount' => $this->amount,
             'currency' => $this->currency,
-            'payment_method' => $this->payment_method,
-            'payment_reference' => $this->payment_reference,
-            'dedication_note' => $this->dedication_note,
-            'related_event_id' => $this->related_event_id,
-            'charity_activity_id' => $this->charity_activity_id,
+            'payment_method' => $this->paymentMethod,
+            'payment_reference' => $this->paymentReference,
+            'dedication_note' => $this->dedicationNote,
+            'related_event_id' => $this->relatedEventId,
+            'charity_activity_id' => $this->charityActivityId,
             'status' => $this->status,
-            'confirmed_at' => $this->confirmed_at?->toDateTimeString(),
-            'confirmed_by' => $this->confirmed_by,
-            'receipt_issued' => $this->receipt_issued,
-            'receipt_url' => $this->receipt_url,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
+            'confirmed_at' => $this->confirmedAt?->toDateTimeString(),
+            'confirmed_by' => $this->confirmedBy,
+            'receipt_issued' => $this->receiptIssued,
+            'receipt_url' => $this->receiptUrl,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
             'id' => $this->id,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function fromArray(
+        array $data,
+        ?int $userId,
+        ?int $id,
+        ?int $createdBy,
+        ?int $version,
+        string $operation,
+    ): self {
+        return new self(
+            fundId: self::parsePositiveInt($data['fund_id'] ?? null) ?? 1,
+            buddhistId: self::parsePositiveInt($data['buddhist_id'] ?? null),
+            donorName: isset($data['donor_name']) ? trim((string) $data['donor_name']) : '',
+            donorPhone: self::normalizeNullableString($data['donor_phone'] ?? null),
+            donorEmail: self::normalizeNullableString($data['donor_email'] ?? null),
+            isAnonymous: ! empty($data['is_anonymous']),
+            amount: (float) $data['amount'],
+            currency: self::normalizeNullableString($data['currency'] ?? null) ?? 'VND',
+            paymentMethod: ! empty($data['payment_method']) ? (string) $data['payment_method'] : 'cash',
+            paymentReference: self::normalizeNullableString($data['payment_reference'] ?? null),
+            dedicationNote: self::normalizeNullableString($data['dedication_note'] ?? null),
+            relatedEventId: self::parsePositiveInt($data['related_event_id'] ?? null),
+            charityActivityId: self::parsePositiveInt($data['charity_activity_id'] ?? null),
+            status: ! empty($data['status']) ? (string) $data['status'] : DonationStatus::PENDING->value,
+            confirmedAt: ! empty($data['confirmed_at']) ? Carbon::parse($data['confirmed_at']) : null,
+            confirmedBy: self::parsePositiveInt($data['confirmed_by'] ?? null),
+            receiptIssued: ! empty($data['receipt_issued']),
+            receiptUrl: self::normalizeNullableString($data['receipt_url'] ?? null),
+            updatedBy: $userId,
+            createdBy: $createdBy,
+            id: $id,
+            version: $version,
+            operation: $operation,
+        );
     }
 }

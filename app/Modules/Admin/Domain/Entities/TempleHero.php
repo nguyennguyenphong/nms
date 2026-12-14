@@ -41,111 +41,111 @@ class TempleHero extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $menu_id,
-        int $display_type,
+        ?int $menuId,
+        int $displayType,
         string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        bool $is_active,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        bool $isActive,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->menuId = $menu_id;
-        $this->displayType = $display_type;
+        $this->menuId = $menuId;
+        $this->displayType = $displayType;
         $this->title = $title;
         $this->description = $description;
-        $this->backgroundImage = $background_image;
-        $this->backgroundColor = $background_color;
-        $this->textColor = $text_color;
-        $this->sourceType = $source_type;
-        $this->sourceLimit = $source_limit;
-        $this->isActive = $is_active;
+        $this->backgroundImage = $backgroundImage;
+        $this->backgroundColor = $backgroundColor;
+        $this->textColor = $textColor;
+        $this->sourceType = $sourceType;
+        $this->sourceLimit = $sourceLimit;
+        $this->isActive = $isActive;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?int $menu_id,
-        ?int $display_type,
+        ?int $menuId,
+        ?int $displayType,
         ?string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        ?bool $is_active,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        ?bool $isActive,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            $menu_id,
-            (int) ($display_type ?? 0),
+            $menuId,
+            (int) ($displayType ?? 0),
             (string) ($title ?? ''),
             $description,
-            $background_image,
-            $background_color,
-            $text_color,
-            $source_type,
-            $source_limit,
-            (bool) ($is_active ?? true),
+            $backgroundImage,
+            $backgroundColor,
+            $textColor,
+            $sourceType,
+            $sourceLimit,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?int $menu_id,
-        ?int $display_type,
+        ?int $menuId,
+        ?int $displayType,
         ?string $title,
         ?string $description,
-        ?string $background_image,
-        ?string $background_color,
-        ?string $text_color,
-        ?string $source_type,
-        ?int $source_limit,
-        ?bool $is_active,
-        ?int $updated_by
+        ?string $backgroundImage,
+        ?string $backgroundColor,
+        ?string $textColor,
+        ?string $sourceType,
+        ?int $sourceLimit,
+        ?bool $isActive,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            $menu_id,
-            (int) ($display_type ?? 0),
+            $menuId,
+            (int) ($displayType ?? 0),
             (string) ($title ?? ''),
             $description,
-            $background_image,
-            $background_color,
-            $text_color,
-            $source_type,
-            $source_limit,
-            (bool) ($is_active ?? true),
+            $backgroundImage,
+            $backgroundColor,
+            $textColor,
+            $sourceType,
+            $sourceLimit,
+            (bool) ($isActive ?? true),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -158,23 +158,23 @@ class TempleHero extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            menu_id: self::parseNullableInt($attributes['menu_id'] ?? null),
-            display_type: (int) ($attributes['display_type'] ?? 0),
+            menuId: self::parseNullableInt($attributes['menu_id'] ?? null),
+            displayType: (int) ($attributes['display_type'] ?? 0),
             title: (string) ($attributes['title'] ?? ''),
             description: self::normalizeNullableString($attributes['description'] ?? null),
-            background_image: self::normalizeNullableString($attributes['background_image'] ?? null),
-            background_color: self::normalizeNullableString($attributes['background_color'] ?? null),
-            text_color: self::normalizeNullableString($attributes['text_color'] ?? null),
-            source_type: self::normalizeNullableString($attributes['source_type'] ?? null),
-            source_limit: self::parseNullableInt($attributes['source_limit'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            backgroundImage: self::normalizeNullableString($attributes['background_image'] ?? null),
+            backgroundColor: self::normalizeNullableString($attributes['background_color'] ?? null),
+            textColor: self::normalizeNullableString($attributes['text_color'] ?? null),
+            sourceType: self::normalizeNullableString($attributes['source_type'] ?? null),
+            sourceLimit: self::parseNullableInt($attributes['source_limit'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

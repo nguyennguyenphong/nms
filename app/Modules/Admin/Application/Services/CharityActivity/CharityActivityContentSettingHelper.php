@@ -18,7 +18,7 @@ class CharityActivityContentSettingHelper
         string $slug,
         bool $isCreate
     ): void {
-        $settingData = $dto->content_setting ?? [];
+        $settingData = $dto->contentSetting ?? [];
         $resolvedSlug = ! empty($settingData['meta_slug'])
             ? Str::slug((string) $settingData['meta_slug'])
             : $slug;
@@ -43,11 +43,11 @@ class CharityActivityContentSettingHelper
             'meta_description' => $settingData['meta_description'] ?? null,
             'meta_keywords' => $settingData['meta_keywords'] ?? null,
             'canonical_url' => $canonicalUrl,
-            'updated_by' => $dto->updated_by,
+            'updated_by' => $dto->updatedBy,
         ];
 
         if ($isCreate) {
-            $payload['created_by'] = $dto->created_by;
+            $payload['created_by'] = $dto->createdBy;
         }
 
         ContentSetting::updateOrCreate(
@@ -68,12 +68,12 @@ class CharityActivityContentSettingHelper
 
     public function hasChanged(CharityActivityEntity $entity, CharityActivityDTO $dto): bool
     {
-        if (! is_array($dto->content_setting)) {
+        if (! is_array($dto->contentSetting)) {
             return false;
         }
 
         $esc = $entity->getContentSetting() ?? [];
-        $dsc = $dto->content_setting;
+        $dsc = $dto->contentSetting;
 
         return (int) ($esc['sort_order'] ?? 1) !== (int) ($dsc['sort_order'] ?? 1)
             || trim((string) ($esc['notification_method'] ?? 'none')) !== trim((string) ($dsc['notification_method'] ?? 'none'))

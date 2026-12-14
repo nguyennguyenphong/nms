@@ -1,31 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\SecurityLog;
 
 use App\Modules\Admin\Application\Services\SecurityLog\SecurityLogService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 
-class CreateSecurityLogUseCase
+class CreateSecurityLogUseCase extends BaseUseCase
 {
-    protected SecurityLogService $service;
+    public function __construct(protected SecurityLogService $service) {}
 
-    public function __construct(SecurityLogService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): SecurityLogEntity
     {
         $entity = SecurityLogEntity::create(
-            user_id: isset($data['user_id']) ? $data['user_id'] : null,
-            event_type: isset($data['event_type']) ? $data['event_type'] : null,
-            description: isset($data['description']) ? $data['description'] : null,
-            location: isset($data['location']) ? $data['location'] : null,
-            ip_address: isset($data['ip_address']) ? $data['ip_address'] : null,
-            user_agent: isset($data['user_agent']) ? $data['user_agent'] : null,
-            device: isset($data['device']) ? $data['device'] : null,
-            status: isset($data['status']) ? $data['status'] : null,
-            severity: isset($data['severity']) ? $data['severity'] : null
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
+            eventType: isset($data['event_type']) ? (string) $data['event_type'] : null,
+            description: isset($data['description']) ? (string) $data['description'] : null,
+            location: isset($data['location']) ? (string) $data['location'] : null,
+            ipAddress: isset($data['ip_address']) ? (string) $data['ip_address'] : null,
+            userAgent: isset($data['user_agent']) ? (string) $data['user_agent'] : null,
+            device: isset($data['device']) ? (string) $data['device'] : null,
+            status: isset($data['status']) ? (string) $data['status'] : null,
+            severity: isset($data['severity']) ? (string) $data['severity'] : null
         );
 
         return $this->service->create($entity);

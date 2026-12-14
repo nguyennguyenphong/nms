@@ -1,29 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\ContentRevision;
 
 use App\Modules\Admin\Application\Services\ContentRevision\ContentRevisionService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\ContentRevision as ContentRevisionEntity;
-use Illuminate\Support\Facades\Auth;
 
-class CreateContentRevisionUseCase
+class CreateContentRevisionUseCase extends BaseUseCase
 {
-    protected ContentRevisionService $service;
+    public function __construct(protected ContentRevisionService $service) {}
 
-    public function __construct(ContentRevisionService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(array $data): ContentRevisionEntity
     {
         $entity = ContentRevisionEntity::create(
-            revisionable_type: isset($data['revisionable_type']) ? $data['revisionable_type'] : null,
-            revisionable_id: isset($data['revisionable_id']) ? $data['revisionable_id'] : null,
-            version_number: isset($data['version_number']) ? $data['version_number'] : null,
-            snapshot: isset($data['snapshot']) ? $data['snapshot'] : null,
-            change_summary: isset($data['change_summary']) ? $data['change_summary'] : null,
-            created_by: Auth::id() ? (int) Auth::id() : null
+            revisionableType: isset($data['revisionable_type']) ? (string) $data['revisionable_type'] : null,
+            revisionableId: isset($data['revisionable_id']) ? (int) $data['revisionable_id'] : null,
+            versionNumber: isset($data['version_number']) ? (int) $data['version_number'] : null,
+            snapshot: isset($data['snapshot']) ? (array) $data['snapshot'] : null,
+            changeSummary: isset($data['change_summary']) ? (string) $data['change_summary'] : null,
+            createdBy: $this->resolveAuthId()
         );
 
         return $this->service->create($entity);

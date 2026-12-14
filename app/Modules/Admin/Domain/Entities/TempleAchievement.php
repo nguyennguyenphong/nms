@@ -33,87 +33,87 @@ class TempleAchievement extends BaseEntity
 
     public function __construct(
         int $id,
-        string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        bool $is_active,
-        int $display_order,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        bool $isActive,
+        int $displayOrder,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
-        $this->achievementName = $achievement_name;
-        $this->achievementImage = $achievement_image;
-        $this->achievementIcon = $achievement_icon;
-        $this->achievementIconColor = $achievement_icon_color;
-        $this->isActive = $is_active;
-        $this->displayOrder = $display_order;
+        $this->achievementName = $achievementName;
+        $this->achievementImage = $achievementImage;
+        $this->achievementIcon = $achievementIcon;
+        $this->achievementIconColor = $achievementIconColor;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
-        ?string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
-            (string) ($achievement_name ?? ''),
-            $achievement_image,
-            $achievement_icon,
-            $achievement_icon_color,
-            (bool) ($is_active ?? true),
-            (int) ($display_order ?? 0),
+            (string) ($achievementName ?? ''),
+            $achievementImage,
+            $achievementIcon,
+            $achievementIconColor,
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
-        ?string $achievement_name,
-        ?string $achievement_image,
-        ?string $achievement_icon,
-        ?string $achievement_icon_color,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $updated_by
+        ?string $achievementName,
+        ?string $achievementImage,
+        ?string $achievementIcon,
+        ?string $achievementIconColor,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
-            (string) ($achievement_name ?? ''),
-            $achievement_image,
-            $achievement_icon,
-            $achievement_icon_color,
-            (bool) ($is_active ?? true),
-            (int) ($display_order ?? 0),
+            (string) ($achievementName ?? ''),
+            $achievementImage,
+            $achievementIcon,
+            $achievementIconColor,
+            (bool) ($isActive ?? true),
+            (int) ($displayOrder ?? 0),
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -126,19 +126,19 @@ class TempleAchievement extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            achievement_name: (string) ($attributes['achievement_name'] ?? ''),
-            achievement_image: self::normalizeNullableString($attributes['achievement_image'] ?? null),
-            achievement_icon: self::normalizeNullableString($attributes['achievement_icon'] ?? null),
-            achievement_icon_color: self::normalizeNullableString($attributes['achievement_icon_color'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            display_order: (int) ($attributes['display_order'] ?? 0),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            achievementName: (string) ($attributes['achievement_name'] ?? ''),
+            achievementImage: self::normalizeNullableString($attributes['achievement_image'] ?? null),
+            achievementIcon: self::normalizeNullableString($attributes['achievement_icon'] ?? null),
+            achievementIconColor: self::normalizeNullableString($attributes['achievement_icon_color'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

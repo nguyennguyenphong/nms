@@ -6,10 +6,11 @@ namespace App\Modules\Admin\Application\UseCases\DharmaVoice;
 
 use App\Modules\Admin\Application\DTOs\DharmaVoice\DharmaVoiceDTO;
 use App\Modules\Admin\Application\Services\DharmaVoice\DharmaVoiceService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use Illuminate\Support\Facades\Auth;
 
-class CreateDharmaVoiceUseCase
+class CreateDharmaVoiceUseCase extends BaseUseCase
 {
     public function __construct(
         protected DharmaVoiceService $service
@@ -20,8 +21,9 @@ class CreateDharmaVoiceUseCase
      */
     public function execute(array $data): DharmaVoiceEntity
     {
-        $userId = Auth::guard('admin')->id() ?? Auth::id();
-        $dto = DharmaVoiceDTO::forCreate($data, $userId ? (int) $userId : null);
+        $adminId = Auth::guard('admin')->id();
+        $userId = $adminId !== null ? (int) $adminId : $this->resolveAuthId();
+        $dto = DharmaVoiceDTO::forCreate($data, $userId);
 
         return $this->service->create($dto);
     }

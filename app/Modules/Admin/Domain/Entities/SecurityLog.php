@@ -35,49 +35,49 @@ class SecurityLog extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $user_id,
-        string $event_type,
+        ?int $userId,
+        string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $device,
         string $status,
         string $severity,
-        ?Carbon $created_at
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->userId = $user_id;
-        $this->eventType = $event_type;
+        $this->userId = $userId;
+        $this->eventType = $eventType;
         $this->description = $description;
         $this->location = $location;
-        $this->ipAddress = $ip_address;
-        $this->userAgent = $user_agent;
+        $this->ipAddress = $ipAddress;
+        $this->userAgent = $userAgent;
         $this->device = $device;
         $this->status = $status;
         $this->severity = $severity;
-        $this->audit = new AuditMetadata(createdAt: $created_at);
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?int $user_id,
-        ?string $event_type,
+        ?int $userId,
+        ?string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $device,
         ?string $status,
         ?string $severity
     ): self {
         return new self(
             0,
-            $user_id,
-            (string) ($event_type ?? ''),
+            $userId,
+            (string) ($eventType ?? ''),
             $description,
             $location,
-            $ip_address,
-            $user_agent,
+            $ipAddress,
+            $userAgent,
             (string) ($device ?? ''),
             (string) ($status ?? ''),
             (string) ($severity ?? ''),
@@ -87,24 +87,24 @@ class SecurityLog extends BaseEntity
 
     public static function update(
         int $id,
-        ?int $user_id,
-        ?string $event_type,
+        ?int $userId,
+        ?string $eventType,
         ?string $description,
         ?string $location,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $device,
         ?string $status,
         ?string $severity
     ): self {
         return new self(
             $id,
-            $user_id,
-            (string) ($event_type ?? ''),
+            $userId,
+            (string) ($eventType ?? ''),
             $description,
             $location,
-            $ip_address,
-            $user_agent,
+            $ipAddress,
+            $userAgent,
             (string) ($device ?? ''),
             (string) ($status ?? ''),
             (string) ($severity ?? ''),
@@ -121,16 +121,16 @@ class SecurityLog extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
-            event_type: (string) ($attributes['event_type'] ?? ''),
+            userId: self::parseNullableInt($attributes['user_id'] ?? null),
+            eventType: (string) ($attributes['event_type'] ?? ''),
             description: self::normalizeNullableString($attributes['description'] ?? null),
             location: self::normalizeNullableString($attributes['location'] ?? null),
-            ip_address: self::normalizeNullableString($attributes['ip_address'] ?? null),
-            user_agent: self::normalizeNullableString($attributes['user_agent'] ?? null),
+            ipAddress: self::normalizeNullableString($attributes['ip_address'] ?? null),
+            userAgent: self::normalizeNullableString($attributes['user_agent'] ?? null),
             device: (string) ($attributes['device'] ?? ''),
             status: (string) ($attributes['status'] ?? ''),
             severity: (string) ($attributes['severity'] ?? ''),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
         );
     }
 

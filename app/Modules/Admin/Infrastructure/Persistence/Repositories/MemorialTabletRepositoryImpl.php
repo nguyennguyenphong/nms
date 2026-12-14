@@ -112,24 +112,24 @@ class MemorialTabletRepositoryImpl extends BaseRepository implements MemorialTab
     {
         return new MemorialTabletEntity(
             id: $model->id,
-            tablet_type: $model->tablet_type,
-            registrant_buddhist_id: $model->registrant_buddhist_id,
-            subject_name: $model->subject_name,
-            dharma_name: $model->dharma_name,
-            date_of_birth: $this->parseCarbon($model->date_of_birth),
-            date_of_death: $this->parseCarbon($model->date_of_death),
+            tabletType: $model->tablet_type,
+            registrantBuddhistId: $model->registrant_buddhist_id,
+            subjectName: $model->subject_name,
+            dharmaName: $model->dharma_name,
+            dateOfBirth: $this->parseCarbon($model->date_of_birth),
+            dateOfDeath: $this->parseCarbon($model->date_of_death),
             relationship: $model->relationship,
-            location_in_hall: $model->location_in_hall,
-            start_date: $this->parseCarbon($model->start_date),
-            end_date: $this->parseCarbon($model->end_date),
-            fee_donation_id: $model->fee_donation_id,
+            locationInHall: $model->location_in_hall,
+            startDate: $this->parseCarbon($model->start_date),
+            endDate: $this->parseCarbon($model->end_date),
+            feeDonationId: $model->fee_donation_id,
             status: $model->status,
             note: $model->note,
-            deleted_at: $this->parseCarbon($model->deleted_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by
+            deletedAt: $this->parseCarbon($model->deleted_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by
         );
     }
 }

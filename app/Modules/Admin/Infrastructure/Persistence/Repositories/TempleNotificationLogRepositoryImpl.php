@@ -102,23 +102,23 @@ class TempleNotificationLogRepositoryImpl extends BaseRepository implements Temp
     {
         return new TempleNotificationLogEntity(
             id: $model->id,
-            campaign_id: $model->campaign_id,
-            subscriber_id: $model->subscriber_id,
-            recipient_email: $model->recipient_email,
-            recipient_phone: $model->recipient_phone,
+            campaignId: $model->campaign_id,
+            subscriberId: $model->subscriber_id,
+            recipientEmail: $model->recipient_email,
+            recipientPhone: $model->recipient_phone,
             channel: $model->channel,
             subject: $model->subject,
             content: $model->content,
             status: $model->status,
-            error_message: $model->error_message,
+            errorMessage: $model->error_message,
             provider: $model->provider,
-            provider_message_id: $model->provider_message_id,
-            sent_at: $this->parseCarbon($model->sent_at),
-            delivered_at: $this->parseCarbon($model->delivered_at),
-            opened_at: $this->parseCarbon($model->opened_at),
-            clicked_at: $this->parseCarbon($model->clicked_at),
-            created_at: $this->parseCarbon($model->created_at),
-            updated_at: $this->parseCarbon($model->updated_at)
+            providerMessageId: $model->provider_message_id,
+            sentAt: $this->parseCarbon($model->sent_at),
+            deliveredAt: $this->parseCarbon($model->delivered_at),
+            openedAt: $this->parseCarbon($model->opened_at),
+            clickedAt: $this->parseCarbon($model->clicked_at),
+            createdAt: $this->parseCarbon($model->created_at),
+            updatedAt: $this->parseCarbon($model->updated_at)
         );
     }
 }

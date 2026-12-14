@@ -1,27 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\DonationFund;
 
 use App\Modules\Admin\Application\DTOs\DonationFund\DonationFundDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
-use Illuminate\Support\Facades\Auth;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class UpdateDonationFundUseCase
+class UpdateDonationFundUseCase extends BaseUseCase
 {
-    protected DonationFundService $service;
+    public function __construct(protected DonationFundService $service) {}
 
-    public function __construct(DonationFundService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
         $dto = DonationFundDTO::forUpdate(
             data: $data,
             id: $id,
-            userId: Auth::id() ? (int) Auth::id() : null
+            userId: $this->resolveAuthId()
         );
 
         return $this->service->update($dto);

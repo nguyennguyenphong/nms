@@ -89,15 +89,15 @@ class UserSessionRepositoryImpl extends BaseRepository implements UserSessionRep
     {
         return new UserSessionEntity(
             id: $model->id,
-            user_id: $model->user_id,
-            ip_address: $model->ip_address,
-            user_agent: $model->user_agent,
+            userId: $model->user_id,
+            ipAddress: $model->ip_address,
+            userAgent: $model->user_agent,
             payload: $model->payload,
-            last_activity: (int) $model->last_activity,
+            lastActivity: (int) $model->last_activity,
             device: $model->device,
-            expires_at: $this->parseCarbon($model->expires_at),
-            revoked_at: $this->parseCarbon($model->revoked_at),
-            created_at: $this->parseCarbon($model->created_at)
+            expiresAt: $this->parseCarbon($model->expires_at),
+            revokedAt: $this->parseCarbon($model->revoked_at),
+            createdAt: $this->parseCarbon($model->created_at)
         );
     }
 }

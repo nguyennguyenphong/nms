@@ -40,66 +40,66 @@ class Page extends BaseEntity
         string $title,
         string $slug,
         string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        bool $is_active,
-        bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        bool $isActive,
+        bool $isSystem,
         ?string $version,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->title = $title;
         $this->slug = $slug;
         $this->content = $content;
-        $this->metaTitle = $meta_title;
-        $this->metaDescription = $meta_description;
-        $this->isActive = $is_active;
-        $this->isSystem = $is_system;
+        $this->metaTitle = $metaTitle;
+        $this->metaDescription = $metaDescription;
+        $this->isActive = $isActive;
+        $this->isSystem = $isSystem;
         $this->version = $version;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $title,
         ?string $slug,
         ?string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        ?bool $is_active,
-        ?bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        ?bool $isActive,
+        ?bool $isSystem,
         ?string $version,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
             (string) ($title ?? ''),
             (string) ($slug ?? ''),
             (string) ($content ?? ''),
-            $meta_title,
-            $meta_description,
-            (bool) ($is_active ?? true),
-            (bool) ($is_system ?? false),
+            $metaTitle,
+            $metaDescription,
+            (bool) ($isActive ?? true),
+            (bool) ($isSystem ?? false),
             $version,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -108,28 +108,28 @@ class Page extends BaseEntity
         ?string $title,
         ?string $slug,
         ?string $content,
-        ?string $meta_title,
-        ?string $meta_description,
-        ?bool $is_active,
-        ?bool $is_system,
+        ?string $metaTitle,
+        ?string $metaDescription,
+        ?bool $isActive,
+        ?bool $isSystem,
         ?string $version,
-        ?int $updated_by
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
             (string) ($title ?? ''),
             (string) ($slug ?? ''),
             (string) ($content ?? ''),
-            $meta_title,
-            $meta_description,
-            (bool) ($is_active ?? true),
-            (bool) ($is_system ?? false),
+            $metaTitle,
+            $metaDescription,
+            (bool) ($isActive ?? true),
+            (bool) ($isSystem ?? false),
             $version,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -147,18 +147,18 @@ class Page extends BaseEntity
             title: (string) ($attributes['title'] ?? ''),
             slug: (string) ($attributes['slug'] ?? ''),
             content: (string) ($attributes['content'] ?? ''),
-            meta_title: isset($attributes['meta_title']) ? (string) $attributes['meta_title'] : null,
-            meta_description: isset($attributes['meta_description']) ? (string) $attributes['meta_description'] : null,
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            is_system: (bool) ($attributes['is_system'] ?? false),
+            metaTitle: isset($attributes['meta_title']) ? (string) $attributes['meta_title'] : null,
+            metaDescription: isset($attributes['meta_description']) ? (string) $attributes['meta_description'] : null,
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            isSystem: (bool) ($attributes['is_system'] ?? false),
             version: isset($attributes['version']) ? (string) $attributes['version'] : null,
-            deleted_at: $audit->getDeletedAt(),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            deletedAt: $audit->getDeletedAt(),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

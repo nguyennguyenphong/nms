@@ -39,29 +39,29 @@ class PersonalAccessToken extends BaseEntity
      */
     public function __construct(
         int $id,
-        string $tokenable_type,
-        int $tokenable_id,
+        string $tokenableType,
+        int $tokenableId,
         string $name,
-        string $token_hash,
+        string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt
     ) {
         $this->id = $id;
-        $this->tokenableType = $tokenable_type;
-        $this->tokenableId = $tokenable_id;
+        $this->tokenableType = $tokenableType;
+        $this->tokenableId = $tokenableId;
         $this->name = $name;
-        $this->tokenHash = $token_hash;
+        $this->tokenHash = $tokenHash;
         $this->abilities = $abilities;
-        $this->lastUsedAt = $last_used_at;
-        $this->expiresAt = $expires_at;
-        $this->revokedAt = $revoked_at;
+        $this->lastUsedAt = $lastUsedAt;
+        $this->expiresAt = $expiresAt;
+        $this->revokedAt = $revokedAt;
         $this->audit = new AuditMetadata(
-            createdAt: $created_at,
-            updatedAt: $updated_at,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
         );
     }
 
@@ -69,25 +69,25 @@ class PersonalAccessToken extends BaseEntity
      * @param  array<int|string, mixed>|null  $abilities
      */
     public static function create(
-        ?string $tokenable_type,
-        ?int $tokenable_id,
+        ?string $tokenableType,
+        ?int $tokenableId,
         ?string $name,
-        ?string $token_hash,
+        ?string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             0,
-            (string) ($tokenable_type ?? ''),
-            (int) ($tokenable_id ?? 0),
+            (string) ($tokenableType ?? ''),
+            (int) ($tokenableId ?? 0),
             (string) ($name ?? ''),
-            (string) ($token_hash ?? ''),
+            (string) ($tokenHash ?? ''),
             $abilities,
-            $last_used_at,
-            $expires_at,
-            $revoked_at,
+            $lastUsedAt,
+            $expiresAt,
+            $revokedAt,
             null,
             null
         );
@@ -98,25 +98,25 @@ class PersonalAccessToken extends BaseEntity
      */
     public static function update(
         int $id,
-        ?string $tokenable_type,
-        ?int $tokenable_id,
+        ?string $tokenableType,
+        ?int $tokenableId,
         ?string $name,
-        ?string $token_hash,
+        ?string $tokenHash,
         ?array $abilities,
-        ?Carbon $last_used_at,
-        ?Carbon $expires_at,
-        ?Carbon $revoked_at
+        ?Carbon $lastUsedAt,
+        ?Carbon $expiresAt,
+        ?Carbon $revokedAt
     ): self {
         return new self(
             $id,
-            (string) ($tokenable_type ?? ''),
-            (int) ($tokenable_id ?? 0),
+            (string) ($tokenableType ?? ''),
+            (int) ($tokenableId ?? 0),
             (string) ($name ?? ''),
-            (string) ($token_hash ?? ''),
+            (string) ($tokenHash ?? ''),
             $abilities,
-            $last_used_at,
-            $expires_at,
-            $revoked_at,
+            $lastUsedAt,
+            $expiresAt,
+            $revokedAt,
             null,
             null
         );
@@ -133,16 +133,16 @@ class PersonalAccessToken extends BaseEntity
 
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            tokenable_type: (string) ($attributes['tokenable_type'] ?? ''),
-            tokenable_id: (int) ($attributes['tokenable_id'] ?? 0),
+            tokenableType: (string) ($attributes['tokenable_type'] ?? ''),
+            tokenableId: (int) ($attributes['tokenable_id'] ?? 0),
             name: (string) ($attributes['name'] ?? ''),
-            token_hash: (string) ($attributes['token_hash'] ?? ''),
+            tokenHash: (string) ($attributes['token_hash'] ?? ''),
             abilities: isset($attributes['abilities']) && is_array($attributes['abilities']) ? $attributes['abilities'] : null,
-            last_used_at: self::parseNullableCarbon($attributes['last_used_at'] ?? null),
-            expires_at: self::parseNullableCarbon($attributes['expires_at'] ?? null),
-            revoked_at: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
-            created_at: $audit->getCreatedAt(),
-            updated_at: $audit->getUpdatedAt(),
+            lastUsedAt: self::parseNullableCarbon($attributes['last_used_at'] ?? null),
+            expiresAt: self::parseNullableCarbon($attributes['expires_at'] ?? null),
+            revokedAt: self::parseNullableCarbon($attributes['revoked_at'] ?? null),
+            createdAt: $audit->getCreatedAt(),
+            updatedAt: $audit->getUpdatedAt(),
         );
     }
 

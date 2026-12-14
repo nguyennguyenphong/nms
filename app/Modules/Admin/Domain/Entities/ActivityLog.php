@@ -38,97 +38,97 @@ class ActivityLog extends BaseEntity
 
     public function __construct(
         int $id,
-        ?int $user_id,
+        ?int $userId,
         string $action,
-        string $model_type,
-        ?string $model_name,
-        int $record_id,
+        string $modelType,
+        ?string $modelName,
+        int $recordId,
         ?string $description,
-        ?array $old_values,
-        ?array $new_values,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?array $oldValues,
+        ?array $newValues,
+        ?string $ipAddress,
+        ?string $userAgent,
         string $status,
-        ?string $error_message,
-        ?Carbon $created_at
+        ?string $errorMessage,
+        ?Carbon $createdAt
     ) {
         $this->id = $id;
-        $this->userId = $user_id;
+        $this->userId = $userId;
         $this->action = $action;
-        $this->modelType = $model_type;
-        $this->modelName = $model_name;
-        $this->recordId = $record_id;
+        $this->modelType = $modelType;
+        $this->modelName = $modelName;
+        $this->recordId = $recordId;
         $this->description = $description;
-        $this->oldValues = $old_values;
-        $this->newValues = $new_values;
-        $this->ipAddress = $ip_address;
-        $this->userAgent = $user_agent;
+        $this->oldValues = $oldValues;
+        $this->newValues = $newValues;
+        $this->ipAddress = $ipAddress;
+        $this->userAgent = $userAgent;
         $this->status = $status;
-        $this->errorMessage = $error_message;
-        $this->audit = new AuditMetadata(createdAt: $created_at);
+        $this->errorMessage = $errorMessage;
+        $this->audit = new AuditMetadata(createdAt: $createdAt);
     }
 
     public static function create(
-        ?int $user_id,
+        ?int $userId,
         ?string $action,
-        ?string $model_type,
-        ?string $model_name,
-        ?int $record_id,
+        ?string $modelType,
+        ?string $modelName,
+        ?int $recordId,
         ?string $description,
-        ?array $old_values,
-        ?array $new_values,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?array $oldValues,
+        ?array $newValues,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $status,
-        ?string $error_message
+        ?string $errorMessage
     ): self {
         return new self(
             0,
-            $user_id,
+            $userId,
             (string) $action,
-            (string) $model_type,
-            $model_name,
-            (int) $record_id,
+            (string) $modelType,
+            $modelName,
+            (int) $recordId,
             $description,
-            $old_values,
-            $new_values,
-            $ip_address,
-            $user_agent,
+            $oldValues,
+            $newValues,
+            $ipAddress,
+            $userAgent,
             (string) $status,
-            $error_message,
+            $errorMessage,
             null
         );
     }
 
     public static function update(
         int $id,
-        ?int $user_id,
+        ?int $userId,
         ?string $action,
-        ?string $model_type,
-        ?string $model_name,
-        ?int $record_id,
+        ?string $modelType,
+        ?string $modelName,
+        ?int $recordId,
         ?string $description,
-        ?array $old_values,
-        ?array $new_values,
-        ?string $ip_address,
-        ?string $user_agent,
+        ?array $oldValues,
+        ?array $newValues,
+        ?string $ipAddress,
+        ?string $userAgent,
         ?string $status,
-        ?string $error_message
+        ?string $errorMessage
     ): self {
         return new self(
             $id,
-            $user_id,
+            $userId,
             (string) $action,
-            (string) $model_type,
-            $model_name,
-            (int) $record_id,
+            (string) $modelType,
+            $modelName,
+            (int) $recordId,
             $description,
-            $old_values,
-            $new_values,
-            $ip_address,
-            $user_agent,
+            $oldValues,
+            $newValues,
+            $ipAddress,
+            $userAgent,
             (string) $status,
-            $error_message,
+            $errorMessage,
             null
         );
     }
@@ -142,19 +142,19 @@ class ActivityLog extends BaseEntity
     {
         return new self(
             id: (int) ($attributes['id'] ?? 0),
-            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
+            userId: self::parseNullableInt($attributes['user_id'] ?? null),
             action: (string) ($attributes['action'] ?? ''),
-            model_type: (string) ($attributes['model_type'] ?? ''),
-            model_name: self::normalizeNullableString($attributes['model_name'] ?? null),
-            record_id: (int) ($attributes['record_id'] ?? 0),
+            modelType: (string) ($attributes['model_type'] ?? ''),
+            modelName: self::normalizeNullableString($attributes['model_name'] ?? null),
+            recordId: (int) ($attributes['record_id'] ?? 0),
             description: self::normalizeNullableString($attributes['description'] ?? null),
-            old_values: isset($attributes['old_values']) && is_array($attributes['old_values']) ? $attributes['old_values'] : null,
-            new_values: isset($attributes['new_values']) && is_array($attributes['new_values']) ? $attributes['new_values'] : null,
-            ip_address: self::normalizeNullableString($attributes['ip_address'] ?? null),
-            user_agent: self::normalizeNullableString($attributes['user_agent'] ?? null),
+            oldValues: isset($attributes['old_values']) && is_array($attributes['old_values']) ? $attributes['old_values'] : null,
+            newValues: isset($attributes['new_values']) && is_array($attributes['new_values']) ? $attributes['new_values'] : null,
+            ipAddress: self::normalizeNullableString($attributes['ip_address'] ?? null),
+            userAgent: self::normalizeNullableString($attributes['user_agent'] ?? null),
             status: (string) ($attributes['status'] ?? ''),
-            error_message: self::normalizeNullableString($attributes['error_message'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            errorMessage: self::normalizeNullableString($attributes['error_message'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
         );
     }
 

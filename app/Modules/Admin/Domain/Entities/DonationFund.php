@@ -37,104 +37,104 @@ class DonationFund extends BaseEntity
     public function __construct(
         int $id,
         ?string $slug,
-        string $fund_name,
+        string $fundName,
         ?string $description,
-        ?float $goal_amount,
-        float $raised_amount,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        bool $is_active,
-        int $display_order,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?float $goalAmount,
+        float $raisedAmount,
+        ?Carbon $startDate,
+        ?Carbon $endDate,
+        bool $isActive,
+        int $displayOrder,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->slug = $slug;
-        $this->fundName = $fund_name;
+        $this->fundName = $fundName;
         $this->description = $description;
-        $this->goalAmount = $goal_amount;
-        $this->raisedAmount = $raised_amount;
-        $this->startDate = $start_date;
-        $this->endDate = $end_date;
-        $this->isActive = $is_active;
-        $this->displayOrder = $display_order;
+        $this->goalAmount = $goalAmount;
+        $this->raisedAmount = $raisedAmount;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->isActive = $isActive;
+        $this->displayOrder = $displayOrder;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     public static function create(
         ?string $slug,
-        ?string $fund_name,
+        ?string $fundName,
         ?string $description,
-        ?float $goal_amount,
-        ?float $raised_amount,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $created_by,
-        ?int $updated_by
+        ?float $goalAmount,
+        ?float $raisedAmount,
+        ?Carbon $startDate,
+        ?Carbon $endDate,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
             $slug,
-            (string) $fund_name,
+            (string) $fundName,
             $description,
-            $goal_amount,
-            (float) $raised_amount,
-            $start_date,
-            $end_date,
-            (bool) $is_active,
-            (int) $display_order,
+            $goalAmount,
+            (float) $raisedAmount,
+            $startDate,
+            $endDate,
+            (bool) $isActive,
+            (int) $displayOrder,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
     public static function update(
         int $id,
         ?string $slug,
-        ?string $fund_name,
+        ?string $fundName,
         ?string $description,
-        ?float $goal_amount,
-        ?float $raised_amount,
-        ?Carbon $start_date,
-        ?Carbon $end_date,
-        ?bool $is_active,
-        ?int $display_order,
-        ?int $updated_by
+        ?float $goalAmount,
+        ?float $raisedAmount,
+        ?Carbon $startDate,
+        ?Carbon $endDate,
+        ?bool $isActive,
+        ?int $displayOrder,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
             $slug,
-            (string) $fund_name,
+            (string) $fundName,
             $description,
-            $goal_amount,
-            (float) $raised_amount,
-            $start_date,
-            $end_date,
-            (bool) $is_active,
-            (int) $display_order,
+            $goalAmount,
+            (float) $raisedAmount,
+            $startDate,
+            $endDate,
+            (bool) $isActive,
+            (int) $displayOrder,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -148,21 +148,21 @@ class DonationFund extends BaseEntity
         return new self(
             id: (int) ($attributes['id'] ?? 0),
             slug: self::normalizeNullableString($attributes['slug'] ?? null),
-            fund_name: (string) ($attributes['fund_name'] ?? ''),
+            fundName: (string) ($attributes['fund_name'] ?? ''),
             description: self::normalizeNullableString($attributes['description'] ?? null),
-            goal_amount: self::parseNullableFloat($attributes['goal_amount'] ?? null),
-            raised_amount: (float) ($attributes['raised_amount'] ?? 0),
-            start_date: self::parseNullableCarbon($attributes['start_date'] ?? null),
-            end_date: self::parseNullableCarbon($attributes['end_date'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            display_order: (int) ($attributes['display_order'] ?? 0),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
-            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            goalAmount: self::parseNullableFloat($attributes['goal_amount'] ?? null),
+            raisedAmount: (float) ($attributes['raised_amount'] ?? 0),
+            startDate: self::parseNullableCarbon($attributes['start_date'] ?? null),
+            endDate: self::parseNullableCarbon($attributes['end_date'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
         );
     }
 

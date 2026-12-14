@@ -60,22 +60,22 @@ class TempleMenu extends BaseEntity
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?Carbon $deleted_at,
-        ?Carbon $created_at,
-        ?Carbon $updated_at,
-        ?int $created_by,
-        ?int $updated_by,
-        ?string $created_name = null,
-        ?string $updated_name = null,
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?Carbon $deletedAt,
+        ?Carbon $createdAt,
+        ?Carbon $updatedAt,
+        ?int $createdBy,
+        ?int $updatedBy,
+        ?string $createdName = null,
+        ?string $updatedName = null,
     ) {
         $this->id = $id;
         $this->title = $title;
@@ -83,24 +83,24 @@ class TempleMenu extends BaseEntity
         $this->link = $link;
         $this->icon = $icon;
         $this->target = $target;
-        $this->parentId = $parent_id;
-        $this->displayOrder = $display_order;
+        $this->parentId = $parentId;
+        $this->displayOrder = $displayOrder;
         $this->depth = $depth;
-        $this->guardName = $guard_name;
+        $this->guardName = $guardName;
         $this->visibility = $visibility;
         $this->type = $type;
-        $this->referenceId = $reference_id;
-        $this->isActive = $is_active;
-        $this->isSystem = $is_system;
+        $this->referenceId = $referenceId;
+        $this->isActive = $isActive;
+        $this->isSystem = $isSystem;
         $this->audit = new AuditMetadata(
-            deletedAt: $deleted_at,
-            createdAt: $created_at,
-            updatedAt: $updated_at,
-            createdBy: $created_by,
-            updatedBy: $updated_by,
+            deletedAt: $deletedAt,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            createdBy: $createdBy,
+            updatedBy: $updatedBy,
         );
-        $this->createdName = $created_name;
-        $this->updatedName = $updated_name;
+        $this->createdName = $createdName;
+        $this->updatedName = $updatedName;
     }
 
     /**
@@ -112,17 +112,17 @@ class TempleMenu extends BaseEntity
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?int $created_by,
-        ?int $updated_by
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?int $createdBy,
+        ?int $updatedBy
     ): self {
         return new self(
             0,
@@ -131,20 +131,20 @@ class TempleMenu extends BaseEntity
             $link,
             $icon,
             $target,
-            $parent_id,
-            $display_order,
+            $parentId,
+            $displayOrder,
             $depth,
-            $guard_name,
+            $guardName,
             $visibility,
             $type,
-            $reference_id,
-            $is_active,
-            $is_system,
+            $referenceId,
+            $isActive,
+            $isSystem,
             null,
             null,
             null,
-            $created_by,
-            $updated_by
+            $createdBy,
+            $updatedBy
         );
     }
 
@@ -158,16 +158,16 @@ class TempleMenu extends BaseEntity
         ?string $link,
         ?string $icon,
         string $target,
-        ?int $parent_id,
-        int $display_order,
+        ?int $parentId,
+        int $displayOrder,
         int $depth,
-        string $guard_name,
+        string $guardName,
         string $visibility,
         string $type,
-        ?int $reference_id,
-        bool $is_active,
-        bool $is_system,
-        ?int $updated_by
+        ?int $referenceId,
+        bool $isActive,
+        bool $isSystem,
+        ?int $updatedBy
     ): self {
         return new self(
             $id,
@@ -176,20 +176,20 @@ class TempleMenu extends BaseEntity
             $link,
             $icon,
             $target,
-            $parent_id,
-            $display_order,
+            $parentId,
+            $displayOrder,
             $depth,
-            $guard_name,
+            $guardName,
             $visibility,
             $type,
-            $reference_id,
-            $is_active,
-            $is_system,
+            $referenceId,
+            $isActive,
+            $isSystem,
             null,
             null,
             null,
             null,
-            $updated_by
+            $updatedBy
         );
     }
 
@@ -210,22 +210,22 @@ class TempleMenu extends BaseEntity
             link: self::normalizeNullableString($attributes['link'] ?? null),
             icon: self::normalizeNullableString($attributes['icon'] ?? null),
             target: (string) ($attributes['target'] ?? '_self'),
-            parent_id: self::parseNullableInt($attributes['parent_id'] ?? null),
-            display_order: (int) ($attributes['display_order'] ?? 0),
+            parentId: self::parseNullableInt($attributes['parent_id'] ?? null),
+            displayOrder: (int) ($attributes['display_order'] ?? 0),
             depth: (int) ($attributes['depth'] ?? 0),
-            guard_name: (string) ($attributes['guard_name'] ?? 'web'),
+            guardName: (string) ($attributes['guard_name'] ?? 'web'),
             visibility: (string) ($attributes['visibility'] ?? 'public'),
             type: (string) ($attributes['type'] ?? 'custom'),
-            reference_id: self::parseNullableInt($attributes['reference_id'] ?? null),
-            is_active: (bool) ($attributes['is_active'] ?? true),
-            is_system: (bool) ($attributes['is_system'] ?? false),
-            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
-            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
-            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
-            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
-            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
-            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
-            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            referenceId: self::parseNullableInt($attributes['reference_id'] ?? null),
+            isActive: (bool) ($attributes['is_active'] ?? true),
+            isSystem: (bool) ($attributes['is_system'] ?? false),
+            deletedAt: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            createdAt: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updatedAt: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            createdBy: self::parseNullableInt($attributes['created_by'] ?? null),
+            updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
         );
     }
 

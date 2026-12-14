@@ -64,20 +64,20 @@ class TempleNotificationCampaignService extends BaseService
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $entity = TempleNotificationCampaignEntity::create(
-                notification_category_id: $dto->notification_category_id,
-                template_id: $dto->template_id,
+                notificationCategoryId: $dto->notificationCategoryId,
+                templateId: $dto->templateId,
                 title: $dto->title,
                 slug: $slug,
                 description: $dto->description,
                 channel: $dto->channel,
-                target_type: $dto->target_type,
-                segment_filter: $dto->segment_filter,
-                schedule_type: $dto->schedule_type,
-                scheduled_at: $dto->scheduled_at,
-                recurrence_pattern: $dto->recurrence_pattern,
+                targetType: $dto->targetType,
+                segmentFilter: $dto->segmentFilter,
+                scheduleType: $dto->scheduleType,
+                scheduledAt: $dto->scheduledAt,
+                recurrencePattern: $dto->recurrencePattern,
                 status: $dto->status,
-                created_by: $dto->created_by ? (int) $dto->created_by : null,
-                updated_by: $dto->updated_by ? (int) $dto->updated_by : null
+                createdBy: $dto->createdBy ? (int) $dto->createdBy : null,
+                updatedBy: $dto->updatedBy ? (int) $dto->updatedBy : null
             );
 
             return $this->repository->create($entity);
@@ -128,20 +128,20 @@ class TempleNotificationCampaignService extends BaseService
 
             $entity = TempleNotificationCampaignEntity::update(
                 id: $existingModel->getId(),
-                notification_category_id: $dto->notification_category_id,
-                template_id: $dto->template_id,
+                notificationCategoryId: $dto->notificationCategoryId,
+                templateId: $dto->templateId,
                 title: $dto->title,
                 slug: $slug,
                 description: $dto->description,
                 channel: $dto->channel,
-                target_type: $dto->target_type,
-                segment_filter: $dto->segment_filter,
-                schedule_type: $dto->schedule_type,
-                scheduled_at: $dto->scheduled_at,
-                recurrence_pattern: $dto->recurrence_pattern,
+                targetType: $dto->targetType,
+                segmentFilter: $dto->segmentFilter,
+                scheduleType: $dto->scheduleType,
+                scheduledAt: $dto->scheduledAt,
+                recurrencePattern: $dto->recurrencePattern,
                 status: $dto->status,
                 version: $dto->version,
-                updated_by: $dto->updated_by ? (int) $dto->updated_by : null
+                updatedBy: $dto->updatedBy ? (int) $dto->updatedBy : null
             );
 
             $updated = $this->repository->update($entity);
@@ -453,15 +453,15 @@ class TempleNotificationCampaignService extends BaseService
     {
         return trim($entity->getTitle()) !== trim($dto->title)
             || trim((string) $entity->getSlug()) !== trim((string) $slug)
-            || $entity->getNotificationCategoryId() !== $dto->notification_category_id
-            || $entity->getTemplateId() !== $dto->template_id
+            || $entity->getNotificationCategoryId() !== $dto->notificationCategoryId
+            || $entity->getTemplateId() !== $dto->templateId
             || trim((string) $entity->getDescription()) !== trim((string) $dto->description)
             || $entity->getChannel() !== $dto->channel
-            || $entity->getTargetType() !== $dto->target_type
-            || $entity->getSegmentFilter() !== $dto->segment_filter
-            || $entity->getScheduleType() !== $dto->schedule_type
-            || ! $this->datesEqual($entity->getScheduledAtCarbon(), $dto->scheduled_at)
-            || $entity->getRecurrencePattern() !== $dto->recurrence_pattern
+            || $entity->getTargetType() !== $dto->targetType
+            || $entity->getSegmentFilter() !== $dto->segmentFilter
+            || $entity->getScheduleType() !== $dto->scheduleType
+            || ! $this->datesEqual($entity->getScheduledAtCarbon(), $dto->scheduledAt)
+            || $entity->getRecurrencePattern() !== $dto->recurrencePattern
             || $entity->getStatus() !== $dto->status;
     }
 

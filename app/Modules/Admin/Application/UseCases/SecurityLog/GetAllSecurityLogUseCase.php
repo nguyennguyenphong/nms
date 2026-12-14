@@ -1,20 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\SecurityLog;
 
 use App\Modules\Admin\Application\Services\SecurityLog\SecurityLogService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\SecurityLog;
 
-class GetAllSecurityLogUseCase
+class GetAllSecurityLogUseCase extends BaseUseCase
 {
-    protected SecurityLogService $service;
+    public function __construct(protected SecurityLogService $service) {}
 
-    public function __construct(SecurityLogService $service)
-    {
-        $this->service = $service;
-    }
-
-    /** @return SecurityLog[] */
+    /** @return array<int, SecurityLog> */
     public function execute(): array
     {
         return $this->service->getAll();

@@ -34,7 +34,7 @@ class CharityActivityChangeDetector
             ? $this->normalizeText($dto->description)
             : '';
 
-        return $existing->getFundId() !== $dto->fund_id
+        return $existing->getFundId() !== $dto->fundId
             || trim((string) $existing->getTitle()) !== trim((string) $dto->title)
             || $existing->getSlug() !== $slug
             || $existingDesc !== $dtoDesc
@@ -47,16 +47,16 @@ class CharityActivityChangeDetector
     private function hasScheduleOrTargetChanged(CharityActivityEntity $existing, CharityActivityDTO $dto): bool
     {
         $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('d-m-Y') : null;
-        $dtoStart = $dto->start_date ? Carbon::parse($dto->start_date)->format('d-m-Y') : null;
+        $dtoStart = $dto->startDate ? Carbon::parse($dto->startDate)->format('d-m-Y') : null;
         $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('d-m-Y') : null;
-        $dtoEnd = $dto->end_date ? Carbon::parse($dto->end_date)->format('d-m-Y') : null;
+        $dtoEnd = $dto->endDate ? Carbon::parse($dto->endDate)->format('d-m-Y') : null;
 
         if ($existingStart !== $dtoStart || $existingEnd !== $dtoEnd) {
             return true;
         }
 
         $existingTarget = $existing->getTargetAmount() !== null ? (float) $existing->getTargetAmount() : null;
-        $dtoTarget = $dto->target_amount !== null ? (float) $dto->target_amount : null;
+        $dtoTarget = $dto->targetAmount !== null ? (float) $dto->targetAmount : null;
 
         if ($existingTarget === null || $dtoTarget === null) {
             return $existingTarget !== $dtoTarget;
@@ -67,8 +67,8 @@ class CharityActivityChangeDetector
 
     private function hasMediaChanged(CharityActivityEntity $existing, CharityActivityDTO $dto): bool
     {
-        return ($dto->remove_thumbnail && ! empty($existing->getThumbnail()))
-            || ($dto->remove_banner && ! empty($existing->getBanner()))
+        return ($dto->removeThumbnail && ! empty($existing->getThumbnail()))
+            || ($dto->removeBanner && ! empty($existing->getBanner()))
             || ($dto->thumbnail !== null && $dto->thumbnail !== $existing->getThumbnail())
             || ($dto->banner !== null && $dto->banner !== $existing->getBanner());
     }

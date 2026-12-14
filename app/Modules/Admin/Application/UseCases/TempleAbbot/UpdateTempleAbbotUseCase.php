@@ -1,22 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\TempleAbbot;
 
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleAbbot\TempleAbbotDTO;
 use App\Modules\Admin\Application\Services\TempleAbbot\TempleAbbotService;
-use Illuminate\Support\Facades\Auth;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 
-class UpdateTempleAbbotUseCase
+class UpdateTempleAbbotUseCase extends BaseUseCase
 {
     public function __construct(private readonly TempleAbbotService $service) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
         $dto = TempleAbbotDTO::forUpdate(
             data: $data,
             id: $id,
-            userId: Auth::id() ? (int) Auth::id() : null,
+            userId: $this->resolveAuthId(),
         );
 
         return $this->service->update($dto);

@@ -33,11 +33,11 @@ class RoleService extends BaseService
 
         $updatedEntity = RoleEntity::update(
             id: $role->getId(),
-            role_name: $data['role_name'] ?? $role->getRoleName(),
+            roleName: $data['role_name'] ?? $role->getRoleName(),
             description: $data['description'] ?? $role->getDescription(),
-            is_system: $data['is_system'] ?? $role->getIsSystem(),
-            is_active: $data['is_active'] ?? $role->getIsActive(),
-            updated_by: $data['updated_by'] ?? null
+            isSystem: $data['is_system'] ?? $role->getIsSystem(),
+            isActive: $data['is_active'] ?? $role->getIsActive(),
+            updatedBy: $data['updated_by'] ?? null
         );
 
         return $this->roleRepository->update($updatedEntity);

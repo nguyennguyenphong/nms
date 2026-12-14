@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\Retreat;
 
 use App\Models\TempleRetreat;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\Services\Retreat\RetreatService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
@@ -12,12 +15,15 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
-class UpdateRetreatUseCase
+class UpdateRetreatUseCase extends BaseUseCase
 {
     public function __construct(
         protected readonly RetreatService $service
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): UpdateResult
     {
         $existing = $this->service->findById($id);
@@ -45,21 +51,21 @@ class UpdateRetreatUseCase
 
         $entity = RetreatEntity::update(
             id: $existing->getId(),
-            retreat_category_id: $resolved['retreat_category_id'],
-            retreat_name: $resolved['retreat_name'],
+            retreatCategoryId: $resolved['retreat_category_id'],
+            retreatName: $resolved['retreat_name'],
             slug: $resolved['slug'],
             description: $resolved['description'],
             content: $resolved['content'],
-            start_time: $resolved['start_time'],
-            end_time: $resolved['end_time'],
-            max_participants: $resolved['max_participants'],
-            current_participants: $resolved['current_participants'],
-            fee_amount: $resolved['fee_amount'],
+            startTime: $resolved['start_time'],
+            endTime: $resolved['end_time'],
+            maxParticipants: $resolved['max_participants'],
+            currentParticipants: $resolved['current_participants'],
+            feeAmount: $resolved['fee_amount'],
             status: $resolved['status'],
             thumbnail: $resolved['thumbnail'],
             banner: $resolved['banner'],
             avatar: $resolved['avatar'],
-            updated_by: $userId ? (int) $userId : null,
+            updatedBy: $userId ? (int) $userId : null,
             version: $expectedVersion
         );
 
@@ -78,8 +84,8 @@ class UpdateRetreatUseCase
             'retreat_category_id' => isset($data['retreat_category_id']) ? (int) $data['retreat_category_id'] : $existing->getRetreatCategoryId(),
             'retreat_name' => $retreatName,
             'slug' => $this->resolveSlugForUpdate($existing, $retreatName, $data),
-            'description' => array_key_exists('description', $data) ? $data['description'] : $existing->getDescription(),
-            'content' => $data['content'] ?? $existing->getContent(),
+            'description' => array_key_exists('description', $data) ? ($data['description'] !== null ? (string) $data['description'] : null) : $existing->getDescription(),
+            'content' => isset($data['content']) ? (string) $data['content'] : $existing->getContent(),
             'start_time' => isset($data['start_time']) ? Carbon::parse($data['start_time']) : $existing->getStartTime(),
             'end_time' => isset($data['end_time']) ? Carbon::parse($data['end_time']) : $existing->getEndTime(),
             'max_participants' => array_key_exists('max_participants', $data)
@@ -89,10 +95,10 @@ class UpdateRetreatUseCase
                 ? ($data['current_participants'] !== null ? (int) $data['current_participants'] : 0)
                 : $existing->getCurrentParticipants(),
             'fee_amount' => isset($data['fee_amount']) ? (float) $data['fee_amount'] : $existing->getFeeAmount(),
-            'status' => $data['status'] ?? $existing->getStatus(),
-            'thumbnail' => array_key_exists('thumbnail', $data) ? $data['thumbnail'] : $existing->getThumbnail(),
-            'banner' => array_key_exists('banner', $data) ? $data['banner'] : $existing->getBanner(),
-            'avatar' => array_key_exists('avatar', $data) ? $data['avatar'] : $existing->getAvatar(),
+            'status' => isset($data['status']) ? (string) $data['status'] : $existing->getStatus(),
+            'thumbnail' => array_key_exists('thumbnail', $data) ? ($data['thumbnail'] !== null ? (string) $data['thumbnail'] : null) : $existing->getThumbnail(),
+            'banner' => array_key_exists('banner', $data) ? ($data['banner'] !== null ? (string) $data['banner'] : null) : $existing->getBanner(),
+            'avatar' => array_key_exists('avatar', $data) ? ($data['avatar'] !== null ? (string) $data['avatar'] : null) : $existing->getAvatar(),
         ];
     }
 

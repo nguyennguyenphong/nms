@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\DTOs\TempleScriptureCategory;
 
+use App\Modules\Admin\Application\DTOs\Shared\BaseDTO;
+
 /**
  * Data transfer object for TempleScriptureCategory operations.
  */
-class TempleScriptureCategoryDTO
+class TempleScriptureCategoryDTO extends BaseDTO
 {
     public function __construct(
         public readonly ?int $id,
@@ -23,18 +25,20 @@ class TempleScriptureCategoryDTO
     ) {}
 
     /**
+     * Build the DTO for the create workflow.
+     *
      * @param  array<string, mixed>  $data
      */
     public static function forCreate(array $data, ?int $userId): self
     {
         return new self(
             id: null,
-            parentId: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
+            parentId: self::parsePositiveInt($data['parent_id'] ?? null),
             scriptureCategoryName: trim((string) ($data['scripture_category_name'] ?? '')),
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? trim((string) $data['slug']) : null,
-            description: isset($data['description']) && trim((string) $data['description']) !== '' ? trim((string) $data['description']) : null,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            description: self::normalizeNullableString($data['description'] ?? null),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
             updatedBy: $userId,
             createdBy: $userId,
             version: 1,
@@ -42,22 +46,22 @@ class TempleScriptureCategoryDTO
     }
 
     /**
+     * Build the DTO for the update workflow.
+     *
      * @param  array<string, mixed>  $data
      */
     public static function forUpdate(array $data, int $id, ?int $userId): self
     {
         return new self(
             id: $id,
-            parentId: ! empty($data['parent_id']) ? (int) $data['parent_id'] : null,
+            parentId: self::parsePositiveInt($data['parent_id'] ?? null),
             scriptureCategoryName: trim((string) ($data['scripture_category_name'] ?? '')),
-            slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? trim((string) $data['slug']) : null,
-            description: array_key_exists('description', $data) && $data['description'] !== null && trim((string) $data['description']) !== ''
-                ? trim((string) $data['description'])
-                : null,
-            displayOrder: ! empty($data['display_order']) ? (int) $data['display_order'] : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
+            slug: self::normalizeNullableString($data['slug'] ?? null),
+            description: self::normalizeNullableString($data['description'] ?? null),
+            displayOrder: self::parsePositiveInt($data['display_order'] ?? null),
+            isActive: self::parseBool($data['is_active'] ?? null, true),
             updatedBy: $userId,
-            version: isset($data['version']) && $data['version'] !== '' ? (int) $data['version'] : null,
+            version: self::parseNullableInt($data['version'] ?? null),
         );
     }
 }

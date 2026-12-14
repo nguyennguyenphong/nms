@@ -1,33 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\UseCases\SecurityLog;
 
 use App\Modules\Admin\Application\Services\SecurityLog\SecurityLogService;
+use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 
-class UpdateSecurityLogUseCase
+class UpdateSecurityLogUseCase extends BaseUseCase
 {
-    protected SecurityLogService $service;
+    public function __construct(protected SecurityLogService $service) {}
 
-    public function __construct(SecurityLogService $service)
-    {
-        $this->service = $service;
-    }
-
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function execute(int $id, array $data): SecurityLogEntity
     {
         $existing = $this->service->findById($id);
         $entity = SecurityLogEntity::update(
             id: $existing->getId(),
-            user_id: isset($data['user_id']) ? $data['user_id'] : $existing->getUserId(),
-            event_type: isset($data['event_type']) ? $data['event_type'] : $existing->getEventType(),
-            description: isset($data['description']) ? $data['description'] : $existing->getDescription(),
-            location: isset($data['location']) ? $data['location'] : $existing->getLocation(),
-            ip_address: isset($data['ip_address']) ? $data['ip_address'] : $existing->getIpAddress(),
-            user_agent: isset($data['user_agent']) ? $data['user_agent'] : $existing->getUserAgent(),
-            device: isset($data['device']) ? $data['device'] : $existing->getDevice(),
-            status: isset($data['status']) ? $data['status'] : $existing->getStatus(),
-            severity: isset($data['severity']) ? $data['severity'] : $existing->getSeverity()
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : $existing->getUserId(),
+            eventType: isset($data['event_type']) ? (string) $data['event_type'] : $existing->getEventType(),
+            description: isset($data['description']) ? (string) $data['description'] : $existing->getDescription(),
+            location: isset($data['location']) ? (string) $data['location'] : $existing->getLocation(),
+            ipAddress: isset($data['ip_address']) ? (string) $data['ip_address'] : $existing->getIpAddress(),
+            userAgent: isset($data['user_agent']) ? (string) $data['user_agent'] : $existing->getUserAgent(),
+            device: isset($data['device']) ? (string) $data['device'] : $existing->getDevice(),
+            status: isset($data['status']) ? (string) $data['status'] : $existing->getStatus(),
+            severity: isset($data['severity']) ? (string) $data['severity'] : $existing->getSeverity()
         );
 
         return $this->service->update($entity);

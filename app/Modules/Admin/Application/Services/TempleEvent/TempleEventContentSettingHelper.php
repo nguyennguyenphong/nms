@@ -14,8 +14,8 @@ class TempleEventContentSettingHelper
 {
     public function resolveSortOrderForCreate(TempleEventDTO $dto): int
     {
-        if (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0) {
-            return (int) $dto->content_setting['sort_order'];
+        if (! empty($dto->contentSetting['sort_order']) && (int) $dto->contentSetting['sort_order'] > 0) {
+            return (int) $dto->contentSetting['sort_order'];
         }
 
         return (int) ContentSetting::where('content_type', TempleEventModel::class)->max('sort_order') + 1;
@@ -23,8 +23,8 @@ class TempleEventContentSettingHelper
 
     public function resolveSortOrderForUpdate(TempleEventEntity $existing, TempleEventDTO $dto): int
     {
-        if (! empty($dto->content_setting['sort_order']) && (int) $dto->content_setting['sort_order'] > 0) {
-            return (int) $dto->content_setting['sort_order'];
+        if (! empty($dto->contentSetting['sort_order']) && (int) $dto->contentSetting['sort_order'] > 0) {
+            return (int) $dto->contentSetting['sort_order'];
         }
 
         $currentSetting = $existing->getContentSetting();
@@ -39,7 +39,7 @@ class TempleEventContentSettingHelper
         int $sortOrder,
         bool $isCreate
     ): void {
-        $settingData = $dto->content_setting ?? [];
+        $settingData = $dto->contentSetting ?? [];
         $resolvedSlug = ! empty($settingData['meta_slug'])
             ? Str::slug((string) $settingData['meta_slug'])
             : $slug;
@@ -64,11 +64,11 @@ class TempleEventContentSettingHelper
             'meta_description' => $settingData['meta_description'] ?? null,
             'meta_keywords' => $settingData['meta_keywords'] ?? null,
             'canonical_url' => $canonicalUrl,
-            'updated_by' => $dto->updated_by,
+            'updated_by' => $dto->updatedBy,
         ];
 
         if ($isCreate) {
-            $payload['created_by'] = $dto->created_by;
+            $payload['created_by'] = $dto->createdBy;
         }
 
         ContentSetting::updateOrCreate(
@@ -90,7 +90,7 @@ class TempleEventContentSettingHelper
     public function hasChanged(TempleEventEntity $entity, TempleEventDTO $dto, int $sortOrder): bool
     {
         $esc = $entity->getContentSetting() ?? [];
-        $dsc = $dto->content_setting ?? [];
+        $dsc = $dto->contentSetting ?? [];
         $expectedSlug = ! empty($dsc['meta_slug']) ? Str::slug((string) $dsc['meta_slug']) : ($esc['slug'] ?? '');
 
         return (int) ($esc['sort_order'] ?? 1) !== $sortOrder
