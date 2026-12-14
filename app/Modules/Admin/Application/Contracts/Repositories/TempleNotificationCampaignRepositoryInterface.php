@@ -27,4 +27,9 @@ interface TempleNotificationCampaignRepositoryInterface extends BaseRepositoryIn
     public function getTotalCampaigns(): int;
 
     public function getTotalDraftData(): int;
+
+    /**
+     * @return array{total: int, draft: int, scheduled: int, completed: int, deleted: int}
+     */
+    public function getStats(): array;
 }

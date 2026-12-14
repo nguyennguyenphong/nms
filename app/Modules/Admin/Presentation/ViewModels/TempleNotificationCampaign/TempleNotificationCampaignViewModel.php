@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign;
 
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
+use App\Modules\Admin\Domain\Enums\NotificationCampaignStatus;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
+use App\Modules\Admin\Domain\Enums\NotificationScheduleType;
+use App\Modules\Admin\Domain\Enums\NotificationTargetType;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
 class TempleNotificationCampaignViewModel extends BaseViewModel
 {
+    /**
+     * @param  array<string, mixed>|null  $segmentFilter
+     */
     public function __construct(
         public readonly int $id,
         public readonly int $notificationCategoryId,
@@ -70,8 +77,8 @@ class TempleNotificationCampaignViewModel extends BaseViewModel
             deletedAt: $entity->getDeletedAt(),
             createdAt: $entity->getCreatedAt(),
             updatedAt: $entity->getUpdatedAt(),
-            createdBy: $entity->getCreatedBy(),
-            updatedBy: $entity->getUpdatedBy(),
+            createdBy: $entity->getCreatedBy() !== null ? (string) $entity->getCreatedBy() : null,
+            updatedBy: $entity->getUpdatedBy() !== null ? (string) $entity->getUpdatedBy() : null,
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
             categoryName: $entity->getCategoryName(),
@@ -84,6 +91,11 @@ class TempleNotificationCampaignViewModel extends BaseViewModel
      */
     public function toArray(): array
     {
+        $statusEnum = NotificationCampaignStatus::tryFrom($this->status);
+        $channelEnum = NotificationChannel::tryFrom($this->channel);
+        $targetTypeEnum = NotificationTargetType::tryFrom($this->targetType);
+        $scheduleTypeEnum = NotificationScheduleType::tryFrom($this->scheduleType);
+
         return [
             'id' => $this->id,
             'notification_category_id' => $this->notificationCategoryId,
@@ -115,24 +127,18 @@ class TempleNotificationCampaignViewModel extends BaseViewModel
             'updated_name' => $this->updatedName,
             'category_name' => $this->categoryName,
             'template_title' => $this->templateTitle,
-            'status_label' => match ($this->status) {
-                'scheduled' => 'Lên lịch',
-                'sending' => 'Đang gửi',
-                'completed' => 'Hoàn thành',
-                'cancelled' => 'Đã hủy',
-                default => 'Bản nháp',
-            },
-            'status_badge' => match ($this->status) {
-                'scheduled' => 'info',
-                'sending' => 'primary',
-                'completed' => 'success',
-                'cancelled' => 'secondary',
-                default => 'warning',
-            },
+            'status_label' => $statusEnum?->label() ?? NotificationCampaignStatus::DRAFT->label(),
+            'status_badge' => $statusEnum?->badge() ?? NotificationCampaignStatus::DRAFT->badge(),
+            'channel_label' => $channelEnum?->label() ?? $this->channel,
+            'target_type_label' => $targetTypeEnum?->label() ?? $this->targetType,
+            'schedule_type_label' => $scheduleTypeEnum?->label() ?? $this->scheduleType,
             'created_at_formatted' => self::formatNullableDatetime($this->createdAt),
             'updated_at_formatted' => self::formatNullableDatetime($this->updatedAt),
             'scheduled_at_formatted' => self::formatNullableDatetime($this->scheduledAt),
+            'sent_at_formatted' => self::formatNullableDatetime($this->sentAt),
             'detail_url' => route('admin.temple-notification-campaign.detail', $this->id),
+            'delete_confirmation_url' => route('admin.temple-notification-campaign.confirmDelete', $this->id),
+            'delete_url' => route('admin.temple-notification-campaign.delete', $this->id),
         ];
     }
 }

@@ -23,6 +23,8 @@ return [
         'eventsList' => 'Danh sách sự kiện',
         'eventsCreate' => 'Tạo sự kiện',
         'showEventTitle' => 'Sự kiện: :name',
+        'showNotificationCampaignTitle' => 'Chiến dịch thông báo: :name',
+        'deleteNotificationCampaignTitle' => 'Xóa chiến dịch: :name',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategories' => 'Tạo danh mục sự kiện',
         'showEventCategoryTitle' => 'Danh mục sự kiện: :name',

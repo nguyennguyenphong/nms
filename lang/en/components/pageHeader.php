@@ -95,6 +95,13 @@ return [
     'templeGalleryCategoryDeleteTitle' => 'Delete Gallery Category',
     'templeGalleryCategoryDeleteDescription' => 'Are you sure you want to delete the gallery category ":name"? Direct child categories will be unlinked to root. Please review related items before confirming.',
 
+    'templeNotificationCampaignTitle' => 'Notification Campaigns',
+    'templeNotificationCampaignDescription' => 'Manage all temple notification campaigns, including drafting content, selecting templates, segmenting recipients, scheduling delivery, and tracking engagement metrics.',
+    'templeNotificationCampaignCreateTitle' => 'Create Notification Campaign',
+    'templeNotificationCampaignCreateDescription' => 'Provide category, template, description, target audience, and schedule settings to launch a new notification campaign.',
+    'templeNotificationCampaignDeleteTitle' => 'Delete Notification Campaign',
+    'templeNotificationCampaignDeleteDescription' => 'Are you sure you want to delete the notification campaign ":name"? This action will soft-delete the campaign and its associated delivery logs.',
+
     'breadcrumbs' => [
         'dashboard' => 'Overview',
         'eventCategories' => 'Event Categories',
@@ -113,6 +120,8 @@ return [
         'createTempleNews' => 'Create News',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'templeNotificationCampaign' => 'Notification Campaigns',
+        'createTempleNotificationCampaign' => 'Create Notification Campaign',
         'retreatCategories' => 'Retreat Categories',
         'createRetreatCategory' => 'Create Retreat Category',
         'retreat' => 'Retreats',

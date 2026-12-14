@@ -95,6 +95,13 @@ return [
     'templeGalleryCategoryDeleteTitle' => 'Xóa danh mục thư viện ảnh',
     'templeGalleryCategoryDeleteDescription' => 'Bạn có chắc chắn muốn xóa danh mục thư viện ảnh ":name"? Các danh mục con trực thuộc sẽ được chuyển thành danh mục gốc. Vui lòng kiểm tra thông tin liên quan trước khi xác nhận.',
 
+    'templeNotificationCampaignTitle' => 'Quản lý chiến dịch thông báo',
+    'templeNotificationCampaignDescription' => 'Quản lý toàn bộ chiến dịch gửi thông báo của tự viện, bao gồm soạn nội dung, chọn mẫu, phân đoạn đối tượng nhận, lên lịch gửi và theo dõi hiệu quả tiếp nhận.',
+    'templeNotificationCampaignCreateTitle' => 'Tạo chiến dịch thông báo',
+    'templeNotificationCampaignCreateDescription' => 'Điền thông tin danh mục, mẫu thông báo, nội dung mô tả, đối tượng nhận và lịch gửi để khởi tạo chiến dịch thông báo mới.',
+    'templeNotificationCampaignDeleteTitle' => 'Xóa chiến dịch thông báo',
+    'templeNotificationCampaignDeleteDescription' => 'Bạn có chắc chắn muốn xóa chiến dịch thông báo ":name"? Hành động này sẽ thực hiện xóa mềm chiến dịch và các nhật ký gửi liên quan.',
+
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
         'eventCategories' => 'Danh mục sự kiện',
@@ -113,6 +120,8 @@ return [
         'createTempleNews' => 'Tạo tin tức',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'templeNotificationCampaign' => 'Chiến dịch thông báo',
+        'createTempleNotificationCampaign' => 'Tạo chiến dịch thông báo',
         'retreatCategories' => 'Danh mục khóa tu',
         'createRetreatCategory' => 'Tạo danh mục khóa tu',
         'createRetreat' => 'Tạo khóa tu',

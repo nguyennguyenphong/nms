@@ -95,6 +95,13 @@ return [
     'templeGalleryCategoryDeleteTitle' => '删除图库分类',
     'templeGalleryCategoryDeleteDescription' => '您确定要删除图库分类":name"吗？直属子分类将转为根分类。请在确认前检查相关信息。',
 
+    'templeNotificationCampaignTitle' => '通知活动管理',
+    'templeNotificationCampaignDescription' => '管理寺院的所有通知发送活动，包括编写内容、选择模板、筛选受众、安排发送计划及跟踪发送效果。',
+    'templeNotificationCampaignCreateTitle' => '创建通知活动',
+    'templeNotificationCampaignCreateDescription' => '填写分类、通知模板、描述内容、接收对象及发送计划，以创建新的通知活动。',
+    'templeNotificationCampaignDeleteTitle' => '删除通知活动',
+    'templeNotificationCampaignDeleteDescription' => '您确定要删除通知活动“:name”吗？此操作将软删除该活动及其关联发送日志。',
+
     'breadcrumbs' => [
         'dashboard' => '概览',
         'eventCategories' => '活动类别',
@@ -112,6 +119,8 @@ return [
         'createTempleNews' => '创建新闻',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'templeNotificationCampaign' => '通知活动',
+        'createTempleNotificationCampaign' => '创建通知活动',
         'createRetreatCategory' => '创建禅修分类',
         'retreat' => '禅修',
         'createRetreat' => '创建禅修',
