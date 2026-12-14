@@ -107,6 +107,10 @@ return [
     'templeNotificationTemplateCreateDescription' => 'Điền tên mẫu, chọn kênh gửi, soạn nội dung thông báo và khai báo các biến dữ liệu để sử dụng trong chiến dịch.',
     'templeNotificationTemplateDeleteTitle' => 'Xóa mẫu thông báo',
     'templeNotificationTemplateDeleteDescription' => 'Bạn có chắc chắn muốn xóa mẫu thông báo ":name"? Hành động này sẽ chuyển mẫu vào thùng rác và vẫn giữ liên kết hiển thị ở các chiến dịch cũ.',
+    'templeNotificationLogTitle' => 'Nhật ký gửi thông báo',
+    'templeNotificationLogDescription' => 'Theo dõi lịch sử gửi thông báo từng người nhận từ các chiến dịch, trạng thái gửi/nhận, nhà cung cấp và chi tiết lỗi (nếu có).',
+    'templeNotificationLogDeleteTitle' => 'Xóa nhật ký thông báo',
+    'templeNotificationLogDeleteDescription' => 'Bạn có chắc chắn muốn xóa bản ghi nhật ký thông báo ":name"? Hành động này sẽ xóa vĩnh viễn bản ghi nhật ký khỏi hệ thống.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -130,6 +134,7 @@ return [
         'createTempleNotificationCampaign' => 'Tạo chiến dịch thông báo',
         'templeNotificationTemplate' => 'Mẫu thông báo',
         'createTempleNotificationTemplate' => 'Tạo mẫu thông báo',
+        'templeNotificationLog' => 'Nhật ký thông báo',
         'retreatCategories' => 'Danh mục khóa tu',
         'createRetreatCategory' => 'Tạo danh mục khóa tu',
         'createRetreat' => 'Tạo khóa tu',

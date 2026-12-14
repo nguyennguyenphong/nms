@@ -107,6 +107,10 @@ return [
     'templeNotificationTemplateCreateDescription' => '填写模板名称、选择发送渠道、编写通知内容并声明数据变量以供活动使用。',
     'templeNotificationTemplateDeleteTitle' => '删除通知模板',
     'templeNotificationTemplateDeleteDescription' => '您确定要删除通知模板“:name”吗？此操作将把模板移入回收站，同时保留历史活动的关联显示。',
+    'templeNotificationLogTitle' => '通知发送日志',
+    'templeNotificationLogDescription' => '跟踪各活动向每个接收人的通知发送记录、送达状态、服务商信息及错误详情。',
+    'templeNotificationLogDeleteTitle' => '删除通知日志',
+    'templeNotificationLogDeleteDescription' => '您确定要删除通知日志“:name”吗？此操作将从系统中永久删除该日志记录。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -129,6 +133,7 @@ return [
         'createTempleNotificationCampaign' => '创建通知活动',
         'templeNotificationTemplate' => '通知模板',
         'createTempleNotificationTemplate' => '创建通知模板',
+        'templeNotificationLog' => '通知日志',
         'createRetreatCategory' => '创建禅修分类',
         'retreat' => '禅修',
         'createRetreat' => '创建禅修',

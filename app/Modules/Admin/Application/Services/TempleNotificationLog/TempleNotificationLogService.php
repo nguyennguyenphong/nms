@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Application\Services\TempleNotificationLog;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationLogRepositoryInterface;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleNotificationLogService extends BaseService
 {
@@ -20,6 +21,22 @@ class TempleNotificationLogService extends BaseService
     public function getAll(): array
     {
         return $this->repository->getAll();
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    public function getPaginated(array $filters): LengthAwarePaginator
+    {
+        return $this->repository->getPaginated($filters);
+    }
+
+    /**
+     * @return array{total: int, sent: int, delivered: int, failed: int}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
     }
 
     public function create(TempleNotificationLogEntity $entity): TempleNotificationLogEntity

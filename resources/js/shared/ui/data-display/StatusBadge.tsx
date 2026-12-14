@@ -8,23 +8,26 @@ interface StatusBadgeProps extends Omit<BadgeProps, 'color' | 'children'> {
 const statusColors: Record<string, string> = {
     active: 'green',
     approved: 'green',
-    cancelled: 'gray',
-    confirmed: 'teal',
     archived: 'gray',
     cancelled: 'gray',
+    clicked: 'teal',
     completed: 'green',
     confirmed: 'teal',
+    delivered: 'green',
     draft: 'gray',
     error: 'red',
     failed: 'red',
     inactive: 'gray',
     ongoing: 'blue',
+    opened: 'indigo',
     pending: 'yellow',
     planned: 'yellow',
     published: 'blue',
     refunded: 'gray',
     rejected: 'red',
     scheduled: 'cyan',
+    sending: 'blue',
+    sent: 'cyan',
 };
 
 const defaultLabels: Record<string, string> = {

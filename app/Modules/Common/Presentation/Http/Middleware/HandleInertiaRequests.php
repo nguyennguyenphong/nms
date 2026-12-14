@@ -162,7 +162,8 @@ class HandleInertiaRequests extends Middleware
                             $navigationLink('notificationsCreate', 'admin.temple-notification-campaign.create', 'plus'),
                             $navigationLink('notificationsCategories', 'admin.temple-notification-category.index', 'folder', ['admin.temple-notification-category.*']),
                             $navigationLink('notificationsTemplates', 'admin.temple-notification-template.index', 'file', ['admin.temple-notification-template.*']),
-                        ], ['admin.temple-notification-campaign.*', 'admin.temple-notification-category.*', 'admin.temple-notification-template.*']),
+                            $navigationLink('notificationsLogs', 'admin.temple-notification-log.index', 'history', ['admin.temple-notification-log.*']),
+                        ], ['admin.temple-notification-campaign.*', 'admin.temple-notification-category.*', 'admin.temple-notification-template.*', 'admin.temple-notification-log.*']),
                     ]),
                     $navigationGroup('templeCommunity', [
                         $navigationLink('templeInformation', 'admin.temple-info.index', 'building', ['admin.temple-info.*']),

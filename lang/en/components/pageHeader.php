@@ -107,6 +107,10 @@ return [
     'templeNotificationTemplateCreateDescription' => 'Provide template name, select delivery channel, compose channel content, and declare payload variables for campaigns.',
     'templeNotificationTemplateDeleteTitle' => 'Delete Notification Template',
     'templeNotificationTemplateDeleteDescription' => 'Are you sure you want to delete the notification template ":name"? This will move the template to trash while preserving historical campaign references.',
+    'templeNotificationLogTitle' => 'Notification Delivery Logs',
+    'templeNotificationLogDescription' => 'Monitor per-recipient notification delivery history from campaigns, delivery statuses, providers, and error details.',
+    'templeNotificationLogDeleteTitle' => 'Delete Notification Log',
+    'templeNotificationLogDeleteDescription' => 'Are you sure you want to delete the notification log ":name"? This action permanently removes the log record from the system.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -130,6 +134,7 @@ return [
         'createTempleNotificationCampaign' => 'Create Notification Campaign',
         'templeNotificationTemplate' => 'Notification Templates',
         'createTempleNotificationTemplate' => 'Create Notification Template',
+        'templeNotificationLog' => 'Notification Logs',
         'retreatCategories' => 'Retreat Categories',
         'createRetreatCategory' => 'Create Retreat Category',
         'retreat' => 'Retreats',

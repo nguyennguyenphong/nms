@@ -104,6 +104,8 @@ export interface AdminTranslations {
         templateContentDescription: string;
         templateVariables: string;
         templateVariablesDescription: string;
+        logInformation: string;
+        logInformationDescription: string;
         retreatCategoryFormTitle: string;
         retreatCategoryFormDescription: string;
         retreatInformation: string;
@@ -385,6 +387,8 @@ export interface AdminTranslations {
             createNotificationTemplateTitle: string;
             showNotificationTemplateTitle: string;
             deleteNotificationTemplateTitle: string;
+            showNotificationLogTitle: string;
+            deleteNotificationLogTitle: string;
             eventCategories: string;
             createEventCategories: string;
             showEventCategoryTitle: string;
@@ -440,6 +444,7 @@ export interface AdminTranslations {
             notificationsCreate: string;
             notificationsCategories: string;
             notificationsTemplates: string;
+            notificationsLogs: string;
             templeCommunity: string;
             templeInformation: string;
             monastics: string;
@@ -671,6 +676,10 @@ export interface AdminTranslations {
         templeNotificationTemplateCreateDescription: string;
         templeNotificationTemplateDeleteTitle: string;
         templeNotificationTemplateDeleteDescription: string;
+        templeNotificationLogTitle: string;
+        templeNotificationLogDescription: string;
+        templeNotificationLogDeleteTitle: string;
+        templeNotificationLogDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -693,6 +702,7 @@ export interface AdminTranslations {
             createTempleNotificationCampaign: string;
             templeNotificationTemplate: string;
             createTempleNotificationTemplate: string;
+            templeNotificationLog: string;
             retreatCategories: string;
             createRetreatCategory: string;
             retreat: string;
@@ -1322,6 +1332,44 @@ export interface AdminTranslations {
             variableDistinct: string;
             variableRegex: string;
             variablesMissing: string;
+        };
+    };
+    templeNotificationLog: {
+        index: string;
+        campaign: string;
+        recipientEmail: string;
+        recipientPhone: string;
+        channel: string;
+        subject: string;
+        content: string;
+        status: string;
+        errorMessage: string;
+        provider: string;
+        providerMessageId: string;
+        sentAt: string;
+        deliveredAt: string;
+        openedAt: string;
+        clickedAt: string;
+        createdAt: string;
+        updatedAt: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalLogs: string;
+        sentCount: string;
+        deliveredCount: string;
+        failedCount: string;
+        statuses: {
+            pending: string;
+            sent: string;
+            delivered: string;
+            opened: string;
+            clicked: string;
+            failed: string;
         };
     };
     templeScripture: {

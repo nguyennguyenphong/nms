@@ -77,6 +77,8 @@ return [
     'templateContentDescription' => 'Compose the subject and content corresponding to the selected delivery channel.',
     'templateVariables' => 'Payload Variables (Placeholders)',
     'templateVariablesDescription' => 'Declare the list of placeholder variables used in the template content.',
+    'logInformation' => 'Delivery Log Details',
+    'logInformationDescription' => 'Recipient details, campaign, delivery channel, provider, content, and processing timestamps.',
     'retreatCategoryFormTitle' => 'Retreat Category Form',
     'retreatCategoryFormDescription' => 'Create or edit a retreat category for the temple. Fill in the required fields and submit the form to save the category.',
     'retreatInformation' => 'Retreat Information',

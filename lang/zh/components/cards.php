@@ -77,6 +77,8 @@ return [
     'templateContentDescription' => '根据所选发送渠道编写主题和通知内容。',
     'templateVariables' => '数据变量（占位符）',
     'templateVariablesDescription' => '声明模板内容中使用的占位符变量列表。',
+    'logInformation' => '发送日志详情',
+    'logInformationDescription' => '接收人信息、所属活动、发送渠道、服务商、发送内容及处理时间戳。',
     'retreatCategoryFormTitle' => '禅修分类表单',
     'retreatCategoryFormDescription' => '为寺院创建或编辑禅修分类。请填写必填字段并提交表单以保存分类。',
     'retreatInformation' => '禅修信息',

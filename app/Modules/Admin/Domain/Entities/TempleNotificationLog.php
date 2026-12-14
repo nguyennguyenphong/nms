@@ -45,6 +45,8 @@ class TempleNotificationLog extends BaseEntity
 
     private ?Carbon $clickedAt;
 
+    private ?string $campaignTitle;
+
     public function __construct(
         int $id,
         int $campaignId,
@@ -63,7 +65,8 @@ class TempleNotificationLog extends BaseEntity
         ?Carbon $openedAt,
         ?Carbon $clickedAt,
         ?Carbon $createdAt,
-        ?Carbon $updatedAt
+        ?Carbon $updatedAt,
+        ?string $campaignTitle = null,
     ) {
         $this->id = $id;
         $this->campaignId = $campaignId;
@@ -81,6 +84,7 @@ class TempleNotificationLog extends BaseEntity
         $this->deliveredAt = $deliveredAt;
         $this->openedAt = $openedAt;
         $this->clickedAt = $clickedAt;
+        $this->campaignTitle = $campaignTitle;
         $this->audit = new AuditMetadata(
             createdAt: $createdAt,
             updatedAt: $updatedAt,
@@ -268,6 +272,11 @@ class TempleNotificationLog extends BaseEntity
     public function getClickedAt(): ?Carbon
     {
         return $this->clickedAt;
+    }
+
+    public function getCampaignTitle(): ?string
+    {
+        return $this->campaignTitle;
     }
 
     public function getCreatedAt(): ?Carbon

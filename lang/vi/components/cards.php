@@ -77,6 +77,8 @@ return [
     'templateContentDescription' => 'Soạn tiêu đề và nội dung tương ứng với kênh gửi đã chọn.',
     'templateVariables' => 'Biến dữ liệu (Placeholders)',
     'templateVariablesDescription' => 'Khai báo danh sách biến được sử dụng trong nội dung mẫu.',
+    'logInformation' => 'Chi tiết nhật ký gửi',
+    'logInformationDescription' => 'Thông tin người nhận, chiến dịch, kênh gửi, nhà cung cấp, nội dung và mốc thời gian xử lý.',
     'retreatCategoryFormTitle' => 'Biểu mẫu danh mục khóa tu',
     'retreatCategoryFormDescription' => 'Tạo hoặc chỉnh sửa một danh mục khóa tu cho tự viện. Điền vào các trường bắt buộc và gửi biểu mẫu để lưu danh mục.',
     'retreatInformation' => 'Thông tin khóa tu',
