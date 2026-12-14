@@ -9,17 +9,16 @@ use App\Models\TempleNewsCategory as TempleNewsCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNewsCategory\TempleNewsCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Application\Services\TempleNews\TempleNewsService;
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling business logic for temple news categories.
  */
-class TempleNewsCategoryService
+class TempleNewsCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_news_category_stats';
 
@@ -32,11 +31,13 @@ class TempleNewsCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -78,7 +79,7 @@ class TempleNewsCategoryService
      */
     public function create(TempleNewsCategoryDTO $dto): TempleNewsCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleNewsCategoryEntity {
+        return $this->transaction(function () use ($dto): TempleNewsCategoryEntity {
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? (string) $dto->slug : (string) $dto->newsCategoryName;
             $slug = generateSlug(new TempleNewsCategoryModel, $slugSource);
@@ -97,7 +98,7 @@ class TempleNewsCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -108,7 +109,7 @@ class TempleNewsCategoryService
      */
     public function update(TempleNewsCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById((int) $dto->id);
 
             $displayOrder = $this->resolveDisplayOrderForUpdate($existingEntity, $dto);
@@ -129,7 +130,7 @@ class TempleNewsCategoryService
             );
 
             $updated = $this->repository->update($existingEntity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -140,7 +141,7 @@ class TempleNewsCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
             // Cascade soft delete to associated news in chunks to bound memory on large datasets
@@ -151,8 +152,7 @@ class TempleNewsCategoryService
                 });
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
-            Cache::forget(TempleNewsService::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY, TempleNewsService::STATS_CACHE_KEY);
 
             return $deleted;
         });

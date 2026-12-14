@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Donation;
 
 use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
+use App\Modules\Admin\Application\Services\DataTable\AbstractDataTableService;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
 use App\Modules\Admin\Presentation\ViewModels\Donation\DonationViewModel;
 use Illuminate\Http\Request;
@@ -11,7 +14,7 @@ use Illuminate\Http\Request;
  * Enterprise service dedicated to processing Datatable queries, sorting,
  * filtering, pagination, and structuring JSON responses for Donations.
  */
-class DonationDataTableService
+class DonationDataTableService extends AbstractDataTableService
 {
     public function __construct(
         protected DonationRepositoryInterface $repository,
@@ -54,14 +57,14 @@ class DonationDataTableService
      */
     public function resolveFilters(Request $request): array
     {
-        $rawSearch = $request->query('search');
+        $baseFilters = $this->extractBaseFilters($request, 'updatedAt', 'desc');
+        $rawSearch = $baseFilters['search'];
         $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
         $search = $trimmedSearch !== '' ? $trimmedSearch : null;
 
-        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
-        $requestedSortDir = $request->query('sortDir', $request->query('sort_dir', 'desc'));
-        $requestedPerPage = $request->query('perPage', $request->query('per_page', '10'));
-        $requestedPage = $request->query('page', '1');
+        $requestedSortBy = $request->query('sortBy', $baseFilters['sort_by']);
+        $requestedSortDir = $request->query('sortDir', $baseFilters['sort_dir']);
+        $requestedPerPage = $request->query('perPage', $baseFilters['per_page']);
 
         $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
         $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
@@ -70,8 +73,7 @@ class DonationDataTableService
         $sortDir = $requestedSortDir === 'asc' ? 'asc' : 'desc';
         $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
             ? (int) $requestedPerPage
-            : 10;
-        $page = is_numeric($requestedPage) ? max(1, (int) $requestedPage) : 1;
+            : self::DEFAULT_PER_PAGE;
 
         $fundId = $request->query('fundId', $request->query('fund_id'));
         $status = $request->query('status');
@@ -93,7 +95,7 @@ class DonationDataTableService
             'sort_by' => $dbSortColumn,
             'sort_dir' => $sortDir,
             'per_page' => $perPage,
-            'page' => $page,
+            'page' => $baseFilters['page'],
         ];
     }
 

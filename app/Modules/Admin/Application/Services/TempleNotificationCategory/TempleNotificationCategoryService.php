@@ -9,14 +9,14 @@ use App\Models\TempleNotificationCategory as TempleNotificationCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCategory\TempleNotificationCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TempleNotificationCategoryService
+class TempleNotificationCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_notification_category_stats';
 
@@ -29,11 +29,13 @@ class TempleNotificationCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -67,7 +69,7 @@ class TempleNotificationCategoryService
 
     public function create(TempleNotificationCategoryDTO $dto): TempleNotificationCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleNotificationCategoryEntity {
+        return $this->transaction(function () use ($dto): TempleNotificationCategoryEntity {
             $this->validateParentDepth($dto->parent_id);
 
             $displayOrder = ($dto->display_order !== null && $dto->display_order > 0)
@@ -93,7 +95,7 @@ class TempleNotificationCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -101,7 +103,7 @@ class TempleNotificationCategoryService
 
     public function update(TempleNotificationCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
             $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
 
@@ -128,7 +130,7 @@ class TempleNotificationCategoryService
             );
 
             $saved = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($saved, true);
         });
@@ -136,7 +138,7 @@ class TempleNotificationCategoryService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
             if ($entity->getId()) {
                 TempleNotificationCampaign::query()
@@ -152,7 +154,7 @@ class TempleNotificationCategoryService
             }
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

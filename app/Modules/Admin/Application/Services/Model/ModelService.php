@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Model;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ModelRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Model as ModelEntity;
-use Illuminate\Support\Facades\DB;
 
-class ModelService
+class ModelService extends BaseService
 {
-    protected ModelRepositoryInterface $repository;
+    public function __construct(
+        protected ModelRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(ModelRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return ModelEntity[] */
+    /** @return array<int, ModelEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class ModelService
 
     public function create(ModelEntity $entity): ModelEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): ModelEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): ModelEntity
@@ -33,11 +32,11 @@ class ModelService
 
     public function update(ModelEntity $entity): ModelEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): ModelEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

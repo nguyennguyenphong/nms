@@ -8,19 +8,18 @@ use App\Models\DonationFund as DonationFundModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\DonationFund\DonationFundDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling core business logic for Donation Funds.
  */
-class DonationFundService
+class DonationFundService extends BaseService
 {
     public const STATS_CACHE_KEY = 'donation_fund_stats';
 
@@ -33,15 +32,15 @@ class DonationFundService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} */
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
 
     /**
-     * @return DonationFundEntity[]
+     * @return array<int, DonationFundEntity>
      */
     public function getAll(): array
     {
@@ -50,7 +49,7 @@ class DonationFundService
 
     public function create(DonationFundDTO $dto): DonationFundEntity
     {
-        return DB::transaction(function () use ($dto): DonationFundEntity {
+        return $this->transaction(function () use ($dto): DonationFundEntity {
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $displayOrder = $this->resolveDisplayOrderForCreate($dto->display_order);
@@ -72,7 +71,7 @@ class DonationFundService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -85,7 +84,7 @@ class DonationFundService
 
     public function update(DonationFundDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingModel = $this->repository->findById((int) $dto->id);
 
             if (! $existingModel) {
@@ -117,7 +116,7 @@ class DonationFundService
             );
 
             $updated = $this->repository->update($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -128,12 +127,12 @@ class DonationFundService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
             $this->repository->cascadeDeleteDonations($entity->getId());
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

@@ -1,24 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Role;
 
 use App\Modules\Admin\Application\Contracts\Repositories\RoleRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Role as RoleEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 
-class RoleService
+class RoleService extends BaseService
 {
     public function __construct(
         protected RoleRepositoryInterface $roleRepository
     ) {}
 
-    // Page role
     public function getList()
     {
         return $this->roleRepository->paginate();
     }
 
-    // Edited role
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function update(int $id, array $data)
     {
         $role = $this->roleRepository->findById($id);
@@ -39,7 +43,11 @@ class RoleService
         return $this->roleRepository->update($updatedEntity);
     }
 
-    // Assign permissions to a role
+    /**
+     * Assign permissions to a role.
+     *
+     * @param  array<int, int>  $permissionIds
+     */
     public function assignPermissions(int $roleId, array $permissionIds): void
     {
         $role = $this->roleRepository->findById($roleId);
@@ -51,7 +59,6 @@ class RoleService
         $this->roleRepository->syncPermissions($roleId, $permissionIds);
     }
 
-    //
     public function getRoleWithPermissions(int $roleId)
     {
         return $this->roleRepository->findById($roleId);

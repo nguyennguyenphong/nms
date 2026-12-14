@@ -8,6 +8,7 @@ use App\Models\TempleEvent as TempleEventModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleEvent\TempleEventDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
@@ -16,11 +17,9 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TempleEventService
+class TempleEventService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_event_stats';
 
@@ -38,9 +37,8 @@ class TempleEventService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -55,7 +53,7 @@ class TempleEventService
 
     public function create(TempleEventDTO $dto): TempleEventEntity
     {
-        return DB::transaction(function () use ($dto): TempleEventEntity {
+        return $this->transaction(function () use ($dto): TempleEventEntity {
             $sortOrder = $this->contentSettingHelper->resolveSortOrderForCreate($dto);
             $slug = ! empty($dto->slug)
                 ? Str::slug($dto->slug)
@@ -141,7 +139,7 @@ class TempleEventService
 
     public function update(TempleEventDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
@@ -227,7 +225,7 @@ class TempleEventService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $event = $this->repository->findById($id);
 
             if ($event->getContentSetting()) {

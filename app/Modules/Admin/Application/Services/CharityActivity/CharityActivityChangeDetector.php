@@ -48,25 +48,18 @@ class CharityActivityChangeDetector
     {
         $existingStart = $existing->getStartDate() ? Carbon::parse($existing->getStartDate())->format('d-m-Y') : null;
         $dtoStart = $dto->start_date ? Carbon::parse($dto->start_date)->format('d-m-Y') : null;
-        if ($existingStart !== $dtoStart) {
-            return true;
-        }
-
         $existingEnd = $existing->getEndDate() ? Carbon::parse($existing->getEndDate())->format('d-m-Y') : null;
         $dtoEnd = $dto->end_date ? Carbon::parse($dto->end_date)->format('d-m-Y') : null;
-        if ($existingEnd !== $dtoEnd) {
+
+        if ($existingStart !== $dtoStart || $existingEnd !== $dtoEnd) {
             return true;
         }
 
         $existingTarget = $existing->getTargetAmount() !== null ? (float) $existing->getTargetAmount() : null;
         $dtoTarget = $dto->target_amount !== null ? (float) $dto->target_amount : null;
 
-        if ($existingTarget === null && $dtoTarget === null) {
-            return false;
-        }
-
         if ($existingTarget === null || $dtoTarget === null) {
-            return true;
+            return $existingTarget !== $dtoTarget;
         }
 
         return abs($existingTarget - $dtoTarget) > 0.0001;

@@ -8,16 +8,15 @@ use App\Models\TempleNews as TempleNewsModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNews\TempleNewsDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TempleNewsService
+class TempleNewsService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_news_stats';
 
@@ -33,11 +32,13 @@ class TempleNewsService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -50,7 +51,7 @@ class TempleNewsService
 
     public function create(TempleNewsDTO $dto): TempleNewsEntity
     {
-        return DB::transaction(function () use ($dto): TempleNewsEntity {
+        return $this->transaction(function () use ($dto): TempleNewsEntity {
             $sortOrder = $this->contentSettingHelper->resolveSortOrder($dto->content_setting);
             $slug = ! empty($dto->slug)
                 ? generateSlug(new TempleNewsModel, $dto->slug)
@@ -121,7 +122,7 @@ class TempleNewsService
 
     public function update(TempleNewsDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
 
             if (! $existing) {
@@ -203,7 +204,7 @@ class TempleNewsService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $news = $this->repository->findById($id);
 
             if ($news->getContentSetting()) {

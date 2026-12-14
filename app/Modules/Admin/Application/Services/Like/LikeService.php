@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Like;
 
 use App\Modules\Admin\Application\Contracts\Repositories\LikeRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Like as LikeEntity;
-use Illuminate\Support\Facades\DB;
 
-class LikeService
+class LikeService extends BaseService
 {
-    protected LikeRepositoryInterface $repository;
+    public function __construct(
+        protected LikeRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(LikeRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return LikeEntity[] */
+    /** @return array<int, LikeEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class LikeService
 
     public function create(LikeEntity $entity): LikeEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): LikeEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): LikeEntity
@@ -33,11 +32,11 @@ class LikeService
 
     public function update(LikeEntity $entity): LikeEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): LikeEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

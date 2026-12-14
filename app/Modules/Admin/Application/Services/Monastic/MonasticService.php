@@ -1,29 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Monastic;
 
 use App\Modules\Admin\Application\Contracts\Repositories\MonasticRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Monastic\MonasticDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Monastic as MonasticEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-class MonasticService
+class MonasticService extends BaseService
 {
     public function __construct(
-        protected MonasticRepositoryInterface $repository
+        protected MonasticRepositoryInterface $repository,
     ) {}
 
-    /** @return MonasticEntity[] */
+    /** @return array<int, MonasticEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -31,8 +36,7 @@ class MonasticService
 
     public function create(MonasticDTO $dto): MonasticEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $id = (string) Str::uuid7();
+        return $this->transaction(function () use ($dto): MonasticEntity {
 
             $entity = MonasticEntity::create(
                 user_id: $dto->user_id,
@@ -70,7 +74,7 @@ class MonasticService
 
     public function update(MonasticDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {

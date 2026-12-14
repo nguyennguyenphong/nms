@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\MemorialTablet;
 
 use App\Modules\Admin\Application\Contracts\Repositories\MemorialTabletRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\MemorialTablet as MemorialTabletEntity;
-use Illuminate\Support\Facades\DB;
 
-class MemorialTabletService
+class MemorialTabletService extends BaseService
 {
-    protected MemorialTabletRepositoryInterface $repository;
+    public function __construct(
+        protected MemorialTabletRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(MemorialTabletRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return MemorialTabletEntity[] */
+    /** @return array<int, MemorialTabletEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -28,7 +27,7 @@ class MemorialTabletService
 
     public function create(MemorialTabletEntity $entity): MemorialTabletEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): MemorialTabletEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): MemorialTabletEntity
@@ -38,11 +37,11 @@ class MemorialTabletService
 
     public function update(MemorialTabletEntity $entity): MemorialTabletEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): MemorialTabletEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

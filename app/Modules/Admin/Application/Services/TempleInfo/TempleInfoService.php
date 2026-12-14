@@ -1,17 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleInfo;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleInfoRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleInfo\TempleInfoDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-class TempleInfoService
+class TempleInfoService extends BaseService
 {
     private const STORAGE_PREFIX = 'storage/';
 
@@ -34,7 +37,7 @@ class TempleInfoService
      */
     public function create(TempleInfoDTO $dto): TempleInfoEntity
     {
-        return DB::transaction(function () use ($dto): TempleInfoEntity {
+        return $this->transaction(function () use ($dto): TempleInfoEntity {
             // Business Rule: Restrict creation if the system record has already been initialized
             if ($this->repository->hasRecord()) {
                 throw new BusinessException('Temple information record already exists. Use update instead.');
@@ -83,7 +86,7 @@ class TempleInfoService
      */
     public function update(TempleInfoDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->get();
 
             if (! $existingEntity) {

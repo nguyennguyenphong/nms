@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleHistoryTimeline;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleHistoryTimelineRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
-use Illuminate\Support\Facades\DB;
 
-class TempleHistoryTimelineService
+class TempleHistoryTimelineService extends BaseService
 {
-    protected TempleHistoryTimelineRepositoryInterface $repository;
+    public function __construct(
+        protected TempleHistoryTimelineRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleHistoryTimelineRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleHistoryTimelineEntity[] */
+    /** @return array<int, TempleHistoryTimelineEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class TempleHistoryTimelineService
 
     public function create(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleHistoryTimelineEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleHistoryTimelineEntity
@@ -33,11 +32,11 @@ class TempleHistoryTimelineService
 
     public function update(TempleHistoryTimelineEntity $entity): TempleHistoryTimelineEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): TempleHistoryTimelineEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

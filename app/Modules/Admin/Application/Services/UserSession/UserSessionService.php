@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\UserSession;
 
 use App\Modules\Admin\Application\Contracts\Repositories\UserSessionRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
-use Illuminate\Support\Facades\DB;
 
-class UserSessionService
+class UserSessionService extends BaseService
 {
-    protected UserSessionRepositoryInterface $repository;
+    public function __construct(
+        protected UserSessionRepositoryInterface $repository
+    ) {}
 
-    public function __construct(UserSessionRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return UserSessionEntity[] */
+    /**
+     * @return array<int, UserSessionEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +24,7 @@ class UserSessionService
 
     public function create(UserSessionEntity $entity): UserSessionEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): UserSessionEntity => $this->repository->create($entity));
     }
 
     public function findById(string $id): UserSessionEntity
@@ -33,11 +34,11 @@ class UserSessionService
 
     public function update(UserSessionEntity $entity): UserSessionEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): UserSessionEntity => $this->repository->update($entity));
     }
 
     public function delete(string $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

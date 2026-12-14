@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\VolunteerTeam;
 
 use App\Modules\Admin\Application\Contracts\Repositories\VolunteerTeamRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\VolunteerTeam as VolunteerTeamEntity;
-use Illuminate\Support\Facades\DB;
 
-class VolunteerTeamService
+class VolunteerTeamService extends BaseService
 {
-    protected VolunteerTeamRepositoryInterface $repository;
+    public function __construct(
+        protected VolunteerTeamRepositoryInterface $repository
+    ) {}
 
-    public function __construct(VolunteerTeamRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return VolunteerTeamEntity[] */
+    /**
+     * @return array<int, VolunteerTeamEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -28,7 +29,7 @@ class VolunteerTeamService
 
     public function create(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): VolunteerTeamEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): VolunteerTeamEntity
@@ -38,11 +39,11 @@ class VolunteerTeamService
 
     public function update(VolunteerTeamEntity $entity): VolunteerTeamEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): VolunteerTeamEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

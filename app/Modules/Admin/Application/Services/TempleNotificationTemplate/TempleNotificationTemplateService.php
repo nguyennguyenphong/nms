@@ -1,28 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleNotificationTemplate;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationTemplateRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
-class TempleNotificationTemplateService
+class TempleNotificationTemplateService extends BaseService
 {
-    protected TempleNotificationTemplateRepositoryInterface $repository;
+    public function __construct(
+        protected TempleNotificationTemplateRepositoryInterface $repository
+    ) {}
 
-    public function __construct(TempleNotificationTemplateRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return TempleNotificationTemplateEntity[] */
+    /**
+     * @return array<int, TempleNotificationTemplateEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -45,7 +49,7 @@ class TempleNotificationTemplateService
 
     public function create(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): TempleNotificationTemplateEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): TempleNotificationTemplateEntity
@@ -55,7 +59,7 @@ class TempleNotificationTemplateService
 
     public function update(int $id, TempleNotificationTemplateEntity $entity): UpdateResult
     {
-        return DB::transaction(function () use ($id, $entity) {
+        return $this->transaction(function () use ($id, $entity): UpdateResult {
             $existing = $this->repository->findById($id);
 
             if (! $this->hasChanges($existing, $entity)) {
@@ -68,7 +72,7 @@ class TempleNotificationTemplateService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
     private function hasChanges(

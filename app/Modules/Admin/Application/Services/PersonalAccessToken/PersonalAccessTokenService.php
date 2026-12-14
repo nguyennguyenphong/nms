@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\PersonalAccessToken;
 
 use App\Modules\Admin\Application\Contracts\Repositories\PersonalAccessTokenRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\PersonalAccessToken as PersonalAccessTokenEntity;
-use Illuminate\Support\Facades\DB;
 
-class PersonalAccessTokenService
+class PersonalAccessTokenService extends BaseService
 {
-    protected PersonalAccessTokenRepositoryInterface $repository;
+    public function __construct(
+        protected PersonalAccessTokenRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(PersonalAccessTokenRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return PersonalAccessTokenEntity[] */
+    /** @return array<int, PersonalAccessTokenEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class PersonalAccessTokenService
 
     public function create(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): PersonalAccessTokenEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): PersonalAccessTokenEntity
@@ -33,11 +32,11 @@ class PersonalAccessTokenService
 
     public function update(PersonalAccessTokenEntity $entity): PersonalAccessTokenEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): PersonalAccessTokenEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

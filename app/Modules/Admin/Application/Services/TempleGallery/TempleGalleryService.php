@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleGallery;
 
 use App\Models\TempleGallery as TempleGalleryModel;
@@ -7,20 +9,21 @@ use App\Models\TempleGalleryItem;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-class TempleGalleryService
+class TempleGalleryService extends BaseService
 {
     public function __construct(
         protected TempleGalleryRepositoryInterface $repository
     ) {}
 
+    /** @return array<int, TempleGalleryEntity> */
     public function getAll(bool $onlyPublished = false): array
     {
         return $this->repository->getAll($onlyPublished);
@@ -31,6 +34,9 @@ class TempleGalleryService
         return $this->repository->findById($id);
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -38,7 +44,7 @@ class TempleGalleryService
 
     public function create(TempleGalleryDTO $dto): TempleGalleryEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): TempleGalleryEntity {
             if (count($dto->photos) > 50) {
                 throw new BusinessException('Bộ sưu tập chỉ được tải lên tối đa 50 hình ảnh.');
             }
@@ -121,14 +127,16 @@ class TempleGalleryService
 
     public function update(int $id, TempleGalleryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($id, $dto) {
+        return $this->transaction(function () use ($id, $dto): UpdateResult {
             $existing = $this->repository->findById($id);
 
             $slug = $existing->getSlug();
             if (! empty($dto->slug) && $dto->slug !== $existing->getSlug()) {
-                $slug = generateSlug(new TempleGalleryModel, $dto->slug, $existing->getId());
+                $modelInstance = TempleGalleryModel::query()->where('id', $existing->getId())->first() ?? new TempleGalleryModel;
+                $slug = generateSlug($modelInstance, $dto->slug);
             } elseif (! empty($dto->title) && $dto->title !== $existing->getTitle() && empty($dto->slug)) {
-                $slug = generateSlug(new TempleGalleryModel, $dto->title, $existing->getId());
+                $modelInstance = TempleGalleryModel::query()->where('id', $existing->getId())->first() ?? new TempleGalleryModel;
+                $slug = generateSlug($modelInstance, $dto->title);
             }
 
             if (! $this->hasChanges($existing, $dto, $slug)) {
@@ -268,9 +276,7 @@ class TempleGalleryService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
-            return $this->repository->delete($id);
-        });
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
     public function getTotalGalleries(): int

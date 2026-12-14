@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\PrayerRequest;
 
 use App\Modules\Admin\Application\Contracts\Repositories\PrayerRequestRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\PrayerRequest as PrayerRequestEntity;
-use Illuminate\Support\Facades\DB;
 
-class PrayerRequestService
+class PrayerRequestService extends BaseService
 {
-    protected PrayerRequestRepositoryInterface $repository;
+    public function __construct(
+        protected PrayerRequestRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(PrayerRequestRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return PrayerRequestEntity[] */
+    /** @return array<int, PrayerRequestEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -28,7 +27,7 @@ class PrayerRequestService
 
     public function create(PrayerRequestEntity $entity): PrayerRequestEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): PrayerRequestEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): PrayerRequestEntity
@@ -38,11 +37,11 @@ class PrayerRequestService
 
     public function update(PrayerRequestEntity $entity): PrayerRequestEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): PrayerRequestEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

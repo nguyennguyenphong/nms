@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\ActivityLog;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
 use App\Support\Audit\AuditContextResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-class ActivityLogService
+class ActivityLogService extends BaseService
 {
     public function __construct(
         protected ActivityLogRepositoryInterface $repository
     ) {}
 
+    /**
+     * @return array<int, ActivityLogEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();

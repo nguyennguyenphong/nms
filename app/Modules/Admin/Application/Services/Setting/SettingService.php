@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Setting;
 
 use App\Modules\Admin\Application\Contracts\Repositories\SettingRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Setting as SettingEntity;
-use Illuminate\Support\Facades\DB;
 
-class SettingService
+class SettingService extends BaseService
 {
-    protected SettingRepositoryInterface $repository;
+    public function __construct(
+        protected SettingRepositoryInterface $repository
+    ) {}
 
-    public function __construct(SettingRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return SettingEntity[] */
+    /** @return array<int, SettingEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class SettingService
 
     public function create(SettingEntity $entity): SettingEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): SettingEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): SettingEntity
@@ -33,11 +32,11 @@ class SettingService
 
     public function update(SettingEntity $entity): SettingEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): SettingEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

@@ -8,19 +8,18 @@ use App\Models\CharityActivity as CharityActivityModel;
 use App\Modules\Admin\Application\Contracts\Repositories\CharityActivityRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\CharityActivity\CharityActivityDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Application\Services\Tag\ModelTagSyncService;
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Core application service for CharityActivity operations.
  */
-class CharityActivityService
+class CharityActivityService extends BaseService
 {
     public const STATS_CACHE_KEY = 'charity_activity_stats';
 
@@ -37,9 +36,9 @@ class CharityActivityService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} */
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -54,7 +53,7 @@ class CharityActivityService
 
     public function create(CharityActivityDTO $dto): CharityActivityEntity
     {
-        return DB::transaction(function () use ($dto): CharityActivityEntity {
+        return $this->transaction(function () use ($dto): CharityActivityEntity {
             $entity = CharityActivityEntity::create(
                 fund_id: $dto->fund_id,
                 title: $dto->title,
@@ -114,7 +113,7 @@ class CharityActivityService
 
     public function update(CharityActivityDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
@@ -205,7 +204,7 @@ class CharityActivityService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $activity = $this->repository->findById($id);
             $this->contentSettingHelper->deleteForActivity($activity->getId());
 
@@ -238,7 +237,7 @@ class CharityActivityService
 
     public function updateStatus(int $id, string $status, ?int $userId = null, ?int $version = null): CharityActivityEntity
     {
-        return DB::transaction(
+        return $this->transaction(
             fn (): CharityActivityEntity => $this->repository->quickStatusUpdate($id, $status, $userId, $version)
         );
     }

@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\EventRegistration;
 
 use App\Modules\Admin\Application\Contracts\Repositories\EventRegistrationRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
-use Illuminate\Support\Facades\DB;
 
-class EventRegistrationService
+class EventRegistrationService extends BaseService
 {
-    protected EventRegistrationRepositoryInterface $repository;
+    public function __construct(
+        protected EventRegistrationRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(EventRegistrationRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return EventRegistrationEntity[] */
+    /** @return array<int, EventRegistrationEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class EventRegistrationService
 
     public function create(EventRegistrationEntity $entity): EventRegistrationEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): EventRegistrationEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): EventRegistrationEntity
@@ -33,11 +32,11 @@ class EventRegistrationService
 
     public function update(EventRegistrationEntity $entity): EventRegistrationEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): EventRegistrationEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

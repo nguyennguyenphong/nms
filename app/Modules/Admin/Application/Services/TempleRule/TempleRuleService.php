@@ -1,16 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleRule;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleRuleRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleRule\TempleRuleDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleRule as TempleRuleEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Support\Facades\DB;
 
-class TempleRuleService
+class TempleRuleService extends BaseService
 {
     /**
      * Summary of __construct
@@ -34,7 +36,7 @@ class TempleRuleService
      */
     public function create(TempleRuleDTO $dto): TempleRuleEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): TempleRuleEntity {
             // Business Rule: Restrict creation if the system record has already been initialized
             if ($this->repository->hasRecord()) {
                 throw new BusinessException('Temple information record already exists. Use update instead.');
@@ -66,7 +68,7 @@ class TempleRuleService
      */
     public function update(TempleRuleDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->get();
 
             if (! $existingEntity) {

@@ -1,28 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleAbbot;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleAbbotRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleAbbot\TempleAbbotDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleAbbotImage;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
-class TempleAbbotService
+class TempleAbbotService extends BaseService
 {
     public function __construct(
         protected TempleAbbotRepositoryInterface $repository
     ) {}
 
+    /** @return array<int, TempleAbbotEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -30,9 +35,7 @@ class TempleAbbotService
 
     public function create(TempleAbbotDTO $dto): TempleAbbotEntity
     {
-        return DB::transaction(function () use ($dto) {
-            $id = (string) Str::uuid7();
-
+        return $this->transaction(function () use ($dto): TempleAbbotEntity {
             $displayOrder = $dto->display_order;
             if (empty($displayOrder) || $displayOrder <= 0) {
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
@@ -84,7 +87,7 @@ class TempleAbbotService
 
     public function update(TempleAbbotDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {

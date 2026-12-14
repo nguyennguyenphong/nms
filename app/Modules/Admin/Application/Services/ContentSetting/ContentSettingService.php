@@ -1,12 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ContentSetting;
 
 use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
 use Illuminate\Support\Str;
 
-class ContentSettingService
+class ContentSettingService extends BaseService
 {
     public function __construct(
         protected ContentSettingRepositoryInterface $settingRepository
@@ -22,6 +25,8 @@ class ContentSettingService
 
     /**
      * Create a new content configuration.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function createSetting(array $data, string $contentType, int $contentId, int $id): ContentSettingEntity
     {
@@ -55,6 +60,8 @@ class ContentSettingService
 
     /**
      * Update a new content configuration.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function updateSetting(ContentSettingEntity $existingSetting, array $data): ContentSettingEntity
     {
@@ -86,6 +93,8 @@ class ContentSettingService
 
     /**
      * Check for changes to configuration data (Dirty Check).
+     *
+     * @param  array<string, mixed>  $data
      */
     public function hasChanges(ContentSettingEntity $setting, array $data): bool
     {

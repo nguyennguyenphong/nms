@@ -8,17 +8,16 @@ use App\Models\TempleScriptureCategory as TempleScriptureCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleScriptureCategory\TempleScriptureCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling business logic for temple scripture categories.
  */
-class TempleScriptureCategoryService
+class TempleScriptureCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_scripture_category_stats';
 
@@ -32,11 +31,13 @@ class TempleScriptureCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -81,7 +82,7 @@ class TempleScriptureCategoryService
 
     public function create(TempleScriptureCategoryDTO $dto): TempleScriptureCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleScriptureCategoryEntity {
+        return $this->transaction(function () use ($dto): TempleScriptureCategoryEntity {
             $this->hierarchyService->validateParentHierarchy(null, $dto->parentId);
 
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
@@ -103,7 +104,7 @@ class TempleScriptureCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -111,7 +112,7 @@ class TempleScriptureCategoryService
 
     public function update(TempleScriptureCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
 
             $expectedVersion = $dto->version ?? $existing->getVersion();
@@ -140,7 +141,7 @@ class TempleScriptureCategoryService
             );
 
             $updated = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -151,12 +152,12 @@ class TempleScriptureCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
             $this->repository->detachChildrenAndDeleteScriptures($entity->getId());
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

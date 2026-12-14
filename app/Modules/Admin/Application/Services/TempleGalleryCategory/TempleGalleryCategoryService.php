@@ -8,14 +8,14 @@ use App\Models\TempleGalleryCategory as TempleGalleryCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleGalleryCategory\TempleGalleryCategoryDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TempleGalleryCategoryService
+class TempleGalleryCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_gallery_category_stats';
 
@@ -29,9 +29,8 @@ class TempleGalleryCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -67,7 +66,7 @@ class TempleGalleryCategoryService
 
     public function create(TempleGalleryCategoryDTO $dto): TempleGalleryCategoryEntity
     {
-        return DB::transaction(function () use ($dto): TempleGalleryCategoryEntity {
+        return $this->transaction(function () use ($dto): TempleGalleryCategoryEntity {
             $this->validateParentDepth($dto->parent_id);
 
             $displayOrder = $dto->display_order > 0
@@ -96,7 +95,7 @@ class TempleGalleryCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             $this->mediaHelper->dispatchSync(
                 categoryId: $created->getId(),
@@ -111,7 +110,7 @@ class TempleGalleryCategoryService
 
     public function update(TempleGalleryCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
             $this->validateParentForUpdate($existing->getId(), $dto->parent_id);
 
@@ -145,7 +144,7 @@ class TempleGalleryCategoryService
             );
 
             $saved = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             DB::afterCommit(function () use ($existingCoverImage, $coverImage): void {
                 $this->mediaHelper->deleteReplacedCoverImage($existingCoverImage, $coverImage);
@@ -164,7 +163,7 @@ class TempleGalleryCategoryService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
             if ($entity->getId()) {
                 // Unlink direct children to avoid orphaned hierarchy issues
@@ -174,7 +173,7 @@ class TempleGalleryCategoryService
             }
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

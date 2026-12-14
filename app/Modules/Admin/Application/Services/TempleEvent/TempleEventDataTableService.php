@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleEvent;
 
 use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryInterface;
+use App\Modules\Admin\Application\Services\DataTable\AbstractDataTableService;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
 use App\Modules\Admin\Presentation\ViewModels\TempleEvent\TempleEventViewModel;
 use Illuminate\Http\Request;
@@ -11,7 +14,7 @@ use Illuminate\Http\Request;
  * Enterprise service dedicated to processing Datatable queries, sorting,
  * filtering, pagination, and structuring JSON responses for Temple Events.
  */
-class TempleEventDataTableService
+class TempleEventDataTableService extends AbstractDataTableService
 {
     public function __construct(
         protected TempleEventRepositoryInterface $repository,
@@ -91,18 +94,15 @@ class TempleEventDataTableService
      */
     public function handle(Request $request): array
     {
-        $perPage = (int) $request->query('perPage', $request->query('per_page', 10));
-        if ($perPage <= 0 || $perPage > 200) {
-            $perPage = 10;
+        $filters = $this->extractBaseFilters($request, 'id', 'desc');
+        if ($request->query('perPage') !== null) {
+            $perPage = (int) $request->query('perPage');
+            if ($perPage > 0 && $perPage <= self::MAX_PER_PAGE) {
+                $filters['per_page'] = $perPage;
+            }
         }
-
-        $filters = [
-            'search' => $request->query('search'),
-            'sort_by' => $request->query('sortBy', $request->query('sort_by', 'id')),
-            'sort_dir' => $request->query('sortDir', $request->query('sort_dir', 'desc')),
-            'per_page' => $perPage,
-            'page' => (int) $request->query('page', 1),
-        ];
+        $filters['sort_by'] = (string) $request->query('sortBy', $filters['sort_by']);
+        $filters['sort_dir'] = (string) $request->query('sortDir', $filters['sort_dir']);
 
         $paginator = $this->repository->getPaginated($filters);
         $totalRecords = $this->repository->getTotalEvents();

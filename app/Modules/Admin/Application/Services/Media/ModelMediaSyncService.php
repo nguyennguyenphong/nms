@@ -7,13 +7,13 @@ namespace App\Modules\Admin\Application\Services\Media;
 use App\Models\TempleMedia;
 use App\Models\TempleMediaFolder;
 use App\Models\TempleModelHasMedia;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\SyncModelMediaJob;
 use App\Support\Media\HtmlMediaExtractor;
 use Illuminate\Filesystem\FilesystemAdapter;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-class ModelMediaSyncService
+class ModelMediaSyncService extends BaseService
 {
     public function __construct(
         private readonly HtmlMediaExtractor $htmlMediaExtractor,
@@ -60,7 +60,7 @@ class ModelMediaSyncService
     ): void {
         $folder = $this->resolveFolder($folderConfig, $actorId);
 
-        DB::transaction(function () use (
+        $this->transaction(function () use (
             $modelType,
             $modelId,
             $collections,

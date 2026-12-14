@@ -30,6 +30,9 @@ class TempleNewsContentSettingHelper
         'canonical_url',
     ];
 
+    /**
+     * @param  array<string, mixed>|null  $contentSetting
+     */
     public function resolveSortOrder(?array $contentSetting, ?TempleNewsEntity $existing = null): int
     {
         if (! empty($contentSetting['sort_order']) && (int) $contentSetting['sort_order'] > 0) {
@@ -91,20 +94,32 @@ class TempleNewsContentSettingHelper
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $existingSetting
+     * @param  array<string, mixed>  $newSetting
+     */
     public function hasChanged(?array $existingSetting, array $newSetting, int $sortOrder): bool
     {
         if (! $existingSetting) {
             return true;
         }
 
-        if ((int) ($existingSetting['sort_order'] ?? 0) !== $sortOrder) {
+        $baseChanged = (int) ($existingSetting['sort_order'] ?? 0) !== $sortOrder
+            || ($existingSetting['notification_method'] ?? 'none') !== ($newSetting['notification_method'] ?? 'none');
+
+        if ($baseChanged) {
             return true;
         }
 
-        if (($existingSetting['notification_method'] ?? 'none') !== ($newSetting['notification_method'] ?? 'none')) {
-            return true;
-        }
+        return $this->hasBooleanOrStringChanges($existingSetting, $newSetting);
+    }
 
+    /**
+     * @param  array<string, mixed>  $existingSetting
+     * @param  array<string, mixed>  $newSetting
+     */
+    private function hasBooleanOrStringChanges(array $existingSetting, array $newSetting): bool
+    {
         foreach (self::BOOLEAN_KEYS as $key) {
             if ((bool) ($existingSetting[$key] ?? false) !== (bool) ($newSetting[$key] ?? false)) {
                 return true;

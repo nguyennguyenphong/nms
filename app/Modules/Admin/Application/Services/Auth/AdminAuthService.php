@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Auth;
 
 use App\Domain\ValueObjects\OtpCode;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -11,10 +14,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class AdminAuthService
+class AdminAuthService extends BaseService
 {
     /**
      * Authenticate an administrator.
+     *
+     * @param  array<string, mixed>  $credentials
      */
     public function login(array $credentials, bool $remember = false): string
     {
@@ -140,7 +145,7 @@ class AdminAuthService
         }
 
         if (now()->timestamp >= $data['expires_at']) {
-            Cache::forget($cacheKey);
+            $this->forgetCacheKeys($cacheKey);
             throw ValidationException::withMessages([
                 'otp' => __('admin.validation.otpExpired'),
             ]);
@@ -160,7 +165,7 @@ class AdminAuthService
             ]);
         }
 
-        Cache::forget($cacheKey);
+        $this->forgetCacheKeys($cacheKey);
         session([
             'admin_reset_otp_verified' => true,
             'admin_reset_otp_verified_until' => now()->addMinutes(5)->timestamp,
@@ -222,7 +227,7 @@ class AdminAuthService
             'admin_reset_otp_verified',
             'admin_reset_otp_verified_until',
         ]);
-        Cache::forget($this->passwordResetOtpCacheKey($email));
+        $this->forgetCacheKeys($this->passwordResetOtpCacheKey($email));
     }
 
     private function passwordResetOtpCacheKey(string $email): string

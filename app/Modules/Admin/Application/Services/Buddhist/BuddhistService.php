@@ -1,28 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Buddhist;
 
 use App\Modules\Admin\Application\Contracts\Repositories\BuddhistRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Buddhist\BuddhistDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class BuddhistService
+class BuddhistService extends BaseService
 {
     public function __construct(
         protected BuddhistRepositoryInterface $repository
     ) {}
 
-    /** @return BuddhistEntity[] */
+    /**
+     * @return array<int, BuddhistEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -30,7 +37,7 @@ class BuddhistService
 
     public function create(BuddhistDTO $dto): BuddhistEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): BuddhistEntity {
             $id = (string) Str::uuid7();
 
             $entity = BuddhistEntity::create(
@@ -65,7 +72,7 @@ class BuddhistService
 
     public function update(BuddhistDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {

@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\PasswordResetToken;
 
 use App\Modules\Admin\Application\Contracts\Repositories\PasswordResetTokenRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\PasswordResetToken as PasswordResetTokenEntity;
-use Illuminate\Support\Facades\DB;
 
-class PasswordResetTokenService
+class PasswordResetTokenService extends BaseService
 {
-    protected PasswordResetTokenRepositoryInterface $repository;
+    public function __construct(
+        protected PasswordResetTokenRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(PasswordResetTokenRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return PasswordResetTokenEntity[] */
+    /** @return array<int, PasswordResetTokenEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class PasswordResetTokenService
 
     public function create(PasswordResetTokenEntity $entity): PasswordResetTokenEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): PasswordResetTokenEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): PasswordResetTokenEntity
@@ -33,11 +32,11 @@ class PasswordResetTokenService
 
     public function update(PasswordResetTokenEntity $entity): PasswordResetTokenEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): PasswordResetTokenEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

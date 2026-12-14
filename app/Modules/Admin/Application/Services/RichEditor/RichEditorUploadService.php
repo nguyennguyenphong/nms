@@ -40,9 +40,6 @@ class RichEditorUploadService
      *     kind: string
      * }
      */
-    /**
-     * @return array<string, mixed>
-     */
     public function store(UploadedFile $file, string $kind = 'image', ?string $context = null): array
     {
         /** @var FilesystemAdapter $disk */

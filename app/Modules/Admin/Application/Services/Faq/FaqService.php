@@ -1,21 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Faq;
 
 use App\Modules\Admin\Application\Contracts\Repositories\FaqRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Faq as FaqEntity;
-use Illuminate\Support\Facades\DB;
 
-class FaqService
+class FaqService extends BaseService
 {
-    protected FaqRepositoryInterface $repository;
+    public function __construct(
+        protected FaqRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(FaqRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return FaqEntity[] */
+    /** @return array<int, FaqEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -23,7 +22,7 @@ class FaqService
 
     public function create(FaqEntity $entity): FaqEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): FaqEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): FaqEntity
@@ -33,11 +32,11 @@ class FaqService
 
     public function update(FaqEntity $entity): FaqEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): FaqEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 }

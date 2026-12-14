@@ -1,22 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\MediaFolder;
 
 use App\Modules\Admin\Application\Contracts\Repositories\MediaFolderRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
-class MediaFolderService
+class MediaFolderService extends BaseService
 {
-    protected MediaFolderRepositoryInterface $repository;
+    public function __construct(
+        protected MediaFolderRepositoryInterface $repository,
+    ) {}
 
-    public function __construct(MediaFolderRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
-
-    /** @return MediaFolderEntity[] */
+    /** @return array<int, MediaFolderEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -24,7 +23,7 @@ class MediaFolderService
 
     public function create(MediaFolderEntity $entity): MediaFolderEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): MediaFolderEntity => $this->repository->create($entity));
     }
 
     public function findBySlug(string $slug): ?MediaFolderEntity
@@ -39,14 +38,17 @@ class MediaFolderService
 
     public function update(MediaFolderEntity $entity): MediaFolderEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): MediaFolderEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);

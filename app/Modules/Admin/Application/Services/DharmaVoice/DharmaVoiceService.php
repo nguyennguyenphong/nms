@@ -8,17 +8,16 @@ use App\Models\DharmaVoice as DharmaVoiceModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\DharmaVoice\DharmaVoiceDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling business logic for dharma voices.
  */
-class DharmaVoiceService
+class DharmaVoiceService extends BaseService
 {
     public const STATS_CACHE_KEY = 'dharma_voice_stats';
 
@@ -31,9 +30,9 @@ class DharmaVoiceService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} */
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -61,7 +60,7 @@ class DharmaVoiceService
 
     public function create(DharmaVoiceDTO $dto): DharmaVoiceEntity
     {
-        return DB::transaction(function () use ($dto): DharmaVoiceEntity {
+        return $this->transaction(function () use ($dto): DharmaVoiceEntity {
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->title;
             $slug = generateSlug(new DharmaVoiceModel, $slugSource);
 
@@ -87,7 +86,7 @@ class DharmaVoiceService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -95,7 +94,7 @@ class DharmaVoiceService
 
     public function update(DharmaVoiceDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
 
             $expectedVersion = $dto->version ?? $existing->getVersion();
@@ -128,7 +127,7 @@ class DharmaVoiceService
             );
 
             $updated = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -136,9 +135,9 @@ class DharmaVoiceService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

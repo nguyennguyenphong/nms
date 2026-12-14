@@ -1,37 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Retreat;
 
 use App\Modules\Admin\Application\Contracts\Repositories\RetreatRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Retreat as RetreatEntity;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
-class RetreatService
+class RetreatService extends BaseService
 {
     public const STATS_CACHE_KEY = 'retreat_stats';
 
-    protected RetreatRepositoryInterface $repository;
-
-    public function __construct(RetreatRepositoryInterface $repository)
-    {
-        $this->repository = $repository;
-    }
+    public function __construct(
+        protected RetreatRepositoryInterface $repository,
+    ) {}
 
     /**
      * @return array{total: int, active: int, hidden: int, deleted: int, ongoing: int}
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int, ongoing: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
-    /** @return RetreatEntity[] */
+    /** @return array<int, RetreatEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -39,9 +39,9 @@ class RetreatService
 
     public function create(RetreatEntity $entity): RetreatEntity
     {
-        return DB::transaction(function () use ($entity): RetreatEntity {
+        return $this->transaction(function () use ($entity): RetreatEntity {
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -54,9 +54,9 @@ class RetreatService
 
     public function update(RetreatEntity $entity): RetreatEntity
     {
-        return DB::transaction(function () use ($entity): RetreatEntity {
+        return $this->transaction(function () use ($entity): RetreatEntity {
             $updated = $this->repository->update($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $updated;
         });
@@ -64,14 +64,17 @@ class RetreatService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);

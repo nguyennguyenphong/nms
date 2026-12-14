@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\ExportTemplate;
 
 use App\Models\ExportTemplate;
@@ -17,7 +19,7 @@ class DynamicPdfExportService
      * Render PDF dynamically from ExportTemplate DB record or fallback to Blade view.
      *
      * @param  string  $modelCode  Target model code or table name (e.g. 'temple_abbots')
-     * @param  array  $data  Data payload passed into the template/view
+     * @param  array<string, mixed>  $data  Data payload passed into the template/view
      * @param  string  $fallbackView  Fallback Blade view path (e.g. 'pages.admin.temple-abbot.pdf')
      */
     public function render(string $modelCode, array $data, string $fallbackView): DomPDFInstance
@@ -40,12 +42,12 @@ class DynamicPdfExportService
                         $template->paper_size ?? 'A4',
                         $template->orientation ?? 'portrait'
                     );
-            } catch (\Throwable $e) {
+            } catch (\Throwable $exception) {
                 Log::warning(sprintf(
                     'DynamicPdfExportService failed rendering DB template for model [%s], template code [%s]. Error: %s. Falling back to view [%s].',
                     $modelCode,
                     $template->id ?? 'N/A',
-                    $e->getMessage(),
+                    $exception->getMessage(),
                     $fallbackView
                 ));
             }
@@ -120,6 +122,8 @@ class DynamicPdfExportService
 
     /**
      * Render PDF and trigger download response.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function renderAndDownload(string $modelCode, array $data, string $fallbackView, string $filename): Response
     {
@@ -140,8 +144,8 @@ class DynamicPdfExportService
         $model = Model::query()
             ->when(
                 is_numeric($modelCode),
-                static fn ($q) => $q->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
-                static fn ($q) => $q->where('table_name', $modelCode)
+                static fn ($query) => $query->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
+                static fn ($query) => $query->where('table_name', $modelCode)
             )
             ->first();
 

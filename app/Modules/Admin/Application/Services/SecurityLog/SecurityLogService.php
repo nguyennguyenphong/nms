@@ -6,19 +6,19 @@ namespace App\Modules\Admin\Application\Services\SecurityLog;
 
 use App\Models\SecurityLog as SecurityLogModel;
 use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryInterface;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Infrastructure\Jobs\LogSecurityJob;
 use App\Support\Audit\AuditContextResolver;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class SecurityLogService
+class SecurityLogService extends BaseService
 {
     public function __construct(
         protected SecurityLogRepositoryInterface $repository
     ) {}
 
-    /** @return SecurityLogEntity[] */
+    /** @return array<int, SecurityLogEntity> */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -26,7 +26,7 @@ class SecurityLogService
 
     public function create(SecurityLogEntity $entity): SecurityLogEntity
     {
-        return DB::transaction(fn () => $this->repository->create($entity));
+        return $this->transaction(fn (): SecurityLogEntity => $this->repository->create($entity));
     }
 
     public function findById(int $id): SecurityLogEntity
@@ -36,12 +36,12 @@ class SecurityLogService
 
     public function update(SecurityLogEntity $entity): SecurityLogEntity
     {
-        return DB::transaction(fn () => $this->repository->update($entity));
+        return $this->transaction(fn (): SecurityLogEntity => $this->repository->update($entity));
     }
 
     public function delete(int $id): bool
     {
-        return DB::transaction(fn () => $this->repository->delete($id));
+        return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
     /**

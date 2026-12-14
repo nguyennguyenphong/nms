@@ -9,18 +9,17 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureCategory
 use App\Modules\Admin\Application\Contracts\Repositories\TempleScriptureRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleScripture\TempleScriptureDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleScripture as TempleScriptureEntity;
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureFile;
 use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleScriptureImage;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class TempleScriptureService
+class TempleScriptureService extends BaseService
 {
     public const STATS_CACHE_KEY = 'temple_scripture_stats';
 
@@ -34,11 +33,13 @@ class TempleScriptureService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int, totalDownloads: int, totalViews: int} $stats */
+        $stats = $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
+
+        return $stats;
     }
 
     /**
@@ -91,7 +92,9 @@ class TempleScriptureService
         return $options;
     }
 
-    /** @return TempleScriptureEntity[] */
+    /**
+     * @return array<int, TempleScriptureEntity>
+     */
     public function getAll(): array
     {
         return $this->repository->getAll();
@@ -99,7 +102,7 @@ class TempleScriptureService
 
     public function create(TempleScriptureDTO $dto): TempleScriptureEntity
     {
-        return DB::transaction(function () use ($dto): TempleScriptureEntity {
+        return $this->transaction(function () use ($dto): TempleScriptureEntity {
             $this->ensureCategoryIsActive($dto->category_id);
 
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->title;
@@ -128,7 +131,7 @@ class TempleScriptureService
 
             $created = $this->repository->create($entity);
             $this->dispatchMediaJobs($dto, $created->getId());
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -141,7 +144,7 @@ class TempleScriptureService
 
     public function update(TempleScriptureDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingEntity = $this->repository->findById((int) $dto->id);
 
             if ($existingEntity->getCategoryId() !== $dto->category_id) {
@@ -195,7 +198,7 @@ class TempleScriptureService
 
             $updated = $this->repository->update($entity);
             $this->dispatchMediaJobs($dto, $updated->getId(), $oldCover, $oldPdf, $oldEpub);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -203,9 +206,9 @@ class TempleScriptureService
 
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\Donation;
 
 use App\Models\CharityActivity;
@@ -8,18 +10,17 @@ use App\Models\DonationFund;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Donation\DonationDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Core business service for managing donations and maintaining financial integrity.
  */
-class DonationService
+class DonationService extends BaseService
 {
     public const STATS_CACHE_KEY = 'donation_stats';
 
@@ -31,7 +32,7 @@ class DonationService
     /**
      * Retrieve all donations.
      *
-     * @return DonationEntity[]
+     * @return array<int, DonationEntity>
      */
     public function getAll(): array
     {
@@ -40,6 +41,8 @@ class DonationService
 
     /**
      * Retrieve paginated donations matching filters.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
@@ -53,9 +56,9 @@ class DonationService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, confirmed: int, pending: int, deleted: int, totalConfirmedAmount: float} */
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
@@ -65,7 +68,7 @@ class DonationService
      */
     public function create(DonationDTO $dto): DonationEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): DonationEntity {
             $id = ! empty($dto->id) ? $dto->id : '';
 
             $confirmedAt = $dto->confirmed_at;
@@ -124,7 +127,7 @@ class DonationService
      */
     public function update(DonationDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById($dto->id);
 
             if (! $existing) {
@@ -195,7 +198,7 @@ class DonationService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return $this->transaction(function () use ($id): bool {
             $existing = $this->repository->findById($id);
             $deleted = $this->repository->delete($id);
 
@@ -212,7 +215,7 @@ class DonationService
      */
     public function confirmDonation(int $id, int $userId): DonationEntity
     {
-        return DB::transaction(function () use ($id, $userId) {
+        return $this->transaction(function () use ($id, $userId): DonationEntity {
             $updated = $this->repository->quickStatusUpdate($id, DonationStatus::CONFIRMED->value, $userId);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 
@@ -225,7 +228,7 @@ class DonationService
      */
     public function updateStatus(int $id, string $status, int $userId, ?int $version = null): DonationEntity
     {
-        return DB::transaction(function () use ($id, $status, $userId, $version) {
+        return $this->transaction(function () use ($id, $status, $userId, $version): DonationEntity {
             $updated = $this->repository->quickStatusUpdate($id, $status, $userId, $version);
             $this->syncFundAndActivityBalance($updated->getFundId(), $updated->getCharityActivityId());
 

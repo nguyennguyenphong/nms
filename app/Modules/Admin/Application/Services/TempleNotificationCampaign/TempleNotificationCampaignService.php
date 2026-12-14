@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Services\TempleNotificationCampaign;
 
 use App\Models\EmailSubscriber;
@@ -8,13 +10,13 @@ use App\Models\TempleNotificationLog;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampaignRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -22,7 +24,7 @@ use Illuminate\Support\Str;
  *
  * Handles core domain business logic and transactions for Temple Notification Campaigns.
  */
-class TempleNotificationCampaignService
+class TempleNotificationCampaignService extends BaseService
 {
     /**
      * TempleNotificationCampaignService constructor.
@@ -34,7 +36,7 @@ class TempleNotificationCampaignService
     /**
      * Get all campaigns as domain entities.
      *
-     * @return TempleNotificationCampaignEntity[]
+     * @return array<int, TempleNotificationCampaignEntity>
      */
     public function getAll(): array
     {
@@ -43,6 +45,8 @@ class TempleNotificationCampaignService
 
     /**
      * Get paginated campaign records based on filter parameters.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
@@ -54,7 +58,7 @@ class TempleNotificationCampaignService
      */
     public function create(TempleNotificationCampaignDTO $dto): TempleNotificationCampaignEntity
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto) {
             $id = ! empty($dto->id) ? $dto->id : null;
 
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
@@ -72,8 +76,8 @@ class TempleNotificationCampaignService
                 scheduled_at: $dto->scheduled_at,
                 recurrence_pattern: $dto->recurrence_pattern,
                 status: $dto->status,
-                created_by: $dto->created_by ? (string) $dto->created_by : null,
-                updated_by: $dto->updated_by ? (string) $dto->updated_by : null
+                created_by: $dto->created_by ? (int) $dto->created_by : null,
+                updated_by: $dto->updated_by ? (int) $dto->updated_by : null
             );
 
             return $this->repository->create($entity);
@@ -95,7 +99,7 @@ class TempleNotificationCampaignService
      */
     public function update(TempleNotificationCampaignDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto) {
             $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
@@ -137,7 +141,7 @@ class TempleNotificationCampaignService
                 recurrence_pattern: $dto->recurrence_pattern,
                 status: $dto->status,
                 version: $dto->version,
-                updated_by: $dto->updated_by ? (string) $dto->updated_by : null
+                updated_by: $dto->updated_by ? (int) $dto->updated_by : null
             );
 
             $updated = $this->repository->update($entity);
@@ -151,7 +155,7 @@ class TempleNotificationCampaignService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
+        return $this->transaction(function () use ($id) {
             $campaign = $this->repository->findById($id);
 
             TempleNotificationLog::query()
@@ -275,7 +279,7 @@ class TempleNotificationCampaignService
         Carbon $currentTime,
         bool $onlyIfDue
     ): ?int {
-        return DB::transaction(function () use ($campaign, $currentTime, $onlyIfDue) {
+        return $this->transaction(function () use ($campaign, $currentTime, $onlyIfDue) {
             $lockedCampaign = TempleNotificationCampaignModel::query()
                 ->whereKey($campaign->getKey())
                 ->lockForUpdate()
@@ -373,29 +377,11 @@ class TempleNotificationCampaignService
      */
     private function applySegmentFilters(Builder $recipients, ?array $filters): Builder
     {
-        $allowedFilters = ['subscription_type', 'frequency', 'buddhist_only'];
-        if (
-            $filters === null
-            || $filters === []
-            || array_diff(array_keys($filters), $allowedFilters) !== []
-            || array_filter($filters, fn (mixed $filter) => $filter !== null && $filter !== '') === []
-            || (isset($filters['subscription_type']) && ! in_array($filters['subscription_type'], ['all', 'events', 'weekly'], true))
-            || (isset($filters['frequency']) && ! in_array($filters['frequency'], ['daily', 'weekly', 'monthly'], true))
-        ) {
+        if (! $this->isValidSegmentFilter($filters)) {
             return $recipients->whereRaw('1 = 0');
         }
 
-        if (array_key_exists('buddhist_only', $filters)) {
-            if ($filters['buddhist_only'] === null || $filters['buddhist_only'] === '') {
-                return $recipients->whereRaw('1 = 0');
-            }
-
-            $buddhistOnly = filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-            if ($buddhistOnly === null) {
-                return $recipients->whereRaw('1 = 0');
-            }
-        }
-
+        /** @var array<string, mixed> $filters */
         return $recipients
             ->when(
                 isset($filters['subscription_type']),
@@ -413,6 +399,36 @@ class TempleNotificationCampaignService
                 array_key_exists('buddhist_only', $filters) && ! filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN),
                 fn (Builder $query) => $this->constrainBuddhistProfiles($query, false)
             );
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $filters
+     */
+    private function isValidSegmentFilter(?array $filters): bool
+    {
+        $allowedFilters = ['subscription_type', 'frequency', 'buddhist_only'];
+        if (
+            $filters === null
+            || $filters === []
+            || array_diff(array_keys($filters), $allowedFilters) !== []
+            || array_filter($filters, fn (mixed $filter) => $filter !== null && $filter !== '') === []
+            || (isset($filters['subscription_type']) && ! in_array($filters['subscription_type'], ['all', 'events', 'weekly'], true))
+            || (isset($filters['frequency']) && ! in_array($filters['frequency'], ['daily', 'weekly', 'monthly'], true))
+        ) {
+            return false;
+        }
+
+        if (array_key_exists('buddhist_only', $filters)) {
+            if ($filters['buddhist_only'] === null || $filters['buddhist_only'] === '') {
+                return false;
+            }
+
+            if (filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

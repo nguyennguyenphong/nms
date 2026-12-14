@@ -9,17 +9,16 @@ use App\Models\DharmaVoiceCategory as DharmaVoiceCategoryModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DharmaVoiceCategoryRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\DharmaVoiceCategory\DharmaVoiceCategoryDTO;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
+use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Service class handling business logic for dharma voice categories.
  */
-class DharmaVoiceCategoryService
+class DharmaVoiceCategoryService extends BaseService
 {
     public const STATS_CACHE_KEY = 'dharma_voice_category_stats';
 
@@ -32,25 +31,32 @@ class DharmaVoiceCategoryService
      */
     public function getStats(): array
     {
-        return Cache::remember(
+        /** @var array{total: int, active: int, hidden: int, deleted: int} */
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
-            now()->addMinutes(10),
             fn (): array => $this->repository->getStats()
         );
     }
 
-    /** @return DharmaVoiceCategoryEntity[] */
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getAll(bool $onlyActive = false): array
     {
         return $this->repository->getAll($onlyActive);
     }
 
-    /** @return DharmaVoiceCategoryEntity[] */
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getActive(): array
     {
         return $this->repository->getActive();
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
         return $this->repository->getPaginated($filters);
@@ -63,7 +69,7 @@ class DharmaVoiceCategoryService
 
     public function create(DharmaVoiceCategoryDTO $dto): DharmaVoiceCategoryEntity
     {
-        return DB::transaction(function () use ($dto): DharmaVoiceCategoryEntity {
+        return $this->transaction(function () use ($dto): DharmaVoiceCategoryEntity {
             $displayOrder = $this->resolveDisplayOrderForCreate($dto);
             $slugSource = ! empty($dto->slug) ? $dto->slug : $dto->dharmaCategoryName;
             $slug = generateSlug(new DharmaVoiceCategoryModel, $slugSource);
@@ -82,7 +88,7 @@ class DharmaVoiceCategoryService
             );
 
             $created = $this->repository->create($entity);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $created;
         });
@@ -90,7 +96,7 @@ class DharmaVoiceCategoryService
 
     public function update(DharmaVoiceCategoryDTO $dto): UpdateResult
     {
-        return DB::transaction(function () use ($dto): UpdateResult {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
 
             $expectedVersion = $dto->version ?? $existing->getVersion();
@@ -116,7 +122,7 @@ class DharmaVoiceCategoryService
             );
 
             $updated = $this->repository->update($existing);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return new UpdateResult($updated, true);
         });
@@ -127,7 +133,7 @@ class DharmaVoiceCategoryService
      */
     public function delete(int $id): bool
     {
-        return DB::transaction(function () use ($id): bool {
+        return $this->transaction(function () use ($id): bool {
             $entity = $this->repository->findById($id);
 
             DharmaVoiceModel::query()
@@ -136,7 +142,7 @@ class DharmaVoiceCategoryService
                 ->each(fn (DharmaVoiceModel $voice): ?bool => $voice->delete());
 
             $deleted = $this->repository->delete($id);
-            Cache::forget(self::STATS_CACHE_KEY);
+            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
 
             return $deleted;
         });
