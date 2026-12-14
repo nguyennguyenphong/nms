@@ -79,7 +79,7 @@ function useTempleNotificationCampaign({ filters, indexUrl, currentPage }) {
 			search: null,
 			categoryId: null,
 			status: null,
-			sortBy: "id",
+			sortBy: "updatedAt",
 			sortDir: "desc",
 			page: 1
 		});
@@ -291,27 +291,12 @@ function CampaignTable({ campaigns, categories, statuses, filters, locale, searc
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 	const { t } = useTranslation();
 	const sortStatus = {
-		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "id",
+		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "updated_at",
 		direction: filters.sortDir
 	};
-	return /* @__PURE__ */ jsx(DataTable, {
-		columns,
-		records: campaigns.data,
-		idAccessor: "id",
-		storeColumnsKey: "admin-temple-notification-campaign-columns-v1",
-		minWidth: 840,
-		fetching,
-		emptyTitle: t("templeNotificationCampaign.noRecordsFound"),
-		emptyDescription: t("templeNotificationCampaign.emptyDescription"),
-		search: {
-			value: search,
-			label: t("templeNotificationCampaign.search"),
-			placeholder: t("templeNotificationCampaign.placeholderSearch"),
-			buttonLabel: t("actions.search"),
-			onChange: onSearchChange,
-			onSearch
-		},
-		filters: /* @__PURE__ */ jsxs(Group, {
+	return /* @__PURE__ */ jsxs(Stack, {
+		gap: "sm",
+		children: [/* @__PURE__ */ jsxs(Group, {
 			gap: "sm",
 			wrap: "wrap",
 			children: [/* @__PURE__ */ jsx(AppCombobox, {
@@ -333,35 +318,52 @@ function CampaignTable({ campaigns, categories, statuses, filters, locale, searc
 				clearable: true,
 				w: 180
 			})]
-		}),
-		hasActiveFilters,
-		clearFiltersLabel: t("actions.resetFilters"),
-		onClearFilters,
-		columnVisibility: {
-			label: t("actions.columnVisibility"),
-			resetLabel: t("actions.resetColumns"),
-			columns: additionalColumns
-		},
-		sortStatus,
-		onSortStatusChange: (nextSort) => {
-			const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-			if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
-		},
-		pagination: {
-			page: campaigns.current_page,
-			onPageChange,
-			totalRecords: campaigns.total,
-			recordsPerPage: campaigns.per_page,
-			onRecordsPerPageChange,
-			recordsPerPageOptions: [
-				10,
-				25,
-				50,
-				100
-			],
-			recordsPerPageLabel: t("templeNotificationCampaign.perPage"),
-			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationCampaign.countLabel")}`
-		}
+		}), /* @__PURE__ */ jsx(DataTable, {
+			columns,
+			records: campaigns.data,
+			idAccessor: "id",
+			storeColumnsKey: "admin-temple-notification-campaign-columns-v1",
+			minWidth: 840,
+			fetching,
+			emptyTitle: t("templeNotificationCampaign.noRecordsFound"),
+			emptyDescription: t("templeNotificationCampaign.emptyDescription"),
+			search: {
+				value: search,
+				label: t("templeNotificationCampaign.search"),
+				placeholder: t("templeNotificationCampaign.placeholderSearch"),
+				buttonLabel: t("actions.search"),
+				onChange: onSearchChange,
+				onSearch
+			},
+			hasActiveFilters,
+			clearFiltersLabel: t("actions.resetFilters"),
+			onClearFilters,
+			columnVisibility: {
+				label: t("actions.columnVisibility"),
+				resetLabel: t("actions.resetColumns"),
+				columns: additionalColumns
+			},
+			sortStatus,
+			onSortStatusChange: (nextSort) => {
+				const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
+				if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
+			},
+			pagination: {
+				page: campaigns.current_page,
+				onPageChange,
+				totalRecords: campaigns.total,
+				recordsPerPage: campaigns.per_page,
+				onRecordsPerPageChange,
+				recordsPerPageOptions: [
+					10,
+					25,
+					50,
+					100
+				],
+				recordsPerPageLabel: t("templeNotificationCampaign.perPage"),
+				paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationCampaign.countLabel")}`
+			}
+		})]
 	});
 }
 // resources/js/features/admin/temple-notification-campaign/components/TempleNotificationCampaignStats.tsx
@@ -486,4 +488,4 @@ function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft
 }
 export { TempleNotificationCampaignIndex as default };
 
-//# sourceMappingURL=temple-notification-campaign-DB7Zr9HC.js.map
+//# sourceMappingURL=temple-notification-campaign-DbXiOf1Q.js.map

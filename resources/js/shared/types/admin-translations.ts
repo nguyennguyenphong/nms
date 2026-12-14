@@ -1166,7 +1166,6 @@ export interface AdminTranslations {
         template: string;
         templatePlaceholder: string;
         channel: string;
-        channelHelper: string;
         description: string;
         targetType: string;
         targetTypePlaceholder: string;

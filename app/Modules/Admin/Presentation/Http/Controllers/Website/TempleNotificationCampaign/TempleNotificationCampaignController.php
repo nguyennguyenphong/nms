@@ -80,7 +80,7 @@ class TempleNotificationCampaignController extends Controller
             'search' => $filters['search'],
             'notification_category_id' => $filters['categoryId'],
             'status' => $filters['status'],
-            'sort_by' => self::SORT_COLUMN_MAP[$filters['sortBy']] ?? 'id',
+            'sort_by' => self::SORT_COLUMN_MAP[$filters['sortBy']] ?? 'updated_at',
             'sort_dir' => $filters['sortDir'],
             'per_page' => $filters['perPage'],
             'page' => $filters['page'],
@@ -394,7 +394,7 @@ class TempleNotificationCampaignController extends Controller
         $search = trim((string) $request->query('search', ''));
         $categoryId = $request->query('categoryId', $request->query('notification_category_id'));
         $status = $request->query('status');
-        $rawSortBy = (string) $request->query('sortBy', $request->query('sort_by', 'id'));
+        $rawSortBy = (string) $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
         $sortBy = match ($rawSortBy) {
             'target_type' => 'targetType',
             'schedule_type' => 'scheduleType',
@@ -402,7 +402,7 @@ class TempleNotificationCampaignController extends Controller
             'sent_at' => 'sentAt',
             'created_at' => 'createdAt',
             'updated_at' => 'updatedAt',
-            default => array_key_exists($rawSortBy, self::SORT_COLUMN_MAP) ? $rawSortBy : 'id',
+            default => array_key_exists($rawSortBy, self::SORT_COLUMN_MAP) ? $rawSortBy : 'updatedAt',
         };
 
         $sortDir = strtolower((string) $request->query('sortDir', $request->query('sort_dir', 'desc')));

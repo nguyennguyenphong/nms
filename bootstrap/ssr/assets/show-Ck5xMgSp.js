@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as TempleNotificationCampaignForm } from "./TempleNotificationCampaignForm-DP1NJaKD.js";
+import { t as TempleNotificationCampaignForm } from "./TempleNotificationCampaignForm-Gn_Shm0h.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -40,4 +40,4 @@ function TempleNotificationCampaignShow({ item, categories, templates, statuses,
 }
 export { TempleNotificationCampaignShow as default };
 
-//# sourceMappingURL=show-DsxaNOvd.js.map
+//# sourceMappingURL=show-Ck5xMgSp.js.map

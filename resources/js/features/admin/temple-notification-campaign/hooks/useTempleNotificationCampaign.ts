@@ -112,7 +112,7 @@ export default function useTempleNotificationCampaign({
             search: null,
             categoryId: null,
             status: null,
-            sortBy: 'id',
+            sortBy: 'updatedAt',
             sortDir: 'desc',
             page: 1,
         });

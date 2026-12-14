@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => 'No.',
+    'index' => 'Index',
     'title' => 'Campaign Title',
     'titlePlaceholder' => 'Enter notification campaign title',
     'slug' => 'Slug',
@@ -12,7 +12,6 @@ return [
     'template' => 'Notification Template',
     'templatePlaceholder' => 'Select notification template',
     'channel' => 'Delivery Channel',
-    'channelHelper' => 'Delivery channel is automatically synced from the selected template.',
     'description' => 'Campaign Description',
     'targetType' => 'Target Audience',
     'targetTypePlaceholder' => 'Select target audience',
@@ -47,8 +46,8 @@ return [
     'actions' => 'Actions',
     'noRecordsFound' => 'No records found',
     'emptyDescription' => 'There are no notification campaigns yet. Create a new campaign to get started.',
-    'search' => 'Search by title, description, category, or template',
-    'placeholderSearch' => 'Enter title, category, template, or status...',
+    'search' => 'Search by title, slug, description, category, template, channel, or status',
+    'placeholderSearch' => 'Enter title, slug, description, category, template, channel, or status to search',
     'perPage' => 'Records per page',
     'countLabel' => 'notification campaigns',
     'totalCampaigns' => 'Total Campaigns',

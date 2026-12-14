@@ -1,4 +1,4 @@
-import { Group } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
 import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
@@ -94,81 +94,82 @@ export default function CampaignTable({
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleNotificationCampaign> = {
-        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'id',
+        columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',
         direction: filters.sortDir,
     };
 
     return (
-        <DataTable
-            columns={columns}
-            records={campaigns.data}
-            idAccessor="id"
-            storeColumnsKey="admin-temple-notification-campaign-columns-v1"
-            minWidth={840}
-            fetching={fetching}
-            emptyTitle={t('templeNotificationCampaign.noRecordsFound')}
-            emptyDescription={t('templeNotificationCampaign.emptyDescription')}
-            search={{
-                value: search,
-                label: t('templeNotificationCampaign.search'),
-                placeholder: t('templeNotificationCampaign.placeholderSearch'),
-                buttonLabel: t('actions.search'),
-                onChange: onSearchChange,
-                onSearch,
-            }}
-            filters={
-                <Group gap="sm" wrap="wrap">
-                    <AppCombobox
-                        placeholder={t('templeNotificationCampaign.allCategories')}
-                        data={categories.map((cat) => ({
-                            value: String(cat.id),
-                            label: cat.notification_category_name,
-                        }))}
-                        value={categoryId || null}
-                        onChange={onCategoryChange}
-                        clearable
-                        searchable
-                        w={220}
-                    />
-                    <AppCombobox
-                        placeholder={t('templeNotificationCampaign.allStatuses')}
-                        data={statuses}
-                        value={status || null}
-                        onChange={onStatusChange}
-                        clearable
-                        w={180}
-                    />
-                </Group>
-            }
-            hasActiveFilters={hasActiveFilters}
-            clearFiltersLabel={t('actions.resetFilters')}
-            onClearFilters={onClearFilters}
-            columnVisibility={{
-                label: t('actions.columnVisibility'),
-                resetLabel: t('actions.resetColumns'),
-                columns: additionalColumns,
-            }}
-            sortStatus={sortStatus}
-            onSortStatusChange={(nextSort) => {
-                const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-                if (typeof rawSortBy === 'string') {
-                    onSortChange(
-                        SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy,
-                        nextSort.direction,
-                    );
-                }
-            }}
-            pagination={{
-                page: campaigns.current_page,
-                onPageChange,
-                totalRecords: campaigns.total,
-                recordsPerPage: campaigns.per_page,
-                onRecordsPerPageChange,
-                recordsPerPageOptions: [10, 25, 50, 100],
-                recordsPerPageLabel: t('templeNotificationCampaign.perPage'),
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeNotificationCampaign.countLabel')}`,
-            }}
-        />
+        <Stack gap="sm">
+            <Group gap="sm" wrap="wrap">
+                <AppCombobox
+                    placeholder={t('templeNotificationCampaign.allCategories')}
+                    data={categories.map((cat) => ({
+                        value: String(cat.id),
+                        label: cat.notification_category_name,
+                    }))}
+                    value={categoryId || null}
+                    onChange={onCategoryChange}
+                    clearable
+                    searchable
+                    w={220}
+                />
+                <AppCombobox
+                    placeholder={t('templeNotificationCampaign.allStatuses')}
+                    data={statuses}
+                    value={status || null}
+                    onChange={onStatusChange}
+                    clearable
+                    w={180}
+                />
+            </Group>
+
+            <DataTable
+                columns={columns}
+                records={campaigns.data}
+                idAccessor="id"
+                storeColumnsKey="admin-temple-notification-campaign-columns-v1"
+                minWidth={840}
+                fetching={fetching}
+                emptyTitle={t('templeNotificationCampaign.noRecordsFound')}
+                emptyDescription={t('templeNotificationCampaign.emptyDescription')}
+                search={{
+                    value: search,
+                    label: t('templeNotificationCampaign.search'),
+                    placeholder: t('templeNotificationCampaign.placeholderSearch'),
+                    buttonLabel: t('actions.search'),
+                    onChange: onSearchChange,
+                    onSearch,
+                }}
+                hasActiveFilters={hasActiveFilters}
+                clearFiltersLabel={t('actions.resetFilters')}
+                onClearFilters={onClearFilters}
+                columnVisibility={{
+                    label: t('actions.columnVisibility'),
+                    resetLabel: t('actions.resetColumns'),
+                    columns: additionalColumns,
+                }}
+                sortStatus={sortStatus}
+                onSortStatusChange={(nextSort) => {
+                    const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
+                    if (typeof rawSortBy === 'string') {
+                        onSortChange(
+                            SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy,
+                            nextSort.direction,
+                        );
+                    }
+                }}
+                pagination={{
+                    page: campaigns.current_page,
+                    onPageChange,
+                    totalRecords: campaigns.total,
+                    recordsPerPage: campaigns.per_page,
+                    onRecordsPerPageChange,
+                    recordsPerPageOptions: [10, 25, 50, 100],
+                    recordsPerPageLabel: t('templeNotificationCampaign.perPage'),
+                    paginationText: ({ from, to, totalRecords }) =>
+                        `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t('templeNotificationCampaign.countLabel')}`,
+                }}
+            />
+        </Stack>
     );
 }

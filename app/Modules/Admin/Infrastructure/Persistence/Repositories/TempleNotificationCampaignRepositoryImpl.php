@@ -252,7 +252,7 @@ class TempleNotificationCampaignRepositoryImpl extends BaseRepository implements
             $query->where('status', $filters['status']);
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
@@ -261,7 +261,7 @@ class TempleNotificationCampaignRepositoryImpl extends BaseRepository implements
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
         } else {
-            $query->orderBy('id', 'desc');
+            $query->orderBy('updated_at', 'desc');
         }
 
         $perPage = (int) ($filters['per_page'] ?? 10);

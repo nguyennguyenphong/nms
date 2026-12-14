@@ -158,7 +158,6 @@ function CampaignInformationSection({ value, errors, categories, templates, chan
 						required: true,
 						disabled: true,
 						label: t("templeNotificationCampaign.channel"),
-						description: t("templeNotificationCampaign.channelHelper"),
 						data: channels,
 						value: value.channel || null,
 						error: errors.channel,
@@ -400,6 +399,12 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 		item,
 		actionUrl
 	});
+	const handleFieldChange = (field, value) => {
+		form.setData((prev) => ({
+			...prev,
+			[field]: value
+		}));
+	};
 	return /* @__PURE__ */ jsx("form", {
 		onSubmit: submit,
 		noValidate: true,
@@ -413,7 +418,7 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 					categories,
 					templates,
 					channels,
-					onChange: (field, value) => form.setData(field, value)
+					onChange: handleFieldChange
 				}),
 				/* @__PURE__ */ jsx(CampaignAudienceSection, {
 					value: form.data,
@@ -421,14 +426,14 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 					targetTypes,
 					subscriptionTypes,
 					subscriptionFrequencies,
-					onChange: (field, value) => form.setData(field, value)
+					onChange: handleFieldChange
 				}),
 				/* @__PURE__ */ jsx(CampaignScheduleSection, {
 					value: form.data,
 					errors: form.errors,
 					scheduleTypes,
 					statuses,
-					onChange: (field, value) => form.setData(field, value)
+					onChange: handleFieldChange
 				}),
 				/* @__PURE__ */ jsx(AppActions, {
 					back: {
@@ -445,7 +450,8 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 						onClick: () => {
 							if (deleteUrl) router.visit(deleteUrl);
 						}
-					}
+					},
+					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
 		})
@@ -453,4 +459,4 @@ function TempleNotificationCampaignForm({ item, categories, templates, statuses,
 }
 export { TempleNotificationCampaignForm as t };
 
-//# sourceMappingURL=TempleNotificationCampaignForm-DP1NJaKD.js.map
+//# sourceMappingURL=TempleNotificationCampaignForm-Gn_Shm0h.js.map

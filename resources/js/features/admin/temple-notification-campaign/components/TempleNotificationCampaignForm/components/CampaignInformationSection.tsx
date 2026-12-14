@@ -102,7 +102,6 @@ export default function CampaignInformationSection({
                             required
                             disabled
                             label={t('templeNotificationCampaign.channel')}
-                            description={t('templeNotificationCampaign.channelHelper')}
                             data={channels}
                             value={value.channel || null}
                             error={errors.channel}

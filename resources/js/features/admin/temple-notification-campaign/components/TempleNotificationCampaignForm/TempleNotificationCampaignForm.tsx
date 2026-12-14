@@ -6,7 +6,10 @@ import CampaignInformationSection from '@/features/admin/temple-notification-cam
 import CampaignMetricsSection from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/components/CampaignMetricsSection';
 import CampaignScheduleSection from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/components/CampaignScheduleSection';
 import useTempleNotificationCampaignForm from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/hooks/useTempleNotificationCampaignForm';
-import type { TempleNotificationCampaignFormProps } from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/types';
+import type {
+    TempleNotificationCampaignFormChange,
+    TempleNotificationCampaignFormProps,
+} from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/types';
 import { useTranslation } from '@/shared/i18n';
 import AppActions from '@/shared/ui/actions/AppActions';
 
@@ -27,6 +30,13 @@ export default function TempleNotificationCampaignForm({
     const { t } = useTranslation();
     const { form, submit } = useTempleNotificationCampaignForm({ item, actionUrl });
 
+    const handleFieldChange: TempleNotificationCampaignFormChange = (field, value) => {
+        form.setData((prev) => ({
+            ...prev,
+            [field]: value,
+        }));
+    };
+
     return (
         <form onSubmit={submit} noValidate>
             <Stack gap="md">
@@ -38,7 +48,7 @@ export default function TempleNotificationCampaignForm({
                     categories={categories}
                     templates={templates}
                     channels={channels}
-                    onChange={(field, value) => form.setData(field, value)}
+                    onChange={handleFieldChange}
                 />
 
                 <CampaignAudienceSection
@@ -47,7 +57,7 @@ export default function TempleNotificationCampaignForm({
                     targetTypes={targetTypes}
                     subscriptionTypes={subscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
-                    onChange={(field, value) => form.setData(field, value)}
+                    onChange={handleFieldChange}
                 />
 
                 <CampaignScheduleSection
@@ -55,7 +65,7 @@ export default function TempleNotificationCampaignForm({
                     errors={form.errors}
                     scheduleTypes={scheduleTypes}
                     statuses={statuses}
-                    onChange={(field, value) => form.setData(field, value)}
+                    onChange={handleFieldChange}
                 />
 
                 <AppActions
@@ -73,6 +83,7 @@ export default function TempleNotificationCampaignForm({
                             }
                         },
                     }}
+                    scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>
         </form>
