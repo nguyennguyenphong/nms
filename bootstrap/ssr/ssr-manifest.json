@@ -653,6 +653,42 @@
   "resources/js/features/admin/temple-notification-category/utils/categoryFormData.ts": [
     "/build/assets/hooks-Ca5KrOQe.js"
   ],
+  "resources/js/features/admin/temple-notification-template/components/TemplateTable.tsx": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/TempleNotificationTemplateForm.tsx": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/components/TemplateContentSection.tsx": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/components/TemplateInformationSection.tsx": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/components/TemplateVariablesSection.tsx": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/hooks/useTempleNotificationTemplateForm.ts": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/utils/getTempleNotificationTemplateFormData.ts": [
+    "/build/assets/TempleNotificationTemplateForm-Pd9vQM_I.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateStats.tsx": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/hooks/index.ts": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/hooks/useTemplateAdditionalColumns.tsx": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/hooks/useTemplateColumns.ts": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/features/admin/temple-notification-template/hooks/useTempleNotificationTemplate.ts": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
   "resources/js/features/admin/temple-scripture-category/components/CategoryForm.tsx": [
     "/build/assets/components-qgh62Lwc.js"
   ],
@@ -937,6 +973,18 @@
   ],
   "resources/js/pages/admin/temple-notification-category/show.tsx": [
     "/build/assets/show-CGY0sNZ8.js"
+  ],
+  "resources/js/pages/admin/temple-notification-template/create.tsx": [
+    "/build/assets/create-CdaSr1gJ.js"
+  ],
+  "resources/js/pages/admin/temple-notification-template/delete.tsx": [
+    "/build/assets/delete-Dx2fytiP.js"
+  ],
+  "resources/js/pages/admin/temple-notification-template/index.tsx": [
+    "/build/assets/temple-notification-template-IPXv1mu7.js"
+  ],
+  "resources/js/pages/admin/temple-notification-template/show.tsx": [
+    "/build/assets/show-BshFLfFA.js"
   ],
   "resources/js/pages/admin/temple-scripture-category/create.tsx": [
     "/build/assets/create-CZfxEnaG.js"

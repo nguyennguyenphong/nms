@@ -23,6 +23,7 @@ return [
     'templeNewsCategory' => require __DIR__.'/pages/templeNewsCategory.php',
     'templeNotificationCategory' => require __DIR__.'/pages/templeNotificationCategory.php',
     'templeNotificationCampaign' => require __DIR__.'/pages/templeNotificationCampaign.php',
+    'templeNotificationTemplate' => require __DIR__.'/pages/templeNotificationTemplate.php',
     'templeScripture' => require __DIR__.'/pages/templeScripture.php',
     'dharmaVoice' => require __DIR__.'/pages/dharmaVoice.php',
     'templeScriptureCategory' => require __DIR__.'/pages/templeScriptureCategory.php',

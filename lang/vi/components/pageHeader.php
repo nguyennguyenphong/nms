@@ -101,6 +101,12 @@ return [
     'templeNotificationCampaignCreateDescription' => 'Điền thông tin danh mục, mẫu thông báo, nội dung mô tả, đối tượng nhận và lịch gửi để khởi tạo chiến dịch thông báo mới.',
     'templeNotificationCampaignDeleteTitle' => 'Xóa chiến dịch thông báo',
     'templeNotificationCampaignDeleteDescription' => 'Bạn có chắc chắn muốn xóa chiến dịch thông báo ":name"? Hành động này sẽ thực hiện xóa mềm chiến dịch và các nhật ký gửi liên quan.',
+    'templeNotificationTemplateTitle' => 'Quản lý mẫu thông báo',
+    'templeNotificationTemplateDescription' => 'Quản lý toàn bộ mẫu nội dung thông báo theo từng kênh gửi (Email, SMS, Push, In-app, Website) và khai báo biến dữ liệu dùng chung cho các chiến dịch.',
+    'templeNotificationTemplateCreateTitle' => 'Tạo mẫu thông báo',
+    'templeNotificationTemplateCreateDescription' => 'Điền tên mẫu, chọn kênh gửi, soạn nội dung thông báo và khai báo các biến dữ liệu để sử dụng trong chiến dịch.',
+    'templeNotificationTemplateDeleteTitle' => 'Xóa mẫu thông báo',
+    'templeNotificationTemplateDeleteDescription' => 'Bạn có chắc chắn muốn xóa mẫu thông báo ":name"? Hành động này sẽ chuyển mẫu vào thùng rác và vẫn giữ liên kết hiển thị ở các chiến dịch cũ.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -122,6 +128,8 @@ return [
         'createTempleEvent' => 'Tạo sự kiện',
         'templeNotificationCampaign' => 'Chiến dịch thông báo',
         'createTempleNotificationCampaign' => 'Tạo chiến dịch thông báo',
+        'templeNotificationTemplate' => 'Mẫu thông báo',
+        'createTempleNotificationTemplate' => 'Tạo mẫu thông báo',
         'retreatCategories' => 'Danh mục khóa tu',
         'createRetreatCategory' => 'Tạo danh mục khóa tu',
         'createRetreat' => 'Tạo khóa tu',

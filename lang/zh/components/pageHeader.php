@@ -101,6 +101,12 @@ return [
     'templeNotificationCampaignCreateDescription' => '填写分类、通知模板、描述内容、接收对象及发送计划，以创建新的通知活动。',
     'templeNotificationCampaignDeleteTitle' => '删除通知活动',
     'templeNotificationCampaignDeleteDescription' => '您确定要删除通知活动“:name”吗？此操作将软删除该活动及其关联发送日志。',
+    'templeNotificationTemplateTitle' => '通知模板管理',
+    'templeNotificationTemplateDescription' => '按发送渠道（Email、SMS、Push、In-app、Website）管理所有通知内容模板，并声明供活动使用的占位符变量。',
+    'templeNotificationTemplateCreateTitle' => '创建通知模板',
+    'templeNotificationTemplateCreateDescription' => '填写模板名称、选择发送渠道、编写通知内容并声明数据变量以供活动使用。',
+    'templeNotificationTemplateDeleteTitle' => '删除通知模板',
+    'templeNotificationTemplateDeleteDescription' => '您确定要删除通知模板“:name”吗？此操作将把模板移入回收站，同时保留历史活动的关联显示。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -121,6 +127,8 @@ return [
         'createTempleEvent' => '创建活动',
         'templeNotificationCampaign' => '通知活动',
         'createTempleNotificationCampaign' => '创建通知活动',
+        'templeNotificationTemplate' => '通知模板',
+        'createTempleNotificationTemplate' => '创建通知模板',
         'createRetreatCategory' => '创建禅修分类',
         'retreat' => '禅修',
         'createRetreat' => '创建禅修',

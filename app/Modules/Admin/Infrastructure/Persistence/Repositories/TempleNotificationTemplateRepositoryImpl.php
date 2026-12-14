@@ -68,13 +68,16 @@ class TempleNotificationTemplateRepositoryImpl extends BaseRepository implements
         }
 
         if (isset($filters['is_active']) && $filters['is_active'] !== '' && $filters['is_active'] !== null) {
-            $query->where('is_active', (bool) $filters['is_active']);
+            $isActive = filter_var($filters['is_active'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($isActive !== null) {
+                $query->where('is_active', $isActive);
+            }
         }
 
-        $allowedSorts = ['id', 'id', 'name', 'channel', 'is_active', 'created_at', 'updated_at'];
+        $allowedSorts = ['id', 'name', 'slug', 'channel', 'is_active', 'created_at', 'updated_at'];
         $sortBy = in_array($filters['sort_by'] ?? '', $allowedSorts, true)
             ? $filters['sort_by']
-            : 'id';
+            : 'updated_at';
         $sortDirection = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $perPage = (int) ($filters['per_page'] ?? 10);
         $perPage = $perPage > 0 && $perPage <= 200 ? $perPage : 10;
@@ -98,6 +101,29 @@ class TempleNotificationTemplateRepositoryImpl extends BaseRepository implements
     public function getTotalDeletedTemplates(): int
     {
         return $this->model->onlyTrashed()->count();
+    }
+
+    /**
+     * @return array{total: int, active: int, inactive: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->newQuery()
+            ->withTrashed()
+            ->selectRaw('
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 END) as active_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 END) as inactive_count,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted_count
+            ')
+            ->first();
+
+        return [
+            'total' => (int) ($row->total_count ?? 0),
+            'active' => (int) ($row->active_count ?? 0),
+            'inactive' => (int) ($row->inactive_count ?? 0),
+            'deleted' => (int) ($row->deleted_count ?? 0),
+        ];
     }
 
     public function create(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity

@@ -75,6 +75,14 @@ class TempleNotificationTemplateService extends BaseService
         return $this->transaction(fn (): bool => $this->repository->delete($id));
     }
 
+    /**
+     * @return array{total: int, active: int, inactive: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
+    }
+
     private function hasChanges(
         TempleNotificationTemplateEntity $existing,
         TempleNotificationTemplateEntity $updated

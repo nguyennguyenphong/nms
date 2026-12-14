@@ -23,6 +23,11 @@ interface TempleNotificationTemplateRepositoryInterface extends BaseRepositoryIn
 
     public function getTotalDeletedTemplates(): int;
 
+    /**
+     * @return array{total: int, active: int, inactive: int, deleted: int}
+     */
+    public function getStats(): array;
+
     public function create(TempleNotificationTemplateEntity $entity): TempleNotificationTemplateEntity;
 
     public function findById(int $id): TempleNotificationTemplateEntity;

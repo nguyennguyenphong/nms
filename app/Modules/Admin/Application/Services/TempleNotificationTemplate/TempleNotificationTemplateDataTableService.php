@@ -24,7 +24,7 @@ class TempleNotificationTemplateDataTableService extends AbstractDataTableServic
      */
     public function handle(Request $request): array
     {
-        $filters = array_merge($this->extractBaseFilters($request, 'id', 'desc'), [
+        $filters = array_merge($this->extractBaseFilters($request, 'updated_at', 'desc'), [
             'search' => trim((string) $request->query('search', '')),
             'channel' => $request->query('channel'),
             'is_active' => $request->query('is_active'),

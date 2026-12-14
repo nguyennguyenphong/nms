@@ -68,7 +68,7 @@ test('store creates a template, normalizes variables, generates slug, and logs a
         ->and($template->created_by)->toBe($this->user->id);
 
     $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
-        ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
+        ->assertSessionHas('type', 'success');
     expect(ActivityLog::query()
         ->where('action', 'create')
         ->where('model_type', TempleNotificationTemplate::class)
@@ -127,7 +127,7 @@ test('show and update screens persist nullable content and template status', fun
     );
 
     $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
-        ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'success');
+        ->assertSessionHas('type', 'success');
     $template->refresh();
 
     expect($template->name)->toBe('Mẫu mới')
@@ -157,8 +157,8 @@ test('updating an unchanged template reports that no data changed', function () 
     );
 
     $response->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
-        ->assertSessionHas('toast', fn ($toast) => $toast['type'] === 'info'
-            && $toast['message'] === 'Không có dữ liệu nào thay đổi.');
+        ->assertSessionHas('type', 'info')
+        ->assertSessionHas('message', trans('admin.messages.noChanges'));
 });
 
 test('index supports filtered json datatable responses', function () {
@@ -214,3 +214,63 @@ test('delete confirmation shows campaign references and soft deletes the templat
         ->where('record_id', $template->id)
         ->exists())->toBeTrue();
 })->group('legacy-blade');
+
+test('inertia index, create, detail, update, confirmDelete, and destroy work end to end', function () {
+    $template = TempleNotificationTemplate::factory()->create([
+        'name' => 'Mẫu Inertia 2026',
+        'channel' => 'email',
+        'is_active' => true,
+    ]);
+
+    $this->get(route('admin.temple-notification-template.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-template/index')
+            ->has('templates.data', 1)
+            ->where('totalTemplates', 1)
+            ->where('totalActive', 1)
+            ->where('filters.sortBy', 'updatedAt')
+        );
+
+    $this->get(route('admin.temple-notification-template.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-template/create')
+            ->has('channels', 5)
+            ->has('usedChannels', 1)
+        );
+
+    $this->get(route('admin.temple-notification-template.detail', $template->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-template/show')
+            ->where('item.id', $template->id)
+            ->where('item.name', 'Mẫu Inertia 2026')
+        );
+
+    $this->put(
+        route('admin.temple-notification-template.update', $template->id),
+        validNotificationTemplatePayload([
+            'name' => 'Mẫu Inertia Đã Cập Nhật',
+            'is_active' => false,
+        ])
+    )->assertRedirect(route('admin.temple-notification-template.detail', $template->id))
+        ->assertSessionHas('type', 'success');
+
+    expect($template->fresh()->name)->toBe('Mẫu Inertia Đã Cập Nhật')
+        ->and($template->fresh()->is_active)->toBeFalse();
+
+    $this->get(route('admin.temple-notification-template.confirmDelete', $template->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-template/delete')
+            ->where('item.id', $template->id)
+            ->where('campaignCount', 0)
+        );
+
+    $this->delete(route('admin.temple-notification-template.delete', $template->id))
+        ->assertRedirect(route('admin.temple-notification-template.index'))
+        ->assertSessionHas('type', 'success');
+
+    $this->assertSoftDeleted('temple_notification_templates', ['id' => $template->id]);
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationTemplate;
 
 use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
 class TempleNotificationTemplateViewModel extends BaseViewModel
@@ -41,15 +42,21 @@ class TempleNotificationTemplateViewModel extends BaseViewModel
         public readonly ?string $updatedName,
         public readonly ?string $slug = null,
     ) {
-        $this->channelLabel = match ($this->channel) {
+        $this->channelLabel = NotificationChannel::tryFrom($this->channel)?->label() ?? match ($this->channel) {
             'email' => 'Email',
             'sms' => 'SMS',
-            'push' => 'Push',
-            'in_app' => 'In-app',
+            'push' => 'Push Notification',
+            'in_app' => 'Trong ứng dụng',
             'website' => 'Website',
             default => 'Tất cả kênh',
         };
-        $this->statusLabel = $this->isActive ? 'Đang hoạt động' : 'Tạm ngưng';
+        $activeKey = 'admin.templeNotificationTemplate.statusActive';
+        $inactiveKey = 'admin.templeNotificationTemplate.statusInactive';
+        $activeTranslated = __($activeKey);
+        $inactiveTranslated = __($inactiveKey);
+        $this->statusLabel = $this->isActive
+            ? (is_string($activeTranslated) && $activeTranslated !== $activeKey ? $activeTranslated : 'Đang hoạt động')
+            : (is_string($inactiveTranslated) && $inactiveTranslated !== $inactiveKey ? $inactiveTranslated : 'Tạm ngưng');
         $this->statusBadge = $this->isActive ? 'success' : 'secondary';
         $this->createdAtFormatted = self::formatNullableDatetime($this->createdAt) ?? '';
         $this->updatedAtFormatted = self::formatNullableDatetime($this->updatedAt) ?? '';
@@ -87,6 +94,7 @@ class TempleNotificationTemplateViewModel extends BaseViewModel
     {
         return match ($name) {
             'detail_url' => $this->id ? route('admin.temple-notification-template.detail', $this->id) : '',
+            'delete_confirmation_url' => $this->id ? route('admin.temple-notification-template.confirmDelete', $this->id) : '',
             'delete_url' => $this->id ? route('admin.temple-notification-template.delete', $this->id) : '',
             default => null,
         };
@@ -133,6 +141,7 @@ class TempleNotificationTemplateViewModel extends BaseViewModel
             'created_at_formatted' => $this->createdAtFormatted,
             'updated_at_formatted' => $this->updatedAtFormatted,
             'detail_url' => $this->id ? route('admin.temple-notification-template.detail', $this->id) : '',
+            'delete_confirmation_url' => $this->id ? route('admin.temple-notification-template.confirmDelete', $this->id) : '',
             'delete_url' => $this->id ? route('admin.temple-notification-template.delete', $this->id) : '',
         ];
     }

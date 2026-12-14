@@ -101,6 +101,12 @@ return [
     'templeNotificationCampaignCreateDescription' => 'Provide category, template, description, target audience, and schedule settings to launch a new notification campaign.',
     'templeNotificationCampaignDeleteTitle' => 'Delete Notification Campaign',
     'templeNotificationCampaignDeleteDescription' => 'Are you sure you want to delete the notification campaign ":name"? This action will soft-delete the campaign and its associated delivery logs.',
+    'templeNotificationTemplateTitle' => 'Notification Templates',
+    'templeNotificationTemplateDescription' => 'Manage all notification content templates by delivery channel (Email, SMS, Push, In-app, Website) and declare payload variables for campaigns.',
+    'templeNotificationTemplateCreateTitle' => 'Create Notification Template',
+    'templeNotificationTemplateCreateDescription' => 'Provide template name, select delivery channel, compose channel content, and declare payload variables for campaigns.',
+    'templeNotificationTemplateDeleteTitle' => 'Delete Notification Template',
+    'templeNotificationTemplateDeleteDescription' => 'Are you sure you want to delete the notification template ":name"? This will move the template to trash while preserving historical campaign references.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -122,6 +128,8 @@ return [
         'createTempleEvent' => 'Create Event',
         'templeNotificationCampaign' => 'Notification Campaigns',
         'createTempleNotificationCampaign' => 'Create Notification Campaign',
+        'templeNotificationTemplate' => 'Notification Templates',
+        'createTempleNotificationTemplate' => 'Create Notification Template',
         'retreatCategories' => 'Retreat Categories',
         'createRetreatCategory' => 'Create Retreat Category',
         'retreat' => 'Retreats',

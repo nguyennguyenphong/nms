@@ -13,6 +13,8 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationTemplate\DeleteTemp
 use App\Modules\Admin\Application\UseCases\TempleNotificationTemplate\GetAllTempleNotificationTemplateUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationTemplate\GetTempleNotificationTemplateDetailUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationTemplate\UpdateTempleNotificationTemplateUseCase;
+use App\Modules\Admin\Domain\Entities\TempleNotificationTemplate as TempleNotificationTemplateEntity;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplate\TempleNotificationTemplateRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationTemplate\TempleNotificationTemplateViewModel;
@@ -20,10 +22,30 @@ use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Web Administration Controller for managing Temple Notification Templates.
+ */
 class TempleNotificationTemplateController extends Controller
 {
+    private const SORT_COLUMN_MAP = [
+        'id' => 'id',
+        'name' => 'name',
+        'slug' => 'slug',
+        'channel' => 'channel',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateTempleNotificationTemplateUseCase $createUseCase,
         private readonly GetAllTempleNotificationTemplateUseCase $getAllUseCase,
@@ -34,39 +56,60 @@ class TempleNotificationTemplateController extends Controller
         private readonly TempleNotificationTemplateService $service,
     ) {}
 
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = $this->filters($request);
-        $items = $this->getAllUseCase->execute($filters)
-            ->through(fn ($entity) => TempleNotificationTemplateViewModel::fromEntity($entity));
-        $currentTime = currentDatetime();
+        $filters = $this->resolveFilters($request);
+        $paginator = $this->getAllUseCase->execute([
+            'search' => $filters['search'],
+            'channel' => $filters['channel'],
+            'is_active' => $filters['isActive'],
+            'sort_by' => self::SORT_COLUMN_MAP[$filters['sortBy']] ?? 'updated_at',
+            'sort_dir' => $filters['sortDir'],
+            'per_page' => $filters['perPage'],
+            'page' => $filters['page'],
+        ]);
 
-        return view('pages.admin.temple-notification-template.index', [
-            'items' => $items,
-            'templates' => $items,
-            'templeNotificationTemplates' => $items,
+        $templates = $paginator->through(
+            static fn (TempleNotificationTemplateEntity $entity): TempleNotificationTemplateViewModel => TempleNotificationTemplateViewModel::fromEntity($entity)
+        );
+        $stats = $this->service->getStats();
+
+        return Inertia::render('admin/temple-notification-template/index', [
+            'templates' => $templates,
+            'totalTemplates' => $stats['total'],
+            'totalActive' => $stats['active'],
+            'totalInactive' => $stats['inactive'],
+            'totalDeleted' => $stats['deleted'],
+            'channels' => $this->getSelectableChannels(),
             'filters' => $filters,
-            'currentTime' => $currentTime,
-            'totalTemplates' => $this->service->getTotalTemplates(),
-            'totalInactiveTemplates' => $this->service->getTotalInactiveTemplates(),
-            'totalDeletedTemplates' => $this->service->getTotalDeletedTemplates(),
+            'urls' => [
+                'index' => route('admin.temple-notification-template.index'),
+                'create' => route('admin.temple-notification-template.create'),
+            ],
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
         $usedChannels = TempleNotificationTemplateModel::query()
             ->pluck('channel')
             ->unique()
             ->values()
-            ->toArray();
+            ->all();
 
-        return view('pages.admin.temple-notification-template.create', [
+        return Inertia::render('admin/temple-notification-template/create', [
+            'channels' => $this->getSelectableChannels(),
             'usedChannels' => $usedChannels,
+            'urls' => [
+                'index' => route('admin.temple-notification-template.index'),
+                'store' => route('admin.temple-notification-template.store'),
+            ],
         ]);
     }
 
@@ -77,53 +120,71 @@ class TempleNotificationTemplateController extends Controller
 
             return redirect()
                 ->route('admin.temple-notification-template.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo mẫu thông báo thành công.',
+                    'message' => trans('admin.messages.created'),
                 ]);
-        } catch (\Throwable $exception) {
-            report($exception);
+        } catch (\Throwable $e) {
+            Log::error('Failed to store temple notification template', [
+                'error' => $e->getMessage(),
+            ]);
 
-            return back()
+            return redirect()
+                ->back()
                 ->withInput()
-                ->with('toast', [
+                ->with([
                     'type' => 'error',
-                    'message' => 'Không thể tạo mẫu thông báo. Vui lòng thử lại.',
+                    'message' => trans('admin.messages.error'),
                 ]);
         }
     }
 
-    public function detail(int $id): View|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
         try {
             $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($id));
-
             $usedChannels = TempleNotificationTemplateModel::query()
                 ->where('id', '!=', $id)
                 ->pluck('channel')
                 ->unique()
                 ->values()
-                ->toArray();
+                ->all();
 
-            return view('pages.admin.temple-notification-template.show', [
+            return Inertia::render('admin/temple-notification-template/show', [
                 'item' => $item,
-                'template' => $item,
-                'templeNotificationTemplate' => $item,
+                'channels' => $this->getSelectableChannels(),
                 'usedChannels' => $usedChannels,
+                'urls' => [
+                    'index' => route('admin.temple-notification-template.index'),
+                    'update' => route('admin.temple-notification-template.update', $id),
+                    'deleteConfirmation' => route('admin.temple-notification-template.confirmDelete', $id),
+                ],
             ]);
         } catch (NotFoundException) {
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy mẫu thông báo hoặc mẫu đã bị xóa.',
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to load temple notification template detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
             ]);
-        } catch (\Throwable $exception) {
-            report($exception);
 
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không thể tải thông tin mẫu thông báo.',
-            ]);
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
         }
+    }
+
+    public function show(int $id): Response|RedirectResponse
+    {
+        return $this->detail($id);
     }
 
     public function update(TempleNotificationTemplateRequest $request, int $id): RedirectResponse
@@ -131,42 +192,43 @@ class TempleNotificationTemplateController extends Controller
         try {
             $result = $this->updateUseCase->execute($id, $request->validated());
 
-            $response = ! $result->isDirty
+            return $result->isDirty
                 ? redirect()
                     ->route('admin.temple-notification-template.detail', $id)
-                    ->with('toast', [
-                        'type' => 'info',
-                        'message' => 'Không có dữ liệu nào thay đổi.',
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
                     ])
                 : redirect()
                     ->route('admin.temple-notification-template.detail', $id)
-                    ->with('toast', [
-                        'type' => 'success',
-                        'message' => 'Cập nhật mẫu thông báo thành công.',
+                    ->with([
+                        'type' => 'info',
+                        'message' => trans('admin.messages.noChanges'),
                     ]);
         } catch (NotFoundException) {
-            $response = redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy mẫu thông báo hoặc mẫu đã bị xóa.',
-            ]);
-        } catch (\Throwable $exception) {
-            report($exception);
-
-            $response = back()
-                ->withInput()
-                ->with('toast', [
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
                     'type' => 'error',
-                    'message' => 'Không thể cập nhật mẫu thông báo. Vui lòng thử lại.',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to update temple notification template', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
                 ]);
         }
-
-        return $response;
     }
 
-    /**
-     * Show deletion confirmation screen for the specified template.
-     */
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
             $item = TempleNotificationTemplateViewModel::fromEntity($this->getDetailUseCase->execute($id));
@@ -177,27 +239,42 @@ class TempleNotificationTemplateController extends Controller
                 ->where('template_id', $item->id)
                 ->orderByDesc('id')
                 ->limit(10)
-                ->get(['id', 'id', 'title']);
+                ->get(['id', 'title'])
+                ->map(static fn (TempleNotificationCampaign $campaign): array => [
+                    'id' => (int) $campaign->id,
+                    'title' => (string) $campaign->title,
+                ])
+                ->values()
+                ->all();
 
-            return view('pages.admin.temple-notification-template.delete', [
+            return Inertia::render('admin/temple-notification-template/delete', [
                 'item' => $item,
-                'template' => $item,
-                'templeNotificationTemplate' => $item,
                 'campaignCount' => $campaignCount,
                 'campaigns' => $campaigns,
+                'urls' => [
+                    'index' => route('admin.temple-notification-template.index'),
+                    'delete' => route('admin.temple-notification-template.delete', $id),
+                ],
             ]);
         } catch (NotFoundException) {
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy mẫu thông báo hoặc mẫu đã bị xóa.',
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to load delete confirmation for temple notification template', [
+                'id' => $id,
+                'error' => $e->getMessage(),
             ]);
-        } catch (\Throwable $exception) {
-            report($exception);
 
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không thể tải thông tin xác nhận xóa mẫu.',
-            ]);
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
         }
     }
 
@@ -206,42 +283,81 @@ class TempleNotificationTemplateController extends Controller
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'success',
-                'message' => 'Đã chuyển mẫu thông báo vào thùng rác.',
-            ]);
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.deleted'),
+                ]);
         } catch (NotFoundException) {
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy mẫu thông báo hoặc mẫu đã bị xóa.',
+            return redirect()
+                ->route('admin.temple-notification-template.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to delete temple notification template', [
+                'id' => $id,
+                'error' => $e->getMessage(),
             ]);
-        } catch (\Throwable $exception) {
-            report($exception);
 
-            return back()->with('toast', [
-                'type' => 'error',
-                'message' => 'Không thể xóa mẫu thông báo. Vui lòng thử lại.',
-            ]);
+            return redirect()
+                ->back()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
         }
     }
 
     /**
-     * Normalize supported list filters from the request query.
-     *
-     * @return array<string, mixed>
+     * @return list<array{value: string, label: string}>
      */
-    private function filters(Request $request): array
+    private function getSelectableChannels(): array
     {
-        $perPage = (int) $request->query('per_page', 10);
+        return array_values(array_filter(
+            NotificationChannel::toSelectOptions(),
+            static fn (array $option): bool => $option['value'] !== NotificationChannel::ALL->value,
+        ));
+    }
+
+    /**
+     * @return array{search: ?string, channel: ?string, isActive: ?string, sortBy: string, sortDir: string, perPage: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $search = trim((string) $request->query('search', ''));
+        $channel = $request->query('channel');
+        $isActive = $request->query('isActive', $request->query('is_active'));
+        $rawSortBy = (string) $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $sortBy = match ($rawSortBy) {
+            'is_active' => 'isActive',
+            'created_at' => 'createdAt',
+            'updated_at' => 'updatedAt',
+            default => array_key_exists($rawSortBy, self::SORT_COLUMN_MAP) ? $rawSortBy : 'updatedAt',
+        };
+
+        $sortDir = strtolower((string) $request->query('sortDir', $request->query('sort_dir', 'desc')));
+        if (! in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortDir = 'desc';
+        }
+
+        $perPage = (int) $request->query('perPage', $request->query('per_page', 10));
+        if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            $perPage = 10;
+        }
+
+        $page = max(1, (int) $request->query('page', 1));
 
         return [
-            'search' => trim((string) $request->query('search', '')),
-            'channel' => $request->query('channel'),
-            'is_active' => $request->query('is_active'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => $perPage > 0 && $perPage <= 200 ? $perPage : 10,
-            'page' => max(1, (int) $request->query('page', 1)),
+            'search' => $search !== '' ? $search : null,
+            'channel' => is_string($channel) && $channel !== '' ? $channel : null,
+            'isActive' => is_scalar($isActive) && (string) $isActive !== '' ? (string) $isActive : null,
+            'sortBy' => $sortBy,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'page' => $page,
         ];
     }
 }
