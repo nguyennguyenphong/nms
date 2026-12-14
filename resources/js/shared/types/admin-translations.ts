@@ -1264,6 +1264,12 @@ export interface AdminTranslations {
             weekly: string;
             monthly: string;
         };
+        validation: {
+            segmentFilterRequired: string;
+            scheduledAtMin3Hours: string;
+            recurrencePatternFormat: string;
+            recurrencePatternUnique: string;
+        };
     };
     templeNotificationTemplate: {
         index: string;
@@ -1310,6 +1316,13 @@ export interface AdminTranslations {
         deletedCount: string;
         deleteRelatedCampaigns: string;
         deleteNoRelatedCampaigns: string;
+        validation: {
+            channelUnique: string;
+            variablesMax: string;
+            variableDistinct: string;
+            variableRegex: string;
+            variablesMissing: string;
+        };
     };
     templeScripture: {
         pageTitle: string;

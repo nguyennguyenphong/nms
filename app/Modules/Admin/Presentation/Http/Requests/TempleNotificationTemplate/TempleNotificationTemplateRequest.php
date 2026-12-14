@@ -7,6 +7,8 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplat
 use App\Models\TempleNotificationTemplate;
 use App\Modules\Admin\Domain\Enums\NotificationChannel;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -69,13 +71,18 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
             'channel' => [
                 'required',
                 Rule::enum(NotificationChannel::class)->except([NotificationChannel::ALL]),
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (in_array($value, [NotificationChannel::SMS->value, NotificationChannel::IN_APP->value], true)) {
+                        $fail(trans('admin.templeNotificationTemplate.featureInDevelopment'));
+                    }
+                },
                 $channelRule,
             ],
             'subject' => ['nullable', 'required_if:channel,email', 'string', 'max:500'],
             'email_content' => ['nullable', 'required_if:channel,email', 'string'],
-            'sms_content' => ['nullable', 'required_if:channel,sms', 'string'],
+            'sms_content' => ['nullable', 'string'],
             'push_content' => ['nullable', 'required_if:channel,push', 'string'],
-            'in_app_content' => ['nullable', 'required_if:channel,in_app', 'string'],
+            'in_app_content' => ['nullable', 'string'],
             'variables' => ['nullable', 'array', 'max:50'],
             'variables.*' => ['required', 'string', 'distinct', 'max:100', 'regex:/^[A-Za-z][A-Za-z0-9_]*$/'],
             'is_active' => ['required', 'boolean'],
@@ -114,7 +121,9 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
                 if ($missing !== []) {
                     $validator->errors()->add(
                         'variables',
-                        'Khai báo đầy đủ các biến đang dùng trong nội dung: '.implode(', ', $missing).'.'
+                        trans('admin.templeNotificationTemplate.validation.variablesMissing', [
+                            'variables' => implode(', ', $missing),
+                        ])
                     );
                 }
             },
@@ -127,22 +136,47 @@ class TempleNotificationTemplateRequest extends BaseFormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Vui lòng nhập tên mẫu thông báo.',
-            'name.min' => 'Tên mẫu thông báo phải có ít nhất 3 ký tự.',
-            'name.max' => 'Tên mẫu không được vượt quá 255 ký tự.',
-            'channel.required' => 'Vui lòng chọn kênh gửi.',
-            'channel.in' => 'Kênh gửi không hợp lệ.',
-            'channel.unique' => 'Kênh gửi này đã tồn tại mẫu thông báo. Mỗi kênh chỉ được phép tạo một mẫu nội dung.',
-            'subject.required_if' => 'Vui lòng nhập tiêu đề email.',
-            'email_content.required_if' => 'Vui lòng nhập nội dung email.',
-            'sms_content.required_if' => 'Vui lòng nhập nội dung SMS.',
-            'push_content.required_if' => 'Vui lòng nhập nội dung push.',
-            'in_app_content.required_if' => 'Vui lòng nhập nội dung in-app.',
-            'variables.max' => 'Mẫu không được có quá 50 biến.',
-            'variables.*.distinct' => 'Tên biến không được trùng lặp.',
-            'variables.*.regex' => 'Tên biến phải bắt đầu bằng chữ cái và chỉ gồm chữ, số hoặc dấu gạch dưới.',
-            'is_active.required' => 'Vui lòng chọn trạng thái mẫu.',
-            'is_active.boolean' => 'Trạng thái mẫu không hợp lệ.',
+            'name.required' => trans('admin.validation.required'),
+            'name.string' => trans('admin.validation.string'),
+            'name.min' => trans('admin.validation.min3', ['min' => 3]),
+            'name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'description.string' => trans('admin.validation.string'),
+            'channel.required' => trans('admin.validation.required'),
+            'channel.in' => trans('admin.validation.in'),
+            'channel.unique' => trans('admin.templeNotificationTemplate.validation.channelUnique'),
+            'subject.required_if' => trans('admin.validation.required'),
+            'subject.string' => trans('admin.validation.string'),
+            'subject.max' => trans('admin.validation.max500', ['max' => 500]),
+            'email_content.required_if' => trans('admin.validation.required'),
+            'email_content.string' => trans('admin.validation.string'),
+            'sms_content.required_if' => trans('admin.validation.required'),
+            'sms_content.string' => trans('admin.validation.string'),
+            'push_content.required_if' => trans('admin.validation.required'),
+            'push_content.string' => trans('admin.validation.string'),
+            'in_app_content.required_if' => trans('admin.validation.required'),
+            'in_app_content.string' => trans('admin.validation.string'),
+            'variables.max' => trans('admin.templeNotificationTemplate.validation.variablesMax'),
+            'variables.*.distinct' => trans('admin.templeNotificationTemplate.validation.variableDistinct'),
+            'variables.*.regex' => trans('admin.templeNotificationTemplate.validation.variableRegex'),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
         ];
+    }
+
+    protected function failedValidation(ValidatorContract $validator): never
+    {
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
+
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 }

@@ -45,4 +45,11 @@ return [
     'deletedCount' => 'Đã xóa',
     'deleteRelatedCampaigns' => 'Có :count chiến dịch thông báo đang tham chiếu đến mẫu ":name":',
     'deleteNoRelatedCampaigns' => 'Chưa có chiến dịch thông báo nào tham chiếu đến mẫu ":name".',
+    'validation' => [
+        'channelUnique' => 'Kênh gửi này đã tồn tại mẫu thông báo. Mỗi kênh chỉ được phép tạo một mẫu nội dung.',
+        'variablesMax' => 'Mẫu không được có quá 50 biến.',
+        'variableDistinct' => 'Tên biến không được trùng lặp.',
+        'variableRegex' => 'Tên biến phải bắt đầu bằng chữ cái và chỉ gồm chữ, số hoặc dấu gạch dưới.',
+        'variablesMissing' => 'Khai báo đầy đủ các biến đang dùng trong nội dung: :variables.',
+    ],
 ];

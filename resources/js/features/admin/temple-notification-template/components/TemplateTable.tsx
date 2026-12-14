@@ -49,6 +49,8 @@ interface TemplateTableProps {
     onSortChange: (sortBy: string, direction: TemplateSortDirection) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
+    onEdit: (template: TempleNotificationTemplate) => void;
+    onDelete: (template: TempleNotificationTemplate) => void;
 }
 
 export default function TemplateTable({
@@ -64,10 +66,12 @@ export default function TemplateTable({
     onSortChange,
     onPageChange,
     onRecordsPerPageChange,
+    onEdit,
+    onDelete,
 }: TemplateTableProps) {
     const rowOffset = (templates.current_page - 1) * templates.per_page;
     const columns = useTemplateColumns({ rowOffset });
-    const additionalColumns = useTemplateAdditionalColumns();
+    const additionalColumns = useTemplateAdditionalColumns({ onEdit, onDelete });
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const { t } = useTranslation();
 

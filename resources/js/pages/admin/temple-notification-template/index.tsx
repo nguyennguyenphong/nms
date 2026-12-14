@@ -48,7 +48,9 @@ export default function TempleNotificationTemplateIndex({
         resetFilters,
         changeSort,
         changeRecordsPerPage,
-        visitIndex,
+        changePage,
+        navigateToDetail,
+        navigateToDelete,
     } = useTempleNotificationTemplate({
         filters,
         indexUrl: urls.index,
@@ -94,8 +96,10 @@ export default function TempleNotificationTemplateIndex({
                         onSearch={searchTemplates}
                         onClearFilters={resetFilters}
                         onSortChange={changeSort}
-                        onPageChange={(page) => visitIndex({ page })}
+                        onPageChange={changePage}
                         onRecordsPerPageChange={changeRecordsPerPage}
+                        onEdit={navigateToDetail}
+                        onDelete={navigateToDelete}
                     />
                 </SectionCard>
             </Stack>

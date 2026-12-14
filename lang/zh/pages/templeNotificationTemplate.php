@@ -45,4 +45,11 @@ return [
     'deletedCount' => '已删除',
     'deleteRelatedCampaigns' => '共有 :count 个通知活动引用了模板“:name”：',
     'deleteNoRelatedCampaigns' => '尚无通知活动引用模板“:name”。',
+    'validation' => [
+        'channelUnique' => '该发送渠道已存在通知模板。每个渠道仅允许创建一个模板。',
+        'variablesMax' => '模板变量数量不能超过50个。',
+        'variableDistinct' => '变量名称不能重复。',
+        'variableRegex' => '变量名必须以字母开头，且仅能包含字母、数字或下划线。',
+        'variablesMissing' => '请完整声明内容中使用的变量：:variables。',
+    ],
 ];

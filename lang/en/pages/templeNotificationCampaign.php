@@ -93,4 +93,10 @@ return [
         'weekly' => 'Weekly',
         'monthly' => 'Monthly',
     ],
+    'validation' => [
+        'segmentFilterRequired' => 'Please configure at least one segmentation criterion.',
+        'scheduledAtMin3Hours' => 'Scheduled send time must be at least 3 hours from now.',
+        'recurrencePatternFormat' => 'Recurrence days must be numbers from 1 to 31 separated by commas.',
+        'recurrencePatternUnique' => 'Each day in the recurrence schedule may only be specified once.',
+    ],
 ];

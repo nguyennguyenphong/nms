@@ -93,4 +93,10 @@ return [
         'weekly' => '每周',
         'monthly' => '每月',
     ],
+    'validation' => [
+        'segmentFilterRequired' => '请至少配置一项受众筛选条件。',
+        'scheduledAtMin3Hours' => '计划发送时间必须至少比当前时间晚3小时。',
+        'recurrencePatternFormat' => '每月定期发送日期必须是1到31之间的数字，并用逗号分隔。',
+        'recurrencePatternUnique' => '定期计划中的每个日期只能填写一次。',
+    ],
 ];

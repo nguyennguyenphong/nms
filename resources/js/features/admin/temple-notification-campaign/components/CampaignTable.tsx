@@ -55,6 +55,8 @@ interface CampaignTableProps {
     onSortChange: (sortBy: string, direction: CampaignSortDirection) => void;
     onPageChange: (page: number) => void;
     onRecordsPerPageChange: (recordsPerPage: number) => void;
+    onEdit: (campaign: TempleNotificationCampaign) => void;
+    onDelete: (campaign: TempleNotificationCampaign) => void;
 }
 
 export default function CampaignTable({
@@ -70,10 +72,12 @@ export default function CampaignTable({
     onSortChange,
     onPageChange,
     onRecordsPerPageChange,
+    onEdit,
+    onDelete,
 }: CampaignTableProps) {
     const rowOffset = (campaigns.current_page - 1) * campaigns.per_page;
     const columns = useCampaignColumns({ rowOffset });
-    const additionalColumns = useCampaignAdditionalColumns();
+    const additionalColumns = useCampaignAdditionalColumns({ onEdit, onDelete });
     const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
     const { t } = useTranslation();
 

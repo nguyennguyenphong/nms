@@ -93,4 +93,10 @@ return [
         'weekly' => 'Hàng tuần',
         'monthly' => 'Hàng tháng',
     ],
+    'validation' => [
+        'segmentFilterRequired' => 'Vui lòng cấu hình ít nhất một tiêu chí phân đoạn.',
+        'scheduledAtMin3Hours' => 'Thời gian gửi phải cách thời điểm hiện tại tối thiểu 3 giờ.',
+        'recurrencePatternFormat' => 'Ngày gửi định kỳ phải là các ngày từ 1 đến 31, cách nhau bằng dấu phẩy.',
+        'recurrencePatternUnique' => 'Mỗi ngày trong lịch định kỳ chỉ được khai báo một lần.',
+    ],
 ];

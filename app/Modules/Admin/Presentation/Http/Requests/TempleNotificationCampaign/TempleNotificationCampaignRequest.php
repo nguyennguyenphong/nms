@@ -14,6 +14,8 @@ use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
 use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 /**
@@ -141,7 +143,7 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
     {
         return [
             ...$this->campaignMessages(),
-            'version.required' => 'Phiên bản không được để trống.',
+            'version.required' => trans('admin.validation.required'),
         ];
     }
 
@@ -170,7 +172,7 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
                         && is_array($value)
                         && ! collect($value)->contains(fn (mixed $filter) => $filter !== null && $filter !== '')
                     ) {
-                        $fail('Vui lòng cấu hình ít nhất một tiêu chí phân đoạn.');
+                        $fail(trans('admin.templeNotificationCampaign.validation.segmentFilterRequired'));
                     }
                 },
             ],
@@ -192,7 +194,7 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
                 'regex:/^(?:[1-9]|[12][0-9]|3[01])(?:,(?:[1-9]|[12][0-9]|3[01]))*$/',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && count(explode(',', $value)) !== count(array_unique(explode(',', $value)))) {
-                        $fail('Mỗi ngày trong lịch định kỳ chỉ được khai báo một lần.');
+                        $fail(trans('admin.templeNotificationCampaign.validation.recurrencePatternUnique'));
                     }
                 },
             ],
@@ -206,32 +208,56 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
     private function campaignMessages(): array
     {
         return [
-            'notification_category_id.required' => 'Vui lòng chọn danh mục thông báo.',
-            'notification_category_id.exists' => 'Danh mục thông báo không tồn tại.',
-            'template_id.required' => 'Vui lòng chọn mẫu thông báo.',
-            'template_id.exists' => 'Mẫu thông báo không tồn tại.',
-            'title.required' => 'Vui lòng nhập tiêu đề chiến dịch.',
-            'title.min' => 'Tiêu đề chiến dịch phải có ít nhất 3 ký tự.',
-            'title.max' => 'Tiêu đề chiến dịch không được quá 500 ký tự.',
-            'description.required' => 'Vui lòng nhập nội dung mô tả chiến dịch.',
-            'channel.required' => 'Vui lòng chọn kênh gửi thông báo.',
-            'channel.in' => 'Kênh gửi thông báo không hợp lệ.',
-            'target_type.required' => 'Vui lòng chọn đối tượng nhận thông báo.',
-            'target_type.in' => 'Đối tượng nhận thông báo không hợp lệ.',
-            'segment_filter.required_if' => 'Vui lòng cấu hình ít nhất một tiêu chí phân đoạn.',
-            'segment_filter.array' => 'Bộ lọc đối tượng không hợp lệ.',
-            'segment_filter.min' => 'Vui lòng chọn ít nhất một tiêu chí phân đoạn.',
-            'segment_filter.subscription_type.in' => 'Loại nhận tin trong bộ lọc không hợp lệ.',
-            'segment_filter.frequency.in' => 'Tần suất trong bộ lọc không hợp lệ.',
-            'segment_filter.buddhist_only.boolean' => 'Tiêu chí Phật tử không hợp lệ.',
-            'schedule_type.required' => 'Vui lòng chọn loại lịch gửi.',
-            'schedule_type.in' => 'Loại lịch gửi không hợp lệ.',
-            'scheduled_at.required_if' => 'Vui lòng chọn thời gian gửi theo lịch.',
-            'scheduled_at.after_or_equal' => 'Thời gian gửi phải cách thời điểm hiện tại tối thiểu 3 giờ.',
-            'recurrence_pattern.required_if' => 'Vui lòng cấu hình ngày gửi định kỳ.',
-            'recurrence_pattern.regex' => 'Ngày gửi định kỳ phải là các ngày từ 1 đến 31, cách nhau bằng dấu phẩy.',
-            'status.required' => 'Vui lòng chọn trạng thái chiến dịch.',
-            'status.in' => 'Trạng thái chiến dịch không hợp lệ.',
+            'notification_category_id.required' => trans('admin.validation.required'),
+            'notification_category_id.integer' => trans('admin.validation.integer'),
+            'notification_category_id.exists' => trans('admin.validation.exists'),
+            'template_id.required' => trans('admin.validation.required'),
+            'template_id.integer' => trans('admin.validation.integer'),
+            'template_id.exists' => trans('admin.validation.exists'),
+            'title.required' => trans('admin.validation.required'),
+            'title.string' => trans('admin.validation.string'),
+            'title.min' => trans('admin.validation.min3', ['min' => 3]),
+            'title.max' => trans('admin.validation.max500', ['max' => 500]),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'description.required' => trans('admin.validation.required'),
+            'description.string' => trans('admin.validation.string'),
+            'channel.required' => trans('admin.validation.required'),
+            'channel.in' => trans('admin.validation.in'),
+            'target_type.required' => trans('admin.validation.required'),
+            'target_type.in' => trans('admin.validation.in'),
+            'segment_filter.required_if' => trans('admin.templeNotificationCampaign.validation.segmentFilterRequired'),
+            'segment_filter.array' => trans('admin.validation.in'),
+            'segment_filter.min' => trans('admin.templeNotificationCampaign.validation.segmentFilterRequired'),
+            'segment_filter.subscription_type.in' => trans('admin.validation.in'),
+            'segment_filter.frequency.in' => trans('admin.validation.in'),
+            'segment_filter.buddhist_only.boolean' => trans('admin.validation.boolean'),
+            'schedule_type.required' => trans('admin.validation.required'),
+            'schedule_type.in' => trans('admin.validation.in'),
+            'scheduled_at.required_if' => trans('admin.validation.required'),
+            'scheduled_at.date' => trans('admin.validation.date'),
+            'scheduled_at.after_or_equal' => trans('admin.templeNotificationCampaign.validation.scheduledAtMin3Hours'),
+            'recurrence_pattern.required_if' => trans('admin.validation.required'),
+            'recurrence_pattern.string' => trans('admin.validation.string'),
+            'recurrence_pattern.max' => trans('admin.validation.max255', ['max' => 100]),
+            'recurrence_pattern.regex' => trans('admin.templeNotificationCampaign.validation.recurrencePatternFormat'),
+            'status.required' => trans('admin.validation.required'),
+            'status.in' => trans('admin.validation.in'),
         ];
+    }
+
+    protected function failedValidation(Validator $validator): never
+    {
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
+
+        throw new HttpResponseException(
+            redirect()->back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
+        );
     }
 }

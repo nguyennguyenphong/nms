@@ -5,6 +5,7 @@ import type {
     TemplateFilters,
     TemplateSortBy,
     TemplateSortDirection,
+    TempleNotificationTemplate,
 } from '@/features/admin/temple-notification-template/types';
 
 interface UseTempleNotificationTemplateProps {
@@ -147,6 +148,18 @@ export default function useTempleNotificationTemplate({
         visitIndex({ perPage, page: 1 });
     }
 
+    function changePage(page: number) {
+        visitIndex({ page });
+    }
+
+    function navigateToDetail(template: TempleNotificationTemplate) {
+        router.visit(template.detail_url);
+    }
+
+    function navigateToDelete(template: TempleNotificationTemplate) {
+        router.visit(template.delete_confirmation_url);
+    }
+
     const hasActiveFilters = Boolean(
         filters.search || filters.channel || (filters.isActive !== null && filters.isActive !== ''),
     );
@@ -164,6 +177,9 @@ export default function useTempleNotificationTemplate({
         resetFilters,
         changeSort,
         changeRecordsPerPage,
+        changePage,
+        navigateToDetail,
+        navigateToDelete,
         visitIndex,
     };
 }

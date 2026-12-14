@@ -314,7 +314,7 @@ export default function TinyMCEEditor({
                 )}
 
                 {loadError && (
-                    <Text c="red" size="sm">
+                    <Text c="red" size="sm" style={{ marginTop: 5 }}>
                         {loadError}
                     </Text>
                 )}

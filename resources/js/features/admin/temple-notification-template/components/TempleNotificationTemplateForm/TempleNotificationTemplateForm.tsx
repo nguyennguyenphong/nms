@@ -68,6 +68,7 @@ export default function TempleNotificationTemplateForm({
                             }
                         },
                     }}
+                    scrollTopLabel={t("actions.scrollToTop")}
                 />
             </Stack>
         </form>

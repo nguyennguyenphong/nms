@@ -5,6 +5,7 @@ import type {
     CampaignFilters,
     CampaignSortBy,
     CampaignSortDirection,
+    TempleNotificationCampaign,
 } from '@/features/admin/temple-notification-campaign/types';
 
 interface UseTempleNotificationCampaignProps {
@@ -150,6 +151,18 @@ export default function useTempleNotificationCampaign({
         visitIndex({ perPage, page: 1 });
     }
 
+    function changePage(page: number) {
+        visitIndex({ page });
+    }
+
+    function navigateToDetail(campaign: TempleNotificationCampaign) {
+        router.visit(campaign.detail_url);
+    }
+
+    function navigateToDelete(campaign: TempleNotificationCampaign) {
+        router.visit(campaign.delete_confirmation_url);
+    }
+
     const hasActiveFilters = Boolean(
         filters.search || filters.categoryId || filters.status,
     );
@@ -167,6 +180,9 @@ export default function useTempleNotificationCampaign({
         resetFilters,
         changeSort,
         changeRecordsPerPage,
+        changePage,
+        navigateToDetail,
+        navigateToDelete,
         visitIndex,
     };
 }

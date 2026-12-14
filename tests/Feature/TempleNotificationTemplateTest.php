@@ -274,3 +274,18 @@ test('inertia index, create, detail, update, confirmDelete, and destroy work end
 
     $this->assertSoftDeleted('temple_notification_templates', ['id' => $template->id]);
 });
+
+test('store rejects sms and in_app channels because they are in development', function (string $channel) {
+    $response = $this->from(route('admin.temple-notification-template.create'))
+        ->post(route('admin.temple-notification-template.store'), validNotificationTemplatePayload([
+            'channel' => $channel,
+            'subject' => '',
+            'email_content' => '',
+            'variables' => '',
+        ]));
+
+    $response->assertRedirect(route('admin.temple-notification-template.create'))
+        ->assertSessionHasErrors([
+            'channel' => trans('admin.templeNotificationTemplate.featureInDevelopment'),
+        ]);
+})->with(['sms', 'in_app']);

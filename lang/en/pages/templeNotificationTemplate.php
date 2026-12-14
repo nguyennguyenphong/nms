@@ -45,4 +45,11 @@ return [
     'deletedCount' => 'Deleted',
     'deleteRelatedCampaigns' => 'There are :count notification campaigns referencing template ":name":',
     'deleteNoRelatedCampaigns' => 'No notification campaigns are referencing template ":name".',
+    'validation' => [
+        'channelUnique' => 'A notification template already exists for this delivery channel. Only one template is allowed per channel.',
+        'variablesMax' => 'A template may not have more than 50 variables.',
+        'variableDistinct' => 'Variable names must not be duplicated.',
+        'variableRegex' => 'Variable names must start with a letter and contain only letters, numbers, or underscores.',
+        'variablesMissing' => 'Declare all placeholder variables used in content: :variables.',
+    ],
 ];

@@ -50,7 +50,9 @@ export default function TempleNotificationCampaignIndex({
         resetFilters,
         changeSort,
         changeRecordsPerPage,
-        visitIndex,
+        changePage,
+        navigateToDetail,
+        navigateToDelete,
     } = useTempleNotificationCampaign({
         filters,
         indexUrl: urls.index,
@@ -97,8 +99,10 @@ export default function TempleNotificationCampaignIndex({
                         onSearch={searchCampaigns}
                         onClearFilters={resetFilters}
                         onSortChange={changeSort}
-                        onPageChange={(page) => visitIndex({ page })}
+                        onPageChange={changePage}
                         onRecordsPerPageChange={changeRecordsPerPage}
+                        onEdit={navigateToDetail}
+                        onDelete={navigateToDelete}
                     />
                 </SectionCard>
             </Stack>
