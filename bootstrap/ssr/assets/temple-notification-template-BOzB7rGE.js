@@ -7,7 +7,6 @@ import { t as StatusBadge } from "./StatusBadge-Bq0cIC_2.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
 import { t as StatCard } from "./StatCard-DMjoogkm.js";
 // resources/js/features/admin/temple-notification-template/hooks/useTempleNotificationTemplate.ts
@@ -294,7 +293,7 @@ var SORT_ACCESSOR_TO_QUERY = {
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
-function TemplateTable({ templates, channels, filters, locale, search, channel, isActive, fetching, hasActiveFilters, onSearchChange, onSearch, onChannelChange, onIsActiveChange, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
+function TemplateTable({ templates, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
 	const columns = useTemplateColumns({ rowOffset: (templates.current_page - 1) * templates.per_page });
 	const additionalColumns = useTemplateAdditionalColumns();
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
@@ -303,79 +302,51 @@ function TemplateTable({ templates, channels, filters, locale, search, channel, 
 		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "updated_at",
 		direction: filters.sortDir
 	};
-	const statusOptions = [{
-		value: "1",
-		label: t("templeNotificationTemplate.statusActive")
-	}, {
-		value: "0",
-		label: t("templeNotificationTemplate.statusInactive")
-	}];
-	return /* @__PURE__ */ jsxs(Stack, {
-		gap: "sm",
-		children: [/* @__PURE__ */ jsxs(Group, {
-			gap: "sm",
-			wrap: "wrap",
-			children: [/* @__PURE__ */ jsx(AppCombobox, {
-				placeholder: t("templeNotificationTemplate.allChannels"),
-				data: channels,
-				value: channel || null,
-				onChange: onChannelChange,
-				clearable: true,
-				w: 200
-			}), /* @__PURE__ */ jsx(AppCombobox, {
-				placeholder: t("templeNotificationTemplate.allStatuses"),
-				data: statusOptions,
-				value: isActive !== "" ? isActive : null,
-				onChange: onIsActiveChange,
-				clearable: true,
-				w: 180
-			})]
-		}), /* @__PURE__ */ jsx(DataTable, {
-			columns,
-			records: templates.data,
-			idAccessor: "id",
-			storeColumnsKey: "admin-temple-notification-template-columns-v1",
-			minWidth: 780,
-			fetching,
-			emptyTitle: t("templeNotificationTemplate.noRecordsFound"),
-			emptyDescription: t("templeNotificationTemplate.emptyDescription"),
-			search: {
-				value: search,
-				label: t("templeNotificationTemplate.search"),
-				placeholder: t("templeNotificationTemplate.placeholderSearch"),
-				buttonLabel: t("actions.search"),
-				onChange: onSearchChange,
-				onSearch
-			},
-			hasActiveFilters,
-			clearFiltersLabel: t("actions.resetFilters"),
-			onClearFilters,
-			columnVisibility: {
-				label: t("actions.columnVisibility"),
-				resetLabel: t("actions.resetColumns"),
-				columns: additionalColumns
-			},
-			sortStatus,
-			onSortStatusChange: (nextSort) => {
-				const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-				if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
-			},
-			pagination: {
-				page: templates.current_page,
-				onPageChange,
-				totalRecords: templates.total,
-				recordsPerPage: templates.per_page,
-				onRecordsPerPageChange,
-				recordsPerPageOptions: [
-					10,
-					25,
-					50,
-					100
-				],
-				recordsPerPageLabel: t("templeNotificationTemplate.perPage"),
-				paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationTemplate.countLabel")}`
-			}
-		})]
+	return /* @__PURE__ */ jsx(DataTable, {
+		columns,
+		records: templates.data,
+		idAccessor: "id",
+		storeColumnsKey: "admin-temple-notification-template-columns-v1",
+		minWidth: 780,
+		fetching,
+		emptyTitle: t("templeNotificationTemplate.noRecordsFound"),
+		emptyDescription: t("templeNotificationTemplate.emptyDescription"),
+		search: {
+			value: search,
+			label: t("templeNotificationTemplate.search"),
+			placeholder: t("templeNotificationTemplate.placeholderSearch"),
+			buttonLabel: t("actions.search"),
+			onChange: onSearchChange,
+			onSearch
+		},
+		hasActiveFilters,
+		clearFiltersLabel: t("actions.resetFilters"),
+		onClearFilters,
+		columnVisibility: {
+			label: t("actions.columnVisibility"),
+			resetLabel: t("actions.resetColumns"),
+			columns: additionalColumns
+		},
+		sortStatus,
+		onSortStatusChange: (nextSort) => {
+			const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
+			if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
+		},
+		pagination: {
+			page: templates.current_page,
+			onPageChange,
+			totalRecords: templates.total,
+			recordsPerPage: templates.per_page,
+			onRecordsPerPageChange,
+			recordsPerPageOptions: [
+				10,
+				25,
+				50,
+				100
+			],
+			recordsPerPageLabel: t("templeNotificationTemplate.perPage"),
+			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationTemplate.countLabel")}`
+		}
 	});
 }
 // resources/js/features/admin/temple-notification-template/components/TempleNotificationTemplateStats.tsx
@@ -429,10 +400,10 @@ function TempleNotificationTemplateStats({ totalTemplates, totalActive, totalIna
 	});
 }
 // resources/js/pages/admin/temple-notification-template/index.tsx
-function TempleNotificationTemplateIndex({ templates, totalTemplates, totalActive, totalInactive, totalDeleted, channels, filters, urls }) {
+function TempleNotificationTemplateIndex({ templates, totalTemplates, totalActive, totalInactive, totalDeleted, filters, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
-	const { search, setSearch, channel, isActive, fetching, hasActiveFilters, searchTemplates, changeChannel, changeIsActive, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useTempleNotificationTemplate({
+	const { search, setSearch, fetching, hasActiveFilters, searchTemplates, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useTempleNotificationTemplate({
 		filters,
 		indexUrl: urls.index,
 		currentPage: templates.current_page
@@ -465,18 +436,13 @@ function TempleNotificationTemplateIndex({ templates, totalTemplates, totalActiv
 					padding: "md",
 					children: /* @__PURE__ */ jsx(TemplateTable, {
 						templates,
-						channels,
 						filters,
 						locale,
 						search,
-						channel,
-						isActive,
 						fetching,
 						hasActiveFilters,
 						onSearchChange: setSearch,
 						onSearch: searchTemplates,
-						onChannelChange: changeChannel,
-						onIsActiveChange: changeIsActive,
 						onClearFilters: resetFilters,
 						onSortChange: changeSort,
 						onPageChange: (page) => visitIndex({ page }),
@@ -489,4 +455,4 @@ function TempleNotificationTemplateIndex({ templates, totalTemplates, totalActiv
 }
 export { TempleNotificationTemplateIndex as default };
 
-//# sourceMappingURL=temple-notification-template-IPXv1mu7.js.map
+//# sourceMappingURL=temple-notification-template-BOzB7rGE.js.map

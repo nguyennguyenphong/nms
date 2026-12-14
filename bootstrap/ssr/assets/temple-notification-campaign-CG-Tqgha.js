@@ -7,7 +7,6 @@ import { t as StatusBadge } from "./StatusBadge-Bq0cIC_2.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-CSutCkmR.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
 import { t as StatCard } from "./StatCard-DMjoogkm.js";
 // resources/js/features/admin/temple-notification-campaign/hooks/useTempleNotificationCampaign.ts
@@ -300,7 +299,7 @@ var SORT_ACCESSOR_TO_QUERY = {
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
-function CampaignTable({ campaigns, categories, statuses, filters, locale, search, categoryId, status, fetching, hasActiveFilters, onSearchChange, onSearch, onCategoryChange, onStatusChange, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
+function CampaignTable({ campaigns, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange }) {
 	const columns = useCampaignColumns({ rowOffset: (campaigns.current_page - 1) * campaigns.per_page });
 	const additionalColumns = useCampaignAdditionalColumns();
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
@@ -309,76 +308,51 @@ function CampaignTable({ campaigns, categories, statuses, filters, locale, searc
 		columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? "updated_at",
 		direction: filters.sortDir
 	};
-	return /* @__PURE__ */ jsxs(Stack, {
-		gap: "sm",
-		children: [/* @__PURE__ */ jsxs(Group, {
-			gap: "sm",
-			wrap: "wrap",
-			children: [/* @__PURE__ */ jsx(AppCombobox, {
-				placeholder: t("templeNotificationCampaign.allCategories"),
-				data: categories.map((cat) => ({
-					value: String(cat.id),
-					label: cat.notification_category_name
-				})),
-				value: categoryId || null,
-				onChange: onCategoryChange,
-				clearable: true,
-				searchable: true,
-				w: 220
-			}), /* @__PURE__ */ jsx(AppCombobox, {
-				placeholder: t("templeNotificationCampaign.allStatuses"),
-				data: statuses,
-				value: status || null,
-				onChange: onStatusChange,
-				clearable: true,
-				w: 180
-			})]
-		}), /* @__PURE__ */ jsx(DataTable, {
-			columns,
-			records: campaigns.data,
-			idAccessor: "id",
-			storeColumnsKey: "admin-temple-notification-campaign-columns-v1",
-			minWidth: 840,
-			fetching,
-			emptyTitle: t("templeNotificationCampaign.noRecordsFound"),
-			emptyDescription: t("templeNotificationCampaign.emptyDescription"),
-			search: {
-				value: search,
-				label: t("templeNotificationCampaign.search"),
-				placeholder: t("templeNotificationCampaign.placeholderSearch"),
-				buttonLabel: t("actions.search"),
-				onChange: onSearchChange,
-				onSearch
-			},
-			hasActiveFilters,
-			clearFiltersLabel: t("actions.resetFilters"),
-			onClearFilters,
-			columnVisibility: {
-				label: t("actions.columnVisibility"),
-				resetLabel: t("actions.resetColumns"),
-				columns: additionalColumns
-			},
-			sortStatus,
-			onSortStatusChange: (nextSort) => {
-				const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
-				if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
-			},
-			pagination: {
-				page: campaigns.current_page,
-				onPageChange,
-				totalRecords: campaigns.total,
-				recordsPerPage: campaigns.per_page,
-				onRecordsPerPageChange,
-				recordsPerPageOptions: [
-					10,
-					25,
-					50,
-					100
-				],
-				recordsPerPageLabel: t("templeNotificationCampaign.perPage"),
-				paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationCampaign.countLabel")}`
-			}
-		})]
+	return /* @__PURE__ */ jsx(DataTable, {
+		columns,
+		records: campaigns.data,
+		idAccessor: "id",
+		storeColumnsKey: "admin-temple-notification-campaign-columns-v1",
+		minWidth: 840,
+		fetching,
+		emptyTitle: t("templeNotificationCampaign.noRecordsFound"),
+		emptyDescription: t("templeNotificationCampaign.emptyDescription"),
+		search: {
+			value: search,
+			label: t("templeNotificationCampaign.search"),
+			placeholder: t("templeNotificationCampaign.placeholderSearch"),
+			buttonLabel: t("actions.search"),
+			onChange: onSearchChange,
+			onSearch
+		},
+		hasActiveFilters,
+		clearFiltersLabel: t("actions.resetFilters"),
+		onClearFilters,
+		columnVisibility: {
+			label: t("actions.columnVisibility"),
+			resetLabel: t("actions.resetColumns"),
+			columns: additionalColumns
+		},
+		sortStatus,
+		onSortStatusChange: (nextSort) => {
+			const rawSortBy = nextSort.sortKey ?? nextSort.columnAccessor;
+			if (typeof rawSortBy === "string") onSortChange(SORT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy, nextSort.direction);
+		},
+		pagination: {
+			page: campaigns.current_page,
+			onPageChange,
+			totalRecords: campaigns.total,
+			recordsPerPage: campaigns.per_page,
+			onRecordsPerPageChange,
+			recordsPerPageOptions: [
+				10,
+				25,
+				50,
+				100
+			],
+			recordsPerPageLabel: t("templeNotificationCampaign.perPage"),
+			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)} ${t("templeNotificationCampaign.countLabel")}`
+		}
 	});
 }
 // resources/js/features/admin/temple-notification-campaign/components/TempleNotificationCampaignStats.tsx
@@ -441,10 +415,10 @@ function TempleNotificationCampaignStats({ totalCampaigns, totalDraft, totalSche
 	});
 }
 // resources/js/pages/admin/temple-notification-campaign/index.tsx
-function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft, totalScheduled, totalCompleted, totalDeleted, categories, statuses, filters, urls }) {
+function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft, totalScheduled, totalCompleted, totalDeleted, filters, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
-	const { search, setSearch, categoryId, status, fetching, hasActiveFilters, searchCampaigns, changeCategory, changeStatus, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useTempleNotificationCampaign({
+	const { search, setSearch, fetching, hasActiveFilters, searchCampaigns, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useTempleNotificationCampaign({
 		filters,
 		indexUrl: urls.index,
 		currentPage: campaigns.current_page
@@ -478,19 +452,13 @@ function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft
 					padding: "md",
 					children: /* @__PURE__ */ jsx(CampaignTable, {
 						campaigns,
-						categories,
-						statuses,
 						filters,
 						locale,
 						search,
-						categoryId,
-						status,
 						fetching,
 						hasActiveFilters,
 						onSearchChange: setSearch,
 						onSearch: searchCampaigns,
-						onCategoryChange: changeCategory,
-						onStatusChange: changeStatus,
 						onClearFilters: resetFilters,
 						onSortChange: changeSort,
 						onPageChange: (page) => visitIndex({ page }),
@@ -503,4 +471,4 @@ function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft
 }
 export { TempleNotificationCampaignIndex as default };
 
-//# sourceMappingURL=temple-notification-campaign-DAPEU5-7.js.map
+//# sourceMappingURL=temple-notification-campaign-CG-Tqgha.js.map

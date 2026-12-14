@@ -5,11 +5,9 @@ import CampaignTable from '@/features/admin/temple-notification-campaign/compone
 import TempleNotificationCampaignStats from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignStats';
 import { useTempleNotificationCampaign } from '@/features/admin/temple-notification-campaign/hooks';
 import type {
-    CampaignCategoryOption,
     CampaignFilters,
     CampaignUrls,
     PaginatedData,
-    SelectOption,
     TempleNotificationCampaign,
 } from '@/features/admin/temple-notification-campaign/types';
 import { useTranslation } from '@/shared/i18n';
@@ -26,8 +24,6 @@ interface TempleNotificationCampaignIndexProps {
     totalScheduled: number;
     totalCompleted: number;
     totalDeleted: number;
-    categories: CampaignCategoryOption[];
-    statuses: SelectOption[];
     filters: CampaignFilters;
     urls: CampaignUrls & { create: string };
 }
@@ -39,8 +35,6 @@ export default function TempleNotificationCampaignIndex({
     totalScheduled,
     totalCompleted,
     totalDeleted,
-    categories,
-    statuses,
     filters,
     urls,
 }: TempleNotificationCampaignIndexProps) {
@@ -50,13 +44,9 @@ export default function TempleNotificationCampaignIndex({
     const {
         search,
         setSearch,
-        categoryId,
-        status,
         fetching,
         hasActiveFilters,
         searchCampaigns,
-        changeCategory,
-        changeStatus,
         resetFilters,
         changeSort,
         changeRecordsPerPage,
@@ -98,19 +88,13 @@ export default function TempleNotificationCampaignIndex({
                 <SectionCard padding="md">
                     <CampaignTable
                         campaigns={campaigns}
-                        categories={categories}
-                        statuses={statuses}
                         filters={filters}
                         locale={locale}
                         search={search}
-                        categoryId={categoryId}
-                        status={status}
                         fetching={fetching}
                         hasActiveFilters={hasActiveFilters}
                         onSearchChange={setSearch}
                         onSearch={searchCampaigns}
-                        onCategoryChange={changeCategory}
-                        onStatusChange={changeStatus}
                         onClearFilters={resetFilters}
                         onSortChange={changeSort}
                         onPageChange={(page) => visitIndex({ page })}

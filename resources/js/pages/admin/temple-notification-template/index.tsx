@@ -6,7 +6,6 @@ import TempleNotificationTemplateStats from '@/features/admin/temple-notificatio
 import { useTempleNotificationTemplate } from '@/features/admin/temple-notification-template/hooks';
 import type {
     PaginatedData,
-    SelectOption,
     TemplateFilters,
     TemplateUrls,
     TempleNotificationTemplate,
@@ -24,7 +23,6 @@ interface TempleNotificationTemplateIndexProps {
     totalActive: number;
     totalInactive: number;
     totalDeleted: number;
-    channels: SelectOption[];
     filters: TemplateFilters;
     urls: TemplateUrls & { create: string };
 }
@@ -35,7 +33,6 @@ export default function TempleNotificationTemplateIndex({
     totalActive,
     totalInactive,
     totalDeleted,
-    channels,
     filters,
     urls,
 }: TempleNotificationTemplateIndexProps) {
@@ -45,13 +42,9 @@ export default function TempleNotificationTemplateIndex({
     const {
         search,
         setSearch,
-        channel,
-        isActive,
         fetching,
         hasActiveFilters,
         searchTemplates,
-        changeChannel,
-        changeIsActive,
         resetFilters,
         changeSort,
         changeRecordsPerPage,
@@ -92,18 +85,13 @@ export default function TempleNotificationTemplateIndex({
                 <SectionCard padding="md">
                     <TemplateTable
                         templates={templates}
-                        channels={channels}
                         filters={filters}
                         locale={locale}
                         search={search}
-                        channel={channel}
-                        isActive={isActive}
                         fetching={fetching}
                         hasActiveFilters={hasActiveFilters}
                         onSearchChange={setSearch}
                         onSearch={searchTemplates}
-                        onChannelChange={changeChannel}
-                        onIsActiveChange={changeIsActive}
                         onClearFilters={resetFilters}
                         onSortChange={changeSort}
                         onPageChange={(page) => visitIndex({ page })}
