@@ -9,8 +9,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNewsRepositoryInt
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -197,37 +195,35 @@ class TempleNewsRepositoryImpl implements TempleNewsRepositoryInterface
             $contentSetting = $m->contentSetting->toArray();
         }
 
-        return new TempleNewsEntity(
-            id: (int) $m->id,
-            category_id: (int) $m->category_id,
-            title: (string) $m->title,
-            slug: (string) $m->slug,
-            summary: (string) $m->summary,
-            content: (string) $m->content,
-            video_url: $m->video_url,
-            author_id: $m->author_id !== null ? (int) $m->author_id : null,
-            priority_level: (int) ($m->priority_level ?? 1),
-            view_count: (int) ($m->view_count ?? 0),
-            share_count: (int) ($m->share_count ?? 0),
-            comment_count: (int) ($m->comment_count ?? 0),
-            like_count: (int) ($m->like_count ?? 0),
-            status: (string) ($m->status ?? 'draft'),
-            published_at: $m->published_at ? Carbon::parse($m->published_at) : null,
-            thumbnail: $m->thumbnail,
-            banner: $m->banner,
-            content_setting: $contentSetting,
-            version: (int) ($m->version ?? 1),
-            audit: AuditMetadata::fromArray([
-                'deleted_at' => $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-                'created_at' => $m->created_at ? Carbon::parse($m->created_at) : null,
-                'updated_at' => $m->updated_at ? Carbon::parse($m->updated_at) : null,
-                'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
-                'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
-            ]),
-            category_name: $m->category?->news_category_name,
-            author_name: $m->author?->username,
-            created_name: $m->creator?->username,
-            updated_name: $m->updater?->username,
-        );
+        return TempleNewsEntity::reconstitute([
+            'id' => (int) $m->id,
+            'category_id' => (int) $m->category_id,
+            'title' => (string) $m->title,
+            'slug' => (string) $m->slug,
+            'summary' => (string) $m->summary,
+            'content' => (string) $m->content,
+            'video_url' => $m->video_url,
+            'author_id' => $m->author_id !== null ? (int) $m->author_id : null,
+            'priority_level' => (int) ($m->priority_level ?? 1),
+            'view_count' => (int) ($m->view_count ?? 0),
+            'share_count' => (int) ($m->share_count ?? 0),
+            'comment_count' => (int) ($m->comment_count ?? 0),
+            'like_count' => (int) ($m->like_count ?? 0),
+            'status' => (string) ($m->status ?? 'draft'),
+            'published_at' => $m->published_at,
+            'thumbnail' => $m->thumbnail,
+            'banner' => $m->banner,
+            'content_setting' => $contentSetting,
+            'version' => (int) ($m->version ?? 1),
+            'deleted_at' => $m->deleted_at,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
+            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+            'category_name' => $m->category?->news_category_name,
+            'author_name' => $m->author?->username,
+            'created_name' => $m->creator?->username,
+            'updated_name' => $m->updater?->username,
+        ]);
     }
 }

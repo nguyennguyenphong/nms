@@ -41,6 +41,8 @@ class TempleGalleryViewModel implements JsonSerializable
 
     public static function fromEntity(TempleGalleryEntity $entity): self
     {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             gallery_category_id: $entity->getGalleryCategoryId(),
@@ -60,11 +62,11 @@ class TempleGalleryViewModel implements JsonSerializable
             like_count: $entity->getLikeCount(),
             share_count: $entity->getShareCount(),
             version: $entity->getVersion(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
+            deleted_at: $audit->getDeletedAt()?->toDateTimeString(),
+            created_at: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updated_at: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             category_name: $entity->getCategoryName(),

@@ -1,15 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleScripture
+/**
+ * Domain entity representing a temple scripture.
+ */
+class TempleScripture extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private int $category_id;
+    private int $categoryId;
 
     private string $title;
 
@@ -23,43 +32,31 @@ class TempleScripture
 
     private ?string $content;
 
-    private ?string $pdf_url;
+    private ?string $pdfUrl;
 
-    private ?int $pdf_file_size;
+    private ?int $pdfFileSize;
 
-    private ?int $pdf_page_count;
+    private ?int $pdfPageCount;
 
-    private ?string $epub_url;
+    private ?string $epubUrl;
 
-    private ?string $cover_image;
+    private ?string $coverImage;
 
-    private int $download_count;
+    private int $downloadCount;
 
-    private int $view_count;
+    private int $viewCount;
 
-    private bool $is_featured;
+    private bool $isFeatured;
 
-    private bool $is_public;
+    private bool $isPublic;
 
-    private bool $is_downloaded;
+    private bool $isDownloaded;
 
-    private int $version;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $category_name;
+    private ?string $categoryName;
 
     public function __construct(
         int $id,
@@ -91,32 +88,34 @@ class TempleScripture
         ?string $category_name = null,
     ) {
         $this->id = $id;
-        $this->category_id = $category_id;
+        $this->categoryId = $category_id;
         $this->title = $title;
         $this->slug = $slug;
         $this->author = $author;
         $this->translator = $translator;
         $this->summary = $summary;
         $this->content = $content;
-        $this->pdf_url = $pdf_url;
-        $this->pdf_file_size = $pdf_file_size;
-        $this->pdf_page_count = $pdf_page_count;
-        $this->epub_url = $epub_url;
-        $this->cover_image = $cover_image;
-        $this->download_count = $download_count;
-        $this->view_count = $view_count;
-        $this->is_featured = $is_featured;
-        $this->is_public = $is_public;
-        $this->is_downloaded = $is_downloaded;
+        $this->pdfUrl = $pdf_url;
+        $this->pdfFileSize = $pdf_file_size;
+        $this->pdfPageCount = $pdf_page_count;
+        $this->epubUrl = $epub_url;
+        $this->coverImage = $cover_image;
+        $this->downloadCount = $download_count;
+        $this->viewCount = $view_count;
+        $this->isFeatured = $is_featured;
+        $this->isPublic = $is_public;
+        $this->isDownloaded = $is_downloaded;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->category_name = $category_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
+        $this->categoryName = $category_name;
     }
 
     private static function validateBusinessLogic(string $title, string $summary): void
@@ -237,19 +236,47 @@ class TempleScripture
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            category_id: (int) ($attributes['category_id'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            author: self::normalizeNullableString($attributes['author'] ?? null),
+            translator: self::normalizeNullableString($attributes['translator'] ?? null),
+            summary: (string) ($attributes['summary'] ?? ''),
+            content: isset($attributes['content']) ? (string) $attributes['content'] : null,
+            pdf_url: self::normalizeNullableString($attributes['pdf_url'] ?? null),
+            pdf_file_size: self::parseNullableInt($attributes['pdf_file_size'] ?? null),
+            pdf_page_count: self::parseNullableInt($attributes['pdf_page_count'] ?? null),
+            epub_url: self::normalizeNullableString($attributes['epub_url'] ?? null),
+            cover_image: self::normalizeNullableString($attributes['cover_image'] ?? null),
+            download_count: (int) ($attributes['download_count'] ?? 0),
+            view_count: (int) ($attributes['view_count'] ?? 0),
+            is_featured: (bool) ($attributes['is_featured'] ?? false),
+            is_public: (bool) ($attributes['is_public'] ?? true),
+            is_downloaded: (bool) ($attributes['is_downloaded'] ?? false),
+            version: (int) ($attributes['version'] ?? 1),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            category_name: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+        );
     }
 
     public function getCategoryId(): int
     {
-        return $this->category_id;
+        return $this->categoryId;
     }
 
     public function getTitle(): string
@@ -284,91 +311,91 @@ class TempleScripture
 
     public function getPdfUrl(): ?string
     {
-        return $this->pdf_url;
+        return $this->pdfUrl;
     }
 
     public function getPdfFileSize(): ?int
     {
-        return $this->pdf_file_size;
+        return $this->pdfFileSize;
     }
 
     public function getPdfPageCount(): ?int
     {
-        return $this->pdf_page_count;
+        return $this->pdfPageCount;
     }
 
     public function getEpubUrl(): ?string
     {
-        return $this->epub_url;
+        return $this->epubUrl;
     }
 
     public function getCoverImage(): ?string
     {
-        return $this->cover_image;
+        return $this->coverImage;
     }
 
     public function getDownloadCount(): int
     {
-        return $this->download_count;
+        return $this->downloadCount;
     }
 
     public function getViewCount(): int
     {
-        return $this->view_count;
+        return $this->viewCount;
     }
 
     public function getIsFeatured(): bool
     {
-        return $this->is_featured;
+        return $this->isFeatured;
     }
 
     public function getIsPublic(): bool
     {
-        return $this->is_public;
+        return $this->isPublic;
     }
 
     public function getIsDownloaded(): bool
     {
-        return $this->is_downloaded;
+        return $this->isDownloaded;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 }

@@ -10,7 +10,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCateg
 use App\Modules\Admin\Domain\Entities\TempleNotificationCategory as TempleNotificationCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -279,24 +278,24 @@ class TempleNotificationCategoryRepositoryImpl implements TempleNotificationCate
             ? 1
             : ($m->parent?->parent_id === null ? 2 : 3);
 
-        return TempleNotificationCategoryEntity::fromPersistence(
-            id: (int) $m->id,
-            parent_id: $m->parent_id !== null ? (int) $m->parent_id : null,
-            notification_category_name: (string) $m->notification_category_name,
-            slug: (string) $m->slug,
-            description: $m->description !== null ? (string) $m->description : null,
-            display_order: (int) $m->display_order,
-            version: (int) ($m->version ?? 1),
-            is_active: (bool) $m->is_active,
-            depth_level: $depthLevel,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_by: $m->created_by !== null ? (int) $m->created_by : null,
-            updated_by: $m->updated_by !== null ? (int) $m->updated_by : null,
-            created_name: $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : null),
-            updated_name: $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : null),
-            parent_name: $m->parent?->notification_category_name ?? null,
-        );
+        return TempleNotificationCategoryEntity::reconstitute([
+            'id' => (int) $m->id,
+            'parent_id' => $m->parent_id !== null ? (int) $m->parent_id : null,
+            'notification_category_name' => (string) $m->notification_category_name,
+            'slug' => (string) $m->slug,
+            'description' => $m->description !== null ? (string) $m->description : null,
+            'display_order' => (int) $m->display_order,
+            'version' => (int) ($m->version ?? 1),
+            'is_active' => (bool) $m->is_active,
+            'depth_level' => $depthLevel,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'deleted_at' => $m->deleted_at,
+            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
+            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+            'created_name' => $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : null),
+            'updated_name' => $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : null),
+            'parent_name' => $m->parent?->notification_category_name ?? null,
+        ]);
     }
 }

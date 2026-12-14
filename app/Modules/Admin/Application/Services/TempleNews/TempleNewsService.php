@@ -61,22 +61,24 @@ class TempleNewsService
                 : ($dto->status === 'published' ? now() : null);
 
             $entity = TempleNewsEntity::create(
-                category_id: $dto->category_id,
+                categoryId: $dto->category_id,
                 title: $dto->title,
-                slug: $slug,
                 summary: $dto->summary,
                 content: $dto->content,
-                video_url: $dto->video_url,
-                author_id: $dto->author_id,
-                priority_level: $dto->priority_level,
-                status: $dto->status,
-                published_at: $publishedAt,
-                thumbnail: $dto->thumbnail,
-                banner: $dto->banner,
-                content_setting: $dto->content_setting,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                version: 1,
+                options: [
+                    'slug' => $slug,
+                    'video_url' => $dto->video_url,
+                    'author_id' => $dto->author_id,
+                    'priority_level' => $dto->priority_level,
+                    'status' => $dto->status,
+                    'published_at' => $publishedAt,
+                    'thumbnail' => $dto->thumbnail,
+                    'banner' => $dto->banner,
+                    'content_setting' => $dto->content_setting,
+                    'created_by' => $dto->created_by,
+                    'updated_by' => $dto->updated_by,
+                    'version' => 1,
+                ],
             );
 
             $created = $this->repository->create($entity);
@@ -156,26 +158,25 @@ class TempleNewsService
                     ? now()
                     : $existing->getPublishedAt());
 
-            $entity = TempleNewsEntity::update(
-                id: $existing->getId(),
-                category_id: $dto->category_id,
+            $existing->applyUpdate(
+                categoryId: $dto->category_id,
                 title: $dto->title,
                 slug: $slug,
                 summary: $dto->summary,
                 content: $dto->content,
-                video_url: $dto->video_url,
-                author_id: $dto->author_id ?? $existing->getAuthorId(),
-                priority_level: $dto->priority_level,
+                videoUrl: $dto->video_url,
+                authorId: $dto->author_id ?? $existing->getAuthorId(),
+                priorityLevel: $dto->priority_level,
                 status: $dto->status,
-                published_at: $publishedAt,
+                publishedAt: $publishedAt,
                 thumbnail: $thumbnail,
                 banner: $banner,
-                content_setting: $dto->content_setting,
-                updated_by: $dto->updated_by,
+                contentSetting: $dto->content_setting,
+                updatedBy: $dto->updated_by,
                 version: $dto->version ?? 1,
             );
 
-            $this->repository->update($entity);
+            $this->repository->update($existing);
 
             if ($dto->content_setting) {
                 $this->contentSettingHelper->sync(

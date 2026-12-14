@@ -1,22 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class PasswordResetToken
+/**
+ * Domain entity representing a password reset token.
+ */
+class PasswordResetToken extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
     private string $email;
 
     private string $token;
 
-    private ?Carbon $expires_at;
+    private ?Carbon $expiresAt;
 
-    private ?Carbon $used_at;
-
-    private ?Carbon $created_at;
+    private ?Carbon $usedAt;
 
     public function __construct(
         int $id,
@@ -29,9 +34,11 @@ class PasswordResetToken
         $this->id = $id;
         $this->email = $email;
         $this->token = $token;
-        $this->expires_at = $expires_at;
-        $this->used_at = $used_at;
-        $this->created_at = $created_at;
+        $this->expiresAt = $expires_at;
+        $this->usedAt = $used_at;
+        $this->audit = new AuditMetadata(
+            createdAt: $created_at,
+        );
     }
 
     public static function create(
@@ -42,8 +49,8 @@ class PasswordResetToken
     ): self {
         return new self(
             0,
-            $email,
-            $token,
+            (string) ($email ?? ''),
+            (string) ($token ?? ''),
             $expires_at,
             $used_at,
             null
@@ -59,17 +66,31 @@ class PasswordResetToken
     ): self {
         return new self(
             $id,
-            $email,
-            $token,
+            (string) ($email ?? ''),
+            (string) ($token ?? ''),
             $expires_at,
             $used_at,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            email: (string) ($attributes['email'] ?? ''),
+            token: (string) ($attributes['token'] ?? ''),
+            expires_at: self::parseNullableCarbon($attributes['expires_at'] ?? null),
+            used_at: self::parseNullableCarbon($attributes['used_at'] ?? null),
+            created_at: $audit->getCreatedAt(),
+        );
     }
 
     public function getEmail(): string
@@ -84,16 +105,16 @@ class PasswordResetToken
 
     public function getExpiresAt(): ?Carbon
     {
-        return $this->expires_at;
+        return $this->expiresAt;
     }
 
     public function getUsedAt(): ?Carbon
     {
-        return $this->used_at;
+        return $this->usedAt;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }

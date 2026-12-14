@@ -37,7 +37,7 @@ class TempleNotificationCategoryViewModel implements JsonSerializable
             id: $entity->getId(),
             parent_id: $entity->getParentId(),
             parent_name: $entity->getParentName(),
-            slug: $entity->getSlug(),
+            slug: $entity->getSlug() ?? '',
             notification_category_name: $entity->getNotificationCategoryName(),
             description: $entity->getDescription(),
             is_active: $entity->getIsActive(),

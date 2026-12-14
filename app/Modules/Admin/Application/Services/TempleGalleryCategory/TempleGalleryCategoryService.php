@@ -81,16 +81,18 @@ class TempleGalleryCategoryService
             $depthLevel = $this->calculateDepthLevel($dto->parent_id);
 
             $entity = TempleGalleryCategoryEntity::create(
-                parent_id: $dto->parent_id,
-                slug: $slug,
-                gallery_category_name: $dto->gallery_category_name,
-                description: $dto->description,
-                cover_image: $dto->cover_image,
-                display_order: $displayOrder,
-                is_active: $dto->is_active,
-                depth_level: $depthLevel,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
+                galleryCategoryName: $dto->gallery_category_name,
+                options: [
+                    'parent_id' => $dto->parent_id,
+                    'slug' => $slug,
+                    'description' => $dto->description,
+                    'cover_image' => $dto->cover_image,
+                    'display_order' => $displayOrder,
+                    'is_active' => $dto->is_active,
+                    'depth_level' => $depthLevel,
+                    'created_by' => $dto->created_by,
+                    'updated_by' => $dto->updated_by,
+                ],
             );
 
             $created = $this->repository->create($entity);
@@ -130,15 +132,15 @@ class TempleGalleryCategoryService
             }
 
             $existing->applyUpdate(
-                parent_id: $dto->parent_id,
-                gallery_category_name: $dto->gallery_category_name,
+                parentId: $dto->parent_id,
+                galleryCategoryName: $dto->gallery_category_name,
                 description: $dto->description,
-                cover_image: $coverImage,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                coverImage: $coverImage,
+                isActive: $dto->is_active,
+                displayOrder: $displayOrder,
+                depthLevel: $this->calculateDepthLevel($dto->parent_id),
                 slug: $slug,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updated_by,
                 version: $dto->version,
             );
 
@@ -274,7 +276,7 @@ class TempleGalleryCategoryService
             return generateSlug($modelInstance, $dto->gallery_category_name);
         }
 
-        return $existing->getSlug();
+        return $existing->getSlug() ?? '';
     }
 
     protected function validateParentDepth(?int $parentId): void

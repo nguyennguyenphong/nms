@@ -1,21 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Buddhist
+class Buddhist extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private ?int $user_id;
+    private ?int $userId;
 
-    private ?string $dharma_name;
+    private ?string $dharmaName;
 
-    private string $full_name;
+    private string $fullName;
 
-    private ?Carbon $date_of_birth;
+    private ?Carbon $dateOfBirth;
 
     private ?string $gender;
 
@@ -25,35 +29,25 @@ class Buddhist
 
     private ?string $ward;
 
-    private ?Carbon $refuge_date;
+    private ?Carbon $refugeDate;
 
-    private ?string $refuge_master;
+    private ?string $refugeMaster;
 
-    private ?string $refuge_certificate_number;
+    private ?string $refugeCertificateNumber;
 
     private ?string $occupation;
 
-    private ?string $education_level;
+    private ?string $educationLevel;
 
-    private ?array $volunteer_skills;
+    private ?array $volunteerSkills;
 
-    private ?string $url_qualification;
+    private ?string $urlQualification;
 
-    private bool $member_status;
+    private bool $memberStatus;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -82,34 +76,36 @@ class Buddhist
         ?string $updated_name = null
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->dharma_name = $dharma_name;
-        $this->full_name = $full_name;
-        $this->date_of_birth = $date_of_birth;
+        $this->userId = $user_id;
+        $this->dharmaName = $dharma_name;
+        $this->fullName = $full_name;
+        $this->dateOfBirth = $date_of_birth;
         $this->gender = $gender;
         $this->address = $address;
         $this->city = $city;
         $this->ward = $ward;
-        $this->refuge_date = $refuge_date;
-        $this->refuge_master = $refuge_master;
-        $this->refuge_certificate_number = $refuge_certificate_number;
+        $this->refugeDate = $refuge_date;
+        $this->refugeMaster = $refuge_master;
+        $this->refugeCertificateNumber = $refuge_certificate_number;
         $this->occupation = $occupation;
-        $this->education_level = $education_level;
-        $this->volunteer_skills = $volunteer_skills;
-        $this->url_qualification = $url_qualification;
-        $this->member_status = $member_status;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->educationLevel = $education_level;
+        $this->volunteerSkills = $volunteer_skills;
+        $this->urlQualification = $url_qualification;
+        $this->memberStatus = $member_status;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
-    private static function validateBusinessLogic(string $full_name): void
+    private static function validateBusinessLogic(string $fullName): void
     {
-        if (empty(trim($full_name))) {
+        if (empty(trim($fullName))) {
             throw new BusinessException('Họ và tên phật tử không được để trống');
         }
     }
@@ -210,29 +206,59 @@ class Buddhist
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
+            dharma_name: self::normalizeNullableString($attributes['dharma_name'] ?? null),
+            full_name: (string) ($attributes['full_name'] ?? ''),
+            date_of_birth: self::parseNullableCarbon($attributes['date_of_birth'] ?? null),
+            gender: self::normalizeNullableString($attributes['gender'] ?? null),
+            address: self::normalizeNullableString($attributes['address'] ?? null),
+            city: self::normalizeNullableString($attributes['city'] ?? null),
+            ward: self::normalizeNullableString($attributes['ward'] ?? null),
+            refuge_date: self::parseNullableCarbon($attributes['refuge_date'] ?? null),
+            refuge_master: self::normalizeNullableString($attributes['refuge_master'] ?? null),
+            refuge_certificate_number: self::normalizeNullableString($attributes['refuge_certificate_number'] ?? null),
+            occupation: self::normalizeNullableString($attributes['occupation'] ?? null),
+            education_level: self::normalizeNullableString($attributes['education_level'] ?? null),
+            volunteer_skills: isset($attributes['volunteer_skills']) && is_array($attributes['volunteer_skills']) ? $attributes['volunteer_skills'] : null,
+            url_qualification: self::normalizeNullableString($attributes['url_qualification'] ?? null),
+            member_status: (bool) ($attributes['member_status'] ?? true),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+        );
     }
 
     public function getUserId(): ?int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getDharmaName(): ?string
     {
-        return $this->dharma_name;
+        return $this->dharmaName;
     }
 
     public function getFullName(): string
     {
-        return $this->full_name;
+        return $this->fullName;
     }
 
     public function getDateOfBirth(): ?Carbon
     {
-        return $this->date_of_birth;
+        return $this->dateOfBirth;
     }
 
     public function getGender(): ?string
@@ -257,17 +283,17 @@ class Buddhist
 
     public function getRefugeDate(): ?Carbon
     {
-        return $this->refuge_date;
+        return $this->refugeDate;
     }
 
     public function getRefugeMaster(): ?string
     {
-        return $this->refuge_master;
+        return $this->refugeMaster;
     }
 
     public function getRefugeCertificateNumber(): ?string
     {
-        return $this->refuge_certificate_number;
+        return $this->refugeCertificateNumber;
     }
 
     public function getOccupation(): ?string
@@ -277,56 +303,56 @@ class Buddhist
 
     public function getEducationLevel(): ?string
     {
-        return $this->education_level;
+        return $this->educationLevel;
     }
 
     public function getVolunteerSkills(): ?array
     {
-        return $this->volunteer_skills;
+        return $this->volunteerSkills;
     }
 
     public function getUrlQualification(): ?string
     {
-        return $this->url_qualification;
+        return $this->urlQualification;
     }
 
     public function getMemberStatus(): bool
     {
-        return $this->member_status;
+        return $this->memberStatus;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

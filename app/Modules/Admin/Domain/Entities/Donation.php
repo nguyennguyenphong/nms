@@ -1,80 +1,74 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
 /**
  * Domain Entity representing a Donation record in the administrative domain.
  */
-class Donation
+class Donation extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private int $fund_id;
+    private int $fundId;
 
-    private ?int $buddhist_id;
+    private ?int $buddhistId;
 
-    private string $donor_name;
+    private string $donorName;
 
-    private ?string $donor_phone;
+    private ?string $donorPhone;
 
-    private ?string $donor_email;
+    private ?string $donorEmail;
 
-    private bool $is_anonymous;
+    private bool $isAnonymous;
 
     private float $amount;
 
     private string $currency;
 
-    private string $payment_method;
+    private string $paymentMethod;
 
-    private ?string $payment_reference;
+    private ?string $paymentReference;
 
-    private ?string $dedication_note;
+    private ?string $dedicationNote;
 
-    private ?int $related_event_id;
+    private ?int $relatedEventId;
 
-    private ?int $charity_activity_id;
+    private ?int $charityActivityId;
 
     private string $status;
 
-    private ?Carbon $confirmed_at;
+    private ?Carbon $confirmedAt;
 
-    private ?int $confirmed_by;
+    private ?int $confirmedBy;
 
-    private bool $receipt_issued;
+    private bool $receiptIssued;
 
-    private ?string $receipt_url;
+    private ?string $receiptUrl;
 
-    private int $version;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
+    private ?string $fundName;
 
-    private ?Carbon $updated_at;
+    private ?string $buddhistName;
 
-    private ?int $created_by;
+    private ?string $buddhistPhapDanh;
 
-    private ?int $updated_by;
+    private ?string $eventTitle;
 
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $fund_name;
-
-    private ?string $buddhist_name;
-
-    private ?string $buddhist_phap_danh;
-
-    private ?string $event_title;
-
-    private ?string $charity_activity_title;
+    private ?string $charityActivityTitle;
 
     public function __construct(
         int $id,
@@ -111,37 +105,39 @@ class Donation
         ?string $charity_activity_title = null
     ) {
         $this->id = $id;
-        $this->fund_id = $fund_id;
-        $this->buddhist_id = $buddhist_id;
-        $this->donor_name = $donor_name;
-        $this->donor_phone = $donor_phone;
-        $this->donor_email = $donor_email;
-        $this->is_anonymous = $is_anonymous;
+        $this->fundId = $fund_id;
+        $this->buddhistId = $buddhist_id;
+        $this->donorName = $donor_name;
+        $this->donorPhone = $donor_phone;
+        $this->donorEmail = $donor_email;
+        $this->isAnonymous = $is_anonymous;
         $this->amount = $amount;
         $this->currency = $currency;
-        $this->payment_method = $payment_method;
-        $this->payment_reference = $payment_reference;
-        $this->dedication_note = $dedication_note;
-        $this->related_event_id = $related_event_id;
-        $this->charity_activity_id = $charity_activity_id;
+        $this->paymentMethod = $payment_method;
+        $this->paymentReference = $payment_reference;
+        $this->dedicationNote = $dedication_note;
+        $this->relatedEventId = $related_event_id;
+        $this->charityActivityId = $charity_activity_id;
         $this->status = $status;
-        $this->confirmed_at = $confirmed_at;
-        $this->confirmed_by = $confirmed_by;
-        $this->receipt_issued = $receipt_issued;
-        $this->receipt_url = $receipt_url;
+        $this->confirmedAt = $confirmed_at;
+        $this->confirmedBy = $confirmed_by;
+        $this->receiptIssued = $receipt_issued;
+        $this->receiptUrl = $receipt_url;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->fund_name = $fund_name;
-        $this->buddhist_name = $buddhist_name;
-        $this->buddhist_phap_danh = $buddhist_phap_danh;
-        $this->event_title = $event_title;
-        $this->charity_activity_title = $charity_activity_title;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
+        $this->fundName = $fund_name;
+        $this->buddhistName = $buddhist_name;
+        $this->buddhistPhapDanh = $buddhist_phap_danh;
+        $this->eventTitle = $event_title;
+        $this->charityActivityTitle = $charity_activity_title;
     }
 
     /**
@@ -151,29 +147,26 @@ class Donation
      * @throws BusinessException
      */
     private static function validateBusinessLogic(
-        ?int &$fund_id,
-        ?string &$donor_name,
-        ?bool $is_anonymous,
+        ?int &$fundId,
+        ?string &$donorName,
+        ?bool $isAnonymous,
         ?float $amount,
-        ?string &$payment_method,
+        ?string &$paymentMethod,
         ?string &$status
     ): void {
-        // Fallback to default fund (1) if not explicitly provided
-        if (empty($fund_id) || $fund_id <= 0) {
-            $fund_id = 1;
+        if (empty($fundId) || $fundId <= 0) {
+            $fundId = 1;
         }
 
-        // Donor name is strictly required
-        if (empty($donor_name) || mb_strlen(trim((string) $donor_name)) < 2) {
+        if (empty($donorName) || mb_strlen(trim((string) $donorName)) < 2) {
             throw new BusinessException('Họ tên người cúng dường không được để trống và phải từ 2 ký tự trở lên');
         }
 
-        // Default to cash if payment method is omitted
-        if (empty($payment_method)) {
-            $payment_method = 'cash';
+        if (empty($paymentMethod)) {
+            $paymentMethod = 'cash';
         }
 
-        $isNonMonetary = DonationPaymentMethod::tryFrom($payment_method)?->isNonMonetary() ?? false;
+        $isNonMonetary = DonationPaymentMethod::tryFrom($paymentMethod)?->isNonMonetary() ?? false;
 
         if ($isNonMonetary) {
             if ($amount === null || $amount < 0) {
@@ -183,7 +176,6 @@ class Donation
             throw new BusinessException('Số tiền cúng dường tối thiểu là 1.000 VNĐ');
         }
 
-        // Default to pending if status is omitted
         if (empty($status)) {
             $status = DonationStatus::PENDING->value;
         }
@@ -222,13 +214,13 @@ class Donation
 
         return new self(
             id: 0,
-            fund_id: $fund_id,
+            fund_id: (int) $fund_id,
             buddhist_id: $buddhist_id,
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
             donor_phone: $donor_phone,
             donor_email: $donor_email,
             is_anonymous: $is_anonymous ?? false,
-            amount: $amount,
+            amount: (float) $amount,
             currency: $currency ?? 'VND',
             payment_method: $payment_method ?: 'cash',
             payment_reference: $payment_reference,
@@ -279,13 +271,13 @@ class Donation
 
         return new self(
             id: $id,
-            fund_id: $fund_id,
+            fund_id: (int) $fund_id,
             buddhist_id: $buddhist_id,
             donor_name: $donor_name ?: 'Phật tử ẩn danh',
             donor_phone: $donor_phone,
             donor_email: $donor_email,
             is_anonymous: $is_anonymous ?? false,
-            amount: $amount,
+            amount: (float) $amount,
             currency: $currency ?? 'VND',
             payment_method: $payment_method ?: 'cash',
             payment_reference: $payment_reference,
@@ -306,39 +298,77 @@ class Donation
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            fund_id: (int) ($attributes['fund_id'] ?? 1),
+            buddhist_id: self::parseNullableInt($attributes['buddhist_id'] ?? null),
+            donor_name: (string) ($attributes['donor_name'] ?? 'Phật tử ẩn danh'),
+            donor_phone: self::normalizeNullableString($attributes['donor_phone'] ?? null),
+            donor_email: self::normalizeNullableString($attributes['donor_email'] ?? null),
+            is_anonymous: (bool) ($attributes['is_anonymous'] ?? false),
+            amount: (float) ($attributes['amount'] ?? 0),
+            currency: (string) ($attributes['currency'] ?? 'VND'),
+            payment_method: (string) ($attributes['payment_method'] ?? 'cash'),
+            payment_reference: self::normalizeNullableString($attributes['payment_reference'] ?? null),
+            dedication_note: self::normalizeNullableString($attributes['dedication_note'] ?? null),
+            related_event_id: self::parseNullableInt($attributes['related_event_id'] ?? null),
+            status: (string) ($attributes['status'] ?? DonationStatus::PENDING->value),
+            confirmed_at: self::parseNullableCarbon($attributes['confirmed_at'] ?? null),
+            confirmed_by: self::parseNullableInt($attributes['confirmed_by'] ?? null),
+            receipt_issued: (bool) ($attributes['receipt_issued'] ?? false),
+            receipt_url: self::normalizeNullableString($attributes['receipt_url'] ?? null),
+            version: (int) ($attributes['version'] ?? 1),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            fund_name: self::normalizeNullableString($attributes['fund_name'] ?? null),
+            buddhist_name: self::normalizeNullableString($attributes['buddhist_name'] ?? null),
+            charity_activity_id: self::parseNullableInt($attributes['charity_activity_id'] ?? null),
+            buddhist_phap_danh: self::normalizeNullableString($attributes['buddhist_phap_danh'] ?? null),
+            event_title: self::normalizeNullableString($attributes['event_title'] ?? null),
+            charity_activity_title: self::normalizeNullableString($attributes['charity_activity_title'] ?? null),
+        );
     }
 
     public function getFundId(): int
     {
-        return $this->fund_id;
+        return $this->fundId;
     }
 
     public function getBuddhistId(): ?int
     {
-        return $this->buddhist_id;
+        return $this->buddhistId;
     }
 
     public function getDonorName(): string
     {
-        return $this->donor_name;
+        return $this->donorName;
     }
 
     public function getDonorPhone(): ?string
     {
-        return $this->donor_phone;
+        return $this->donorPhone;
     }
 
     public function getDonorEmail(): ?string
     {
-        return $this->donor_email;
+        return $this->donorEmail;
     }
 
     public function getIsAnonymous(): bool
     {
-        return $this->is_anonymous;
+        return $this->isAnonymous;
     }
 
     public function getAmount(): float
@@ -353,27 +383,27 @@ class Donation
 
     public function getPaymentMethod(): string
     {
-        return $this->payment_method;
+        return $this->paymentMethod;
     }
 
     public function getPaymentReference(): ?string
     {
-        return $this->payment_reference;
+        return $this->paymentReference;
     }
 
     public function getDedicationNote(): ?string
     {
-        return $this->dedication_note;
+        return $this->dedicationNote;
     }
 
     public function getRelatedEventId(): ?int
     {
-        return $this->related_event_id;
+        return $this->relatedEventId;
     }
 
     public function getCharityActivityId(): ?int
     {
-        return $this->charity_activity_id;
+        return $this->charityActivityId;
     }
 
     public function getStatus(): string
@@ -383,86 +413,81 @@ class Donation
 
     public function getConfirmedAt(): ?Carbon
     {
-        return $this->confirmed_at;
+        return $this->confirmedAt;
     }
 
     public function getConfirmedBy(): ?int
     {
-        return $this->confirmed_by;
+        return $this->confirmedBy;
     }
 
     public function getReceiptIssued(): bool
     {
-        return $this->receipt_issued;
+        return $this->receiptIssued;
     }
 
     public function getReceiptUrl(): ?string
     {
-        return $this->receipt_url;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return $this->receiptUrl;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
     public function getFundName(): ?string
     {
-        return $this->fund_name;
+        return $this->fundName;
     }
 
     public function getBuddhistName(): ?string
     {
-        return $this->buddhist_name;
+        return $this->buddhistName;
     }
 
     public function getBuddhistPhapDanh(): ?string
     {
-        return $this->buddhist_phap_danh;
+        return $this->buddhistPhapDanh;
     }
 
     public function getEventTitle(): ?string
     {
-        return $this->event_title;
+        return $this->eventTitle;
     }
 
     public function getCharityActivityTitle(): ?string
     {
-        return $this->charity_activity_title;
+        return $this->charityActivityTitle;
     }
 }

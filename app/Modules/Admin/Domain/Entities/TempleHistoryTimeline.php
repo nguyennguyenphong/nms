@@ -1,36 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleHistoryTimeline
+/**
+ * Domain entity representing a temple history timeline milestone.
+ */
+class TempleHistoryTimeline extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private int $history_year;
+    private int $historyYear;
 
-    private string $history_timeline_name;
+    private string $historyTimelineName;
 
     private string $description;
 
-    private bool $is_active;
+    private int $displayOrder;
 
-    private int $display_order;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -48,18 +45,20 @@ class TempleHistoryTimeline
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->history_year = $history_year;
-        $this->history_timeline_name = $history_timeline_name;
+        $this->historyYear = $history_year;
+        $this->historyTimelineName = $history_timeline_name;
         $this->description = $description;
-        $this->is_active = $is_active;
-        $this->display_order = $display_order;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isActive = $is_active;
+        $this->displayOrder = $display_order;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -73,11 +72,11 @@ class TempleHistoryTimeline
     ): self {
         return new self(
             0,
-            $history_year,
-            $history_timeline_name,
-            $description,
-            $is_active,
-            $display_order,
+            (int) ($history_year ?? 0),
+            (string) ($history_timeline_name ?? ''),
+            (string) ($description ?? ''),
+            (bool) ($is_active ?? true),
+            (int) ($display_order ?? 0),
             null,
             null,
             null,
@@ -97,11 +96,11 @@ class TempleHistoryTimeline
     ): self {
         return new self(
             $id,
-            $history_year,
-            $history_timeline_name,
-            $description,
-            $is_active,
-            $display_order,
+            (int) ($history_year ?? 0),
+            (string) ($history_timeline_name ?? ''),
+            (string) ($description ?? ''),
+            (bool) ($is_active ?? true),
+            (int) ($display_order ?? 0),
             null,
             null,
             null,
@@ -110,19 +109,38 @@ class TempleHistoryTimeline
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            history_year: (int) ($attributes['history_year'] ?? 0),
+            history_timeline_name: (string) ($attributes['history_timeline_name'] ?? ''),
+            description: (string) ($attributes['description'] ?? ''),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            display_order: (int) ($attributes['display_order'] ?? 0),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getHistoryYear(): int
     {
-        return $this->history_year;
+        return $this->historyYear;
     }
 
     public function getHistoryTimelineName(): string
     {
-        return $this->history_timeline_name;
+        return $this->historyTimelineName;
     }
 
     public function getDescription(): string
@@ -130,48 +148,43 @@ class TempleHistoryTimeline
         return $this->description;
     }
 
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
-    }
-
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

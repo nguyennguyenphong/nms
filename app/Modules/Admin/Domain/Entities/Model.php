@@ -1,34 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Model
+/**
+ * Domain entity representing a permissionable model registry entry.
+ */
+class Model extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private string $model_name;
+    private string $modelName;
 
-    private string $table_name;
+    private string $tableName;
 
-    private string $display_name;
+    private string $displayName;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -45,17 +42,19 @@ class Model
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->model_name = $model_name;
-        $this->table_name = $table_name;
-        $this->display_name = $display_name;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->modelName = $model_name;
+        $this->tableName = $table_name;
+        $this->displayName = $display_name;
+        $this->isActive = $is_active;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -68,10 +67,10 @@ class Model
     ): self {
         return new self(
             0,
-            $model_name,
-            $table_name,
-            $display_name,
-            $is_active,
+            (string) ($model_name ?? ''),
+            (string) ($table_name ?? ''),
+            (string) ($display_name ?? ''),
+            (bool) ($is_active ?? true),
             null,
             null,
             null,
@@ -90,10 +89,10 @@ class Model
     ): self {
         return new self(
             $id,
-            $model_name,
-            $table_name,
-            $display_name,
-            $is_active,
+            (string) ($model_name ?? ''),
+            (string) ($table_name ?? ''),
+            (string) ($display_name ?? ''),
+            (bool) ($is_active ?? true),
             null,
             null,
             null,
@@ -102,63 +101,78 @@ class Model
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            model_name: (string) ($attributes['model_name'] ?? ''),
+            table_name: (string) ($attributes['table_name'] ?? ''),
+            display_name: (string) ($attributes['display_name'] ?? ''),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            deleted_at: $audit->getDeletedAt(),
+            created_at: $audit->getCreatedAt(),
+            updated_at: $audit->getUpdatedAt(),
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getModelName(): string
     {
-        return $this->model_name;
+        return $this->modelName;
     }
 
     public function getTableName(): string
     {
-        return $this->table_name;
+        return $this->tableName;
     }
 
     public function getDisplayName(): string
     {
-        return $this->display_name;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->displayName;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

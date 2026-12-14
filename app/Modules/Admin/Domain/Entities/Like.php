@@ -1,22 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Like
+class Like extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $likeable_type;
+    private string $likeableType;
 
-    private int $likeable_id;
+    private int $likeableId;
 
-    private int $user_id;
+    private int $userId;
 
-    private string $reaction_type;
-
-    private ?Carbon $created_at;
+    private string $reactionType;
 
     public function __construct(
         int $id,
@@ -27,11 +29,11 @@ class Like
         ?Carbon $created_at
     ) {
         $this->id = $id;
-        $this->likeable_type = $likeable_type;
-        $this->likeable_id = $likeable_id;
-        $this->user_id = $user_id;
-        $this->reaction_type = $reaction_type;
-        $this->created_at = $created_at;
+        $this->likeableType = $likeable_type;
+        $this->likeableId = $likeable_id;
+        $this->userId = $user_id;
+        $this->reactionType = $reaction_type;
+        $this->audit = new AuditMetadata(createdAt: $created_at);
     }
 
     public static function create(
@@ -42,10 +44,10 @@ class Like
     ): self {
         return new self(
             0,
-            $likeable_type,
-            $likeable_id,
-            $user_id,
-            $reaction_type,
+            (string) $likeable_type,
+            (int) $likeable_id,
+            (int) $user_id,
+            (string) $reaction_type,
             null
         );
     }
@@ -59,41 +61,53 @@ class Like
     ): self {
         return new self(
             $id,
-            $likeable_type,
-            $likeable_id,
-            $user_id,
-            $reaction_type,
+            (string) $likeable_type,
+            (int) $likeable_id,
+            (int) $user_id,
+            (string) $reaction_type,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            likeable_type: (string) ($attributes['likeable_type'] ?? ''),
+            likeable_id: (int) ($attributes['likeable_id'] ?? 0),
+            user_id: (int) ($attributes['user_id'] ?? 0),
+            reaction_type: (string) ($attributes['reaction_type'] ?? ''),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+        );
     }
 
     public function getLikeableType(): string
     {
-        return $this->likeable_type;
+        return $this->likeableType;
     }
 
     public function getLikeableId(): int
     {
-        return $this->likeable_id;
+        return $this->likeableId;
     }
 
     public function getUserId(): int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getReactionType(): string
     {
-        return $this->reaction_type;
+        return $this->reactionType;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }

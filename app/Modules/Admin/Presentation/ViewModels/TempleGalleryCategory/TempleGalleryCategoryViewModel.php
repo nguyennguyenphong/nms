@@ -38,7 +38,7 @@ class TempleGalleryCategoryViewModel implements JsonSerializable
             id: $entity->getId(),
             parent_id: $entity->getParentId(),
             parent_name: $entity->getParentName(),
-            slug: $entity->getSlug(),
+            slug: $entity->getSlug() ?? '',
             gallery_category_name: $entity->getGalleryCategoryName(),
             description: $entity->getDescription(),
             cover_image: $entity->getCoverImage(),

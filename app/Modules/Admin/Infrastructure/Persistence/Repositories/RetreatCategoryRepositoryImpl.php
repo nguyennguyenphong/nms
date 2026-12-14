@@ -7,7 +7,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\RetreatCategoryReposito
 use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -49,8 +48,8 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             'display_order' => $entity->getDisplayOrder(),
             'is_active' => $entity->getIsActive(),
             'version' => 1,
-            'created_by' => $entity->getCreatedBy(),
-            'updated_by' => $entity->getUpdatedBy(),
+            'created_by' => $entity->getAudit()->getCreatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ];
 
         if (! empty($entity->getId())) {
@@ -114,7 +113,7 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
             'display_order' => $entity->getDisplayOrder(),
             'is_active' => $entity->getIsActive(),
             'version' => $dbVersion + 1,
-            'updated_by' => $entity->getUpdatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
         $model->save();
         $model->loadMissing(['creator', 'updater']);
@@ -315,21 +314,21 @@ class RetreatCategoryRepositoryImpl implements RetreatCategoryRepositoryInterfac
 
     private function mapToEntity(RetreatCategoryModel $m): RetreatCategoryEntity
     {
-        return new RetreatCategoryEntity(
-            id: $m->id,
-            retreat_category_name: $m->retreat_category_name,
-            display_order: $m->display_order,
-            is_active: $m->is_active,
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
-            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
-            slug: $m->slug,
-            version: (int) ($m->version ?? 1),
-            description: $m->description,
-        );
+        return RetreatCategoryEntity::reconstitute([
+            'id' => (int) $m->id,
+            'retreat_category_name' => (string) $m->retreat_category_name,
+            'display_order' => (int) $m->display_order,
+            'is_active' => (bool) $m->is_active,
+            'deleted_at' => $m->deleted_at,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
+            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+            'created_name' => $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : '-'),
+            'updated_name' => $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : '-'),
+            'slug' => $m->slug,
+            'version' => (int) ($m->version ?? 1),
+            'description' => $m->description,
+        ]);
     }
 }

@@ -1,52 +1,49 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class MemorialTablet
+/**
+ * Domain entity representing a memorial tablet.
+ */
+class MemorialTablet extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $tablet_type;
+    private string $tabletType;
 
-    private ?int $registrant_buddhist_id;
+    private ?int $registrantBuddhistId;
 
-    private string $subject_name;
+    private string $subjectName;
 
-    private ?string $dharma_name;
+    private ?string $dharmaName;
 
-    private ?Carbon $date_of_birth;
+    private ?Carbon $dateOfBirth;
 
-    private ?Carbon $date_of_death;
+    private ?Carbon $dateOfDeath;
 
     private ?string $relationship;
 
-    private ?string $location_in_hall;
+    private ?string $locationInHall;
 
-    private Carbon $start_date;
+    private Carbon $startDate;
 
-    private ?Carbon $end_date;
+    private ?Carbon $endDate;
 
-    private ?int $fee_donation_id;
+    private ?int $feeDonationId;
 
     private string $status;
 
     private ?string $note;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -72,26 +69,28 @@ class MemorialTablet
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->tablet_type = $tablet_type;
-        $this->registrant_buddhist_id = $registrant_buddhist_id;
-        $this->subject_name = $subject_name;
-        $this->dharma_name = $dharma_name;
-        $this->date_of_birth = $date_of_birth;
-        $this->date_of_death = $date_of_death;
+        $this->tabletType = $tablet_type;
+        $this->registrantBuddhistId = $registrant_buddhist_id;
+        $this->subjectName = $subject_name;
+        $this->dharmaName = $dharma_name;
+        $this->dateOfBirth = $date_of_birth;
+        $this->dateOfDeath = $date_of_death;
         $this->relationship = $relationship;
-        $this->location_in_hall = $location_in_hall;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->fee_donation_id = $fee_donation_id;
+        $this->locationInHall = $location_in_hall;
+        $this->startDate = $start_date;
+        $this->endDate = $end_date;
+        $this->feeDonationId = $fee_donation_id;
         $this->status = $status;
         $this->note = $note;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -113,18 +112,18 @@ class MemorialTablet
     ): self {
         return new self(
             0,
-            $tablet_type,
+            (string) ($tablet_type ?? ''),
             $registrant_buddhist_id,
-            $subject_name,
+            (string) ($subject_name ?? ''),
             $dharma_name,
             $date_of_birth,
             $date_of_death,
             $relationship,
             $location_in_hall,
-            $start_date,
+            $start_date ?? Carbon::now(),
             $end_date,
             $fee_donation_id,
-            $status,
+            (string) ($status ?? ''),
             $note,
             null,
             null,
@@ -153,18 +152,18 @@ class MemorialTablet
     ): self {
         return new self(
             $id,
-            $tablet_type,
+            (string) ($tablet_type ?? ''),
             $registrant_buddhist_id,
-            $subject_name,
+            (string) ($subject_name ?? ''),
             $dharma_name,
             $date_of_birth,
             $date_of_death,
             $relationship,
             $location_in_hall,
-            $start_date,
+            $start_date ?? Carbon::now(),
             $end_date,
             $fee_donation_id,
-            $status,
+            (string) ($status ?? ''),
             $note,
             null,
             null,
@@ -174,39 +173,68 @@ class MemorialTablet
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            tablet_type: (string) ($attributes['tablet_type'] ?? ''),
+            registrant_buddhist_id: self::parseNullableInt($attributes['registrant_buddhist_id'] ?? null),
+            subject_name: (string) ($attributes['subject_name'] ?? ''),
+            dharma_name: isset($attributes['dharma_name']) ? (string) $attributes['dharma_name'] : null,
+            date_of_birth: self::parseNullableCarbon($attributes['date_of_birth'] ?? null),
+            date_of_death: self::parseNullableCarbon($attributes['date_of_death'] ?? null),
+            relationship: isset($attributes['relationship']) ? (string) $attributes['relationship'] : null,
+            location_in_hall: isset($attributes['location_in_hall']) ? (string) $attributes['location_in_hall'] : null,
+            start_date: self::parseNullableCarbon($attributes['start_date'] ?? null) ?? Carbon::now(),
+            end_date: self::parseNullableCarbon($attributes['end_date'] ?? null),
+            fee_donation_id: self::parseNullableInt($attributes['fee_donation_id'] ?? null),
+            status: (string) ($attributes['status'] ?? ''),
+            note: isset($attributes['note']) ? (string) $attributes['note'] : null,
+            deleted_at: $audit->getDeletedAt(),
+            created_at: $audit->getCreatedAt(),
+            updated_at: $audit->getUpdatedAt(),
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTabletType(): string
     {
-        return $this->tablet_type;
+        return $this->tabletType;
     }
 
     public function getRegistrantBuddhistId(): ?int
     {
-        return $this->registrant_buddhist_id;
+        return $this->registrantBuddhistId;
     }
 
     public function getSubjectName(): string
     {
-        return $this->subject_name;
+        return $this->subjectName;
     }
 
     public function getDharmaName(): ?string
     {
-        return $this->dharma_name;
+        return $this->dharmaName;
     }
 
     public function getDateOfBirth(): ?Carbon
     {
-        return $this->date_of_birth;
+        return $this->dateOfBirth;
     }
 
     public function getDateOfDeath(): ?Carbon
     {
-        return $this->date_of_death;
+        return $this->dateOfDeath;
     }
 
     public function getRelationship(): ?string
@@ -216,22 +244,22 @@ class MemorialTablet
 
     public function getLocationInHall(): ?string
     {
-        return $this->location_in_hall;
+        return $this->locationInHall;
     }
 
     public function getStartDate(): Carbon
     {
-        return $this->start_date;
+        return $this->startDate;
     }
 
     public function getEndDate(): ?Carbon
     {
-        return $this->end_date;
+        return $this->endDate;
     }
 
     public function getFeeDonationId(): ?int
     {
-        return $this->fee_donation_id;
+        return $this->feeDonationId;
     }
 
     public function getStatus(): string
@@ -246,36 +274,36 @@ class MemorialTablet
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

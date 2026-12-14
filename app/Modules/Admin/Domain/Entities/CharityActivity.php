@@ -1,8 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
 /**
@@ -10,11 +15,12 @@ use Carbon\Carbon;
  *
  * Encapsulates core business rules for a charity activity.
  */
-class CharityActivity
+class CharityActivity extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private ?int $fund_id;
+    private ?int $fundId;
 
     private string $type;
 
@@ -26,13 +32,13 @@ class CharityActivity
 
     private string $content;
 
-    private ?string $start_date;
+    private ?string $startDate;
 
-    private ?string $end_date;
+    private ?string $endDate;
 
-    private ?float $target_amount;
+    private ?float $targetAmount;
 
-    private float $raised_amount;
+    private float $raisedAmount;
 
     private ?string $address;
 
@@ -42,27 +48,15 @@ class CharityActivity
 
     private ?string $banner;
 
-    private ?array $content_setting;
+    private ?array $contentSetting;
 
     private ?array $tags;
 
-    private int $version;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $fund_name;
+    private ?string $fundName;
 
     public function __construct(
         int $id,
@@ -93,28 +87,30 @@ class CharityActivity
         ?array $tags = null
     ) {
         $this->id = $id;
-        $this->fund_id = $fund_id;
+        $this->fundId = $fund_id;
         $this->title = $title;
         $this->slug = $slug;
         $this->description = $description;
         $this->content = $content;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->target_amount = $target_amount;
-        $this->raised_amount = $raised_amount;
+        $this->startDate = $start_date;
+        $this->endDate = $end_date;
+        $this->targetAmount = $target_amount;
+        $this->raisedAmount = $raised_amount;
         $this->status = $status;
         $this->thumbnail = $thumbnail;
         $this->banner = $banner;
-        $this->content_setting = $content_setting;
+        $this->contentSetting = $content_setting;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->fund_name = $fund_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
+        $this->fundName = $fund_name;
         $this->type = $type;
         $this->address = $address;
         $this->tags = $tags;
@@ -159,7 +155,7 @@ class CharityActivity
             start_date: $start_date,
             end_date: $end_date,
             target_amount: $target_amount,
-            raised_amount: 0,
+            raised_amount: 0.0,
             status: $status,
             thumbnail: $thumbnail,
             banner: $banner,
@@ -208,7 +204,7 @@ class CharityActivity
             start_date: $start_date,
             end_date: $end_date,
             target_amount: $target_amount,
-            raised_amount: 0,
+            raised_amount: 0.0,
             status: $status,
             thumbnail: $thumbnail,
             banner: $banner,
@@ -225,14 +221,46 @@ class CharityActivity
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            fund_id: self::parseNullableInt($attributes['fund_id'] ?? null),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: self::normalizeNullableString($attributes['slug'] ?? null),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            content: (string) ($attributes['content'] ?? ''),
+            start_date: self::normalizeNullableString($attributes['start_date'] ?? null),
+            end_date: self::normalizeNullableString($attributes['end_date'] ?? null),
+            target_amount: self::parseNullableFloat($attributes['target_amount'] ?? null),
+            raised_amount: (float) ($attributes['raised_amount'] ?? 0),
+            status: (string) ($attributes['status'] ?? ''),
+            thumbnail: self::normalizeNullableString($attributes['thumbnail'] ?? null),
+            banner: self::normalizeNullableString($attributes['banner'] ?? null),
+            content_setting: isset($attributes['content_setting']) && is_array($attributes['content_setting']) ? $attributes['content_setting'] : null,
+            version: (int) ($attributes['version'] ?? 1),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            fund_name: self::normalizeNullableString($attributes['fund_name'] ?? null),
+            type: (string) ($attributes['type'] ?? 'difficult_circumstances'),
+            address: self::normalizeNullableString($attributes['address'] ?? null),
+            tags: isset($attributes['tags']) && is_array($attributes['tags']) ? $attributes['tags'] : null,
+        );
     }
 
     public function getFundId(): ?int
     {
-        return $this->fund_id;
+        return $this->fundId;
     }
 
     public function getTitle(): string
@@ -257,22 +285,22 @@ class CharityActivity
 
     public function getStartDate(): ?string
     {
-        return $this->start_date;
+        return $this->startDate;
     }
 
     public function getEndDate(): ?string
     {
-        return $this->end_date;
+        return $this->endDate;
     }
 
     public function getTargetAmount(): ?float
     {
-        return $this->target_amount;
+        return $this->targetAmount;
     }
 
     public function getRaisedAmount(): float
     {
-        return $this->raised_amount;
+        return $this->raisedAmount;
     }
 
     public function getStatus(): string
@@ -290,54 +318,49 @@ class CharityActivity
         return $this->banner;
     }
 
-    public function getVersion(): int
-    {
-        return $this->version;
-    }
-
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
     public function getFundName(): ?string
     {
-        return $this->fund_name;
+        return $this->fundName;
     }
 
     public function getContentSetting(): ?array
     {
-        return $this->content_setting;
+        return $this->contentSetting;
     }
 
     public function getType(): string

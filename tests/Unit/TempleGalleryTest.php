@@ -66,27 +66,27 @@ test('update temple gallery dto parses flags and version correctly', function ()
 });
 
 test('temple gallery domain entity methods return valid properties', function () {
-    $entity = new TempleGalleryEntity(
-        id: 7,
-        gallery_category_id: 3,
-        title: 'Khóa Tu Mùa Hè',
-        slug: 'khoa-tu-mua-he',
-        description: 'Mô tả tóm tắt',
-        content: 'Nội dung',
-        thumbnail: 'thumb.jpg',
-        banner: 'banner.jpg',
-        event_date: Carbon::parse('2026-07-10'),
-        location: 'Khuôn viên chùa',
-        photographer: 'Phật tử Tâm Thiện',
-        status: 'published',
-        is_featured: 1,
-        display_order: 2,
-        view_count: 150,
-        like_count: 20,
-        share_count: 5,
-        version: 1,
-        category_name: 'Khóa Tu'
-    );
+    $entity = TempleGalleryEntity::reconstitute([
+        'id' => 7,
+        'gallery_category_id' => 3,
+        'title' => 'Khóa Tu Mùa Hè',
+        'slug' => 'khoa-tu-mua-he',
+        'description' => 'Mô tả tóm tắt',
+        'content' => 'Nội dung',
+        'thumbnail' => 'thumb.jpg',
+        'banner' => 'banner.jpg',
+        'event_date' => Carbon::parse('2026-07-10'),
+        'location' => 'Khuôn viên chùa',
+        'photographer' => 'Phật tử Tâm Thiện',
+        'status' => 'published',
+        'is_featured' => 1,
+        'display_order' => 2,
+        'view_count' => 150,
+        'like_count' => 20,
+        'share_count' => 5,
+        'version' => 1,
+        'category_name' => 'Khóa Tu',
+    ]);
 
     expect($entity->getId())->toBe(7);
     expect($entity->getTitle())->toBe('Khóa Tu Mùa Hè');

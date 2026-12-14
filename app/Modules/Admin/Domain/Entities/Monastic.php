@@ -1,67 +1,64 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Monastic
+/**
+ * Domain entity representing a monastic member.
+ */
+class Monastic extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private ?int $user_id;
+    private ?int $userId;
 
-    private string $dharma_name;
+    private string $dharmaName;
 
-    private ?string $full_name;
+    private ?string $fullName;
 
-    private ?string $han_nom_name;
+    private ?string $hanNomName;
 
-    private ?string $lineage_sect;
+    private ?string $lineageSect;
 
-    private ?string $teacher_name;
+    private ?string $teacherName;
 
     private string $gender;
 
-    private ?string $role_at_temple;
+    private ?string $roleAtTemple;
 
-    private ?string $rank_title;
+    private ?string $rankTitle;
 
     private ?string $avatar;
 
-    private int $display_order;
+    private int $displayOrder;
 
-    private bool $is_current;
+    private bool $isCurrent;
 
-    private bool $is_published;
+    private bool $isPublished;
 
-    private bool $is_deceased;
+    private bool $isDeceased;
 
-    private ?int $date_of_death;
+    private ?int $dateOfDeath;
 
-    private ?Carbon $ordination_date;
+    private ?Carbon $ordinationDate;
 
-    private ?Carbon $precept_date;
+    private ?Carbon $preceptDate;
 
-    private ?string $education_level;
+    private ?string $educationLevel;
 
     private ?string $biography;
 
-    private int $version;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -94,52 +91,46 @@ class Monastic
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->dharma_name = $dharma_name;
-        $this->full_name = $full_name;
-        $this->han_nom_name = $han_nom_name;
-        $this->lineage_sect = $lineage_sect;
-        $this->teacher_name = $teacher_name;
+        $this->userId = $user_id;
+        $this->dharmaName = $dharma_name;
+        $this->fullName = $full_name;
+        $this->hanNomName = $han_nom_name;
+        $this->lineageSect = $lineage_sect;
+        $this->teacherName = $teacher_name;
         $this->gender = $gender;
-        $this->role_at_temple = $role_at_temple;
-        $this->rank_title = $rank_title;
+        $this->roleAtTemple = $role_at_temple;
+        $this->rankTitle = $rank_title;
         $this->avatar = $avatar;
-        $this->display_order = $display_order;
-        $this->is_current = $is_current;
-        $this->is_published = $is_published;
-        $this->is_deceased = $is_deceased;
-        $this->date_of_death = $date_of_death;
-        $this->ordination_date = $ordination_date;
-        $this->precept_date = $precept_date;
-        $this->education_level = $education_level;
+        $this->displayOrder = $display_order;
+        $this->isCurrent = $is_current;
+        $this->isPublished = $is_published;
+        $this->isDeceased = $is_deceased;
+        $this->dateOfDeath = $date_of_death;
+        $this->ordinationDate = $ordination_date;
+        $this->preceptDate = $precept_date;
+        $this->educationLevel = $education_level;
         $this->biography = $biography;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
-
-    /* =======================================================
-     | BUSINESS LOGIC
-     |=======================================================*/
 
     /**
      * Validate monastic business rules.
      */
-    private static function validateBusinessLogic(string $dharma_name): void
+    private static function validateBusinessLogic(string $dharmaName): void
     {
-        if (empty(trim($dharma_name))) {
+        if (empty(trim($dharmaName))) {
             throw new BusinessException('Pháp danh tăng ni không được để trống');
         }
     }
-
-    /* =======================================================
-     | FACTORY METHODS
-     |=======================================================*/
 
     /**
      * Create a new monastic entity.
@@ -182,10 +173,10 @@ class Monastic
             $role_at_temple,
             $rank_title,
             $avatar,
-            $display_order,
-            $is_current,
-            $is_published,
-            $is_deceased,
+            (int) ($display_order ?? 0),
+            (bool) ($is_current ?? true),
+            (bool) ($is_published ?? false),
+            (bool) ($is_deceased ?? false),
             $date_of_death,
             $ordination_date,
             $precept_date,
@@ -241,10 +232,10 @@ class Monastic
             $role_at_temple,
             $rank_title,
             $avatar,
-            $display_order,
-            $is_current,
-            $is_published,
-            $is_deceased,
+            (int) ($display_order ?? 0),
+            (bool) ($is_current ?? true),
+            (bool) ($is_published ?? false),
+            (bool) ($is_deceased ?? false),
             $date_of_death,
             $ordination_date,
             $precept_date,
@@ -259,43 +250,75 @@ class Monastic
         );
     }
 
-    /* =======================================================
-     | GETTERS
-     |=======================================================*/
-
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            user_id: self::parseNullableInt($attributes['user_id'] ?? null),
+            dharma_name: (string) ($attributes['dharma_name'] ?? ''),
+            full_name: isset($attributes['full_name']) ? (string) $attributes['full_name'] : null,
+            han_nom_name: isset($attributes['han_nom_name']) ? (string) $attributes['han_nom_name'] : null,
+            lineage_sect: isset($attributes['lineage_sect']) ? (string) $attributes['lineage_sect'] : null,
+            teacher_name: isset($attributes['teacher_name']) ? (string) $attributes['teacher_name'] : null,
+            gender: (string) ($attributes['gender'] ?? ''),
+            role_at_temple: isset($attributes['role_at_temple']) ? (string) $attributes['role_at_temple'] : null,
+            rank_title: isset($attributes['rank_title']) ? (string) $attributes['rank_title'] : null,
+            avatar: isset($attributes['avatar']) ? (string) $attributes['avatar'] : null,
+            display_order: (int) ($attributes['display_order'] ?? 0),
+            is_current: (bool) ($attributes['is_current'] ?? true),
+            is_published: (bool) ($attributes['is_published'] ?? false),
+            is_deceased: (bool) ($attributes['is_deceased'] ?? false),
+            date_of_death: self::parseNullableInt($attributes['date_of_death'] ?? null),
+            ordination_date: self::parseNullableCarbon($attributes['ordination_date'] ?? null),
+            precept_date: self::parseNullableCarbon($attributes['precept_date'] ?? null),
+            education_level: isset($attributes['education_level']) ? (string) $attributes['education_level'] : null,
+            biography: isset($attributes['biography']) ? (string) $attributes['biography'] : null,
+            version: (int) ($attributes['version'] ?? 1),
+            deleted_at: $audit->getDeletedAt(),
+            created_at: $audit->getCreatedAt(),
+            updated_at: $audit->getUpdatedAt(),
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getUserId(): ?int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getDharmaName(): string
     {
-        return $this->dharma_name;
+        return $this->dharmaName;
     }
 
     public function getFullName(): ?string
     {
-        return $this->full_name;
+        return $this->fullName;
     }
 
     public function getHanNomName(): ?string
     {
-        return $this->han_nom_name;
+        return $this->hanNomName;
     }
 
     public function getLineageSect(): ?string
     {
-        return $this->lineage_sect;
+        return $this->lineageSect;
     }
 
     public function getTeacherName(): ?string
     {
-        return $this->teacher_name;
+        return $this->teacherName;
     }
 
     public function getGender(): string
@@ -305,12 +328,12 @@ class Monastic
 
     public function getRoleAtTemple(): ?string
     {
-        return $this->role_at_temple;
+        return $this->roleAtTemple;
     }
 
     public function getRankTitle(): ?string
     {
-        return $this->rank_title;
+        return $this->rankTitle;
     }
 
     public function getAvatar(): ?string
@@ -320,42 +343,42 @@ class Monastic
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getIsCurrent(): bool
     {
-        return $this->is_current;
+        return $this->isCurrent;
     }
 
     public function getIsPublished(): bool
     {
-        return $this->is_published;
+        return $this->isPublished;
     }
 
     public function getIsDeceased(): bool
     {
-        return $this->is_deceased;
+        return $this->isDeceased;
     }
 
     public function getDateOfDeath(): ?int
     {
-        return $this->date_of_death;
+        return $this->dateOfDeath;
     }
 
     public function getOrdinationDate(): ?Carbon
     {
-        return $this->ordination_date;
+        return $this->ordinationDate;
     }
 
     public function getPreceptDate(): ?Carbon
     {
-        return $this->precept_date;
+        return $this->preceptDate;
     }
 
     public function getEducationLevel(): ?string
     {
-        return $this->education_level;
+        return $this->educationLevel;
     }
 
     public function getBiography(): ?string
@@ -363,56 +386,47 @@ class Monastic
         return $this->biography;
     }
 
-    public function getVersion(): int
-    {
-        return $this->version;
-    }
-
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
-
-    /* =======================================================
-     | DOMAIN-SPECIFIC GETTERS
-     |=======================================================*/
 
     /**
      * Get the Buddhist name of the monastic.
      */
     public function getBuddhistName(): ?string
     {
-        return $this->dharma_name;
+        return $this->dharmaName;
     }
 
     /**
@@ -420,6 +434,6 @@ class Monastic
      */
     public function getName(): string
     {
-        return $this->full_name ?? $this->dharma_name;
+        return $this->fullName ?? $this->dharmaName;
     }
 }

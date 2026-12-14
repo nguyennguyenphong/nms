@@ -55,6 +55,8 @@ class TempleEventViewModel implements JsonSerializable
 
     public static function fromEntity(TempleEventEntity $entity): self
     {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             eventCategoryId: $entity->getEventCategoryId(),
@@ -79,13 +81,13 @@ class TempleEventViewModel implements JsonSerializable
             viewCount: $entity->getViewCount(),
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
-            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
-            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
             version: $entity->getVersion(),
             contentSetting: $entity->getContentSetting(),
-            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
-            createdBy: $entity->getCreatedBy(),
-            updatedBy: $entity->getUpdatedBy(),
+            deletedAt: $audit->getDeletedAt()?->toDateTimeString(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
             categoryName: $entity->getCategoryName(),

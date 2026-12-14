@@ -4,39 +4,163 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleNews
+/**
+ * Domain entity representing a temple news item.
+ */
+class TempleNews extends BaseEntity
 {
-    public function __construct(
-        private int $id,
-        private int $category_id,
+    use HasAuditMetadata;
+    use HasVersion;
+
+    private function __construct(
+        int $id,
+        private int $categoryId,
         private string $title,
         private string $slug,
         private string $summary,
         private string $content,
-        private ?string $video_url = null,
-        private ?int $author_id = null,
-        private int $priority_level = 1,
-        private int $view_count = 0,
-        private int $share_count = 0,
-        private int $comment_count = 0,
-        private int $like_count = 0,
+        private ?string $videoUrl = null,
+        private ?int $authorId = null,
+        private int $priorityLevel = 1,
+        private int $viewCount = 0,
+        private int $shareCount = 0,
+        private int $commentCount = 0,
+        private int $likeCount = 0,
         private string $status = 'draft',
-        private ?Carbon $published_at = null,
+        private ?Carbon $publishedAt = null,
         private ?string $thumbnail = null,
         private ?string $banner = null,
         /** @var array<string, mixed>|null */
-        private ?array $content_setting = null,
-        private int $version = 1,
-        private AuditMetadata $audit = new AuditMetadata,
-        private ?string $category_name = null,
-        private ?string $author_name = null,
-        private ?string $created_name = null,
-        private ?string $updated_name = null,
+        private ?array $contentSetting = null,
+        int $version = 1,
+        AuditMetadata $audit = new AuditMetadata,
+        private ?string $categoryName = null,
+        private ?string $authorName = null,
+        private ?string $createdName = null,
+        private ?string $updatedName = null,
     ) {
+        $this->id = $id;
+        $this->version = $version;
+        $this->audit = $audit;
+
+        $this->validate();
+    }
+
+    /**
+     * Create a new domain entity instance before persistence.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public static function create(
+        int $categoryId,
+        string $title,
+        string $summary,
+        string $content,
+        array $options = [],
+    ): self {
+        return new self(
+            id: 0,
+            categoryId: $categoryId,
+            title: trim($title),
+            slug: trim((string) ($options['slug'] ?? '')),
+            summary: trim($summary),
+            content: $content,
+            videoUrl: self::normalizeNullableString($options['video_url'] ?? null),
+            authorId: self::parseNullableInt($options['author_id'] ?? null),
+            priorityLevel: (int) ($options['priority_level'] ?? 1),
+            viewCount: 0,
+            shareCount: 0,
+            commentCount: 0,
+            likeCount: 0,
+            status: (string) ($options['status'] ?? 'draft'),
+            publishedAt: self::parseNullableCarbon($options['published_at'] ?? null),
+            thumbnail: self::normalizeNullableString($options['thumbnail'] ?? null),
+            banner: self::normalizeNullableString($options['banner'] ?? null),
+            contentSetting: is_array($options['content_setting'] ?? null) ? $options['content_setting'] : null,
+            version: (int) ($options['version'] ?? 1),
+            audit: AuditMetadata::fromArray($options),
+        );
+    }
+
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
+    {
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            categoryId: (int) ($attributes['category_id'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            summary: (string) ($attributes['summary'] ?? ''),
+            content: (string) ($attributes['content'] ?? ''),
+            videoUrl: self::normalizeNullableString($attributes['video_url'] ?? null),
+            authorId: self::parseNullableInt($attributes['author_id'] ?? null),
+            priorityLevel: (int) ($attributes['priority_level'] ?? 1),
+            viewCount: (int) ($attributes['view_count'] ?? 0),
+            shareCount: (int) ($attributes['share_count'] ?? 0),
+            commentCount: (int) ($attributes['comment_count'] ?? 0),
+            likeCount: (int) ($attributes['like_count'] ?? 0),
+            status: (string) ($attributes['status'] ?? 'draft'),
+            publishedAt: self::parseNullableCarbon($attributes['published_at'] ?? null),
+            thumbnail: self::normalizeNullableString($attributes['thumbnail'] ?? null),
+            banner: self::normalizeNullableString($attributes['banner'] ?? null),
+            contentSetting: is_array($attributes['content_setting'] ?? null) ? $attributes['content_setting'] : null,
+            version: (int) ($attributes['version'] ?? 1),
+            audit: AuditMetadata::fromArray($attributes),
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            authorName: isset($attributes['author_name']) ? (string) $attributes['author_name'] : null,
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
+    }
+
+    /**
+     * Apply updates to the news item while preserving identity and audit info.
+     *
+     * @param  array<string, mixed>|null  $contentSetting
+     */
+    public function applyUpdate(
+        int $categoryId,
+        string $title,
+        string $slug,
+        string $summary,
+        string $content,
+        ?string $videoUrl,
+        ?int $authorId,
+        int $priorityLevel,
+        string $status,
+        ?Carbon $publishedAt,
+        ?string $thumbnail,
+        ?string $banner,
+        ?array $contentSetting,
+        ?int $updatedBy = null,
+        ?int $version = null,
+    ): void {
+        $this->categoryId = $categoryId;
+        $this->title = trim($title);
+        $this->slug = trim($slug);
+        $this->summary = trim($summary);
+        $this->content = $content;
+        $this->videoUrl = self::normalizeNullableString($videoUrl);
+        $this->authorId = $authorId;
+        $this->priorityLevel = $priorityLevel;
+        $this->status = $status;
+        $this->publishedAt = $publishedAt;
+        $this->thumbnail = self::normalizeNullableString($thumbnail);
+        $this->banner = self::normalizeNullableString($banner);
+        $this->contentSetting = $contentSetting;
+
+        $this->refreshAudit($updatedBy);
+        $this->applyVersion($version);
         $this->validate();
     }
 
@@ -53,111 +177,13 @@ class TempleNews
         if (trim($this->content) === '') {
             throw new BusinessException('Nội dung tin tức không được để trống.');
         }
-    }
 
-    /**
-     * @param  array<string, mixed>|null  $content_setting
-     */
-    public static function create(
-        int $category_id,
-        string $title,
-        string $slug,
-        string $summary,
-        string $content,
-        ?string $video_url = null,
-        ?int $author_id = null,
-        int $priority_level = 1,
-        string $status = 'draft',
-        ?Carbon $published_at = null,
-        ?string $thumbnail = null,
-        ?string $banner = null,
-        ?array $content_setting = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        int $version = 1,
-    ): self {
-        return new self(
-            id: 0,
-            category_id: $category_id,
-            title: trim($title),
-            slug: trim($slug),
-            summary: trim($summary),
-            content: $content,
-            video_url: $video_url,
-            author_id: $author_id,
-            priority_level: $priority_level,
-            view_count: 0,
-            share_count: 0,
-            comment_count: 0,
-            like_count: 0,
-            status: $status,
-            published_at: $published_at,
-            thumbnail: $thumbnail,
-            banner: $banner,
-            content_setting: $content_setting,
-            version: $version,
-            audit: AuditMetadata::fromArray([
-                'created_by' => $created_by,
-                'updated_by' => $updated_by,
-            ]),
-        );
-    }
-
-    /**
-     * @param  array<string, mixed>|null  $content_setting
-     */
-    public static function update(
-        int $id,
-        int $category_id,
-        string $title,
-        string $slug,
-        string $summary,
-        string $content,
-        ?string $video_url = null,
-        ?int $author_id = null,
-        int $priority_level = 1,
-        string $status = 'draft',
-        ?Carbon $published_at = null,
-        ?string $thumbnail = null,
-        ?string $banner = null,
-        ?array $content_setting = null,
-        ?int $updated_by = null,
-        int $version = 1,
-    ): self {
-        return new self(
-            id: $id,
-            category_id: $category_id,
-            title: trim($title),
-            slug: trim($slug),
-            summary: trim($summary),
-            content: $content,
-            video_url: $video_url,
-            author_id: $author_id,
-            priority_level: $priority_level,
-            view_count: 0,
-            share_count: 0,
-            comment_count: 0,
-            like_count: 0,
-            status: $status,
-            published_at: $published_at,
-            thumbnail: $thumbnail,
-            banner: $banner,
-            content_setting: $content_setting,
-            version: $version,
-            audit: AuditMetadata::fromArray([
-                'updated_by' => $updated_by,
-            ]),
-        );
-    }
-
-    public function getId(): int
-    {
-        return $this->id;
+        $this->validateVersion();
     }
 
     public function getCategoryId(): int
     {
-        return $this->category_id;
+        return $this->categoryId;
     }
 
     public function getTitle(): string
@@ -182,37 +208,37 @@ class TempleNews
 
     public function getVideoUrl(): ?string
     {
-        return $this->video_url;
+        return $this->videoUrl;
     }
 
     public function getAuthorId(): ?int
     {
-        return $this->author_id;
+        return $this->authorId;
     }
 
     public function getPriorityLevel(): int
     {
-        return $this->priority_level;
+        return $this->priorityLevel;
     }
 
     public function getViewCount(): int
     {
-        return $this->view_count;
+        return $this->viewCount;
     }
 
     public function getShareCount(): int
     {
-        return $this->share_count;
+        return $this->shareCount;
     }
 
     public function getCommentCount(): int
     {
-        return $this->comment_count;
+        return $this->commentCount;
     }
 
     public function getLikeCount(): int
     {
-        return $this->like_count;
+        return $this->likeCount;
     }
 
     public function getStatus(): string
@@ -222,7 +248,7 @@ class TempleNews
 
     public function getPublishedAt(): ?Carbon
     {
-        return $this->published_at;
+        return $this->publishedAt;
     }
 
     public function getThumbnail(): ?string
@@ -240,61 +266,26 @@ class TempleNews
      */
     public function getContentSetting(): ?array
     {
-        return $this->content_setting;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
-    }
-
-    public function getAudit(): AuditMetadata
-    {
-        return $this->audit;
-    }
-
-    public function getDeletedAt(): ?Carbon
-    {
-        return $this->audit->getDeletedAt();
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->audit->getCreatedAt();
-    }
-
-    public function getUpdatedAt(): ?Carbon
-    {
-        return $this->audit->getUpdatedAt();
-    }
-
-    public function getCreatedBy(): ?int
-    {
-        return $this->audit->getCreatedBy();
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->audit->getUpdatedBy();
+        return $this->contentSetting;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 
     public function getAuthorName(): ?string
     {
-        return $this->author_name;
+        return $this->authorName;
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

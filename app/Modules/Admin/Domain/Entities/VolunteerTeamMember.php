@@ -1,34 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class VolunteerTeamMember
+/**
+ * Domain entity representing a volunteer team member.
+ */
+class VolunteerTeamMember extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private int $team_id;
+    private int $teamId;
 
-    private int $buddhist_id;
+    private int $buddhistId;
 
-    private Carbon $joined_at;
+    private Carbon $joinedAt;
 
-    private ?Carbon $left_at;
+    private ?Carbon $leftAt;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -45,17 +44,19 @@ class VolunteerTeamMember
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->team_id = $team_id;
-        $this->buddhist_id = $buddhist_id;
-        $this->joined_at = $joined_at;
-        $this->left_at = $left_at;
-        $this->is_active = $is_active;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->teamId = $team_id;
+        $this->buddhistId = $buddhist_id;
+        $this->joinedAt = $joined_at;
+        $this->leftAt = $left_at;
+        $this->isActive = $is_active;
+        $this->audit = new AuditMetadata(
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -69,11 +70,11 @@ class VolunteerTeamMember
     ): self {
         return new self(
             0,
-            $team_id,
-            $buddhist_id,
-            $joined_at,
+            (int) ($team_id ?? 0),
+            (int) ($buddhist_id ?? 0),
+            $joined_at ?? Carbon::now(),
             $left_at,
-            $is_active,
+            (bool) ($is_active ?? true),
             null,
             null,
             $created_by,
@@ -92,11 +93,11 @@ class VolunteerTeamMember
     ): self {
         return new self(
             $id,
-            $team_id,
-            $buddhist_id,
-            $joined_at,
+            (int) ($team_id ?? 0),
+            (int) ($buddhist_id ?? 0),
+            $joined_at ?? Carbon::now(),
             $left_at,
-            $is_active,
+            (bool) ($is_active ?? true),
             null,
             null,
             null,
@@ -104,63 +105,76 @@ class VolunteerTeamMember
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            team_id: (int) ($attributes['team_id'] ?? 0),
+            buddhist_id: (int) ($attributes['buddhist_id'] ?? 0),
+            joined_at: self::parseNullableCarbon($attributes['joined_at'] ?? null) ?? Carbon::now(),
+            left_at: self::parseNullableCarbon($attributes['left_at'] ?? null),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTeamId(): int
     {
-        return $this->team_id;
+        return $this->teamId;
     }
 
     public function getBuddhistId(): int
     {
-        return $this->buddhist_id;
+        return $this->buddhistId;
     }
 
     public function getJoinedAt(): Carbon
     {
-        return $this->joined_at;
+        return $this->joinedAt;
     }
 
     public function getLeftAt(): ?Carbon
     {
-        return $this->left_at;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->leftAt;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

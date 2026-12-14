@@ -1,34 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class PermissionModel
+/**
+ * Domain entity representing a permission-to-model assignment.
+ */
+class PermissionModel extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private int $model_id;
+    private int $modelId;
 
-    private int $permission_id;
+    private int $permissionId;
 
-    private ?int $record_id;
+    private ?int $recordId;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -45,17 +42,19 @@ class PermissionModel
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->model_id = $model_id;
-        $this->permission_id = $permission_id;
-        $this->record_id = $record_id;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->modelId = $model_id;
+        $this->permissionId = $permission_id;
+        $this->recordId = $record_id;
+        $this->isActive = $is_active;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -68,10 +67,10 @@ class PermissionModel
     ): self {
         return new self(
             0,
-            $model_id,
-            $permission_id,
+            (int) ($model_id ?? 0),
+            (int) ($permission_id ?? 0),
             $record_id,
-            $is_active,
+            (bool) ($is_active ?? true),
             null,
             null,
             null,
@@ -90,10 +89,10 @@ class PermissionModel
     ): self {
         return new self(
             $id,
-            $model_id,
-            $permission_id,
+            (int) ($model_id ?? 0),
+            (int) ($permission_id ?? 0),
             $record_id,
-            $is_active,
+            (bool) ($is_active ?? true),
             null,
             null,
             null,
@@ -102,63 +101,78 @@ class PermissionModel
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        $audit = AuditMetadata::fromArray($attributes);
+
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            model_id: (int) ($attributes['model_id'] ?? 0),
+            permission_id: (int) ($attributes['permission_id'] ?? 0),
+            record_id: self::parseNullableInt($attributes['record_id'] ?? null),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            deleted_at: $audit->getDeletedAt(),
+            created_at: $audit->getCreatedAt(),
+            updated_at: $audit->getUpdatedAt(),
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getModelId(): int
     {
-        return $this->model_id;
+        return $this->modelId;
     }
 
     public function getPermissionId(): int
     {
-        return $this->permission_id;
+        return $this->permissionId;
     }
 
     public function getRecordId(): ?int
     {
-        return $this->record_id;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->recordId;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

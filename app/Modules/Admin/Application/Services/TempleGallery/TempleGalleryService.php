@@ -57,22 +57,24 @@ class TempleGalleryService
             $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
 
             $entity = TempleGalleryEntity::create(
-                gallery_category_id: $dto->gallery_category_id,
-                title: $dto->title,
-                slug: $slug,
-                description: $dto->description,
-                content: $dto->content,
-                thumbnail: $dto->thumbnail,
-                banner: $dto->banner,
-                event_date: $eventDate,
-                location: $dto->location,
-                photographer: $dto->photographer,
-                status: $dto->status,
-                is_featured: $dto->is_featured,
-                display_order: $displayOrder,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                version: 1
+                galleryCategoryId: (int) $dto->gallery_category_id,
+                title: (string) $dto->title,
+                options: [
+                    'slug' => $slug,
+                    'description' => $dto->description,
+                    'content' => $dto->content,
+                    'thumbnail' => $dto->thumbnail,
+                    'banner' => $dto->banner,
+                    'event_date' => $eventDate,
+                    'location' => $dto->location,
+                    'photographer' => $dto->photographer,
+                    'status' => $dto->status,
+                    'is_featured' => $dto->is_featured,
+                    'display_order' => $displayOrder,
+                    'created_by' => $dto->created_by,
+                    'updated_by' => $dto->updated_by,
+                    'version' => 1,
+                ],
             );
 
             $savedEntity = $this->repository->create($entity);
@@ -239,29 +241,25 @@ class TempleGalleryService
 
             $eventDate = ! empty($dto->event_date) ? Carbon::parse($dto->event_date) : null;
 
-            $entity = TempleGalleryEntity::update(
-                id: $existing->getId(),
-                gallery_category_id: $dto->gallery_category_id,
-                title: $dto->title,
+            $existing->applyUpdate(
+                galleryCategoryId: (int) $dto->gallery_category_id,
+                title: (string) $dto->title,
                 slug: $slug,
                 description: $dto->description,
                 content: $dto->content,
                 thumbnail: $thumbnail,
                 banner: $banner,
-                event_date: $eventDate,
+                eventDate: $eventDate,
                 location: $dto->location,
                 photographer: $dto->photographer,
-                status: $dto->status,
-                is_featured: $dto->is_featured,
-                display_order: $dto->display_order,
-                view_count: $existing->getViewCount(),
-                like_count: $existing->getLikeCount(),
-                share_count: $existing->getShareCount(),
+                status: (string) $dto->status,
+                isFeatured: (bool) $dto->is_featured,
+                displayOrder: (int) $dto->display_order,
+                updatedBy: $dto->updated_by,
                 version: $dto->version,
-                updated_by: $dto->updated_by
             );
 
-            $this->repository->update($entity);
+            $this->repository->update($existing);
             $reloaded = $this->repository->findById($id);
 
             return new UpdateResult($reloaded, true);

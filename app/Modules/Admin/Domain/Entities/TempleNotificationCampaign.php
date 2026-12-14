@@ -1,17 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class TempleNotificationCampaign
+/**
+ * Domain entity representing a temple notification campaign.
+ */
+class TempleNotificationCampaign extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private int $notification_category_id;
+    private int $notificationCategoryId;
 
-    private int $template_id;
+    private int $templateId;
 
     private string $title;
 
@@ -21,52 +30,46 @@ class TempleNotificationCampaign
 
     private string $channel;
 
-    private string $target_type;
+    private string $targetType;
 
-    private ?array $segment_filter;
+    /**
+     * @var array<string, mixed>|null
+     */
+    private ?array $segmentFilter;
 
-    private int $recipient_count;
+    private int $recipientCount;
 
-    private int $sent_count;
+    private int $sentCount;
 
-    private int $delivered_count;
+    private int $deliveredCount;
 
-    private int $failed_count;
+    private int $failedCount;
 
-    private int $opened_count;
+    private int $openedCount;
 
-    private int $clicked_count;
+    private int $clickedCount;
 
-    private string $schedule_type;
+    private string $scheduleType;
 
-    private ?Carbon $scheduled_at;
+    private ?Carbon $scheduledAt;
 
-    private ?string $recurrence_pattern;
+    private ?string $recurrencePattern;
 
     private string $status;
 
-    private int $version;
+    private ?Carbon $sentAt;
 
-    private ?Carbon $sent_at;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
+    private ?string $categoryName;
 
-    private ?Carbon $updated_at;
+    private ?string $templateTitle;
 
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $category_name;
-
-    private ?string $template_title;
-
+    /**
+     * @param  array<string, mixed>|null  $segment_filter
+     */
     public function __construct(
         int $id,
         int $notification_category_id,
@@ -100,35 +103,37 @@ class TempleNotificationCampaign
         ?string $template_title = null
     ) {
         $this->id = $id;
-        $this->notification_category_id = $notification_category_id;
-        $this->template_id = $template_id;
+        $this->notificationCategoryId = $notification_category_id;
+        $this->templateId = $template_id;
         $this->title = $title;
         $this->slug = $slug;
         $this->description = $description;
         $this->channel = $channel;
-        $this->target_type = $target_type;
-        $this->segment_filter = $segment_filter;
-        $this->recipient_count = $recipient_count;
-        $this->sent_count = $sent_count;
-        $this->delivered_count = $delivered_count;
-        $this->failed_count = $failed_count;
-        $this->opened_count = $opened_count;
-        $this->clicked_count = $clicked_count;
-        $this->schedule_type = $schedule_type;
-        $this->scheduled_at = $scheduled_at;
-        $this->recurrence_pattern = $recurrence_pattern;
+        $this->targetType = $target_type;
+        $this->segmentFilter = $segment_filter;
+        $this->recipientCount = $recipient_count;
+        $this->sentCount = $sent_count;
+        $this->deliveredCount = $delivered_count;
+        $this->failedCount = $failed_count;
+        $this->openedCount = $opened_count;
+        $this->clickedCount = $clicked_count;
+        $this->scheduleType = $schedule_type;
+        $this->scheduledAt = $scheduled_at;
+        $this->recurrencePattern = $recurrence_pattern;
         $this->status = $status;
         $this->version = $version;
-        $this->sent_at = $sent_at;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->category_name = $category_name;
-        $this->template_title = $template_title;
+        $this->sentAt = $sent_at;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
+        $this->categoryName = $category_name;
+        $this->templateTitle = $template_title;
     }
 
     /**
@@ -138,16 +143,19 @@ class TempleNotificationCampaign
      */
     private static function validateBusinessLogic(
         string $title,
-        int $notification_category_id
+        int $notificationCategoryId
     ): void {
         if (strlen(trim($title)) < 3) {
             throw new BusinessException('Campaign title is too short (minimum 3 characters)');
         }
-        if ($notification_category_id <= 0) {
+        if ($notificationCategoryId <= 0) {
             throw new BusinessException('Invalid notification category selection');
         }
     }
 
+    /**
+     * @param  array<string, mixed>|null  $segment_filter
+     */
     public static function create(
         int $notification_category_id,
         int $template_id,
@@ -196,6 +204,9 @@ class TempleNotificationCampaign
         );
     }
 
+    /**
+     * @param  array<string, mixed>|null  $segment_filter
+     */
     public static function update(
         int $id,
         int $notification_category_id,
@@ -245,24 +256,55 @@ class TempleNotificationCampaign
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            notification_category_id: (int) ($attributes['notification_category_id'] ?? 0),
+            template_id: (int) ($attributes['template_id'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: self::normalizeNullableString($attributes['slug'] ?? null),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            channel: (string) ($attributes['channel'] ?? ''),
+            target_type: (string) ($attributes['target_type'] ?? ''),
+            segment_filter: is_array($attributes['segment_filter'] ?? null) ? $attributes['segment_filter'] : null,
+            recipient_count: (int) ($attributes['recipient_count'] ?? 0),
+            sent_count: (int) ($attributes['sent_count'] ?? 0),
+            delivered_count: (int) ($attributes['delivered_count'] ?? 0),
+            failed_count: (int) ($attributes['failed_count'] ?? 0),
+            opened_count: (int) ($attributes['opened_count'] ?? 0),
+            clicked_count: (int) ($attributes['clicked_count'] ?? 0),
+            schedule_type: (string) ($attributes['schedule_type'] ?? ''),
+            scheduled_at: self::parseNullableCarbon($attributes['scheduled_at'] ?? null),
+            recurrence_pattern: self::normalizeNullableString($attributes['recurrence_pattern'] ?? null),
+            status: (string) ($attributes['status'] ?? ''),
+            version: (int) ($attributes['version'] ?? 1),
+            sent_at: self::parseNullableCarbon($attributes['sent_at'] ?? null),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            category_name: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            template_title: isset($attributes['template_title']) ? (string) $attributes['template_title'] : null,
+        );
     }
 
     public function getNotificationCategoryId(): int
     {
-        return $this->notification_category_id;
+        return $this->notificationCategoryId;
     }
 
     public function getTemplateId(): int
     {
-        return $this->template_id;
+        return $this->templateId;
     }
 
     public function getTitle(): string
@@ -287,62 +329,65 @@ class TempleNotificationCampaign
 
     public function getTargetType(): string
     {
-        return $this->target_type;
+        return $this->targetType;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getSegmentFilter(): ?array
     {
-        return $this->segment_filter;
+        return $this->segmentFilter;
     }
 
     public function getRecipientCount(): int
     {
-        return $this->recipient_count;
+        return $this->recipientCount;
     }
 
     public function getSentCount(): int
     {
-        return $this->sent_count;
+        return $this->sentCount;
     }
 
     public function getDeliveredCount(): int
     {
-        return $this->delivered_count;
+        return $this->deliveredCount;
     }
 
     public function getFailedCount(): int
     {
-        return $this->failed_count;
+        return $this->failedCount;
     }
 
     public function getOpenedCount(): int
     {
-        return $this->opened_count;
+        return $this->openedCount;
     }
 
     public function getClickedCount(): int
     {
-        return $this->clicked_count;
+        return $this->clickedCount;
     }
 
     public function getScheduleType(): string
     {
-        return $this->schedule_type;
+        return $this->scheduleType;
     }
 
     public function getScheduledAt(): ?string
     {
-        return $this->scheduled_at?->format('d-m-Y H:i:s');
+        return $this->scheduledAt?->format('d-m-Y H:i:s');
     }
 
     public function getScheduledAtCarbon(): ?Carbon
     {
-        return $this->scheduled_at;
+        return $this->scheduledAt;
     }
 
     public function getRecurrencePattern(): ?string
     {
-        return $this->recurrence_pattern;
+        return $this->recurrencePattern;
     }
 
     public function getStatus(): string
@@ -352,51 +397,51 @@ class TempleNotificationCampaign
 
     public function getSentAt(): ?string
     {
-        return $this->sent_at?->format('d-m-Y H:i:s');
+        return $this->sentAt?->format('d-m-Y H:i:s');
     }
 
     public function getDeletedAt(): ?string
     {
-        return $this->deleted_at?->format('d-m-Y H:i:s');
+        return $this->audit->getDeletedAt()?->format('d-m-Y H:i:s');
     }
 
     public function getCreatedAt(): ?string
     {
-        return $this->created_at?->format('d-m-Y H:i:s');
+        return $this->audit->getCreatedAt()?->format('d-m-Y H:i:s');
     }
 
     public function getUpdatedAt(): ?string
     {
-        return $this->updated_at?->format('d-m-Y H:i:s');
+        return $this->audit->getUpdatedAt()?->format('d-m-Y H:i:s');
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 
     public function getTemplateTitle(): ?string
     {
-        return $this->template_title;
+        return $this->templateTitle;
     }
 }

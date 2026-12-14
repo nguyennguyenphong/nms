@@ -1,44 +1,38 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class DonationFund
+class DonationFund extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
     private ?string $slug;
 
-    private string $fund_name;
+    private string $fundName;
 
     private ?string $description;
 
-    private ?float $goal_amount;
+    private ?float $goalAmount;
 
-    private float $raised_amount;
+    private float $raisedAmount;
 
-    private ?Carbon $start_date;
+    private ?Carbon $startDate;
 
-    private ?Carbon $end_date;
+    private ?Carbon $endDate;
 
-    private bool $is_active;
+    private int $displayOrder;
 
-    private int $display_order;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -61,21 +55,23 @@ class DonationFund
     ) {
         $this->id = $id;
         $this->slug = $slug;
-        $this->fund_name = $fund_name;
+        $this->fundName = $fund_name;
         $this->description = $description;
-        $this->goal_amount = $goal_amount;
-        $this->raised_amount = $raised_amount;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->is_active = $is_active;
-        $this->display_order = $display_order;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->goalAmount = $goal_amount;
+        $this->raisedAmount = $raised_amount;
+        $this->startDate = $start_date;
+        $this->endDate = $end_date;
+        $this->isActive = $is_active;
+        $this->displayOrder = $display_order;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -94,14 +90,14 @@ class DonationFund
         return new self(
             0,
             $slug,
-            $fund_name,
+            (string) $fund_name,
             $description,
             $goal_amount,
-            $raised_amount,
+            (float) $raised_amount,
             $start_date,
             $end_date,
-            $is_active,
-            $display_order,
+            (bool) $is_active,
+            (int) $display_order,
             null,
             null,
             null,
@@ -126,14 +122,14 @@ class DonationFund
         return new self(
             $id,
             $slug,
-            $fund_name,
+            (string) $fund_name,
             $description,
             $goal_amount,
-            $raised_amount,
+            (float) $raised_amount,
             $start_date,
             $end_date,
-            $is_active,
-            $display_order,
+            (bool) $is_active,
+            (int) $display_order,
             null,
             null,
             null,
@@ -142,9 +138,32 @@ class DonationFund
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            slug: self::normalizeNullableString($attributes['slug'] ?? null),
+            fund_name: (string) ($attributes['fund_name'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            goal_amount: self::parseNullableFloat($attributes['goal_amount'] ?? null),
+            raised_amount: (float) ($attributes['raised_amount'] ?? 0),
+            start_date: self::parseNullableCarbon($attributes['start_date'] ?? null),
+            end_date: self::parseNullableCarbon($attributes['end_date'] ?? null),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            display_order: (int) ($attributes['display_order'] ?? 0),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+        );
     }
 
     public function getSlug(): ?string
@@ -154,7 +173,7 @@ class DonationFund
 
     public function getFundName(): string
     {
-        return $this->fund_name;
+        return $this->fundName;
     }
 
     public function getDescription(): ?string
@@ -164,66 +183,61 @@ class DonationFund
 
     public function getGoalAmount(): ?float
     {
-        return $this->goal_amount;
+        return $this->goalAmount;
     }
 
     public function getRaisedAmount(): float
     {
-        return $this->raised_amount;
+        return $this->raisedAmount;
     }
 
     public function getStartDate(): ?Carbon
     {
-        return $this->start_date;
+        return $this->startDate;
     }
 
     public function getEndDate(): ?Carbon
     {
-        return $this->end_date;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->endDate;
     }
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

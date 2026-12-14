@@ -1,54 +1,48 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class EventRegistration
+class EventRegistration extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $registrable_type;
+    private string $registrableType;
 
-    private int $registrable_id;
+    private int $registrableId;
 
-    private ?int $buddhist_id;
+    private ?int $buddhistId;
 
-    private string $full_name;
+    private string $fullName;
 
     private string $phone;
 
     private ?string $email;
 
-    private int $number_of_guests;
+    private int $numberOfGuests;
 
-    private ?string $special_request;
+    private ?string $specialRequest;
 
     private string $status;
 
-    private ?int $approved_by;
+    private ?int $approvedBy;
 
-    private ?Carbon $approved_at;
+    private ?Carbon $approvedAt;
 
-    private ?Carbon $checked_in_at;
+    private ?Carbon $checkedInAt;
 
-    private bool $payment_required;
+    private bool $paymentRequired;
 
-    private ?int $donation_id;
+    private ?int $donationId;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -75,27 +69,29 @@ class EventRegistration
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->registrable_type = $registrable_type;
-        $this->registrable_id = $registrable_id;
-        $this->buddhist_id = $buddhist_id;
-        $this->full_name = $full_name;
+        $this->registrableType = $registrable_type;
+        $this->registrableId = $registrable_id;
+        $this->buddhistId = $buddhist_id;
+        $this->fullName = $full_name;
         $this->phone = $phone;
         $this->email = $email;
-        $this->number_of_guests = $number_of_guests;
-        $this->special_request = $special_request;
+        $this->numberOfGuests = $number_of_guests;
+        $this->specialRequest = $special_request;
         $this->status = $status;
-        $this->approved_by = $approved_by;
-        $this->approved_at = $approved_at;
-        $this->checked_in_at = $checked_in_at;
-        $this->payment_required = $payment_required;
-        $this->donation_id = $donation_id;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->approvedBy = $approved_by;
+        $this->approvedAt = $approved_at;
+        $this->checkedInAt = $checked_in_at;
+        $this->paymentRequired = $payment_required;
+        $this->donationId = $donation_id;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -118,19 +114,19 @@ class EventRegistration
     ): self {
         return new self(
             0,
-            $registrable_type,
-            $registrable_id,
+            (string) $registrable_type,
+            (int) $registrable_id,
             $buddhist_id,
-            $full_name,
-            $phone,
+            (string) $full_name,
+            (string) $phone,
             $email,
-            $number_of_guests,
+            (int) $number_of_guests,
             $special_request,
-            $status,
+            (string) $status,
             $approved_by,
             $approved_at,
             $checked_in_at,
-            $payment_required,
+            (bool) $payment_required,
             $donation_id,
             null,
             null,
@@ -160,19 +156,19 @@ class EventRegistration
     ): self {
         return new self(
             $id,
-            $registrable_type,
-            $registrable_id,
+            (string) $registrable_type,
+            (int) $registrable_id,
             $buddhist_id,
-            $full_name,
-            $phone,
+            (string) $full_name,
+            (string) $phone,
             $email,
-            $number_of_guests,
+            (int) $number_of_guests,
             $special_request,
-            $status,
+            (string) $status,
             $approved_by,
             $approved_at,
             $checked_in_at,
-            $payment_required,
+            (bool) $payment_required,
             $donation_id,
             null,
             null,
@@ -182,29 +178,57 @@ class EventRegistration
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            registrable_type: (string) ($attributes['registrable_type'] ?? ''),
+            registrable_id: (int) ($attributes['registrable_id'] ?? 0),
+            buddhist_id: self::parseNullableInt($attributes['buddhist_id'] ?? null),
+            full_name: (string) ($attributes['full_name'] ?? ''),
+            phone: (string) ($attributes['phone'] ?? ''),
+            email: self::normalizeNullableString($attributes['email'] ?? null),
+            number_of_guests: (int) ($attributes['number_of_guests'] ?? 1),
+            special_request: self::normalizeNullableString($attributes['special_request'] ?? null),
+            status: (string) ($attributes['status'] ?? ''),
+            approved_by: self::parseNullableInt($attributes['approved_by'] ?? null),
+            approved_at: self::parseNullableCarbon($attributes['approved_at'] ?? null),
+            checked_in_at: self::parseNullableCarbon($attributes['checked_in_at'] ?? null),
+            payment_required: (bool) ($attributes['payment_required'] ?? false),
+            donation_id: self::parseNullableInt($attributes['donation_id'] ?? null),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+        );
     }
 
     public function getRegistrableType(): string
     {
-        return $this->registrable_type;
+        return $this->registrableType;
     }
 
     public function getRegistrableId(): int
     {
-        return $this->registrable_id;
+        return $this->registrableId;
     }
 
     public function getBuddhistId(): ?int
     {
-        return $this->buddhist_id;
+        return $this->buddhistId;
     }
 
     public function getFullName(): string
     {
-        return $this->full_name;
+        return $this->fullName;
     }
 
     public function getPhone(): string
@@ -219,12 +243,12 @@ class EventRegistration
 
     public function getNumberOfGuests(): int
     {
-        return $this->number_of_guests;
+        return $this->numberOfGuests;
     }
 
     public function getSpecialRequest(): ?string
     {
-        return $this->special_request;
+        return $this->specialRequest;
     }
 
     public function getStatus(): string
@@ -234,61 +258,61 @@ class EventRegistration
 
     public function getApprovedBy(): ?int
     {
-        return $this->approved_by;
+        return $this->approvedBy;
     }
 
     public function getApprovedAt(): ?Carbon
     {
-        return $this->approved_at;
+        return $this->approvedAt;
     }
 
     public function getCheckedInAt(): ?Carbon
     {
-        return $this->checked_in_at;
+        return $this->checkedInAt;
     }
 
     public function getPaymentRequired(): bool
     {
-        return $this->payment_required;
+        return $this->paymentRequired;
     }
 
     public function getDonationId(): ?int
     {
-        return $this->donation_id;
+        return $this->donationId;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

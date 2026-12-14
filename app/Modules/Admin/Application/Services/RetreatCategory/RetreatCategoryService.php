@@ -48,14 +48,17 @@ class RetreatCategoryService
                 $displayOrder = $this->repository->getMaxDisplayOrder() + 1;
             }
 
+            $audit = $entity->getAudit();
             $entityToSave = RetreatCategoryEntity::create(
-                retreat_category_name: $entity->getRetreatCategoryName(),
-                display_order: $displayOrder,
-                is_active: $entity->getIsActive(),
-                created_by: $entity->getCreatedBy(),
-                updated_by: $entity->getUpdatedBy(),
-                slug: $entity->getSlug(),
-                description: $entity->getDescription(),
+                retreatCategoryName: $entity->getRetreatCategoryName(),
+                options: [
+                    'display_order' => $displayOrder,
+                    'is_active' => $entity->getIsActive(),
+                    'created_by' => $audit->getCreatedBy(),
+                    'updated_by' => $audit->getUpdatedBy(),
+                    'slug' => $entity->getSlug(),
+                    'description' => $entity->getDescription(),
+                ],
             );
 
             $created = $this->repository->create($entityToSave);
@@ -74,23 +77,21 @@ class RetreatCategoryService
     {
         return DB::transaction(function () use ($entity) {
             $displayOrder = $entity->getDisplayOrder();
-            if (empty($displayOrder) || $displayOrder <= 0) {
+            if ($displayOrder <= 0) {
                 $existing = $this->repository->findById($entity->getId());
                 $displayOrder = $existing->getDisplayOrder();
+                $entity->applyUpdate(
+                    retreatCategoryName: $entity->getRetreatCategoryName(),
+                    displayOrder: $displayOrder,
+                    isActive: $entity->getIsActive(),
+                    slug: $entity->getSlug(),
+                    description: $entity->getDescription(),
+                    updatedBy: $entity->getAudit()->getUpdatedBy(),
+                    version: $entity->getVersion(),
+                );
             }
 
-            $entityToSave = RetreatCategoryEntity::update(
-                id: $entity->getId(),
-                retreat_category_name: $entity->getRetreatCategoryName(),
-                display_order: $displayOrder,
-                is_active: $entity->getIsActive(),
-                updated_by: $entity->getUpdatedBy(),
-                slug: $entity->getSlug(),
-                version: $entity->getVersion(),
-                description: $entity->getDescription(),
-            );
-
-            $updated = $this->repository->update($entityToSave);
+            $updated = $this->repository->update($entity);
             Cache::forget(self::STATS_CACHE_KEY);
 
             return $updated;

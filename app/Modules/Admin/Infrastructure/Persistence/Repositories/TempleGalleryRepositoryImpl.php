@@ -54,8 +54,8 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             'is_featured' => $entity->getIsFeatured(),
             'display_order' => $entity->getDisplayOrder(),
             'version' => 1,
-            'created_by' => $entity->getCreatedBy(),
-            'updated_by' => $entity->getUpdatedBy(),
+            'created_by' => $entity->getAudit()->getCreatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ];
 
         if (! empty($entity->getId())) {
@@ -117,7 +117,7 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             'is_featured' => $entity->getIsFeatured(),
             'display_order' => $entity->getDisplayOrder(),
             'version' => $dbVersion + 1,
-            'updated_by' => $entity->getUpdatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
         $model->save();
         $model->load(['category', 'creator', 'updater', 'photos', 'videos']);
@@ -248,35 +248,35 @@ class TempleGalleryRepositoryImpl implements TempleGalleryRepositoryInterface
             ])->all()
             : [];
 
-        return new TempleGalleryEntity(
-            id: $m->id,
-            gallery_category_id: $m->gallery_category_id,
-            title: $m->title,
-            slug: $m->slug,
-            description: $m->description,
-            content: $m->content,
-            thumbnail: $m->thumbnail,
-            banner: $m->banner,
-            event_date: $m->event_date,
-            location: $m->location,
-            photographer: $m->photographer,
-            status: $m->status,
-            is_featured: $m->is_featured,
-            display_order: (int) $m->display_order,
-            view_count: (int) $m->view_count,
-            like_count: (int) $m->like_count,
-            share_count: (int) $m->share_count,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at,
-            created_at: $m->created_at,
-            updated_at: $m->updated_at,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            category_name: $m->category?->gallery_category_name,
-            created_name: $m->creator?->username ?? $m->creator?->id ?? '-',
-            updated_name: $m->updater?->username ?? $m->updater?->id ?? '-',
-            photos: $photos,
-            videos: $videos
-        );
+        return TempleGalleryEntity::reconstitute([
+            'id' => $m->id,
+            'gallery_category_id' => $m->gallery_category_id,
+            'title' => $m->title,
+            'slug' => $m->slug,
+            'description' => $m->description,
+            'content' => $m->content,
+            'thumbnail' => $m->thumbnail,
+            'banner' => $m->banner,
+            'event_date' => $m->event_date,
+            'location' => $m->location,
+            'photographer' => $m->photographer,
+            'status' => $m->status,
+            'is_featured' => $m->is_featured,
+            'display_order' => (int) $m->display_order,
+            'view_count' => (int) $m->view_count,
+            'like_count' => (int) $m->like_count,
+            'share_count' => (int) $m->share_count,
+            'version' => (int) ($m->version ?? 1),
+            'deleted_at' => $m->deleted_at,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'created_by' => $m->created_by,
+            'updated_by' => $m->updated_by,
+            'category_name' => $m->category?->gallery_category_name,
+            'created_name' => $m->creator?->username ?? ($m->creator?->id ? (string) $m->creator->id : '-'),
+            'updated_name' => $m->updater?->username ?? ($m->updater?->id ? (string) $m->updater->id : '-'),
+            'photos' => $photos,
+            'videos' => $videos,
+        ]);
     }
 }

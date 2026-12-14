@@ -29,13 +29,15 @@ class CreateRetreatCategoryUseCase
         $userId = Auth::guard('admin')->id() ?? Auth::id();
 
         $entity = RetreatCategoryEntity::create(
-            retreat_category_name: isset($data['retreat_category_name']) ? $data['retreat_category_name'] : null,
-            display_order: $displayOrder,
-            is_active: filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
-            created_by: $userId ? (int) $userId : null,
-            updated_by: $userId ? (int) $userId : null,
-            slug: $slug,
-            description: isset($data['description']) ? (string) $data['description'] : null,
+            retreatCategoryName: (string) ($data['retreat_category_name'] ?? ''),
+            options: [
+                'display_order' => $displayOrder ?? 0,
+                'is_active' => filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
+                'created_by' => $userId ? (int) $userId : null,
+                'updated_by' => $userId ? (int) $userId : null,
+                'slug' => $slug,
+                'description' => isset($data['description']) ? (string) $data['description'] : null,
+            ],
         );
 
         return $this->service->create($entity);

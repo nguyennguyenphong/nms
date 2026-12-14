@@ -1,15 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasActiveState;
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class ExportTemplate
+class ExportTemplate extends BaseEntity
 {
-    private int $id;
+    use HasActiveState;
+    use HasAuditMetadata;
 
-    private ?int $model_id;
+    private ?int $modelId;
 
     private string $name;
 
@@ -19,35 +25,23 @@ class ExportTemplate
 
     private ?string $description;
 
-    private string $html_content;
+    private string $htmlContent;
 
-    private ?string $css_content;
+    private ?string $cssContent;
 
     private array $variables;
 
     private string $orientation;
 
-    private string $paper_size;
+    private string $paperSize;
 
-    private bool $is_active;
+    private ?string $createdName;
 
-    private ?Carbon $deleted_at;
+    private ?string $updatedName;
 
-    private ?Carbon $created_at;
+    private ?string $modelName;
 
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private ?string $model_name;
-
-    private ?string $model_display_name;
+    private ?string $modelDisplayName;
 
     public function __construct(
         int $id,
@@ -73,26 +67,28 @@ class ExportTemplate
         ?string $model_display_name = null
     ) {
         $this->id = $id;
-        $this->model_id = $model_id;
+        $this->modelId = $model_id;
         $this->name = $name;
         $this->slug = $slug;
         $this->type = $type;
         $this->description = $description;
-        $this->html_content = $html_content;
-        $this->css_content = $css_content;
+        $this->htmlContent = $html_content;
+        $this->cssContent = $css_content;
         $this->variables = $variables;
         $this->orientation = $orientation;
-        $this->paper_size = $paper_size;
-        $this->is_active = $is_active;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->model_name = $model_name;
-        $this->model_display_name = $model_display_name;
+        $this->paperSize = $paper_size;
+        $this->isActive = $is_active;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
+        $this->modelName = $model_name;
+        $this->modelDisplayName = $model_display_name;
     }
 
     private static function validateBusinessLogic(string $name, ?string $slug): void
@@ -122,7 +118,7 @@ class ExportTemplate
         return new self(
             id: 0,
             name: $name,
-            slug: $slug,
+            slug: (string) $slug,
             type: $type,
             description: $description,
             html_content: $html_content,
@@ -160,7 +156,7 @@ class ExportTemplate
         return new self(
             id: $id,
             name: $name,
-            slug: $slug,
+            slug: (string) $slug,
             type: $type,
             description: $description,
             html_content: $html_content,
@@ -178,9 +174,36 @@ class ExportTemplate
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            name: (string) ($attributes['name'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            type: (string) ($attributes['type'] ?? ''),
+            description: self::normalizeNullableString($attributes['description'] ?? null),
+            html_content: (string) ($attributes['html_content'] ?? ''),
+            css_content: isset($attributes['css_content']) ? (string) $attributes['css_content'] : null,
+            variables: isset($attributes['variables']) && is_array($attributes['variables']) ? $attributes['variables'] : [],
+            orientation: (string) ($attributes['orientation'] ?? 'portrait'),
+            paper_size: (string) ($attributes['paper_size'] ?? 'A4'),
+            is_active: (bool) ($attributes['is_active'] ?? true),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            model_id: self::parseNullableInt($attributes['model_id'] ?? null),
+            model_name: self::normalizeNullableString($attributes['model_name'] ?? null),
+            model_display_name: self::normalizeNullableString($attributes['model_display_name'] ?? null),
+        );
     }
 
     public function getName(): string
@@ -205,12 +228,12 @@ class ExportTemplate
 
     public function getHtmlContent(): string
     {
-        return $this->html_content;
+        return $this->htmlContent;
     }
 
     public function getCssContent(): ?string
     {
-        return $this->css_content;
+        return $this->cssContent;
     }
 
     public function getVariables(): array
@@ -225,61 +248,56 @@ class ExportTemplate
 
     public function getPaperSize(): string
     {
-        return $this->paper_size;
-    }
-
-    public function getIsActive(): bool
-    {
-        return $this->is_active;
+        return $this->paperSize;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
     public function getModelId(): ?int
     {
-        return $this->model_id;
+        return $this->modelId;
     }
 
     public function getModelName(): ?string
     {
-        return $this->model_name;
+        return $this->modelName;
     }
 
     public function getModelDisplayName(): ?string
     {
-        return $this->model_display_name;
+        return $this->modelDisplayName;
     }
 }

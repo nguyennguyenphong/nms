@@ -1,236 +1,185 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
+use InvalidArgumentException;
 
 /**
  * Domain entity representing a temple photo gallery album.
  */
-class TempleGallery
+class TempleGallery extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
+    use HasVersion;
 
-    private int $gallery_category_id;
-
-    private ?string $category_name;
-
-    private string $title;
-
-    private string $slug;
-
-    private ?string $description;
-
-    private ?string $content;
-
-    private ?string $thumbnail;
-
-    private ?string $banner;
-
-    private ?Carbon $event_date;
-
-    private ?string $location;
-
-    private ?string $photographer;
-
-    private string $status;
-
-    private bool $is_featured;
-
-    private int $display_order;
-
-    private int $view_count;
-
-    private int $like_count;
-
-    private int $share_count;
-
-    private int $version;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
-
-    private array $photos = [];
-
-    private array $videos = [];
-
-    public function __construct(
+    /**
+     * @param  list<array<string, mixed>>  $photos
+     * @param  list<array<string, mixed>>  $videos
+     */
+    private function __construct(
         int $id,
-        int $gallery_category_id,
-        string $title,
-        string $slug,
-        ?string $description = null,
-        ?string $content = null,
-        ?string $thumbnail = null,
-        ?string $banner = null,
-        ?Carbon $event_date = null,
-        ?string $location = null,
-        ?string $photographer = null,
-        string $status = 'published',
-        bool $is_featured = false,
-        int $display_order = 1,
-        int $view_count = 0,
-        int $like_count = 0,
-        int $share_count = 0,
+        private int $galleryCategoryId,
+        private string $title,
+        private string $slug,
+        private ?string $description = null,
+        private ?string $content = null,
+        private ?string $thumbnail = null,
+        private ?string $banner = null,
+        private ?Carbon $eventDate = null,
+        private ?string $location = null,
+        private ?string $photographer = null,
+        private string $status = 'published',
+        private bool $isFeatured = false,
+        private int $displayOrder = 1,
+        private int $viewCount = 0,
+        private int $likeCount = 0,
+        private int $shareCount = 0,
         int $version = 1,
-        ?Carbon $deleted_at = null,
-        ?Carbon $created_at = null,
-        ?Carbon $updated_at = null,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        ?string $category_name = null,
-        ?string $created_name = null,
-        ?string $updated_name = null,
-        array $photos = [],
-        array $videos = []
+        AuditMetadata $audit = new AuditMetadata,
+        private ?string $categoryName = null,
+        private ?string $createdName = null,
+        private ?string $updatedName = null,
+        private array $photos = [],
+        private array $videos = [],
     ) {
         $this->id = $id;
-        $this->gallery_category_id = $gallery_category_id;
-        $this->title = $title;
-        $this->slug = $slug;
-        $this->description = $description;
-        $this->content = $content;
-        $this->thumbnail = $thumbnail;
-        $this->banner = $banner;
-        $this->event_date = $event_date;
-        $this->location = $location;
-        $this->photographer = $photographer;
-        $this->status = $status;
-        $this->is_featured = $is_featured;
-        $this->display_order = $display_order;
-        $this->view_count = $view_count;
-        $this->like_count = $like_count;
-        $this->share_count = $share_count;
         $this->version = $version;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->category_name = $category_name;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
-        $this->photos = $photos;
-        $this->videos = $videos;
+        $this->audit = $audit;
+
+        $this->validate();
     }
 
+    /**
+     * Create a new domain entity instance before persistence.
+     *
+     * @param  array<string, mixed>  $options
+     */
     public static function create(
-        int $gallery_category_id,
+        int $galleryCategoryId,
         string $title,
-        ?string $slug,
-        ?string $description = null,
-        ?string $content = null,
-        ?string $thumbnail = null,
-        ?string $banner = null,
-        ?Carbon $event_date = null,
-        ?string $location = null,
-        ?string $photographer = null,
-        string $status = 'published',
-        bool $is_featured = false,
-        int $display_order = 1,
-        ?int $created_by = null,
-        ?int $updated_by = null,
-        int $version = 1
+        array $options = [],
     ): self {
         return new self(
             id: 0,
-            gallery_category_id: $gallery_category_id,
-            title: $title,
-            slug: $slug,
-            description: $description,
-            content: $content,
-            thumbnail: $thumbnail,
-            banner: $banner,
-            event_date: $event_date,
-            location: $location,
-            photographer: $photographer,
-            status: $status,
-            is_featured: $is_featured,
-            display_order: $display_order,
-            view_count: 0,
-            like_count: 0,
-            share_count: 0,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: $created_by,
-            updated_by: $updated_by
+            galleryCategoryId: $galleryCategoryId,
+            title: trim($title),
+            slug: trim((string) ($options['slug'] ?? '')),
+            description: self::normalizeNullableString($options['description'] ?? null),
+            content: isset($options['content']) ? (string) $options['content'] : null,
+            thumbnail: self::normalizeNullableString($options['thumbnail'] ?? null),
+            banner: self::normalizeNullableString($options['banner'] ?? null),
+            eventDate: self::parseNullableCarbon($options['event_date'] ?? null),
+            location: self::normalizeNullableString($options['location'] ?? null),
+            photographer: self::normalizeNullableString($options['photographer'] ?? null),
+            status: (string) ($options['status'] ?? 'published'),
+            isFeatured: (bool) ($options['is_featured'] ?? false),
+            displayOrder: (int) ($options['display_order'] ?? 1),
+            viewCount: 0,
+            likeCount: 0,
+            shareCount: 0,
+            version: (int) ($options['version'] ?? 1),
+            audit: AuditMetadata::fromArray($options),
         );
     }
 
-    public static function update(
-        int $id,
-        int $gallery_category_id,
-        string $title,
-        ?string $slug,
-        ?string $description = null,
-        ?string $content = null,
-        ?string $thumbnail = null,
-        ?string $banner = null,
-        ?Carbon $event_date = null,
-        ?string $location = null,
-        ?string $photographer = null,
-        string $status = 'published',
-        bool $is_featured = false,
-        int $display_order = 1,
-        int $view_count = 0,
-        int $like_count = 0,
-        int $share_count = 0,
-        int $version = 1,
-        ?int $updated_by = null
-    ): self {
-        return new self(
-            id: $id,
-            gallery_category_id: $gallery_category_id,
-            title: $title,
-            slug: $slug,
-            description: $description,
-            content: $content,
-            thumbnail: $thumbnail,
-            banner: $banner,
-            event_date: $event_date,
-            location: $location,
-            photographer: $photographer,
-            status: $status,
-            is_featured: $is_featured,
-            display_order: $display_order,
-            view_count: $view_count,
-            like_count: $like_count,
-            share_count: $share_count,
-            version: $version,
-            deleted_at: null,
-            created_at: null,
-            updated_at: null,
-            created_by: null,
-            updated_by: $updated_by
-        );
-    }
-
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            galleryCategoryId: (int) ($attributes['gallery_category_id'] ?? 0),
+            title: (string) ($attributes['title'] ?? ''),
+            slug: (string) ($attributes['slug'] ?? ''),
+            description: isset($attributes['description']) ? (string) $attributes['description'] : null,
+            content: isset($attributes['content']) ? (string) $attributes['content'] : null,
+            thumbnail: self::normalizeNullableString($attributes['thumbnail'] ?? null),
+            banner: self::normalizeNullableString($attributes['banner'] ?? null),
+            eventDate: self::parseNullableCarbon($attributes['event_date'] ?? null),
+            location: self::normalizeNullableString($attributes['location'] ?? null),
+            photographer: self::normalizeNullableString($attributes['photographer'] ?? null),
+            status: (string) ($attributes['status'] ?? 'published'),
+            isFeatured: (bool) ($attributes['is_featured'] ?? false),
+            displayOrder: (int) ($attributes['display_order'] ?? 1),
+            viewCount: (int) ($attributes['view_count'] ?? 0),
+            likeCount: (int) ($attributes['like_count'] ?? 0),
+            shareCount: (int) ($attributes['share_count'] ?? 0),
+            version: (int) ($attributes['version'] ?? 1),
+            audit: AuditMetadata::fromArray($attributes),
+            categoryName: isset($attributes['category_name']) ? (string) $attributes['category_name'] : null,
+            createdName: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updatedName: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+            photos: is_array($attributes['photos'] ?? null) ? $attributes['photos'] : [],
+            videos: is_array($attributes['videos'] ?? null) ? $attributes['videos'] : [],
+        );
+    }
+
+    /**
+     * Apply updates to the gallery while preserving identity and audit info.
+     */
+    public function applyUpdate(
+        int $galleryCategoryId,
+        string $title,
+        string $slug,
+        ?string $description,
+        ?string $content,
+        ?string $thumbnail,
+        ?string $banner,
+        ?Carbon $eventDate,
+        ?string $location,
+        ?string $photographer,
+        string $status,
+        bool $isFeatured,
+        int $displayOrder,
+        ?int $updatedBy = null,
+        ?int $version = null,
+    ): void {
+        $this->galleryCategoryId = $galleryCategoryId;
+        $this->title = trim($title);
+        $this->slug = trim($slug);
+        $this->description = self::normalizeNullableString($description);
+        $this->content = $content;
+        $this->thumbnail = self::normalizeNullableString($thumbnail);
+        $this->banner = self::normalizeNullableString($banner);
+        $this->eventDate = $eventDate;
+        $this->location = self::normalizeNullableString($location);
+        $this->photographer = self::normalizeNullableString($photographer);
+        $this->status = $status;
+        $this->isFeatured = $isFeatured;
+        $this->displayOrder = $displayOrder;
+
+        $this->refreshAudit($updatedBy);
+        $this->applyVersion($version);
+        $this->validate();
+    }
+
+    private function validate(): void
+    {
+        if ($this->galleryCategoryId <= 0) {
+            throw new InvalidArgumentException('Temple gallery category must be valid.');
+        }
+
+        self::assertNotEmpty($this->title, 'Temple gallery title must not be empty.');
+        $this->validateVersion();
     }
 
     public function getGalleryCategoryId(): int
     {
-        return $this->gallery_category_id;
+        return $this->galleryCategoryId;
     }
 
     public function getCategoryName(): ?string
     {
-        return $this->category_name;
+        return $this->categoryName;
     }
 
     public function getTitle(): string
@@ -265,7 +214,7 @@ class TempleGallery
 
     public function getEventDate(): ?Carbon
     {
-        return $this->event_date;
+        return $this->eventDate;
     }
 
     public function getLocation(): ?string
@@ -285,74 +234,50 @@ class TempleGallery
 
     public function getIsFeatured(): bool
     {
-        return $this->is_featured;
+        return $this->isFeatured;
     }
 
     public function getDisplayOrder(): int
     {
-        return $this->display_order;
+        return $this->displayOrder;
     }
 
     public function getViewCount(): int
     {
-        return $this->view_count;
+        return $this->viewCount;
     }
 
     public function getLikeCount(): int
     {
-        return $this->like_count;
+        return $this->likeCount;
     }
 
     public function getShareCount(): int
     {
-        return $this->share_count;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
-    }
-
-    public function getDeletedAt(): ?Carbon
-    {
-        return $this->deleted_at;
-    }
-
-    public function getCreatedAt(): ?Carbon
-    {
-        return $this->created_at;
-    }
-
-    public function getUpdatedAt(): ?Carbon
-    {
-        return $this->updated_at;
-    }
-
-    public function getCreatedBy(): ?int
-    {
-        return $this->created_by;
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->updated_by;
+        return $this->shareCount;
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getPhotos(): array
     {
         return $this->photos;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function getVideos(): array
     {
         return $this->videos;

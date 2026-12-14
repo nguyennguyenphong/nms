@@ -1,28 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class ContentRevision
+class ContentRevision extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $revisionable_type;
+    private string $revisionableType;
 
-    private int $revisionable_id;
+    private int $revisionableId;
 
-    private int $version_number;
+    private int $versionNumber;
 
     private array $snapshot;
 
-    private ?string $change_summary;
+    private ?string $changeSummary;
 
-    private ?Carbon $created_at;
-
-    private ?int $created_by;
-
-    private ?string $created_name;
+    private ?string $createdName;
 
     public function __construct(
         int $id,
@@ -36,14 +36,16 @@ class ContentRevision
         ?string $created_name = null,
     ) {
         $this->id = $id;
-        $this->revisionable_type = $revisionable_type;
-        $this->revisionable_id = $revisionable_id;
-        $this->version_number = $version_number;
+        $this->revisionableType = $revisionable_type;
+        $this->revisionableId = $revisionable_id;
+        $this->versionNumber = $version_number;
         $this->snapshot = $snapshot;
-        $this->change_summary = $change_summary;
-        $this->created_at = $created_at;
-        $this->created_by = $created_by;
-        $this->created_name = $created_name;
+        $this->changeSummary = $change_summary;
+        $this->audit = new AuditMetadata(
+            createdAt: $created_at,
+            createdBy: $created_by,
+        );
+        $this->createdName = $created_name;
     }
 
     public static function create(
@@ -56,10 +58,10 @@ class ContentRevision
     ): self {
         return new self(
             0,
-            $revisionable_type,
-            $revisionable_id,
-            $version_number,
-            $snapshot,
+            (string) $revisionable_type,
+            (int) $revisionable_id,
+            (int) $version_number,
+            $snapshot ?? [],
             $change_summary,
             null,
             $created_by
@@ -76,34 +78,49 @@ class ContentRevision
     ): self {
         return new self(
             $id,
-            $revisionable_type,
-            $revisionable_id,
-            $version_number,
-            $snapshot,
+            (string) $revisionable_type,
+            (int) $revisionable_id,
+            (int) $version_number,
+            $snapshot ?? [],
             $change_summary,
             null,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            revisionable_type: (string) ($attributes['revisionable_type'] ?? ''),
+            revisionable_id: (int) ($attributes['revisionable_id'] ?? 0),
+            version_number: (int) ($attributes['version_number'] ?? 1),
+            snapshot: isset($attributes['snapshot']) && is_array($attributes['snapshot']) ? $attributes['snapshot'] : [],
+            change_summary: self::normalizeNullableString($attributes['change_summary'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+        );
     }
 
     public function getRevisionableType(): string
     {
-        return $this->revisionable_type;
+        return $this->revisionableType;
     }
 
     public function getRevisionableId(): int
     {
-        return $this->revisionable_id;
+        return $this->revisionableId;
     }
 
     public function getVersionNumber(): int
     {
-        return $this->version_number;
+        return $this->versionNumber;
     }
 
     public function getSnapshot(): array
@@ -113,21 +130,21 @@ class ContentRevision
 
     public function getChangeSummary(): ?string
     {
-        return $this->change_summary;
+        return $this->changeSummary;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 }

@@ -70,22 +70,24 @@ test('update temple news dto handles version and image removal flags correctly',
 
 test('domain entity getters and validation work correctly', function () {
     $entity = TempleNewsEntity::create(
-        category_id: 1,
+        categoryId: 1,
         title: 'Lễ Đặt Đá Trùng Tu Chùa',
-        slug: 'le-dat-da-trung-tu-chua',
         summary: 'Tóm tắt lễ đặt đá',
         content: '<p>Chi tiết lễ đặt đá</p>',
-        video_url: null,
-        author_id: 1,
-        priority_level: 1,
-        status: 'published',
-        published_at: null,
-        thumbnail: null,
-        banner: null,
-        content_setting: ['is_public' => true],
-        created_by: 1,
-        updated_by: 1,
-        version: 1
+        options: [
+            'slug' => 'le-dat-da-trung-tu-chua',
+            'video_url' => null,
+            'author_id' => 1,
+            'priority_level' => 1,
+            'status' => 'published',
+            'published_at' => null,
+            'thumbnail' => null,
+            'banner' => null,
+            'content_setting' => ['is_public' => true],
+            'created_by' => 1,
+            'updated_by' => 1,
+            'version' => 1,
+        ],
     );
 
     expect($entity->getId())->toBe(0);
@@ -100,26 +102,26 @@ test('domain entity getters and validation work correctly', function () {
 
 test('domain entity throws BusinessException on empty title, summary, or content', function () {
     expect(fn () => TempleNewsEntity::create(
-        category_id: 1,
+        categoryId: 1,
         title: '',
-        slug: 'test',
         summary: 'summary',
-        content: 'content'
+        content: 'content',
+        options: ['slug' => 'test'],
     ))->toThrow(BusinessException::class, 'Tiêu đề tin tức không được để trống');
 
     expect(fn () => TempleNewsEntity::create(
-        category_id: 1,
+        categoryId: 1,
         title: 'Title',
-        slug: 'test',
         summary: '',
-        content: 'content'
+        content: 'content',
+        options: ['slug' => 'test'],
     ))->toThrow(BusinessException::class, 'Tóm tắt tin tức không được để trống');
 
     expect(fn () => TempleNewsEntity::create(
-        category_id: 1,
+        categoryId: 1,
         title: 'Title',
-        slug: 'test',
         summary: 'Summary',
-        content: ''
+        content: '',
+        options: ['slug' => 'test'],
     ))->toThrow(BusinessException::class, 'Nội dung tin tức không được để trống');
 });

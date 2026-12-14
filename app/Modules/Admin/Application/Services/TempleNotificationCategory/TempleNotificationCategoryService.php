@@ -79,15 +79,17 @@ class TempleNotificationCategoryService
             $slug = generateSlug($modelInstance, $slugSource);
 
             $entity = TempleNotificationCategoryEntity::create(
-                parent_id: $dto->parent_id,
-                notification_category_name: $dto->notification_category_name,
-                slug: $slug,
-                description: $dto->description,
-                display_order: $displayOrder,
-                is_active: $dto->is_active,
-                created_by: $dto->created_by,
-                updated_by: $dto->updated_by,
-                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                notificationCategoryName: $dto->notification_category_name,
+                options: [
+                    'parent_id' => $dto->parent_id,
+                    'slug' => $slug,
+                    'description' => $dto->description,
+                    'display_order' => $displayOrder,
+                    'is_active' => $dto->is_active,
+                    'created_by' => $dto->created_by,
+                    'updated_by' => $dto->updated_by,
+                    'depth_level' => $this->calculateDepthLevel($dto->parent_id),
+                ],
             );
 
             $created = $this->repository->create($entity);
@@ -114,14 +116,14 @@ class TempleNotificationCategoryService
             }
 
             $existing->applyUpdate(
-                parent_id: $dto->parent_id,
-                notification_category_name: $dto->notification_category_name,
+                parentId: $dto->parent_id,
+                notificationCategoryName: $dto->notification_category_name,
                 description: $dto->description,
-                is_active: $dto->is_active,
-                display_order: $displayOrder,
-                depth_level: $this->calculateDepthLevel($dto->parent_id),
+                isActive: $dto->is_active,
+                displayOrder: $displayOrder,
+                depthLevel: $this->calculateDepthLevel($dto->parent_id),
                 slug: $slug,
-                updated_by: $dto->updated_by,
+                updatedBy: $dto->updated_by,
                 version: $dto->version,
             );
 
@@ -237,7 +239,7 @@ class TempleNotificationCategoryService
             return generateSlug($modelInstance, $dto->notification_category_name);
         }
 
-        return $existing->getSlug();
+        return $existing->getSlug() ?? '';
     }
 
     protected function validateParentDepth(?int $parentId): void

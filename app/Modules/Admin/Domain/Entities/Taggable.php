@@ -1,24 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Taggable
+/**
+ * Domain entity representing a polymorphic taggable relation.
+ */
+class Taggable extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $tag_id;
+    private int $tagId;
 
-    private string $taggable_type;
+    private string $taggableType;
 
-    private int $taggable_id;
-
-    private ?Carbon $deleted_at;
-
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
+    private int $taggableId;
 
     public function __construct(
         int $id,
@@ -30,12 +31,14 @@ class Taggable
         ?Carbon $updated_at
     ) {
         $this->id = $id;
-        $this->tag_id = $tag_id;
-        $this->taggable_type = $taggable_type;
-        $this->taggable_id = $taggable_id;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
+        $this->tagId = $tag_id;
+        $this->taggableType = $taggable_type;
+        $this->taggableId = $taggable_id;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+        );
     }
 
     public static function create(
@@ -45,9 +48,9 @@ class Taggable
     ): self {
         return new self(
             0,
-            $tag_id,
-            $taggable_type,
-            $taggable_id,
+            (int) ($tag_id ?? 0),
+            (string) ($taggable_type ?? ''),
+            (int) ($taggable_id ?? 0),
             null,
             null,
             null
@@ -62,47 +65,60 @@ class Taggable
     ): self {
         return new self(
             $id,
-            $tag_id,
-            $taggable_type,
-            $taggable_id,
+            (int) ($tag_id ?? 0),
+            (string) ($taggable_type ?? ''),
+            (int) ($taggable_id ?? 0),
             null,
             null,
             null
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            tag_id: (int) ($attributes['tag_id'] ?? 0),
+            taggable_type: (string) ($attributes['taggable_type'] ?? ''),
+            taggable_id: (int) ($attributes['taggable_id'] ?? 0),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+        );
     }
 
     public function getTagId(): int
     {
-        return $this->tag_id;
+        return $this->tagId;
     }
 
     public function getTaggableType(): string
     {
-        return $this->taggable_type;
+        return $this->taggableType;
     }
 
     public function getTaggableId(): int
     {
-        return $this->taggable_id;
+        return $this->taggableId;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 }

@@ -7,7 +7,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleEventRepositoryIn
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -66,8 +65,8 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             'thumbnail' => $entity->getThumbnail(),
             'banner' => $entity->getBanner(),
             'version' => 1,
-            'created_by' => $entity->getCreatedBy(),
-            'updated_by' => $entity->getUpdatedBy(),
+            'created_by' => $entity->getAudit()->getCreatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
 
         $model->loadMissing(self::RELATIONS);
@@ -146,7 +145,7 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             'thumbnail' => $entity->getThumbnail(),
             'banner' => $entity->getBanner(),
             'version' => $expectedVersion + 1,
-            'updated_by' => $entity->getUpdatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
         $model->save();
         $model->loadMissing(self::RELATIONS);
@@ -207,48 +206,48 @@ class TempleEventRepositoryImpl implements TempleEventRepositoryInterface
             $contentSetting = $m->contentSetting->toArray();
         }
 
-        return new TempleEventEntity(
-            id: $m->id,
-            event_category_id: $m->event_category_id,
-            title: $m->title,
-            slug: $m->slug,
-            description: $m->description,
-            content: $m->content,
-            event_type: $m->event_type,
-            location: $m->location,
-            map_latitude: $m->map_latitude,
-            map_longitude: $m->map_longitude,
-            start_date: $m->start_date ? Carbon::parse($m->start_date) : null,
-            end_date: $m->end_date ? Carbon::parse($m->end_date) : null,
-            requires_approval: (bool) $m->requires_approval,
-            requires_registration: (bool) $m->requires_registration,
-            max_participants: $m->max_participants,
-            current_participants: $m->current_participants,
-            status: $m->status,
-            contact_person: $m->contact_person,
-            contact_phone: $m->contact_phone,
-            contact_email: $m->contact_email,
-            view_count: $m->view_count,
-            thumbnail: $m->thumbnail,
-            banner: $m->banner,
-            content_setting: $contentSetting,
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by,
-            updated_by: $m->updated_by,
-            created_name: $m->creator?->username ?? $m->creator?->name,
-            updated_name: $m->updater?->username ?? $m->updater?->name,
-            category_name: $m->category?->event_category_name,
-            tags: $m->relationLoaded('tags')
+        return TempleEventEntity::reconstitute([
+            'id' => $m->id,
+            'event_category_id' => $m->event_category_id,
+            'title' => $m->title,
+            'slug' => $m->slug,
+            'description' => $m->description,
+            'content' => $m->content,
+            'event_type' => $m->event_type,
+            'location' => $m->location,
+            'map_latitude' => $m->map_latitude,
+            'map_longitude' => $m->map_longitude,
+            'start_date' => $m->start_date,
+            'end_date' => $m->end_date,
+            'requires_approval' => (bool) $m->requires_approval,
+            'requires_registration' => (bool) $m->requires_registration,
+            'max_participants' => $m->max_participants,
+            'current_participants' => $m->current_participants,
+            'status' => $m->status,
+            'contact_person' => $m->contact_person,
+            'contact_phone' => $m->contact_phone,
+            'contact_email' => $m->contact_email,
+            'view_count' => $m->view_count,
+            'thumbnail' => $m->thumbnail,
+            'banner' => $m->banner,
+            'content_setting' => $contentSetting,
+            'version' => (int) ($m->version ?? 1),
+            'deleted_at' => $m->deleted_at,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'created_by' => $m->created_by,
+            'updated_by' => $m->updated_by,
+            'created_name' => $m->creator?->username ?? $m->creator?->name,
+            'updated_name' => $m->updater?->username ?? $m->updater?->name,
+            'category_name' => $m->category?->event_category_name,
+            'tags' => $m->relationLoaded('tags')
                 ? $m->tags->map(static fn ($tag): array => [
                     'id' => (int) $tag->id,
                     'name' => (string) $tag->name,
                     'slug' => (string) $tag->slug,
                 ])->values()->all()
                 : [],
-        );
+        ]);
     }
 
     public function findBySortOrder(int $sortOrder): ?TempleEventEntity

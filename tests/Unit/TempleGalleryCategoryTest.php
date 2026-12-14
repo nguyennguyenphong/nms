@@ -55,19 +55,19 @@ test('update temple gallery category dto handles version, parent and slug correc
 });
 
 test('temple gallery category domain entity getters return expected state', function () {
-    $entity = new TempleGalleryCategoryEntity(
-        id: 10,
-        parent_id: 2,
-        slug: 'album-xuan',
-        gallery_category_name: 'Album Xuân',
-        description: 'Mô tả',
-        cover_image: 'cover.jpg',
-        is_active: 1,
-        display_order: 1,
-        version: 2,
-        parent_name: 'Album Năm',
-        depth_level: 2
-    );
+    $entity = TempleGalleryCategoryEntity::reconstitute([
+        'id' => 10,
+        'parent_id' => 2,
+        'slug' => 'album-xuan',
+        'gallery_category_name' => 'Album Xuân',
+        'description' => 'Mô tả',
+        'cover_image' => 'cover.jpg',
+        'is_active' => 1,
+        'display_order' => 1,
+        'version' => 2,
+        'parent_name' => 'Album Năm',
+        'depth_level' => 2,
+    ]);
 
     expect($entity->getId())->toBe(10);
     expect($entity->getDisplayOrder())->toBe(1);

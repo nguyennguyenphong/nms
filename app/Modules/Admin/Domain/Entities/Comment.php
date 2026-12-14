@@ -1,50 +1,44 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class Comment
+class Comment extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $commentable_type;
+    private string $commentableType;
 
-    private int $commentable_id;
+    private int $commentableId;
 
-    private int $user_id;
+    private int $userId;
 
-    private ?int $parent_id;
+    private ?int $parentId;
 
     private string $content;
 
-    private bool $is_approved;
+    private bool $isApproved;
 
-    private ?int $approved_by;
+    private ?int $approvedBy;
 
-    private ?Carbon $approved_at;
+    private ?Carbon $approvedAt;
 
-    private bool $is_pinned;
+    private bool $isPinned;
 
-    private bool $is_spam;
+    private bool $isSpam;
 
-    private ?string $spam_reason;
+    private ?string $spamReason;
 
-    private int $like_count;
+    private int $likeCount;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -69,25 +63,27 @@ class Comment
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->commentable_type = $commentable_type;
-        $this->commentable_id = $commentable_id;
-        $this->user_id = $user_id;
-        $this->parent_id = $parent_id;
+        $this->commentableType = $commentable_type;
+        $this->commentableId = $commentable_id;
+        $this->userId = $user_id;
+        $this->parentId = $parent_id;
         $this->content = $content;
-        $this->is_approved = $is_approved;
-        $this->approved_by = $approved_by;
-        $this->approved_at = $approved_at;
-        $this->is_pinned = $is_pinned;
-        $this->is_spam = $is_spam;
-        $this->spam_reason = $spam_reason;
-        $this->like_count = $like_count;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->isApproved = $is_approved;
+        $this->approvedBy = $approved_by;
+        $this->approvedAt = $approved_at;
+        $this->isPinned = $is_pinned;
+        $this->isSpam = $is_spam;
+        $this->spamReason = $spam_reason;
+        $this->likeCount = $like_count;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -108,18 +104,18 @@ class Comment
     ): self {
         return new self(
             0,
-            $commentable_type,
-            $commentable_id,
-            $user_id,
+            (string) $commentable_type,
+            (int) $commentable_id,
+            (int) $user_id,
             $parent_id,
-            $content,
-            $is_approved,
+            (string) $content,
+            (bool) $is_approved,
             $approved_by,
             $approved_at,
-            $is_pinned,
-            $is_spam,
+            (bool) $is_pinned,
+            (bool) $is_spam,
             $spam_reason,
-            $like_count,
+            (int) $like_count,
             null,
             null,
             null,
@@ -146,18 +142,18 @@ class Comment
     ): self {
         return new self(
             $id,
-            $commentable_type,
-            $commentable_id,
-            $user_id,
+            (string) $commentable_type,
+            (int) $commentable_id,
+            (int) $user_id,
             $parent_id,
-            $content,
-            $is_approved,
+            (string) $content,
+            (bool) $is_approved,
             $approved_by,
             $approved_at,
-            $is_pinned,
-            $is_spam,
+            (bool) $is_pinned,
+            (bool) $is_spam,
             $spam_reason,
-            $like_count,
+            (int) $like_count,
             null,
             null,
             null,
@@ -166,29 +162,55 @@ class Comment
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            commentable_type: (string) ($attributes['commentable_type'] ?? ''),
+            commentable_id: (int) ($attributes['commentable_id'] ?? 0),
+            user_id: (int) ($attributes['user_id'] ?? 0),
+            parent_id: self::parseNullableInt($attributes['parent_id'] ?? null),
+            content: (string) ($attributes['content'] ?? ''),
+            is_approved: (bool) ($attributes['is_approved'] ?? false),
+            approved_by: self::parseNullableInt($attributes['approved_by'] ?? null),
+            approved_at: self::parseNullableCarbon($attributes['approved_at'] ?? null),
+            is_pinned: (bool) ($attributes['is_pinned'] ?? false),
+            is_spam: (bool) ($attributes['is_spam'] ?? false),
+            spam_reason: self::normalizeNullableString($attributes['spam_reason'] ?? null),
+            like_count: (int) ($attributes['like_count'] ?? 0),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+        );
     }
 
     public function getCommentableType(): string
     {
-        return $this->commentable_type;
+        return $this->commentableType;
     }
 
     public function getCommentableId(): int
     {
-        return $this->commentable_id;
+        return $this->commentableId;
     }
 
     public function getUserId(): int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getParentId(): ?int
     {
-        return $this->parent_id;
+        return $this->parentId;
     }
 
     public function getContent(): string
@@ -198,71 +220,71 @@ class Comment
 
     public function getIsApproved(): bool
     {
-        return $this->is_approved;
+        return $this->isApproved;
     }
 
     public function getApprovedBy(): ?int
     {
-        return $this->approved_by;
+        return $this->approvedBy;
     }
 
     public function getApprovedAt(): ?Carbon
     {
-        return $this->approved_at;
+        return $this->approvedAt;
     }
 
     public function getIsPinned(): bool
     {
-        return $this->is_pinned;
+        return $this->isPinned;
     }
 
     public function getIsSpam(): bool
     {
-        return $this->is_spam;
+        return $this->isSpam;
     }
 
     public function getSpamReason(): ?string
     {
-        return $this->spam_reason;
+        return $this->spamReason;
     }
 
     public function getLikeCount(): int
     {
-        return $this->like_count;
+        return $this->likeCount;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

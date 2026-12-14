@@ -1,62 +1,56 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class ContentSetting
+class ContentSetting extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private string $content_type;
+    private string $contentType;
 
-    private int $content_id;
+    private int $contentId;
 
     private string $status;
 
-    private int $sort_order;
+    private int $sortOrder;
 
-    private bool $is_featured;
+    private bool $isFeatured;
 
-    private bool $is_public;
+    private bool $isPublic;
 
-    private bool $is_breaking;
+    private bool $isBreaking;
 
-    private bool $is_repeated;
+    private bool $isRepeated;
 
-    private bool $allow_comment;
+    private bool $allowComment;
 
-    private bool $allow_share;
+    private bool $allowShare;
 
-    private bool $allow_download;
+    private bool $allowDownload;
 
-    private bool $allow_print;
+    private bool $allowPrint;
 
-    private string $notification_method;
+    private string $notificationMethod;
 
-    private ?string $meta_title;
+    private ?string $metaTitle;
 
     private string $slug;
 
-    private ?string $meta_description;
+    private ?string $metaDescription;
 
-    private ?string $meta_keywords;
+    private ?string $metaKeywords;
 
-    private ?string $canonical_url;
+    private ?string $canonicalUrl;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -87,31 +81,33 @@ class ContentSetting
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->content_type = $content_type;
-        $this->content_id = $content_id;
+        $this->contentType = $content_type;
+        $this->contentId = $content_id;
         $this->status = $status;
-        $this->sort_order = $sort_order;
-        $this->is_featured = $is_featured;
-        $this->is_public = $is_public;
-        $this->is_breaking = $is_breaking;
-        $this->is_repeated = $is_repeated;
-        $this->allow_comment = $allow_comment;
-        $this->allow_share = $allow_share;
-        $this->allow_download = $allow_download;
-        $this->allow_print = $allow_print;
-        $this->notification_method = $notification_method;
-        $this->meta_title = $meta_title;
+        $this->sortOrder = $sort_order;
+        $this->isFeatured = $is_featured;
+        $this->isPublic = $is_public;
+        $this->isBreaking = $is_breaking;
+        $this->isRepeated = $is_repeated;
+        $this->allowComment = $allow_comment;
+        $this->allowShare = $allow_share;
+        $this->allowDownload = $allow_download;
+        $this->allowPrint = $allow_print;
+        $this->notificationMethod = $notification_method;
+        $this->metaTitle = $meta_title;
         $this->slug = $slug;
-        $this->meta_description = $meta_description;
-        $this->meta_keywords = $meta_keywords;
-        $this->canonical_url = $canonical_url;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->metaDescription = $meta_description;
+        $this->metaKeywords = $meta_keywords;
+        $this->canonicalUrl = $canonical_url;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -138,21 +134,21 @@ class ContentSetting
     ): self {
         return new self(
             0,
-            $content_type,
-            $content_id,
-            $status,
-            $sort_order,
-            $is_featured,
-            $is_public,
-            $is_breaking,
-            $is_repeated,
-            $allow_comment,
-            $allow_share,
-            $allow_download,
-            $allow_print,
-            $notification_method,
+            (string) $content_type,
+            (int) $content_id,
+            (string) $status,
+            (int) $sort_order,
+            (bool) $is_featured,
+            (bool) $is_public,
+            (bool) $is_breaking,
+            (bool) $is_repeated,
+            (bool) $allow_comment,
+            (bool) $allow_share,
+            (bool) $allow_download,
+            (bool) $allow_print,
+            (string) $notification_method,
             $meta_title,
-            $slug,
+            (string) $slug,
             $meta_description,
             $meta_keywords,
             $canonical_url,
@@ -188,21 +184,21 @@ class ContentSetting
     ): self {
         return new self(
             $id,
-            $content_type,
-            $content_id,
-            $status,
-            $sort_order,
-            $is_featured,
-            $is_public,
-            $is_breaking,
-            $is_repeated,
-            $allow_comment,
-            $allow_share,
-            $allow_download,
-            $allow_print,
-            $notification_method,
+            (string) $content_type,
+            (int) $content_id,
+            (string) $status,
+            (int) $sort_order,
+            (bool) $is_featured,
+            (bool) $is_public,
+            (bool) $is_breaking,
+            (bool) $is_repeated,
+            (bool) $allow_comment,
+            (bool) $allow_share,
+            (bool) $allow_download,
+            (bool) $allow_print,
+            (string) $notification_method,
             $meta_title,
-            $slug,
+            (string) $slug,
             $meta_description,
             $meta_keywords,
             $canonical_url,
@@ -214,19 +210,51 @@ class ContentSetting
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            content_type: (string) ($attributes['content_type'] ?? ''),
+            content_id: (int) ($attributes['content_id'] ?? 0),
+            status: (string) ($attributes['status'] ?? ''),
+            sort_order: (int) ($attributes['sort_order'] ?? 0),
+            is_featured: (bool) ($attributes['is_featured'] ?? false),
+            is_public: (bool) ($attributes['is_public'] ?? true),
+            is_breaking: (bool) ($attributes['is_breaking'] ?? false),
+            is_repeated: (bool) ($attributes['is_repeated'] ?? false),
+            allow_comment: (bool) ($attributes['allow_comment'] ?? true),
+            allow_share: (bool) ($attributes['allow_share'] ?? true),
+            allow_download: (bool) ($attributes['allow_download'] ?? false),
+            allow_print: (bool) ($attributes['allow_print'] ?? false),
+            notification_method: (string) ($attributes['notification_method'] ?? ''),
+            meta_title: self::normalizeNullableString($attributes['meta_title'] ?? null),
+            slug: (string) ($attributes['slug'] ?? ''),
+            meta_description: self::normalizeNullableString($attributes['meta_description'] ?? null),
+            meta_keywords: self::normalizeNullableString($attributes['meta_keywords'] ?? null),
+            canonical_url: self::normalizeNullableString($attributes['canonical_url'] ?? null),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: self::normalizeNullableString($attributes['created_name'] ?? null),
+            updated_name: self::normalizeNullableString($attributes['updated_name'] ?? null),
+        );
     }
 
     public function getContentType(): string
     {
-        return $this->content_type;
+        return $this->contentType;
     }
 
     public function getContentId(): int
     {
-        return $this->content_id;
+        return $this->contentId;
     }
 
     public function getStatus(): string
@@ -236,57 +264,57 @@ class ContentSetting
 
     public function getSortOrder(): int
     {
-        return $this->sort_order;
+        return $this->sortOrder;
     }
 
     public function getIsFeatured(): bool
     {
-        return $this->is_featured;
+        return $this->isFeatured;
     }
 
     public function getIsPublic(): bool
     {
-        return $this->is_public;
+        return $this->isPublic;
     }
 
     public function getIsBreaking(): bool
     {
-        return $this->is_breaking;
+        return $this->isBreaking;
     }
 
     public function getIsRepeated(): bool
     {
-        return $this->is_repeated;
+        return $this->isRepeated;
     }
 
     public function getAllowComment(): bool
     {
-        return $this->allow_comment;
+        return $this->allowComment;
     }
 
     public function getAllowShare(): bool
     {
-        return $this->allow_share;
+        return $this->allowShare;
     }
 
     public function getAllowDownload(): bool
     {
-        return $this->allow_download;
+        return $this->allowDownload;
     }
 
     public function getAllowPrint(): bool
     {
-        return $this->allow_print;
+        return $this->allowPrint;
     }
 
     public function getNotificationMethod(): string
     {
-        return $this->notification_method;
+        return $this->notificationMethod;
     }
 
     public function getMetaTitle(): ?string
     {
-        return $this->meta_title;
+        return $this->metaTitle;
     }
 
     public function getSlug(): string
@@ -296,51 +324,51 @@ class ContentSetting
 
     public function getMetaDescription(): ?string
     {
-        return $this->meta_description;
+        return $this->metaDescription;
     }
 
     public function getMetaKeyWords(): ?string
     {
-        return $this->meta_keywords;
+        return $this->metaKeywords;
     }
 
     public function getCanonicalUrl(): ?string
     {
-        return $this->canonical_url;
+        return $this->canonicalUrl;
     }
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

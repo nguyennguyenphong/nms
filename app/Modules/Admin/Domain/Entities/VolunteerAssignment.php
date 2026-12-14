@@ -1,40 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
-class VolunteerAssignment
+/**
+ * Domain entity representing a volunteer shift assignment.
+ */
+class VolunteerAssignment extends BaseEntity
 {
-    private int $id;
+    use HasAuditMetadata;
 
-    private int $team_id;
+    private int $teamId;
 
-    private ?int $event_id;
+    private ?int $eventId;
 
-    private int $buddhist_id;
+    private int $buddhistId;
 
-    private string $task_description;
+    private string $taskDescription;
 
-    private Carbon $shift_start;
+    private Carbon $shiftStart;
 
-    private Carbon $shift_end;
+    private Carbon $shiftEnd;
 
     private string $status;
 
-    private ?Carbon $deleted_at;
+    private ?string $createdName;
 
-    private ?Carbon $created_at;
-
-    private ?Carbon $updated_at;
-
-    private ?int $created_by;
-
-    private ?int $updated_by;
-
-    private ?string $created_name;
-
-    private ?string $updated_name;
+    private ?string $updatedName;
 
     public function __construct(
         int $id,
@@ -54,20 +51,22 @@ class VolunteerAssignment
         ?string $updated_name = null,
     ) {
         $this->id = $id;
-        $this->team_id = $team_id;
-        $this->event_id = $event_id;
-        $this->buddhist_id = $buddhist_id;
-        $this->task_description = $task_description;
-        $this->shift_start = $shift_start;
-        $this->shift_end = $shift_end;
+        $this->teamId = $team_id;
+        $this->eventId = $event_id;
+        $this->buddhistId = $buddhist_id;
+        $this->taskDescription = $task_description;
+        $this->shiftStart = $shift_start;
+        $this->shiftEnd = $shift_end;
         $this->status = $status;
-        $this->deleted_at = $deleted_at;
-        $this->created_at = $created_at;
-        $this->updated_at = $updated_at;
-        $this->created_by = $created_by;
-        $this->updated_by = $updated_by;
-        $this->created_name = $created_name;
-        $this->updated_name = $updated_name;
+        $this->audit = new AuditMetadata(
+            deletedAt: $deleted_at,
+            createdAt: $created_at,
+            updatedAt: $updated_at,
+            createdBy: $created_by,
+            updatedBy: $updated_by,
+        );
+        $this->createdName = $created_name;
+        $this->updatedName = $updated_name;
     }
 
     public static function create(
@@ -83,13 +82,13 @@ class VolunteerAssignment
     ): self {
         return new self(
             0,
-            $team_id,
+            (int) ($team_id ?? 0),
             $event_id,
-            $buddhist_id,
-            $task_description,
-            $shift_start,
-            $shift_end,
-            $status,
+            (int) ($buddhist_id ?? 0),
+            (string) ($task_description ?? ''),
+            $shift_start ?? Carbon::now(),
+            $shift_end ?? Carbon::now(),
+            (string) ($status ?? ''),
             null,
             null,
             null,
@@ -111,13 +110,13 @@ class VolunteerAssignment
     ): self {
         return new self(
             $id,
-            $team_id,
+            (int) ($team_id ?? 0),
             $event_id,
-            $buddhist_id,
-            $task_description,
-            $shift_start,
-            $shift_end,
-            $status,
+            (int) ($buddhist_id ?? 0),
+            (string) ($task_description ?? ''),
+            $shift_start ?? Carbon::now(),
+            $shift_end ?? Carbon::now(),
+            (string) ($status ?? ''),
             null,
             null,
             null,
@@ -126,39 +125,60 @@ class VolunteerAssignment
         );
     }
 
-    public function getId(): int
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
     {
-        return $this->id;
+        return new self(
+            id: (int) ($attributes['id'] ?? 0),
+            team_id: (int) ($attributes['team_id'] ?? 0),
+            event_id: self::parseNullableInt($attributes['event_id'] ?? null),
+            buddhist_id: (int) ($attributes['buddhist_id'] ?? 0),
+            task_description: (string) ($attributes['task_description'] ?? ''),
+            shift_start: self::parseNullableCarbon($attributes['shift_start'] ?? null) ?? Carbon::now(),
+            shift_end: self::parseNullableCarbon($attributes['shift_end'] ?? null) ?? Carbon::now(),
+            status: (string) ($attributes['status'] ?? ''),
+            deleted_at: self::parseNullableCarbon($attributes['deleted_at'] ?? null),
+            created_at: self::parseNullableCarbon($attributes['created_at'] ?? null),
+            updated_at: self::parseNullableCarbon($attributes['updated_at'] ?? null),
+            created_by: self::parseNullableInt($attributes['created_by'] ?? null),
+            updated_by: self::parseNullableInt($attributes['updated_by'] ?? null),
+            created_name: isset($attributes['created_name']) ? (string) $attributes['created_name'] : null,
+            updated_name: isset($attributes['updated_name']) ? (string) $attributes['updated_name'] : null,
+        );
     }
 
     public function getTeamId(): int
     {
-        return $this->team_id;
+        return $this->teamId;
     }
 
     public function getEventId(): ?int
     {
-        return $this->event_id;
+        return $this->eventId;
     }
 
     public function getBuddhistId(): int
     {
-        return $this->buddhist_id;
+        return $this->buddhistId;
     }
 
     public function getTaskDescription(): string
     {
-        return $this->task_description;
+        return $this->taskDescription;
     }
 
     public function getShiftStart(): Carbon
     {
-        return $this->shift_start;
+        return $this->shiftStart;
     }
 
     public function getShiftEnd(): Carbon
     {
-        return $this->shift_end;
+        return $this->shiftEnd;
     }
 
     public function getStatus(): string
@@ -168,36 +188,36 @@ class VolunteerAssignment
 
     public function getDeletedAt(): ?Carbon
     {
-        return $this->deleted_at;
+        return $this->audit->getDeletedAt();
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 
     public function getUpdatedAt(): ?Carbon
     {
-        return $this->updated_at;
+        return $this->audit->getUpdatedAt();
     }
 
     public function getCreatedBy(): ?int
     {
-        return $this->created_by;
+        return $this->audit->getCreatedBy();
     }
 
     public function getUpdatedBy(): ?int
     {
-        return $this->updated_by;
+        return $this->audit->getUpdatedBy();
     }
 
     public function getCreatedName(): ?string
     {
-        return $this->created_name;
+        return $this->createdName;
     }
 
     public function getUpdatedName(): ?string
     {
-        return $this->updated_name;
+        return $this->updatedName;
     }
 }

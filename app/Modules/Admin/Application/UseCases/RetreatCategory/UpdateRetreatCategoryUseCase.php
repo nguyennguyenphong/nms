@@ -4,7 +4,6 @@ namespace App\Modules\Admin\Application\UseCases\RetreatCategory;
 
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\Services\RetreatCategory\RetreatCategoryService;
-use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Support\Facades\Auth;
@@ -50,18 +49,17 @@ class UpdateRetreatCategoryUseCase
 
         $userId = Auth::guard('admin')->id() ?? Auth::id();
 
-        $entity = RetreatCategoryEntity::update(
-            id: $existing->getId(),
-            retreat_category_name: $newName,
-            display_order: $newOrder,
-            is_active: $newActive,
-            updated_by: $userId ? (int) $userId : null,
+        $existing->applyUpdate(
+            retreatCategoryName: $newName,
+            displayOrder: $newOrder,
+            isActive: $newActive,
             slug: $newSlug,
-            version: $expectedVersion,
             description: $newDescription,
+            updatedBy: $userId ? (int) $userId : null,
+            version: $expectedVersion,
         );
 
-        $updated = $this->service->update($entity);
+        $updated = $this->service->update($existing);
 
         return new UpdateResult($updated, true);
     }

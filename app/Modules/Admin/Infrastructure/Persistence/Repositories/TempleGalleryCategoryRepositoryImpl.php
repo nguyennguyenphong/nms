@@ -10,7 +10,6 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryCategoryRe
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
 use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -65,8 +64,8 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             'is_active' => $entity->getIsActive(),
             'display_order' => $entity->getDisplayOrder(),
             'version' => 1,
-            'created_by' => $entity->getCreatedBy(),
-            'updated_by' => $entity->getUpdatedBy(),
+            'created_by' => $entity->getAudit()->getCreatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ];
 
         if ($entity->getId() > 0) {
@@ -122,7 +121,7 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
             'is_active' => $entity->getIsActive(),
             'display_order' => $entity->getDisplayOrder(),
             'version' => $dbVersion + 1,
-            'updated_by' => $entity->getUpdatedBy(),
+            'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
         $model->save();
         $model->loadMissing(['parent', 'creator', 'updater']);
@@ -278,25 +277,25 @@ class TempleGalleryCategoryRepositoryImpl implements TempleGalleryCategoryReposi
 
     protected function mapToEntity(TempleGalleryCategoryModel $m): TempleGalleryCategoryEntity
     {
-        return new TempleGalleryCategoryEntity(
-            id: (int) $m->id,
-            parent_id: $m->parent_id !== null ? (int) $m->parent_id : null,
-            slug: (string) $m->slug,
-            gallery_category_name: (string) $m->gallery_category_name,
-            description: $m->description,
-            cover_image: $m->cover_image,
-            is_active: (bool) $m->is_active,
-            display_order: (int) $m->display_order,
-            depth_level: $m->getDepthLevel(),
-            version: (int) ($m->version ?? 1),
-            deleted_at: $m->deleted_at ? Carbon::parse($m->deleted_at) : null,
-            created_at: $m->created_at ? Carbon::parse($m->created_at) : null,
-            updated_at: $m->updated_at ? Carbon::parse($m->updated_at) : null,
-            created_by: $m->created_by !== null ? (int) $m->created_by : null,
-            updated_by: $m->updated_by !== null ? (int) $m->updated_by : null,
-            parent_name: $m->parent?->gallery_category_name,
-            created_name: $m->creator?->username,
-            updated_name: $m->updater?->username,
-        );
+        return TempleGalleryCategoryEntity::reconstitute([
+            'id' => (int) $m->id,
+            'parent_id' => $m->parent_id !== null ? (int) $m->parent_id : null,
+            'slug' => (string) $m->slug,
+            'gallery_category_name' => (string) $m->gallery_category_name,
+            'description' => $m->description,
+            'cover_image' => $m->cover_image,
+            'is_active' => (bool) $m->is_active,
+            'display_order' => (int) $m->display_order,
+            'depth_level' => $m->getDepthLevel(),
+            'version' => (int) ($m->version ?? 1),
+            'deleted_at' => $m->deleted_at,
+            'created_at' => $m->created_at,
+            'updated_at' => $m->updated_at,
+            'created_by' => $m->created_by !== null ? (int) $m->created_by : null,
+            'updated_by' => $m->updated_by !== null ? (int) $m->updated_by : null,
+            'parent_name' => $m->parent?->gallery_category_name,
+            'created_name' => $m->creator?->username,
+            'updated_name' => $m->updater?->username,
+        ]);
     }
 }

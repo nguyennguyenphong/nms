@@ -28,6 +28,8 @@ class RetreatCategoryViewModel implements JsonSerializable
 
     public static function fromEntity($entity): self
     {
+        $audit = $entity->getAudit();
+
         return new self(
             id: $entity->getId(),
             slug: method_exists($entity, 'getSlug') ? $entity->getSlug() : null,
@@ -35,11 +37,11 @@ class RetreatCategoryViewModel implements JsonSerializable
             display_order: $entity->getDisplayOrder(),
             is_active: $entity->getIsActive(),
             version: method_exists($entity, 'getVersion') ? $entity->getVersion() : 1,
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
+            deleted_at: $audit->getDeletedAt()?->toDateTimeString(),
+            created_at: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updated_at: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
+            created_by: $audit->getCreatedBy(),
+            updated_by: $audit->getUpdatedBy(),
             created_name: $entity->getCreatedName(),
             updated_name: $entity->getUpdatedName(),
             description: method_exists($entity, 'getDescription') ? $entity->getDescription() : null,

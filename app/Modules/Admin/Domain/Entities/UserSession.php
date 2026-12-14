@@ -1,30 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Domain\Entities;
 
+use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
+use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
+use Throwable;
 
+/**
+ * Domain entity representing an authenticated user session.
+ *
+ * Uses a string session identifier, so it does not extend BaseEntity (which enforces int $id).
+ */
 class UserSession
 {
+    use HasAuditMetadata;
+
     private string $id;
 
-    private ?int $user_id;
+    private ?int $userId;
 
-    private ?string $ip_address;
+    private ?string $ipAddress;
 
-    private ?string $user_agent;
+    private ?string $userAgent;
 
     private string $payload;
 
-    private int $last_activity;
+    private int $lastActivity;
 
     private string $device;
 
-    private ?Carbon $expires_at;
+    private ?Carbon $expiresAt;
 
-    private ?Carbon $revoked_at;
-
-    private ?Carbon $created_at;
+    private ?Carbon $revokedAt;
 
     public function __construct(
         string $id,
@@ -39,15 +49,17 @@ class UserSession
         ?Carbon $created_at
     ) {
         $this->id = $id;
-        $this->user_id = $user_id;
-        $this->ip_address = $ip_address;
-        $this->user_agent = $user_agent;
+        $this->userId = $user_id;
+        $this->ipAddress = $ip_address;
+        $this->userAgent = $user_agent;
         $this->payload = $payload;
-        $this->last_activity = $last_activity;
+        $this->lastActivity = $last_activity;
         $this->device = $device;
-        $this->expires_at = $expires_at;
-        $this->revoked_at = $revoked_at;
-        $this->created_at = $created_at;
+        $this->expiresAt = $expires_at;
+        $this->revokedAt = $revoked_at;
+        $this->audit = new AuditMetadata(
+            createdAt: $created_at,
+        );
     }
 
     public static function create(
@@ -100,6 +112,46 @@ class UserSession
         );
     }
 
+    /**
+     * Reconstitute a domain entity from persistence / model layer.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function reconstitute(array $attributes): self
+    {
+        return new self(
+            id: (string) ($attributes['id'] ?? ''),
+            user_id: isset($attributes['user_id']) ? (int) $attributes['user_id'] : null,
+            ip_address: isset($attributes['ip_address']) ? (string) $attributes['ip_address'] : null,
+            user_agent: isset($attributes['user_agent']) ? (string) $attributes['user_agent'] : null,
+            payload: (string) ($attributes['payload'] ?? ''),
+            last_activity: (int) ($attributes['last_activity'] ?? 0),
+            device: (string) ($attributes['device'] ?? ''),
+            expires_at: self::parseCarbon($attributes['expires_at'] ?? null),
+            revoked_at: self::parseCarbon($attributes['revoked_at'] ?? null),
+            created_at: self::parseCarbon($attributes['created_at'] ?? null),
+        );
+    }
+
+    private static function parseCarbon(mixed $value): ?Carbon
+    {
+        if ($value instanceof Carbon) {
+            return $value;
+        }
+
+        $parsed = null;
+
+        if ($value !== null && $value !== '') {
+            try {
+                $parsed = Carbon::parse((string) $value);
+            } catch (Throwable) {
+                $parsed = null;
+            }
+        }
+
+        return $parsed;
+    }
+
     public function getId(): string
     {
         return $this->id;
@@ -112,17 +164,17 @@ class UserSession
 
     public function getUserId(): ?int
     {
-        return $this->user_id;
+        return $this->userId;
     }
 
     public function getIpAddress(): ?string
     {
-        return $this->ip_address;
+        return $this->ipAddress;
     }
 
     public function getUserAgent(): ?string
     {
-        return $this->user_agent;
+        return $this->userAgent;
     }
 
     public function getPayload(): string
@@ -132,12 +184,12 @@ class UserSession
 
     public function getLastActivity(): int
     {
-        return $this->last_activity;
+        return $this->lastActivity;
     }
 
     public function getLastActivityAt(): Carbon
     {
-        return Carbon::createFromTimestamp($this->last_activity);
+        return Carbon::createFromTimestamp($this->lastActivity);
     }
 
     public function getDevice(): string
@@ -147,16 +199,16 @@ class UserSession
 
     public function getExpiresAt(): ?Carbon
     {
-        return $this->expires_at;
+        return $this->expiresAt;
     }
 
     public function getRevokedAt(): ?Carbon
     {
-        return $this->revoked_at;
+        return $this->revokedAt;
     }
 
     public function getCreatedAt(): ?Carbon
     {
-        return $this->created_at;
+        return $this->audit->getCreatedAt();
     }
 }
