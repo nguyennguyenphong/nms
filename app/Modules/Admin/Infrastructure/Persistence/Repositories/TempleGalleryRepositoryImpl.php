@@ -166,6 +166,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
     {
         return (int) ($this->model->newQuery()->max('display_order') ?? 0);
     }
+
     public function getTotalGalleries(): int
     {
         return $this->getStats()['total'];
