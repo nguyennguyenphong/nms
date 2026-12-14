@@ -27,10 +27,25 @@ function isSortableColumn(value) {
 	return sortableColumns.has(value);
 }
 function useTempleNotificationCampaign({ filters, indexUrl, currentPage }) {
+	const [prevFilters, setPrevFilters] = useState({
+		search: filters.search,
+		categoryId: filters.categoryId,
+		status: filters.status
+	});
 	const [search, setSearch] = useState(filters.search ?? "");
 	const [categoryId, setCategoryId] = useState(filters.categoryId ?? "");
 	const [status, setStatus] = useState(filters.status ?? "");
 	const [fetching, setFetching] = useState(false);
+	if (prevFilters.search !== filters.search || prevFilters.categoryId !== filters.categoryId || prevFilters.status !== filters.status) {
+		setPrevFilters({
+			search: filters.search,
+			categoryId: filters.categoryId,
+			status: filters.status
+		});
+		setSearch(filters.search ?? "");
+		setCategoryId(filters.categoryId ?? "");
+		setStatus(filters.status ?? "");
+	}
 	function visitIndex(overrides = {}) {
 		const nextSearch = overrides.search !== void 0 ? overrides.search : search.trim() || null;
 		const nextCategoryId = overrides.categoryId !== void 0 ? overrides.categoryId : categoryId || null;
@@ -488,4 +503,4 @@ function TempleNotificationCampaignIndex({ campaigns, totalCampaigns, totalDraft
 }
 export { TempleNotificationCampaignIndex as default };
 
-//# sourceMappingURL=temple-notification-campaign-DbXiOf1Q.js.map
+//# sourceMappingURL=temple-notification-campaign-DAPEU5-7.js.map

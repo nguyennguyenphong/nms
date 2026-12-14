@@ -35,10 +35,30 @@ export default function useTempleNotificationCampaign({
     indexUrl,
     currentPage,
 }: UseTempleNotificationCampaignProps) {
+    const [prevFilters, setPrevFilters] = useState({
+        search: filters.search,
+        categoryId: filters.categoryId,
+        status: filters.status,
+    });
     const [search, setSearch] = useState(filters.search ?? '');
     const [categoryId, setCategoryId] = useState(filters.categoryId ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [fetching, setFetching] = useState(false);
+
+    if (
+        prevFilters.search !== filters.search ||
+        prevFilters.categoryId !== filters.categoryId ||
+        prevFilters.status !== filters.status
+    ) {
+        setPrevFilters({
+            search: filters.search,
+            categoryId: filters.categoryId,
+            status: filters.status,
+        });
+        setSearch(filters.search ?? '');
+        setCategoryId(filters.categoryId ?? '');
+        setStatus(filters.status ?? '');
+    }
 
     function visitIndex(
         overrides: Partial<{
