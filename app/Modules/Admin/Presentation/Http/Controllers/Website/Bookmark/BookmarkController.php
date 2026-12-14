@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Bookmark;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Bookmark\CreateBookmarkUseCase;
 use App\Modules\Admin\Application\UseCases\Bookmark\DeleteBookmarkUseCase;
 use App\Modules\Admin\Application\UseCases\Bookmark\GetAllBookmarkUseCase;

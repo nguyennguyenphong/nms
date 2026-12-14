@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ModelHasMedia;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\CreateModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\DeleteModelHasMediaUseCase;
 use App\Modules\Admin\Application\UseCases\ModelHasMedia\GetAllModelHasMediaUseCase;

@@ -9,7 +9,7 @@ use App\Models\TempleMediaFolder;
 use App\Models\TempleModelHasMedia;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\SyncModelMediaJob;
-use App\Support\Media\HtmlMediaExtractor;
+use App\Modules\Common\Infrastructure\Support\Media\HtmlMediaExtractor;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 

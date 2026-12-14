@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PersonalAccessToken;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\CreatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\DeletePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetAllPersonalAccessTokenUseCase;

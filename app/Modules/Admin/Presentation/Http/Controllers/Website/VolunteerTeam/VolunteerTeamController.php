@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeam;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\CreateVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\DeleteVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\GetAllVolunteerTeamUseCase;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleScripture;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;

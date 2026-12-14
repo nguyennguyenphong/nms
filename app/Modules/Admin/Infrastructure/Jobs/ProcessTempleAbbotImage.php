@@ -3,7 +3,7 @@
 namespace App\Modules\Admin\Infrastructure\Jobs;
 
 use App\Models\TempleAbbot;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

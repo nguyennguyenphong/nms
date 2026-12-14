@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TemplateExport;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\Model;
 use App\Modules\Admin\Application\UseCases\ExportTemplate\CreateExportTemplateUseCase;
 use App\Modules\Admin\Application\UseCases\ExportTemplate\DeleteExportTemplateUseCase;

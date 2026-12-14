@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MemorialTablet;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\CreateMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\DeleteMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\GetAllMemorialTabletUseCase;

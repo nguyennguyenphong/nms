@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\Auth;
 
-use App\Domain\ValueObjects\OtpCode;
+use App\Modules\User\Domain\ValueObjects\OtpCode;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;

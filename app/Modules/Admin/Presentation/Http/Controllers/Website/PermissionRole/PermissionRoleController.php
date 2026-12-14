@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionRole;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PermissionRole\CreatePermissionRoleUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionRole\DeletePermissionRoleUseCase;
 use App\Modules\Admin\Application\UseCases\PermissionRole\GetAllPermissionRoleUseCase;

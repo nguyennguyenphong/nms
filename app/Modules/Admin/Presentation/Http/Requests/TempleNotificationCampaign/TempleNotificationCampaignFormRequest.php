@@ -11,7 +11,7 @@ use App\Modules\Admin\Domain\Enums\NotificationTargetType;
 use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
 use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Validation\Rule;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleGalleryCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\TempleGalleryCategory\TempleGalleryCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleGalleryCategory\TempleGalleryCategoryMediaHelper;
 use App\Modules\Admin\Application\Services\TempleGalleryCategory\TempleGalleryCategoryService;

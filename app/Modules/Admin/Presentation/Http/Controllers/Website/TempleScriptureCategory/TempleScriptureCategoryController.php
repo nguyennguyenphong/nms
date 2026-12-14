@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScriptureCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;

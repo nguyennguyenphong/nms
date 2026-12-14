@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\DonationFund;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundDataTableService;
 use App\Modules\Admin\Application\Services\DonationFund\DonationFundService;
 use App\Modules\Admin\Application\UseCases\DonationFund\CreateDonationFundUseCase;

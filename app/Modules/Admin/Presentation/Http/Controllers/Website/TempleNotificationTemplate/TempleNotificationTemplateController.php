@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationTemplate;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleNotificationCampaign;
 use App\Models\TempleNotificationTemplate as TempleNotificationTemplateModel;
 use App\Modules\Admin\Application\Services\TempleNotificationTemplate\TempleNotificationTemplateDataTableService;

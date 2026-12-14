@@ -2,7 +2,7 @@
 
 namespace App\Modules\Admin\Infrastructure\Jobs\Auth;
 
-use App\Mail\Admin\AdminResetPasswordMail;
+use App\Modules\Admin\Infrastructure\Mail\AdminResetPasswordMail;
 use App\Models\User;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;

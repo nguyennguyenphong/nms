@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ActivityLog;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ActivityLog\CreateActivityLogUseCase;
 use App\Modules\Admin\Application\UseCases\ActivityLog\DeleteActivityLogUseCase;
 use App\Modules\Admin\Application\UseCases\ActivityLog\GetActivityLogDetailUseCase;

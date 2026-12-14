@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentSetting;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentSetting\CreateContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\DeleteContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\GetAllContentSettingUseCase;

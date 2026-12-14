@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Providers\EmailVerificationToken\EmailVerificationTokenServiceProvider;
-use App\Providers\User\UserServiceProvider;
+use App\Modules\User\Infrastructure\Providers\EmailVerificationTokenServiceProvider;
+use App\Modules\User\Infrastructure\Providers\UserServiceProvider;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider

@@ -8,7 +8,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\ActivityLogRepositoryIn
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ActivityLog as ActivityLogEntity;
 use App\Modules\Admin\Infrastructure\Jobs\LogActivityJob;
-use App\Support\Audit\AuditContextResolver;
+use App\Modules\Common\Infrastructure\Support\Audit\AuditContextResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 

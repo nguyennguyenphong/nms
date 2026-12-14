@@ -8,7 +8,7 @@ use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Taggable;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Taggable\CreateTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\DeleteTaggableUseCase;
 use App\Modules\Admin\Application\UseCases\Taggable\GetAllTaggableUseCase;

@@ -6,7 +6,7 @@ use App\Models\CharityActivity;
 use App\Models\TempleMedia;
 use App\Models\TempleMediaFolder;
 use App\Models\TempleModelHasMedia;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

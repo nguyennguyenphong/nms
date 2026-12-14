@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Admin\Application\UseCases\User\CreateUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\DeleteUserUseCase;
@@ -14,7 +14,7 @@ use App\Modules\Admin\Application\UseCases\User\UpdateUserUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

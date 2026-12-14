@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentRevision;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentRevision\CreateContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\DeleteContentRevisionUseCase;
 use App\Modules\Admin\Application\UseCases\ContentRevision\GetAllContentRevisionUseCase;

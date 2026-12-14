@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\TempleScripture;
 
 use App\Modules\Admin\Presentation\Http\Requests\TempleScripture\TempleScriptureRequest;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Illuminate\Support\Facades\Storage;
 
 /**

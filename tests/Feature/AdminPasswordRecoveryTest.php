@@ -1,6 +1,6 @@
 <?php
 
-use App\Mail\Admin\AdminResetPasswordMail;
+use App\Modules\Admin\Infrastructure\Mail\AdminResetPasswordMail;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RetreatCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleRetreat;
 use App\Modules\Admin\Application\Services\RetreatCategory\RetreatCategoryDataTableService;
 use App\Modules\Admin\Application\Services\RetreatCategory\RetreatCategoryService;

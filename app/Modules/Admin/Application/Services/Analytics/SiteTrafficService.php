@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\Analytics;
 
-use App\Events\SiteTrafficUpdated;
+use App\Modules\Common\Infrastructure\Events\SiteTrafficUpdated;
 use App\Models\DailyVisitStat;
 use App\Modules\Admin\Application\Services\BaseService;
 use Carbon\Carbon;

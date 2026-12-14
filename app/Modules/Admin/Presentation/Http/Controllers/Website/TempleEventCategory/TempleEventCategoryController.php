@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEventCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleEvent;
 use App\Modules\Admin\Application\Services\TempleEventCategory\TempleEventCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleEventCategory\TempleEventCategoryService;

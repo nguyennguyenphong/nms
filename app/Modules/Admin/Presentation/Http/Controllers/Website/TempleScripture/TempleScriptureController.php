@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScripture;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureDataTableService;
 use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureMediaHelper;
 use App\Modules\Admin\Application\Services\TempleScripture\TempleScriptureService;

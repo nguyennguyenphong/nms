@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\DharmaVoiceCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\DharmaVoice;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryDataTableService;

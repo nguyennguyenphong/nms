@@ -8,7 +8,7 @@ use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Enums\CharityActivityType;
 use App\Modules\Admin\Domain\Enums\NotificationMethod;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;

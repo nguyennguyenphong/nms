@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\UserSession;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\UserSession\CreateUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\DeleteUserSessionUseCase;
 use App\Modules\Admin\Application\UseCases\UserSession\GetAllUserSessionUseCase;

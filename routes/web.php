@@ -1,20 +1,20 @@
 <?php
 
-use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\Website\Account\AccountController;
-use App\Http\Controllers\Website\Auth\AuthController;
-use App\Http\Controllers\Website\DharmaVoice\DharmaVoiceController;
-use App\Http\Controllers\Website\EmailSubscriber\SubscriptionController;
-use App\Http\Controllers\Website\FAQ\FAQController;
-use App\Http\Controllers\Website\Gallery\GalleryController;
-use App\Http\Controllers\Website\Home\HomeController;
-use App\Http\Controllers\Website\Introduction\IntroductionController;
-use App\Http\Controllers\Website\Monastic\MonasticController as FrontendMonasticController;
-use App\Http\Controllers\Website\News\NewsController;
-use App\Http\Controllers\Website\Privacy\PrivacyController;
-use App\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
-use App\Http\Controllers\Website\Search\SearchController;
-use App\Http\Controllers\Website\Terms\TermsController;
+use App\Modules\Common\Presentation\Http\Controllers\LocaleController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Account\AccountController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Auth\AuthController;
+use App\Modules\User\Presentation\Http\Controllers\Website\DharmaVoice\DharmaVoiceController;
+use App\Modules\User\Presentation\Http\Controllers\Website\EmailSubscriber\SubscriptionController;
+use App\Modules\User\Presentation\Http\Controllers\Website\FAQ\FAQController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Gallery\GalleryController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Home\HomeController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Introduction\IntroductionController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Monastic\MonasticController as FrontendMonasticController;
+use App\Modules\User\Presentation\Http\Controllers\Website\News\NewsController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Privacy\PrivacyController;
+use App\Modules\User\Presentation\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Search\SearchController;
+use App\Modules\User\Presentation\Http\Controllers\Website\Terms\TermsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleTag;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventMediaHelper;

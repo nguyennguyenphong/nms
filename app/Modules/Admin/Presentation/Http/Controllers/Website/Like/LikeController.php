@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Like;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Like\CreateLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\DeleteLikeUseCase;
 use App\Modules\Admin\Application\UseCases\Like\GetAllLikeUseCase;

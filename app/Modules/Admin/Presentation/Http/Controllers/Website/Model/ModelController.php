@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Model;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Model\CreateModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\DeleteModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\GetAllModelUseCase;

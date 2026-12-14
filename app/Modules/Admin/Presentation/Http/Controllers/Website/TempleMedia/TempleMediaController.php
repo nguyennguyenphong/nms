@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMedia;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleMedia;
 use App\Modules\Admin\Application\Services\MediaFolder\MediaFolderService;
 use App\Modules\Admin\Application\UseCases\MediaFolder\CreateMediaFolderUseCase;
@@ -18,7 +18,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMedia\TempleMediaRequest;
 use App\Modules\Admin\Presentation\ViewModels\MediaFolder\MediaFolderViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleMedia\TempleMediaViewModel;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

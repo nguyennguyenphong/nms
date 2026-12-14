@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\DharmaVoice;
 
 use App\Modules\Admin\Presentation\Http\Requests\DharmaVoice\DharmaVoiceRequest;
-use App\Support\MediaStorage;
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

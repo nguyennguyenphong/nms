@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleTag;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleTag\CreateTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\DeleteTempleTagUseCase;
 use App\Modules\Admin\Application\UseCases\TempleTag\GetAllTempleTagUseCase;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\HandleInertiaRequests;
+use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\TempleEvent;
 use App\Models\TempleEventCategory;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Comment;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Comment\CreateCommentUseCase;
 use App\Modules\Admin\Application\UseCases\Comment\DeleteCommentUseCase;
 use App\Modules\Admin\Application\UseCases\Comment\GetAllCommentUseCase;

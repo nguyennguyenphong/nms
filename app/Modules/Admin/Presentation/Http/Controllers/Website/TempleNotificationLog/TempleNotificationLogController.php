@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationLog;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\CreateTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\DeleteTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetAllTempleNotificationLogUseCase;

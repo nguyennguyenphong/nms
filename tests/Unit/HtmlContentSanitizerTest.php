@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 
 test('full mode preserves supported formatting, images, and safe media embeds', function () {
     $html = app(HtmlContentSanitizer::class)->sanitize(

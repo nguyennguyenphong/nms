@@ -6,7 +6,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleInfo;
 
 use App\Models\TempleInfo;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use App\Support\HtmlContentSanitizer;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Support\Str;
 
 class TempleInfoRequest extends BaseFormRequest

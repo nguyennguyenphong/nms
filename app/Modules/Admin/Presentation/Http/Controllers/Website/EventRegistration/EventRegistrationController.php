@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\EventRegistration;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\EventRegistration\CreateEventRegistrationUseCase;
 use App\Modules\Admin\Application\UseCases\EventRegistration\DeleteEventRegistrationUseCase;
 use App\Modules\Admin\Application\UseCases\EventRegistration\GetAllEventRegistrationUseCase;

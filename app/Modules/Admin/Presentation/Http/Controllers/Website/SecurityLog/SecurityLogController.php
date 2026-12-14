@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\SecurityLog\CreateSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\DeleteSecurityLogUseCase;
 use App\Modules\Admin\Application\UseCases\SecurityLog\GetAllSecurityLogUseCase;

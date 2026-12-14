@@ -9,7 +9,7 @@ use App\Models\TempleModelHasMedia;
 use App\Modules\Admin\Application\Services\Media\ModelMediaSyncService;
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
-use App\Support\Media\HtmlMediaExtractor;
+use App\Modules\Common\Infrastructure\Support\Media\HtmlMediaExtractor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 

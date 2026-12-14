@@ -9,7 +9,7 @@ use App\Modules\Admin\Application\Contracts\Repositories\SecurityLogRepositoryIn
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
 use App\Modules\Admin\Infrastructure\Jobs\LogSecurityJob;
-use App\Support\Audit\AuditContextResolver;
+use App\Modules\Common\Infrastructure\Support\Audit\AuditContextResolver;
 use Illuminate\Support\Str;
 
 class SecurityLogService extends BaseService

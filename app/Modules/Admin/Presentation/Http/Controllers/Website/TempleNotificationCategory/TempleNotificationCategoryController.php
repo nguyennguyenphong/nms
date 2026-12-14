@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCategory;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleNotificationCategory\TempleNotificationCategoryService;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCategory\CreateTempleNotificationCategoryUseCase;

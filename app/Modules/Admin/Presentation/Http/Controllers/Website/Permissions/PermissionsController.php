@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permissions;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Permissions\CreatePermissionsUseCase;
 use App\Modules\Admin\Application\UseCases\Permissions\DeletePermissionsUseCase;
 use App\Modules\Admin\Application\UseCases\Permissions\GetAllPermissionsUseCase;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PrayerRequest;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\CreatePrayerRequestUseCase;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\DeletePrayerRequestUseCase;
 use App\Modules\Admin\Application\UseCases\PrayerRequest\GetAllPrayerRequestUseCase;

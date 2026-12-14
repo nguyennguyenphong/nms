@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\Media;
 
 use App\Modules\Admin\Application\Services\RichEditor\RichEditorUploadService;
-use App\Support\Media\HtmlMediaExtractor;
+use App\Modules\Common\Infrastructure\Support\Media\HtmlMediaExtractor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

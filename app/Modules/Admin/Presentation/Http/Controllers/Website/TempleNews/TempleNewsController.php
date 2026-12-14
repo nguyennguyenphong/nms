@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNews;
 
-use App\Http\Controllers\Controller;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleNewsCategory;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleNews\TempleNewsDataTableService;
