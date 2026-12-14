@@ -1,19 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Repository interface defining persistence contracts for Donation entities.
+ *
+ * @extends BaseRepositoryInterface<DonationEntity>
  */
-interface DonationRepositoryInterface
+interface DonationRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface
 {
     /**
      * Retrieve all donation records.
      *
-     * @return DonationEntity[]
+     * @return array<int, DonationEntity>
      */
     public function getAll(): array;
 
@@ -31,16 +36,6 @@ interface DonationRepositoryInterface
      * Update an existing Donation entity with optimistic concurrency checking.
      */
     public function update(DonationEntity $entity): DonationEntity;
-
-    /**
-     * Soft-delete a donation record by ID.
-     */
-    public function delete(int $id): bool;
-
-    /**
-     * Retrieve paginated donation records based on filter criteria.
-     */
-    public function getPaginated(array $filters): LengthAwarePaginator;
 
     /**
      * Get total count of active donation records.

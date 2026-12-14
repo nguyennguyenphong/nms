@@ -1,12 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\UserSession as UserSessionEntity;
 
 interface UserSessionRepositoryInterface
 {
-    /** @return UserSessionEntity[] */
+    /**
+     * @return array<int, UserSessionEntity>
+     */
     public function getAll(): array;
 
     public function create(UserSessionEntity $entity): UserSessionEntity;

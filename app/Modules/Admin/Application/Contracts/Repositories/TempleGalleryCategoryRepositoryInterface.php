@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\ActiveRecordsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\OrderableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface TempleGalleryCategoryRepositoryInterface
+/**
+ * @extends ActiveRecordsRepositoryInterface<TempleGalleryCategoryEntity>
+ * @extends BaseRepositoryInterface<TempleGalleryCategoryEntity>
+ */
+interface TempleGalleryCategoryRepositoryInterface extends ActiveRecordsRepositoryInterface, BaseRepositoryInterface, OrderableRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface, TrashCountRepositoryInterface
 {
     /**
      * @return list<TempleGalleryCategoryEntity>
@@ -25,15 +33,6 @@ interface TempleGalleryCategoryRepositoryInterface
 
     public function update(TempleGalleryCategoryEntity $entity): TempleGalleryCategoryEntity;
 
-    public function delete(int $id): bool;
-
-    /**
-     * @param  array<string, mixed>  $filters
-     */
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
-    public function getMaxDisplayOrder(): int;
-
     public function getTotalCategories(): int;
 
     public function getActiveCategories(): int;
@@ -41,8 +40,6 @@ interface TempleGalleryCategoryRepositoryInterface
     public function getHiddenCategories(): int;
 
     public function getRootCategoriesCount(): int;
-
-    public function getTotalDeletedData(): int;
 
     /**
      * @return array{total: int, active: int, hidden: int, deleted: int}

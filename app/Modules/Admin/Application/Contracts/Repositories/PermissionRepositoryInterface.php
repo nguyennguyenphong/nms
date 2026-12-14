@@ -1,12 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
 use App\Modules\Admin\Domain\Entities\Permission as PermissionEntity;
 
 interface PermissionRepositoryInterface
 {
-    /** @return PermissionEntity[] */
+    /**
+     * @return array<int, PermissionEntity>
+     */
     public function getAll(): array;
 
     public function create(PermissionEntity $entity): PermissionEntity;

@@ -1,28 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\OrderableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\RetreatCategory as RetreatCategoryEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface RetreatCategoryRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<RetreatCategoryEntity>
+ */
+interface RetreatCategoryRepositoryInterface extends BaseRepositoryInterface, OrderableRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface
 {
-    /** @return RetreatCategoryEntity[] */
-    public function getAll(): array;
-
     public function create(RetreatCategoryEntity $entity): RetreatCategoryEntity;
 
     public function findById(int $id): RetreatCategoryEntity;
 
     public function update(RetreatCategoryEntity $entity): RetreatCategoryEntity;
 
-    public function delete(int $id): bool;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
     public function findByDisplayOrder(int $displayOrder): ?RetreatCategoryEntity;
-
-    public function getMaxDisplayOrder(): int;
 
     public function getTotalCategories(): int;
 

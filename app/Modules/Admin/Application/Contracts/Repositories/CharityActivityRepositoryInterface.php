@@ -1,19 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Interface CharityActivityRepositoryInterface
- *
  * Contract for charity activity persistence operations.
+ *
+ * @extends BaseRepositoryInterface<CharityActivityEntity>
  */
-interface CharityActivityRepositoryInterface
+interface CharityActivityRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface, TrashCountRepositoryInterface
 {
     /**
-     * @return CharityActivityEntity[]
+     * @return array<int, CharityActivityEntity>
      */
     public function getAll(): array;
 
@@ -33,24 +37,9 @@ interface CharityActivityRepositoryInterface
     public function update(CharityActivityEntity $entity): CharityActivityEntity;
 
     /**
-     * Delete a charity activity record by code.
-     */
-    public function delete(int $id): bool;
-
-    /**
-     * Get paginated charity activities according to filters.
-     */
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
-    /**
      * Get total count of activities.
      */
     public function getTotalActivities(): int;
-
-    /**
-     * Get total count of soft-deleted activities.
-     */
-    public function getTotalDeletedData(): int;
 
     /**
      * Get total count of cancelled activities.

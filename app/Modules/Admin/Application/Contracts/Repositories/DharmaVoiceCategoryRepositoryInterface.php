@@ -4,30 +4,36 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
-use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\ActiveRecordsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\OrderableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\StatsRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
+use App\Modules\Admin\Domain\Entities\DharmaVoiceCategory as DharmaVoiceCategoryEntity;
 
-interface DharmaVoiceCategoryRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<DharmaVoiceCategoryEntity>
+ * @extends ActiveRecordsRepositoryInterface<DharmaVoiceCategoryEntity>
+ */
+interface DharmaVoiceCategoryRepositoryInterface extends ActiveRecordsRepositoryInterface, BaseRepositoryInterface, OrderableRepositoryInterface, PaginatableRepositoryInterface, StatsRepositoryInterface, TrashCountRepositoryInterface
 {
-    /** @return DharmaVoiceCategory[] */
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getAll(bool $onlyActive = false): array;
 
-    /** @return DharmaVoiceCategory[] */
+    /**
+     * @return array<int, DharmaVoiceCategoryEntity>
+     */
     public function getActive(): array;
 
-    public function create(DharmaVoiceCategory $entity): DharmaVoiceCategory;
+    public function create(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity;
 
-    public function findById(int $id): DharmaVoiceCategory;
+    public function findById(int $id): DharmaVoiceCategoryEntity;
 
-    public function findByDisplayOrder(int $displayOrder): ?DharmaVoiceCategory;
+    public function findByDisplayOrder(int $displayOrder): ?DharmaVoiceCategoryEntity;
 
-    public function getMaxDisplayOrder(): int;
-
-    public function update(DharmaVoiceCategory $entity): DharmaVoiceCategory;
-
-    public function delete(int $id): bool;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
+    public function update(DharmaVoiceCategoryEntity $entity): DharmaVoiceCategoryEntity;
 
     public function getTotalCategories(): int;
 
@@ -41,8 +47,6 @@ interface DharmaVoiceCategoryRepositoryInterface
      * @return array{total: int, active: int, hidden: int, deleted: int}
      */
     public function getStats(): array;
-
-    public function getTotalDeletedData(): int;
 
     public function getTotalHiddenData(): int;
 }

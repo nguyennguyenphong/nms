@@ -1,24 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface UserRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<UserEntity>
+ */
+interface UserRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface
 {
-    /** @return UserEntity[] */
+    /**
+     * @return array<int, UserEntity>
+     */
     public function getAll(): array;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
 
     public function create(UserEntity $entity): UserEntity;
 
     public function findById(int $id): UserEntity;
 
     public function update(UserEntity $entity): UserEntity;
-
-    public function delete(int $id): bool;
 
     public function getForCombobox(): array;
 }

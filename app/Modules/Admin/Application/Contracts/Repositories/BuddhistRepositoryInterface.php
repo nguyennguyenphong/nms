@@ -1,13 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface BuddhistRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<BuddhistEntity>
+ */
+interface BuddhistRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface, TrashCountRepositoryInterface
 {
-    /** @return BuddhistEntity[] */
+    /**
+     * @return array<int, BuddhistEntity>
+     */
     public function getAll(): array;
 
     public function create(BuddhistEntity $entity): BuddhistEntity;
@@ -16,13 +24,7 @@ interface BuddhistRepositoryInterface
 
     public function update(BuddhistEntity $entity): BuddhistEntity;
 
-    public function delete(int $id): bool;
-
     public function getTotalBuddhists(): int;
 
-    public function getTotalDeletedData(): int;
-
     public function getTotalHiddenData(): int;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
 }

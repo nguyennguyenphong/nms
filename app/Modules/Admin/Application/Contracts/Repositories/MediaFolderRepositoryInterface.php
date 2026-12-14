@@ -1,17 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\MediaFolder as MediaFolderEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface MediaFolderRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<MediaFolderEntity>
+ */
+interface MediaFolderRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface
 {
-    /** @return MediaFolderEntity[] */
-    public function getAll(): array;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
-
     public function findBySlug(string $slug): ?MediaFolderEntity;
 
     public function create(MediaFolderEntity $entity): MediaFolderEntity;
@@ -19,6 +19,4 @@ interface MediaFolderRepositoryInterface
     public function findById(int $id): MediaFolderEntity;
 
     public function update(MediaFolderEntity $entity): MediaFolderEntity;
-
-    public function delete(int $id): bool;
 }

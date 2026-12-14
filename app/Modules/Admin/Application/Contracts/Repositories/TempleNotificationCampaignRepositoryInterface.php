@@ -1,16 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Contracts\Repositories;
 
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\PaginatableRepositoryInterface;
+use App\Modules\Admin\Application\Contracts\Repositories\Concerns\TrashCountRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface TempleNotificationCampaignRepositoryInterface
+/**
+ * @extends BaseRepositoryInterface<TempleNotificationCampaignEntity>
+ */
+interface TempleNotificationCampaignRepositoryInterface extends BaseRepositoryInterface, PaginatableRepositoryInterface, TrashCountRepositoryInterface
 {
-    /** @return TempleNotificationCampaignEntity[] */
+    /**
+     * @return array<int, TempleNotificationCampaignEntity>
+     */
     public function getAll(): array;
-
-    public function getPaginated(array $filters): LengthAwarePaginator;
 
     public function create(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity;
 
@@ -18,11 +24,7 @@ interface TempleNotificationCampaignRepositoryInterface
 
     public function update(TempleNotificationCampaignEntity $entity): TempleNotificationCampaignEntity;
 
-    public function delete(int $id): bool;
-
     public function getTotalCampaigns(): int;
-
-    public function getTotalDeletedData(): int;
 
     public function getTotalDraftData(): int;
 }
