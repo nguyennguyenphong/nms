@@ -1273,7 +1273,6 @@ export interface AdminTranslations {
         slugPlaceholder: string;
         channel: string;
         channelPlaceholder: string;
-        channelHelper: string;
         allChannels: string;
         description: string;
         descriptionPlaceholder: string;
@@ -1286,6 +1285,7 @@ export interface AdminTranslations {
         pushContentPlaceholder: string;
         inAppContent: string;
         inAppContentPlaceholder: string;
+        featureInDevelopment: string;
         variables: string;
         variablesPlaceholder: string;
         variablesHelper: string;

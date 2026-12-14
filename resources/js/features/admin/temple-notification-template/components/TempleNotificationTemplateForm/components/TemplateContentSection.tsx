@@ -5,9 +5,11 @@ import type {
     TempleNotificationTemplateFormData,
 } from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/types';
 import { useTranslation } from '@/shared/i18n';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import TinyMCEEditor from '@/shared/ui/forms/TinyMCEEditor';
+import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface TemplateContentSectionProps {
@@ -23,12 +25,23 @@ export default function TemplateContentSection({
 }: TemplateContentSectionProps) {
     const { t } = useTranslation();
 
+    const isDevelopingChannel = value.channel === 'sms' || value.channel === 'in_app';
+
     return (
         <SectionCard
             title={t('cards.templateContent')}
             description={t('cards.templateContentDescription')}
         >
             <Stack gap="md">
+                {isDevelopingChannel && (
+                    <FeedbackAlert
+                        color="yellow"
+                        icon={<Icon name="alertTriangle" size={18} />}
+                    >
+                        {t('templeNotificationTemplate.featureInDevelopment')}
+                    </FeedbackAlert>
+                )}
+
                 {value.channel === 'email' && (
                     <>
                         <TextField
@@ -56,7 +69,7 @@ export default function TemplateContentSection({
 
                 {value.channel === 'sms' && (
                     <TextareaField
-                        required
+                        disabled
                         label={t('templeNotificationTemplate.smsContent')}
                         placeholder={t('templeNotificationTemplate.smsContentPlaceholder')}
                         value={value.sms_content}
@@ -84,7 +97,7 @@ export default function TemplateContentSection({
 
                 {value.channel === 'in_app' && (
                     <TextareaField
-                        required
+                        disabled
                         label={t('templeNotificationTemplate.inAppContent')}
                         placeholder={t('templeNotificationTemplate.inAppContentPlaceholder')}
                         value={value.in_app_content}

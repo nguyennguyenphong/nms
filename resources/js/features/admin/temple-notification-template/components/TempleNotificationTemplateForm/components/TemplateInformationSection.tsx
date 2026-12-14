@@ -6,11 +6,11 @@ import type {
     TempleNotificationTemplateFormProps,
 } from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/types';
 import { useTranslation } from '@/shared/i18n';
-import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import SelectField from '@/shared/ui/forms/SelectField';
 
 interface TemplateInformationSectionProps {
     value: TempleNotificationTemplateFormData;
@@ -57,11 +57,10 @@ export default function TemplateInformationSection({
                     </Grid.Col>
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
-                        <AppCombobox
+                        <SelectField
                             required
                             label={t('templeNotificationTemplate.channel')}
                             placeholder={t('templeNotificationTemplate.channelPlaceholder')}
-                            description={t('templeNotificationTemplate.channelHelper')}
                             data={channelOptions}
                             value={value.channel || null}
                             error={errors.channel}
