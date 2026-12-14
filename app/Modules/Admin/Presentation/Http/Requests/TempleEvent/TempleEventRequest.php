@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleEvent;
 
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
@@ -75,6 +77,9 @@ class TempleEventRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(TempleInfoService $templeInfoService): array
     {
         $contactRule = $templeInfoService->hasContactInformation() ? 'nullable' : 'required';
@@ -141,6 +146,9 @@ class TempleEventRequest extends BaseFormRequest
         return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         $messages = [
@@ -265,10 +273,5 @@ class TempleEventRequest extends BaseFormRequest
         }
 
         return 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_IMAGE_KB;
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

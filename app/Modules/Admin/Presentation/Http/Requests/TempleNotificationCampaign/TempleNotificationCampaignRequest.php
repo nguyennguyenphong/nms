@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign;
 
 use App\Models\TempleNotificationCampaign;
@@ -231,10 +233,5 @@ class TempleNotificationCampaignRequest extends BaseFormRequest
             'status.required' => 'Vui lòng chọn trạng thái chiến dịch.',
             'status.in' => 'Trạng thái chiến dịch không hợp lệ.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

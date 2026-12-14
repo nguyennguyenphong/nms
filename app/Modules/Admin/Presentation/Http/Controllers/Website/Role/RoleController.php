@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Role;
 
 use App\Http\Controllers\Controller;
@@ -11,37 +13,22 @@ use App\Modules\Admin\Application\UseCases\Role\UpdateRoleUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
 use App\Modules\Admin\Presentation\ViewModels\Role\RoleViewModel;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class RoleController extends Controller
 {
-    protected CreateRoleUseCase $createUseCase;
-
-    protected GetAllRoleUseCase $getAllUseCase;
-
-    protected GetRoleDetailUseCase $getDetailUseCase;
-
-    protected UpdateRoleUseCase $updateUseCase;
-
-    protected DeleteRoleUseCase $deleteUseCase;
-
     public function __construct(
-        CreateRoleUseCase $createUseCase,
-        GetAllRoleUseCase $getAllUseCase,
-        GetRoleDetailUseCase $getDetailUseCase,
-        UpdateRoleUseCase $updateUseCase,
-        DeleteRoleUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateRoleUseCase $createUseCase,
+        protected readonly GetAllRoleUseCase $getAllUseCase,
+        protected readonly GetRoleDetailUseCase $getDetailUseCase,
+        protected readonly UpdateRoleUseCase $updateUseCase,
+        protected readonly DeleteRoleUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => RoleViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => RoleViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.role.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class RoleController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = RoleViewModel::fromEntity($entity);

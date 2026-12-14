@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\CharityActivity;
 
 use App\Http\Controllers\Controller;
@@ -107,10 +109,10 @@ class CharityActivityController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store charity activity', $e);
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store charity activity', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -135,8 +137,8 @@ class CharityActivityController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load charity activity detail', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load charity activity detail', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -180,12 +182,12 @@ class CharityActivityController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update charity activity', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update charity activity', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -218,8 +220,8 @@ class CharityActivityController extends Controller
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update charity activity status', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update charity activity status', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -239,8 +241,8 @@ class CharityActivityController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load delete confirmation for charity activity', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load delete confirmation for charity activity', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -259,8 +261,8 @@ class CharityActivityController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete charity activity', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete charity activity', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -287,8 +289,8 @@ class CharityActivityController extends Controller
             );
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to export charity activity PDF', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to export charity activity PDF', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -296,30 +298,26 @@ class CharityActivityController extends Controller
 
     public function editTemplate(): RedirectResponse
     {
-        if (! Schema::hasColumn('export_templates', 'model_id')) {
-            return redirect()->route('admin.template-export.list');
-        }
-
-        $model = ModelRegistry::query()
-            ->where('table_name', 'charity_activities')
-            ->first();
-
-        if ($model) {
-            $template = ExportTemplate::query()
-                ->where('model_id', $model->id)
-                ->where('is_active', true)
+        if (Schema::hasColumn('export_templates', 'model_id')) {
+            $model = ModelRegistry::query()
+                ->where('table_name', 'charity_activities')
                 ->first();
 
-            if ($template) {
-                return redirect()->route('admin.template-export.show', $template->id);
-            }
+            if ($model) {
+                $template = ExportTemplate::query()
+                    ->where('model_id', $model->id)
+                    ->where('is_active', true)
+                    ->first();
 
-            return redirect()
-                ->route('admin.template-export.list', ['model_id' => $model->id])
-                ->with([
-                    'type' => 'info',
-                    'message' => trans('admin.messages.selectExportTemplate'),
-                ]);
+                return $template
+                    ? redirect()->route('admin.template-export.show', $template->id)
+                    : redirect()
+                        ->route('admin.template-export.list', ['model_id' => $model->id])
+                        ->with([
+                            'type' => 'info',
+                            'message' => trans('admin.messages.selectExportTemplate'),
+                        ]);
+            }
         }
 
         return redirect()->route('admin.template-export.list');

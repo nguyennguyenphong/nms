@@ -7,7 +7,6 @@ namespace App\Modules\Admin\Presentation\Http\Requests\Donation;
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
@@ -34,7 +33,7 @@ class DonationRequest extends BaseFormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
@@ -128,10 +127,5 @@ class DonationRequest extends BaseFormRequest
         $method = DonationPaymentMethod::tryFrom((string) $this->input('payment_method', 'cash'));
 
         return $method?->isNonMonetary() ?? false;
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

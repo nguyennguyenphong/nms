@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHero;
 
 use App\Http\Controllers\Controller;
@@ -12,37 +14,22 @@ use App\Modules\Admin\Presentation\Http\Requests\TempleHero\TempleHeroRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHero\TempleHeroViewModel;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TempleHeroController extends Controller
 {
-    protected CreateTempleHeroUseCase $createUseCase;
-
-    protected GetAllTempleHeroUseCase $getAllUseCase;
-
-    protected GetTempleHeroDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleHeroUseCase $updateUseCase;
-
-    protected DeleteTempleHeroUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleHeroUseCase $createUseCase,
-        GetAllTempleHeroUseCase $getAllUseCase,
-        GetTempleHeroDetailUseCase $getDetailUseCase,
-        UpdateTempleHeroUseCase $updateUseCase,
-        DeleteTempleHeroUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleHeroUseCase $createUseCase,
+        protected readonly GetAllTempleHeroUseCase $getAllUseCase,
+        protected readonly GetTempleHeroDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleHeroUseCase $updateUseCase,
+        protected readonly DeleteTempleHeroUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TempleHeroViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TempleHeroViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.temple-hero.index', [
             'items' => $viewModels,
@@ -63,7 +50,7 @@ class TempleHeroController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleHeroViewModel::fromEntity($entity);

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\PersonalAccessToken;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class PersonalAccessTokenRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -25,6 +30,9 @@ class PersonalAccessTokenRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -45,10 +53,5 @@ class PersonalAccessTokenRequest extends BaseFormRequest
             'revoked_at.required' => 'Trường Revoked At không được để trống.',
             'revoked_at.string' => 'Trường Revoked At phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

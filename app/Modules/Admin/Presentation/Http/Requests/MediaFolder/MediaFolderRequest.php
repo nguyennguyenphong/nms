@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\MediaFolder;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class MediaFolderRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -22,6 +27,9 @@ class MediaFolderRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -36,10 +44,5 @@ class MediaFolderRequest extends BaseFormRequest
             'description.required' => 'Trường Description không được để trống.',
             'description.string' => 'Trường Description phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

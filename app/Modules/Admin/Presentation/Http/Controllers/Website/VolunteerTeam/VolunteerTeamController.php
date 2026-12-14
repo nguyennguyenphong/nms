@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeam;
 
 use App\Http\Controllers\Controller;
@@ -11,37 +13,22 @@ use App\Modules\Admin\Application\UseCases\VolunteerTeam\UpdateVolunteerTeamUseC
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeam\VolunteerTeamRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerTeam\VolunteerTeamViewModel;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class VolunteerTeamController extends Controller
 {
-    protected CreateVolunteerTeamUseCase $createUseCase;
-
-    protected GetAllVolunteerTeamUseCase $getAllUseCase;
-
-    protected GetVolunteerTeamDetailUseCase $getDetailUseCase;
-
-    protected UpdateVolunteerTeamUseCase $updateUseCase;
-
-    protected DeleteVolunteerTeamUseCase $deleteUseCase;
-
     public function __construct(
-        CreateVolunteerTeamUseCase $createUseCase,
-        GetAllVolunteerTeamUseCase $getAllUseCase,
-        GetVolunteerTeamDetailUseCase $getDetailUseCase,
-        UpdateVolunteerTeamUseCase $updateUseCase,
-        DeleteVolunteerTeamUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateVolunteerTeamUseCase $createUseCase,
+        protected readonly GetAllVolunteerTeamUseCase $getAllUseCase,
+        protected readonly GetVolunteerTeamDetailUseCase $getDetailUseCase,
+        protected readonly UpdateVolunteerTeamUseCase $updateUseCase,
+        protected readonly DeleteVolunteerTeamUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => VolunteerTeamViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => VolunteerTeamViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.volunteer-team.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class VolunteerTeamController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = VolunteerTeamViewModel::fromEntity($entity);

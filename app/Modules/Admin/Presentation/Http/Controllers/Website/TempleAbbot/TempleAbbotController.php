@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAbbot;
 
 use App\Http\Controllers\Controller;
@@ -24,6 +26,7 @@ use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TempleAbbotController extends Controller
 {
@@ -39,7 +42,7 @@ class TempleAbbotController extends Controller
         private readonly DynamicPdfExportService $dynamicPdfExportService,
     ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -66,7 +69,7 @@ class TempleAbbotController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $monastics = Monastic::query()->where('is_published', true)->get();
 
@@ -75,7 +78,7 @@ class TempleAbbotController extends Controller
         ]);
     }
 
-    public function edit(int $id)
+    public function edit(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getTempleAbbotDetailUseCase->execute($id);
@@ -86,7 +89,7 @@ class TempleAbbotController extends Controller
                 'templeAbbot' => $viewModel,
                 'monastics' => $monastics,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-abbot.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tiểu sử trụ trì hoặc hồ sơ đã bị xóa.',
@@ -94,7 +97,7 @@ class TempleAbbotController extends Controller
         }
     }
 
-    public function update(TempleAbbotRequest $request, int $id)
+    public function update(TempleAbbotRequest $request, int $id): RedirectResponse
     {
         $data = $request->validated();
 
@@ -106,40 +109,40 @@ class TempleAbbotController extends Controller
         try {
             $result = $this->updateTempleAbbotUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = ! $result->isDirty
+                ? redirect()
                     ->route('admin.temple-abbot.edit', ['id' => $id])
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
+                    ])
+                : redirect()
+                    ->route('admin.temple-abbot.edit', ['id' => $id])
+                    ->with('toast', [
+                        'type' => 'success',
+                        'message' => 'Cập nhật tiểu sử thành công.',
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-abbot.edit', ['id' => $id])
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật tiểu sử thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return redirect()
+        } catch (ConcurrencyException $exception) {
+            $response = redirect()
                 ->back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'error',
                     'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
+        } catch (NotFoundException $exception) {
+            $response = redirect()
                 ->route('admin.temple-abbot.index')
                 ->with('toast', [
                     'type' => 'error',
                     'message' => 'Không tìm thấy tiểu sử trụ trì hoặc hồ sơ đã bị xóa.',
                 ]);
         }
+
+        return $response;
     }
 
-    public function store(TempleAbbotRequest $storeTempleAbbotRequest)
+    public function store(TempleAbbotRequest $storeTempleAbbotRequest): RedirectResponse
     {
         $data = $storeTempleAbbotRequest->validated();
 
@@ -158,7 +161,7 @@ class TempleAbbotController extends Controller
             ]);
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getTempleAbbotDetailUseCase->execute($id);
@@ -167,7 +170,7 @@ class TempleAbbotController extends Controller
             return view('pages.admin.temple-abbot.delete', [
                 'templeAbbot' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-abbot.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tiểu sử trụ trì hoặc hồ sơ đã bị xóa.',
@@ -185,7 +188,7 @@ class TempleAbbotController extends Controller
                     'type' => 'success',
                     'message' => 'Xóa tiểu sử thành công.',
                 ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-abbot.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tiểu sử trụ trì hoặc hồ sơ đã bị xóa.',
@@ -213,7 +216,7 @@ class TempleAbbotController extends Controller
                 fallbackView: 'pages.admin.temple-abbot.pdf',
                 filename: $filename
             );
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-abbot.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tiểu sử trụ trì hoặc hồ sơ đã bị xóa.',

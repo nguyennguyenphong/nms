@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\EmailSubscriber;
 
 use App\Http\Controllers\Controller;
@@ -11,36 +13,24 @@ use App\Modules\Admin\Application\UseCases\EmailSubscriber\UpdateEmailSubscriber
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\EmailSubscriber\EmailSubscriberRequest;
 use App\Modules\Admin\Presentation\ViewModels\EmailSubscriber\EmailSubscriberViewModel;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Controller for managing Email Subscribers.
+ */
 class EmailSubscriberController extends Controller
 {
-    protected CreateEmailSubscriberUseCase $createUseCase;
-
-    protected GetAllEmailSubscriberUseCase $getAllUseCase;
-
-    protected GetEmailSubscriberDetailUseCase $getDetailUseCase;
-
-    protected UpdateEmailSubscriberUseCase $updateUseCase;
-
-    protected DeleteEmailSubscriberUseCase $deleteUseCase;
-
     public function __construct(
-        CreateEmailSubscriberUseCase $createUseCase,
-        GetAllEmailSubscriberUseCase $getAllUseCase,
-        GetEmailSubscriberDetailUseCase $getDetailUseCase,
-        UpdateEmailSubscriberUseCase $updateUseCase,
-        DeleteEmailSubscriberUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateEmailSubscriberUseCase $createUseCase,
+        protected readonly GetAllEmailSubscriberUseCase $getAllUseCase,
+        protected readonly GetEmailSubscriberDetailUseCase $getDetailUseCase,
+        protected readonly UpdateEmailSubscriberUseCase $updateUseCase,
+        protected readonly DeleteEmailSubscriberUseCase $deleteUseCase,
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = [
             'search' => $request->query('search'),
@@ -50,7 +40,7 @@ class EmailSubscriberController extends Controller
         ];
 
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($e) => EmailSubscriberViewModel::fromEntity($e));
+        $paginator->through(fn ($entity) => EmailSubscriberViewModel::fromEntity($entity));
         $counts = $this->getAllUseCase->getCounts();
 
         return view('pages.admin.email-subscriber.index', [
@@ -62,7 +52,7 @@ class EmailSubscriberController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         return view('pages.admin.email-subscriber.create');
     }
@@ -78,7 +68,7 @@ class EmailSubscriberController extends Controller
         ]);
     }
 
-    public function edit(int $id)
+    public function edit(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -87,7 +77,7 @@ class EmailSubscriberController extends Controller
             return view('pages.admin.email-subscriber.edit', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.email-subscriber.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thông tin đăng ký.',
@@ -105,7 +95,7 @@ class EmailSubscriberController extends Controller
                 'type' => 'success',
                 'message' => 'Cập nhật thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.email-subscriber.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thông tin đăng ký.',
@@ -113,7 +103,7 @@ class EmailSubscriberController extends Controller
         }
     }
 
-    public function confirmDelete(int $id)
+    public function confirmDelete(int $id): View|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -122,7 +112,7 @@ class EmailSubscriberController extends Controller
             return view('pages.admin.email-subscriber.delete', [
                 'item' => $viewModel,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.email-subscriber.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thông tin đăng ký.',
@@ -139,7 +129,7 @@ class EmailSubscriberController extends Controller
                 'type' => 'success',
                 'message' => 'Xóa đăng ký nhận tin thành công!',
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.email-subscriber.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thông tin đăng ký.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHistoryTimeline;
 
 use App\Http\Controllers\Controller;
@@ -11,37 +13,22 @@ use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\UpdateTempleHis
 use App\Modules\Admin\Presentation\Http\Requests\TempleHistoryTimeline\TempleHistoryTimelineRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHistoryTimeline\TempleHistoryTimelineViewModel;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TempleHistoryTimelineController extends Controller
 {
-    protected CreateTempleHistoryTimelineUseCase $createUseCase;
-
-    protected GetAllTempleHistoryTimelineUseCase $getAllUseCase;
-
-    protected GetTempleHistoryTimelineDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleHistoryTimelineUseCase $updateUseCase;
-
-    protected DeleteTempleHistoryTimelineUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleHistoryTimelineUseCase $createUseCase,
-        GetAllTempleHistoryTimelineUseCase $getAllUseCase,
-        GetTempleHistoryTimelineDetailUseCase $getDetailUseCase,
-        UpdateTempleHistoryTimelineUseCase $updateUseCase,
-        DeleteTempleHistoryTimelineUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleHistoryTimelineUseCase $createUseCase,
+        protected readonly GetAllTempleHistoryTimelineUseCase $getAllUseCase,
+        protected readonly GetTempleHistoryTimelineDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleHistoryTimelineUseCase $updateUseCase,
+        protected readonly DeleteTempleHistoryTimelineUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TempleHistoryTimelineViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TempleHistoryTimelineViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.temple-history-timeline.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class TempleHistoryTimelineController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleHistoryTimelineViewModel::fromEntity($entity);

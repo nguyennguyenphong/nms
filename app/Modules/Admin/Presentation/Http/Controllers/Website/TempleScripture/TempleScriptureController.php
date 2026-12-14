@@ -106,13 +106,13 @@ class TempleScriptureController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
+        } catch (BusinessException|\InvalidArgumentException $exception) {
             $this->mediaHelper->cleanupTempFiles($data);
 
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
             $this->mediaHelper->cleanupTempFiles($data);
-            $this->logError('Failed to store temple scripture', $e);
+            $this->logError('Failed to store temple scripture', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -140,7 +140,7 @@ class TempleScriptureController extends Controller
         try {
             $result = $this->updateUseCase->execute($id, $data);
 
-            return $result->isDirty
+            $response = $result->isDirty
                 ? redirect()
                     ->route('admin.temple-scripture.detail', $id)
                     ->with([
@@ -155,22 +155,20 @@ class TempleScriptureController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             $this->mediaHelper->cleanupTempFiles($data);
-
-            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException|\InvalidArgumentException $e) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException|\InvalidArgumentException $exception) {
             $this->mediaHelper->cleanupTempFiles($data);
-
-            return $this->redirectBackWithError($e->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             $this->mediaHelper->cleanupTempFiles($data);
-
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
             $this->mediaHelper->cleanupTempFiles($data);
-            $this->logError('Failed to update temple scripture', $e, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $this->logError('Failed to update temple scripture', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
@@ -199,8 +197,8 @@ class TempleScriptureController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple scripture', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple scripture', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -217,8 +215,8 @@ class TempleScriptureController extends Controller
             return $onLoaded($entity);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }

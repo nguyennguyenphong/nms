@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PasswordResetToken;
 
 use App\Http\Controllers\Controller;
@@ -10,38 +12,26 @@ use App\Modules\Admin\Application\UseCases\PasswordResetToken\GetPasswordResetTo
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\UpdatePasswordResetTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PasswordResetToken\PasswordResetTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PasswordResetToken\PasswordResetTokenViewModel;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Password Reset Tokens.
+ */
 class PasswordResetTokenController extends Controller
 {
-    protected CreatePasswordResetTokenUseCase $createUseCase;
-
-    protected GetAllPasswordResetTokenUseCase $getAllUseCase;
-
-    protected GetPasswordResetTokenDetailUseCase $getDetailUseCase;
-
-    protected UpdatePasswordResetTokenUseCase $updateUseCase;
-
-    protected DeletePasswordResetTokenUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePasswordResetTokenUseCase $createUseCase,
-        GetAllPasswordResetTokenUseCase $getAllUseCase,
-        GetPasswordResetTokenDetailUseCase $getDetailUseCase,
-        UpdatePasswordResetTokenUseCase $updateUseCase,
-        DeletePasswordResetTokenUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePasswordResetTokenUseCase $createUseCase,
+        protected readonly GetAllPasswordResetTokenUseCase $getAllUseCase,
+        protected readonly GetPasswordResetTokenDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePasswordResetTokenUseCase $updateUseCase,
+        protected readonly DeletePasswordResetTokenUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PasswordResetTokenViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PasswordResetTokenViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.password-reset-token.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class PasswordResetTokenController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PasswordResetTokenViewModel::fromEntity($entity);

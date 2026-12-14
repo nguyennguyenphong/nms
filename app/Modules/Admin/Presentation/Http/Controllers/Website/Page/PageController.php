@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Page;
 
 use App\Http\Controllers\Controller;
@@ -10,38 +12,26 @@ use App\Modules\Admin\Application\UseCases\Page\GetPageDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Page\UpdatePageUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Page\PageRequest;
 use App\Modules\Admin\Presentation\ViewModels\Page\PageViewModel;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Pages.
+ */
 class PageController extends Controller
 {
-    protected CreatePageUseCase $createUseCase;
-
-    protected GetAllPageUseCase $getAllUseCase;
-
-    protected GetPageDetailUseCase $getDetailUseCase;
-
-    protected UpdatePageUseCase $updateUseCase;
-
-    protected DeletePageUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePageUseCase $createUseCase,
-        GetAllPageUseCase $getAllUseCase,
-        GetPageDetailUseCase $getDetailUseCase,
-        UpdatePageUseCase $updateUseCase,
-        DeletePageUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePageUseCase $createUseCase,
+        protected readonly GetAllPageUseCase $getAllUseCase,
+        protected readonly GetPageDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePageUseCase $updateUseCase,
+        protected readonly DeletePageUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PageViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PageViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.page.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PageViewModel::fromEntity($entity);

@@ -1,17 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Permission;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class GantPermissionForRoleRequest extends FormRequest
+class GantPermissionForRoleRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true; // or check policy
     }
 
-    // Validation rules
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -21,7 +25,9 @@ class GantPermissionForRoleRequest extends FormRequest
         ];
     }
 
-    // Custom validation messages
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [

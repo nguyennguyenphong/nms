@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PrayerRequest;
 
 use App\Http\Controllers\Controller;
@@ -11,37 +13,22 @@ use App\Modules\Admin\Application\UseCases\PrayerRequest\UpdatePrayerRequestUseC
 use App\Modules\Admin\Presentation\Http\Requests\PrayerRequest\PrayerRequestRequest;
 use App\Modules\Admin\Presentation\ViewModels\PrayerRequest\PrayerRequestViewModel;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class PrayerRequestController extends Controller
 {
-    protected CreatePrayerRequestUseCase $createUseCase;
-
-    protected GetAllPrayerRequestUseCase $getAllUseCase;
-
-    protected GetPrayerRequestDetailUseCase $getDetailUseCase;
-
-    protected UpdatePrayerRequestUseCase $updateUseCase;
-
-    protected DeletePrayerRequestUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePrayerRequestUseCase $createUseCase,
-        GetAllPrayerRequestUseCase $getAllUseCase,
-        GetPrayerRequestDetailUseCase $getDetailUseCase,
-        UpdatePrayerRequestUseCase $updateUseCase,
-        DeletePrayerRequestUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePrayerRequestUseCase $createUseCase,
+        protected readonly GetAllPrayerRequestUseCase $getAllUseCase,
+        protected readonly GetPrayerRequestDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePrayerRequestUseCase $updateUseCase,
+        protected readonly DeletePrayerRequestUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PrayerRequestViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PrayerRequestViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.prayer-request.index', [
             'items' => $viewModels,
@@ -59,7 +46,7 @@ class PrayerRequestController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PrayerRequestViewModel::fromEntity($entity);

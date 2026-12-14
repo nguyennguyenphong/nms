@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationTemplate;
 
 use App\Http\Controllers\Controller;
@@ -129,36 +131,36 @@ class TempleNotificationTemplateController extends Controller
         try {
             $result = $this->updateUseCase->execute($id, $request->validated());
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = ! $result->isDirty
+                ? redirect()
                     ->route('admin.temple-notification-template.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
+                    ])
+                : redirect()
+                    ->route('admin.temple-notification-template.detail', $id)
+                    ->with('toast', [
+                        'type' => 'success',
+                        'message' => 'Cập nhật mẫu thông báo thành công.',
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-notification-template.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật mẫu thông báo thành công.',
-                ]);
         } catch (NotFoundException) {
-            return redirect()->route('admin.temple-notification-template.index')->with('toast', [
+            $response = redirect()->route('admin.temple-notification-template.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu thông báo hoặc mẫu đã bị xóa.',
             ]);
         } catch (\Throwable $exception) {
             report($exception);
 
-            return back()
+            $response = back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'error',
                     'message' => 'Không thể cập nhật mẫu thông báo. Vui lòng thử lại.',
                 ]);
         }
+
+        return $response;
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\RetreatCategory;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -31,6 +33,9 @@ class RetreatCategoryRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         $categoryId = $this->isUpdateRequest() ? $this->route('id') : null;
@@ -57,6 +62,9 @@ class RetreatCategoryRequest extends BaseFormRequest
         return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -97,10 +105,5 @@ class RetreatCategoryRequest extends BaseFormRequest
                     'message' => $message,
                 ])
         );
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
 use App\Http\Controllers\Controller;
@@ -142,8 +144,8 @@ class TempleEventController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load temple event detail', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load temple event detail', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -162,10 +164,10 @@ class TempleEventController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            $response = $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store temple event', $e);
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store temple event', $exception);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -194,12 +196,12 @@ class TempleEventController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
-            $response = $this->redirectBackWithError($e->getMessage());
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update temple event', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update temple event', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -220,8 +222,8 @@ class TempleEventController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load delete confirmation for temple event', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load delete confirmation for temple event', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -240,8 +242,8 @@ class TempleEventController extends Controller
                 ]);
         } catch (NotFoundException) {
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple event', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple event', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 

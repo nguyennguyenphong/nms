@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentSetting;
 
 use App\Http\Controllers\Controller;
@@ -10,38 +12,26 @@ use App\Modules\Admin\Application\UseCases\ContentSetting\GetContentSettingDetai
 use App\Modules\Admin\Application\UseCases\ContentSetting\UpdateContentSettingUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ContentSetting\ContentSettingRequest;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Content Settings.
+ */
 class ContentSettingController extends Controller
 {
-    protected CreateContentSettingUseCase $createUseCase;
-
-    protected GetAllContentSettingUseCase $getAllUseCase;
-
-    protected GetContentSettingDetailUseCase $getDetailUseCase;
-
-    protected UpdateContentSettingUseCase $updateUseCase;
-
-    protected DeleteContentSettingUseCase $deleteUseCase;
-
     public function __construct(
-        CreateContentSettingUseCase $createUseCase,
-        GetAllContentSettingUseCase $getAllUseCase,
-        GetContentSettingDetailUseCase $getDetailUseCase,
-        UpdateContentSettingUseCase $updateUseCase,
-        DeleteContentSettingUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateContentSettingUseCase $createUseCase,
+        protected readonly GetAllContentSettingUseCase $getAllUseCase,
+        protected readonly GetContentSettingDetailUseCase $getDetailUseCase,
+        protected readonly UpdateContentSettingUseCase $updateUseCase,
+        protected readonly DeleteContentSettingUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => ContentSettingViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => ContentSettingViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.content-setting.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class ContentSettingController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = ContentSettingViewModel::fromEntity($entity);

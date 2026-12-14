@@ -87,10 +87,10 @@ class DonationFundController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store donation fund', $e);
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store donation fund', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -130,12 +130,12 @@ class DonationFundController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update donation fund', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update donation fund', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -168,8 +168,8 @@ class DonationFundController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete donation fund', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete donation fund', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -186,8 +186,8 @@ class DonationFundController extends Controller
             return $onLoaded($entity);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }

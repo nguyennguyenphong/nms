@@ -1,11 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\User;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class AssignRoleRequest extends FormRequest
+class AssignRoleRequest extends BaseFormRequest
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [

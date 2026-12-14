@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleAbbot;
 
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class TempleAbbotRequest extends FormRequest
+class TempleAbbotRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -20,6 +23,9 @@ class TempleAbbotRequest extends FormRequest
             : $this->storeRules();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -55,22 +61,6 @@ class TempleAbbotRequest extends FormRequest
             'display_order.min' => 'Sắp xếp phải lớn hơn 0.',
             'display_order.max' => 'Sắp xếp phải nhỏ hơn 9999.',
         ];
-    }
-
-    protected function failedValidation(Validator $validator)
-    {
-        $errorArray = $validator->errors()->all();
-        $message = count($errorArray) > 0 ? $errorArray[0] : 'Đã có lỗi xảy ra, vui lòng kiểm tra lại dữ liệu.';
-
-        throw new HttpResponseException(
-            redirect()->back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('toast', [
-                    'type' => 'error',
-                    'message' => $message,
-                ])
-        );
     }
 
     public function withValidator($validator): void
@@ -204,10 +194,5 @@ class TempleAbbotRequest extends FormRequest
             'display_order' => 'nullable|integer|min:1|max:9998',
             'version' => 'required|integer|min:1',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

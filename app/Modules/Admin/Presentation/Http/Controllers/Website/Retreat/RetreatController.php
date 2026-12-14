@@ -139,12 +139,12 @@ class RetreatController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
+        } catch (BusinessException|\InvalidArgumentException $exception) {
             $this->cleanupUploadedFiles($uploadedFiles);
-            $response = $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
+            $response = $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
             $this->cleanupUploadedFiles($uploadedFiles);
-            $this->logError('Failed to store retreat', $e);
+            $this->logError('Failed to store retreat', $exception);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -198,15 +198,15 @@ class RetreatController extends Controller
         } catch (ConcurrencyException) {
             $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException|\InvalidArgumentException $e) {
+        } catch (BusinessException|\InvalidArgumentException $exception) {
             $this->cleanupUploadedFiles($uploadedFiles);
-            $response = $this->redirectBackWithError($e->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             $this->cleanupUploadedFiles($uploadedFiles);
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             $this->cleanupUploadedFiles($uploadedFiles);
-            $this->logError('Failed to update retreat', $e, ['id' => $id]);
+            $this->logError('Failed to update retreat', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 
@@ -236,8 +236,8 @@ class RetreatController extends Controller
             $result = $onLoaded($entity);
         } catch (NotFoundException) {
             $result = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
             $result = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
 
@@ -257,8 +257,8 @@ class RetreatController extends Controller
                 ]);
         } catch (NotFoundException) {
             $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete retreat', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete retreat', $exception, ['id' => $id]);
             $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
 

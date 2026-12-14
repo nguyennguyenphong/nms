@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\RichEditor;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 
-class RichEditorUploadRequest extends FormRequest
+class RichEditorUploadRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {

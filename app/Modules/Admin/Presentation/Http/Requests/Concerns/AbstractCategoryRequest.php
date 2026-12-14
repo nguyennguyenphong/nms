@@ -111,9 +111,4 @@ abstract class AbstractCategoryRequest extends BaseFormRequest
                 ])
         );
     }
-
-    protected function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
-    }
 }

@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\DharmaVoiceCategory;
 
+use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
-class DharmaVoiceCategoryRequest extends FormRequest
+class DharmaVoiceCategoryRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -23,6 +26,9 @@ class DharmaVoiceCategoryRequest extends FormRequest
             : $this->storeRules();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -96,10 +102,5 @@ class DharmaVoiceCategoryRequest extends FormRequest
             'description' => 'nullable|string|max:2000',
             'version' => 'required|integer|min:1',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

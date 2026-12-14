@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionRole;
 
 use App\Http\Controllers\Controller;
@@ -10,38 +12,26 @@ use App\Modules\Admin\Application\UseCases\PermissionRole\GetPermissionRoleDetai
 use App\Modules\Admin\Application\UseCases\PermissionRole\UpdatePermissionRoleUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PermissionRole\PermissionRoleRequest;
 use App\Modules\Admin\Presentation\ViewModels\PermissionRole\PermissionRoleViewModel;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Controller for managing Permission Roles.
+ */
 class PermissionRoleController extends Controller
 {
-    protected CreatePermissionRoleUseCase $createUseCase;
-
-    protected GetAllPermissionRoleUseCase $getAllUseCase;
-
-    protected GetPermissionRoleDetailUseCase $getDetailUseCase;
-
-    protected UpdatePermissionRoleUseCase $updateUseCase;
-
-    protected DeletePermissionRoleUseCase $deleteUseCase;
-
     public function __construct(
-        CreatePermissionRoleUseCase $createUseCase,
-        GetAllPermissionRoleUseCase $getAllUseCase,
-        GetPermissionRoleDetailUseCase $getDetailUseCase,
-        UpdatePermissionRoleUseCase $updateUseCase,
-        DeletePermissionRoleUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreatePermissionRoleUseCase $createUseCase,
+        protected readonly GetAllPermissionRoleUseCase $getAllUseCase,
+        protected readonly GetPermissionRoleDetailUseCase $getDetailUseCase,
+        protected readonly UpdatePermissionRoleUseCase $updateUseCase,
+        protected readonly DeletePermissionRoleUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => PermissionRoleViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => PermissionRoleViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.permission-role.index', [
             'items' => $viewModels,
@@ -59,7 +49,7 @@ class PermissionRoleController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = PermissionRoleViewModel::fromEntity($entity);

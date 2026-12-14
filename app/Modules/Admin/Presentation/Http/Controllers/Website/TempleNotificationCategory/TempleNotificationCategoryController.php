@@ -119,11 +119,11 @@ class TempleNotificationCategoryController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage())
-                ->withErrors(['parent_id' => $e->getMessage()]);
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store temple notification category', $e);
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage())
+                ->withErrors(['parent_id' => $exception->getMessage()]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store temple notification category', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -153,7 +153,7 @@ class TempleNotificationCategoryController extends Controller
         try {
             $result = $this->updateUseCase->execute($id, $data, $this->resolveAdminUserId());
 
-            return $result->isDirty
+            $response = $result->isDirty
                 ? redirect()
                     ->route('admin.temple-notification-category.detail', $id)
                     ->with([
@@ -167,17 +167,18 @@ class TempleNotificationCategoryController extends Controller
                         'message' => trans('admin.messages.noChanges'),
                     ]);
         } catch (ConcurrencyException) {
-            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage())
-                ->withErrors(['parent_id' => $e->getMessage()]);
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage())
+                ->withErrors(['parent_id' => $exception->getMessage()]);
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update temple notification category', $e, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update temple notification category', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
@@ -218,8 +219,8 @@ class TempleNotificationCategoryController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple notification category', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple notification category', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -256,8 +257,8 @@ class TempleNotificationCategoryController extends Controller
             return $onLoaded($entity);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }

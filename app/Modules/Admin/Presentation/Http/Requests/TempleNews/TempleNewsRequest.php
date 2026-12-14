@@ -292,9 +292,4 @@ class TempleNewsRequest extends BaseFormRequest
 
         return 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_IMAGE_KB;
     }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
-    }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAchievement;
 
 use App\Http\Controllers\Controller;
@@ -12,37 +14,22 @@ use App\Modules\Admin\Presentation\Http\Requests\TempleAchievement\TempleAchieve
 use App\Modules\Admin\Presentation\ViewModels\TempleAchievement\TempleAchievementViewModel;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class TempleAchievementController extends Controller
 {
-    protected CreateTempleAchievementUseCase $createUseCase;
-
-    protected GetAllTempleAchievementUseCase $getAllUseCase;
-
-    protected GetTempleAchievementDetailUseCase $getDetailUseCase;
-
-    protected UpdateTempleAchievementUseCase $updateUseCase;
-
-    protected DeleteTempleAchievementUseCase $deleteUseCase;
-
     public function __construct(
-        CreateTempleAchievementUseCase $createUseCase,
-        GetAllTempleAchievementUseCase $getAllUseCase,
-        GetTempleAchievementDetailUseCase $getDetailUseCase,
-        UpdateTempleAchievementUseCase $updateUseCase,
-        DeleteTempleAchievementUseCase $deleteUseCase
-    ) {
-        $this->createUseCase = $createUseCase;
-        $this->getAllUseCase = $getAllUseCase;
-        $this->getDetailUseCase = $getDetailUseCase;
-        $this->updateUseCase = $updateUseCase;
-        $this->deleteUseCase = $deleteUseCase;
-    }
+        protected readonly CreateTempleAchievementUseCase $createUseCase,
+        protected readonly GetAllTempleAchievementUseCase $getAllUseCase,
+        protected readonly GetTempleAchievementDetailUseCase $getDetailUseCase,
+        protected readonly UpdateTempleAchievementUseCase $updateUseCase,
+        protected readonly DeleteTempleAchievementUseCase $deleteUseCase,
+    ) {}
 
-    public function index()
+    public function index(): View
     {
         $entities = $this->getAllUseCase->execute();
-        $viewModels = array_map(fn ($e) => TempleAchievementViewModel::fromEntity($e), $entities);
+        $viewModels = array_map(fn ($entity) => TempleAchievementViewModel::fromEntity($entity), $entities);
 
         return view('pages.admin.temple-achievement.index', [
             'items' => $viewModels,
@@ -63,7 +50,7 @@ class TempleAchievementController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): View
     {
         $entity = $this->getDetailUseCase->execute($id);
         $viewModel = TempleAchievementViewModel::fromEntity($entity);

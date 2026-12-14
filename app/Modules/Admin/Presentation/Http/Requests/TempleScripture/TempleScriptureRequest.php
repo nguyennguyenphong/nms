@@ -146,9 +146,4 @@ class TempleScriptureRequest extends BaseFormRequest
                 ])
         );
     }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
-    }
 }

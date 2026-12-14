@@ -122,13 +122,13 @@ class TempleGalleryCategoryController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
+        } catch (BusinessException $exception) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath);
 
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath);
-            $this->logError('Failed to store temple gallery category', $e);
+            $this->logError('Failed to store temple gallery category', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -166,7 +166,7 @@ class TempleGalleryCategoryController extends Controller
         try {
             $result = $this->updateUseCase->execute($id, $data, $this->resolveAdminUserId());
 
-            return $result->isDirty
+            $response = $result->isDirty
                 ? redirect()
                     ->route('admin.temple-gallery-category.detail', $id)
                     ->with([
@@ -181,22 +181,20 @@ class TempleGalleryCategoryController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
-
-            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException $exception) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
-
-            return $this->redirectBackWithError($e->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
-
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
             $this->mediaHelper->cleanupOrphanedUpload($uploadedPath, $existingCoverImage);
-            $this->logError('Failed to update temple gallery category', $e, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $this->logError('Failed to update temple gallery category', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
@@ -237,8 +235,8 @@ class TempleGalleryCategoryController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple gallery category', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple gallery category', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -275,8 +273,8 @@ class TempleGalleryCategoryController extends Controller
             return $onLoaded($entity);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }

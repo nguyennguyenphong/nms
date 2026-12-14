@@ -136,9 +136,4 @@ class DharmaVoiceRequest extends BaseFormRequest
                 ])
         );
     }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
-    }
 }

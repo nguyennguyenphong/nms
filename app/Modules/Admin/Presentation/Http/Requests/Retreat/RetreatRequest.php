@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\Retreat;
 
 use App\Modules\Admin\Domain\Enums\RetreatStatus;
@@ -36,6 +38,9 @@ class RetreatRequest extends BaseFormRequest
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         $retreatId = $this->isUpdateRequest() ? $this->route('id') : null;
@@ -72,6 +77,9 @@ class RetreatRequest extends BaseFormRequest
         return $rules;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -130,10 +138,5 @@ class RetreatRequest extends BaseFormRequest
         }
 
         return 'file|image|mimes:'.self::IMAGE_MIMES.'|max:'.self::MAX_IMAGE_KB;
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

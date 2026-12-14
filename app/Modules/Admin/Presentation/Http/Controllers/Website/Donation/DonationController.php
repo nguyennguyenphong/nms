@@ -110,10 +110,10 @@ class DonationController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store donation', $e);
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store donation', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -170,12 +170,12 @@ class DonationController extends Controller
                     ]);
         } catch (ConcurrencyException) {
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException|\InvalidArgumentException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+        } catch (BusinessException|\InvalidArgumentException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update donation', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update donation', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -202,8 +202,8 @@ class DonationController extends Controller
             return $this->redirectBackWithError(trans('admin.messages.concurrency'));
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update donation status', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update donation status', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -235,8 +235,8 @@ class DonationController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete donation', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete donation', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -270,8 +270,8 @@ class DonationController extends Controller
             );
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to export donation PDF', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to export donation PDF', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -279,30 +279,26 @@ class DonationController extends Controller
 
     public function editTemplate(): RedirectResponse
     {
-        if (! Schema::hasColumn('export_templates', 'model_id')) {
-            return redirect()->route('admin.template-export.list');
-        }
-
-        $model = Model::query()
-            ->where('table_name', 'donations')
-            ->first();
-
-        if ($model) {
-            $template = ExportTemplate::query()
-                ->where('model_id', $model->id)
-                ->where('is_active', true)
+        if (Schema::hasColumn('export_templates', 'model_id')) {
+            $model = Model::query()
+                ->where('table_name', 'donations')
                 ->first();
 
-            if ($template) {
-                return redirect()->route('admin.template-export.show', $template->id);
-            }
+            if ($model) {
+                $template = ExportTemplate::query()
+                    ->where('model_id', $model->id)
+                    ->where('is_active', true)
+                    ->first();
 
-            return redirect()
-                ->route('admin.template-export.list', ['model_id' => $model->id])
-                ->with([
-                    'type' => 'info',
-                    'message' => trans('admin.messages.selectExportTemplate'),
-                ]);
+                return $template
+                    ? redirect()->route('admin.template-export.show', $template->id)
+                    : redirect()
+                        ->route('admin.template-export.list', ['model_id' => $model->id])
+                        ->with([
+                            'type' => 'info',
+                            'message' => trans('admin.messages.selectExportTemplate'),
+                        ]);
+            }
         }
 
         return redirect()->route('admin.template-export.list');
@@ -317,8 +313,8 @@ class DonationController extends Controller
             return $onLoaded($this->getDetailUseCase->execute($id));
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError($errorLogMessage, $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError($errorLogMessage, $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -334,9 +330,9 @@ class DonationController extends Controller
                 ->where('is_active', true)
                 ->orderBy('display_order', 'asc')
                 ->get(['id', 'fund_name'])
-                ->map(static fn (DonationFund $f): array => [
-                    'value' => (string) $f->id,
-                    'label' => (string) $f->fund_name,
+                ->map(static fn (DonationFund $fund): array => [
+                    'value' => (string) $fund->id,
+                    'label' => (string) $fund->fund_name,
                 ])
                 ->all(),
             'statuses' => DonationStatus::toSelectOptions(),
@@ -354,39 +350,39 @@ class DonationController extends Controller
             'funds' => DonationFund::query()
                 ->orderBy('display_order', 'asc')
                 ->get(['id', 'fund_name', 'is_active'])
-                ->map(static fn (DonationFund $f): array => [
-                    'id' => (int) $f->id,
-                    'fund_name' => (string) $f->fund_name,
-                    'is_active' => (bool) $f->is_active,
+                ->map(static fn (DonationFund $fund): array => [
+                    'id' => (int) $fund->id,
+                    'fund_name' => (string) $fund->fund_name,
+                    'is_active' => (bool) $fund->is_active,
                 ])
                 ->all(),
             'buddhists' => Buddhist::query()
                 ->with('user:id,phone,email')
                 ->orderBy('full_name', 'asc')
                 ->get(['id', 'user_id', 'full_name', 'dharma_name'])
-                ->map(static fn (Buddhist $b): array => [
-                    'value' => (string) $b->id,
-                    'label' => trim($b->full_name.($b->dharma_name ? ' ('.$b->dharma_name.')' : '')),
-                    'name' => (string) $b->full_name,
-                    'phone' => (string) ($b->user?->phone ?? ''),
-                    'email' => (string) ($b->user?->email ?? ''),
+                ->map(static fn (Buddhist $buddhist): array => [
+                    'value' => (string) $buddhist->id,
+                    'label' => trim($buddhist->full_name.($buddhist->dharma_name ? ' ('.$buddhist->dharma_name.')' : '')),
+                    'name' => (string) $buddhist->full_name,
+                    'phone' => (string) ($buddhist->user?->phone ?? ''),
+                    'email' => (string) ($buddhist->user?->email ?? ''),
                 ])
                 ->all(),
             'events' => TempleEvent::query()
                 ->where('status', 'published')
                 ->orderBy('id', 'desc')
                 ->get(['id', 'title'])
-                ->map(static fn (TempleEvent $e): array => [
-                    'value' => (string) $e->id,
-                    'label' => (string) $e->title,
+                ->map(static fn (TempleEvent $event): array => [
+                    'value' => (string) $event->id,
+                    'label' => (string) $event->title,
                 ])
                 ->all(),
             'charityActivities' => CharityActivity::query()
                 ->orderBy('id', 'desc')
                 ->get(['id', 'title'])
-                ->map(static fn (CharityActivity $c): array => [
-                    'value' => (string) $c->id,
-                    'label' => (string) $c->title,
+                ->map(static fn (CharityActivity $activity): array => [
+                    'value' => (string) $activity->id,
+                    'label' => (string) $activity->title,
                 ])
                 ->all(),
         ];

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleGallery;
 
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
@@ -35,6 +37,8 @@ class TempleGalleryRequest extends BaseFormRequest
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
@@ -45,6 +49,8 @@ class TempleGalleryRequest extends BaseFormRequest
 
     /**
      * Custom Vietnamese validation messages.
+     *
+     * @return array<string, string>
      */
     public function messages(): array
     {
@@ -239,10 +245,5 @@ class TempleGalleryRequest extends BaseFormRequest
             'videos.*.mimes' => 'Video phải có định dạng: mp4, mov, webm, m4v, avi.',
             'videos.*.max' => 'Mỗi video không được vượt quá 100MB.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

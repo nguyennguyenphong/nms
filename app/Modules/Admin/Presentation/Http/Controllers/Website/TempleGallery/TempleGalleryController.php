@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleGallery;
 
 use App\Http\Controllers\Controller;
@@ -118,7 +120,7 @@ class TempleGalleryController extends Controller
 
             $categories = $this->getAllCategoryUseCase->getAll();
             $categoriesViewModels = array_map(
-                fn ($cat) => TempleGalleryCategoryViewModel::fromEntity($cat),
+                fn ($category) => TempleGalleryCategoryViewModel::fromEntity($category),
                 $categories
             );
 
@@ -127,14 +129,14 @@ class TempleGalleryController extends Controller
                 'gallery' => $gallery,
                 'categories' => $categoriesViewModels,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
                     'type' => 'danger',
                     'message' => 'Không tìm thấy bộ sưu tập hoặc bộ sưu tập đã bị xóa.',
                 ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             return redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
@@ -181,19 +183,19 @@ class TempleGalleryController extends Controller
                     'type' => 'success',
                     'message' => 'Tạo bộ sưu tập thành công.',
                 ]);
-        } catch (BusinessException $e) {
+        } catch (BusinessException $exception) {
             return back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => $e->getMessage(),
+                    'message' => $exception->getMessage(),
                 ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             return back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi tạo bộ sưu tập: '.$e->getMessage(),
+                    'message' => 'Đã xảy ra lỗi khi tạo bộ sưu tập: '.$exception->getMessage(),
                 ]);
         }
     }
@@ -205,7 +207,7 @@ class TempleGalleryController extends Controller
         $existing = null;
         try {
             $existing = $this->getTempleGalleryDetailUseCase->execute($id);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             // Handled downstream by updateUseCase if not found
         }
 
@@ -278,50 +280,50 @@ class TempleGalleryController extends Controller
             $dto = TempleGalleryDTO::forUpdate($id, $data, $userId ? (int) $userId : null);
             $result = $this->updateTempleGalleryUseCase->execute($id, $dto);
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = ! $result->isDirty
+                ? redirect()
                     ->route('admin.temple-gallery.detail', $id)
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
+                    ])
+                : redirect()
+                    ->route('admin.temple-gallery.detail', $id)
+                    ->with('toast', [
+                        'type' => 'success',
+                        'message' => 'Cập nhật bộ sưu tập thành công.',
                     ]);
-            }
-
-            return redirect()
-                ->route('admin.temple-gallery.detail', $id)
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật bộ sưu tập thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
-            return back()
+        } catch (ConcurrencyException $exception) {
+            $response = back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
                     'message' => 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.',
                 ]);
-        } catch (BusinessException $e) {
-            return back()
+        } catch (BusinessException $exception) {
+            $response = back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => $e->getMessage(),
+                    'message' => $exception->getMessage(),
                 ]);
-        } catch (NotFoundException $e) {
-            return redirect()
+        } catch (NotFoundException $exception) {
+            $response = redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
                     'type' => 'danger',
                     'message' => 'Không tìm thấy bộ sưu tập hoặc bộ sưu tập đã bị xóa.',
                 ]);
-        } catch (\Throwable $e) {
-            return back()
+        } catch (\Throwable $exception) {
+            $response = back()
                 ->withInput()
                 ->with('toast', [
                     'type' => 'danger',
-                    'message' => 'Đã xảy ra lỗi khi cập nhật bộ sưu tập: '.$e->getMessage(),
+                    'message' => 'Đã xảy ra lỗi khi cập nhật bộ sưu tập: '.$exception->getMessage(),
                 ]);
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): View|RedirectResponse
@@ -337,14 +339,14 @@ class TempleGalleryController extends Controller
                 'templeGallery' => $gallery,
                 'itemsCount' => $itemsCount,
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
                     'type' => 'danger',
                     'message' => 'Không tìm thấy bộ sưu tập.',
                 ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             return redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
@@ -365,17 +367,17 @@ class TempleGalleryController extends Controller
                     'type' => 'success',
                     'message' => 'Xóa bộ sưu tập thành công.',
                 ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()
                 ->route('admin.temple-gallery.index')
                 ->with('toast', [
                     'type' => 'danger',
                     'message' => 'Không tìm thấy bộ sưu tập hoặc bộ sưu tập đã bị xóa.',
                 ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $exception) {
             return back()->with('toast', [
                 'type' => 'danger',
-                'message' => 'Đã xảy ra lỗi khi xóa bộ sưu tập: '.$e->getMessage(),
+                'message' => 'Đã xảy ra lỗi khi xóa bộ sưu tập: '.$exception->getMessage(),
             ]);
         }
     }

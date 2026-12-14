@@ -148,8 +148,8 @@ class TempleNewsController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load temple news detail', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load temple news detail', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -168,10 +168,10 @@ class TempleNewsController extends Controller
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
                 ]);
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
-        } catch (\Throwable $e) {
-            $this->logError('Failed to store temple news', $e);
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store temple news', $exception);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
@@ -195,7 +195,7 @@ class TempleNewsController extends Controller
         try {
             $result = $this->updateTempleNewsUseCase->execute($id, $data);
 
-            return $result->isDirty
+            $response = $result->isDirty
                 ? redirect()
                     ->route('admin.temple-news.detail', $id)
                     ->with([
@@ -209,16 +209,17 @@ class TempleNewsController extends Controller
                         'message' => trans('admin.messages.noChanges'),
                     ]);
         } catch (ConcurrencyException) {
-            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
-        } catch (BusinessException $e) {
-            return $this->redirectBackWithError($e->getMessage());
+            $response = $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException $exception) {
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to update temple news', $e, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update temple news', $exception, ['id' => $id]);
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
@@ -237,8 +238,8 @@ class TempleNewsController extends Controller
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to load delete confirmation for temple news', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load delete confirmation for temple news', $exception, ['id' => $id]);
 
             return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
@@ -257,8 +258,8 @@ class TempleNewsController extends Controller
                 ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        } catch (\Throwable $e) {
-            $this->logError('Failed to delete temple news', $e, ['id' => $id]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete temple news', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }

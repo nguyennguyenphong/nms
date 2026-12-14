@@ -34,9 +34,9 @@ class RichEditorUploadController extends Controller
                 'success' => true,
                 'data' => $result,
             ], 201);
-        } catch (Throwable $e) {
+        } catch (Throwable $exception) {
             Log::error('RichEditor file upload failed', [
-                'error' => $e->getMessage(),
+                'error' => $exception->getMessage(),
                 'user_id' => $request->user('admin')?->getKey() ?? $request->user()?->getKey(),
             ]);
 

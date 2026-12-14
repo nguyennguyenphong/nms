@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\User;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -11,6 +13,9 @@ class UserRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return $this->isUpdateRequest()
@@ -18,6 +23,9 @@ class UserRequest extends BaseFormRequest
             : $this->storeRules();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return $this->isUpdateRequest()
@@ -99,10 +107,5 @@ class UserRequest extends BaseFormRequest
             'is_active.boolean' => 'Trường User Status không hợp lệ.',
             'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

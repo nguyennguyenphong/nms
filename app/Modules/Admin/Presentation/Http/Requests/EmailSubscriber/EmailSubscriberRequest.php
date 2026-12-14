@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Requests\EmailSubscriber;
 
 use App\Modules\Admin\Domain\Enums\EmailSubscriberStatus;
@@ -15,6 +17,9 @@ class EmailSubscriberRequest extends BaseFormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -34,6 +39,9 @@ class EmailSubscriberRequest extends BaseFormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
@@ -65,10 +73,5 @@ class EmailSubscriberRequest extends BaseFormRequest
             'unsubscribed_at.required' => 'Trường Unsubscribed At không được để trống.',
             'unsubscribed_at.string' => 'Trường Unsubscribed At phải là chuỗi ký tự.',
         ];
-    }
-
-    private function isUpdateRequest(): bool
-    {
-        return $this->route()?->getActionMethod() === 'update';
     }
 }

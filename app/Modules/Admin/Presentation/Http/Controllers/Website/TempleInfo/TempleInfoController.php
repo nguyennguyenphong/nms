@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleInfo;
 
 use App\Http\Controllers\Controller;
@@ -12,6 +14,7 @@ use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class TempleInfoController extends Controller
 {
@@ -28,7 +31,7 @@ class TempleInfoController extends Controller
     /**
      * Return directly to a single form. If data is present, display it for updating; if not, display an empty form for creation.
      */
-    public function index()
+    public function index(): View
     {
         $entity = $this->getTempleInfoUseCase->execute();
         $templeInfo = $entity ? TempleInfoViewModel::fromEntity($entity) : null;

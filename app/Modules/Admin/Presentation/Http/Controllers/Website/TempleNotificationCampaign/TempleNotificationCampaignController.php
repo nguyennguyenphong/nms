@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCampaign;
 
 use App\Http\Controllers\Controller;
@@ -88,10 +90,8 @@ class TempleNotificationCampaignController extends Controller
 
     /**
      * Show the form for creating a new campaign.
-     *
-     * @return View|Factory
      */
-    public function create()
+    public function create(): View|Factory
     {
         $categories = TempleNotificationCategory::query()
             ->where('is_active', true)
@@ -120,13 +120,13 @@ class TempleNotificationCampaignController extends Controller
                     'type' => 'success',
                     'message' => 'Tạo chiến dịch thông báo thành công!',
                 ]);
-        } catch (BusinessException $e) {
+        } catch (BusinessException $exception) {
             return back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (\Throwable $e) {
-            report($e);
+        } catch (\Throwable $exception) {
+            report($exception);
 
             return back()->withInput()->with('toast', [
                 'type' => 'error',
@@ -137,10 +137,8 @@ class TempleNotificationCampaignController extends Controller
 
     /**
      * Display the specified campaign details.
-     *
-     * @return View|Factory|RedirectResponse
      */
-    public function detail(int $id)
+    public function detail(int $id): View|Factory|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
@@ -152,13 +150,13 @@ class TempleNotificationCampaignController extends Controller
                 'templeNotificationCampaign' => $viewModel,
                 'descriptionHtml' => $this->htmlContentSanitizer->sanitize((string) $viewModel->description, 'full'),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.temple-notification-campaign.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy chiến dịch thông báo hoặc chiến dịch đã bị xóa.',
             ]);
-        } catch (\Throwable $e) {
-            report($e);
+        } catch (\Throwable $exception) {
+            report($exception);
 
             return redirect()->route('admin.temple-notification-campaign.index')->with('toast', [
                 'type' => 'error',

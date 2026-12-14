@@ -1,18 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Account;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Commands\SyncPermissions;
 use App\Modules\Admin\Infrastructure\Logging\ActivityLogger;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Controller for synchronizing system permissions.
+ */
 class PermissionSystemController extends Controller
 {
     use AuthorizesRequests;
 
-    public function sync(Request $request, SyncPermissions $command)
+    public function sync(Request $request, SyncPermissions $command): RedirectResponse
     {
         $this->authorize('system.sync-permissions');
 

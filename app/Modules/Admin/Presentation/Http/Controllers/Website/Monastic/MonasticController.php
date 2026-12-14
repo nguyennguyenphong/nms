@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Monastic;
 
 use App\Http\Controllers\Controller;
@@ -83,12 +85,12 @@ class MonasticController extends Controller
                 'monastic' => $viewModel,
                 'users' => $users,
             ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -157,27 +159,27 @@ class MonasticController extends Controller
 
             $result = $this->updateMonasticUseCase->execute($id, $data);
 
-            if (! $result->isDirty) {
-                return redirect()
+            $response = $result->isDirty
+                ? redirect()
+                    ->back()
+                    ->with('toast', [
+                        'type' => 'success',
+                        'message' => 'Cập nhật hồ sơ tăng ni thành công.',
+                    ])
+                : redirect()
                     ->back()
                     ->with('toast', [
                         'type' => 'info',
                         'message' => 'Không có dữ liệu nào thay đổi.',
                     ]);
-            }
 
-            return redirect()
-                ->back()
-                ->with('toast', [
-                    'type' => 'success',
-                    'message' => 'Cập nhật hồ sơ tăng ni thành công.',
-                ]);
-        } catch (ConcurrencyException $e) {
+            return $response;
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -194,12 +196,12 @@ class MonasticController extends Controller
             return view('pages.admin.monastic.delete', [
                 'monastic' => $viewModel,
             ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
@@ -225,12 +227,12 @@ class MonasticController extends Controller
                     'type' => 'success',
                     'message' => 'Xóa hồ sơ tăng ni thành công.',
                 ]);
-        } catch (ConcurrencyException $e) {
+        } catch (ConcurrencyException $exception) {
             return redirect()->back()->withInput()->with('toast', [
                 'type' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $exception->getMessage(),
             ]);
-        } catch (NotFoundException $e) {
+        } catch (NotFoundException $exception) {
             return redirect()->route('admin.monastic.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy hồ sơ tăng ni hoặc đã bị xóa.',
