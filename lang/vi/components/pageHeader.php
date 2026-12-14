@@ -34,6 +34,13 @@ return [
     'deleteEventTitle' => 'Xóa sự kiện',
     'deleteEventDescription' => 'Xóa một sự kiện không còn cần thiết khỏi hệ thống giúp duy trì dữ liệu sạch, chính xác và thuận tiện cho việc quản lý. Trước khi tiếp tục, vui lòng xem xét và xác nhận thông tin sự kiện đã chọn để tránh xóa nhầm. Đối với cơ chế xóa mềm, sự kiện sẽ được đánh dấu là đã xóa và có thể được khôi phục dựa trên quyền hạn được cấp.',
 
+    'templeNotificationCampaignTitle' => 'Quản lý chiến dịch thông báo',
+    'templeNotificationCampaignDescription' => 'Quản lý toàn bộ chiến dịch gửi thông báo của tự viện, bao gồm soạn nội dung, chọn mẫu, phân đoạn đối tượng nhận, lên lịch gửi và theo dõi hiệu quả tiếp nhận.',
+    'templeNotificationCampaignCreateTitle' => 'Tạo chiến dịch thông báo',
+    'templeNotificationCampaignCreateDescription' => 'Điền thông tin danh mục, mẫu thông báo, nội dung mô tả, đối tượng nhận và lịch gửi để khởi tạo chiến dịch thông báo mới.',
+    'templeNotificationCampaignDeleteTitle' => 'Xóa chiến dịch thông báo',
+    'templeNotificationCampaignDeleteDescription' => 'Bạn có chắc chắn muốn xóa chiến dịch thông báo ":name"? Hành động này sẽ thực hiện xóa mềm chiến dịch và các nhật ký gửi liên quan.',
+
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
         'eventCategories' => 'Danh mục sự kiện',
@@ -46,5 +53,7 @@ return [
         'createNotificationCategory' => 'Tạo danh mục thông báo',
         'templeEvent' => 'Sự kiện',
         'createTempleEvent' => 'Tạo sự kiện',
+        'templeNotificationCampaign' => 'Chiến dịch thông báo',
+        'createTempleNotificationCampaign' => 'Tạo chiến dịch thông báo',
     ],
 ];

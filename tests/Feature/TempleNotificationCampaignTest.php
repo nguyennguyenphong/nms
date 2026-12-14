@@ -596,3 +596,74 @@ test('index returns a structured JSON datatable response', function () {
         ->and($response->json('meta.total'))->toBe(1)
         ->and($response->json('data.0.template_title'))->toBe('Template Test');
 });
+
+test('inertia index, create, detail, update, confirmDelete, and destroy work end to end', function () {
+    $campaign = TempleNotificationCampaign::create([
+        'notification_category_id' => $this->category->id,
+        'template_id' => $this->template->id,
+        'title' => 'Chiến dịch Inertia 2026',
+        'description' => '<p>Mô tả chiến dịch ban đầu.</p>',
+        'channel' => 'email',
+        'target_type' => 'all_subscribers',
+        'schedule_type' => 'immediate',
+        'status' => 'draft',
+        'version' => 1,
+    ]);
+
+    $this->get(route('admin.temple-notification-campaign.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-campaign/index')
+            ->has('campaigns.data', 1)
+            ->where('totalCampaigns', 1)
+            ->where('totalDraft', 1)
+            ->has('categories', 1)
+            ->has('statuses', 5)
+        );
+
+    $this->get(route('admin.temple-notification-campaign.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-campaign/create')
+            ->has('categories', 1)
+            ->has('templates', 1)
+            ->has('channels', 6)
+            ->has('targetTypes', 6)
+            ->has('scheduleTypes', 3)
+        );
+
+    $this->get(route('admin.temple-notification-campaign.detail', $campaign->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-campaign/show')
+            ->where('item.id', $campaign->id)
+            ->where('item.title', 'Chiến dịch Inertia 2026')
+        );
+
+    $this->put(route('admin.temple-notification-campaign.update', $campaign->id), [
+        'notification_category_id' => $this->category->id,
+        'template_id' => $this->template->id,
+        'title' => 'Chiến dịch Inertia Đã Cập Nhật',
+        'description' => '<p>Mô tả đã cập nhật.</p>',
+        'target_type' => 'all_buddhists',
+        'schedule_type' => 'immediate',
+        'status' => 'draft',
+        'version' => 1,
+    ])->assertRedirect(route('admin.temple-notification-campaign.detail', $campaign->id));
+
+    expect($campaign->fresh()->title)->toBe('Chiến dịch Inertia Đã Cập Nhật')
+        ->and($campaign->fresh()->version)->toBe(2);
+
+    $this->get(route('admin.temple-notification-campaign.confirmDelete', $campaign->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/temple-notification-campaign/delete')
+            ->where('item.id', $campaign->id)
+        );
+
+    $this->delete(route('admin.temple-notification-campaign.delete', $campaign->id))
+        ->assertRedirect(route('admin.temple-notification-campaign.index'));
+
+    expect(TempleNotificationCampaign::find($campaign->id))->toBeNull()
+        ->and(TempleNotificationCampaign::withTrashed()->find($campaign->id))->not->toBeNull();
+});

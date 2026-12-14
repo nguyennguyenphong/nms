@@ -34,6 +34,13 @@ return [
     'deleteEventTitle' => '删除活动',
     'deleteEventDescription' => '从系统中删除不再需要的活动有助于保持数据的清洁和准确，并便于管理。在继续之前，请查看并确认所选活动的信息，以避免意外删除。对于软删除机制，活动将被标记为已删除，并可以根据授予的权限进行恢复。',
 
+    'templeNotificationCampaignTitle' => '通知活动管理',
+    'templeNotificationCampaignDescription' => '管理寺院的所有通知发送活动，包括编写内容、选择模板、筛选受众、安排发送计划及跟踪发送效果。',
+    'templeNotificationCampaignCreateTitle' => '创建通知活动',
+    'templeNotificationCampaignCreateDescription' => '填写分类、通知模板、描述内容、接收对象及发送计划，以创建新的通知活动。',
+    'templeNotificationCampaignDeleteTitle' => '删除通知活动',
+    'templeNotificationCampaignDeleteDescription' => '您确定要删除通知活动“:name”吗？此操作将软删除该活动及其关联发送日志。',
+
     'breadcrumbs' => [
         'dashboard' => '概览',
         'eventCategories' => '活动类别',
@@ -46,5 +53,7 @@ return [
         'createNotificationCategory' => '创建通知分类',
         'templeEvent' => '活动',
         'createTempleEvent' => '创建活动',
+        'templeNotificationCampaign' => '通知活动',
+        'createTempleNotificationCampaign' => '创建通知活动',
     ],
 ];

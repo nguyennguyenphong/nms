@@ -34,6 +34,13 @@ return [
     'deleteEventTitle' => 'Delete Event',
     'deleteEventDescription' => 'Deleting an event that is no longer needed from the system helps maintain clean, accurate data and facilitates management. Before proceeding, please review and confirm the selected event information to avoid accidental deletion. For soft delete mechanisms, the event will be marked as deleted and can be restored based on the granted permissions.',
 
+    'templeNotificationCampaignTitle' => 'Notification Campaigns',
+    'templeNotificationCampaignDescription' => 'Manage all temple notification campaigns, including drafting content, selecting templates, segmenting recipients, scheduling delivery, and tracking engagement metrics.',
+    'templeNotificationCampaignCreateTitle' => 'Create Notification Campaign',
+    'templeNotificationCampaignCreateDescription' => 'Provide category, template, description, target audience, and schedule settings to launch a new notification campaign.',
+    'templeNotificationCampaignDeleteTitle' => 'Delete Notification Campaign',
+    'templeNotificationCampaignDeleteDescription' => 'Are you sure you want to delete the notification campaign ":name"? This action will soft-delete the campaign and its associated delivery logs.',
+
     'breadcrumbs' => [
         'dashboard' => 'Overview',
         'eventCategories' => 'Event Categories',
@@ -46,5 +53,7 @@ return [
         'createNotificationCategory' => 'Create Notification Category',
         'templeEvent' => 'Events',
         'createTempleEvent' => 'Create Event',
+        'templeNotificationCampaign' => 'Notification Campaigns',
+        'createTempleNotificationCampaign' => 'Create Notification Campaign',
     ],
 ];

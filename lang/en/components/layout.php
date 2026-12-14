@@ -23,6 +23,8 @@ return [
         'eventsList' => 'Event List',
         'eventsCreate' => 'Create Event',
         'showEventTitle' => 'Event: :name',
+        'showNotificationCampaignTitle' => 'Notification Campaign: :name',
+        'deleteNotificationCampaignTitle' => 'Delete Campaign: :name',
         'eventCategories' => 'Event Categories',
         'createEventCategories' => 'Create Event Category',
         'showEventCategoryTitle' => 'Event Category: :name',

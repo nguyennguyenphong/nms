@@ -187,6 +187,14 @@ class TempleNotificationCampaignService
     }
 
     /**
+     * @return array{total: int, draft: int, scheduled: int, completed: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
+    }
+
+    /**
      * Scan and dispatch all due scheduled and recurring campaigns.
      *
      * @return array{processed: int, logs_created: int}

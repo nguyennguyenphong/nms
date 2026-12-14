@@ -1,184 +1,437 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCampaign;
 
 use App\Http\Controllers\Controller;
 use App\Models\TempleNotificationCategory;
 use App\Models\TempleNotificationTemplate;
+use App\Modules\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
 use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignDataTableService;
 use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignService;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\CreateTempleNotificationCampaignUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\GetAllTempleNotificationCampaignUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationCampaign\GetTempleNotificationCampaignDetailUseCase;
+use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
+use App\Modules\Admin\Domain\Enums\NotificationCampaignStatus;
+use App\Modules\Admin\Domain\Enums\NotificationChannel;
+use App\Modules\Admin\Domain\Enums\NotificationScheduleType;
+use App\Modules\Admin\Domain\Enums\NotificationTargetType;
+use App\Modules\Admin\Domain\Enums\SubscriptionFrequency;
+use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign\TempleNotificationCampaignRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
-use App\Support\HtmlContentSanitizer;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
- * Class TempleNotificationCampaignController
- *
  * Web Administration Controller for managing Temple Notification Campaigns.
  */
 class TempleNotificationCampaignController extends Controller
 {
-    /**
-     * TempleNotificationCampaignController constructor.
-     */
+    private const SORT_COLUMN_MAP = [
+        'id' => 'id',
+        'title' => 'title',
+        'channel' => 'channel',
+        'targetType' => 'target_type',
+        'target_type' => 'target_type',
+        'scheduleType' => 'schedule_type',
+        'schedule_type' => 'schedule_type',
+        'scheduledAt' => 'scheduled_at',
+        'scheduled_at' => 'scheduled_at',
+        'sentAt' => 'sent_at',
+        'sent_at' => 'sent_at',
+        'status' => 'status',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     public function __construct(
         private readonly CreateTempleNotificationCampaignUseCase $createUseCase,
         private readonly GetAllTempleNotificationCampaignUseCase $getAllUseCase,
         private readonly GetTempleNotificationCampaignDetailUseCase $getDetailUseCase,
         private readonly TempleNotificationCampaignService $service,
         private readonly TempleNotificationCampaignDataTableService $dataTableService,
-        private readonly HtmlContentSanitizer $htmlContentSanitizer,
     ) {}
 
-    /**
-     * Display a listing of the campaigns with pagination, filters, and statistics.
-     */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request): Response|JsonResponse
     {
-        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+        $isInertiaRequest = $request->header('X-Inertia') === 'true';
+
+        if (! $isInertiaRequest && ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json')) {
             return response()->json($this->dataTableService->handle($request));
         }
 
-        $filters = [
-            'search' => $request->query('search'),
-            'notification_category_id' => $request->query('notification_category_id'),
-            'status' => $request->query('status'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => $this->perPage($request),
-            'page' => max(1, (int) $request->query('page', 1)),
-        ];
+        $filters = $this->resolveFilters($request);
+        $paginator = $this->getAllUseCase->execute([
+            'search' => $filters['search'],
+            'notification_category_id' => $filters['categoryId'],
+            'status' => $filters['status'],
+            'sort_by' => self::SORT_COLUMN_MAP[$filters['sortBy']] ?? 'id',
+            'sort_dir' => $filters['sortDir'],
+            'per_page' => $filters['perPage'],
+            'page' => $filters['page'],
+        ]);
 
-        $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(fn ($entity) => TempleNotificationCampaignViewModel::fromEntity($entity));
+        $campaigns = $paginator->through(
+            static fn (TempleNotificationCampaignEntity $entity): TempleNotificationCampaignViewModel => TempleNotificationCampaignViewModel::fromEntity($entity)
+        );
+        $stats = $this->service->getStats();
 
-        $totalCampaigns = $this->service->getTotalCampaigns();
-        $totalDeletedData = $this->service->getTotalDeletedData();
-        $totalDraftData = $this->service->getTotalDraftData();
-        $currentTime = currentDatetime();
-
-        $categories = TempleNotificationCategory::query()
-            ->where('is_active', true)
-            ->orderBy('display_order', 'asc')
-            ->get();
-
-        return view('pages.admin.temple-notification-campaign.index', [
-            'items' => $paginator,
-            'campaigns' => $paginator,
-            'templeNotificationCampaigns' => $paginator,
-            'totalCampaigns' => $totalCampaigns,
-            'totalDeletedData' => $totalDeletedData,
-            'totalDraftData' => $totalDraftData,
-            'totalHiddenData' => $totalDraftData,
-            'currentTime' => $currentTime,
-            'categories' => $categories,
+        return Inertia::render('admin/temple-notification-campaign/index', [
+            'campaigns' => $campaigns,
+            'totalCampaigns' => $stats['total'],
+            'totalDraft' => $stats['draft'],
+            'totalScheduled' => $stats['scheduled'],
+            'totalCompleted' => $stats['completed'],
+            'totalDeleted' => $stats['deleted'],
+            'categories' => $this->getCategoryOptions(),
+            'statuses' => NotificationCampaignStatus::toSelectOptions(),
+            'filters' => $filters,
+            'urls' => [
+                'index' => route('admin.temple-notification-campaign.index'),
+                'create' => route('admin.temple-notification-campaign.create'),
+            ],
         ]);
     }
 
-    /**
-     * Show the form for creating a new campaign.
-     *
-     * @return View|Factory
-     */
-    public function create()
+    public function create(): Response
     {
-        $categories = TempleNotificationCategory::query()
-            ->where('is_active', true)
-            ->orderBy('display_order', 'asc')
-            ->get();
-        $templates = $this->getAvailableTemplates();
-
-        return view('pages.admin.temple-notification-campaign.create', [
-            'categories' => $categories,
-            'templates' => $templates,
+        return Inertia::render('admin/temple-notification-campaign/create', [
+            ...$this->sharedFormOptions(),
+            'urls' => [
+                'index' => route('admin.temple-notification-campaign.index'),
+                'store' => route('admin.temple-notification-campaign.store'),
+            ],
         ]);
     }
 
-    /**
-     * Store a newly created campaign in storage.
-     */
     public function store(TempleNotificationCampaignRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $entity = $this->createUseCase->execute($data);
+            $entity = $this->createUseCase->execute($request->validated());
 
             return redirect()
                 ->route('admin.temple-notification-campaign.detail', $entity->getId())
-                ->with('toast', [
+                ->with([
                     'type' => 'success',
-                    'message' => 'Tạo chiến dịch thông báo thành công!',
+                    'message' => trans('admin.messages.created'),
                 ]);
         } catch (BusinessException $e) {
-            return back()->withInput()->with('toast', [
-                'type' => 'error',
-                'message' => $e->getMessage(),
-            ]);
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => $e->getMessage(),
+                ]);
         } catch (\Throwable $e) {
-            report($e);
-
-            return back()->withInput()->with('toast', [
-                'type' => 'error',
-                'message' => 'Không thể tạo chiến dịch thông báo. Vui lòng thử lại.',
+            Log::error('Failed to store temple notification campaign', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
+
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
+        }
+    }
+
+    public function detail(int $id): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return Inertia::render('admin/temple-notification-campaign/show', [
+                'item' => TempleNotificationCampaignViewModel::fromEntity($entity),
+                ...$this->sharedFormOptions($entity->getTemplateId()),
+                'urls' => [
+                    'index' => route('admin.temple-notification-campaign.index'),
+                    'update' => route('admin.temple-notification-campaign.update', $id),
+                    'deleteConfirmation' => route('admin.temple-notification-campaign.confirmDelete', $id),
+                ],
+            ]);
+        } catch (NotFoundException) {
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to load temple notification campaign detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
+        }
+    }
+
+    public function show(int $id): Response|RedirectResponse
+    {
+        return $this->detail($id);
+    }
+
+    public function update(TempleNotificationCampaignRequest $request, int $id): RedirectResponse
+    {
+        try {
+            $dto = TempleNotificationCampaignDTO::forUpdate(
+                $request->validated(),
+                $id,
+                $this->resolveAdminUserId(),
+            );
+            $result = $this->service->update($dto);
+
+            return $result->isDirty
+                ? redirect()
+                    ->route('admin.temple-notification-campaign.detail', $id)
+                    ->with([
+                        'type' => 'success',
+                        'message' => trans('admin.messages.updated'),
+                    ])
+                : redirect()
+                    ->route('admin.temple-notification-campaign.detail', $id)
+                    ->with([
+                        'type' => 'info',
+                        'message' => trans('admin.messages.noChanges'),
+                    ]);
+        } catch (ConcurrencyException) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.concurrency'),
+                ]);
+        } catch (BusinessException $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => $e->getMessage(),
+                ]);
+        } catch (NotFoundException) {
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to update temple notification campaign', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
+        }
+    }
+
+    public function confirmDelete(int $id): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return Inertia::render('admin/temple-notification-campaign/delete', [
+                'item' => TempleNotificationCampaignViewModel::fromEntity($entity),
+                'urls' => [
+                    'index' => route('admin.temple-notification-campaign.index'),
+                    'delete' => route('admin.temple-notification-campaign.delete', $id),
+                ],
+            ]);
+        } catch (NotFoundException) {
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to load delete confirmation for temple notification campaign', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
+        }
+    }
+
+    public function destroy(int $id): RedirectResponse
+    {
+        try {
+            $this->service->delete($id);
+
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.deleted'),
+                ]);
+        } catch (NotFoundException) {
+            return redirect()
+                ->route('admin.temple-notification-campaign.index')
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.notFound'),
+                ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to delete temple notification campaign', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->back()
+                ->with([
+                    'type' => 'error',
+                    'message' => trans('admin.messages.error'),
+                ]);
         }
     }
 
     /**
-     * Display the specified campaign details.
-     *
-     * @return View|Factory|RedirectResponse
+     * @return array<string, mixed>
      */
-    public function detail(int $id)
+    private function sharedFormOptions(?int $currentTemplateId = null): array
     {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = TempleNotificationCampaignViewModel::fromEntity($entity);
-
-            return view('pages.admin.temple-notification-campaign.show', [
-                'item' => $viewModel,
-                'campaign' => $viewModel,
-                'templeNotificationCampaign' => $viewModel,
-                'descriptionHtml' => $this->htmlContentSanitizer->sanitize((string) $viewModel->description, 'full'),
-            ]);
-        } catch (NotFoundException $e) {
-            return redirect()->route('admin.temple-notification-campaign.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy chiến dịch thông báo hoặc chiến dịch đã bị xóa.',
-            ]);
-        } catch (\Throwable $e) {
-            report($e);
-
-            return redirect()->route('admin.temple-notification-campaign.index')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không thể tải thông tin chiến dịch thông báo.',
-            ]);
-        }
+        return [
+            'categories' => $this->getCategoryOptions(),
+            'templates' => $this->getAvailableTemplates($currentTemplateId),
+            'statuses' => NotificationCampaignStatus::toSelectOptions(),
+            'channels' => NotificationChannel::toSelectOptions(),
+            'targetTypes' => NotificationTargetType::toSelectOptions(),
+            'scheduleTypes' => NotificationScheduleType::toSelectOptions(),
+            'subscriptionTypes' => SubscriptionType::toSelectOptions(),
+            'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
+        ];
     }
 
-    private function getAvailableTemplates(): Collection
+    /**
+     * @return list<array{id: int, notification_category_name: string}>
+     */
+    private function getCategoryOptions(): array
+    {
+        return TempleNotificationCategory::query()
+            ->where('is_active', true)
+            ->orderBy('display_order', 'asc')
+            ->get(['id', 'notification_category_name'])
+            ->map(static fn (TempleNotificationCategory $category): array => [
+                'id' => (int) $category->id,
+                'notification_category_name' => (string) $category->notification_category_name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array{id: int, name: string, channel: string, subject: ?string, is_active: bool}>
+     */
+    private function getAvailableTemplates(?int $currentTemplateId = null): array
     {
         return TempleNotificationTemplate::query()
-            ->where('is_active', true)
+            ->when(
+                $currentTemplateId !== null,
+                static fn ($query) => $query->withTrashed()->where(static function ($q) use ($currentTemplateId): void {
+                    $q->where(static function ($active) {
+                        $active->where('is_active', true)->whereNull('deleted_at');
+                    })->orWhere('id', $currentTemplateId);
+                }),
+                static fn ($query) => $query->where('is_active', true),
+            )
             ->orderBy('name')
-            ->get();
+            ->get(['id', 'name', 'channel', 'subject', 'is_active'])
+            ->map(static fn (TempleNotificationTemplate $template): array => [
+                'id' => (int) $template->id,
+                'name' => (string) $template->name,
+                'channel' => (string) $template->channel,
+                'subject' => $template->subject,
+                'is_active' => (bool) $template->is_active,
+            ])
+            ->values()
+            ->all();
     }
 
-    private function perPage(Request $request): int
+    /**
+     * @return array{search: ?string, categoryId: ?string, status: ?string, sortBy: string, sortDir: string, perPage: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
     {
-        $perPage = (int) $request->query('per_page', 10);
+        $search = trim((string) $request->query('search', ''));
+        $categoryId = $request->query('categoryId', $request->query('notification_category_id'));
+        $status = $request->query('status');
+        $rawSortBy = (string) $request->query('sortBy', $request->query('sort_by', 'id'));
+        $sortBy = match ($rawSortBy) {
+            'target_type' => 'targetType',
+            'schedule_type' => 'scheduleType',
+            'scheduled_at' => 'scheduledAt',
+            'sent_at' => 'sentAt',
+            'created_at' => 'createdAt',
+            'updated_at' => 'updatedAt',
+            default => array_key_exists($rawSortBy, self::SORT_COLUMN_MAP) ? $rawSortBy : 'id',
+        };
 
-        return $perPage > 0 && $perPage <= 200 ? $perPage : 10;
+        $sortDir = strtolower((string) $request->query('sortDir', $request->query('sort_dir', 'desc')));
+        if (! in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortDir = 'desc';
+        }
+
+        $perPage = (int) $request->query('perPage', $request->query('per_page', 10));
+        if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            $perPage = 10;
+        }
+
+        $page = max(1, (int) $request->query('page', 1));
+
+        return [
+            'search' => $search !== '' ? $search : null,
+            'categoryId' => is_scalar($categoryId) && (string) $categoryId !== '' ? (string) $categoryId : null,
+            'status' => is_string($status) && $status !== '' ? $status : null,
+            'sortBy' => $sortBy,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function resolveAdminUserId(): ?int
+    {
+        $userId = Auth::guard('admin')->id() ?? Auth::id();
+
+        return $userId !== null ? (int) $userId : null;
     }
 }

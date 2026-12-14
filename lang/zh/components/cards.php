@@ -47,4 +47,12 @@ return [
     'eventScheduleDescription' => '提供活动的时间表和地点详情，包括开始和结束日期、时间以及其他相关信息。这将帮助参与者规划他们的参与，并确保他们拥有必要的信息以成功参加活动。',
     'seoTitle' => 'SEO优化',
     'seoDescription' => '通过提供相关的关键字、元描述和其他与SEO相关的信息来优化活动的搜索引擎排名。这将有助于提高活动在搜索引擎结果中的可见性，并吸引更多参与者参加活动。',
+    'campaignInformation' => '活动信息',
+    'campaignInformationDescription' => '选择分类和模板，填写标题、静态链接及活动描述内容。',
+    'campaignAudience' => '接收对象与受众筛选',
+    'campaignAudienceDescription' => '选择接收人群或配置详细的受众筛选条件。',
+    'campaignSchedule' => '发送计划与状态',
+    'campaignScheduleDescription' => '配置立即发送、定时发送或每月定期发送以及活动状态。',
+    'campaignMetrics' => '发送与互动统计',
+    'campaignMetricsDescription' => '跟踪接收人数、已发送、已送达、失败、已打开和点击次数。',
 ];

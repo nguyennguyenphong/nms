@@ -71,6 +71,14 @@ export interface AdminTranslations {
         eventScheduleDescription: string;
         seoTitle: string;
         seoDescription: string;
+        campaignInformation: string;
+        campaignInformationDescription: string;
+        campaignAudience: string;
+        campaignAudienceDescription: string;
+        campaignSchedule: string;
+        campaignScheduleDescription: string;
+        campaignMetrics: string;
+        campaignMetricsDescription: string;
     };
     errors: {
         "401": {
@@ -248,6 +256,8 @@ export interface AdminTranslations {
             eventsList: string;
             eventsCreate: string;
             showEventTitle: string;
+            showNotificationCampaignTitle: string;
+            deleteNotificationCampaignTitle: string;
             eventCategories: string;
             createEventCategories: string;
             showEventCategoryTitle: string;
@@ -448,6 +458,12 @@ export interface AdminTranslations {
         templeEventCreateDescription: string;
         deleteEventTitle: string;
         deleteEventDescription: string;
+        templeNotificationCampaignTitle: string;
+        templeNotificationCampaignDescription: string;
+        templeNotificationCampaignCreateTitle: string;
+        templeNotificationCampaignCreateDescription: string;
+        templeNotificationCampaignDeleteTitle: string;
+        templeNotificationCampaignDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -460,6 +476,8 @@ export interface AdminTranslations {
             createNotificationCategory: string;
             templeEvent: string;
             createTempleEvent: string;
+            templeNotificationCampaign: string;
+            createTempleNotificationCampaign: string;
         };
     };
     stats: {
@@ -690,37 +708,6 @@ export interface AdminTranslations {
         templeEventCategoryDeleteEmpty: string;
         templeEventCategoryDeleteEvents: string;
     };
-    templeNotificationCategory: {
-        index: string;
-        templeNotificationCategoryName: string;
-        parentCategory: string;
-        rootCategory: string;
-        slug: string;
-        displayOrder: string;
-        depthLevel: string;
-        levelBadge: string;
-        active: string;
-        statusActive: string;
-        statusHidden: string;
-        createdAt: string;
-        createdBy: string;
-        updatedAt: string;
-        updatedBy: string;
-        actions: string;
-        noRecordsFound: string;
-        emptyDescription: string;
-        search: string;
-        placeholderSearch: string;
-        perPage: string;
-        countLabel: string;
-        totalCategories: string;
-        activeCount: string;
-        hiddenCount: string;
-        deletedCount: string;
-        templeNotificationCategoryDeleteEmpty: string;
-        templeNotificationCategoryDeleteCampaigns: string;
-        templeNotificationCategoryDeleteChildren: string;
-    };
     dharmaVoiceCategory: {
         index: string;
         dharmaVoiceCategoryName: string;
@@ -772,5 +759,131 @@ export interface AdminTranslations {
         deletedCount: string;
         templeNewsCategoryDeleteEmpty: string;
         templeNewsCategoryDeleteNews: string;
+    };
+    templeNotificationCategory: {
+        index: string;
+        templeNotificationCategoryName: string;
+        parentCategory: string;
+        rootCategory: string;
+        slug: string;
+        displayOrder: string;
+        depthLevel: string;
+        levelBadge: string;
+        active: string;
+        statusActive: string;
+        statusHidden: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCategories: string;
+        activeCount: string;
+        hiddenCount: string;
+        deletedCount: string;
+        templeNotificationCategoryDeleteEmpty: string;
+        templeNotificationCategoryDeleteCampaigns: string;
+        templeNotificationCategoryDeleteChildren: string;
+    };
+    templeNotificationCampaign: {
+        index: string;
+        title: string;
+        titlePlaceholder: string;
+        slug: string;
+        slugPlaceholder: string;
+        category: string;
+        categoryPlaceholder: string;
+        allCategories: string;
+        template: string;
+        templatePlaceholder: string;
+        channel: string;
+        channelHelper: string;
+        description: string;
+        targetType: string;
+        targetTypePlaceholder: string;
+        segmentFilter: string;
+        subscriptionType: string;
+        subscriptionTypePlaceholder: string;
+        frequency: string;
+        frequencyPlaceholder: string;
+        buddhistOnly: string;
+        scheduleType: string;
+        scheduleTypePlaceholder: string;
+        scheduledAt: string;
+        scheduledAtPlaceholder: string;
+        scheduledAtHelper: string;
+        recurrencePattern: string;
+        recurrencePatternPlaceholder: string;
+        recurrencePatternHelper: string;
+        status: string;
+        statusPlaceholder: string;
+        allStatuses: string;
+        recipientCount: string;
+        sentCount: string;
+        deliveredCount: string;
+        failedCount: string;
+        openedCount: string;
+        clickedCount: string;
+        sentAt: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalCampaigns: string;
+        draftCount: string;
+        scheduledCount: string;
+        completedCount: string;
+        deletedCount: string;
+        statuses: {
+            draft: string;
+            scheduled: string;
+            sending: string;
+            completed: string;
+            cancelled: string;
+        };
+        channels: {
+            website: string;
+            email: string;
+            sms: string;
+            push: string;
+            in_app: string;
+            all: string;
+        };
+        targetTypes: {
+            none: string;
+            all_subscribers: string;
+            all_buddhists: string;
+            all_event_subscribers: string;
+            all_admins: string;
+            segment: string;
+        };
+        scheduleTypes: {
+            immediate: string;
+            scheduled: string;
+            recurring: string;
+        };
+        subscriptionTypes: {
+            all: string;
+            events: string;
+            weekly: string;
+        };
+        subscriptionFrequencies: {
+            daily: string;
+            weekly: string;
+            monthly: string;
+        };
     };
 }

@@ -254,7 +254,7 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'title', 'channel', 'status', 'created_at', 'updated_at',
+            'id', 'title', 'channel', 'target_type', 'schedule_type', 'scheduled_at', 'sent_at', 'status', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
             $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
@@ -285,6 +285,31 @@ class TempleNotificationCampaignRepositoryImpl implements TempleNotificationCamp
     public function getTotalDraftData(): int
     {
         return $this->model->query()->where('status', 'draft')->count();
+    }
+
+    /**
+     * @return array{total: int, draft: int, scheduled: int, completed: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->newQuery()
+            ->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'draft' THEN 1 END) as draft_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'scheduled' THEN 1 END) as scheduled_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'completed' THEN 1 END) as completed_count,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted_count
+            ")
+            ->first();
+
+        return [
+            'total' => (int) ($row->total_count ?? 0),
+            'draft' => (int) ($row->draft_count ?? 0),
+            'scheduled' => (int) ($row->scheduled_count ?? 0),
+            'completed' => (int) ($row->completed_count ?? 0),
+            'deleted' => (int) ($row->deleted_count ?? 0),
+        ];
     }
 
     private function mapToEntity(TempleNotificationCampaignModel $m): TempleNotificationCampaignEntity

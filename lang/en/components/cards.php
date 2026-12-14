@@ -47,4 +47,12 @@ return [
     'eventScheduleDescription' => 'Provide the schedule and location details for the event, including start and end dates, times, and any other relevant information. This will help attendees plan their participation and ensure they have the necessary information to attend the event successfully.',
     'seoTitle' => 'SEO Optimization',
     'seoDescription' => 'Optimize the event for search engines by providing relevant keywords, meta descriptions, and other SEO-related information. This will help improve the event\'s visibility in search engine results and attract more attendees to the event.',
+    'campaignInformation' => 'Campaign Information',
+    'campaignInformationDescription' => 'Select category and template, and provide title, slug, and campaign description.',
+    'campaignAudience' => 'Target Audience & Segmentation',
+    'campaignAudienceDescription' => 'Choose the recipient group or configure detailed audience segmentation filters.',
+    'campaignSchedule' => 'Schedule & Status',
+    'campaignScheduleDescription' => 'Configure immediate, scheduled, or monthly recurring delivery and campaign status.',
+    'campaignMetrics' => 'Delivery & Engagement Metrics',
+    'campaignMetricsDescription' => 'Track recipients, sent, delivered, failed, opened, and clicked counts.',
 ];
