@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleGalleryCategoryViewModel implements JsonSerializable
+class TempleGalleryCategoryViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $parent_id,
-        public readonly ?string $parent_name,
+        public readonly ?int $parentId,
+        public readonly ?string $parentName,
         public readonly string $slug,
-        public readonly string $gallery_category_name,
+        public readonly string $galleryCategoryName,
         public readonly ?string $description,
-        public readonly ?string $cover_image,
-        public readonly bool $is_active,
-        public readonly int $display_order,
-        public readonly int $depth_level,
+        public readonly ?string $coverImage,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
+        public readonly int $depthLevel,
         public readonly int $version,
         public readonly string $createdAt,
         public readonly string $updatedAt,
@@ -36,15 +36,15 @@ class TempleGalleryCategoryViewModel implements JsonSerializable
 
         return new self(
             id: $entity->getId(),
-            parent_id: $entity->getParentId(),
-            parent_name: $entity->getParentName(),
+            parentId: $entity->getParentId(),
+            parentName: $entity->getParentName(),
             slug: $entity->getSlug() ?? '',
-            gallery_category_name: $entity->getGalleryCategoryName(),
+            galleryCategoryName: $entity->getGalleryCategoryName(),
             description: $entity->getDescription(),
-            cover_image: $entity->getCoverImage(),
-            is_active: $entity->getIsActive(),
-            display_order: $entity->getDisplayOrder(),
-            depth_level: $entity->getDepthLevel(),
+            coverImage: $entity->getCoverImage(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
+            depthLevel: $entity->getDepthLevel(),
             version: $entity->getVersion(),
             createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
             updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
@@ -60,28 +60,20 @@ class TempleGalleryCategoryViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'parent_id' => $this->parent_id,
-            'parent_name' => $this->parent_name,
+            'parent_id' => $this->parentId,
+            'parent_name' => $this->parentName,
             'slug' => $this->slug,
-            'gallery_category_name' => $this->gallery_category_name,
+            'gallery_category_name' => $this->galleryCategoryName,
             'description' => $this->description,
-            'cover_image' => $this->cover_image,
-            'is_active' => $this->is_active,
-            'display_order' => $this->display_order,
-            'depth_level' => $this->depth_level,
+            'cover_image' => $this->coverImage,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
+            'depth_level' => $this->depthLevel,
             'version' => $this->version,
-            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
-            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
             'creator_name' => $this->createdBy,
             'updater_name' => $this->updatedBy,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

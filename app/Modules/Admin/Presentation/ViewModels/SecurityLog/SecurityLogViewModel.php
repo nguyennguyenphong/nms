@@ -1,37 +1,62 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\SecurityLog;
 
-class SecurityLogViewModel
+use App\Modules\Admin\Domain\Entities\SecurityLog as SecurityLogEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class SecurityLogViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $user_id,
-        public readonly string $event_type,
+        public readonly ?int $userId,
+        public readonly string $eventType,
         public readonly ?string $description,
         public readonly ?string $location,
-        public readonly ?string $ip_address,
-        public readonly ?string $user_agent,
+        public readonly ?string $ipAddress,
+        public readonly ?string $userAgent,
         public readonly string $device,
         public readonly string $status,
         public readonly string $severity,
-        public readonly string $created_at
+        public readonly string $createdAt,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(SecurityLogEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            user_id: $entity->getUserId(),
-            event_type: $entity->getEventType(),
+            userId: $entity->getUserId(),
+            eventType: $entity->getEventType(),
             description: $entity->getDescription(),
             location: $entity->getLocation(),
-            ip_address: $entity->getIpAddress(),
-            user_agent: $entity->getUserAgent(),
+            ipAddress: $entity->getIpAddress(),
+            userAgent: $entity->getUserAgent(),
             device: $entity->getDevice(),
             status: $entity->getStatus(),
             severity: $entity->getSeverity(),
-            created_at: $entity->getCreatedAt()->toDateTimeString()
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'user_id' => $this->userId,
+            'event_type' => $this->eventType,
+            'description' => $this->description,
+            'location' => $this->location,
+            'ip_address' => $this->ipAddress,
+            'user_agent' => $this->userAgent,
+            'device' => $this->device,
+            'status' => $this->status,
+            'severity' => $this->severity,
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+        ];
     }
 }

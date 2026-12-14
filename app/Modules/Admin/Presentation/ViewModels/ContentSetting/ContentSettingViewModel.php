@@ -1,41 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\ContentSetting;
 
 use App\Models\ContentSetting;
+use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class ContentSettingViewModel
+class ContentSettingViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $content_type,
-        public readonly int $content_id,
+        public readonly string $contentType,
+        public readonly int $contentId,
         public readonly string $status,
-        public readonly int $sort_order,
-        public readonly bool $is_public,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly bool $is_featured = false,
-        public readonly bool $is_breaking = false,
-        public readonly bool $is_repeated = false,
-        public readonly bool $allow_comment = true,
-        public readonly bool $allow_share = true,
-        public readonly bool $allow_download = false,
-        public readonly bool $allow_print = false,
-        public readonly string $notification_method = 'none',
-        public readonly ?string $meta_title = null,
+        public readonly int $sortOrder,
+        public readonly bool $isPublic,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly bool $isFeatured = false,
+        public readonly bool $isBreaking = false,
+        public readonly bool $isRepeated = false,
+        public readonly bool $allowComment = true,
+        public readonly bool $allowShare = true,
+        public readonly bool $allowDownload = false,
+        public readonly bool $allowPrint = false,
+        public readonly string $notificationMethod = 'none',
+        public readonly ?string $metaTitle = null,
         public readonly string $slug = '',
-        public readonly ?string $meta_description = null,
-        public readonly ?string $meta_keywords = null,
-        public readonly ?string $canonical_url = null,
-        public readonly ?string $deleted_at = null,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?string $created_name = null,
-        public readonly ?string $updated_name = null,
+        public readonly ?string $metaDescription = null,
+        public readonly ?string $metaKeywords = null,
+        public readonly ?string $canonicalUrl = null,
+        public readonly ?string $deletedAt = null,
+        public readonly ?int $createdBy = null,
+        public readonly ?int $updatedBy = null,
+        public readonly ?string $createdName = null,
+        public readonly ?string $updatedName = null,
     ) {}
 
-    public static function fromEntity($entity): ?self
+    public static function fromEntity(?ContentSettingEntity $entity): ?self
     {
         if (! $entity) {
             return null;
@@ -43,31 +47,31 @@ class ContentSettingViewModel
 
         return new self(
             id: $entity->getId(),
-            content_type: $entity->getContentType(),
-            content_id: $entity->getContentId(),
+            contentType: $entity->getContentType(),
+            contentId: $entity->getContentId(),
             status: (string) $entity->getStatus(),
-            sort_order: $entity->getSortOrder(),
-            is_public: $entity->getIsPublic(),
-            is_featured: $entity->getIsFeatured() ?? 0,
-            is_breaking: $entity->getIsBreaking(),
-            is_repeated: $entity->getIsRepeated(),
-            allow_comment: $entity->getAllowComment(),
-            allow_share: $entity->getAllowShare(),
-            allow_download: $entity->getAllowDownload(),
-            allow_print: $entity->getAllowPrint(),
-            notification_method: $entity->getNotificationMethod(),
-            meta_title: $entity->getMetaTitle(),
+            sortOrder: $entity->getSortOrder(),
+            isPublic: (bool) $entity->getIsPublic(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            isFeatured: (bool) ($entity->getIsFeatured() ?? false),
+            isBreaking: (bool) $entity->getIsBreaking(),
+            isRepeated: (bool) $entity->getIsRepeated(),
+            allowComment: (bool) $entity->getAllowComment(),
+            allowShare: (bool) $entity->getAllowShare(),
+            allowDownload: (bool) $entity->getAllowDownload(),
+            allowPrint: (bool) $entity->getAllowPrint(),
+            notificationMethod: $entity->getNotificationMethod(),
+            metaTitle: $entity->getMetaTitle(),
             slug: $entity->getSlug(),
-            meta_description: $entity->getMetaDescription(),
-            meta_keywords: $entity->getMetaKeywords(),
-            canonical_url: $entity->getCanonicalUrl(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            metaDescription: $entity->getMetaDescription(),
+            metaKeywords: $entity->getMetaKeywords(),
+            canonicalUrl: $entity->getCanonicalUrl(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
     }
 
@@ -79,31 +83,66 @@ class ContentSettingViewModel
 
         return new self(
             id: $model->id,
-            content_type: $model->content_type,
-            content_id: $model->content_id,
+            contentType: $model->content_type,
+            contentId: $model->content_id,
             status: (string) $model->status,
-            sort_order: $model->sort_order,
-            is_public: (bool) $model->is_public,
-            is_featured: (bool) $model->is_featured,
-            is_breaking: (bool) $model->is_breaking,
-            is_repeated: (bool) $model->is_repeated,
-            allow_comment: (bool) $model->allow_comment,
-            allow_share: (bool) $model->allow_share,
-            allow_download: (bool) $model->allow_download,
-            allow_print: (bool) $model->allow_print,
-            notification_method: $model->notification_method ?? 'none',
-            meta_title: $model->meta_title,
+            sortOrder: $model->sort_order,
+            isPublic: (bool) $model->is_public,
+            createdAt: $model->created_at?->toDateTimeString() ?? '',
+            updatedAt: $model->updated_at?->toDateTimeString() ?? '',
+            isFeatured: (bool) $model->is_featured,
+            isBreaking: (bool) $model->is_breaking,
+            isRepeated: (bool) $model->is_repeated,
+            allowComment: (bool) $model->allow_comment,
+            allowShare: (bool) $model->allow_share,
+            allowDownload: (bool) $model->allow_download,
+            allowPrint: (bool) $model->allow_print,
+            notificationMethod: $model->notification_method ?? 'none',
+            metaTitle: $model->meta_title,
             slug: $model->slug,
-            meta_description: $model->meta_description,
-            meta_keywords: $model->meta_keywords ?? null,
-            canonical_url: $model->canonical_url ?? null,
-            deleted_at: $model->deleted_at?->toDateTimeString(),
-            created_at: $model->created_at->toDateTimeString(),
-            updated_at: $model->updated_at->toDateTimeString(),
-            created_by: $model->created_by,
-            updated_by: $model->updated_by,
-            created_name: $model->creator?->username ?? $model->creator?->name ?? null,
-            updated_name: $model->updater?->username ?? $model->updater?->name ?? null,
+            metaDescription: $model->meta_description,
+            metaKeywords: $model->meta_keywords ?? null,
+            canonicalUrl: $model->canonical_url ?? null,
+            deletedAt: $model->deleted_at?->toDateTimeString(),
+            createdBy: $model->created_by,
+            updatedBy: $model->updated_by,
+            createdName: $model->creator?->username ?? $model->creator?->name ?? null,
+            updatedName: $model->updater?->username ?? $model->updater?->name ?? null,
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'content_type' => $this->contentType,
+            'content_id' => $this->contentId,
+            'status' => $this->status,
+            'sort_order' => $this->sortOrder,
+            'is_public' => $this->isPublic,
+            'is_featured' => $this->isFeatured,
+            'is_breaking' => $this->isBreaking,
+            'is_repeated' => $this->isRepeated,
+            'allow_comment' => $this->allowComment,
+            'allow_share' => $this->allowShare,
+            'allow_download' => $this->allowDownload,
+            'allow_print' => $this->allowPrint,
+            'notification_method' => $this->notificationMethod,
+            'meta_title' => $this->metaTitle,
+            'slug' => $this->slug,
+            'meta_description' => $this->metaDescription,
+            'meta_keywords' => $this->metaKeywords,
+            'canonical_url' => $this->canonicalUrl,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

@@ -1,59 +1,95 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\EventRegistration;
 
-class EventRegistrationViewModel
+use App\Modules\Admin\Domain\Entities\EventRegistration as EventRegistrationEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class EventRegistrationViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $registrable_type,
-        public readonly int $registrable_id,
-        public readonly ?int $buddhist_id,
-        public readonly string $full_name,
+        public readonly string $registrableType,
+        public readonly int $registrableId,
+        public readonly ?int $buddhistId,
+        public readonly string $fullName,
         public readonly string $phone,
         public readonly ?string $email,
-        public readonly int $number_of_guests,
-        public readonly ?string $special_request,
+        public readonly int $numberOfGuests,
+        public readonly ?string $specialRequest,
         public readonly string $status,
-        public readonly ?int $approved_by,
-        public readonly ?string $approved_at,
-        public readonly ?string $checked_in_at,
-        public readonly bool $payment_required,
-        public readonly ?int $donation_id,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly ?int $approvedBy,
+        public readonly ?string $approvedAt,
+        public readonly ?string $checkedInAt,
+        public readonly bool $paymentRequired,
+        public readonly ?int $donationId,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(EventRegistrationEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            registrable_type: $entity->getRegistrableType(),
-            registrable_id: $entity->getRegistrableId(),
-            buddhist_id: $entity->getBuddhistId(),
-            full_name: $entity->getFullName(),
+            registrableType: $entity->getRegistrableType(),
+            registrableId: $entity->getRegistrableId(),
+            buddhistId: $entity->getBuddhistId(),
+            fullName: $entity->getFullName(),
             phone: $entity->getPhone(),
             email: $entity->getEmail(),
-            number_of_guests: $entity->getNumberOfGuests(),
-            special_request: $entity->getSpecialRequest(),
+            numberOfGuests: $entity->getNumberOfGuests(),
+            specialRequest: $entity->getSpecialRequest(),
             status: $entity->getStatus(),
-            approved_by: $entity->getApprovedBy(),
-            approved_at: $entity->getApprovedAt()?->toDateTimeString(),
-            checked_in_at: $entity->getCheckedInAt()?->toDateTimeString(),
-            payment_required: $entity->getPaymentRequired(),
-            donation_id: $entity->getDonationId(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            approvedBy: $entity->getApprovedBy(),
+            approvedAt: $entity->getApprovedAt()?->toDateTimeString(),
+            checkedInAt: $entity->getCheckedInAt()?->toDateTimeString(),
+            paymentRequired: $entity->getPaymentRequired(),
+            donationId: $entity->getDonationId(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'registrable_type' => $this->registrableType,
+            'registrable_id' => $this->registrableId,
+            'buddhist_id' => $this->buddhistId,
+            'full_name' => $this->fullName,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'number_of_guests' => $this->numberOfGuests,
+            'special_request' => $this->specialRequest,
+            'status' => $this->status,
+            'approved_by' => $this->approvedBy,
+            'approved_at' => $this->approvedAt,
+            'checked_in_at' => $this->checkedInAt,
+            'payment_required' => $this->paymentRequired,
+            'donation_id' => $this->donationId,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

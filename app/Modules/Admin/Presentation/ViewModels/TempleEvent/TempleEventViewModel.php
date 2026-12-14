@@ -7,9 +7,9 @@ namespace App\Modules\Admin\Presentation\ViewModels\TempleEvent;
 use App\Modules\Admin\Domain\Entities\TempleEvent as TempleEventEntity;
 use App\Modules\Admin\Domain\Enums\EventStatus;
 use App\Modules\Admin\Domain\Enums\EventType;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleEventViewModel implements JsonSerializable
+class TempleEventViewModel extends BaseViewModel
 {
     /**
      * @param  array<string, mixed>|null  $contentSetting
@@ -123,8 +123,8 @@ class TempleEventViewModel implements JsonSerializable
             'map_longitude' => $this->mapLongitude,
             'start_date' => $this->startDate,
             'end_date' => $this->endDate,
-            'start_date_formatted' => formatDatetime($this->startDate),
-            'end_date_formatted' => formatDatetime($this->endDate),
+            'start_date_formatted' => self::formatNullableDatetime($this->startDate),
+            'end_date_formatted' => self::formatNullableDatetime($this->endDate),
             'requires_approval' => $this->requiresApproval,
             'requires_registration' => $this->requiresRegistration,
             'max_participants' => $this->maxParticipants,
@@ -157,8 +157,8 @@ class TempleEventViewModel implements JsonSerializable
             'updated_name' => $this->updatedName ?? '-',
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
-            'created_at_formatted' => formatDatetime($this->createdAt),
-            'updated_at_formatted' => formatDatetime($this->updatedAt),
+            'created_at_formatted' => self::formatNullableDatetime($this->createdAt),
+            'updated_at_formatted' => self::formatNullableDatetime($this->updatedAt),
             'category_name' => $this->categoryName,
             'category_id' => $this->categoryId,
             'tags' => $this->tags,
@@ -168,13 +168,5 @@ class TempleEventViewModel implements JsonSerializable
             'delete_confirmation_url' => $this->id ? route('admin.temple-event.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-event.delete', $this->id) : null,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNewsCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleNewsCategory as TempleNewsCategoryEntity;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleNewsCategoryViewModel implements JsonSerializable
+class TempleNewsCategoryViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -58,18 +58,10 @@ class TempleNewsCategoryViewModel implements JsonSerializable
             'is_active' => $this->isActive,
             'display_order' => $this->displayOrder,
             'version' => $this->version,
-            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
-            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
             'creator_name' => $this->createdBy,
             'updater_name' => $this->updatedBy,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

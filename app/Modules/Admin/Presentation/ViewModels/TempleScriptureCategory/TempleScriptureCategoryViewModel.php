@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory;
 
 use App\Modules\Admin\Domain\Entities\TempleScriptureCategory as TempleScriptureCategoryEntity;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleScriptureCategoryViewModel implements JsonSerializable
+class TempleScriptureCategoryViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -54,8 +54,8 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
      */
     public function toArray(): array
     {
-        $createdFormatted = $this->createdAt !== '' ? formatDatetime($this->createdAt) : null;
-        $updatedFormatted = $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null;
+        $createdFormatted = self::formatNullableDatetime($this->createdAt);
+        $updatedFormatted = self::formatNullableDatetime($this->updatedAt);
 
         return [
             'id' => $this->id,
@@ -76,13 +76,5 @@ class TempleScriptureCategoryViewModel implements JsonSerializable
             'detail_url' => $this->id ? route('admin.temple-scripture-category.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.temple-scripture-category.delete', $this->id) : null,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

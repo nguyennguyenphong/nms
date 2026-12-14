@@ -4,25 +4,25 @@
     $templeAddress = trim((string) ($templeInfo?->address ?? '')) ?: 'Địa chỉ nơi thờ tự đang được cập nhật';
     $abbotName = (string) ($templeInfo?->contact_person ?? '');
 
-    $donorDisplay = $item->is_anonymous
+    $donorDisplay = $item->isAnonymous
         ? 'Phật tử ẩn danh'
-        : trim($item->donor_name . ($item->buddhist_phap_danh ? ' (Pháp danh: ' . $item->buddhist_phap_danh . ')' : ''));
+        : trim($item->donorName . ($item->buddhistPhapDanh ? ' (Pháp danh: ' . $item->buddhistPhapDanh . ')' : ''));
 
-    $contactDisplay = collect([$item->donor_phone, $item->donor_email])
+    $contactDisplay = collect([$item->donorPhone, $item->donorEmail])
         ->filter(fn ($v) => ! empty($v))
         ->implode(' - ');
 
     $purposeParts = array_filter([
-        $item->fund_name,
-        $item->event_title ? 'Sự kiện: ' . $item->event_title : null,
-        $item->charity_activity_title ? 'Hoạt động: ' . $item->charity_activity_title : null,
+        $item->fundName,
+        $item->eventTitle ? 'Sự kiện: ' . $item->eventTitle : null,
+        $item->charityActivityTitle ? 'Hoạt động: ' . $item->charityActivityTitle : null,
     ]);
     $purposeDisplay = ! empty($purposeParts) ? implode(' — ', $purposeParts) : 'Xây dựng tôn tạo nhà chùa';
 
     $amountValue = (float) ($item->amount ?? 0);
     $amountDisplay = $amountValue > 0
         ? number_format($amountValue, 0, ',', '.') . ' ' . ($item->currency ?: 'VNĐ')
-        : ($item->payment_reference ?: 'Hiện vật / Phẩm vật');
+        : ($item->paymentReference ?: 'Hiện vật / Phẩm vật');
 
     $toVietnameseWords = static function (int $number): string {
         if ($number === 0) {
@@ -97,9 +97,9 @@
 
     $amountInWords = $amountValue > 0
         ? $toVietnameseWords((int) round($amountValue))
-        : ($item->payment_reference ?: 'Hiện vật / Phẩm vật');
+        : ($item->paymentReference ?: 'Hiện vật / Phẩm vật');
 
-    $dateSource = $item->confirmed_at ?: $item->created_at;
+    $dateSource = $item->confirmedAt ?: $item->createdAt;
     try {
         $carbonDate = \Carbon\Carbon::parse($dateSource);
     } catch (\Throwable) {
@@ -498,11 +498,11 @@
                                             </table>
                                         @endif
 
-                                        @if(!empty($item->dedication_note))
+                                        @if(!empty($item->dedicationNote))
                                             <table class="field-table">
                                                 <tr>
                                                     <td class="field-label">Lời hồi hướng:</td>
-                                                    <td class="field-value">{{ $item->dedication_note }}</td>
+                                                    <td class="field-value">{{ $item->dedicationNote }}</td>
                                                 </tr>
                                             </table>
                                         @endif

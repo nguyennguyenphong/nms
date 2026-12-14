@@ -1,48 +1,50 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\CharityActivity;
 
 use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Enums\CharityActivityType;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
-use JsonSerializable;
 
 /**
  * Class CharityActivityViewModel
  *
  * View model representation of a CharityActivity entity for Blade rendering and JSON Datatables.
  */
-class CharityActivityViewModel implements JsonSerializable
+class CharityActivityViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $fund_id,
+        public readonly ?int $fundId,
         public readonly string $title,
         public readonly ?string $slug,
         public readonly ?string $description,
         public readonly string $content,
-        public readonly ?string $start_date,
-        public readonly ?string $end_date,
-        public readonly ?float $target_amount,
-        public readonly float $raised_amount,
+        public readonly ?string $startDate,
+        public readonly ?string $endDate,
+        public readonly ?float $targetAmount,
+        public readonly float $raisedAmount,
         public readonly string $status,
         public readonly ?string $thumbnail,
         public readonly ?string $banner,
         public readonly int $version,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $fund_name,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
+        public readonly ?string $fundName,
         public readonly ?ContentSettingViewModel $contentSetting = null,
         public readonly string $type = 'difficult_circumstances',
         public readonly ?string $address = null,
         public readonly ?array $tags = null,
-        public readonly array $tag_ids = []
+        public readonly array $tagIds = [],
     ) {}
 
     public static function fromEntity(CharityActivityEntity $entity): self
@@ -52,31 +54,31 @@ class CharityActivityViewModel implements JsonSerializable
             $cs = $entity->getContentSetting();
             $contentSettingVM = new ContentSettingViewModel(
                 id: (int) $cs['id'],
-                content_type: (string) $cs['content_type'],
-                content_id: (int) $cs['content_id'],
+                contentType: (string) $cs['content_type'],
+                contentId: (int) $cs['content_id'],
                 status: (string) ($cs['status'] ?? 'published'),
-                sort_order: $cs['sort_order'] ?? 1,
-                is_public: $cs['is_public'] ?? 0,
-                created_at: (string) $cs['created_at'],
-                updated_at: (string) $cs['updated_at'],
-                is_featured: $cs['is_featured'] ?? 0,
-                is_breaking: $cs['is_breaking'] ?? 0,
-                is_repeated: $cs['is_repeated'] ?? 0,
-                allow_comment: $cs['allow_comment'] ?? 1,
-                allow_share: $cs['allow_share'] ?? 1,
-                allow_download: $cs['allow_download'] ?? 0,
-                allow_print: $cs['allow_print'] ?? 0,
-                notification_method: $cs['notification_method'] ?? 'none',
-                meta_title: $cs['meta_title'] ?? null,
-                slug: $cs['slug'] ?? '',
-                meta_description: $cs['meta_description'] ?? null,
-                meta_keywords: $cs['meta_keywords'] ?? null,
-                canonical_url: $cs['canonical_url'] ?? null,
-                deleted_at: null,
-                created_by: null,
-                updated_by: null,
-                created_name: null,
-                updated_name: null,
+                sortOrder: (int) ($cs['sort_order'] ?? 1),
+                isPublic: (bool) ($cs['is_public'] ?? false),
+                createdAt: (string) $cs['created_at'],
+                updatedAt: (string) $cs['updated_at'],
+                isFeatured: (bool) ($cs['is_featured'] ?? false),
+                isBreaking: (bool) ($cs['is_breaking'] ?? false),
+                isRepeated: (bool) ($cs['is_repeated'] ?? false),
+                allowComment: (bool) ($cs['allow_comment'] ?? true),
+                allowShare: (bool) ($cs['allow_share'] ?? true),
+                allowDownload: (bool) ($cs['allow_download'] ?? false),
+                allowPrint: (bool) ($cs['allow_print'] ?? false),
+                notificationMethod: (string) ($cs['notification_method'] ?? 'none'),
+                metaTitle: $cs['meta_title'] ?? null,
+                slug: (string) ($cs['slug'] ?? ''),
+                metaDescription: $cs['meta_description'] ?? null,
+                metaKeywords: $cs['meta_keywords'] ?? null,
+                canonicalUrl: $cs['canonical_url'] ?? null,
+                deletedAt: null,
+                createdBy: null,
+                updatedBy: null,
+                createdName: null,
+                updatedName: null,
             );
         }
 
@@ -92,32 +94,32 @@ class CharityActivityViewModel implements JsonSerializable
 
         return new self(
             id: $entity->getId(),
-            fund_id: $entity->getFundId(),
+            fundId: $entity->getFundId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
             content: $entity->getContent(),
-            start_date: $entity->getStartDate(),
-            end_date: $entity->getEndDate(),
-            target_amount: $entity->getTargetAmount(),
-            raised_amount: $entity->getRaisedAmount(),
+            startDate: $entity->getStartDate(),
+            endDate: $entity->getEndDate(),
+            targetAmount: $entity->getTargetAmount(),
+            raisedAmount: $entity->getRaisedAmount(),
             status: $entity->getStatus(),
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
             version: $entity->getVersion(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            fund_name: $entity->getFundName(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            fundName: $entity->getFundName(),
             contentSetting: $contentSettingVM,
             type: $entity->getType(),
             address: $entity->getAddress(),
             tags: $entity->getTags(),
-            tag_ids: $tagIds
+            tagIds: $tagIds,
         );
     }
 
@@ -131,21 +133,21 @@ class CharityActivityViewModel implements JsonSerializable
         $contentSetting = $this->contentSetting ? [
             'id' => $this->contentSetting->id,
             'status' => $this->contentSetting->status,
-            'sort_order' => $this->contentSetting->sort_order,
-            'is_public' => (bool) $this->contentSetting->is_public,
-            'is_featured' => (bool) $this->contentSetting->is_featured,
-            'is_breaking' => (bool) $this->contentSetting->is_breaking,
-            'is_repeated' => (bool) $this->contentSetting->is_repeated,
-            'allow_comment' => (bool) $this->contentSetting->allow_comment,
-            'allow_share' => (bool) $this->contentSetting->allow_share,
-            'allow_download' => (bool) $this->contentSetting->allow_download,
-            'allow_print' => (bool) $this->contentSetting->allow_print,
-            'notification_method' => $this->contentSetting->notification_method,
+            'sort_order' => $this->contentSetting->sortOrder,
+            'is_public' => (bool) $this->contentSetting->isPublic,
+            'is_featured' => (bool) $this->contentSetting->isFeatured,
+            'is_breaking' => (bool) $this->contentSetting->isBreaking,
+            'is_repeated' => (bool) $this->contentSetting->isRepeated,
+            'allow_comment' => (bool) $this->contentSetting->allowComment,
+            'allow_share' => (bool) $this->contentSetting->allowShare,
+            'allow_download' => (bool) $this->contentSetting->allowDownload,
+            'allow_print' => (bool) $this->contentSetting->allowPrint,
+            'notification_method' => $this->contentSetting->notificationMethod,
             'slug' => $this->contentSetting->slug,
-            'meta_title' => $this->contentSetting->meta_title,
-            'meta_description' => $this->contentSetting->meta_description,
-            'meta_keywords' => $this->contentSetting->meta_keywords,
-            'canonical_url' => $this->contentSetting->canonical_url,
+            'meta_title' => $this->contentSetting->metaTitle,
+            'meta_description' => $this->contentSetting->metaDescription,
+            'meta_keywords' => $this->contentSetting->metaKeywords,
+            'canonical_url' => $this->contentSetting->canonicalUrl,
         ] : null;
 
         $rawKeywords = $contentSetting['meta_keywords'] ?? null;
@@ -173,14 +175,14 @@ class CharityActivityViewModel implements JsonSerializable
             'type' => $this->type,
             'type_label' => CharityActivityType::tryFrom($this->type)?->label() ?? CharityActivityType::OTHER->label(),
             'address' => $this->address,
-            'target_amount' => $this->target_amount,
-            'target_amount_formatted' => $this->target_amount ? number_format($this->target_amount, 0, ',', '.').' VNĐ' : 'Không giới hạn',
-            'raised_amount' => $this->raised_amount,
-            'raised_amount_formatted' => number_format($this->raised_amount, 0, ',', '.').' VNĐ',
-            'start_date' => $this->start_date,
-            'start_date_formatted' => formatDate($this->start_date),
-            'end_date' => $this->end_date,
-            'end_date_formatted' => formatDate($this->end_date),
+            'target_amount' => $this->targetAmount,
+            'target_amount_formatted' => $this->targetAmount ? number_format($this->targetAmount, 0, ',', '.').' VNĐ' : 'Không giới hạn',
+            'raised_amount' => $this->raisedAmount,
+            'raised_amount_formatted' => number_format($this->raisedAmount, 0, ',', '.').' VNĐ',
+            'start_date' => $this->startDate,
+            'start_date_formatted' => formatDate($this->startDate),
+            'end_date' => $this->endDate,
+            'end_date_formatted' => formatDate($this->endDate),
             'status' => $this->status,
             'status_label' => CharityActivityStatus::tryFrom($this->status)?->label() ?? CharityActivityStatus::PLANNED->label(),
             'status_badge' => CharityActivityStatus::tryFrom($this->status)?->badge() ?? CharityActivityStatus::PLANNED->badge(),
@@ -201,27 +203,22 @@ class CharityActivityViewModel implements JsonSerializable
             'meta_description' => $contentSetting['meta_description'] ?? null,
             'meta_keywords' => $metaKeywords,
             'canonical_url' => $contentSetting['canonical_url'] ?? null,
-            'fund_id' => $this->fund_id,
-            'fund_name' => $this->fund_name,
-            'fund_url' => $this->fund_id ? route('admin.donation-fund.detail', $this->fund_id) : null,
+            'fund_id' => $this->fundId,
+            'fund_name' => $this->fundName,
+            'fund_url' => $this->fundId ? route('admin.donation-fund.detail', $this->fundId) : null,
             'tags' => $tags,
-            'tag_ids' => $this->tag_ids,
+            'tag_ids' => $this->tagIds,
             'tag_names' => array_map(static fn (array $tag): string => $tag['name'], $tags),
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at' => $this->updated_at,
-            'updated_at_formatted' => formatDatetime($this->updated_at),
+            'created_name' => $this->createdName ?? '-',
+            'updated_name' => $this->updatedName ?? '-',
+            'created_at' => $this->createdAt,
+            'created_at_formatted' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => $this->updatedAt,
+            'updated_at_formatted' => self::formatNullableDatetime($this->updatedAt),
             'detail_url' => $this->id ? route('admin.charity-activity.detail', $this->id) : null,
             'delete_confirmation_url' => $this->id ? route('admin.charity-activity.confirmDelete', $this->id) : null,
             'delete_url' => $this->id ? route('admin.charity-activity.delete', $this->id) : null,
             'export_pdf_url' => $this->id ? route('admin.charity-activity.export-pdf', $this->id) : null,
         ];
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

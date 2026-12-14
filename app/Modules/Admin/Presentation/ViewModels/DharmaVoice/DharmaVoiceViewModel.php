@@ -7,9 +7,9 @@ namespace App\Modules\Admin\Presentation\ViewModels\DharmaVoice;
 use App\Modules\Admin\Domain\Entities\DharmaVoice as DharmaVoiceEntity;
 use App\Modules\Admin\Domain\Enums\DharmaVoiceMediaType;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class DharmaVoiceViewModel implements JsonSerializable
+class DharmaVoiceViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -74,8 +74,8 @@ class DharmaVoiceViewModel implements JsonSerializable
     {
         $typeEnum = DharmaVoiceMediaType::tryFrom($this->type);
         $statusEnum = PublicationStatus::tryFrom($this->status);
-        $createdFormatted = $this->createdAt !== '' ? formatDatetime($this->createdAt) : null;
-        $updatedFormatted = $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null;
+        $createdFormatted = self::formatNullableDatetime($this->createdAt);
+        $updatedFormatted = self::formatNullableDatetime($this->updatedAt);
 
         return [
             'id' => $this->id,
@@ -109,13 +109,5 @@ class DharmaVoiceViewModel implements JsonSerializable
             'category_url' => $this->categoryId ? route('admin.dharma-voice-category.detail', $this->categoryId) : null,
             'delete_url' => $this->id ? route('admin.dharma-voice.delete', $this->id) : null,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

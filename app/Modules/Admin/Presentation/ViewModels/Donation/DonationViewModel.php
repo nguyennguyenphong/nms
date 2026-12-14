@@ -1,86 +1,89 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\Donation;
 
+use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
 /**
  * ViewModel representing a donation item for list displays and tables.
  */
-class DonationViewModel implements JsonSerializable
+class DonationViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $fund_id,
-        public readonly ?int $buddhist_id,
-        public readonly string $donor_name,
-        public readonly ?string $donor_phone,
-        public readonly ?string $donor_email,
-        public readonly bool $is_anonymous,
+        public readonly int $fundId,
+        public readonly ?int $buddhistId,
+        public readonly string $donorName,
+        public readonly ?string $donorPhone,
+        public readonly ?string $donorEmail,
+        public readonly bool $isAnonymous,
         public readonly float $amount,
         public readonly string $currency,
-        public readonly string $payment_method,
-        public readonly ?string $payment_reference,
-        public readonly ?string $dedication_note,
-        public readonly ?int $related_event_id,
-        public readonly ?int $charity_activity_id,
+        public readonly string $paymentMethod,
+        public readonly ?string $paymentReference,
+        public readonly ?string $dedicationNote,
+        public readonly ?int $relatedEventId,
+        public readonly ?int $charityActivityId,
         public readonly string $status,
-        public readonly ?string $confirmed_at,
-        public readonly ?int $confirmed_by,
-        public readonly bool $receipt_issued,
-        public readonly ?string $receipt_url,
+        public readonly ?string $confirmedAt,
+        public readonly ?int $confirmedBy,
+        public readonly bool $receiptIssued,
+        public readonly ?string $receiptUrl,
         public readonly int $version,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $fund_name,
-        public readonly ?string $buddhist_name,
-        public readonly ?string $buddhist_phap_danh = null,
-        public readonly ?string $event_title = null,
-        public readonly ?string $charity_activity_title = null
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
+        public readonly ?string $fundName,
+        public readonly ?string $buddhistName,
+        public readonly ?string $buddhistPhapDanh = null,
+        public readonly ?string $eventTitle = null,
+        public readonly ?string $charityActivityTitle = null,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(DonationEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            fund_id: $entity->getFundId(),
-            buddhist_id: $entity->getBuddhistId(),
-            donor_name: $entity->getDonorName(),
-            donor_phone: $entity->getDonorPhone(),
-            donor_email: $entity->getDonorEmail(),
-            is_anonymous: $entity->getIsAnonymous(),
+            fundId: $entity->getFundId(),
+            buddhistId: $entity->getBuddhistId(),
+            donorName: $entity->getDonorName(),
+            donorPhone: $entity->getDonorPhone(),
+            donorEmail: $entity->getDonorEmail(),
+            isAnonymous: $entity->getIsAnonymous(),
             amount: $entity->getAmount(),
             currency: $entity->getCurrency(),
-            payment_method: $entity->getPaymentMethod(),
-            payment_reference: $entity->getPaymentReference(),
-            dedication_note: $entity->getDedicationNote(),
-            related_event_id: $entity->getRelatedEventId(),
-            charity_activity_id: $entity->getCharityActivityId(),
+            paymentMethod: $entity->getPaymentMethod(),
+            paymentReference: $entity->getPaymentReference(),
+            dedicationNote: $entity->getDedicationNote(),
+            relatedEventId: $entity->getRelatedEventId(),
+            charityActivityId: $entity->getCharityActivityId(),
             status: $entity->getStatus(),
-            confirmed_at: $entity->getConfirmedAt()?->format('d-m-Y H:i'),
-            confirmed_by: $entity->getConfirmedBy(),
-            receipt_issued: $entity->getReceiptIssued(),
-            receipt_url: $entity->getReceiptUrl(),
+            confirmedAt: $entity->getConfirmedAt()?->format('d-m-Y H:i'),
+            confirmedBy: $entity->getConfirmedBy(),
+            receiptIssued: $entity->getReceiptIssued(),
+            receiptUrl: $entity->getReceiptUrl(),
             version: (int) ($entity->getVersion() ?? 1),
-            deleted_at: $entity->getDeletedAt()?->format('d-m-Y H:i:s'),
-            created_at: $entity->getCreatedAt()->format('d-m-Y H:i:s'),
-            updated_at: $entity->getUpdatedAt()->format('d-m-Y H:i:s'),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            fund_name: $entity->getFundName(),
-            buddhist_name: $entity->getBuddhistName(),
-            buddhist_phap_danh: $entity->getBuddhistPhapDanh(),
-            event_title: $entity->getEventTitle(),
-            charity_activity_title: $entity->getCharityActivityTitle()
+            deletedAt: $entity->getDeletedAt()?->format('d-m-Y H:i:s'),
+            createdAt: $entity->getCreatedAt()?->format('d-m-Y H:i:s') ?? '',
+            updatedAt: $entity->getUpdatedAt()?->format('d-m-Y H:i:s') ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            fundName: $entity->getFundName(),
+            buddhistName: $entity->getBuddhistName(),
+            buddhistPhapDanh: $entity->getBuddhistPhapDanh(),
+            eventTitle: $entity->getEventTitle(),
+            charityActivityTitle: $entity->getCharityActivityTitle(),
         );
     }
 
@@ -93,55 +96,50 @@ class DonationViewModel implements JsonSerializable
     {
         return [
             'id' => $this->id,
-            'donor_name' => $this->donor_name,
-            'donor_phone' => $this->donor_phone,
-            'donor_email' => $this->donor_email,
-            'is_anonymous' => (bool) $this->is_anonymous,
+            'donor_name' => $this->donorName,
+            'donor_phone' => $this->donorPhone,
+            'donor_email' => $this->donorEmail,
+            'is_anonymous' => (bool) $this->isAnonymous,
             'amount' => $this->amount,
             'amount_formatted' => (float) ($this->amount ?? 0) > 0
                 ? number_format((float) $this->amount, 0, ',', '.').' VNĐ'
-                : ($this->payment_reference ?: trans('admin.donation.inKindBadge')),
+                : ($this->paymentReference ?: trans('admin.donation.inKindBadge')),
             'currency' => $this->currency ?? 'VND',
-            'payment_method' => $this->payment_method,
-            'payment_method_label' => DonationPaymentMethod::tryFrom($this->payment_method)?->label()
-                ?? match ($this->payment_method) {
+            'payment_method' => $this->paymentMethod,
+            'payment_method_label' => DonationPaymentMethod::tryFrom($this->paymentMethod)?->label()
+                ?? match ($this->paymentMethod) {
                     'bank' => 'Chuyển khoản',
-                    default => ucfirst((string) $this->payment_method),
+                    default => ucfirst((string) $this->paymentMethod),
                 },
-            'payment_reference' => $this->payment_reference,
-            'dedication_note' => $this->dedication_note,
+            'payment_reference' => $this->paymentReference,
+            'dedication_note' => $this->dedicationNote,
             'status' => $this->status,
             'status_label' => DonationStatus::tryFrom($this->status)?->label() ?? DonationStatus::PENDING->label(),
             'status_badge' => DonationStatus::tryFrom($this->status)?->badge() ?? DonationStatus::PENDING->badge(),
-            'fund_id' => $this->fund_id,
-            'fund_name' => $this->fund_name,
-            'related_event_id' => $this->related_event_id,
-            'charity_activity_id' => $this->charity_activity_id,
-            'charity_activity_title' => $this->charity_activity_title,
-            'buddhist_id' => $this->buddhist_id,
-            'buddhist_name' => $this->buddhist_name,
-            'buddhist_phap_danh' => $this->buddhist_phap_danh,
-            'event_title' => $this->event_title,
-            'confirmed_by' => $this->confirmed_by,
-            'receipt_issued' => (bool) $this->receipt_issued,
-            'receipt_url' => $this->receipt_url,
+            'fund_id' => $this->fundId,
+            'fund_name' => $this->fundName,
+            'related_event_id' => $this->relatedEventId,
+            'charity_activity_id' => $this->charityActivityId,
+            'charity_activity_title' => $this->charityActivityTitle,
+            'buddhist_id' => $this->buddhistId,
+            'buddhist_name' => $this->buddhistName,
+            'buddhist_phap_danh' => $this->buddhistPhapDanh,
+            'event_title' => $this->eventTitle,
+            'confirmed_by' => $this->confirmedBy,
+            'receipt_issued' => (bool) $this->receiptIssued,
+            'receipt_url' => $this->receiptUrl,
             'version' => $this->version,
-            'created_name' => $this->created_name ?? '-',
-            'updated_name' => $this->updated_name ?? '-',
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_at_formatted' => $this->created_at,
-            'updated_at_formatted' => $this->updated_at,
-            'confirmed_at' => $this->confirmed_at,
+            'created_name' => $this->createdName ?? '-',
+            'updated_name' => $this->updatedName ?? '-',
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_at_formatted' => $this->createdAt,
+            'updated_at_formatted' => $this->updatedAt,
+            'confirmed_at' => $this->confirmedAt,
             'detail_url' => $this->id ? route('admin.donation.detail', $this->id) : null,
             'delete_url' => $this->id ? route('admin.donation.delete', $this->id) : null,
             'delete_confirmation_url' => $this->id ? route('admin.donation.confirmDelete', $this->id) : null,
             'export_pdf_url' => $this->id ? route('admin.donation.export-pdf', $this->id) : null,
         ];
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

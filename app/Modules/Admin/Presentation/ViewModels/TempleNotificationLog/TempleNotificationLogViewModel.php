@@ -1,51 +1,83 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationLog;
 
-class TempleNotificationLogViewModel
+use App\Modules\Admin\Domain\Entities\TempleNotificationLog as TempleNotificationLogEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class TempleNotificationLogViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $campaign_id,
-        public readonly int $subscriber_id,
-        public readonly ?string $recipient_email,
-        public readonly ?string $recipient_phone,
+        public readonly int $campaignId,
+        public readonly int $subscriberId,
+        public readonly ?string $recipientEmail,
+        public readonly ?string $recipientPhone,
         public readonly string $channel,
         public readonly ?string $subject,
         public readonly ?string $content,
         public readonly string $status,
-        public readonly ?string $error_message,
+        public readonly ?string $errorMessage,
         public readonly ?string $provider,
-        public readonly ?string $provider_message_id,
-        public readonly ?string $sent_at,
-        public readonly ?string $delivered_at,
-        public readonly ?string $opened_at,
-        public readonly ?string $clicked_at,
-        public readonly string $created_at,
-        public readonly string $updated_at
+        public readonly ?string $providerMessageId,
+        public readonly ?string $sentAt,
+        public readonly ?string $deliveredAt,
+        public readonly ?string $openedAt,
+        public readonly ?string $clickedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleNotificationLogEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            campaign_id: $entity->getCampaignId(),
-            subscriber_id: $entity->getSubscriberId(),
-            recipient_email: $entity->getRecipientEmail(),
-            recipient_phone: $entity->getRecipientPhone(),
+            campaignId: $entity->getCampaignId(),
+            subscriberId: $entity->getSubscriberId(),
+            recipientEmail: $entity->getRecipientEmail(),
+            recipientPhone: $entity->getRecipientPhone(),
             channel: $entity->getChannel(),
             subject: $entity->getSubject(),
             content: $entity->getContent(),
             status: $entity->getStatus(),
-            error_message: $entity->getErrorMessage(),
+            errorMessage: $entity->getErrorMessage(),
             provider: $entity->getProvider(),
-            provider_message_id: $entity->getProviderMessageId(),
-            sent_at: $entity->getSentAt()?->toDateTimeString(),
-            delivered_at: $entity->getDeliveredAt()?->toDateTimeString(),
-            opened_at: $entity->getOpenedAt()?->toDateTimeString(),
-            clicked_at: $entity->getClickedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString()
+            providerMessageId: $entity->getProviderMessageId(),
+            sentAt: $entity->getSentAt()?->toDateTimeString(),
+            deliveredAt: $entity->getDeliveredAt()?->toDateTimeString(),
+            openedAt: $entity->getOpenedAt()?->toDateTimeString(),
+            clickedAt: $entity->getClickedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()->toDateTimeString(),
+            updatedAt: $entity->getUpdatedAt()->toDateTimeString(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'campaign_id' => $this->campaignId,
+            'subscriber_id' => $this->subscriberId,
+            'recipient_email' => $this->recipientEmail,
+            'recipient_phone' => $this->recipientPhone,
+            'channel' => $this->channel,
+            'subject' => $this->subject,
+            'content' => $this->content,
+            'status' => $this->status,
+            'error_message' => $this->errorMessage,
+            'provider' => $this->provider,
+            'provider_message_id' => $this->providerMessageId,
+            'sent_at' => self::formatNullableDatetime($this->sentAt),
+            'delivered_at' => self::formatNullableDatetime($this->deliveredAt),
+            'opened_at' => self::formatNullableDatetime($this->openedAt),
+            'clicked_at' => self::formatNullableDatetime($this->clickedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+        ];
     }
 }

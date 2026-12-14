@@ -1,41 +1,68 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleHistoryTimeline;
 
-class TempleHistoryTimelineViewModel
+use App\Modules\Admin\Domain\Entities\TempleHistoryTimeline as TempleHistoryTimelineEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class TempleHistoryTimelineViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $history_year,
-        public readonly string $history_timeline_name,
+        public readonly int $historyYear,
+        public readonly string $historyTimelineName,
         public readonly string $description,
-        public readonly bool $is_active,
-        public readonly int $display_order,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly bool $isActive,
+        public readonly int $displayOrder,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleHistoryTimelineEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            history_year: $entity->getHistoryYear(),
-            history_timeline_name: $entity->getHistoryTimelineName(),
+            historyYear: $entity->getHistoryYear(),
+            historyTimelineName: $entity->getHistoryTimelineName(),
             description: $entity->getDescription(),
-            is_active: $entity->getIsActive(),
-            display_order: $entity->getDisplayOrder(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            isActive: $entity->getIsActive(),
+            displayOrder: $entity->getDisplayOrder(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'history_year' => $this->historyYear,
+            'history_timeline_name' => $this->historyTimelineName,
+            'description' => $this->description,
+            'is_active' => $this->isActive,
+            'display_order' => $this->displayOrder,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

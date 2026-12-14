@@ -1,83 +1,120 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign;
 
-use JsonSerializable;
+use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleNotificationCampaignViewModel implements JsonSerializable
+class TempleNotificationCampaignViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly int $notification_category_id,
-        public readonly int $template_id,
+        public readonly int $notificationCategoryId,
+        public readonly int $templateId,
         public readonly string $title,
         public readonly ?string $slug,
         public readonly ?string $description,
         public readonly string $channel,
-        public readonly string $target_type,
-        public readonly ?array $segment_filter,
-        public readonly int $recipient_count,
-        public readonly int $sent_count,
-        public readonly int $delivered_count,
-        public readonly int $failed_count,
-        public readonly int $opened_count,
-        public readonly int $clicked_count,
-        public readonly string $schedule_type,
-        public readonly ?string $scheduled_at,
-        public readonly ?string $recurrence_pattern,
+        public readonly string $targetType,
+        /** @var array<string, mixed>|null */
+        public readonly ?array $segmentFilter,
+        public readonly int $recipientCount,
+        public readonly int $sentCount,
+        public readonly int $deliveredCount,
+        public readonly int $failedCount,
+        public readonly int $openedCount,
+        public readonly int $clickedCount,
+        public readonly string $scheduleType,
+        public readonly ?string $scheduledAt,
+        public readonly ?string $recurrencePattern,
         public readonly string $status,
         public readonly int $version,
-        public readonly ?string $sent_at,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?string $created_by,
-        public readonly ?string $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
-        public readonly ?string $category_name,
-        public readonly ?string $template_title
+        public readonly ?string $sentAt,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?string $createdBy,
+        public readonly ?string $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
+        public readonly ?string $categoryName,
+        public readonly ?string $templateTitle,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleNotificationCampaignEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            notification_category_id: $entity->getNotificationCategoryId(),
-            template_id: $entity->getTemplateId(),
+            notificationCategoryId: $entity->getNotificationCategoryId(),
+            templateId: $entity->getTemplateId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
             channel: $entity->getChannel(),
-            target_type: $entity->getTargetType(),
-            segment_filter: $entity->getSegmentFilter(),
-            recipient_count: $entity->getRecipientCount(),
-            sent_count: $entity->getSentCount(),
-            delivered_count: $entity->getDeliveredCount(),
-            failed_count: $entity->getFailedCount(),
-            opened_count: $entity->getOpenedCount(),
-            clicked_count: $entity->getClickedCount(),
-            schedule_type: $entity->getScheduleType(),
-            scheduled_at: $entity->getScheduledAt(),
-            recurrence_pattern: $entity->getRecurrencePattern(),
+            targetType: $entity->getTargetType(),
+            segmentFilter: $entity->getSegmentFilter(),
+            recipientCount: $entity->getRecipientCount(),
+            sentCount: $entity->getSentCount(),
+            deliveredCount: $entity->getDeliveredCount(),
+            failedCount: $entity->getFailedCount(),
+            openedCount: $entity->getOpenedCount(),
+            clickedCount: $entity->getClickedCount(),
+            scheduleType: $entity->getScheduleType(),
+            scheduledAt: $entity->getScheduledAt(),
+            recurrencePattern: $entity->getRecurrencePattern(),
             status: $entity->getStatus(),
             version: $entity->getVersion(),
-            sent_at: $entity->getSentAt(),
-            deleted_at: $entity->getDeletedAt(),
-            created_at: $entity->getCreatedAt(),
-            updated_at: $entity->getUpdatedAt(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            category_name: $entity->getCategoryName(),
-            template_title: $entity->getTemplateTitle()
+            sentAt: $entity->getSentAt(),
+            deletedAt: $entity->getDeletedAt(),
+            createdAt: $entity->getCreatedAt(),
+            updatedAt: $entity->getUpdatedAt(),
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            categoryName: $entity->getCategoryName(),
+            templateTitle: $entity->getTemplateTitle(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
-        return array_merge(get_object_vars($this), [
+        return [
+            'id' => $this->id,
+            'notification_category_id' => $this->notificationCategoryId,
+            'template_id' => $this->templateId,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'description' => $this->description,
+            'channel' => $this->channel,
+            'target_type' => $this->targetType,
+            'segment_filter' => $this->segmentFilter,
+            'recipient_count' => $this->recipientCount,
+            'sent_count' => $this->sentCount,
+            'delivered_count' => $this->deliveredCount,
+            'failed_count' => $this->failedCount,
+            'opened_count' => $this->openedCount,
+            'clicked_count' => $this->clickedCount,
+            'schedule_type' => $this->scheduleType,
+            'scheduled_at' => $this->scheduledAt,
+            'recurrence_pattern' => $this->recurrencePattern,
+            'status' => $this->status,
+            'version' => $this->version,
+            'sent_at' => $this->sentAt,
+            'deleted_at' => $this->deletedAt,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+            'category_name' => $this->categoryName,
+            'template_title' => $this->templateTitle,
             'status_label' => match ($this->status) {
                 'scheduled' => 'Lên lịch',
                 'sending' => 'Đang gửi',
@@ -92,15 +129,10 @@ class TempleNotificationCampaignViewModel implements JsonSerializable
                 'cancelled' => 'secondary',
                 default => 'warning',
             },
-            'created_at_formatted' => formatDatetime($this->created_at),
-            'updated_at_formatted' => formatDatetime($this->updated_at),
-            'scheduled_at_formatted' => formatDatetime($this->scheduled_at),
+            'created_at_formatted' => self::formatNullableDatetime($this->createdAt),
+            'updated_at_formatted' => self::formatNullableDatetime($this->updatedAt),
+            'scheduled_at_formatted' => self::formatNullableDatetime($this->scheduledAt),
             'detail_url' => route('admin.temple-notification-campaign.detail', $this->id),
-        ]);
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
+        ];
     }
 }

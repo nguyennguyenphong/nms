@@ -1,51 +1,83 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleHero;
 
-class TempleHeroViewModel
+use App\Modules\Admin\Domain\Entities\TempleHero as TempleHeroEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class TempleHeroViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
-        public readonly ?int $menu_id,
-        public readonly int $display_type,
+        public readonly ?int $menuId,
+        public readonly int $displayType,
         public readonly string $title,
         public readonly ?string $description,
-        public readonly ?string $background_image,
-        public readonly ?string $background_color,
-        public readonly ?string $text_color,
-        public readonly ?string $source_type,
-        public readonly ?int $source_limit,
-        public readonly bool $is_active,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly ?string $backgroundImage,
+        public readonly ?string $backgroundColor,
+        public readonly ?string $textColor,
+        public readonly ?string $sourceType,
+        public readonly ?int $sourceLimit,
+        public readonly bool $isActive,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public static function fromEntity($entity): self
+    public static function fromEntity(TempleHeroEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
-            menu_id: $entity->getMenuId(),
-            display_type: $entity->getDisplayType(),
+            menuId: $entity->getMenuId(),
+            displayType: $entity->getDisplayType(),
             title: $entity->getTitle(),
             description: $entity->getDescription(),
-            background_image: $entity->getBackgroundImage(),
-            background_color: $entity->getBackgroundColor(),
-            text_color: $entity->getTextColor(),
-            source_type: $entity->getSourceType(),
-            source_limit: $entity->getSourceLimit(),
-            is_active: $entity->getIsActive(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            backgroundImage: $entity->getBackgroundImage(),
+            backgroundColor: $entity->getBackgroundColor(),
+            textColor: $entity->getTextColor(),
+            sourceType: $entity->getSourceType(),
+            sourceLimit: $entity->getSourceLimit(),
+            isActive: $entity->getIsActive(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'menu_id' => $this->menuId,
+            'display_type' => $this->displayType,
+            'title' => $this->title,
+            'description' => $this->description,
+            'background_image' => $this->backgroundImage,
+            'background_color' => $this->backgroundColor,
+            'text_color' => $this->textColor,
+            'source_type' => $this->sourceType,
+            'source_limit' => $this->sourceLimit,
+            'is_active' => $this->isActive,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+        ];
     }
 }

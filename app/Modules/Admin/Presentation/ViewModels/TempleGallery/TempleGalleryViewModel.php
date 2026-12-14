@@ -1,42 +1,48 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\TempleGallery;
 
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleGalleryViewModel implements JsonSerializable
+class TempleGalleryViewModel extends BaseViewModel
 {
+    /**
+     * @param  array<int, mixed>  $photos
+     * @param  array<int, mixed>  $videos
+     */
     public function __construct(
         public readonly int $id,
-        public readonly int $gallery_category_id,
+        public readonly int $galleryCategoryId,
         public readonly string $title,
         public readonly string $slug,
         public readonly ?string $description,
         public readonly ?string $content,
         public readonly ?string $thumbnail,
         public readonly ?string $banner,
-        public readonly ?string $event_date,
+        public readonly ?string $eventDate,
         public readonly ?string $location,
         public readonly ?string $photographer,
         public readonly string $status,
-        public readonly bool $is_featured,
-        public readonly int $display_order,
-        public readonly int $view_count,
-        public readonly int $like_count,
-        public readonly int $share_count,
-        public readonly string $created_at,
-        public readonly string $updated_at,
+        public readonly bool $isFeatured,
+        public readonly int $displayOrder,
+        public readonly int $viewCount,
+        public readonly int $likeCount,
+        public readonly int $shareCount,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
         public readonly int $version = 1,
-        public readonly ?string $deleted_at = null,
-        public readonly ?int $created_by = null,
-        public readonly ?int $updated_by = null,
-        public readonly ?string $created_name = null,
-        public readonly ?string $updated_name = null,
-        public readonly ?string $category_name = null,
-        public readonly ?string $category_id = null,
+        public readonly ?string $deletedAt = null,
+        public readonly ?int $createdBy = null,
+        public readonly ?int $updatedBy = null,
+        public readonly ?string $createdName = null,
+        public readonly ?string $updatedName = null,
+        public readonly ?string $categoryName = null,
+        public readonly ?int $categoryId = null,
         public readonly array $photos = [],
-        public readonly array $videos = []
+        public readonly array $videos = [],
     ) {}
 
     public static function fromEntity(TempleGalleryEntity $entity): self
@@ -45,51 +51,54 @@ class TempleGalleryViewModel implements JsonSerializable
 
         return new self(
             id: $entity->getId(),
-            gallery_category_id: $entity->getGalleryCategoryId(),
+            galleryCategoryId: $entity->getGalleryCategoryId(),
             title: $entity->getTitle(),
             slug: $entity->getSlug(),
             description: $entity->getDescription(),
             content: $entity->getContent(),
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
-            event_date: $entity->getEventDate()?->format('d-m-Y'),
+            eventDate: $entity->getEventDate()?->format('d-m-Y'),
             location: $entity->getLocation(),
             photographer: $entity->getPhotographer(),
             status: $entity->getStatus(),
-            is_featured: $entity->getIsFeatured(),
-            display_order: $entity->getDisplayOrder(),
-            view_count: $entity->getViewCount(),
-            like_count: $entity->getLikeCount(),
-            share_count: $entity->getShareCount(),
+            isFeatured: $entity->getIsFeatured(),
+            displayOrder: $entity->getDisplayOrder(),
+            viewCount: $entity->getViewCount(),
+            likeCount: $entity->getLikeCount(),
+            shareCount: $entity->getShareCount(),
+            createdAt: $audit->getCreatedAt()?->toDateTimeString() ?? '',
+            updatedAt: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
             version: $entity->getVersion(),
-            deleted_at: $audit->getDeletedAt()?->toDateTimeString(),
-            created_at: $audit->getCreatedAt()?->toDateTimeString() ?? '',
-            updated_at: $audit->getUpdatedAt()?->toDateTimeString() ?? '',
-            created_by: $audit->getCreatedBy(),
-            updated_by: $audit->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
-            category_name: $entity->getCategoryName(),
-            category_id: $entity->getGalleryCategoryId(),
+            deletedAt: $audit->getDeletedAt()?->toDateTimeString(),
+            createdBy: $audit->getCreatedBy(),
+            updatedBy: $audit->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
+            categoryName: $entity->getCategoryName(),
+            categoryId: $entity->getGalleryCategoryId(),
             photos: $entity->getPhotos(),
-            videos: $entity->getVideos()
+            videos: $entity->getVideos(),
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [
             'id' => $this->id,
-            'gallery_category_id' => $this->gallery_category_id,
-            'category_name' => $this->category_name ?? '—',
-            'category_id' => $this->category_id,
+            'gallery_category_id' => $this->galleryCategoryId,
+            'category_name' => $this->categoryName ?? '—',
+            'category_id' => $this->categoryId,
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description,
             'content' => $this->content,
             'thumbnail' => $this->thumbnail,
             'banner' => $this->banner,
-            'event_date' => $this->event_date,
+            'event_date' => $this->eventDate,
             'location' => $this->location,
             'photographer' => $this->photographer,
             'status' => $this->status,
@@ -105,27 +114,22 @@ class TempleGalleryViewModel implements JsonSerializable
                 'archived' => 'badge-soft-secondary',
                 default => 'badge-soft-secondary',
             },
-            'is_featured' => $this->is_featured,
-            'display_order' => $this->display_order,
-            'view_count' => $this->view_count,
-            'like_count' => $this->like_count,
-            'share_count' => $this->share_count,
+            'is_featured' => $this->isFeatured,
+            'display_order' => $this->displayOrder,
+            'view_count' => $this->viewCount,
+            'like_count' => $this->likeCount,
+            'share_count' => $this->shareCount,
             'version' => $this->version,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_name' => $this->created_name,
-            'updated_name' => $this->updated_name,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt,
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
             'photos' => $this->photos,
             'videos' => $this->videos,
             'photos_count' => count($this->photos),
             'videos_count' => count($this->videos),
         ];
-    }
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

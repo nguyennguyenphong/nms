@@ -1,39 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Presentation\ViewModels\User;
 
-class UserViewModel
+use App\Modules\Admin\Domain\Entities\User as UserEntity;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+
+class UserViewModel extends BaseViewModel
 {
+    /** @var array<int, string>|null */
+    public ?array $roles = [];
+
     public function __construct(
         public readonly int $id,
         public readonly string $username,
         public readonly string $email,
         public readonly string $password,
         public readonly ?string $phone,
-        public readonly bool $is_active,
-        public readonly ?string $user_avatar,
-        public readonly ?string $last_login_at,
-        public readonly ?string $last_login_ip,
-        public readonly int $login_attempts,
-        public readonly ?string $locked_until,
-        public readonly ?string $email_verified_at,
-        public readonly ?string $phone_verified_at,
-        public readonly bool $two_factor_enabled,
-        public readonly ?string $two_factor_secret,
-        public readonly ?string $remember_token,
-        public readonly ?string $image_qr,
-        public readonly ?string $deleted_at,
-        public readonly string $created_at,
-        public readonly string $updated_at,
-        public readonly ?int $created_by,
-        public readonly ?int $updated_by,
-        public readonly ?string $created_name,
-        public readonly ?string $updated_name,
+        public readonly bool $isActive,
+        public readonly ?string $userAvatar,
+        public readonly ?string $lastLoginAt,
+        public readonly ?string $lastLoginIp,
+        public readonly int $loginAttempts,
+        public readonly ?string $lockedUntil,
+        public readonly ?string $emailVerifiedAt,
+        public readonly ?string $phoneVerifiedAt,
+        public readonly bool $twoFactorEnabled,
+        public readonly ?string $twoFactorSecret,
+        public readonly ?string $rememberToken,
+        public readonly ?string $imageQr,
+        public readonly ?string $deletedAt,
+        public readonly string $createdAt,
+        public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
+        public readonly ?string $createdName,
+        public readonly ?string $updatedName,
     ) {}
 
-    public ?array $roles = [];
-
-    public static function fromEntity($entity): self
+    public static function fromEntity(UserEntity $entity): self
     {
         return new self(
             id: $entity->getId(),
@@ -41,25 +47,59 @@ class UserViewModel
             email: $entity->getEmail(),
             password: $entity->getPassword(),
             phone: $entity->getPhone(),
-            is_active: $entity->getUserStatus(),
-            user_avatar: $entity->getUserAvatar(),
-            last_login_at: $entity->getLastLoginAt()?->toDateTimeString(),
-            last_login_ip: $entity->getLastLoginIp(),
-            login_attempts: $entity->getLoginAttempts(),
-            locked_until: $entity->getLockedUntil()?->toDateTimeString(),
-            email_verified_at: $entity->getEmailVerifiedAt()?->toDateTimeString(),
-            phone_verified_at: $entity->getPhoneVerifiedAt()?->toDateTimeString(),
-            two_factor_enabled: $entity->getTwoFactorEnabled(),
-            two_factor_secret: $entity->getTwoFactorSecret(),
-            remember_token: $entity->getRememberToken(),
-            image_qr: $entity->getImageQr(),
-            deleted_at: $entity->getDeletedAt()?->toDateTimeString(),
-            created_at: $entity->getCreatedAt()->toDateTimeString(),
-            updated_at: $entity->getUpdatedAt()->toDateTimeString(),
-            created_by: $entity->getCreatedBy(),
-            updated_by: $entity->getUpdatedBy(),
-            created_name: $entity->getCreatedName(),
-            updated_name: $entity->getUpdatedName(),
+            isActive: $entity->getUserStatus(),
+            userAvatar: $entity->getUserAvatar(),
+            lastLoginAt: $entity->getLastLoginAt()?->toDateTimeString(),
+            lastLoginIp: $entity->getLastLoginIp(),
+            loginAttempts: $entity->getLoginAttempts(),
+            lockedUntil: $entity->getLockedUntil()?->toDateTimeString(),
+            emailVerifiedAt: $entity->getEmailVerifiedAt()?->toDateTimeString(),
+            phoneVerifiedAt: $entity->getPhoneVerifiedAt()?->toDateTimeString(),
+            twoFactorEnabled: $entity->getTwoFactorEnabled(),
+            twoFactorSecret: $entity->getTwoFactorSecret(),
+            rememberToken: $entity->getRememberToken(),
+            imageQr: $entity->getImageQr(),
+            deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
+            createdAt: $entity->getCreatedAt()->toDateTimeString(),
+            updatedAt: $entity->getUpdatedAt()->toDateTimeString(),
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
+            createdName: $entity->getCreatedName(),
+            updatedName: $entity->getUpdatedName(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'username' => $this->username,
+            'email' => $this->email,
+            'password' => $this->password,
+            'phone' => $this->phone,
+            'is_active' => $this->isActive,
+            'user_avatar' => $this->userAvatar,
+            'last_login_at' => self::formatNullableDatetime($this->lastLoginAt),
+            'last_login_ip' => $this->lastLoginIp,
+            'login_attempts' => $this->loginAttempts,
+            'locked_until' => self::formatNullableDatetime($this->lockedUntil),
+            'email_verified_at' => self::formatNullableDatetime($this->emailVerifiedAt),
+            'phone_verified_at' => self::formatNullableDatetime($this->phoneVerifiedAt),
+            'two_factor_enabled' => $this->twoFactorEnabled,
+            'two_factor_secret' => $this->twoFactorSecret,
+            'remember_token' => $this->rememberToken,
+            'image_qr' => $this->imageQr,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
+            'created_name' => $this->createdName,
+            'updated_name' => $this->updatedName,
+            'roles' => $this->roles,
+        ];
     }
 }

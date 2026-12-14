@@ -7,9 +7,9 @@ namespace App\Modules\Admin\Presentation\ViewModels\TempleNews;
 use App\Modules\Admin\Domain\Entities\TempleNews as TempleNewsEntity;
 use App\Modules\Admin\Domain\Enums\NewsPriority;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
-use JsonSerializable;
+use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
-class TempleNewsViewModel implements JsonSerializable
+class TempleNewsViewModel extends BaseViewModel
 {
     public function __construct(
         public readonly int $id,
@@ -107,25 +107,17 @@ class TempleNewsViewModel implements JsonSerializable
             'status' => $this->status,
             'status_label' => $statusEnum?->label() ?? $this->status,
             'status_badge' => $statusEnum?->badge() ?? 'secondary',
-            'published_at' => $this->publishedAt !== null ? formatDatetime($this->publishedAt) : null,
+            'published_at' => self::formatNullableDatetime($this->publishedAt),
             'published_at_raw' => $this->publishedAt,
             'thumbnail' => $this->thumbnail,
             'banner' => $this->banner,
             'content_setting' => $this->contentSetting,
             'version' => $this->version,
-            'created_at' => $this->createdAt !== '' ? formatDatetime($this->createdAt) : null,
-            'updated_at' => $this->updatedAt !== '' ? formatDatetime($this->updatedAt) : null,
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
             'creator_name' => $this->createdBy,
             'updater_name' => $this->updatedBy,
             'category_url' => $this->categoryId ? route('admin.temple-news-category.detail', $this->categoryId) : null,
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }
