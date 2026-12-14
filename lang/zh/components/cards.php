@@ -77,4 +77,10 @@ return [
     'donationFundScheduleDescription' => '设置筹款目标、已筹金额及有效时间范围。',
     'donationFundSettingsTitle' => '显示设置',
     'donationFundSettingsDescription' => '控制此基金是否在系统中启用并显示。',
+    'galleryInformation' => '图库信息',
+    'galleryInformationDescription' => '提供图库详细信息，包括分类、标题、别名、活动日期、地点、摄影师及内容。',
+    'galleryMedia' => '图库媒体资源',
+    'galleryMediaDescription' => '上传缩略图、横幅、最多50张照片和最多2个视频。',
+    'galleryConfiguration' => '显示与发布配置',
+    'galleryConfigurationDescription' => '设置发布状态、推荐标记和显示顺序。',
 ];

@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Application\Services\TempleGallery;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleGalleryRepositoryInterface;
 use App\Modules\Admin\Application\Services\DataTable\AbstractDataTableService;
 use App\Modules\Admin\Application\Services\DataTable\DataTableService;
+use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Presentation\ViewModels\TempleGallery\TempleGalleryViewModel;
 use Illuminate\Http\Request;
 
@@ -22,8 +23,6 @@ class TempleGalleryDataTableService extends AbstractDataTableService
     ) {}
 
     /**
-     * Handle datatable request and return structured data payload.
-     *
      * @return array<string, mixed>
      */
     public function handle(Request $request): array
@@ -35,12 +34,12 @@ class TempleGalleryDataTableService extends AbstractDataTableService
         ];
 
         $paginator = $this->repository->getPaginated($filters);
-        $totalRecords = $this->repository->getTotalGalleries();
+        $totalRecords = $this->repository->getStats()['total'];
 
         return $this->dataTableService->fromPaginator(
             $paginator,
             $totalRecords,
-            fn ($entity) => TempleGalleryViewModel::fromEntity($entity)->toArray()
+            fn (TempleGalleryEntity $entity): array => TempleGalleryViewModel::fromEntity($entity)->toArray()
         );
     }
 }

@@ -48,7 +48,6 @@ enum PublicationStatus: string
 
     /**
      * @return array<int, array{value: string, label: string}>
-     * @return list<array{value: string, label: string}>
      */
     public static function toSelectOptions(): array
     {

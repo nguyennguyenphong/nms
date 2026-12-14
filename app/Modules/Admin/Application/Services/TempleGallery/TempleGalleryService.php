@@ -12,18 +12,34 @@ use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
-use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class TempleGalleryService extends BaseService
 {
+    public const STATS_CACHE_KEY = 'temple_gallery_stats';
+
     public function __construct(
-        protected TempleGalleryRepositoryInterface $repository
+        protected TempleGalleryRepositoryInterface $repository,
+        protected TempleGalleryMediaHelper $mediaHelper,
     ) {}
 
-    /** @return array<int, TempleGalleryEntity> */
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, featured: int}
+     */
+    public function getStats(): array
+    {
+        return Cache::remember(
+            self::STATS_CACHE_KEY,
+            now()->addMinutes(10),
+            fn (): array => $this->repository->getStats()
+        );
+    }
+
+    /**
+     * @return list<TempleGalleryEntity>
+     */
     public function getAll(bool $onlyPublished = false): array
     {
         return $this->repository->getAll($onlyPublished);
@@ -45,12 +61,7 @@ class TempleGalleryService extends BaseService
     public function create(TempleGalleryDTO $dto): TempleGalleryEntity
     {
         return $this->transaction(function () use ($dto): TempleGalleryEntity {
-            if (count($dto->photos) > 50) {
-                throw new BusinessException('Bộ sưu tập chỉ được tải lên tối đa 50 hình ảnh.');
-            }
-            if (count($dto->videos) > 2) {
-                throw new BusinessException('Bộ sưu tập chỉ được tải lên tối đa 2 video.');
-            }
+            $this->validateItemLimits(count($dto->photos), count($dto->videos));
 
             $displayOrder = $dto->displayOrder > 0
                 ? $dto->displayOrder
@@ -60,7 +71,7 @@ class TempleGalleryService extends BaseService
                 ? generateSlug(new TempleGalleryModel, $dto->slug)
                 : generateSlug(new TempleGalleryModel, $dto->title);
 
-            $eventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate) : null;
+            $eventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate) : now()->startOfDay();
 
             $entity = TempleGalleryEntity::create(
                 galleryCategoryId: (int) $dto->galleryCategoryId,
@@ -83,45 +94,36 @@ class TempleGalleryService extends BaseService
                 ],
             );
 
-            $savedEntity = $this->repository->create($entity);
+            $saved = $this->repository->create($entity);
 
-            // Save photos
-            foreach ($dto->photos as $idx => $photoFile) {
-                if ($photoFile && $photoFile->isValid()) {
-                    $path = MediaStorage::store($photoFile, 'temple-gallery/photos');
-                    TempleGalleryItem::create([
-                        'gallery_id' => $savedEntity->getId(),
-                        'media_type' => 'image',
-                        'file_path' => 'storage/'.$path,
-                        'file_size' => $photoFile->getSize(),
-                        'title' => pathinfo($photoFile->getClientOriginalName(), PATHINFO_FILENAME),
-                        'display_order' => $idx + 1,
-                        'is_active' => true,
-                        'created_by' => $dto->createdBy,
-                        'updated_by' => $dto->updatedBy,
+            $photoPaths = $this->storeGalleryItems($saved->getId(), $dto->photos, 'image', 0, $dto->createdBy);
+            $videoPaths = $this->storeGalleryItems($saved->getId(), $dto->videos, 'video', 0, $dto->createdBy);
+
+            $firstPhotoPath = $photoPaths[0] ?? null;
+            if ($firstPhotoPath !== null && (empty($dto->thumbnail) || empty($dto->banner))) {
+                TempleGalleryModel::query()
+                    ->where('id', $saved->getId())
+                    ->update([
+                        'thumbnail' => ! empty($dto->thumbnail) ? $dto->thumbnail : $firstPhotoPath,
+                        'banner' => ! empty($dto->banner) ? $dto->banner : $firstPhotoPath,
                     ]);
-                }
             }
 
-            // Save videos
-            foreach ($dto->videos as $idx => $videoFile) {
-                if ($videoFile && $videoFile->isValid()) {
-                    $path = $videoFile->store('temple-gallery/videos', 'public');
-                    TempleGalleryItem::create([
-                        'gallery_id' => $savedEntity->getId(),
-                        'media_type' => 'video',
-                        'file_path' => 'storage/'.$path,
-                        'file_size' => $videoFile->getSize(),
-                        'title' => pathinfo($videoFile->getClientOriginalName(), PATHINFO_FILENAME),
-                        'display_order' => $idx + 1,
-                        'is_active' => true,
-                        'created_by' => $dto->createdBy,
-                        'updated_by' => $dto->updatedBy,
-                    ]);
-                }
-            }
+            $fresh = $this->repository->findById($saved->getId());
+            Cache::forget(self::STATS_CACHE_KEY);
 
-            return $this->repository->findById($savedEntity->getId());
+            $this->mediaHelper->dispatchSync(
+                galleryId: $fresh->getId(),
+                thumbnail: $fresh->getThumbnail(),
+                banner: $fresh->getBanner(),
+                content: $fresh->getContent(),
+                photoPaths: $photoPaths,
+                videoPaths: $videoPaths,
+                actorId: $dto->createdBy,
+                title: $fresh->getTitle(),
+            );
+
+            return $fresh;
         });
     }
 
@@ -129,125 +131,71 @@ class TempleGalleryService extends BaseService
     {
         return $this->transaction(function () use ($id, $dto): UpdateResult {
             $existing = $this->repository->findById($id);
-
-            $slug = $existing->getSlug();
-            if (! empty($dto->slug) && $dto->slug !== $existing->getSlug()) {
-                $modelInstance = TempleGalleryModel::query()->where('id', $existing->getId())->first() ?? new TempleGalleryModel;
-                $slug = generateSlug($modelInstance, $dto->slug);
-            } elseif (! empty($dto->title) && $dto->title !== $existing->getTitle() && empty($dto->slug)) {
-                $modelInstance = TempleGalleryModel::query()->where('id', $existing->getId())->first() ?? new TempleGalleryModel;
-                $slug = generateSlug($modelInstance, $dto->title);
-            }
+            $slug = $this->resolveSlugForUpdate($existing, $dto);
 
             if (! $this->hasChanges($existing, $dto, $slug)) {
                 return new UpdateResult($existing, false);
             }
 
-            // Handle thumbnail cleanup/replacement
-            $thumbnail = $existing->getThumbnail();
-            if ($dto->removeThumbnail) {
-                if ($thumbnail) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $thumbnail = null;
-            } elseif ($dto->thumbnail !== null) {
-                if ($thumbnail && $thumbnail !== $dto->thumbnail) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $thumbnail), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $thumbnail = $dto->thumbnail;
-            }
+            $existingThumbnail = $existing->getThumbnail();
+            $existingBanner = $existing->getBanner();
+            $thumbnail = $this->mediaHelper->determineMediaField($existingThumbnail, $dto->thumbnail, $dto->removeThumbnail);
+            $banner = $this->mediaHelper->determineMediaField($existingBanner, $dto->banner, $dto->removeBanner);
 
-            // Handle banner cleanup/replacement
-            $banner = $existing->getBanner();
-            if ($dto->removeBanner) {
-                if ($banner) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $banner = null;
-            } elseif ($dto->banner !== null) {
-                if ($banner && $banner !== $dto->banner) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $banner), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                }
-                $banner = $dto->banner;
-            }
+            $pathsToDeleteAfterCommit = $this->collectRemovedItemPaths($existing->getId(), $dto->removedItemIds);
 
-            // Handle removal of deleted photos / videos
+            $remainingPhotosCount = TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
+                ->where('media_type', 'image')
+                ->when(! empty($dto->removedItemIds), fn ($q) => $q->whereNotIn('id', $dto->removedItemIds))
+                ->count();
+            $remainingVideosCount = TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
+                ->where('media_type', 'video')
+                ->when(! empty($dto->removedItemIds), fn ($q) => $q->whereNotIn('id', $dto->removedItemIds))
+                ->count();
+
+            $this->validateItemLimits(
+                $remainingPhotosCount + count($dto->photos),
+                $remainingVideosCount + count($dto->videos),
+            );
+
             if (! empty($dto->removedItemIds)) {
-                $itemsToRemove = TempleGalleryItem::where('gallery_id', $existing->getId())
+                TempleGalleryItem::query()
+                    ->where('gallery_id', $existing->getId())
                     ->whereIn('id', $dto->removedItemIds)
-                    ->get();
-                foreach ($itemsToRemove as $item) {
-                    $cleanPath = ltrim(str_replace('storage/', '', $item->file_path), '/');
-                    Storage::disk('public')->delete($cleanPath);
-                    $item->delete();
-                }
+                    ->delete();
             }
 
-            // Validate media counts
-            $remainingPhotosCount = TempleGalleryItem::where('gallery_id', $existing->getId())
+            $maxPhotoOrder = (int) TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
                 ->where('media_type', 'image')
-                ->count();
-            $remainingVideosCount = TempleGalleryItem::where('gallery_id', $existing->getId())
+                ->max('display_order');
+            $maxVideoOrder = (int) TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
                 ->where('media_type', 'video')
-                ->count();
+                ->max('display_order');
 
-            $newPhotosCount = count($dto->photos);
-            $newVideosCount = count($dto->videos);
+            $this->storeGalleryItems($existing->getId(), $dto->photos, 'image', $maxPhotoOrder, $dto->updatedBy);
+            $this->storeGalleryItems($existing->getId(), $dto->videos, 'video', $maxVideoOrder, $dto->updatedBy);
 
-            if (($remainingPhotosCount + $newPhotosCount) > 50) {
-                throw new BusinessException('Tổng số hình ảnh của bộ sưu tập không được vượt quá 50 (Hiện có: '.$remainingPhotosCount.', thêm mới: '.$newPhotosCount.').');
-            }
-            if (($remainingVideosCount + $newVideosCount) > 2) {
-                throw new BusinessException('Tổng số video của bộ sưu tập không được vượt quá 2 (Hiện có: '.$remainingVideosCount.', thêm mới: '.$newVideosCount.').');
-            }
-
-            // Save new photos
-            $maxPhotoOrder = TempleGalleryItem::where('gallery_id', $existing->getId())
+            $firstRemainingPhoto = TempleGalleryItem::query()
+                ->where('gallery_id', $existing->getId())
                 ->where('media_type', 'image')
-                ->max('display_order') ?? 0;
-            foreach ($dto->photos as $idx => $photoFile) {
-                if ($photoFile && $photoFile->isValid()) {
-                    $path = MediaStorage::store($photoFile, 'temple-gallery/photos');
-                    TempleGalleryItem::create([
-                        'gallery_id' => $existing->getId(),
-                        'media_type' => 'image',
-                        'file_path' => 'storage/'.$path,
-                        'file_size' => $photoFile->getSize(),
-                        'title' => pathinfo($photoFile->getClientOriginalName(), PATHINFO_FILENAME),
-                        'display_order' => $maxPhotoOrder + $idx + 1,
-                        'is_active' => true,
-                        'created_by' => $dto->updatedBy,
-                        'updated_by' => $dto->updatedBy,
-                    ]);
-                }
+                ->orderBy('display_order')
+                ->orderBy('id')
+                ->value('file_path');
+
+            if ($thumbnail === null && is_string($firstRemainingPhoto) && $firstRemainingPhoto !== '') {
+                $thumbnail = $firstRemainingPhoto;
+            }
+            if ($banner === null && is_string($firstRemainingPhoto) && $firstRemainingPhoto !== '') {
+                $banner = $firstRemainingPhoto;
             }
 
-            // Save new videos
-            $maxVideoOrder = TempleGalleryItem::where('gallery_id', $existing->getId())
-                ->where('media_type', 'video')
-                ->max('display_order') ?? 0;
-            foreach ($dto->videos as $idx => $videoFile) {
-                if ($videoFile && $videoFile->isValid()) {
-                    $path = $videoFile->store('temple-gallery/videos', 'public');
-                    TempleGalleryItem::create([
-                        'gallery_id' => $existing->getId(),
-                        'media_type' => 'video',
-                        'file_path' => 'storage/'.$path,
-                        'file_size' => $videoFile->getSize(),
-                        'title' => pathinfo($videoFile->getClientOriginalName(), PATHINFO_FILENAME),
-                        'display_order' => $maxVideoOrder + $idx + 1,
-                        'is_active' => true,
-                        'created_by' => $dto->updatedBy,
-                        'updated_by' => $dto->updatedBy,
-                    ]);
-                }
-            }
-
-            $eventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate) : null;
+            $eventDate = ! empty($dto->eventDate)
+                ? Carbon::parse($dto->eventDate)
+                : ($existing->getEventDate() ?? now()->startOfDay());
 
             $existing->applyUpdate(
                 galleryCategoryId: (int) $dto->galleryCategoryId,
@@ -262,46 +210,104 @@ class TempleGalleryService extends BaseService
                 photographer: $dto->photographer,
                 status: (string) $dto->status,
                 isFeatured: (bool) $dto->isFeatured,
-                displayOrder: (int) $dto->displayOrder,
+                displayOrder: $dto->displayOrder > 0 ? $dto->displayOrder : $existing->getDisplayOrder(),
                 updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
-            $this->repository->update($existing);
-            $reloaded = $this->repository->findById($id);
+            $saved = $this->repository->update($existing);
+            Cache::forget(self::STATS_CACHE_KEY);
 
-            return new UpdateResult($reloaded, true);
+            $photoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getPhotos()));
+            $videoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $saved->getVideos()));
+
+            $this->mediaHelper->softDeleteRemovedMedia(
+                candidatePaths: [
+                    ...$pathsToDeleteAfterCommit,
+                    $existingThumbnail !== $thumbnail ? $existingThumbnail : null,
+                    $existingBanner !== $banner ? $existingBanner : null,
+                ],
+                stillActivePaths: [
+                    $saved->getThumbnail(),
+                    $saved->getBanner(),
+                    ...$photoPaths,
+                    ...$videoPaths,
+                ],
+                actorId: $dto->updatedBy,
+            );
+
+            $this->mediaHelper->dispatchSync(
+                galleryId: $saved->getId(),
+                thumbnail: $saved->getThumbnail(),
+                banner: $saved->getBanner(),
+                content: $saved->getContent(),
+                photoPaths: $photoPaths,
+                videoPaths: $videoPaths,
+                actorId: $dto->updatedBy,
+                title: $saved->getTitle(),
+            );
+
+            return new UpdateResult($saved, true);
         });
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id, ?int $actorId = null): bool
     {
-        return $this->transaction(fn (): bool => $this->repository->delete($id));
+        return $this->transaction(function () use ($id, $actorId): bool {
+            $entity = $this->repository->findById($id);
+
+            $photoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $entity->getPhotos()));
+            $videoPaths = array_values(array_map(static fn (array $item): string => (string) $item['file_path'], $entity->getVideos()));
+            $contentPaths = $this->mediaHelper->extractContentPaths($entity->getContent());
+
+            $itemsQuery = TempleGalleryItem::query()->where('gallery_id', $id);
+            if ($actorId !== null) {
+                $itemsQuery->update(['updated_by' => $actorId]);
+            }
+            $itemsQuery->delete();
+
+            $this->mediaHelper->softDeleteRemovedMedia(
+                candidatePaths: [
+                    $entity->getThumbnail(),
+                    $entity->getBanner(),
+                    ...$photoPaths,
+                    ...$videoPaths,
+                    ...$contentPaths,
+                ],
+                stillActivePaths: [],
+                actorId: $actorId,
+            );
+
+            $deleted = $this->repository->delete($id);
+            Cache::forget(self::STATS_CACHE_KEY);
+
+            return $deleted;
+        });
     }
 
     public function getTotalGalleries(): int
     {
-        return $this->repository->getTotalGalleries();
+        return $this->getStats()['total'];
     }
 
     public function getPublishedGalleriesCount(): int
     {
-        return $this->repository->getPublishedGalleriesCount();
+        return $this->getStats()['active'];
     }
 
     public function getDraftGalleriesCount(): int
     {
-        return $this->repository->getDraftGalleriesCount();
+        return $this->getStats()['hidden'];
     }
 
     public function getFeaturedGalleriesCount(): int
     {
-        return $this->repository->getFeaturedGalleriesCount();
+        return $this->getStats()['featured'];
     }
 
     public function getTotalDeletedData(): int
     {
-        return $this->repository->getTotalDeletedData();
+        return $this->getStats()['deleted'];
     }
 
     public function getItemsCount(int $galleryId): int
@@ -309,10 +315,109 @@ class TempleGalleryService extends BaseService
         return $this->repository->getItemsCount($galleryId);
     }
 
+    /**
+     * @return array{total: int, published: int, draft: int, featured: int, deleted: int}
+     */
+    public function getMetrics(): array
+    {
+        $stats = $this->getStats();
+
+        return [
+            'total' => $stats['total'],
+            'published' => $stats['active'],
+            'draft' => $stats['hidden'],
+            'featured' => $stats['featured'],
+            'deleted' => $stats['deleted'],
+        ];
+    }
+
+    private function validateItemLimits(int $photoCount, int $videoCount): void
+    {
+        if ($photoCount > 50) {
+            throw new BusinessException('Bộ sưu tập chỉ được phép lưu tối đa 50 hình ảnh.');
+        }
+
+        if ($videoCount > 2) {
+            throw new BusinessException('Bộ sưu tập chỉ được phép lưu tối đa 2 video.');
+        }
+    }
+
+    private function resolveSlugForUpdate(TempleGalleryEntity $existing, TempleGalleryDTO $dto): string
+    {
+        $modelInstance = TempleGalleryModel::query()->where('id', $existing->getId())->first()
+            ?? new TempleGalleryModel;
+
+        if (! empty($dto->slug) && $dto->slug !== $existing->getSlug()) {
+            return generateSlug($modelInstance, $dto->slug);
+        }
+
+        if (! empty($dto->title) && $dto->title !== $existing->getTitle() && empty($dto->slug)) {
+            return generateSlug($modelInstance, $dto->title);
+        }
+
+        return $existing->getSlug();
+    }
+
+    /**
+     * @param  array<int, mixed>|null  $removedItemIds
+     * @return list<string>
+     */
+    private function collectRemovedItemPaths(int $galleryId, ?array $removedItemIds): array
+    {
+        if (empty($removedItemIds)) {
+            return [];
+        }
+
+        return TempleGalleryItem::query()
+            ->where('gallery_id', $galleryId)
+            ->whereIn('id', $removedItemIds)
+            ->pluck('file_path')
+            ->filter(static fn (mixed $path): bool => is_string($path) && $path !== '')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<int, mixed>  $files
+     * @return list<string>
+     */
+    private function storeGalleryItems(
+        int $galleryId,
+        array $files,
+        string $mediaType,
+        int $startOrder,
+        ?int $userId,
+    ): array {
+        $storedPaths = [];
+
+        foreach ($files as $idx => $file) {
+            if (! $file || ! $file->isValid()) {
+                continue;
+            }
+
+            $filePath = $this->mediaHelper->storeGalleryItemFile($file, $mediaType);
+            $storedPaths[] = $filePath;
+
+            TempleGalleryItem::query()->create([
+                'gallery_id' => $galleryId,
+                'media_type' => $mediaType,
+                'file_path' => $filePath,
+                'file_size' => $file->getSize(),
+                'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                'display_order' => $startOrder + $idx + 1,
+                'is_active' => true,
+                'created_by' => $userId,
+                'updated_by' => $userId,
+            ]);
+        }
+
+        return $storedPaths;
+    }
+
     private function hasChanges(TempleGalleryEntity $entity, TempleGalleryDTO $dto, string $slug): bool
     {
-        $existingEventDate = $entity->getEventDate()?->format('d-m-Y');
-        $dtoEventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate)->format('d-m-Y') : null;
+        $existingEventDate = $entity->getEventDate()?->format('Y-m-d');
+        $dtoEventDate = ! empty($dto->eventDate) ? Carbon::parse($dto->eventDate)->format('Y-m-d') : null;
 
         return $entity->getGalleryCategoryId() !== $dto->galleryCategoryId
             || $entity->getTitle() !== $dto->title
@@ -324,7 +429,7 @@ class TempleGalleryService extends BaseService
             || $entity->getPhotographer() !== $dto->photographer
             || $entity->getStatus() !== $dto->status
             || $entity->getIsFeatured() !== $dto->isFeatured
-            || $entity->getDisplayOrder() !== $dto->displayOrder
+            || $entity->getDisplayOrder() !== ($dto->displayOrder > 0 ? $dto->displayOrder : $entity->getDisplayOrder())
             || ($dto->removeThumbnail && ! empty($entity->getThumbnail()))
             || ($dto->thumbnail !== null && $entity->getThumbnail() !== $dto->thumbnail)
             || ($dto->removeBanner && ! empty($entity->getBanner()))

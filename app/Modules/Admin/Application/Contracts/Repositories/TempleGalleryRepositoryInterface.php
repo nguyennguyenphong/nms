@@ -34,4 +34,14 @@ interface TempleGalleryRepositoryInterface extends BaseRepositoryInterface, Orde
     public function getFeaturedGalleriesCount(): int;
 
     public function getItemsCount(int $galleryId): int;
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, featured: int}
+     */
+    public function getStats(): array;
+
+    /**
+     * @return array{total: int, published: int, draft: int, featured: int, deleted: int}
+     */
+    public function getMetrics(): array;
 }

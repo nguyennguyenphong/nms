@@ -77,4 +77,10 @@ return [
     'donationFundScheduleDescription' => 'Configure fundraising goal, raised amount, and active date range.',
     'donationFundSettingsTitle' => 'Visibility Settings',
     'donationFundSettingsDescription' => 'Control whether this fund is active and visible on the platform.',
+    'galleryInformation' => 'Gallery Information',
+    'galleryInformationDescription' => 'Provide gallery details including category, title, slug, event date, location, photographer, and content.',
+    'galleryMedia' => 'Gallery Media Assets',
+    'galleryMediaDescription' => 'Upload thumbnail, banner, up to 50 photos, and up to 2 videos for the gallery.',
+    'galleryConfiguration' => 'Display & Publication Settings',
+    'galleryConfigurationDescription' => 'Configure publication status, featured highlight, and display order.',
 ];

@@ -77,4 +77,10 @@ return [
     'donationFundScheduleDescription' => 'Thiết lập mục tiêu gây quỹ, số tiền đã tiếp nhận và thời gian áp dụng.',
     'donationFundSettingsTitle' => 'Cấu hình hiển thị',
     'donationFundSettingsDescription' => 'Thiết lập trạng thái kích hoạt hiển thị quỹ trên hệ thống.',
+    'galleryInformation' => 'Thông tin bộ sưu tập',
+    'galleryInformationDescription' => 'Cung cấp thông tin chi tiết về bộ sưu tập, bao gồm danh mục, tiêu đề, đường dẫn tĩnh, ngày diễn ra, địa điểm, nhiếp ảnh gia và nội dung mô tả.',
+    'galleryMedia' => 'Tài nguyên đa phương tiện',
+    'galleryMediaDescription' => 'Tải lên ảnh thumbnail, ảnh banner, tối đa 50 hình ảnh và tối đa 2 video cho bộ sưu tập.',
+    'galleryConfiguration' => 'Cấu hình hiển thị & xuất bản',
+    'galleryConfigurationDescription' => 'Thiết lập trạng thái xuất bản, đánh dấu nổi bật và thứ tự hiển thị của bộ sưu tập.',
 ];

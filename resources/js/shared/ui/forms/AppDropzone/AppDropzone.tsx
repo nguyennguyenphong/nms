@@ -48,6 +48,7 @@ function AppDropzone({
     readOnly = false,
     preventDuplicates = APP_DROPZONE_DEFAULTS.preventDuplicates,
     label = 'Tệp đính kèm',
+    withAsterisk = false,
     description,
     placeholder,
     error,
@@ -220,7 +221,7 @@ function AppDropzone({
 
     return (
         <Stack gap="sm" className={className}>
-            <Input.Wrapper label={label}>
+            <Input.Wrapper label={label} withAsterisk={withAsterisk}>
                 <MantineDropzone
                     accept={accept}
                     maxSize={maxSize}

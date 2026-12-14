@@ -104,6 +104,12 @@ export interface AdminTranslations {
         donationFundScheduleDescription: string;
         donationFundSettingsTitle: string;
         donationFundSettingsDescription: string;
+        galleryInformation: string;
+        galleryInformationDescription: string;
+        galleryMedia: string;
+        galleryMediaDescription: string;
+        galleryConfiguration: string;
+        galleryConfigurationDescription: string;
     };
     errors: {
         "401": {
@@ -164,6 +170,7 @@ export interface AdminTranslations {
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
             templeNewsCategoryName: string;
+            templeNewsTitle: string;
             templeNotificationCategoryName: string;
             parentNotificationCategory: string;
             retreatCategoryName: string;
@@ -204,6 +211,13 @@ export interface AdminTranslations {
             contactEmail: string;
             eventCategory: string;
             eventName: string;
+            galleryCategory: string;
+            galleryTitle: string;
+            eventDate: string;
+            photographer: string;
+            publicationStatus: string;
+            galleryPhotos: string;
+            galleryVideos: string;
             eventType: string;
             retreatCategory: string;
             retreatName: string;
@@ -232,6 +246,13 @@ export interface AdminTranslations {
             richTextEditor: string;
             words: string;
             characters: string;
+            videoUrl: string;
+            newsStatus: string;
+            priorityLevel: string;
+            publishedAt: string;
+            sortOrder: string;
+            thumbnailNews: string;
+            bannerNews: string;
             templeGalleryCategoryName: string;
             parentGalleryCategory: string;
             coverImage: string;
@@ -245,6 +266,7 @@ export interface AdminTranslations {
             templeEventCategoryName: string;
             dharmaVoiceCategoryName: string;
             templeNewsCategoryName: string;
+            templeNewsTitle: string;
             templeNotificationCategoryName: string;
             parentNotificationCategory: string;
             retreatCategoryName: string;
@@ -273,6 +295,11 @@ export interface AdminTranslations {
             contactEmail: string;
             eventCategory: string;
             eventName: string;
+            galleryCategory: string;
+            galleryTitle: string;
+            eventDate: string;
+            photographer: string;
+            publicationStatus: string;
             eventType: string;
             retreatCategory: string;
             retreatName: string;
@@ -289,6 +316,11 @@ export interface AdminTranslations {
             metaDescription: string;
             metaKeywords: string;
             canonicalUrl: string;
+            videoUrl: string;
+            newsStatus: string;
+            priorityLevel: string;
+            publishedAt: string;
+            sortOrder: string;
             templeGalleryCategoryName: string;
             parentGalleryCategory: string;
         };
@@ -299,12 +331,16 @@ export interface AdminTranslations {
             slug: string;
             thumbnailEvent: string;
             bannerEvent: string;
+            galleryPhotos: string;
+            galleryVideos: string;
+            coverImage: string;
             metaTitle: string;
             metaSlug: string;
             metaDescription: string;
             metaKeywords: string;
             canonicalUrl: string;
-            coverImage: string;
+            thumbnailNews: string;
+            bannerNews: string;
         };
     };
     layout: {
@@ -592,6 +628,12 @@ export interface AdminTranslations {
         templeNewsCreateDescription: string;
         deleteNewsTitle: string;
         deleteNewsDescription: string;
+        templeGalleryTitle: string;
+        templeGalleryDescription: string;
+        templeGalleryCreateTitle: string;
+        templeGalleryCreateDescription: string;
+        templeGalleryDeleteTitle: string;
+        templeGalleryDeleteDescription: string;
         templeGalleryCategoryTitle: string;
         templeGalleryCategoryDescription: string;
         templeGalleryCategoryCreateTitle: string;
@@ -626,6 +668,8 @@ export interface AdminTranslations {
             createDonation: string;
             charityActivity: string;
             createCharityActivity: string;
+            templeGallery: string;
+            createTempleGallery: string;
             galleryCategories: string;
             createGalleryCategory: string;
         };
@@ -1531,6 +1575,46 @@ export interface AdminTranslations {
             "1": string;
             "2": string;
         };
+    };
+    templeGallery: {
+        index: string;
+        title: string;
+        category: string;
+        slug: string;
+        eventDate: string;
+        location: string;
+        photographer: string;
+        status: string;
+        statusPublished: string;
+        statusDraft: string;
+        statusArchived: string;
+        isFeatured: string;
+        featuredYes: string;
+        featuredNo: string;
+        displayOrder: string;
+        viewCount: string;
+        photosCount: string;
+        videosCount: string;
+        createdAt: string;
+        createdBy: string;
+        updatedAt: string;
+        updatedBy: string;
+        actions: string;
+        noRecordsFound: string;
+        emptyDescription: string;
+        search: string;
+        placeholderSearch: string;
+        perPage: string;
+        countLabel: string;
+        totalGalleries: string;
+        publishedCount: string;
+        draftCount: string;
+        deletedCount: string;
+        galleryItemsSummary: string;
+        galleryDeleteEmpty: string;
+        existingPhotos: string;
+        existingVideos: string;
+        markedForRemoval: string;
     };
     templeGalleryCategory: {
         index: string;

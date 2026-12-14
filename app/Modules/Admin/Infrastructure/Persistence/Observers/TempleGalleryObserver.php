@@ -1,34 +1,41 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
+use App\Modules\Admin\Application\Services\TempleGallery\TempleGalleryService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class TempleGalleryObserver
 {
     public function __construct(
-        protected ActivityLogService $logger
+        protected ActivityLogService $logger,
     ) {}
 
-    public function created(Model $model): void
+    public function created(Model $templeGallery): void
     {
-        $this->logger->log('create', $model, [], $model->toArray());
+        Cache::forget(TempleGalleryService::STATS_CACHE_KEY);
+        $this->logger->log('create', $templeGallery, [], $templeGallery->toArray());
     }
 
-    public function updated(Model $model): void
+    public function updated(Model $templeGallery): void
     {
-        $changes = $model->getChanges();
+        Cache::forget(TempleGalleryService::STATS_CACHE_KEY);
+        $changes = $templeGallery->getChanges();
         unset($changes['updated_at']);
 
         if (! empty($changes)) {
-            $oldValues = array_intersect_key($model->getOriginal(), $changes);
-            $this->logger->log('update', $model, $oldValues, $changes);
+            $oldValues = array_intersect_key($templeGallery->getOriginal(), $changes);
+            $this->logger->log('update', $templeGallery, $oldValues, $changes);
         }
     }
 
-    public function deleted(Model $model): void
+    public function deleted(Model $templeGallery): void
     {
-        $this->logger->log('delete', $model, $model->toArray(), []);
+        Cache::forget(TempleGalleryService::STATS_CACHE_KEY);
+        $this->logger->log('delete', $templeGallery, $templeGallery->getOriginal(), []);
     }
 }

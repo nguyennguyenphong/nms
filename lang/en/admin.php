@@ -29,5 +29,6 @@ return [
     'donation' => require __DIR__.'/pages/donation.php',
     'charityActivity' => require __DIR__.'/pages/charityActivity.php',
     'templeNews' => require __DIR__.'/pages/templeNews.php',
+    'templeGallery' => require __DIR__.'/pages/templeGallery.php',
     'templeGalleryCategory' => require __DIR__.'/pages/templeGalleryCategory.php',
 ];

@@ -30,6 +30,10 @@ export const APP_DROPZONE_PRESETS = {
     video: {
         accept: {
             'video/mp4': ['.mp4'],
+            'video/quicktime': ['.mov'],
+            'video/webm': ['.webm'],
+            'video/x-m4v': ['.m4v'],
+            'video/x-msvideo': ['.avi'],
         },
         maxSize: 100 * 1024 * 1024,
     },

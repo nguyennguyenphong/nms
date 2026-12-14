@@ -19,16 +19,21 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
 
     protected const CONCURRENCY_MESSAGE = 'Dữ liệu đã được cập nhật bởi một phiên khác. Vui lòng tải lại trang và thử lại.';
 
+    protected TempleGalleryQueryHelper $queryHelper;
+
     public function __construct(
-        protected TempleGalleryModel $model
-    ) {}
+        protected TempleGalleryModel $model,
+        ?TempleGalleryQueryHelper $queryHelper = null,
+    ) {
+        $this->queryHelper = $queryHelper ?? new TempleGalleryQueryHelper;
+    }
 
     /**
-     * @return array<int, TempleGalleryEntity>
+     * @return list<TempleGalleryEntity>
      */
     public function getAll(bool $onlyPublished = false): array
     {
-        $query = $this->model->query()
+        $query = $this->model->newQuery()
             ->with(['category', 'creator', 'updater'])
             ->orderBy('display_order', 'asc')
             ->orderBy('created_at', 'desc');
@@ -42,6 +47,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
 
         return $models
             ->map(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model))
+            ->values()
             ->all();
     }
 
@@ -55,7 +61,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
             'content' => $entity->getContent(),
             'thumbnail' => $entity->getThumbnail(),
             'banner' => $entity->getBanner(),
-            'event_date' => $entity->getEventDate()?->format('d-m-Y'),
+            'event_date' => $entity->getEventDate()?->format('Y-m-d'),
             'location' => $entity->getLocation(),
             'photographer' => $entity->getPhotographer(),
             'status' => $entity->getStatus(),
@@ -66,11 +72,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
             'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ];
 
-        if (! empty($entity->getId())) {
-            $attributes['id'] = $entity->getId();
-        }
-
-        $model = $this->model->create($attributes);
+        $model = $this->model->newQuery()->create($attributes);
         $model->load(['category', 'creator', 'updater', 'photos', 'videos']);
 
         return $this->mapToEntity($model);
@@ -78,7 +80,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
 
     public function findById(int $id): TempleGalleryEntity
     {
-        $model = $this->model->query()
+        $model = $this->model->newQuery()
             ->with(['category', 'creator', 'updater', 'photos', 'videos'])
             ->where('id', $id)
             ->first();
@@ -92,9 +94,10 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
 
     public function update(TempleGalleryEntity $entity): TempleGalleryEntity
     {
-        $model = $this->model->query()
+        $model = $this->model->newQuery()
             ->with(['category', 'creator', 'updater', 'photos', 'videos'])
             ->where('id', $entity->getId())
+            ->lockForUpdate()
             ->first();
 
         if ($model === null) {
@@ -116,7 +119,7 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
             'content' => $entity->getContent(),
             'thumbnail' => $entity->getThumbnail(),
             'banner' => $entity->getBanner(),
-            'event_date' => $entity->getEventDate()?->format('d-m-Y'),
+            'event_date' => $entity->getEventDate()?->format('Y-m-d'),
             'location' => $entity->getLocation(),
             'photographer' => $entity->getPhotographer(),
             'status' => $entity->getStatus(),
@@ -125,17 +128,18 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
             'version' => $dbVersion + 1,
             'updated_by' => $entity->getAudit()->getUpdatedBy(),
         ]);
+
         $model->save();
-        $model->load(['category', 'creator', 'updater', 'photos', 'videos']);
+        $model->loadMissing(['category', 'creator', 'updater', 'photos', 'videos']);
 
         return $this->mapToEntity($model);
     }
 
     public function delete(int $id): bool
     {
-        $model = $this->model->query()->where('id', $id)->first();
+        $model = $this->model->newQuery()->where('id', $id)->first();
         if ($model === null) {
-            throw new NotFoundException('TempleGallery not found with ID: '.$id);
+            throw new NotFoundException('TempleGallery with identifier not found');
         }
 
         return (bool) $model->delete();
@@ -146,74 +150,40 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
      */
     public function getPaginated(array $filters): LengthAwarePaginator
     {
-        $query = $this->model->query()->with(['category', 'creator', 'updater']);
+        $query = $this->model->newQuery()->with(['category', 'creator', 'updater', 'photos', 'videos']);
 
-        if (! empty($filters['search'])) {
-            $search = '%'.trim((string) $filters['search']).'%';
-            $query->where(function ($subQuery) use ($search): void {
-                $subQuery->where('title', 'like', $search)
-                    ->orWhere(function ($idQuery) use ($search): void {
-                        $searchId = trim($search, '%');
-                        if (is_numeric($searchId)) {
-                            $idQuery->where('id', (int) $searchId);
-                        }
-                    })
-                    ->orWhere('location', 'like', $search)
-                    ->orWhere('photographer', 'like', $search)
-                    ->orWhereHas('category', function ($categoryQuery) use ($search): void {
-                        $categoryQuery->where('gallery_category_name', 'like', $search);
-                    });
-            });
-        }
+        $this->queryHelper->applyFilters($query, $filters);
+        $this->queryHelper->applySorting($query, $filters);
 
-        if (! empty($filters['gallery_category_id'])) {
-            $query->where('gallery_category_id', (int) $filters['gallery_category_id']);
-        }
+        $perPage = (int) ($filters['per_page'] ?? 10);
+        $page = (int) ($filters['page'] ?? 1);
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        if (isset($filters['is_featured']) && $filters['is_featured'] !== '' && $filters['is_featured'] !== null) {
-            $query->where('is_featured', filter_var($filters['is_featured'], FILTER_VALIDATE_BOOLEAN));
-        }
-
-        $sortBy = $filters['sortBy'] ?? 'created_at';
-        $sortDirection = $filters['sortDirection'] ?? 'desc';
-        $allowedSorts = ['id', 'title', 'gallery_category_id', 'status', 'is_featured', 'display_order', 'view_count', 'event_date', 'created_at'];
-
-        if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDirection === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('created_at', 'desc');
-        }
-
-        $perPage = $this->resolvePerPage($filters);
-        $paginator = $query->paginate($perPage);
-
-        $paginator->getCollection()->transform(fn (TempleGalleryModel $model): TempleGalleryEntity => $this->mapToEntity($model));
-
-        return $paginator;
+        return $query->paginate($perPage, ['*'], 'page', $page > 0 ? $page : 1)
+            ->through(fn (TempleGalleryModel $m): TempleGalleryEntity => $this->mapToEntity($m));
     }
 
+    public function getMaxDisplayOrder(): int
+    {
+        return (int) ($this->model->newQuery()->max('display_order') ?? 0);
+    }
     public function getTotalGalleries(): int
     {
-        return $this->model->query()->count();
+        return $this->getStats()['total'];
     }
 
     public function getPublishedGalleriesCount(): int
     {
-        return $this->model->query()->where('status', 'published')->count();
+        return $this->getStats()['active'];
     }
 
     public function getDraftGalleriesCount(): int
     {
-        return $this->model->query()->where('status', 'draft')->count();
+        return $this->getStats()['hidden'];
     }
 
     public function getFeaturedGalleriesCount(): int
     {
-        return $this->model->query()->where('is_featured', true)->count();
+        return $this->getStats()['featured'];
     }
 
     public function getItemsCount(int $galleryId): int
@@ -221,6 +191,47 @@ class TempleGalleryRepositoryImpl extends BaseRepository implements TempleGaller
         return TempleGalleryItem::query()
             ->where('gallery_id', $galleryId)
             ->count();
+    }
+
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int, featured: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->newQuery()
+            ->withTrashed()
+            ->selectRaw("
+                COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) as total_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND status = 'published' THEN 1 END) as active_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND status != 'published' THEN 1 END) as hidden_count,
+                COUNT(CASE WHEN deleted_at IS NULL AND is_featured = true THEN 1 END) as featured_count,
+                COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as deleted_count
+            ")
+            ->first();
+
+        return [
+            'total' => (int) ($row->total_count ?? 0),
+            'active' => (int) ($row->active_count ?? 0),
+            'hidden' => (int) ($row->hidden_count ?? 0),
+            'featured' => (int) ($row->featured_count ?? 0),
+            'deleted' => (int) ($row->deleted_count ?? 0),
+        ];
+    }
+
+    /**
+     * @return array{total: int, published: int, draft: int, featured: int, deleted: int}
+     */
+    public function getMetrics(): array
+    {
+        $stats = $this->getStats();
+
+        return [
+            'total' => $stats['total'],
+            'published' => $stats['active'],
+            'draft' => $stats['hidden'],
+            'featured' => $stats['featured'],
+            'deleted' => $stats['deleted'],
+        ];
     }
 
     protected function mapToEntity(TempleGalleryModel $model): TempleGalleryEntity
