@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAchievement;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\CreateTempleAchievementUseCase;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\DeleteTempleAchievementUseCase;
 use App\Modules\Admin\Application\UseCases\TempleAchievement\GetAllTempleAchievementUseCase;
@@ -13,6 +12,7 @@ use App\Modules\Admin\Application\UseCases\TempleAchievement\UpdateTempleAchieve
 use App\Modules\Admin\Presentation\Http\Requests\TempleAchievement\TempleAchievementRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAchievement\TempleAchievementViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

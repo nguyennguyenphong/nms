@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleRule;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleRule\CreateTempleRuleUseCase;
 use App\Modules\Admin\Application\UseCases\TempleRule\GetTempleRuleUseCase;
 use App\Modules\Admin\Application\UseCases\TempleRule\UpdateTempleRuleUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleRule\TempleRuleRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleRule\TempleRuleViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

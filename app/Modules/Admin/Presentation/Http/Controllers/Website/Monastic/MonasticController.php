@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Monastic;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Monastic\MonasticDataTableService;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\Monastic\CreateMonasticUseCase;
@@ -20,6 +19,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\Monastic\MonasticRequest;
 use App\Modules\Admin\Presentation\ViewModels\Monastic\MonasticViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

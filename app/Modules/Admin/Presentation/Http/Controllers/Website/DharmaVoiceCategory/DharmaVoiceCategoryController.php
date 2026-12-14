@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\DharmaVoiceCategory;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\DharmaVoice;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\DharmaVoiceCategory\DharmaVoiceCategoryDataTableService;
@@ -20,6 +19,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\DharmaVoiceCategory\DharmaVoiceCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\DharmaVoiceCategory\DharmaVoiceCategoryViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

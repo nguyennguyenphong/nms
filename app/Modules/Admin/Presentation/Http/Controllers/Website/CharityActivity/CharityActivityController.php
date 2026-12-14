@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\CharityActivity;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\DonationFund;
 use App\Models\ExportTemplate;
 use App\Models\Model as ModelRegistry;
@@ -27,6 +26,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\CharityActivity\CharityActivityRequest;
 use App\Modules\Admin\Presentation\ViewModels\CharityActivity\CharityActivityViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

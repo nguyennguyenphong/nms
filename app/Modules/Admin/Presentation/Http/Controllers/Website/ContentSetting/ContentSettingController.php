@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ContentSetting;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\ContentSetting\CreateContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\DeleteContentSettingUseCase;
 use App\Modules\Admin\Application\UseCases\ContentSetting\GetAllContentSettingUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\ContentSetting\GetContentSettingDetai
 use App\Modules\Admin\Application\UseCases\ContentSetting\UpdateContentSettingUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\ContentSetting\ContentSettingRequest;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

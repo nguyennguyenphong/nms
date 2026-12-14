@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleEvent;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleTag;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventDataTableService;
 use App\Modules\Admin\Application\Services\TempleEvent\TempleEventMediaHelper;
@@ -24,6 +23,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleEvent\TempleEventRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleEvent\TempleEventViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleEventCategory\TempleEventCategoryViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

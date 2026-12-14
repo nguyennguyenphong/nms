@@ -2,8 +2,8 @@
 
 namespace App\Modules\User\Presentation\Http\Controllers\Website\News;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Common\Application\Services\TranslationService;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 
 class NewsController extends Controller
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MediaFolder;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleMediaFolder;
 use App\Modules\Admin\Application\UseCases\MediaFolder\CreateMediaFolderUseCase;
 use App\Modules\Admin\Application\UseCases\MediaFolder\DeleteMediaFolderUseCase;
@@ -14,6 +13,7 @@ use App\Modules\Admin\Application\UseCases\MediaFolder\UpdateMediaFolderUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\MediaFolder\MediaFolderRequest;
 use App\Modules\Admin\Presentation\ViewModels\MediaFolder\MediaFolderViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

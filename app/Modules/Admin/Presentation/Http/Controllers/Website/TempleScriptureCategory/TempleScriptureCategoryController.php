@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleScriptureCategory;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryDataTableService;
 use App\Modules\Admin\Application\Services\TempleScriptureCategory\TempleScriptureCategoryService;
@@ -19,6 +18,7 @@ use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleScriptureCategory\TempleScriptureCategoryRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleScriptureCategory\TempleScriptureCategoryViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

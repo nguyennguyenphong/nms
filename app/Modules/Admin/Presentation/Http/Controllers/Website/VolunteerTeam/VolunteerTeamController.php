@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeam;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\CreateVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\DeleteVolunteerTeamUseCase;
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\GetAllVolunteerTeamUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\VolunteerTeam\GetVolunteerTeamDetailU
 use App\Modules\Admin\Application\UseCases\VolunteerTeam\UpdateVolunteerTeamUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeam\VolunteerTeamRequest;
 use App\Modules\Admin\Presentation\ViewModels\VolunteerTeam\VolunteerTeamViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

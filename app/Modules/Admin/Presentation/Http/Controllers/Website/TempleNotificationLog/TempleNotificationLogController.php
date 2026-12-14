@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationLog;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\CreateTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\DeleteTempleNotificationLogUseCase;
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetAllTempleNotificationLogUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationLog\GetTempleNotifi
 use App\Modules\Admin\Application\UseCases\TempleNotificationLog\UpdateTempleNotificationLogUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationLog\TempleNotificationLogRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationLog\TempleNotificationLogViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

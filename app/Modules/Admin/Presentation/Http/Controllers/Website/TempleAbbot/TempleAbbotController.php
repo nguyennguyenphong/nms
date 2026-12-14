@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAbbot;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\ExportTemplate;
 use App\Models\Model;
 use App\Models\Monastic;
@@ -23,6 +22,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAbbot\TempleAbbotRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

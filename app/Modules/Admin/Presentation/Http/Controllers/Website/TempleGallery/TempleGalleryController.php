@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleGallery;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\DTOs\TempleGallery\TempleGalleryDTO;
 use App\Modules\Admin\Application\Services\TempleGallery\TempleGalleryDataTableService;
 use App\Modules\Admin\Application\Services\TempleGallery\TempleGalleryService;
@@ -26,6 +25,7 @@ use App\Modules\Admin\Presentation\Http\Requests\TempleGallery\TempleGalleryRequ
 use App\Modules\Admin\Presentation\ViewModels\TempleGallery\TempleGalleryViewModel;
 use App\Modules\Admin\Presentation\ViewModels\TempleGalleryCategory\TempleGalleryCategoryViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -2,8 +2,8 @@
 
 namespace App\Modules\User\Presentation\Http\Controllers\Website\EmailSubscriber;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\EmailSubscriber;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;

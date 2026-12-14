@@ -4,7 +4,9 @@ use App\Models\ActivityLog;
 use App\Models\Donation;
 use App\Models\DonationFund;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\Donation\DonationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -470,7 +472,7 @@ test('index search filters donations by fund name, enum label, and date format',
 
 test('donation stats cache is populated and invalidated on create, update, and delete', function () {
     $this->get(route('admin.donation.index'))->assertOk();
-    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeTrue();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeTrue();
 
     $donation = Donation::create([
         'fund_id' => $this->fund->id,
@@ -480,17 +482,17 @@ test('donation stats cache is populated and invalidated on create, update, and d
         'payment_method' => 'cash',
         'status' => 'pending',
     ]);
-    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
 
     $this->get(route('admin.donation.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('stats.total', 1));
 
     $donation->update(['status' => 'confirmed']);
-    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
 
     $donation->delete();
-    expect(Illuminate\Support\Facades\Cache::has(App\Modules\Admin\Application\Services\Donation\DonationService::STATS_CACHE_KEY))->toBeFalse();
+    expect(Cache::has(DonationService::STATS_CACHE_KEY))->toBeFalse();
 });
 
 test('export pdf action downloads pdf receipt for donation', function () {

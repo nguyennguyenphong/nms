@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permission;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Permission\CreatePermissionUseCase;
 use App\Modules\Admin\Application\UseCases\Permission\DeletePermissionUseCase;
 use App\Modules\Admin\Application\UseCases\Permission\GetAllPermissionUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\Permission\GetPermissionDetailUseCase
 use App\Modules\Admin\Application\UseCases\Permission\UpdatePermissionUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;
 use App\Modules\Admin\Presentation\ViewModels\Permission\PermissionViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

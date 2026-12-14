@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\MemorialTablet;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\CreateMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\DeleteMemorialTabletUseCase;
 use App\Modules\Admin\Application\UseCases\MemorialTablet\GetAllMemorialTabletUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\MemorialTablet\GetMemorialTabletDetai
 use App\Modules\Admin\Application\UseCases\MemorialTablet\UpdateMemorialTabletUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\MemorialTablet\MemorialTabletRequest;
 use App\Modules\Admin\Presentation\ViewModels\MemorialTablet\MemorialTabletViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

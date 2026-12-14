@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleInfo;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleInfo\CreateTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\GetTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\UpdateTempleInfoUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleInfo\TempleInfoRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleInfo\TempleInfoViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

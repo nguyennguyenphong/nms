@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PasswordResetToken;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\CreatePasswordResetTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\DeletePasswordResetTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\GetAllPasswordResetTokenUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\PasswordResetToken\GetPasswordResetTo
 use App\Modules\Admin\Application\UseCases\PasswordResetToken\UpdatePasswordResetTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PasswordResetToken\PasswordResetTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PasswordResetToken\PasswordResetTokenViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

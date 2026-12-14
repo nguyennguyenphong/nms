@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationTemplate;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleNotificationCampaign;
 use App\Models\TempleNotificationTemplate as TempleNotificationTemplateModel;
 use App\Modules\Admin\Application\Services\TempleNotificationTemplate\TempleNotificationTemplateDataTableService;
@@ -17,6 +16,7 @@ use App\Modules\Admin\Application\UseCases\TempleNotificationTemplate\UpdateTemp
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationTemplate\TempleNotificationTemplateRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationTemplate\TempleNotificationTemplateViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

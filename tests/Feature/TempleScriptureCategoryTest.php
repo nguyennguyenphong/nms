@@ -1,10 +1,10 @@
 <?php
 
-use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\TempleScripture;
 use App\Models\TempleScriptureCategory;
 use App\Models\User;
+use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;

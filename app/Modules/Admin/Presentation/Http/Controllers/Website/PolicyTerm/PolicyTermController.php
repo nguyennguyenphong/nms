@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PolicyTerm;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Modules\Admin\Application\UseCases\Page\CreatePageUseCase;
 use App\Modules\Admin\Application\UseCases\Page\GetPageDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Page\UpdatePageUseCase;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\ViewModels\Page\PageViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

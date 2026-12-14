@@ -2,8 +2,8 @@
 
 namespace App\Modules\User\Presentation\Http\Controllers\Website\Monastic;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\Monastic;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 
 class MonasticController extends Controller
 {

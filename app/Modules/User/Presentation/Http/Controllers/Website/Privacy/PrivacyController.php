@@ -2,8 +2,8 @@
 
 namespace App\Modules\User\Presentation\Http\Controllers\Website\Privacy;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\View\View;
 
 class PrivacyController extends Controller

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Dashboard;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Analytics\SiteTrafficService;
 use App\Modules\Admin\Application\Services\Dashboard\DashboardAnalyticsService;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
 

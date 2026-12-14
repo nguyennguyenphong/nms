@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PersonalAccessToken;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\CreatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\DeletePersonalAccessTokenUseCase;
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetAllPersonalAccessTokenUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\PersonalAccessToken\GetPersonalAccess
 use App\Modules\Admin\Application\UseCases\PersonalAccessToken\UpdatePersonalAccessTokenUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\PersonalAccessToken\PersonalAccessTokenRequest;
 use App\Modules\Admin\Presentation\ViewModels\PersonalAccessToken\PersonalAccessTokenViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

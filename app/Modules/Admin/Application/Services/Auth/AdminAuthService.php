@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\Auth;
 
-use App\Modules\User\Domain\ValueObjects\OtpCode;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
+use App\Modules\User\Domain\ValueObjects\OtpCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;

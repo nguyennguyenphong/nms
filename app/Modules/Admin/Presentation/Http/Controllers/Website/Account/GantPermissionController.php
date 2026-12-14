@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Account;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\Permissions;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
 use App\Modules\Admin\Presentation\Http\Requests\User\AssignRoleRequest;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

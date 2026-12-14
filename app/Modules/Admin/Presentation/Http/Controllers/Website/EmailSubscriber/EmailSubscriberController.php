@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\EmailSubscriber;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\CreateEmailSubscriberUseCase;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\DeleteEmailSubscriberUseCase;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\GetAllEmailSubscriberUseCase;
@@ -13,6 +12,7 @@ use App\Modules\Admin\Application\UseCases\EmailSubscriber\UpdateEmailSubscriber
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\EmailSubscriber\EmailSubscriberRequest;
 use App\Modules\Admin\Presentation\ViewModels\EmailSubscriber\EmailSubscriberViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Auth;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\Services\Auth\AdminAuthService;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\ConfirmPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\LoginRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\VerifyOtpRequest;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

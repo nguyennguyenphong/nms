@@ -2,6 +2,7 @@
 
 namespace App\Modules\User\Presentation\Http\Requests\User;
 
+use App\Modules\Common\Presentation\Http\Requests\Concerns\HasTurnstileValidation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,12 +10,19 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class RegisterRequest extends FormRequest
 {
+    use HasTurnstileValidation;
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->prepareTurnstileInput();
     }
 
     /**
@@ -35,6 +43,7 @@ class RegisterRequest extends FormRequest
                 'regex:/[A-Za-z]/',
                 'regex:/[0-9]/',
             ],
+            ...$this->turnstileRules(),
         ];
     }
 

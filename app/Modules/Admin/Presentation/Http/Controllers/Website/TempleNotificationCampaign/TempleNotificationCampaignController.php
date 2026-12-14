@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleNotificationCampaign;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleNotificationCategory;
 use App\Models\TempleNotificationTemplate;
 use App\Modules\Admin\Application\Services\TempleNotificationCampaign\TempleNotificationCampaignDataTableService;
@@ -17,6 +16,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleNotificationCampaign\TempleNotificationCampaignRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleNotificationCampaign\TempleNotificationCampaignViewModel;
 use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;

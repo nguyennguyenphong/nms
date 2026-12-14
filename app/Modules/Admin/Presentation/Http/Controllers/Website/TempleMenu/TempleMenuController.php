@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleMenu;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Models\TempleMenu;
 use App\Modules\Admin\Application\UseCases\TempleMenu\CreateTempleMenuUseCase;
 use App\Modules\Admin\Application\UseCases\TempleMenu\DeleteTempleMenuUseCase;
@@ -13,6 +12,7 @@ use App\Modules\Admin\Application\UseCases\TempleMenu\GetTempleMenuDetailUseCase
 use App\Modules\Admin\Application\UseCases\TempleMenu\UpdateTempleMenuUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMenu\TempleMenuRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleMenu\TempleMenuViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;

@@ -1,15 +1,15 @@
 <?php
 
-use App\Modules\Common\Presentation\Http\Middleware\AuditRequestContextMiddleware;
-use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
-use App\Modules\Common\Presentation\Http\Middleware\SessionInactivityTimeoutMiddleware;
-use App\Modules\Common\Presentation\Http\Middleware\SetLocale;
-use App\Modules\Common\Presentation\Http\Middleware\TrackPublicVisit;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
 use App\Modules\Common\Infrastructure\Support\Http\ErrorResponseRenderer;
+use App\Modules\Common\Presentation\Http\Middleware\AuditRequestContextMiddleware;
+use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
+use App\Modules\Common\Presentation\Http\Middleware\SessionInactivityTimeoutMiddleware;
+use App\Modules\Common\Presentation\Http\Middleware\SetLocale;
+use App\Modules\Common\Presentation\Http\Middleware\TrackPublicVisit;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

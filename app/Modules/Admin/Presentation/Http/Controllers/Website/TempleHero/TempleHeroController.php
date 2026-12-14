@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHero;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleHero\CreateTempleHeroUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHero\DeleteTempleHeroUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHero\GetAllTempleHeroUseCase;
@@ -13,6 +12,7 @@ use App\Modules\Admin\Application\UseCases\TempleHero\UpdateTempleHeroUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHero\TempleHeroRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHero\TempleHeroViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

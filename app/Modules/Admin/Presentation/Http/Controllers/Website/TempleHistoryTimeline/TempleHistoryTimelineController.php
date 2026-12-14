@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHistoryTimeline;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\CreateTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\DeleteTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\GetAllTempleHistoryTimelineUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\GetTempleHistor
 use App\Modules\Admin\Application\UseCases\TempleHistoryTimeline\UpdateTempleHistoryTimelineUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\TempleHistoryTimeline\TempleHistoryTimelineRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleHistoryTimeline\TempleHistoryTimelineViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 

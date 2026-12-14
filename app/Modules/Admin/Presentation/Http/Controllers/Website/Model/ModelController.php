@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Model;
 
-use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use App\Modules\Admin\Application\UseCases\Model\CreateModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\DeleteModelUseCase;
 use App\Modules\Admin\Application\UseCases\Model\GetAllModelUseCase;
@@ -12,6 +11,7 @@ use App\Modules\Admin\Application\UseCases\Model\GetModelDetailUseCase;
 use App\Modules\Admin\Application\UseCases\Model\UpdateModelUseCase;
 use App\Modules\Admin\Presentation\Http\Requests\Model\ModelRequest;
 use App\Modules\Admin\Presentation\ViewModels\Model\ModelViewModel;
+use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

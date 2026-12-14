@@ -2,6 +2,7 @@
 
 namespace App\Modules\Common\Presentation\Http\Middleware;
 
+use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -214,6 +215,10 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'type' => fn () => $request->session()->get('type'),
                 'message' => fn () => $request->session()->get('message'),
+            ],
+            'turnstile' => fn (): array => [
+                'enabled' => app(TurnstileService::class)->isEnabled(),
+                'siteKey' => app(TurnstileService::class)->siteKey(),
             ],
         ];
     }
