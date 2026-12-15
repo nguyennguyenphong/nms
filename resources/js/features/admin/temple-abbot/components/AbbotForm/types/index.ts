@@ -37,6 +37,5 @@ export interface AbbotFormProps {
     indexUrl: string;
     actionUrl: string;
     deleteUrl?: string;
-    exportPdfUrl?: string;
     searchMonasticsUrl?: string;
 }

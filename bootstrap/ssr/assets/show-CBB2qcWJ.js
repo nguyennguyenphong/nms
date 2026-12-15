@@ -1,36 +1,37 @@
 import { Stack } from "@mantine/core";
-import { t as AbbotForm } from "./AbbotForm-BiUqPzJf.js";
+import { t as AbbotForm } from "./AbbotForm-CtasIBdW.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-2vq5eEw9.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/temple-abbot/create.tsx
-function TempleAbbotCreate({ monastics, urls }) {
+// resources/js/pages/admin/temple-abbot/show.tsx
+function TempleAbbotShow({ item, monastics, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.templeAbbotCreateTitle"),
+		title: item.dharma_name,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.templeAbbotCreateTitle"),
-				description: t("pageHeader.templeAbbotCreateDescription"),
+				title: t("pageHeader.templeAbbotDetailTitle"),
+				description: t("pageHeader.templeAbbotDetailDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.templeAbbots"),
 						href: urls.index
 					},
-					{ label: t("pageHeader.breadcrumbs.createTempleAbbot") }
+					{ label: item.dharma_name }
 				]
 			}), /* @__PURE__ */ jsx(AbbotForm, {
-				item: null,
+				item,
 				monastics,
 				indexUrl: urls.index,
-				actionUrl: urls.store,
+				actionUrl: urls.update,
+				deleteUrl: urls.deleteConfirmation,
 				searchMonasticsUrl: urls.searchMonastics
 			})]
 		})
 	});
 }
-export { TempleAbbotCreate as default };
+export { TempleAbbotShow as default };
 
-//# sourceMappingURL=create-DhG0GkYA.js.map
+//# sourceMappingURL=show-CBB2qcWJ.js.map

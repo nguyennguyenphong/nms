@@ -44,7 +44,6 @@ class TempleAbbotViewModel extends BaseViewModel
         public readonly string $editUrl,
         public readonly string $deleteConfirmationUrl,
         public readonly string $deleteUrl,
-        public readonly string $exportPdfUrl,
     ) {}
 
     public static function fromEntity(TempleAbbotEntity $entity): self
@@ -84,7 +83,6 @@ class TempleAbbotViewModel extends BaseViewModel
             editUrl: route('admin.temple-abbot.edit', $entity->getId()),
             deleteConfirmationUrl: route('admin.temple-abbot.confirmDelete', $entity->getId()),
             deleteUrl: route('admin.temple-abbot.delete', $entity->getId()),
-            exportPdfUrl: route('admin.temple-abbot.export-pdf', $entity->getId()),
         );
     }
 
@@ -128,7 +126,6 @@ class TempleAbbotViewModel extends BaseViewModel
             'edit_url' => $this->editUrl,
             'delete_confirmation_url' => $this->deleteConfirmationUrl,
             'delete_url' => $this->deleteUrl,
-            'export_pdf_url' => $this->exportPdfUrl,
         ];
     }
 }

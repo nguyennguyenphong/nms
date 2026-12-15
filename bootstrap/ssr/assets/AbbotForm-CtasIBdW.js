@@ -67,22 +67,33 @@ function AbbotInformationSection({ value, errors, monastics, searchMonasticsUrl,
 	const handleMonasticChange = (nextValue) => {
 		const nextId = nextValue ?? "";
 		onChange("monastic_id", nextId);
-		if (!nextId) return;
+		if (!nextId) {
+			onChange("dharma_name", "");
+			onChange("full_name", "");
+			onChange("han_nom_name", "");
+			onChange("lineage_sect", "");
+			onChange("teacher_name", "");
+			onChange("education", "");
+			onChange("ordination_year", "");
+			onChange("date_of_death", "");
+			onChange("note", "");
+			onChange("avatar", null);
+			onChange("remove_avatar", false);
+			return;
+		}
 		const prefill = monasticOptions.find((option) => option.value === nextId)?.prefill;
 		if (!prefill) return;
-		if (prefill.dharma_name) onChange("dharma_name", prefill.dharma_name);
-		if (prefill.full_name) onChange("full_name", prefill.full_name);
-		if (prefill.han_nom_name) onChange("han_nom_name", prefill.han_nom_name);
-		if (prefill.lineage_sect) onChange("lineage_sect", prefill.lineage_sect);
-		if (prefill.teacher_name) onChange("teacher_name", prefill.teacher_name);
-		if (prefill.education) onChange("education", prefill.education);
-		if (prefill.ordination_year) onChange("ordination_year", `${String(prefill.ordination_year).padStart(4, "0")}-01-01`);
-		if (prefill.date_of_death) onChange("date_of_death", `${String(prefill.date_of_death).padStart(4, "0")}-01-01`);
-		if (prefill.note) onChange("note", prefill.note);
-		if (prefill.avatar) {
-			onChange("avatar", prefill.avatar);
-			onChange("remove_avatar", false);
-		}
+		onChange("dharma_name", prefill.dharma_name || "");
+		onChange("full_name", prefill.full_name || "");
+		onChange("han_nom_name", prefill.han_nom_name || "");
+		onChange("lineage_sect", prefill.lineage_sect || "");
+		onChange("teacher_name", prefill.teacher_name || "");
+		onChange("education", prefill.education || "");
+		onChange("ordination_year", prefill.ordination_year ? `${String(prefill.ordination_year).padStart(4, "0")}-01-01` : "");
+		onChange("date_of_death", prefill.date_of_death ? `${String(prefill.date_of_death).padStart(4, "0")}-01-01` : "");
+		onChange("note", prefill.note || "");
+		onChange("avatar", prefill.avatar ?? null);
+		onChange("remove_avatar", false);
 	};
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.templeAbbotInformation"),
@@ -592,7 +603,7 @@ function useAbbotForm({ item, actionUrl }) {
 	};
 }
 // resources/js/features/admin/temple-abbot/components/AbbotForm/AbbotForm.tsx
-function AbbotForm({ item, monastics, indexUrl, actionUrl, deleteUrl, exportPdfUrl, searchMonasticsUrl }) {
+function AbbotForm({ item, monastics, indexUrl, actionUrl, deleteUrl, searchMonasticsUrl }) {
 	const { t } = useTranslation();
 	const { form, submit } = useAbbotForm({
 		item,
@@ -634,11 +645,6 @@ function AbbotForm({ item, monastics, indexUrl, actionUrl, deleteUrl, exportPdfU
 						loading: form.processing,
 						label: t("actions.save")
 					},
-					exportPdf: item && exportPdfUrl ? {
-						show: true,
-						label: t("actions.exportPdf"),
-						onClick: () => window.open(exportPdfUrl, "_blank", "noopener,noreferrer")
-					} : false,
 					delete: item && deleteUrl ? {
 						show: true,
 						href: deleteUrl,
@@ -652,4 +658,4 @@ function AbbotForm({ item, monastics, indexUrl, actionUrl, deleteUrl, exportPdfU
 }
 export { AbbotForm as t };
 
-//# sourceMappingURL=AbbotForm-BiUqPzJf.js.map
+//# sourceMappingURL=AbbotForm-CtasIBdW.js.map

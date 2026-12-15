@@ -28,8 +28,4 @@ Route::prefix('temple-abbots')->as('temple-abbot.')->group(function () {
 
     // DELETE LOGIC
     Route::delete('{id}/detail', [TempleAbbotController::class, 'destroy'])->name('delete');
-
-    // EXPORT PDF LOGIC
-    Route::get('{id}/export-pdf', [TempleAbbotController::class, 'exportPdf'])->name('export-pdf');
-    Route::get('/template-export/edit', [TempleAbbotController::class, 'editTemplate'])->name('edit-template');
 });

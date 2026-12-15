@@ -16,7 +16,6 @@ interface TempleAbbotShowProps {
     urls: TempleAbbotUrls & {
         update: string;
         deleteConfirmation: string;
-        exportPdf: string;
     };
 }
 
@@ -42,7 +41,6 @@ export default function TempleAbbotShow({ item, monastics, urls }: TempleAbbotSh
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
-                    exportPdfUrl={urls.exportPdf}
                     searchMonasticsUrl={urls.searchMonastics}
                 />
             </Stack>

@@ -17,7 +17,6 @@ export default function AbbotForm({
     indexUrl,
     actionUrl,
     deleteUrl,
-    exportPdfUrl,
     searchMonasticsUrl,
 }: AbbotFormProps) {
     const { t } = useTranslation();
@@ -55,15 +54,6 @@ export default function AbbotForm({
                 <AppActions
                     back={{ href: indexUrl, label: t('actions.backToList') }}
                     save={{ loading: form.processing, label: t('actions.save') }}
-                    exportPdf={
-                        item && exportPdfUrl
-                            ? {
-                                  show: true,
-                                  label: t('actions.exportPdf'),
-                                  onClick: () => window.open(exportPdfUrl, '_blank', 'noopener,noreferrer'),
-                              }
-                            : false
-                    }
                     delete={
                         item && deleteUrl
                             ? { show: true, href: deleteUrl, label: t('actions.delete') }

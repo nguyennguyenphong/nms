@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\TempleAbbot;
 
-use App\Models\ExportTemplate;
-use App\Models\Model;
 use App\Models\Monastic;
-use App\Models\TempleInfo;
-use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
 use App\Modules\Admin\Application\Services\TempleAbbot\TempleAbbotDataTableService;
 use App\Modules\Admin\Application\Services\TempleAbbot\TempleAbbotMediaHelper;
 use App\Modules\Admin\Application\Services\TempleAbbot\TempleAbbotService;
@@ -24,7 +20,6 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleAbbot\TempleAbbotRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleAbbot\TempleAbbotViewModel;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,7 +64,6 @@ class TempleAbbotController extends Controller
         private readonly TempleAbbotService $service,
         private readonly TempleAbbotDataTableService $dataTableService,
         private readonly TempleAbbotMediaHelper $mediaHelper,
-        private readonly DynamicPdfExportService $dynamicPdfExportService,
     ) {}
 
     public function index(Request $request): Response|JsonResponse
@@ -165,7 +159,6 @@ class TempleAbbotController extends Controller
                     'index' => route('admin.temple-abbot.index'),
                     'update' => route('admin.temple-abbot.update', ['id' => $id]),
                     'deleteConfirmation' => route('admin.temple-abbot.confirmDelete', ['id' => $id]),
-                    'exportPdf' => route('admin.temple-abbot.export-pdf', ['id' => $id]),
                     'searchMonastics' => route('admin.temple-abbot.monastics.search'),
                 ],
             ]);
@@ -252,57 +245,6 @@ class TempleAbbotController extends Controller
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
-    }
-
-    public function exportPdf(int $id): mixed
-    {
-        try {
-            $entity = $this->getTempleAbbotDetailUseCase->execute($id);
-            $viewModel = TempleAbbotViewModel::fromEntity($entity);
-
-            $templeInfo = TempleInfo::query()->first();
-
-            $dateTime = Carbon::now()->format('dmYHis');
-            $filename = sprintf('%s_%s.pdf', $viewModel->id, $dateTime);
-
-            return $this->dynamicPdfExportService->renderAndDownload(
-                modelCode: 'temple_abbots',
-                data: [
-                    'item' => $viewModel,
-                    'templeInfo' => $templeInfo,
-                ],
-                fallbackView: 'pages.admin.temple-abbot.pdf',
-                filename: $filename
-            );
-        } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        }
-    }
-
-    public function editTemplate(): RedirectResponse
-    {
-        $model = Model::query()
-            ->where('id', 'temple_abbots')
-            ->orWhere('table_name', 'temple_abbots')
-            ->first();
-
-        if ($model) {
-            $template = ExportTemplate::query()
-                ->where('model_id', $model->id)
-                ->where('is_active', true)
-                ->first();
-
-            if ($template) {
-                return redirect()->route('admin.template-export.show', $template->id);
-            }
-
-            return redirect()->route('admin.template-export.list', ['model_id' => $model->id])->with([
-                'type' => 'info',
-                'message' => trans('admin.messages.info'),
-            ]);
-        }
-
-        return redirect()->route('admin.template-export.list');
     }
 
     /**

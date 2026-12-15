@@ -43,7 +43,6 @@ export interface TempleAbbotItem {
     edit_url: string;
     delete_confirmation_url: string;
     delete_url: string;
-    export_pdf_url: string;
 }
 
 export interface MonasticPrefill {
@@ -80,7 +79,6 @@ export interface TempleAbbotUrls {
     update?: string;
     deleteConfirmation?: string;
     delete?: string;
-    exportPdf?: string;
     searchMonastics?: string;
 }
 
