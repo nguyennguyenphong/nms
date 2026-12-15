@@ -13,7 +13,7 @@ Route::prefix('buddhists')->as('buddhist.')->group(function () use ($idRoute) {
 
     Route::get($idRoute, [BuddhistController::class, 'detail'])->whereNumber('id')->name('detail');
     Route::put($idRoute, [BuddhistController::class, 'update'])->whereNumber('id')->name('update');
-    Route::match(['get', 'post'], $idRoute . '/export-refuge-card', [BuddhistController::class, 'exportRefugeCard'])->whereNumber('id')->name('exportRefugeCard');
-    Route::get($idRoute . '/delete', [BuddhistController::class, 'confirmDelete'])->whereNumber('id')->name('confirmDelete');
+    Route::match(['get', 'post'], $idRoute.'/export-refuge-card', [BuddhistController::class, 'exportRefugeCard'])->whereNumber('id')->name('exportRefugeCard');
+    Route::get($idRoute.'/delete', [BuddhistController::class, 'confirmDelete'])->whereNumber('id')->name('confirmDelete');
     Route::delete($idRoute, [BuddhistController::class, 'destroy'])->whereNumber('id')->name('delete');
 });

@@ -270,6 +270,7 @@ class BuddhistController extends Controller
                     [
                         'Content-Type' => 'application/pdf',
                         'Content-Disposition' => sprintf('inline; filename="the-quy-y-%d.pdf"', $id),
+                        'Cache-Control' => 'no-store, no-cache, must-revalidate',
                     ]
                 );
             }
