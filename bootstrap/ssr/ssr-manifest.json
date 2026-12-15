@@ -2,6 +2,51 @@
   "resources/js/features/admin/auth/components/AuthPageLayout.tsx": [
     "/build/assets/AuthPageLayout-Bvt3YXbJ.js"
   ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/BuddhistForm.tsx": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/components/BuddhistContactSkillsSection.tsx": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/components/BuddhistInformationSection.tsx": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/components/BuddhistRefugeSection.tsx": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/components/index.ts": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/hooks/index.ts": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/hooks/useBuddhistForm.ts": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistForm/utils/getBuddhistFormData.ts": [
+    "/build/assets/BuddhistForm-BNBqwAxn.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistStats.tsx": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/components/BuddhistTable.tsx": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/constants.ts": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/hooks/index.ts": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/hooks/useBuddhist.ts": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/hooks/useBuddhistAdditionalColumns.tsx": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/features/admin/buddhist/hooks/useBuddhistColumns.tsx": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
   "resources/js/features/admin/charity-activity/components/CharityActivityForm/CharityActivityForm.tsx": [
     "/build/assets/CharityActivityForm-CFDMnRO6.js"
   ],
@@ -261,31 +306,31 @@
     "/build/assets/hooks-BlM55zn1.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/MonasticForm.tsx": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticInformationSection.tsx": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticLineageSection.tsx": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticMediaBioSection.tsx": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticSettingsSection.tsx": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/components/index.ts": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/hooks/index.ts": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/hooks/useMonasticForm.ts": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/utils/getMonasticFormData.ts": [
-    "/build/assets/MonasticForm-8Zo28oKa.js"
+    "/build/assets/MonasticForm-bfPIzswL.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticStats.tsx": [
     "/build/assets/monastic-Zq852t0h.js"
@@ -333,28 +378,28 @@
     "/build/assets/hooks-Sm45mhDZ.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/RetreatForm.tsx": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatInformationSection.tsx": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatMediaSection.tsx": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/RetreatScheduleSection.tsx": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/components/index.ts": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/hooks/index.ts": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/hooks/useRetreatForm.ts": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatForm/utils/getRetreatFormData.ts": [
-    "/build/assets/RetreatForm-Cwr4h65t.js"
+    "/build/assets/RetreatForm-DrJ6vVec.js"
   ],
   "resources/js/features/admin/retreat/components/RetreatStats.tsx": [
     "/build/assets/retreat-Dy2zhfEf.js"
@@ -390,31 +435,31 @@
     "/build/assets/useCategoryIndex-DyydAyMa.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/AbbotForm.tsx": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/components/AbbotInformationSection.tsx": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/components/AbbotMediaContentSection.tsx": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/components/AbbotSettingsSection.tsx": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/components/AbbotTenureSection.tsx": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/components/index.ts": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/hooks/index.ts": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/hooks/useAbbotForm.ts": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotForm/utils/getAbbotFormData.ts": [
-    "/build/assets/AbbotForm-CtasIBdW.js"
+    "/build/assets/AbbotForm-AkSYUnDJ.js"
   ],
   "resources/js/features/admin/temple-abbot/components/AbbotStats.tsx": [
     "/build/assets/temple-abbot-CC6pxE3v.js"
@@ -600,31 +645,31 @@
     "/build/assets/temple-gallery-B_ijVpMD.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/TempleInfoForm.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleContactSection.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleInformationSection.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleMediaMapSection.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleOrientationBankSection.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/components/index.ts": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/hooks/index.ts": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/hooks/useTempleInfoForm.ts": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/utils/getTempleInfoFormData.ts": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/features/admin/temple-news-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-sYM5AXPR.js"
@@ -825,28 +870,28 @@
     "/build/assets/temple-notification-template-D7arvWbW.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/TempleRuleForm.tsx": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleOverviewSection.tsx": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleRegulationsSection.tsx": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleScheduleNoteSection.tsx": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/index.ts": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/hooks/index.ts": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/hooks/useTempleRuleForm.ts": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-rule/components/TempleRuleForm/utils/getTempleRuleFormData.ts": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/features/admin/temple-scripture-category/components/CategoryForm.tsx": [
     "/build/assets/components-CoioRGmo.js"
@@ -938,6 +983,18 @@
   "resources/js/pages/admin/auth/verify-otp.tsx": [
     "/build/assets/verify-otp-BTWj-y0q.js"
   ],
+  "resources/js/pages/admin/buddhist/create.tsx": [
+    "/build/assets/create-C1t0olsG.js"
+  ],
+  "resources/js/pages/admin/buddhist/delete.tsx": [
+    "/build/assets/delete-BgsHWxfG.js"
+  ],
+  "resources/js/pages/admin/buddhist/index.tsx": [
+    "/build/assets/buddhist-BwWhfeP8.js"
+  ],
+  "resources/js/pages/admin/buddhist/show.tsx": [
+    "/build/assets/show-z7w9AQOU.js"
+  ],
   "resources/js/pages/admin/charity-activity/create.tsx": [
     "/build/assets/create-e144csVd.js"
   ],
@@ -1002,7 +1059,7 @@
     "/build/assets/show-DBNxxEd5.js"
   ],
   "resources/js/pages/admin/monastic/create.tsx": [
-    "/build/assets/create-DZFM-S2l.js"
+    "/build/assets/create-CRg158Ui.js"
   ],
   "resources/js/pages/admin/monastic/delete.tsx": [
     "/build/assets/delete-CpaQ_ipZ.js"
@@ -1011,7 +1068,7 @@
     "/build/assets/monastic-Zq852t0h.js"
   ],
   "resources/js/pages/admin/monastic/show.tsx": [
-    "/build/assets/show-3y8OeABZ.js"
+    "/build/assets/show-CVsvSEQJ.js"
   ],
   "resources/js/pages/admin/retreat-category/create.tsx": [
     "/build/assets/create-BInDplMl.js"
@@ -1026,7 +1083,7 @@
     "/build/assets/show-DduGwLZh.js"
   ],
   "resources/js/pages/admin/retreat/create.tsx": [
-    "/build/assets/create-BkRTMGtX.js"
+    "/build/assets/create-BOH2Gdbi.js"
   ],
   "resources/js/pages/admin/retreat/delete.tsx": [
     "/build/assets/delete-CfwZ8Dmg.js"
@@ -1035,10 +1092,10 @@
     "/build/assets/retreat-Dy2zhfEf.js"
   ],
   "resources/js/pages/admin/retreat/show.tsx": [
-    "/build/assets/show-C0eJwUij.js"
+    "/build/assets/show-Cf2GKd6U.js"
   ],
   "resources/js/pages/admin/temple-abbot/create.tsx": [
-    "/build/assets/create-Bo5aqjpG.js"
+    "/build/assets/create-Be-YSDHa.js"
   ],
   "resources/js/pages/admin/temple-abbot/delete.tsx": [
     "/build/assets/delete-I1xyce4H.js"
@@ -1047,7 +1104,7 @@
     "/build/assets/temple-abbot-CC6pxE3v.js"
   ],
   "resources/js/pages/admin/temple-abbot/show.tsx": [
-    "/build/assets/show-CBB2qcWJ.js"
+    "/build/assets/show-vVBPfi-1.js"
   ],
   "resources/js/pages/admin/temple-event-category/create.tsx": [
     "/build/assets/create-DXs0r2Ts.js"
@@ -1098,7 +1155,7 @@
     "/build/assets/show-DUegJGYf.js"
   ],
   "resources/js/pages/admin/temple-info/index.tsx": [
-    "/build/assets/temple-info-BIT4sIeh.js"
+    "/build/assets/temple-info-DjZLoKu_.js"
   ],
   "resources/js/pages/admin/temple-news-category/create.tsx": [
     "/build/assets/create-CztM5jD6.js"
@@ -1170,7 +1227,7 @@
     "/build/assets/show-ClWWDSnT.js"
   ],
   "resources/js/pages/admin/temple-rule/index.tsx": [
-    "/build/assets/temple-rule-CHxeMd6L.js"
+    "/build/assets/temple-rule-B04a3W84.js"
   ],
   "resources/js/pages/admin/temple-scripture-category/create.tsx": [
     "/build/assets/create-DXO6c2Fe.js"

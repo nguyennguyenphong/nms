@@ -22,6 +22,7 @@ return new class extends Migration
                 $table->text('address')->nullable();
                 $table->string('city', 100)->nullable();
                 $table->string('ward', 100)->nullable();
+                $table->boolean('has_taken_refuge')->default(false)->comment('Đã quy y Tam Bảo hay chưa');
                 $table->date('refuge_date')->nullable()->comment('Ngày quy y');
                 $table->string('refuge_master', 255)->nullable()->comment('Bổn sư truyền quy y');
                 $table->string('refuge_certificate_number', 50)->nullable();

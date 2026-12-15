@@ -156,6 +156,12 @@ export interface AdminTranslations {
         templeRuleRegulationsDescription: string;
         templeRuleScheduleNote: string;
         templeRuleScheduleNoteDescription: string;
+        buddhistInformation: string;
+        buddhistInformationDescription: string;
+        buddhistRefuge: string;
+        buddhistRefugeDescription: string;
+        buddhistContactSkills: string;
+        buddhistContactSkillsDescription: string;
     };
     errors: {
         "401": {
@@ -730,6 +736,14 @@ export interface AdminTranslations {
         templeAbbotDeleteDescription: string;
         templeRuleTitle: string;
         templeRuleDescription: string;
+        buddhistTitle: string;
+        buddhistDescription: string;
+        buddhistCreateTitle: string;
+        buddhistCreateDescription: string;
+        buddhistDetailTitle: string;
+        buddhistDetailDescription: string;
+        buddhistDeleteTitle: string;
+        buddhistDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -773,6 +787,8 @@ export interface AdminTranslations {
             templeAbbots: string;
             createTempleAbbot: string;
             templeRule: string;
+            buddhists: string;
+            createBuddhist: string;
         };
     };
     stats: {
@@ -2037,6 +2053,96 @@ export interface AdminTranslations {
         statuses: {
             active: string;
             inactive: string;
+        };
+    };
+    buddhist: {
+        userId: string;
+        userIdPlaceholder: string;
+        dharmaName: string;
+        dharmaNamePlaceholder: string;
+        fullName: string;
+        fullNamePlaceholder: string;
+        dateOfBirth: string;
+        dateOfBirthPlaceholder: string;
+        gender: string;
+        genderPlaceholder: string;
+        address: string;
+        addressPlaceholder: string;
+        city: string;
+        cityPlaceholder: string;
+        ward: string;
+        wardPlaceholder: string;
+        hasTakenRefuge: string;
+        hasTakenRefugeDescription: string;
+        refugeDate: string;
+        refugeDatePlaceholder: string;
+        refugeMaster: string;
+        refugeMasterPlaceholder: string;
+        refugeCertificateNumber: string;
+        refugeCertificateNumberPlaceholder: string;
+        occupation: string;
+        occupationPlaceholder: string;
+        educationLevel: string;
+        educationLevelPlaceholder: string;
+        volunteerSkills: string;
+        volunteerSkillsPlaceholder: string;
+        urlQualification: string;
+        urlQualificationPlaceholder: string;
+        exportRefugeCard: string;
+        exportRefugeCardHint: string;
+        exportRefugeCardSuccess: string;
+        exportRefugeCardMissingData: string;
+        viewRefugeCard: string;
+        memberStatus: string;
+        memberStatusDescription: string;
+        genders: {
+            male: string;
+            female: string;
+            other: string;
+        };
+        statuses: {
+            active: string;
+            inactive: string;
+        };
+        refugeStatuses: {
+            taken: string;
+            notTaken: string;
+        };
+        stats: {
+            total: string;
+            totalDescription: string;
+            active: string;
+            activeDescription: string;
+            hidden: string;
+            hiddenDescription: string;
+            deleted: string;
+            deletedDescription: string;
+        };
+        table: {
+            index: string;
+            fullName: string;
+            dharmaName: string;
+            gender: string;
+            dateOfBirth: string;
+            hasTakenRefuge: string;
+            refugeDate: string;
+            refugeMaster: string;
+            refugeCertificateNumber: string;
+            address: string;
+            city: string;
+            ward: string;
+            occupation: string;
+            educationLevel: string;
+            memberStatus: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
         };
     };
     monastic: {

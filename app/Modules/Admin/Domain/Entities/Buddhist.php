@@ -29,6 +29,8 @@ class Buddhist extends BaseEntity
 
     private ?string $ward;
 
+    private bool $hasTakenRefuge;
+
     private ?Carbon $refugeDate;
 
     private ?string $refugeMaster;
@@ -59,6 +61,7 @@ class Buddhist extends BaseEntity
         ?string $address,
         ?string $city,
         ?string $ward,
+        bool $hasTakenRefuge,
         ?Carbon $refugeDate,
         ?string $refugeMaster,
         ?string $refugeCertificateNumber,
@@ -84,6 +87,7 @@ class Buddhist extends BaseEntity
         $this->address = $address;
         $this->city = $city;
         $this->ward = $ward;
+        $this->hasTakenRefuge = $hasTakenRefuge;
         $this->refugeDate = $refugeDate;
         $this->refugeMaster = $refugeMaster;
         $this->refugeCertificateNumber = $refugeCertificateNumber;
@@ -119,6 +123,7 @@ class Buddhist extends BaseEntity
         ?string $address,
         ?string $city,
         ?string $ward,
+        bool $hasTakenRefuge,
         ?Carbon $refugeDate,
         ?string $refugeMaster,
         ?string $refugeCertificateNumber,
@@ -142,6 +147,7 @@ class Buddhist extends BaseEntity
             address: $address,
             city: $city,
             ward: $ward,
+            hasTakenRefuge: $hasTakenRefuge,
             refugeDate: $refugeDate,
             refugeMaster: $refugeMaster,
             refugeCertificateNumber: $refugeCertificateNumber,
@@ -168,6 +174,7 @@ class Buddhist extends BaseEntity
         ?string $address,
         ?string $city,
         ?string $ward,
+        bool $hasTakenRefuge,
         ?Carbon $refugeDate,
         ?string $refugeMaster,
         ?string $refugeCertificateNumber,
@@ -190,6 +197,7 @@ class Buddhist extends BaseEntity
             address: $address,
             city: $city,
             ward: $ward,
+            hasTakenRefuge: $hasTakenRefuge,
             refugeDate: $refugeDate,
             refugeMaster: $refugeMaster,
             refugeCertificateNumber: $refugeCertificateNumber,
@@ -223,6 +231,7 @@ class Buddhist extends BaseEntity
             address: self::normalizeNullableString($attributes['address'] ?? null),
             city: self::normalizeNullableString($attributes['city'] ?? null),
             ward: self::normalizeNullableString($attributes['ward'] ?? null),
+            hasTakenRefuge: (bool) ($attributes['has_taken_refuge'] ?? false),
             refugeDate: self::parseNullableCarbon($attributes['refuge_date'] ?? null),
             refugeMaster: self::normalizeNullableString($attributes['refuge_master'] ?? null),
             refugeCertificateNumber: self::normalizeNullableString($attributes['refuge_certificate_number'] ?? null),
@@ -244,6 +253,11 @@ class Buddhist extends BaseEntity
     public function getUserId(): ?int
     {
         return $this->userId;
+    }
+
+    public function getHasTakenRefuge(): bool
+    {
+        return $this->hasTakenRefuge;
     }
 
     public function getDharmaName(): ?string

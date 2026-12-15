@@ -131,6 +131,14 @@ return [
     'templeAbbotDeleteDescription' => '您确定要将住持传略“:name”移至回收站吗？',
     'templeRuleTitle' => '寺院规约',
     'templeRuleDescription' => '管理寺院规约宗旨、前言、总则规定、禅修学员规约、修学作息时间表及禁带物品。',
+    'buddhistTitle' => '居士管理',
+    'buddhistDescription' => '管理居士档案、法名、皈依三宝记录、义工专长及共修状态。',
+    'buddhistCreateTitle' => '新增居士档案',
+    'buddhistCreateDescription' => '创建新的居士档案，填写个人信息、皈依记录及可选的系统账号关联。',
+    'buddhistDetailTitle' => '居士档案详情',
+    'buddhistDetailDescription' => '查看并更新居士档案、皈依记录、地址及义工专长信息。',
+    'buddhistDeleteTitle' => '删除居士档案',
+    'buddhistDeleteDescription' => '您确定要将居士档案“:name”移至回收站吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -173,5 +181,7 @@ return [
         'templeAbbots' => '住持传略',
         'createTempleAbbot' => '创建住持传略',
         'templeRule' => '寺院规约',
+        'buddhists' => '居士',
+        'createBuddhist' => '新增居士档案',
     ],
 ];

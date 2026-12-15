@@ -47,6 +47,7 @@ class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositor
             'address' => $entity->getAddress(),
             'city' => $entity->getCity(),
             'ward' => $entity->getWard(),
+            'has_taken_refuge' => $entity->getHasTakenRefuge(),
             'refuge_date' => $entity->getRefugeDate()?->toDateString(),
             'refuge_master' => $entity->getRefugeMaster(),
             'refuge_certificate_number' => $entity->getRefugeCertificateNumber(),
@@ -84,6 +85,7 @@ class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositor
             'address' => $entity->getAddress(),
             'city' => $entity->getCity(),
             'ward' => $entity->getWard(),
+            'has_taken_refuge' => $entity->getHasTakenRefuge(),
             'refuge_date' => $entity->getRefugeDate()?->toDateString(),
             'refuge_master' => $entity->getRefugeMaster(),
             'refuge_certificate_number' => $entity->getRefugeCertificateNumber(),
@@ -121,6 +123,7 @@ class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositor
             address: $model->address,
             city: $model->city,
             ward: $model->ward,
+            hasTakenRefuge: (bool) $model->has_taken_refuge,
             refugeDate: $this->parseCarbon($model->refuge_date),
             refugeMaster: $model->refuge_master,
             refugeCertificateNumber: $model->refuge_certificate_number,
@@ -134,8 +137,8 @@ class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositor
             updatedAt: $this->parseCarbon($model->updated_at),
             createdBy: $model->created_by,
             updatedBy: $model->updated_by,
-            createdName: $model->creator?->name ?? null,
-            updatedName: $model->updater?->name ?? null
+            createdName: $model->creator?->username ?? $model->creator?->name ?? null,
+            updatedName: $model->updater?->username ?? $model->updater?->name ?? null
         );
     }
 
@@ -163,32 +166,36 @@ class BuddhistRepositoryImpl extends BaseRepository implements BuddhistRepositor
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($subQuery) use ($search): void {
-                $subQuery->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('dharma_name', 'like', "%{$search}%")
-                    ->orWhere('full_name', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%")
-                    ->orWhere('refuge_master', 'like', "%{$search}%");
+            $search = trim((string) $filters['search']);
+            $likePattern = '%'.mb_strtolower($search).'%';
+            $query->where(function ($subQuery) use ($likePattern): void {
+                $subQuery->whereRaw('LOWER(dharma_name) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(full_name) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(address) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(city) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(ward) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(refuge_master) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(refuge_certificate_number) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(occupation) like ?', [$likePattern]);
             });
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
-            'id', 'full_name', 'dharma_name', 'date_of_birth',
-            'refuge_date', 'member_status', 'created_at', 'updated_at',
+            'full_name',
+            'dharma_name',
+            'date_of_birth',
+            'refuge_date',
+            'member_status',
+            'created_at',
+            'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        if (in_array($sortBy, $allowedSorts, true)) {
+            $query->orderBy($sortBy, $sortDir);
         } else {
-            $query->orderBy('id', 'desc');
+            $query->orderBy('updated_at', 'desc');
         }
 
         $perPage = $this->resolvePerPage($filters);

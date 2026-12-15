@@ -129,4 +129,10 @@ return [
     'templeRuleRegulationsDescription' => 'Compose general temple regulations, specific rules for retreatants, and prohibited items.',
     'templeRuleScheduleNote' => 'Practice Schedule & Notes',
     'templeRuleScheduleNoteDescription' => 'Configure the daily practice schedule and additional notes.',
+    'buddhistInformation' => 'Basic Buddhist Information',
+    'buddhistInformationDescription' => 'Full name, Dharma name, linked system account, date of birth, gender, and active status.',
+    'buddhistRefuge' => 'Refuge Details',
+    'buddhistRefugeDescription' => 'Refuge date, refuge master, certificate number, and qualification document URL.',
+    'buddhistContactSkills' => 'Contact, Occupation & Volunteer Skills',
+    'buddhistContactSkillsDescription' => 'Residential address, occupation, education level, and volunteer skills.',
 ];

@@ -131,6 +131,14 @@ return [
     'templeAbbotDeleteDescription' => 'Bạn có chắc chắn muốn chuyển tiểu sử Trụ trì ":name" vào thùng rác?',
     'templeRuleTitle' => 'Nội quy tự viện',
     'templeRuleDescription' => 'Quản lý khẩu hiệu, lời mở đầu, quy định chung, nội quy khóa sinh, thời khóa biểu tu học và vật phẩm hạn chế tại tự viện.',
+    'buddhistTitle' => 'Quản lý Phật tử',
+    'buddhistDescription' => 'Quản lý hồ sơ Phật tử, pháp danh, thông tin quy y Tam Bảo, kỹ năng công quả và trạng thái sinh hoạt.',
+    'buddhistCreateTitle' => 'Thêm hồ sơ Phật tử',
+    'buddhistCreateDescription' => 'Tạo mới hồ sơ Phật tử với thông tin cá nhân, quy y Tam Bảo và liên kết tài khoản hệ thống.',
+    'buddhistDetailTitle' => 'Chi tiết hồ sơ Phật tử',
+    'buddhistDetailDescription' => 'Xem và cập nhật thông tin hồ sơ Phật tử, ngày quy y, địa chỉ và kỹ năng công quả.',
+    'buddhistDeleteTitle' => 'Xóa hồ sơ Phật tử',
+    'buddhistDeleteDescription' => 'Bạn có chắc chắn muốn chuyển hồ sơ Phật tử ":name" vào thùng rác?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -174,5 +182,7 @@ return [
         'templeAbbots' => 'Tiểu sử Trụ trì',
         'createTempleAbbot' => 'Tạo tiểu sử Trụ trì',
         'templeRule' => 'Nội quy tự viện',
+        'buddhists' => 'Phật tử',
+        'createBuddhist' => 'Thêm hồ sơ Phật tử',
     ],
 ];

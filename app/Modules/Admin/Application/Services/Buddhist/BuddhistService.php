@@ -11,7 +11,6 @@ use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Buddhist as BuddhistEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Str;
 
 class BuddhistService extends BaseService
 {
@@ -38,8 +37,6 @@ class BuddhistService extends BaseService
     public function create(BuddhistDTO $dto): BuddhistEntity
     {
         return $this->transaction(function () use ($dto): BuddhistEntity {
-            $id = (string) Str::uuid7();
-
             $entity = BuddhistEntity::create(
                 userId: $dto->userId,
                 dharmaName: $dto->dharmaName,
@@ -49,6 +46,7 @@ class BuddhistService extends BaseService
                 address: $dto->address,
                 city: $dto->city,
                 ward: $dto->ward,
+                hasTakenRefuge: $dto->hasTakenRefuge,
                 refugeDate: $dto->refugeDate,
                 refugeMaster: $dto->refugeMaster,
                 refugeCertificateNumber: $dto->refugeCertificateNumber,
@@ -93,6 +91,7 @@ class BuddhistService extends BaseService
                 address: $dto->address,
                 city: $dto->city,
                 ward: $dto->ward,
+                hasTakenRefuge: $dto->hasTakenRefuge,
                 refugeDate: $dto->refugeDate,
                 refugeMaster: $dto->refugeMaster,
                 refugeCertificateNumber: $dto->refugeCertificateNumber,
@@ -130,6 +129,23 @@ class BuddhistService extends BaseService
         return $this->repository->getTotalHiddenData();
     }
 
+    /**
+     * @return array{total: int, active: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $total = $this->repository->getTotalBuddhists();
+        $hidden = $this->repository->getTotalHiddenData();
+        $deleted = $this->repository->getTotalDeletedData();
+
+        return [
+            'total' => $total,
+            'active' => max(0, $total - $hidden),
+            'hidden' => $hidden,
+            'deleted' => $deleted,
+        ];
+    }
+
     private function hasChanges(BuddhistEntity $entity, BuddhistDTO $dto): bool
     {
         return $entity->getUserId() !== $dto->userId
@@ -140,6 +156,7 @@ class BuddhistService extends BaseService
             || trim((string) $entity->getAddress()) !== trim((string) $dto->address)
             || trim((string) $entity->getCity()) !== trim((string) $dto->city)
             || trim((string) $entity->getWard()) !== trim((string) $dto->ward)
+            || $entity->getHasTakenRefuge() !== $dto->hasTakenRefuge
             || ($entity->getRefugeDate()?->toDateString() !== $dto->refugeDate?->toDateString())
             || trim((string) $entity->getRefugeMaster()) !== trim((string) $dto->refugeMaster)
             || trim((string) $entity->getRefugeCertificateNumber()) !== trim((string) $dto->refugeCertificateNumber)

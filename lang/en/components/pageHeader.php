@@ -131,6 +131,14 @@ return [
     'templeAbbotDeleteDescription' => 'Are you sure you want to move the abbot biography ":name" to the trash?',
     'templeRuleTitle' => 'Temple Rules',
     'templeRuleDescription' => 'Manage the rule motto, preamble, general regulations, retreatant rules, practice schedule, and prohibited items.',
+    'buddhistTitle' => 'Buddhists Management',
+    'buddhistDescription' => 'Manage Buddhist member profiles, Dharma names, refuge records, volunteer skills, and participation status.',
+    'buddhistCreateTitle' => 'Create Buddhist Profile',
+    'buddhistCreateDescription' => 'Add a new Buddhist profile with personal details, refuge records, and optional system account linking.',
+    'buddhistDetailTitle' => 'Buddhist Profile Details',
+    'buddhistDetailDescription' => 'View and update Buddhist profile details, refuge records, address, and volunteer skills.',
+    'buddhistDeleteTitle' => 'Delete Buddhist Profile',
+    'buddhistDeleteDescription' => 'Are you sure you want to move the Buddhist profile ":name" to the trash?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -175,5 +183,7 @@ return [
         'templeAbbots' => 'Abbot Biographies',
         'createTempleAbbot' => 'Create Abbot Biography',
         'templeRule' => 'Temple Rules',
+        'buddhists' => 'Buddhists',
+        'createBuddhist' => 'Create Buddhist Profile',
     ],
 ];

@@ -9,6 +9,9 @@ use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
 
 class BuddhistViewModel extends BaseViewModel
 {
+    /**
+     * @param  array<int|string, mixed>|null  $volunteerSkills
+     */
     public function __construct(
         public readonly int $id,
         public readonly ?int $userId,
@@ -19,6 +22,7 @@ class BuddhistViewModel extends BaseViewModel
         public readonly ?string $address,
         public readonly ?string $city,
         public readonly ?string $ward,
+        public readonly bool $hasTakenRefuge,
         public readonly ?string $refugeDate,
         public readonly ?string $refugeMaster,
         public readonly ?string $refugeCertificateNumber,
@@ -34,21 +38,28 @@ class BuddhistViewModel extends BaseViewModel
         public readonly ?int $updatedBy,
         public readonly ?string $createdName,
         public readonly ?string $updatedName,
+        public readonly string $detailUrl,
+        public readonly string $exportRefugeCardUrl,
+        public readonly string $deleteConfirmationUrl,
+        public readonly string $deleteUrl,
     ) {}
 
     public static function fromEntity(BuddhistEntity $entity): self
     {
+        $id = $entity->getId();
+
         return new self(
-            id: $entity->getId(),
+            id: $id,
             userId: $entity->getUserId(),
             dharmaName: $entity->getDharmaName(),
             fullName: $entity->getFullName(),
-            dateOfBirth: $entity->getDateOfBirth()?->toDateTimeString(),
+            dateOfBirth: $entity->getDateOfBirth()?->toDateString(),
             gender: $entity->getGender(),
             address: $entity->getAddress(),
             city: $entity->getCity(),
             ward: $entity->getWard(),
-            refugeDate: $entity->getRefugeDate()?->toDateTimeString(),
+            hasTakenRefuge: $entity->getHasTakenRefuge(),
+            refugeDate: $entity->getRefugeDate()?->toDateString(),
             refugeMaster: $entity->getRefugeMaster(),
             refugeCertificateNumber: $entity->getRefugeCertificateNumber(),
             occupation: $entity->getOccupation(),
@@ -63,6 +74,10 @@ class BuddhistViewModel extends BaseViewModel
             updatedBy: $entity->getUpdatedBy(),
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
+            detailUrl: route('admin.buddhist.detail', $id),
+            exportRefugeCardUrl: route('admin.buddhist.exportRefugeCard', $id),
+            deleteConfirmationUrl: route('admin.buddhist.confirmDelete', $id),
+            deleteUrl: route('admin.buddhist.delete', $id),
         );
     }
 
@@ -81,6 +96,7 @@ class BuddhistViewModel extends BaseViewModel
             'address' => $this->address,
             'city' => $this->city,
             'ward' => $this->ward,
+            'has_taken_refuge' => $this->hasTakenRefuge,
             'refuge_date' => $this->refugeDate,
             'refuge_master' => $this->refugeMaster,
             'refuge_certificate_number' => $this->refugeCertificateNumber,
@@ -89,13 +105,17 @@ class BuddhistViewModel extends BaseViewModel
             'volunteer_skills' => $this->volunteerSkills,
             'url_qualification' => $this->urlQualification,
             'member_status' => $this->memberStatus,
-            'deleted_at' => $this->deletedAt,
-            'created_at' => $this->createdAt,
-            'updated_at' => $this->updatedAt,
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
             'created_by' => $this->createdBy,
             'updated_by' => $this->updatedBy,
             'created_name' => $this->createdName,
             'updated_name' => $this->updatedName,
+            'detail_url' => $this->detailUrl,
+            'export_refuge_card_url' => $this->exportRefugeCardUrl,
+            'delete_confirmation_url' => $this->deleteConfirmationUrl,
+            'delete_url' => $this->deleteUrl,
         ];
     }
 }

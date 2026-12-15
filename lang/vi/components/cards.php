@@ -129,4 +129,10 @@ return [
     'templeRuleRegulationsDescription' => 'Soạn thảo quy định chung của tự viện, nội quy dành cho khóa sinh và danh sách vật phẩm không được mang vào.',
     'templeRuleScheduleNote' => 'Thời khóa biểu & Ghi chú',
     'templeRuleScheduleNoteDescription' => 'Thiết lập thời khóa biểu tu học hàng ngày và các ghi chú bổ sung.',
+    'buddhistInformation' => 'Thông tin cơ bản Phật tử',
+    'buddhistInformationDescription' => 'Họ và tên, pháp danh, tài khoản hệ thống liên kết, ngày sinh, giới tính và trạng thái sinh hoạt.',
+    'buddhistRefuge' => 'Thông tin quy y Tam Bảo',
+    'buddhistRefugeDescription' => 'Ngày quy y, Bổn sư truyền quy y, số chứng nhận quy y và đường dẫn hồ sơ minh chứng.',
+    'buddhistContactSkills' => 'Liên hệ, Nghề nghiệp & Kỹ năng công quả',
+    'buddhistContactSkillsDescription' => 'Địa chỉ cư trú, nghề nghiệp, trình độ học vấn và các kỹ năng tình nguyện đóng góp cho tự viện.',
 ];

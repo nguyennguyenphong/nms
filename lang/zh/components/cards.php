@@ -129,4 +129,10 @@ return [
     'templeRuleRegulationsDescription' => '编写寺院通用规章制度、禅修学员规约及禁带物品清单。',
     'templeRuleScheduleNote' => '修学作息与补充说明',
     'templeRuleScheduleNoteDescription' => '设置日常修学作息时间表及补充说明信息。',
+    'buddhistInformation' => '居士基本信息',
+    'buddhistInformationDescription' => '姓名、法名、关联系统账号、出生日期、性别及共修状态。',
+    'buddhistRefuge' => '皈依三宝信息',
+    'buddhistRefugeDescription' => '皈依日期、皈依本师、皈依证编号及资质文件链接。',
+    'buddhistContactSkills' => '联系方式、职业与义工专长',
+    'buddhistContactSkillsDescription' => '常住地址、职业、学历水平及义工服务技能。',
 ];
