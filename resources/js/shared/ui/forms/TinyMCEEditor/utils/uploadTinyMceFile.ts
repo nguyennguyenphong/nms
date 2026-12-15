@@ -4,7 +4,7 @@ import type { AdminMediaConfig } from '@/shared/types/admin';
 import {
     type EditorUploadKind,
     uploadEditorFile,
-} from '@/shared/ui/forms/TipTapRichEditor/utils/uploadEditorFile';
+} from '@/shared/ui/forms/TinyMCEEditor/utils/uploadEditorFile';
 
 export type TinyMCEFilePickerType = 'file' | 'image' | 'media';
 

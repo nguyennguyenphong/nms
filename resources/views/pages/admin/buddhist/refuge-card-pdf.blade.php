@@ -131,22 +131,18 @@
             padding: 5mm;
         }
         .front-half-right-top {
-            height: 14mm;
+            position: absolute;
+            top: 5mm;
+            left: 5mm;
+            right: 5mm;
             text-align: center;
-            vertical-align: top;
-            padding: 5mm 5mm 0 5mm;
-        }
-        .front-half-right-mid {
-            height: 99.5mm;
-            text-align: center;
-            vertical-align: middle;
-            padding: 0 5mm;
         }
         .front-half-right-bot {
-            height: 18mm;
+            position: absolute;
+            bottom: 5mm;
+            left: 5mm;
+            right: 5mm;
             text-align: center;
-            vertical-align: bottom;
-            padding: 0 5mm 5mm 5mm;
         }
         .cover-col-left {
             border-right: 1.5px solid #c99a49;
@@ -324,16 +320,14 @@
                     </table>
                 </div>
                 <div class="front-half-right">
+                    <div class="front-half-right-top">
+                        <div style="font-size: 9.5pt; font-weight: bold; color: #991b1b;">
+                            GIÁO HỘI PHẬT GIÁO VIỆT NAM
+                        </div>
+                    </div>
                     <table class="front-half-table">
                         <tr>
-                            <td class="front-half-right-top">
-                                <div style="font-size: 9.5pt; font-weight: bold; color: #991b1b;">
-                                    GIÁO HỘI PHẬT GIÁO VIỆT NAM
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="front-half-right-mid">
+                            <td class="front-half-cell">
                                 <div style="font-size: 16pt; font-weight: bold; color: #b91c1c; margin-bottom: 4mm;">
                                     {{ $templeName }}
                                 </div>
@@ -342,14 +336,12 @@
                                 @endif
                             </td>
                         </tr>
-                        <tr>
-                            <td class="front-half-right-bot">
-                                <div style="font-size: 8.5pt; font-weight: bold; color: #111827;">
-                                    {{ $templeAddress }}
-                                </div>
-                            </td>
-                        </tr>
                     </table>
+                    <div class="front-half-right-bot">
+                        <div style="font-size: 8.5pt; font-weight: bold; color: #111827;">
+                            {{ $templeAddress }}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
