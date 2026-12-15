@@ -44,9 +44,12 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             'buddhist_id' => $entity->getBuddhistId(),
             'user_id' => $entity->getUserId(),
             'subscription_type' => $entity->getSubscriptionType(),
+            'subscribed_types' => $entity->getSubscribedTypes(),
             'frequency' => $entity->getFrequency(),
             'status' => $entity->getStatus(),
+            'locale' => $entity->getLocale(),
             'verification_token' => $entity->getVerificationToken(),
+            'unsubscribe_token' => $entity->getUnsubscribeToken(),
             'verified_at' => $entity->getVerifiedAt()?->toDateTimeString(),
             'last_sent_at' => $entity->getLastSentAt()?->toDateTimeString(),
             'subscribed_at' => $entity->getSubscribedAt()?->toDateTimeString(),
@@ -80,9 +83,12 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             'buddhist_id' => $entity->getBuddhistId(),
             'user_id' => $entity->getUserId(),
             'subscription_type' => $entity->getSubscriptionType(),
+            'subscribed_types' => $entity->getSubscribedTypes(),
             'frequency' => $entity->getFrequency(),
             'status' => $entity->getStatus(),
+            'locale' => $entity->getLocale(),
             'verification_token' => $entity->getVerificationToken(),
+            'unsubscribe_token' => $entity->getUnsubscribeToken(),
             'verified_at' => $entity->getVerifiedAt()?->toDateTimeString(),
             'last_sent_at' => $entity->getLastSentAt()?->toDateTimeString(),
             'subscribed_at' => $entity->getSubscribedAt()?->toDateTimeString(),
@@ -128,7 +134,10 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             createdBy: $model->created_by,
             updatedBy: $model->updated_by,
             createdName: $model->creator?->username ?? $model->creator?->name ?? null,
-            updatedName: $model->updater?->username ?? $model->updater?->name ?? null
+            updatedName: $model->updater?->username ?? $model->updater?->name ?? null,
+            subscribedTypes: is_array($model->subscribed_types) ? array_values($model->subscribed_types) : [],
+            locale: $model->locale ?: 'vi',
+            unsubscribeToken: $model->unsubscribe_token
         );
     }
 

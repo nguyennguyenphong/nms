@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Infrastructure\Persistence\Observers;
 
 use App\Modules\Admin\Application\Services\ActivityLog\ActivityLogService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class EmailSubscriberObserver
 {
@@ -12,6 +13,13 @@ class EmailSubscriberObserver
     public function __construct(ActivityLogService $logger)
     {
         $this->logger = $logger;
+    }
+
+    public function creating(Model $model): void
+    {
+        if (empty($model->getAttribute('unsubscribe_token'))) {
+            $model->setAttribute('unsubscribe_token', Str::random(48));
+        }
     }
 
     public function created(Model $model): void

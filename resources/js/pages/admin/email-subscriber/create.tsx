@@ -13,8 +13,10 @@ interface EmailSubscriberCreateProps {
     users: SelectOption[];
     buddhists: SelectOption[];
     subscriptionTypes: SelectOption[];
+    contentSubscriptionTypes: SelectOption[];
     subscriptionFrequencies: SelectOption[];
     statuses: SelectOption[];
+    locales: SelectOption[];
     urls: EmailSubscriberUrls & { store: string };
 }
 
@@ -22,8 +24,10 @@ export default function EmailSubscriberCreate({
     users,
     buddhists,
     subscriptionTypes,
+    contentSubscriptionTypes,
     subscriptionFrequencies,
     statuses,
+    locales,
     urls,
 }: EmailSubscriberCreateProps) {
     const { t } = useTranslation();
@@ -48,8 +52,10 @@ export default function EmailSubscriberCreate({
                     users={users}
                     buddhists={buddhists}
                     subscriptionTypes={subscriptionTypes}
+                    contentSubscriptionTypes={contentSubscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
                     statuses={statuses}
+                    locales={locales}
                     actionUrl={urls.store}
                     cancelUrl={urls.index}
                     searchUsersUrl={urls.searchUsers}

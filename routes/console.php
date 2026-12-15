@@ -9,3 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('temple:process-notification-campaigns')->everyMinute();
+Schedule::command('temple:send-subscriber-digests --frequency=daily')->dailyAt('06:00');
+Schedule::command('temple:send-subscriber-digests --frequency=weekly')->weeklyOn(1, '06:00');
+Schedule::command('temple:send-subscriber-digests --frequency=monthly')->monthlyOn(1, '06:00');

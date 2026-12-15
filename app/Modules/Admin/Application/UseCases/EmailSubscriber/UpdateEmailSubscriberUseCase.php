@@ -38,6 +38,22 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
             $unsubscribedAt = null;
         }
 
+        $subscriptionType = array_key_exists('subscription_type', $data) && $data['subscription_type'] !== null
+            ? (string) $data['subscription_type']
+            : $existing->getSubscriptionType();
+
+        $subscribedTypes = array_key_exists('subscribed_types', $data)
+            ? (is_array($data['subscribed_types']) ? array_values(array_unique(array_map('strval', $data['subscribed_types']))) : [])
+            : $existing->getSubscribedTypes();
+
+        if ($subscriptionType === 'all') {
+            $subscribedTypes = [];
+        }
+
+        $locale = array_key_exists('locale', $data) && $data['locale'] !== null
+            ? (string) $data['locale']
+            : $existing->getLocale();
+
         $entity = EmailSubscriberEntity::update(
             id: $existing->getId(),
             email: array_key_exists('email', $data) ? mb_strtolower(trim((string) $data['email'])) : $existing->getEmail(),
@@ -45,7 +61,7 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
             phone: array_key_exists('phone', $data) ? ($data['phone'] !== null ? (string) $data['phone'] : null) : $existing->getPhone(),
             buddhistId: array_key_exists('buddhist_id', $data) ? ($data['buddhist_id'] !== null ? (int) $data['buddhist_id'] : null) : $existing->getBuddhistId(),
             userId: array_key_exists('user_id', $data) ? ($data['user_id'] !== null ? (int) $data['user_id'] : null) : $existing->getUserId(),
-            subscriptionType: array_key_exists('subscription_type', $data) && $data['subscription_type'] !== null ? (string) $data['subscription_type'] : $existing->getSubscriptionType(),
+            subscriptionType: $subscriptionType,
             frequency: array_key_exists('frequency', $data) && $data['frequency'] !== null ? (string) $data['frequency'] : $existing->getFrequency(),
             status: $nextStatus,
             verificationToken: array_key_exists('verification_token', $data) ? ($data['verification_token'] !== null ? (string) $data['verification_token'] : null) : $existing->getVerificationToken(),
@@ -54,6 +70,9 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
             subscribedAt: $existing->getSubscribedAt(),
             unsubscribedAt: $unsubscribedAt,
             updatedBy: $actorId,
+            subscribedTypes: $subscribedTypes,
+            locale: $locale,
+            unsubscribeToken: $existing->getUnsubscribeToken(),
         );
 
         return $this->service->updateWithDirtyCheck($existing, $entity);

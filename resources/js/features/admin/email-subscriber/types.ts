@@ -6,8 +6,10 @@ export interface EmailSubscriberItem {
     buddhist_id: number | null;
     user_id: number | null;
     subscription_type: string;
+    subscribed_types: string[];
     frequency: string;
     status: string;
+    locale: string;
     verified_at: string | null;
     last_sent_at: string | null;
     subscribed_at: string | null;
@@ -30,6 +32,7 @@ export type EmailSubscriberSortBy =
     | 'phone'
     | 'subscriptionType'
     | 'frequency'
+    | 'locale'
     | 'status'
     | 'subscribedAt'
     | 'verifiedAt'
@@ -58,6 +61,7 @@ export interface EmailSubscriberUrls {
     create?: string;
     store?: string;
     update?: string;
+    sendDigest?: string;
     deleteConfirmation?: string;
     delete?: string;
     searchUsers?: string;

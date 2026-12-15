@@ -24,11 +24,20 @@ class EmailSubscriber extends BaseEntity
 
     private string $subscriptionType;
 
+    /**
+     * @var array<int, string>
+     */
+    private array $subscribedTypes;
+
     private string $frequency;
 
     private string $status;
 
+    private string $locale;
+
     private ?string $verificationToken;
+
+    private ?string $unsubscribeToken;
 
     private ?Carbon $verifiedAt;
 
@@ -63,7 +72,10 @@ class EmailSubscriber extends BaseEntity
         ?int $createdBy = null,
         ?int $updatedBy = null,
         ?string $createdName = null,
-        ?string $updatedName = null
+        ?string $updatedName = null,
+        array $subscribedTypes = [],
+        string $locale = 'vi',
+        ?string $unsubscribeToken = null
     ) {
         $this->id = $id;
         $this->email = $email;
@@ -72,9 +84,12 @@ class EmailSubscriber extends BaseEntity
         $this->buddhistId = $buddhistId;
         $this->userId = $userId;
         $this->subscriptionType = $subscriptionType;
+        $this->subscribedTypes = $subscribedTypes;
         $this->frequency = $frequency;
         $this->status = $status;
+        $this->locale = $locale;
         $this->verificationToken = $verificationToken;
+        $this->unsubscribeToken = $unsubscribeToken;
         $this->verifiedAt = $verifiedAt;
         $this->lastSentAt = $lastSentAt;
         $this->subscribedAt = $subscribedAt;
@@ -105,7 +120,10 @@ class EmailSubscriber extends BaseEntity
         ?Carbon $subscribedAt,
         ?Carbon $unsubscribedAt,
         ?int $createdBy = null,
-        ?int $updatedBy = null
+        ?int $updatedBy = null,
+        array $subscribedTypes = [],
+        string $locale = 'vi',
+        ?string $unsubscribeToken = null
     ): self {
         return new self(
             0,
@@ -126,7 +144,12 @@ class EmailSubscriber extends BaseEntity
             null,
             null,
             $createdBy,
-            $updatedBy
+            $updatedBy,
+            null,
+            null,
+            $subscribedTypes,
+            $locale,
+            $unsubscribeToken
         );
     }
 
@@ -145,7 +168,10 @@ class EmailSubscriber extends BaseEntity
         ?Carbon $lastSentAt,
         ?Carbon $subscribedAt,
         ?Carbon $unsubscribedAt,
-        ?int $updatedBy = null
+        ?int $updatedBy = null,
+        array $subscribedTypes = [],
+        string $locale = 'vi',
+        ?string $unsubscribeToken = null
     ): self {
         return new self(
             $id,
@@ -166,7 +192,12 @@ class EmailSubscriber extends BaseEntity
             null,
             null,
             null,
-            $updatedBy
+            $updatedBy,
+            null,
+            null,
+            $subscribedTypes,
+            $locale,
+            $unsubscribeToken
         );
     }
 
@@ -199,6 +230,9 @@ class EmailSubscriber extends BaseEntity
             updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
             createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
             updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
+            subscribedTypes: is_array($attributes['subscribed_types'] ?? null) ? array_values($attributes['subscribed_types']) : [],
+            locale: (string) ($attributes['locale'] ?? 'vi'),
+            unsubscribeToken: self::normalizeNullableString($attributes['unsubscribe_token'] ?? null),
         );
     }
 
@@ -232,6 +266,14 @@ class EmailSubscriber extends BaseEntity
         return $this->subscriptionType;
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public function getSubscribedTypes(): array
+    {
+        return $this->subscribedTypes;
+    }
+
     public function getFrequency(): string
     {
         return $this->frequency;
@@ -242,9 +284,19 @@ class EmailSubscriber extends BaseEntity
         return $this->status;
     }
 
+    public function getLocale(): string
+    {
+        return $this->locale;
+    }
+
     public function getVerificationToken(): ?string
     {
         return $this->verificationToken;
+    }
+
+    public function getUnsubscribeToken(): ?string
+    {
+        return $this->unsubscribeToken;
     }
 
     public function getVerifiedAt(): ?Carbon

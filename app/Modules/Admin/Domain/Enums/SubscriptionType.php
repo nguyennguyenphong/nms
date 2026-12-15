@@ -7,7 +7,11 @@ namespace App\Modules\Admin\Domain\Enums;
 enum SubscriptionType: string
 {
     case ALL = 'all';
+    case NOTIFICATIONS = 'notifications';
     case EVENTS = 'events';
+    case NEWS = 'news';
+    case DHARMA = 'dharma';
+    case CHARITY = 'charity';
     case WEEKLY = 'weekly';
 
     public function label(?string $locale = null): string
@@ -20,10 +24,41 @@ enum SubscriptionType: string
         }
 
         return match ($this) {
-            self::ALL => 'Tất cả thông báo',
-            self::EVENTS => 'Sự kiện',
+            self::ALL => 'Tất cả nội dung',
+            self::NOTIFICATIONS => 'Thông báo',
+            self::EVENTS => 'Sự kiện & Khóa tu',
+            self::NEWS => 'Tin tức & Bài viết',
+            self::DHARMA => 'Pháp âm & Kinh sách',
+            self::CHARITY => 'Hoạt động từ thiện',
             self::WEEKLY => 'Bản tin hàng tuần',
         };
+    }
+
+    /**
+     * Content-specific subscription types (excluding aggregate options).
+     *
+     * @return list<self>
+     */
+    public static function contentCases(): array
+    {
+        return [
+            self::NOTIFICATIONS,
+            self::EVENTS,
+            self::NEWS,
+            self::DHARMA,
+            self::CHARITY,
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function contentValues(): array
+    {
+        return array_map(
+            static fn (self $type): string => $type->value,
+            self::contentCases()
+        );
     }
 
     /**
@@ -37,6 +72,20 @@ enum SubscriptionType: string
                 'label' => $type->label(),
             ],
             self::cases()
+        );
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function toContentSelectOptions(): array
+    {
+        return array_map(
+            static fn (self $type): array => [
+                'value' => $type->value,
+                'label' => $type->label(),
+            ],
+            self::contentCases()
         );
     }
 }

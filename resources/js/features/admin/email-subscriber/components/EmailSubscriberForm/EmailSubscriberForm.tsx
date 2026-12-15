@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
+import { useState } from 'react';
 
 import {
     EmailSubscriberInformationSection,
@@ -9,22 +10,43 @@ import { useEmailSubscriberForm } from '@/features/admin/email-subscriber/compon
 import type { EmailSubscriberFormProps } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/types';
 import { useTranslation } from '@/shared/i18n';
 import AppActions from '@/shared/ui/actions/AppActions';
+import AppButton from '@/shared/ui/actions/AppButton';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function EmailSubscriberForm({
     item,
     users,
     buddhists,
     subscriptionTypes,
+    contentSubscriptionTypes,
     subscriptionFrequencies,
     statuses,
+    locales,
     actionUrl,
     cancelUrl,
+    sendDigestUrl,
     deleteConfirmationUrl,
     searchUsersUrl,
     searchBuddhistsUrl,
 }: EmailSubscriberFormProps) {
     const { t } = useTranslation();
     const { form, submit } = useEmailSubscriberForm({ item, actionUrl });
+    const [sendingDigest, setSendingDigest] = useState(false);
+
+    const handleSendDigest = () => {
+        if (!sendDigestUrl || sendingDigest) {
+            return;
+        }
+        router.post(
+            sendDigestUrl,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setSendingDigest(true),
+                onFinish: () => setSendingDigest(false),
+            },
+        );
+    };
 
     return (
         <form onSubmit={submit}>
@@ -43,8 +65,10 @@ export default function EmailSubscriberForm({
                     value={form.data}
                     errors={form.errors}
                     subscriptionTypes={subscriptionTypes}
+                    contentSubscriptionTypes={contentSubscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
                     statuses={statuses}
+                    locales={locales}
                     onChange={form.setData}
                 />
 
@@ -60,6 +84,21 @@ export default function EmailSubscriberForm({
                                   onClick: () => router.visit(deleteConfirmationUrl),
                               }
                             : false
+                    }
+                    extraRightActions={
+                        sendDigestUrl ? (
+                            <AppButton
+                                type="button"
+                                variant="light"
+                                color="teal"
+                                leftSection={<Icon name="mail" size={16} />}
+                                loading={sendingDigest}
+                                disabled={item?.status === 'unsubscribed'}
+                                onClick={handleSendDigest}
+                            >
+                                {t('emailSubscriber.sendDigest')}
+                            </AppButton>
+                        ) : undefined
                     }
                     save={{
                         loading: form.processing,

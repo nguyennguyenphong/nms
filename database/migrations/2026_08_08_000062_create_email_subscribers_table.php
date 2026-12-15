@@ -20,9 +20,12 @@ return new class extends Migration
                 $table->unsignedBigInteger('buddhist_id')->nullable();
                 $table->unsignedBigInteger('user_id')->nullable();
                 $table->string('subscription_type')->default('all');
+                $table->json('subscribed_types')->nullable();
                 $table->string('frequency')->default('weekly');
-                $table->string('status')->default('subscribed');
+                $table->string('status')->default('active');
+                $table->string('locale', 10)->default('vi');
                 $table->string('verification_token', 255)->nullable();
+                $table->string('unsubscribe_token', 64)->nullable()->unique();
                 $table->timestamp('verified_at')->nullable()->default(null);
                 $table->timestamp('last_sent_at')->nullable()->default(null);
                 $table->timestamp('subscribed_at')->useCurrent();

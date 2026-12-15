@@ -11,8 +11,10 @@ export function getEmailSubscriberFormData(
         buddhist_id: item?.buddhist_id ? String(item.buddhist_id) : '',
         user_id: item?.user_id ? String(item.user_id) : '',
         subscription_type: item?.subscription_type ?? 'all',
+        subscribed_types: Array.isArray(item?.subscribed_types) ? item.subscribed_types : [],
         frequency: item?.frequency ?? 'weekly',
         status: item?.status ?? 'active',
+        locale: item?.locale ?? 'vi',
     };
 }
 
@@ -27,8 +29,10 @@ export function serializeEmailSubscriberFormData(
         buddhist_id: data.buddhist_id ? Number(data.buddhist_id) : null,
         user_id: data.user_id ? Number(data.user_id) : null,
         subscription_type: data.subscription_type,
+        subscribed_types: data.subscription_type === 'all' ? [] : data.subscribed_types,
         frequency: data.frequency,
         status: data.status,
+        locale: data.locale,
     };
 
     if (isUpdate) {

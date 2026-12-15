@@ -84,8 +84,12 @@ return [
         'recurring' => 'Định kỳ hàng tháng',
     ],
     'subscriptionTypes' => [
-        'all' => 'Tất cả thông báo',
-        'events' => 'Sự kiện',
+        'all' => 'Tất cả nội dung',
+        'notifications' => 'Thông báo',
+        'events' => 'Sự kiện & Khóa tu',
+        'news' => 'Tin tức & Bài viết',
+        'dharma' => 'Pháp âm & Kinh sách',
+        'charity' => 'Hoạt động từ thiện',
         'weekly' => 'Bản tin hàng tuần',
     ],
     'subscriptionFrequencies' => [

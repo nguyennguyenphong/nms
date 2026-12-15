@@ -58,19 +58,45 @@ class SubscriptionController extends Controller
 
         // Create new subscriber
         EmailSubscriber::create([
-            'id' => (string) Str::uuid(),
             'email' => $email,
             'name' => $request->input('name') ?? explode('@', $email)[0],
             'phone' => $request->input('phone'),
-            'subscription_type' => 'Tất cả',
-            'frequency' => 'Mặc định',
+            'subscription_type' => $request->input('subscription_type', 'all'),
+            'subscribed_types' => is_array($request->input('subscribed_types')) ? $request->input('subscribed_types') : [],
+            'frequency' => $request->input('frequency', 'weekly'),
             'status' => 'active',
+            'locale' => in_array(app()->getLocale(), ['vi', 'en', 'zh'], true) ? app()->getLocale() : 'vi',
+            'unsubscribe_token' => Str::random(48),
             'subscribed_at' => now(),
         ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Đăng ký nhận tin thành công! Cảm ơn bạn đã quan tâm.',
+        ]);
+    }
+
+    /**
+     * One-click unsubscribe handler from email links.
+     */
+    public function unsubscribe(string $token)
+    {
+        $subscriber = EmailSubscriber::query()
+            ->where('unsubscribe_token', $token)
+            ->first();
+
+        if (! $subscriber) {
+            return response()->view('emails.unsubscribed', [
+                'success' => false,
+                'message' => 'Liên kết hủy đăng ký không hợp lệ hoặc đã hết hạn.',
+            ], 404);
+        }
+
+        $subscriber->processUnsubscribe();
+
+        return response()->view('emails.unsubscribed', [
+            'success' => true,
+            'message' => 'Quý vị đã hủy đăng ký nhận email thành công. Quý vị sẽ không còn nhận các bản tin định kỳ từ hệ thống.',
         ]);
     }
 }

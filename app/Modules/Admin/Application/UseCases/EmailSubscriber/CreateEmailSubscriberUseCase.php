@@ -35,13 +35,21 @@ class CreateEmailSubscriberUseCase extends BaseUseCase
             default => null,
         };
 
+        $subscribedTypes = isset($data['subscribed_types']) && is_array($data['subscribed_types'])
+            ? array_values(array_unique(array_map('strval', $data['subscribed_types'])))
+            : [];
+        $subscriptionType = isset($data['subscription_type']) ? (string) $data['subscription_type'] : 'all';
+        if ($subscriptionType === 'all') {
+            $subscribedTypes = [];
+        }
+
         $entity = EmailSubscriberEntity::create(
             email: isset($data['email']) ? mb_strtolower(trim((string) $data['email'])) : null,
             name: isset($data['name']) ? (string) $data['name'] : null,
             phone: isset($data['phone']) ? (string) $data['phone'] : null,
             buddhistId: isset($data['buddhist_id']) ? (int) $data['buddhist_id'] : null,
             userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
-            subscriptionType: isset($data['subscription_type']) ? (string) $data['subscription_type'] : 'all',
+            subscriptionType: $subscriptionType,
             frequency: isset($data['frequency']) ? (string) $data['frequency'] : 'weekly',
             status: $status,
             verificationToken: isset($data['verification_token']) ? (string) $data['verification_token'] : Str::random(32),
@@ -51,6 +59,9 @@ class CreateEmailSubscriberUseCase extends BaseUseCase
             unsubscribedAt: $unsubscribedAt,
             createdBy: $actorId,
             updatedBy: $actorId,
+            subscribedTypes: $subscribedTypes,
+            locale: isset($data['locale']) ? (string) $data['locale'] : 'vi',
+            unsubscribeToken: isset($data['unsubscribe_token']) ? (string) $data['unsubscribe_token'] : Str::random(48),
         );
 
         return $this->service->create($entity);

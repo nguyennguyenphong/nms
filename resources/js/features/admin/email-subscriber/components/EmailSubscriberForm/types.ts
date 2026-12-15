@@ -10,8 +10,10 @@ export interface EmailSubscriberFormData {
     buddhist_id: string;
     user_id: string;
     subscription_type: string;
+    subscribed_types: string[];
     frequency: string;
     status: string;
+    locale: string;
 }
 
 export type EmailSubscriberFormChange = <K extends keyof EmailSubscriberFormData>(
@@ -24,10 +26,13 @@ export interface EmailSubscriberFormProps {
     users: SelectOption[];
     buddhists: SelectOption[];
     subscriptionTypes: SelectOption[];
+    contentSubscriptionTypes: SelectOption[];
     subscriptionFrequencies: SelectOption[];
     statuses: SelectOption[];
+    locales: SelectOption[];
     actionUrl: string;
     cancelUrl: string;
+    sendDigestUrl?: string;
     deleteConfirmationUrl?: string;
     searchUsersUrl?: string;
     searchBuddhistsUrl?: string;

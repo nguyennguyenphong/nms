@@ -26,8 +26,12 @@ class EmailSubscriberRequest extends BaseFormRequest
             'buddhist_id' => $this->filled('buddhist_id') ? (int) $this->input('buddhist_id') : null,
             'user_id' => $this->filled('user_id') ? (int) $this->input('user_id') : null,
             'subscription_type' => $this->filled('subscription_type') ? trim((string) $this->input('subscription_type')) : SubscriptionType::ALL->value,
+            'subscribed_types' => is_array($this->input('subscribed_types'))
+                ? array_values(array_filter(array_map(static fn (mixed $v): string => trim((string) $v), $this->input('subscribed_types'))))
+                : [],
             'frequency' => $this->filled('frequency') ? trim((string) $this->input('frequency')) : SubscriptionFrequency::WEEKLY->value,
             'status' => $this->filled('status') ? trim((string) $this->input('status')) : EmailSubscriberStatus::ACTIVE->value,
+            'locale' => $this->filled('locale') ? trim((string) $this->input('locale')) : 'vi',
         ]);
     }
 
@@ -51,8 +55,11 @@ class EmailSubscriberRequest extends BaseFormRequest
             'buddhist_id' => ['nullable', 'integer', 'exists:buddhists,id'],
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'subscription_type' => ['required', Rule::enum(SubscriptionType::class)],
+            'subscribed_types' => ['nullable', 'array'],
+            'subscribed_types.*' => ['string', Rule::in(SubscriptionType::contentValues())],
             'frequency' => ['required', Rule::enum(SubscriptionFrequency::class)],
             'status' => ['required', Rule::enum(EmailSubscriberStatus::class)],
+            'locale' => ['required', 'string', Rule::in(['vi', 'en', 'zh'])],
         ];
     }
 
@@ -77,10 +84,14 @@ class EmailSubscriberRequest extends BaseFormRequest
             'user_id.exists' => trans('admin.validation.exists'),
             'subscription_type.required' => trans('admin.validation.required'),
             'subscription_type.in' => trans('admin.validation.in'),
+            'subscribed_types.array' => trans('admin.validation.array'),
+            'subscribed_types.*.in' => trans('admin.validation.in'),
             'frequency.required' => trans('admin.validation.required'),
             'frequency.in' => trans('admin.validation.in'),
             'status.required' => trans('admin.validation.required'),
             'status.in' => trans('admin.validation.in'),
+            'locale.required' => trans('admin.validation.required'),
+            'locale.in' => trans('admin.validation.in'),
         ];
     }
 }

@@ -84,8 +84,12 @@ return [
         'recurring' => '每月定期发送',
     ],
     'subscriptionTypes' => [
-        'all' => '全部通知',
-        'events' => '活动',
+        'all' => '全部内容',
+        'notifications' => '通知公告',
+        'events' => '活动与禅修',
+        'news' => '新闻与文章',
+        'dharma' => '法音与经典',
+        'charity' => '慈善活动',
         'weekly' => '每周简报',
     ],
     'subscriptionFrequencies' => [

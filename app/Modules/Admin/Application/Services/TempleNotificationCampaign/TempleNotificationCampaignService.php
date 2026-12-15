@@ -11,12 +11,19 @@ use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampa
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
 use App\Modules\Admin\Application\Services\BaseService;
+use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
+use App\Modules\Admin\Domain\Enums\EmailSubscriberStatus;
+use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Mail\CampaignNotificationMail;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /**
@@ -310,48 +317,96 @@ class TempleNotificationCampaignService extends BaseService
             $lockedCampaign->save();
 
             $logsCount = 0;
+            $sentCount = 0;
             $sentAt = now();
+            $templeInfo = app(EmailDigestService::class)->resolveTempleInfo();
+            $lockedCampaign->loadMissing('template');
+
             $this->resolveRecipients($lockedCampaign)->chunkById(500, function (Collection $subscribers) use (
                 $lockedCampaign,
                 $sentAt,
-                &$logsCount
+                $templeInfo,
+                &$logsCount,
+                &$sentCount
             ): void {
                 $logRows = [];
                 $subscriberIds = [];
 
+                $subjectLine = $lockedCampaign->template?->subject ?: $lockedCampaign->title;
+                $htmlBody = $lockedCampaign->description ?: ($lockedCampaign->template?->content ?? $lockedCampaign->title);
+
                 foreach ($subscribers as $subscriber) {
+                    $status = 'sent';
+                    $errorMessage = null;
+
+                    if ($lockedCampaign->channel === 'email') {
+                        if (empty($subscriber->unsubscribe_token)) {
+                            $subscriber->forceFill(['unsubscribe_token' => Str::random(48)])->save();
+                        }
+
+                        $unsubscribeUrl = Route::has('subscribe.unsubscribe') && $subscriber->unsubscribe_token
+                            ? route('subscribe.unsubscribe', ['token' => $subscriber->unsubscribe_token])
+                            : null;
+
+                        try {
+                            Mail::to($subscriber->email)->send(new CampaignNotificationMail(
+                                subscriber: $subscriber,
+                                subjectLine: $subjectLine,
+                                campaignTitle: $lockedCampaign->title,
+                                htmlBody: (string) $htmlBody,
+                                templeInfo: $templeInfo,
+                                unsubscribeUrl: $unsubscribeUrl,
+                            ));
+                        } catch (\Throwable $exception) {
+                            $status = 'failed';
+                            $errorMessage = Str::limit($exception->getMessage(), 500);
+                            Log::error('Failed to send campaign email', [
+                                'campaign_id' => $lockedCampaign->id,
+                                'subscriber_id' => $subscriber->id,
+                                'error' => $exception->getMessage(),
+                            ]);
+                        }
+                    }
+
                     $logRows[] = [
                         'campaign_id' => $lockedCampaign->id,
                         'subscriber_id' => $subscriber->id,
                         'recipient_email' => $subscriber->email,
                         'recipient_phone' => $subscriber->phone,
                         'channel' => $lockedCampaign->channel,
-                        'status' => 'sent',
-                        'subject' => $lockedCampaign->title,
-                        'content' => $lockedCampaign->description ?? $lockedCampaign->title,
+                        'status' => $status,
+                        'subject' => $subjectLine,
+                        'content' => (string) $htmlBody,
+                        'error_message' => $errorMessage,
                         'sent_at' => $sentAt,
-                        'delivered_at' => $sentAt,
+                        'delivered_at' => $status === 'sent' ? $sentAt : null,
                         'created_at' => $sentAt,
                         'updated_at' => $sentAt,
                     ];
-                    $subscriberIds[] = $subscriber->id;
+
+                    if ($status === 'sent') {
+                        $subscriberIds[] = $subscriber->id;
+                        $sentCount++;
+                    }
                 }
 
                 if ($logRows !== []) {
                     TempleNotificationLog::query()->insert($logRows);
-                    EmailSubscriber::query()
-                        ->whereIn('id', $subscriberIds)
-                        ->update([
-                            'last_sent_at' => $sentAt,
-                            'updated_at' => $sentAt,
-                        ]);
+                    if ($subscriberIds !== []) {
+                        EmailSubscriber::query()
+                            ->whereIn('id', $subscriberIds)
+                            ->update([
+                                'last_sent_at' => $sentAt,
+                                'updated_at' => $sentAt,
+                            ]);
+                    }
                     $logsCount += count($logRows);
                 }
             });
 
             $lockedCampaign->recipient_count = $logsCount;
-            $lockedCampaign->sent_count = $logsCount;
-            $lockedCampaign->delivered_count = $logsCount;
+            $lockedCampaign->sent_count = $sentCount;
+            $lockedCampaign->delivered_count = $sentCount;
             $lockedCampaign->sent_at = $sentAt;
             $lockedCampaign->status = $lockedCampaign->schedule_type === 'recurring' ? 'scheduled' : 'completed';
             $lockedCampaign->save();
@@ -368,14 +423,22 @@ class TempleNotificationCampaignService extends BaseService
     private function resolveRecipients(TempleNotificationCampaignModel $campaign): Builder
     {
         $recipients = EmailSubscriber::query()
-            ->where('status', 'subscribed')
+            ->whereIn('status', [
+                EmailSubscriberStatus::ACTIVE->value,
+                EmailSubscriberStatus::VERIFIED->value,
+                'subscribed',
+            ])
             ->whereNull('unsubscribed_at');
 
         return match ($campaign->target_type) {
             'none' => $recipients->whereKey([]),
             'all_subscribers' => $recipients,
             'all_buddhists' => $this->constrainBuddhistProfiles($recipients, true),
-            'all_event_subscribers' => $recipients->where('subscription_type', 'events'),
+            'all_event_subscribers' => $recipients->where(function (Builder $query): void {
+                $query->where('subscription_type', 'all')
+                    ->orWhere('subscription_type', 'events')
+                    ->orWhereJsonContains('subscribed_types', 'events');
+            }),
             'all_admins' => $recipients->whereHas('user', function (Builder $users): void {
                 $users->where('is_active', true)
                     ->whereHas('roles', function (Builder $roles): void {
@@ -407,7 +470,14 @@ class TempleNotificationCampaignService extends BaseService
         return $recipients
             ->when(
                 isset($filters['subscription_type']),
-                fn (Builder $query) => $query->where('subscription_type', $filters['subscription_type'])
+                fn (Builder $query) => $query->where(function (Builder $sub) use ($filters): void {
+                    $type = (string) $filters['subscription_type'];
+                    $sub->where('subscription_type', $type);
+                    if ($type !== 'all') {
+                        $sub->orWhere('subscription_type', 'all')
+                            ->orWhereJsonContains('subscribed_types', $type);
+                    }
+                })
             )
             ->when(
                 isset($filters['frequency']),
@@ -429,12 +499,16 @@ class TempleNotificationCampaignService extends BaseService
     private function isValidSegmentFilter(?array $filters): bool
     {
         $allowedFilters = ['subscription_type', 'frequency', 'buddhist_only'];
+        $allowedSubscriptionTypes = array_map(
+            static fn (SubscriptionType $type): string => $type->value,
+            SubscriptionType::cases()
+        );
         if (
             $filters === null
             || $filters === []
             || array_diff(array_keys($filters), $allowedFilters) !== []
             || array_filter($filters, fn (mixed $filter) => $filter !== null && $filter !== '') === []
-            || (isset($filters['subscription_type']) && ! in_array($filters['subscription_type'], ['all', 'events', 'weekly'], true))
+            || (isset($filters['subscription_type']) && ! in_array($filters['subscription_type'], $allowedSubscriptionTypes, true))
             || (isset($filters['frequency']) && ! in_array($filters['frequency'], ['daily', 'weekly', 'monthly'], true))
         ) {
             return false;

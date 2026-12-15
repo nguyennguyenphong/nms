@@ -11,6 +11,7 @@ Route::prefix('email-subscriber')->as('email-subscriber.')->group(function () {
     Route::post('', [EmailSubscriberController::class, 'store'])->name('store');
     Route::get('/{id}', [EmailSubscriberController::class, 'detail'])->whereNumber('id')->name('detail');
     Route::put('/{id}', [EmailSubscriberController::class, 'update'])->whereNumber('id')->name('update');
+    Route::post('/{id}/send-digest', [EmailSubscriberController::class, 'sendDigest'])->whereNumber('id')->name('sendDigest');
     Route::get('/{id}/delete', [EmailSubscriberController::class, 'confirmDelete'])->whereNumber('id')->name('confirmDelete');
     Route::delete('/{id}', [EmailSubscriberController::class, 'destroy'])->whereNumber('id')->name('delete');
 });

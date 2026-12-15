@@ -84,8 +84,12 @@ return [
         'recurring' => 'Monthly recurring',
     ],
     'subscriptionTypes' => [
-        'all' => 'All notifications',
-        'events' => 'Events',
+        'all' => 'All updates',
+        'notifications' => 'Announcements',
+        'events' => 'Events & Retreats',
+        'news' => 'News & Articles',
+        'dharma' => 'Dharma & Scriptures',
+        'charity' => 'Charity Activities',
         'weekly' => 'Weekly newsletter',
     ],
     'subscriptionFrequencies' => [

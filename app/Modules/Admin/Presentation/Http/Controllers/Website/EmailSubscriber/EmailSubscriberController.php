@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\EmailSubscriber;
 
 use App\Models\Buddhist;
+use App\Models\EmailSubscriber as EmailSubscriberModel;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\CreateEmailSubscriberUseCase;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\DeleteEmailSubscriberUseCase;
 use App\Modules\Admin\Application\UseCases\EmailSubscriber\GetAllEmailSubscriberUseCase;
@@ -43,6 +45,7 @@ class EmailSubscriberController extends Controller
         'subscriptionType' => 'subscription_type',
         'subscription_type' => 'subscription_type',
         'frequency' => 'frequency',
+        'locale' => 'locale',
         'status' => 'status',
         'subscribedAt' => 'subscribed_at',
         'subscribed_at' => 'subscribed_at',
@@ -136,8 +139,10 @@ class EmailSubscriberController extends Controller
             'users' => $this->queryUserOptions(),
             'buddhists' => $this->queryBuddhistOptions(),
             'subscriptionTypes' => SubscriptionType::toSelectOptions(),
+            'contentSubscriptionTypes' => SubscriptionType::toContentSelectOptions(),
             'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
             'statuses' => EmailSubscriberStatus::toSelectOptions(),
+            'locales' => $this->localeSelectOptions(),
             'urls' => [
                 'index' => route('admin.email-subscriber.index'),
                 'store' => route('admin.email-subscriber.store'),
@@ -177,11 +182,14 @@ class EmailSubscriberController extends Controller
                 'users' => $this->queryUserOptions(selectedUserId: $entity->getUserId()),
                 'buddhists' => $this->queryBuddhistOptions(selectedBuddhistId: $entity->getBuddhistId()),
                 'subscriptionTypes' => SubscriptionType::toSelectOptions(),
+                'contentSubscriptionTypes' => SubscriptionType::toContentSelectOptions(),
                 'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
                 'statuses' => EmailSubscriberStatus::toSelectOptions(),
+                'locales' => $this->localeSelectOptions(),
                 'urls' => [
                     'index' => route('admin.email-subscriber.index'),
                     'update' => route('admin.email-subscriber.update', ['id' => $id]),
+                    'sendDigest' => route('admin.email-subscriber.sendDigest', ['id' => $id]),
                     'deleteConfirmation' => route('admin.email-subscriber.confirmDelete', ['id' => $id]),
                     'searchUsers' => route('admin.email-subscriber.users.search'),
                     'searchBuddhists' => route('admin.email-subscriber.buddhists.search'),
@@ -377,6 +385,52 @@ class EmailSubscriberController extends Controller
             'sort_dir' => $sortDir,
             'per_page' => $perPage,
             'page' => $page,
+        ];
+    }
+
+    public function sendDigest(int $id, EmailDigestService $digestService): RedirectResponse
+    {
+        try {
+            $subscriber = EmailSubscriberModel::query()->whereKey($id)->first();
+            if ($subscriber === null) {
+                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            }
+
+            if ($subscriber->status === EmailSubscriberStatus::UNSUBSCRIBED->value || $subscriber->unsubscribed_at !== null) {
+                return redirect()
+                    ->route('admin.email-subscriber.detail', ['id' => $id])
+                    ->with([
+                        'type' => 'warning',
+                        'message' => trans('admin.emailSubscriber.digestUnsubscribed'),
+                    ]);
+            }
+
+            $sent = $digestService->sendDigestToSubscriber($subscriber);
+
+            return redirect()
+                ->route('admin.email-subscriber.detail', ['id' => $id])
+                ->with([
+                    'type' => $sent ? 'success' : 'error',
+                    'message' => $sent
+                        ? trans('admin.emailSubscriber.digestSent')
+                        : trans('admin.emailSubscriber.digestFailed'),
+                ]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to send subscriber digest', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
+        }
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    private function localeSelectOptions(): array
+    {
+        return [
+            ['value' => 'vi', 'label' => 'Tiếng Việt'],
+            ['value' => 'en', 'label' => 'English'],
+            ['value' => 'zh', 'label' => '中文'],
         ];
     }
 
