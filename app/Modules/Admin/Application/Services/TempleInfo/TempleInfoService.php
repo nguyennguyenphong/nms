@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 class TempleInfoService extends BaseService
 {
     public const CACHE_KEY = 'admin_temple_info_settings';
+
     public function __construct(
         protected TempleInfoRepositoryInterface $repository,
         private readonly TempleInfoMediaHelper $mediaHelper,
