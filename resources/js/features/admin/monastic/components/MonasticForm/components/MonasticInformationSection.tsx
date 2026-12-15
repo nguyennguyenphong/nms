@@ -1,4 +1,5 @@
 import { Grid } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
 
 import type {
     MonasticFormChange,
@@ -9,13 +10,14 @@ import { useTranslation } from '@/shared/i18n';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
-import SelectField from '@/shared/ui/forms/SelectField';
 
 interface MonasticInformationSectionProps {
     value: MonasticFormData;
     errors: Partial<Record<keyof MonasticFormData, string>>;
     users: SelectOption[];
     genders: SelectOption[];
+    monasticId?: number;
+    searchUsersUrl?: string;
     onChange: MonasticFormChange;
 }
 
@@ -24,9 +26,85 @@ export default function MonasticInformationSection({
     errors,
     users,
     genders,
+    monasticId,
+    searchUsersUrl,
     onChange,
 }: MonasticInformationSectionProps) {
     const { t } = useTranslation();
+    const [remoteUsers, setRemoteUsers] = useState<SelectOption[] | null>(null);
+    const [userSearch, setUserSearch] = useState('');
+    const [loadingUsers, setLoadingUsers] = useState(false);
+    const abortRef = useRef<AbortController | null>(null);
+    const hasSearchedRef = useRef(false);
+
+    const userOptions = remoteUsers ?? users;
+
+    useEffect(() => {
+        if (!searchUsersUrl) {
+            return;
+        }
+
+        const trimmed = userSearch.trim();
+        if (trimmed === '' && !hasSearchedRef.current) {
+            return;
+        }
+
+        hasSearchedRef.current = true;
+
+        const timer = window.setTimeout(async () => {
+            abortRef.current?.abort();
+            const controller = new AbortController();
+            abortRef.current = controller;
+            setLoadingUsers(true);
+
+            try {
+                const url = new URL(searchUsersUrl, window.location.origin);
+                if (trimmed !== '') {
+                    url.searchParams.set('search', trimmed);
+                }
+                if (monasticId) {
+                    url.searchParams.set('excludeMonasticId', String(monasticId));
+                }
+
+                const response = await fetch(url.toString(), {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const payload = (await response.json()) as { data?: SelectOption[] };
+                const fetched = payload.data ?? [];
+
+                setRemoteUsers((prev) => {
+                    const source = prev ?? users;
+                    const selected = value.user_id
+                        ? source.find((option) => option.value === value.user_id)
+                        : undefined;
+
+                    if (selected && !fetched.some((option) => option.value === selected.value)) {
+                        return [selected, ...fetched];
+                    }
+
+                    return fetched;
+                });
+            } catch (error) {
+                if ((error as { name?: string }).name !== 'AbortError') {
+                    console.error('Failed to search users:', error);
+                }
+            } finally {
+                if (abortRef.current === controller) {
+                    setLoadingUsers(false);
+                }
+            }
+        }, 300);
+
+        return () => {
+            window.clearTimeout(timer);
+        };
+    }, [userSearch, searchUsersUrl, monasticId, value.user_id, users]);
 
     return (
         <SectionCard
@@ -70,7 +148,7 @@ export default function MonasticInformationSection({
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, md: 6 }}>
-                    <SelectField
+                    <AppCombobox
                         required
                         label={t('monastic.gender')}
                         placeholder={t('monastic.genderPlaceholder')}
@@ -86,11 +164,15 @@ export default function MonasticInformationSection({
                         required
                         label={t('monastic.userAccount')}
                         placeholder={t('monastic.userAccountPlaceholder')}
-                        data={users}
+                        data={userOptions}
                         value={value.user_id || null}
                         error={errors.user_id}
                         onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
                         searchable
+                        searchValue={userSearch}
+                        onSearchChange={setUserSearch}
+                        filterOptions={!searchUsersUrl}
+                        loading={loadingUsers}
                     />
                 </Grid.Col>
 

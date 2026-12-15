@@ -38,6 +38,7 @@ export default function MonasticCreate({
                     genders={genders}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
+                    searchUsersUrl={urls.searchUsers}
                 />
             </Stack>
         </AdminLayout>

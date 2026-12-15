@@ -46,6 +46,7 @@ export interface MonasticItem {
 export interface SelectOption {
     value: string;
     label: string;
+    disabled?: boolean;
 }
 
 export interface MonasticFilters {
@@ -63,6 +64,7 @@ export interface MonasticUrls {
     update?: string;
     deleteConfirmation?: string;
     delete?: string;
+    searchUsers?: string;
 }
 
 export interface MonasticIndexPageProps {

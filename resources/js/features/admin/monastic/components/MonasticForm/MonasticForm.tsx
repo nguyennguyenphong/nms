@@ -18,6 +18,7 @@ export default function MonasticForm({
     indexUrl,
     actionUrl,
     deleteUrl,
+    searchUsersUrl,
 }: MonasticFormProps) {
     const { t } = useTranslation();
     const { form, submit } = useMonasticForm({ item, actionUrl });
@@ -30,6 +31,8 @@ export default function MonasticForm({
                     errors={form.errors}
                     users={users}
                     genders={genders}
+                    monasticId={item?.id}
+                    searchUsersUrl={searchUsersUrl}
                     onChange={form.setData}
                 />
 

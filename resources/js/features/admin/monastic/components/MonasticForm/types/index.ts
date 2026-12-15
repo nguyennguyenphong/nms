@@ -36,4 +36,5 @@ export interface MonasticFormProps {
     indexUrl: string;
     actionUrl: string;
     deleteUrl?: string;
+    searchUsersUrl?: string;
 }

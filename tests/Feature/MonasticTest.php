@@ -94,6 +94,34 @@ test('store requires linked user account and rejects missing user_id', function 
     expect(Monastic::query()->count())->toBe(0);
 });
 
+test('user search endpoint returns bounded results and marks already linked users disabled', function () {
+    $availableUser = User::factory()->create([
+        'username' => 'searchable_monk_01',
+        'email' => 'searchable01@example.test',
+    ]);
+    $alreadyLinkedUser = User::factory()->create([
+        'username' => 'searchable_monk_02',
+        'email' => 'searchable02@example.test',
+    ]);
+    $monastic = ($this->createMonastic)(['user_id' => $alreadyLinkedUser->id]);
+
+    $this->getJson(route('admin.monastic.users.search', ['search' => 'searchable_monk']))
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.value', (string) $availableUser->id)
+        ->assertJsonMissingPath('data.0.disabled')
+        ->assertJsonPath('data.1.value', (string) $alreadyLinkedUser->id)
+        ->assertJsonPath('data.1.disabled', true);
+
+    $this->getJson(route('admin.monastic.users.search', [
+        'search' => 'searchable_monk',
+        'excludeMonasticId' => $monastic->id,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('data.1.value', (string) $alreadyLinkedUser->id)
+        ->assertJsonMissingPath('data.1.disabled');
+});
+
 test('linked user can only be assigned to one monastic profile', function () {
     $user = User::factory()->create();
     ($this->createMonastic)(['user_id' => $user->id]);

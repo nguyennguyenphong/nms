@@ -1,12 +1,12 @@
 import { ActionIcon, Box, Grid, Group, Image, Stack, Text } from "@mantine/core";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-import { n as SelectField, o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
+import { o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import "./DateField-TlxVeqrN.js";
 import { IconX } from "@tabler/icons-react";
-import { useEffect, useMemo, useRef } from "react";
 import { n as APP_DROPZONE_PRESETS, t as AppDropzone } from "./AppDropzone-ZZHys1qb.js";
 import { t as TinyMCEEditor } from "./TinyMCEEditor-BovN9gvV.js";
 import { t as DateField } from "./DateField-B8tJzMPV.js";
@@ -16,8 +16,56 @@ import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { useForm } from "@inertiajs/react";
 import { t as AppActions } from "./AppActions-BU-QoLgp.js";
 // resources/js/features/admin/monastic/components/MonasticForm/components/MonasticInformationSection.tsx
-function MonasticInformationSection({ value, errors, users, genders, onChange }) {
+function MonasticInformationSection({ value, errors, users, genders, monasticId, searchUsersUrl, onChange }) {
 	const { t } = useTranslation();
+	const [remoteUsers, setRemoteUsers] = useState(null);
+	const [userSearch, setUserSearch] = useState("");
+	const [loadingUsers, setLoadingUsers] = useState(false);
+	const abortRef = useRef(null);
+	const hasSearchedRef = useRef(false);
+	const userOptions = remoteUsers ?? users;
+	useEffect(() => {
+		if (!searchUsersUrl) return;
+		const trimmed = userSearch.trim();
+		if (trimmed === "" && !hasSearchedRef.current) return;
+		hasSearchedRef.current = true;
+		const timer = window.setTimeout(async () => {
+			abortRef.current?.abort();
+			const controller = new AbortController();
+			abortRef.current = controller;
+			setLoadingUsers(true);
+			try {
+				const url = new URL(searchUsersUrl, window.location.origin);
+				if (trimmed !== "") url.searchParams.set("search", trimmed);
+				if (monasticId) url.searchParams.set("excludeMonasticId", String(monasticId));
+				const response = await fetch(url.toString(), {
+					headers: { Accept: "application/json" },
+					signal: controller.signal
+				});
+				if (!response.ok) return;
+				const fetched = (await response.json()).data ?? [];
+				setRemoteUsers((prev) => {
+					const source = prev ?? users;
+					const selected = value.user_id ? source.find((option) => option.value === value.user_id) : void 0;
+					if (selected && !fetched.some((option) => option.value === selected.value)) return [selected, ...fetched];
+					return fetched;
+				});
+			} catch (error) {
+				if (error.name !== "AbortError") console.error("Failed to search users:", error);
+			} finally {
+				if (abortRef.current === controller) setLoadingUsers(false);
+			}
+		}, 300);
+		return () => {
+			window.clearTimeout(timer);
+		};
+	}, [
+		userSearch,
+		searchUsersUrl,
+		monasticId,
+		value.user_id,
+		users
+	]);
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.monasticInformation"),
 		description: t("cards.monasticInformationDescription"),
@@ -71,7 +119,7 @@ function MonasticInformationSection({ value, errors, users, genders, onChange })
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(SelectField, {
+				children: /* @__PURE__ */ jsx(AppCombobox, {
 					required: true,
 					label: t("monastic.gender"),
 					placeholder: t("monastic.genderPlaceholder"),
@@ -87,11 +135,15 @@ function MonasticInformationSection({ value, errors, users, genders, onChange })
 					required: true,
 					label: t("monastic.userAccount"),
 					placeholder: t("monastic.userAccountPlaceholder"),
-					data: users,
+					data: userOptions,
 					value: value.user_id || null,
 					error: errors.user_id,
 					onChange: (nextValue) => onChange("user_id", nextValue ?? ""),
-					searchable: true
+					searchable: true,
+					searchValue: userSearch,
+					onSearchChange: setUserSearch,
+					filterOptions: !searchUsersUrl,
+					loading: loadingUsers
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
@@ -474,7 +526,7 @@ function useMonasticForm({ item, actionUrl }) {
 	};
 }
 // resources/js/features/admin/monastic/components/MonasticForm/MonasticForm.tsx
-function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl }) {
+function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl, searchUsersUrl }) {
 	const { t } = useTranslation();
 	const { form, submit } = useMonasticForm({
 		item,
@@ -490,6 +542,8 @@ function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl }) 
 					errors: form.errors,
 					users,
 					genders,
+					monasticId: item?.id,
+					searchUsersUrl,
 					onChange: form.setData
 				}),
 				/* @__PURE__ */ jsx(MonasticLineageSection, {
@@ -529,4 +583,4 @@ function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl }) 
 }
 export { MonasticForm as t };
 
-//# sourceMappingURL=MonasticForm-CaFC1ct-.js.map
+//# sourceMappingURL=MonasticForm-kwvd3veH.js.map

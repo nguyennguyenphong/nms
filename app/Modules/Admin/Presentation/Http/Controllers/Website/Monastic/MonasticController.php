@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Monastic;
 
+use App\Models\Monastic as MonasticModel;
+use App\Models\User;
 use App\Modules\Admin\Application\Services\Monastic\MonasticDataTableService;
 use App\Modules\Admin\Application\Services\Monastic\MonasticMediaHelper;
 use App\Modules\Admin\Application\Services\Monastic\MonasticService;
-use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\Monastic\CreateMonasticUseCase;
 use App\Modules\Admin\Application\UseCases\Monastic\DeleteMonasticUseCase;
 use App\Modules\Admin\Application\UseCases\Monastic\GetAllMonasticUseCase;
@@ -30,6 +31,8 @@ use Inertia\Response;
 class MonasticController extends Controller
 {
     private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
+    private const USER_SEARCH_LIMIT = 20;
 
     private const SORT_COLUMN_MAP = [
         'dharmaName' => 'dharma_name',
@@ -60,7 +63,6 @@ class MonasticController extends Controller
         private readonly UpdateMonasticUseCase $updateMonasticUseCase,
         private readonly DeleteMonasticUseCase $deleteMonasticUseCase,
         private readonly MonasticService $service,
-        private readonly UserService $userService,
         private readonly MonasticDataTableService $dataTableService,
         private readonly MonasticMediaHelper $mediaHelper,
     ) {}
@@ -105,12 +107,28 @@ class MonasticController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/monastic/create', [
-            'users' => $this->getUserOptions(),
+            'users' => $this->queryUserOptions(),
             'genders' => $this->getGenderOptions(),
             'urls' => [
                 'index' => route('admin.monastic.index'),
                 'store' => route('admin.monastic.store'),
+                'searchUsers' => route('admin.monastic.users.search'),
             ],
+        ]);
+    }
+
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $rawSearch = $request->query('search', '');
+        $search = is_string($rawSearch) ? mb_substr(trim($rawSearch), 0, 100) : '';
+        $excludeMonasticId = $request->query('excludeMonasticId');
+        $excludeId = is_numeric($excludeMonasticId) ? (int) $excludeMonasticId : null;
+
+        return response()->json([
+            'data' => $this->queryUserOptions(
+                search: $search !== '' ? $search : null,
+                excludeMonasticId: $excludeId,
+            ),
         ]);
     }
 
@@ -143,12 +161,16 @@ class MonasticController extends Controller
 
             return Inertia::render('admin/monastic/show', [
                 'item' => MonasticViewModel::fromEntity($entity)->toArray(),
-                'users' => $this->getUserOptions(),
+                'users' => $this->queryUserOptions(
+                    selectedUserId: $entity->getUserId(),
+                    excludeMonasticId: $entity->getId(),
+                ),
                 'genders' => $this->getGenderOptions(),
                 'urls' => [
                     'index' => route('admin.monastic.index'),
                     'update' => route('admin.monastic.update', $id),
                     'deleteConfirmation' => route('admin.monastic.confirmDelete', $id),
+                    'searchUsers' => route('admin.monastic.users.search'),
                 ],
             ]);
         } catch (NotFoundException) {
@@ -237,17 +259,72 @@ class MonasticController extends Controller
     }
 
     /**
-     * @return list<array{value: string, label: string}>
+     * Query a bounded page of user options for the linked-account combobox so large user tables stay fast.
+     *
+     * @return list<array{value: string, label: string, disabled?: bool}>
      */
-    private function getUserOptions(): array
-    {
-        return array_values(array_map(
-            static fn ($user): array => [
-                'value' => (string) $user->getId(),
-                'label' => trim(($user->getUsername() ?? '').($user->getEmail() ? ' ('.$user->getEmail().')' : '')),
-            ],
-            $this->userService->getAll()
-        ));
+    private function queryUserOptions(
+        ?string $search = null,
+        ?int $selectedUserId = null,
+        ?int $excludeMonasticId = null,
+    ): array {
+        $query = User::query()
+            ->select(['id', 'username', 'email'])
+            ->orderBy('username');
+
+        if ($search !== null && $search !== '') {
+            $escaped = str_replace(['\\', '%'], ['\\\\', '\\%'], $search);
+            $pattern = '%'.$escaped.'%';
+
+            $query->where(function ($subQuery) use ($pattern): void {
+                $subQuery->where('username', 'like', $pattern)
+                    ->orWhere('email', 'like', $pattern);
+            });
+        }
+
+        $users = $query->limit(self::USER_SEARCH_LIMIT)->get();
+
+        if ($selectedUserId !== null && ! $users->contains('id', $selectedUserId)) {
+            $selectedUser = User::query()
+                ->select(['id', 'username', 'email'])
+                ->where('id', $selectedUserId)
+                ->first();
+
+            if ($selectedUser !== null) {
+                $users->prepend($selectedUser);
+            }
+        }
+
+        $userIds = $users->pluck('id')->all();
+        $linkedUserIds = $userIds === []
+            ? []
+            : MonasticModel::query()
+                ->whereIn('user_id', $userIds)
+                ->when(
+                    $excludeMonasticId !== null,
+                    static fn ($q) => $q->where('id', '!=', $excludeMonasticId),
+                )
+                ->pluck('user_id')
+                ->all();
+
+        $linkedLookup = array_flip(array_map('intval', $linkedUserIds));
+
+        return $users
+            ->map(static function (User $user) use ($linkedLookup): array {
+                $id = (int) $user->id;
+                $option = [
+                    'value' => (string) $id,
+                    'label' => trim(($user->username ?? '').($user->email ? ' ('.$user->email.')' : '')),
+                ];
+
+                if (isset($linkedLookup[$id])) {
+                    $option['disabled'] = true;
+                }
+
+                return $option;
+            })
+            ->values()
+            ->all();
     }
 
     /**

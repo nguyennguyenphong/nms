@@ -45,6 +45,7 @@ export default function MonasticShow({
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
+                    searchUsersUrl={urls.searchUsers}
                 />
             </Stack>
         </AdminLayout>
