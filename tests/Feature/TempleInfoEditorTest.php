@@ -58,8 +58,8 @@ test('store generates internal slug and allows empty direction fields', function
         ->and($templeInfo->future_direction_title)->toBe('')
         ->and($templeInfo->orientation_slogan)->toBe('')
         ->and($templeInfo->orientation_content)->toBe('')
-        ->and($templeInfo->logo)->toStartWith('storage/temple-info/')
-        ->and(basename($templeInfo->logo))->toMatch('/^[A-Za-z0-9]{40}\.jpg$/')
+        ->and($templeInfo->logo)->toStartWith('storage/'.now()->format('Y/m/d').'/temple-logo-')
+        ->and(basename($templeInfo->logo))->toMatch('/^temple-logo-[A-Za-z0-9]{40}\.jpg$/')
         ->and(Storage::disk('public')->exists($logoDiskPath))->toBeTrue();
 });
 
@@ -147,7 +147,7 @@ test('update replaces, preserves identical, and removes logo using TempleEvent-s
     $templeInfo->refresh();
     $replacementPath = str_replace('storage/', '', $templeInfo->logo);
 
-    expect($templeInfo->logo)->toStartWith('storage/temple-info/')
+    expect($templeInfo->logo)->toStartWith('storage/'.now()->format('Y/m/d').'/new-logo-')
         ->and($disk->exists($replacementPath))->toBeTrue()
         ->and($disk->exists($oldLogoPath))->toBeFalse();
 

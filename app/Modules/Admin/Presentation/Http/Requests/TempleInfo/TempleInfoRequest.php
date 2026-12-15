@@ -24,6 +24,12 @@ class TempleInfoRequest extends BaseFormRequest
      */
     protected function prepareForValidation(): void
     {
+        if ($this->exists('remove_logo')) {
+            $this->merge([
+                'remove_logo' => $this->normalizeBooleanInput($this->input('remove_logo')),
+            ]);
+        }
+
         if ($this->exists('logo_removed')) {
             $this->merge([
                 'logo_removed' => $this->normalizeBooleanInput($this->input('logo_removed')),
@@ -204,7 +210,8 @@ class TempleInfoRequest extends BaseFormRequest
             'phone' => 'required|string|regex:/^[0-9]{10,15}$/',
             'email' => 'required|email|max:100',
             'contact_person' => 'required|string|min:3|max:255',
-            'logo' => $this->hasFile('logo') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:2048' : 'nullable',
+            'logo' => $this->hasFile('logo') ? 'file|image|mimes:jpeg,jpg,png,webp,gif|max:2048' : 'nullable|string',
+            'remove_logo' => 'nullable|boolean',
             'logo_removed' => 'nullable|boolean',
             'slogan' => 'required|string|min:3|max:200',
 

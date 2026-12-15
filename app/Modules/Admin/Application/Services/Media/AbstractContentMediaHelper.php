@@ -127,7 +127,7 @@ abstract class AbstractContentMediaHelper
     /**
      * @param  array<string, mixed>  $data
      */
-    private function resolveUploadedField(
+    protected function resolveUploadedField(
         FormRequest $request,
         array $data,
         string $field,
@@ -150,7 +150,7 @@ abstract class AbstractContentMediaHelper
         return $resolvedPath;
     }
 
-    private function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
+    protected function isSameFile(UploadedFile $uploaded, ?string $existingPath): bool
     {
         if (empty($existingPath)) {
             return false;

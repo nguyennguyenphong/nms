@@ -20,7 +20,7 @@ class TempleInfoDTO extends BaseDTO
         public readonly string $closeHours,
         public readonly string $phone,
         public readonly string $email,
-        public readonly string $logo,
+        public readonly ?string $logo,
         public readonly string $slogan,
         public readonly ?string $facebookUrl,
         public readonly ?string $youtubeUrl,
@@ -41,6 +41,7 @@ class TempleInfoDTO extends BaseDTO
         public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
+        public readonly bool $removeLogo = false,
         private readonly string $operation = 'create',
     ) {}
 
@@ -62,7 +63,7 @@ class TempleInfoDTO extends BaseDTO
             closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
             phone: isset($data['phone']) ? (string) $data['phone'] : null,
             email: isset($data['email']) ? (string) $data['email'] : null,
-            logo: (string) ($data['logo'] ?? ''),
+            logo: isset($data['logo']) && is_string($data['logo']) && $data['logo'] !== '' ? $data['logo'] : null,
             slogan: (string) ($data['slogan'] ?? ''),
             facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
             youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
@@ -104,7 +105,7 @@ class TempleInfoDTO extends BaseDTO
             closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
             phone: isset($data['phone']) ? (string) $data['phone'] : null,
             email: isset($data['email']) ? (string) $data['email'] : null,
-            logo: (string) ($data['logo'] ?? ''),
+            logo: isset($data['logo']) && is_string($data['logo']) && $data['logo'] !== '' ? $data['logo'] : null,
             slogan: (string) ($data['slogan'] ?? ''),
             facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
             youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
@@ -122,6 +123,7 @@ class TempleInfoDTO extends BaseDTO
             orientationContent: (string) ($data['orientation_content'] ?? ''),
             orientationSlogan: (string) ($data['orientation_slogan'] ?? ''),
             version: (int) ($data['version'] ?? 1),
+            removeLogo: (bool) ($data['remove_logo'] ?? $data['logo_removed'] ?? false),
             updatedBy: $userId,
             operation: 'update',
         );

@@ -57,7 +57,7 @@ export default function TempleInformationSection({
                     </Grid.Col>
 
                     <Grid.Col span={12}>
-                        <TextField
+                        <TextareaField
                             required
                             label={t('templeInfo.address')}
                             placeholder={t('templeInfo.addressPlaceholder')}

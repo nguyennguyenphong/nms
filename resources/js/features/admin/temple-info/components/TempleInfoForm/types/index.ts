@@ -17,7 +17,7 @@ export interface TempleInfoFormData {
     tiktok_url: string;
     zalo_url: string;
     logo: File | string | null;
-    logo_removed: boolean;
+    remove_logo: boolean;
     map_embedded: string;
     map_latitude: number | '';
     map_longitude: number | '';

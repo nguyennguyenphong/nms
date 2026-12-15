@@ -56,7 +56,7 @@ export default function TempleMediaMapSection({
 
     const handleClearLogo = () => {
         if (typeof value.logo === 'string') {
-            onChange('logo_removed', true);
+            onChange('remove_logo', true);
         }
         onChange('logo', null);
     };
@@ -67,7 +67,7 @@ export default function TempleMediaMapSection({
             description={t('cards.templeMediaMapDescription')}
         >
             <Grid>
-                <Grid.Col span={{ base: 12, md: 5 }}>
+                <Grid.Col span={12}>
                     <Stack gap="sm">
                         <AppDropzone
                             value={value.logo instanceof File ? [value.logo] : []}
@@ -75,7 +75,7 @@ export default function TempleMediaMapSection({
                                 const nextFile = files[0] ?? null;
                                 onChange('logo', nextFile);
                                 if (nextFile) {
-                                    onChange('logo_removed', false);
+                                    onChange('remove_logo', false);
                                 }
                             }}
                             accept={APP_DROPZONE_PRESETS.image.accept}
@@ -83,6 +83,7 @@ export default function TempleMediaMapSection({
                             maxFiles={1}
                             maxTotalSize={2 * 1024 * 1024}
                             multiple={false}
+                            withAsterisk
                             label={t('templeInfo.logo')}
                             description={t('templeInfo.logoDescription')}
                             error={errors.logo}
@@ -121,7 +122,7 @@ export default function TempleMediaMapSection({
                     </Stack>
                 </Grid.Col>
 
-                <Grid.Col span={{ base: 12, md: 7 }}>
+                <Grid.Col span={12}>
                     <Grid>
                         <Grid.Col span={12}>
                             <TextareaField

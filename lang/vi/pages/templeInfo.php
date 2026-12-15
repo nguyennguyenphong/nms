@@ -7,7 +7,7 @@ return [
     'addressPlaceholder' => 'Nhập địa chỉ đầy đủ của tự viện',
     'foundingYear' => 'Năm thành lập',
     'foundingYearPlaceholder' => 'Ví dụ: 1900',
-    'slogan' => 'Khẩu hiệu (Slogan)',
+    'slogan' => 'Khẩu hiệu',
     'sloganPlaceholder' => 'Nhập khẩu hiệu của tự viện',
     'openHours' => 'Giờ mở cửa',
     'closeHours' => 'Giờ đóng cửa',

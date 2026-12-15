@@ -11,15 +11,12 @@ use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class TempleInfoService extends BaseService
 {
-    private const STORAGE_PREFIX = 'storage/';
-
     public function __construct(
-        protected TempleInfoRepositoryInterface $repository
+        protected TempleInfoRepositoryInterface $repository,
+        private readonly TempleInfoMediaHelper $mediaHelper,
     ) {}
 
     /**
@@ -75,7 +72,17 @@ class TempleInfoService extends BaseService
                 updatedBy: $dto->updatedBy
             );
 
-            return $this->repository->create($entity);
+            $created = $this->repository->create($entity);
+
+            $this->mediaHelper->dispatchLogoSync(
+                modelId: $created->getId(),
+                logo: $created->getLogo(),
+                history: $created->getHistory(),
+                actorId: $dto->createdBy,
+                name: $created->getName(),
+            );
+
+            return $created;
         });
     }
 
@@ -98,7 +105,11 @@ class TempleInfoService extends BaseService
             }
 
             $oldLogoPath = $existingEntity->getLogo();
-            $logoPath = $this->normalizeLogoPath($dto->logo);
+            $logoPath = $this->mediaHelper->resolveMediaField(
+                $existingEntity->getLogo(),
+                $dto->logo,
+                $dto->removeLogo,
+            );
 
             $entity = TempleInfoEntity::update(
                 id: $existingEntity->getId(),
@@ -134,7 +145,14 @@ class TempleInfoService extends BaseService
             );
 
             $updated = $this->repository->update($entity);
-            $this->scheduleOldLogoDeletion($oldLogoPath, $logoPath);
+
+            $this->mediaHelper->dispatchLogoSync(
+                modelId: $updated->getId(),
+                logo: $logoPath,
+                history: $dto->history,
+                actorId: $dto->updatedBy,
+                name: $dto->name,
+            );
 
             return new UpdateResult($updated, true);
         });
@@ -153,28 +171,13 @@ class TempleInfoService extends BaseService
         return ($logo !== null && $logo !== '') ? $logo : null;
     }
 
-    private function scheduleOldLogoDeletion(?string $oldLogoPath, ?string $newLogoPath): void
-    {
-        if (! $oldLogoPath || $oldLogoPath === $newLogoPath) {
-            return;
-        }
-
-        $oldStoragePath = ltrim(str_replace(self::STORAGE_PREFIX, '', $oldLogoPath), '/');
-
-        DB::afterCommit(static function () use ($oldStoragePath): void {
-            $disk = Storage::disk('public');
-            if ($disk->exists($oldStoragePath)) {
-                $disk->delete($oldStoragePath);
-            }
-        });
-    }
-
     private function hasChanges(TempleInfoEntity $entity, TempleInfoDTO $dto): bool
     {
         $logoPath = $this->normalizeLogoPath($dto->logo);
         $existingLogoPath = $this->normalizeLogoPath($entity->getLogo());
 
-        return $existingLogoPath !== $logoPath
+        return $dto->removeLogo
+            || $existingLogoPath !== $logoPath
             || $this->hasBasicInfoChanged($entity, $dto)
             || $this->hasContactAndSocialChanged($entity, $dto)
             || $this->hasOrientationAndBankChanged($entity, $dto);

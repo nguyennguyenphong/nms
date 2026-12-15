@@ -2,12 +2,6 @@ import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
 
 import {
-    Input,
-    Popover,
-    TextInput,
-} from '@mantine/core';
-
-import {
     DatePickerInput,
     DateTimePicker,
     QuarterPickerInput,
@@ -52,9 +46,6 @@ function DateField(props: DateFieldProps) {
     const [internalValue, setInternalValue] =
         useState<DateFieldValue>(defaultValue ?? null);
 
-    const [timePickerOpened, setTimePickerOpened] =
-        useState(false);
-
     if (value === undefined && defaultValue !== prevDefaultValue) {
         setPrevDefaultValue(defaultValue);
         setInternalValue(defaultValue ?? null);
@@ -95,58 +86,25 @@ function DateField(props: DateFieldProps) {
             const { timePickerProps } = props;
 
             return (
-                <Input.Wrapper
+                <TimePicker
+                    {...timePickerProps}
                     label={label}
                     description={description}
                     error={error}
                     required={required}
                     withAsterisk={withAsterisk}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    clearable={clearable}
                     className={className}
                     style={style}
-                >
-                    <Popover
-                        opened={timePickerOpened}
-                        onChange={setTimePickerOpened}
-                        position="bottom-start"
-                        shadow="md"
-                        withinPortal
-                        disabled={disabled || readOnly}
-                    >
-                        <Popover.Target>
-                            <TextInput
-                                name={name}
-                                value={currentValue ?? ''}
-                                placeholder={placeholder ?? localeConfig.timePlaceholder}
-                                disabled={disabled}
-                                readOnly
-                                rightSection={
-                                    <Input.ClearButton
-                                        onClick={() => handleChange(null)}
-                                        style={{
-                                            display: clearable && currentValue
-                                                ? undefined
-                                                : 'none',
-                                        }}
-                                    />
-                                }
-                                onClick={() => setTimePickerOpened(true)}
-                            />
-                        </Popover.Target>
-
-                        <Popover.Dropdown>
-                            <TimePicker
-                                {...timePickerProps}
-                                value={currentValue ?? ''}
-                                onChange={(nextValue) => {
-                                    handleChange(nextValue);
-                                }}
-                                withSeconds={
-                                    timePickerProps?.withSeconds
-                                }
-                            />
-                        </Popover.Dropdown>
-                    </Popover>
-                </Input.Wrapper>
+                    name={name}
+                    value={currentValue ?? ''}
+                    defaultValue={undefined}
+                    onChange={(nextValue) => {
+                        handleChange(nextValue || null);
+                    }}
+                />
             );
         }
 
