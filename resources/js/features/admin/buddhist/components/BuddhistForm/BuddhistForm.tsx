@@ -1,6 +1,8 @@
 import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
+import { useState } from 'react';
 
+import BuddhistExportRefugeCardModal from '@/features/admin/buddhist/components/BuddhistExportRefugeCardModal/BuddhistExportRefugeCardModal';
 import {
     BuddhistContactSkillsSection,
     BuddhistInformationSection,
@@ -13,6 +15,8 @@ import AppActions from '@/shared/ui/actions/AppActions';
 
 export default function BuddhistForm({
     item,
+    templeInfo,
+    pdfAssets,
     users,
     genders,
     actionUrl,
@@ -22,7 +26,13 @@ export default function BuddhistForm({
     searchUsersUrl,
 }: BuddhistFormProps) {
     const { t } = useTranslation();
+    const [exportModalOpen, setExportModalOpen] = useState(false);
     const { form, submit } = useBuddhistForm({ item, actionUrl });
+
+    const canExportRefugeCard =
+        Boolean(item && exportRefugeCardUrl) &&
+        form.data.has_taken_refuge &&
+        Boolean(form.data.refuge_date);
 
     return (
         <form onSubmit={submit}>
@@ -40,7 +50,6 @@ export default function BuddhistForm({
                 <BuddhistRefugeSection
                     value={form.data}
                     errors={form.errors}
-                    exportRefugeCardUrl={exportRefugeCardUrl}
                     onChange={form.setData}
                 />
 
@@ -63,6 +72,15 @@ export default function BuddhistForm({
                               }
                             : false
                     }
+                    exportPdf={
+                        canExportRefugeCard
+                            ? {
+                                  show: true,
+                                  onClick: () => setExportModalOpen(true),
+                                  label: t('buddhist.exportRefugeCard'),
+                              }
+                            : false
+                    }
                     save={{
                         loading: form.processing,
                         label: t('actions.save'),
@@ -70,6 +88,17 @@ export default function BuddhistForm({
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>
+
+            {item && exportRefugeCardUrl && (
+                <BuddhistExportRefugeCardModal
+                    opened={exportModalOpen}
+                    onClose={() => setExportModalOpen(false)}
+                    templeInfo={templeInfo}
+                    pdfAssets={pdfAssets}
+                    formData={form.data}
+                    exportRefugeCardUrl={exportRefugeCardUrl}
+                />
+            )}
         </form>
     );
 }

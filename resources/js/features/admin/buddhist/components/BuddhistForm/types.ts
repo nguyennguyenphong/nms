@@ -1,4 +1,9 @@
-import type { BuddhistItem, SelectOption } from '@/features/admin/buddhist/types';
+import type {
+    BuddhistItem,
+    BuddhistPdfAssets,
+    BuddhistTempleInfo,
+    SelectOption,
+} from '@/features/admin/buddhist/types';
 
 export interface BuddhistFormData {
     user_id: string;
@@ -27,6 +32,8 @@ export type BuddhistFormChange = <K extends keyof BuddhistFormData>(
 
 export interface BuddhistFormProps {
     item?: BuddhistItem | null;
+    templeInfo?: BuddhistTempleInfo | null;
+    pdfAssets?: BuddhistPdfAssets;
     users: SelectOption[];
     genders: SelectOption[];
     actionUrl: string;

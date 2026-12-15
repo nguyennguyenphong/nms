@@ -83,7 +83,24 @@ class BuddhistRequest extends BaseFormRequest
             'education_level' => ['nullable', 'string', 'max:100'],
             'volunteer_skills' => ['nullable', 'array'],
             'volunteer_skills.*' => ['string', 'max:100'],
-            'url_qualification' => ['nullable', 'url', 'max:255'],
+            'url_qualification' => [
+                'nullable',
+                'string',
+                'max:255',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value) || $value === '') {
+                        return;
+                    }
+
+                    $isStoragePath = str_starts_with(ltrim($value, '/'), 'storage/');
+                    $isHttpUrl = filter_var($value, FILTER_VALIDATE_URL) !== false
+                        && preg_match('/^https?:\/\//i', $value) === 1;
+
+                    if (! $isStoragePath && ! $isHttpUrl) {
+                        $fail(trans('admin.validation.url'));
+                    }
+                },
+            ],
             'member_status' => ['required', 'boolean'],
         ];
     }

@@ -44,7 +44,7 @@ return [
     'updatedBy' => '更新人',
     'actions' => '操作',
     'exportPdf' => '导出 PDF',
-    'exportPdfPreviewTitle' => '功德收据预览 (PDF)',
+    'exportPdfPreviewTitle' => '功德收据预览',
     'exportPdfPreviewDescription' => '请在确认导出 PDF 文件前仔细核对捐赠信息。',
     'confirmExportPdf' => '确认导出 PDF',
     'receiptNumber' => '收据编号',

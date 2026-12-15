@@ -44,7 +44,7 @@ return [
     'updatedBy' => 'Người cập nhật',
     'actions' => 'Thao tác',
     'exportPdf' => 'Xuất PDF',
-    'exportPdfPreviewTitle' => 'Xem trước phiếu công đức (PDF)',
+    'exportPdfPreviewTitle' => 'Xem trước phiếu công đức',
     'exportPdfPreviewDescription' => 'Vui lòng kiểm tra kỹ thông tin giao dịch trước khi xác nhận xuất tệp PDF.',
     'confirmExportPdf' => 'Xác nhận xuất PDF',
     'receiptNumber' => 'Mã phiếu',

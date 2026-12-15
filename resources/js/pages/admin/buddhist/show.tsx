@@ -3,6 +3,8 @@ import { Stack } from '@mantine/core';
 import BuddhistForm from '@/features/admin/buddhist/components/BuddhistForm/BuddhistForm';
 import type {
     BuddhistItem,
+    BuddhistPdfAssets,
+    BuddhistTempleInfo,
     BuddhistUrls,
     SelectOption,
 } from '@/features/admin/buddhist/types';
@@ -12,6 +14,8 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface BuddhistShowProps {
     item: BuddhistItem;
+    templeInfo?: BuddhistTempleInfo | null;
+    pdfAssets?: BuddhistPdfAssets;
     users: SelectOption[];
     genders: SelectOption[];
     urls: BuddhistUrls & { update: string };
@@ -19,6 +23,8 @@ interface BuddhistShowProps {
 
 export default function BuddhistShow({
     item,
+    templeInfo,
+    pdfAssets,
     users,
     genders,
     urls,
@@ -40,6 +46,8 @@ export default function BuddhistShow({
 
                 <BuddhistForm
                     item={item}
+                    templeInfo={templeInfo}
+                    pdfAssets={pdfAssets}
                     users={users}
                     genders={genders}
                     actionUrl={urls.update}

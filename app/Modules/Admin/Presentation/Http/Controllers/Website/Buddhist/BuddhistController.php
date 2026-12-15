@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Buddhist;
 use App\Models\Buddhist as BuddhistModel;
 use App\Models\TempleInfo;
 use App\Models\User;
+use App\Modules\Admin\Application\Services\Buddhist\BuddhistMediaHelper;
 use App\Modules\Admin\Application\Services\Buddhist\BuddhistService;
 use App\Modules\Admin\Application\Services\ExportTemplate\DynamicPdfExportService;
 use App\Modules\Admin\Application\UseCases\Buddhist\CreateBuddhistUseCase;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Controller for managing Buddhist profiles.
@@ -61,6 +63,7 @@ class BuddhistController extends Controller
         private readonly UpdateBuddhistUseCase $updateBuddhistUseCase,
         private readonly DeleteBuddhistUseCase $deleteBuddhistUseCase,
         private readonly BuddhistService $service,
+        private readonly BuddhistMediaHelper $mediaHelper,
         private readonly DynamicPdfExportService $pdfExportService,
     ) {}
 
@@ -152,9 +155,26 @@ class BuddhistController extends Controller
     {
         try {
             $entity = $this->getBuddhistDetailUseCase->execute($id);
+            $templeInfo = TempleInfo::query()->first(['name', 'address', 'phone', 'contact_person', 'logo']);
 
             return Inertia::render('admin/buddhist/show', [
                 'item' => BuddhistViewModel::fromEntity($entity)->toArray(),
+                'templeInfo' => $templeInfo ? [
+                    'name' => (string) $templeInfo->name,
+                    'address' => (string) ($templeInfo->address ?? ''),
+                    'phone' => (string) ($templeInfo->phone ?? ''),
+                    'contact_person' => (string) ($templeInfo->contact_person ?? ''),
+                    'logo' => (string) ($templeInfo->logo ?? ''),
+                ] : null,
+                'pdfAssets' => [
+                    'quanAmImageUrl' => $this->resolvePublicWebImage([
+                        'assets/images/quan-am-bo-tat.png',
+                    ]),
+                    'templeLogoUrl' => $this->resolveTempleLogoWebUrl($templeInfo?->logo),
+                    'refugeCardBgUrl' => $this->resolvePublicWebImage([
+                        'assets/images/refuge-card-bg.jpg',
+                    ]),
+                ],
                 'users' => $this->queryUserOptions(
                     selectedUserId: $entity->getUserId(),
                     excludeBuddhistId: $entity->getId(),
@@ -201,7 +221,7 @@ class BuddhistController extends Controller
         }
     }
 
-    public function exportRefugeCard(int $id): RedirectResponse
+    public function exportRefugeCard(Request $request, int $id): RedirectResponse|BinaryFileResponse
     {
         try {
             $entity = $this->getBuddhistDetailUseCase->execute($id);
@@ -211,43 +231,48 @@ class BuddhistController extends Controller
             }
 
             $templeInfo = TempleInfo::query()->first();
+            $quanAmFile = $this->resolvePublicFilePath(['assets/images/quan-am-bo-tat.png']);
+            $templeLogoFile = $this->resolveTempleLogoFilePath($templeInfo?->logo);
+            $refugeCardBgFile = $this->resolvePublicFilePath(['assets/images/refuge-card-bg.jpg']);
+
             $pdf = $this->pdfExportService
                 ->render('buddhists', [
                     'item' => $entity,
                     'templeInfo' => $templeInfo,
+                    'quanAmImageSrc' => $this->toPdfImageDataUri($quanAmFile),
+                    'templeLogoSrc' => $this->toPdfImageDataUri($templeLogoFile),
+                    'refugeCardBgSrc' => $this->toPdfImageDataUri($refugeCardBgFile),
                 ], 'pages.admin.buddhist.refuge-card-pdf')
                 ->setPaper('A5', 'landscape');
 
-            $relativePath = sprintf(
-                'buddhists/refuge-cards/%s/the-quy-y-%d-%s.pdf',
-                now()->format('Y/m/d'),
-                $id,
-                now()->format('Hisv')
+            $actorId = auth('admin')->id();
+            $storagePath = $this->mediaHelper->storeRefugeCardPdf(
+                pdfBinary: $pdf->output(),
+                buddhistId: $id,
+                existingPath: $entity->getUrlQualification(),
+                actorId: $actorId !== null ? (int) $actorId : null,
+                fullName: $entity->getFullName(),
             );
-
-            $disk = Storage::disk('public');
-            $disk->put($relativePath, $pdf->output());
-
-            $oldUrl = $entity->getUrlQualification();
-            if ($oldUrl !== null) {
-                $oldPath = parse_url($oldUrl, PHP_URL_PATH);
-                if (is_string($oldPath) && str_contains($oldPath, '/storage/buddhists/refuge-cards/')) {
-                    $oldRelative = ltrim(substr($oldPath, strpos($oldPath, '/storage/') + strlen('/storage/')), '/');
-                    if ($oldRelative !== $relativePath && $disk->exists($oldRelative)) {
-                        $disk->delete($oldRelative);
-                    }
-                }
-            }
-
-            $publicUrl = url('storage/'.$relativePath);
 
             BuddhistModel::query()
                 ->where('id', $id)
                 ->update([
-                    'url_qualification' => $publicUrl,
-                    'updated_by' => auth('admin')->id(),
+                    'url_qualification' => $storagePath,
+                    'updated_by' => $actorId,
                     'updated_at' => now(),
                 ]);
+
+            if ($request->isMethod('get')) {
+                $relativePath = ltrim(str_replace('storage/', '', $storagePath), '/');
+
+                return response()->file(
+                    Storage::disk('public')->path($relativePath),
+                    [
+                        'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => sprintf('inline; filename="the-quy-y-%d.pdf"', $id),
+                    ]
+                );
+            }
 
             return redirect()
                 ->route('admin.buddhist.detail', ['id' => $id])
@@ -421,6 +446,79 @@ class BuddhistController extends Controller
             'per_page' => $perPage,
             'page' => $page,
         ];
+    }
+
+    private function resolvePublicWebImage(array $relativePaths): ?string
+    {
+        foreach ($relativePaths as $path) {
+            if (is_file(public_path($path))) {
+                return '/'.ltrim($path, '/');
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveTempleLogoWebUrl(?string $logo): ?string
+    {
+        if (! empty($logo)) {
+            return str_starts_with($logo, 'http') || str_starts_with($logo, '/')
+                ? $logo
+                : '/'.ltrim($logo, '/');
+        }
+
+        return $this->resolvePublicWebImage([
+            'assets/images/logo.jpg',
+            'assets/images/logo.png',
+            'assets/images/logo.jpeg',
+            'assets/images/logo.svg',
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $relativePaths
+     */
+    private function resolvePublicFilePath(array $relativePaths): ?string
+    {
+        foreach ($relativePaths as $path) {
+            $full = public_path($path);
+            if (is_file($full)) {
+                return $full;
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveTempleLogoFilePath(?string $logo): ?string
+    {
+        if (! empty($logo)) {
+            $trimmed = ltrim($logo, '/');
+            if (is_file(public_path($trimmed))) {
+                return public_path($trimmed);
+            }
+        }
+
+        return $this->resolvePublicFilePath([
+            'assets/images/logo.jpg',
+            'assets/images/logo.png',
+            'assets/images/logo.jpeg',
+            'assets/images/logo.svg',
+        ]);
+    }
+
+    private function toPdfImageDataUri(?string $filePath): ?string
+    {
+        if ($filePath === null || ! is_file($filePath)) {
+            return null;
+        }
+
+        $mime = mime_content_type($filePath) ?: 'image/png';
+        $content = file_get_contents($filePath);
+
+        return $content !== false
+            ? 'data:'.$mime.';base64,'.base64_encode($content)
+            : null;
     }
 
     private function redirectIndexWithError(string $message): RedirectResponse

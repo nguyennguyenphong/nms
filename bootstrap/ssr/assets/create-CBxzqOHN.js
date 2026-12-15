@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as BuddhistForm } from "./BuddhistForm-BNBqwAxn.js";
+import { t as BuddhistForm } from "./BuddhistForm-DMjdcp9j.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-2vq5eEw9.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -33,4 +33,4 @@ function BuddhistCreate({ users, genders, urls }) {
 }
 export { BuddhistCreate as default };
 
-//# sourceMappingURL=create-C1t0olsG.js.map
+//# sourceMappingURL=create-CBxzqOHN.js.map

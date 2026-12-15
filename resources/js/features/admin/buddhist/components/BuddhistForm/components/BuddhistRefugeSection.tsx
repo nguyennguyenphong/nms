@@ -1,56 +1,35 @@
-import { router } from '@inertiajs/react';
-import { Anchor, Grid, Group, Stack } from '@mantine/core';
-import { useState } from 'react';
+import { Anchor, Grid, Stack } from '@mantine/core';
 
 import type {
     BuddhistFormChange,
     BuddhistFormData,
 } from '@/features/admin/buddhist/components/BuddhistForm/types';
 import { useTranslation } from '@/shared/i18n';
-import AppButton from '@/shared/ui/actions/AppButton';
 import DateField from '@/shared/ui/forms/DateField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
-import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
-import AppText from '@/shared/ui/typography/AppText';
 
 interface BuddhistRefugeSectionProps {
     value: BuddhistFormData;
     errors: Partial<Record<keyof BuddhistFormData, string>>;
-    exportRefugeCardUrl?: string;
     onChange: BuddhistFormChange;
+}
+
+function resolveQualificationHref(path: string): string {
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+        return path;
+    }
+
+    return `/${path}`;
 }
 
 export default function BuddhistRefugeSection({
     value,
     errors,
-    exportRefugeCardUrl,
     onChange,
 }: BuddhistRefugeSectionProps) {
     const { t } = useTranslation();
-    const [exporting, setExporting] = useState(false);
-
-    const canExportRefugeCard =
-        Boolean(exportRefugeCardUrl) &&
-        value.has_taken_refuge &&
-        Boolean(value.refuge_date);
-
-    function handleExportRefugeCard() {
-        if (!exportRefugeCardUrl || !canExportRefugeCard) {
-            return;
-        }
-
-        router.post(
-            exportRefugeCardUrl,
-            {},
-            {
-                preserveScroll: true,
-                onStart: () => setExporting(true),
-                onFinish: () => setExporting(false),
-            },
-        );
-    }
 
     return (
         <SectionCard
@@ -114,30 +93,20 @@ export default function BuddhistRefugeSection({
                     </Grid.Col>
 
                     <Grid.Col span={12}>
-                        <TextField
-                            label={t('buddhist.urlQualification')}
-                            placeholder={t('buddhist.urlQualificationPlaceholder')}
-                            maxLength={255}
-                            value={value.url_qualification}
-                            error={errors.url_qualification}
-                            onChange={(event) =>
-                                onChange('url_qualification', event.currentTarget.value)
-                            }
-                        />
-                    </Grid.Col>
-                </Grid>
-
-                {(canExportRefugeCard || value.url_qualification) && (
-                    <Group justify="space-between" align="center" wrap="wrap" gap="sm">
                         <Stack gap={4}>
-                            {canExportRefugeCard && (
-                                <AppText size="xs" c="dimmed">
-                                    {t('buddhist.exportRefugeCardHint')}
-                                </AppText>
-                            )}
+                            <TextField
+                                label={t('buddhist.urlQualification')}
+                                placeholder={t('buddhist.urlQualificationPlaceholder')}
+                                maxLength={255}
+                                value={value.url_qualification}
+                                error={errors.url_qualification}
+                                onChange={(event) =>
+                                    onChange('url_qualification', event.currentTarget.value)
+                                }
+                            />
                             {value.url_qualification && (
                                 <Anchor
-                                    href={value.url_qualification}
+                                    href={resolveQualificationHref(value.url_qualification)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     size="sm"
@@ -146,19 +115,8 @@ export default function BuddhistRefugeSection({
                                 </Anchor>
                             )}
                         </Stack>
-
-                        {canExportRefugeCard && (
-                            <AppButton
-                                variant="light"
-                                loading={exporting}
-                                leftSection={<Icon name="file" size={16} />}
-                                onClick={handleExportRefugeCard}
-                            >
-                                {t('buddhist.exportRefugeCard')}
-                            </AppButton>
-                        )}
-                    </Group>
-                )}
+                    </Grid.Col>
+                </Grid>
             </Stack>
         </SectionCard>
     );

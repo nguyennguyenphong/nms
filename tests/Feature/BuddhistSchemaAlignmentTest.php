@@ -208,10 +208,24 @@ test('has_taken_refuge requires refuge_date and exportRefugeCard generates pdf a
         ->assertRedirect(route('admin.buddhist.detail', ['id' => $buddhist->id]))
         ->assertSessionHas('type', 'success');
 
-    $firstUrl = $buddhist->fresh()->url_qualification;
-    expect($firstUrl)->toContain('/storage/buddhists/refuge-cards/')
-        ->and($firstUrl)->toEndWith('.pdf');
+    $firstPath = $buddhist->fresh()->url_qualification;
+    expect($firstPath)->toStartWith('storage/'.now()->format('Y/m/d').'/the-quy-y-')
+        ->and($firstPath)->toEndWith('.pdf');
 
-    $firstRelative = ltrim(substr(parse_url($firstUrl, PHP_URL_PATH), strlen('/storage/')), '/');
+    $firstRelative = str_replace('storage/', '', $firstPath);
     expect(Storage::disk('public')->exists($firstRelative))->toBeTrue();
+
+    // Updating the buddhist profile keeps the generated storage/... path valid
+    $this->put(route('admin.buddhist.update', ['id' => $buddhist->id]), ($this->validPayload)([
+        'user_id' => $linkedUser->id,
+        'has_taken_refuge' => true,
+        'refuge_date' => '2021-06-15',
+        'url_qualification' => $firstPath,
+        'note' => null,
+    ]))->assertRedirect(route('admin.buddhist.detail', ['id' => $buddhist->id]));
+
+    // GET export (used by window.open) streams inline PDF and updates url_qualification
+    $this->get(route('admin.buddhist.exportRefugeCard', ['id' => $buddhist->id]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
 });

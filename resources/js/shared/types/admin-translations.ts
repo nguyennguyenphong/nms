@@ -2089,6 +2089,8 @@ export interface AdminTranslations {
         urlQualification: string;
         urlQualificationPlaceholder: string;
         exportRefugeCard: string;
+        exportRefugeCardModalTitle: string;
+        confirmExportRefugeCard: string;
         exportRefugeCardHint: string;
         exportRefugeCardSuccess: string;
         exportRefugeCardMissingData: string;

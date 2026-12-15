@@ -47,7 +47,7 @@ export default function useBuddhistForm({
         const latestData = getBuddhistFormData(currentItem);
         setData(latestData);
         setDefaults(latestData);
-    }, [item?.updated_at, setData, setDefaults]);
+    }, [item?.updated_at, item?.url_qualification, setData, setDefaults]);
 
     function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();

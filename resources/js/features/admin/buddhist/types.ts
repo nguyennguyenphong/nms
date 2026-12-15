@@ -74,6 +74,20 @@ export interface PaginatedData<T> {
     last_page: number;
 }
 
+export interface BuddhistTempleInfo {
+    name: string;
+    address: string;
+    phone: string;
+    contact_person: string;
+    logo: string;
+}
+
+export interface BuddhistPdfAssets {
+    quanAmImageUrl: string | null;
+    templeLogoUrl: string | null;
+    refugeCardBgUrl: string | null;
+}
+
 export interface BuddhistIndexPageProps {
     buddhists: PaginatedData<BuddhistItem>;
     totalRecords: number;

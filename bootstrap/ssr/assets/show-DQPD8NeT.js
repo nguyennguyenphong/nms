@@ -1,10 +1,10 @@
 import { Stack } from "@mantine/core";
-import { t as BuddhistForm } from "./BuddhistForm-BNBqwAxn.js";
+import { t as BuddhistForm } from "./BuddhistForm-DMjdcp9j.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-2vq5eEw9.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/buddhist/show.tsx
-function BuddhistShow({ item, users, genders, urls }) {
+function BuddhistShow({ item, templeInfo, pdfAssets, users, genders, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
 		title: t("pageHeader.buddhistDetailTitle"),
@@ -23,6 +23,8 @@ function BuddhistShow({ item, users, genders, urls }) {
 				]
 			}), /* @__PURE__ */ jsx(BuddhistForm, {
 				item,
+				templeInfo,
+				pdfAssets,
 				users,
 				genders,
 				actionUrl: urls.update,
@@ -36,4 +38,4 @@ function BuddhistShow({ item, users, genders, urls }) {
 }
 export { BuddhistShow as default };
 
-//# sourceMappingURL=show-z7w9AQOU.js.map
+//# sourceMappingURL=show-DQPD8NeT.js.map
