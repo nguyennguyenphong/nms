@@ -123,4 +123,10 @@ return [
     'templeAbbotMediaContentDescription' => 'Tải lên ảnh chân dung, công hạnh đóng góp và nội dung tiểu sử chi tiết.',
     'templeAbbotSettings' => 'Trạng thái & Hiển thị',
     'templeAbbotSettingsDescription' => 'Thiết lập thứ tự hiển thị, vai trò đương nhiệm và trạng thái công khai.',
+    'templeRuleOverview' => 'Thông tin chung & Lời mở đầu',
+    'templeRuleOverviewDescription' => 'Thiết lập khẩu hiệu, mô tả tổng quan, lời mở đầu, thứ tự hiển thị và trạng thái áp dụng nội quy.',
+    'templeRuleRegulations' => 'Quy định chung & Nội quy khóa sinh',
+    'templeRuleRegulationsDescription' => 'Soạn thảo quy định chung của tự viện, nội quy dành cho khóa sinh và danh sách vật phẩm không được mang vào.',
+    'templeRuleScheduleNote' => 'Thời khóa biểu & Ghi chú',
+    'templeRuleScheduleNoteDescription' => 'Thiết lập thời khóa biểu tu học hàng ngày và các ghi chú bổ sung.',
 ];

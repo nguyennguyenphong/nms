@@ -129,6 +129,8 @@ return [
     'templeAbbotDetailDescription' => '查看、更新住持传略信息或导出 PDF。',
     'templeAbbotDeleteTitle' => '删除住持传略',
     'templeAbbotDeleteDescription' => '您确定要将住持传略“:name”移至回收站吗？',
+    'templeRuleTitle' => '寺院规约',
+    'templeRuleDescription' => '管理寺院规约宗旨、前言、总则规定、禅修学员规约、修学作息时间表及禁带物品。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -170,5 +172,6 @@ return [
         'createMonastic' => '新增僧尼档案',
         'templeAbbots' => '住持传略',
         'createTempleAbbot' => '创建住持传略',
+        'templeRule' => '寺院规约',
     ],
 ];

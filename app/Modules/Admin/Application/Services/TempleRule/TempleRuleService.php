@@ -39,7 +39,7 @@ class TempleRuleService extends BaseService
         return $this->transaction(function () use ($dto): TempleRuleEntity {
             // Business Rule: Restrict creation if the system record has already been initialized
             if ($this->repository->hasRecord()) {
-                throw new BusinessException('Temple information record already exists. Use update instead.');
+                throw new BusinessException(trans('admin.messages.error'));
             }
 
             $entity = TempleRuleEntity::create(
@@ -72,7 +72,7 @@ class TempleRuleService extends BaseService
             $existingEntity = $this->repository->get();
 
             if (! $existingEntity) {
-                throw new NotFoundException('Temple information configuration record not found. Please initialize first.');
+                throw new NotFoundException(trans('admin.messages.notFound'));
             }
 
             if (! $this->hasChanges($existingEntity, $dto)) {
@@ -107,14 +107,14 @@ class TempleRuleService extends BaseService
     private function hasChanges(TempleRuleEntity $entity, TempleRuleDTO $dto): bool
     {
         return trim($entity->getMotto()) !== trim($dto->motto)
-        || trim($entity->getDescription()) !== trim($dto->description)
-        || trim($entity->getPreamble()) !== trim($dto->preamble)
-        || trim($entity->getGeneralRegulations()) !== trim($dto->generalRegulations)
-        || trim($entity->getRetreatantRules()) !== trim($dto->retreatantRules)
-        || trim($entity->getNote()) !== trim($dto->note)
-        || trim($entity->getScheduleContent()) !== trim($dto->scheduleContent)
-        || trim($entity->getProhibitedItems()) !== trim($dto->prohibitedItems)
-        || $entity->getIsActive() !== $dto->isActive
-        || (int) $entity->getDisplayOrder() !== (int) $dto->displayOrder;
+            || trim((string) $entity->getDescription()) !== trim((string) $dto->description)
+            || trim($entity->getPreamble()) !== trim($dto->preamble)
+            || trim($entity->getGeneralRegulations()) !== trim($dto->generalRegulations)
+            || trim((string) $entity->getRetreatantRules()) !== trim((string) $dto->retreatantRules)
+            || trim((string) $entity->getNote()) !== trim((string) $dto->note)
+            || trim($entity->getScheduleContent()) !== trim($dto->scheduleContent)
+            || trim((string) $entity->getProhibitedItems()) !== trim((string) $dto->prohibitedItems)
+            || $entity->getIsActive() !== $dto->isActive
+            || $entity->getDisplayOrder() !== $dto->displayOrder;
     }
 }

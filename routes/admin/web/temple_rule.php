@@ -9,5 +9,7 @@ Route::prefix('')->as('rules.')->group(function () {
 
     Route::post('/temple-rule', [TempleRuleController::class, 'store'])->name('store');
 
-    Route::put('/{id}/temple-rule', [TempleRuleController::class, 'update'])->name('update');
+    Route::put('/{id}/temple-rule', [TempleRuleController::class, 'update'])
+        ->whereNumber('id')
+        ->name('update');
 });

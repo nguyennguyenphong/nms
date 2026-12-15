@@ -35,6 +35,7 @@ return [
     'templeGallery' => require __DIR__.'/pages/templeGallery.php',
     'templeGalleryCategory' => require __DIR__.'/pages/templeGalleryCategory.php',
     'templeInfo' => require __DIR__.'/pages/templeInfo.php',
+    'templeRule' => require __DIR__.'/pages/templeRule.php',
     'monastic' => require __DIR__.'/pages/monastic.php',
     'templeAbbot' => require __DIR__.'/pages/templeAbbot.php',
 ];

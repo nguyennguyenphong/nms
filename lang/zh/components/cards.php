@@ -123,4 +123,10 @@ return [
     'templeAbbotMediaContentDescription' => '上传住持法相并填写功德行谊及详细传略内容。',
     'templeAbbotSettings' => '状态与显示设置',
     'templeAbbotSettingsDescription' => '设置显示顺序、现任住持标记及公开显示状态。',
+    'templeRuleOverview' => '基本信息与前言',
+    'templeRuleOverviewDescription' => '设置规约宗旨、总体概述、前言、显示顺序及启用状态。',
+    'templeRuleRegulations' => '总则规定与学员规约',
+    'templeRuleRegulationsDescription' => '编写寺院通用规章制度、禅修学员规约及禁带物品清单。',
+    'templeRuleScheduleNote' => '修学作息与补充说明',
+    'templeRuleScheduleNoteDescription' => '设置日常修学作息时间表及补充说明信息。',
 ];

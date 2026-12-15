@@ -262,6 +262,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-notification-template/delete.tsx": () => import("./assets/delete-C_Q9zvt_.js"),
 	"./pages/admin/temple-notification-template/index.tsx": () => import("./assets/temple-notification-template-D7arvWbW.js"),
 	"./pages/admin/temple-notification-template/show.tsx": () => import("./assets/show-ClWWDSnT.js"),
+	"./pages/admin/temple-rule/index.tsx": () => import("./assets/temple-rule-CHxeMd6L.js"),
 	"./pages/admin/temple-scripture/create.tsx": () => import("./assets/create-CFMEJaB0.js"),
 	"./pages/admin/temple-scripture/delete.tsx": () => import("./assets/delete-DpWtxKuY.js"),
 	"./pages/admin/temple-scripture/index.tsx": () => import("./assets/temple-scripture-B1xJ2_-F.js"),

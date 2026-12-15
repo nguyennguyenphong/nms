@@ -150,6 +150,12 @@ export interface AdminTranslations {
         templeAbbotMediaContentDescription: string;
         templeAbbotSettings: string;
         templeAbbotSettingsDescription: string;
+        templeRuleOverview: string;
+        templeRuleOverviewDescription: string;
+        templeRuleRegulations: string;
+        templeRuleRegulationsDescription: string;
+        templeRuleScheduleNote: string;
+        templeRuleScheduleNoteDescription: string;
     };
     errors: {
         "401": {
@@ -722,6 +728,8 @@ export interface AdminTranslations {
         templeAbbotDetailDescription: string;
         templeAbbotDeleteTitle: string;
         templeAbbotDeleteDescription: string;
+        templeRuleTitle: string;
+        templeRuleDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -764,6 +772,7 @@ export interface AdminTranslations {
             createMonastic: string;
             templeAbbots: string;
             createTempleAbbot: string;
+            templeRule: string;
         };
     };
     stats: {
@@ -2003,6 +2012,32 @@ export interface AdminTranslations {
         bankNamePlaceholder: string;
         taxCode: string;
         taxCodePlaceholder: string;
+    };
+    templeRule: {
+        motto: string;
+        mottoPlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        preamble: string;
+        preamblePlaceholder: string;
+        generalRegulations: string;
+        generalRegulationsPlaceholder: string;
+        retreatantRules: string;
+        retreatantRulesPlaceholder: string;
+        scheduleContent: string;
+        scheduleContentPlaceholder: string;
+        prohibitedItems: string;
+        prohibitedItemsPlaceholder: string;
+        note: string;
+        notePlaceholder: string;
+        displayOrder: string;
+        displayOrderPlaceholder: string;
+        isActive: string;
+        isActiveDescription: string;
+        statuses: {
+            active: string;
+            inactive: string;
+        };
     };
     monastic: {
         dharmaName: string;

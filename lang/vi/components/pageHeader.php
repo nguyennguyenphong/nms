@@ -129,6 +129,8 @@ return [
     'templeAbbotDetailDescription' => 'Xem, cập nhật thông tin tiểu sử Trụ trì hoặc xuất bản PDF.',
     'templeAbbotDeleteTitle' => 'Xóa tiểu sử Trụ trì',
     'templeAbbotDeleteDescription' => 'Bạn có chắc chắn muốn chuyển tiểu sử Trụ trì ":name" vào thùng rác?',
+    'templeRuleTitle' => 'Nội quy tự viện',
+    'templeRuleDescription' => 'Quản lý khẩu hiệu, lời mở đầu, quy định chung, nội quy khóa sinh, thời khóa biểu tu học và vật phẩm hạn chế tại tự viện.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -171,5 +173,6 @@ return [
         'createMonastic' => 'Thêm hồ sơ Tăng Ni',
         'templeAbbots' => 'Tiểu sử Trụ trì',
         'createTempleAbbot' => 'Tạo tiểu sử Trụ trì',
+        'templeRule' => 'Nội quy tự viện',
     ],
 ];

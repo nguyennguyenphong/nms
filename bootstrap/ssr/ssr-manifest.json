@@ -824,6 +824,30 @@
   "resources/js/features/admin/temple-notification-template/hooks/useTempleNotificationTemplate.ts": [
     "/build/assets/temple-notification-template-D7arvWbW.js"
   ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/TempleRuleForm.tsx": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleOverviewSection.tsx": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleRegulationsSection.tsx": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/RuleScheduleNoteSection.tsx": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/components/index.ts": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/hooks/index.ts": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/hooks/useTempleRuleForm.ts": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
+  "resources/js/features/admin/temple-rule/components/TempleRuleForm/utils/getTempleRuleFormData.ts": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
+  ],
   "resources/js/features/admin/temple-scripture-category/components/CategoryForm.tsx": [
     "/build/assets/components-CoioRGmo.js"
   ],
@@ -1144,6 +1168,9 @@
   ],
   "resources/js/pages/admin/temple-notification-template/show.tsx": [
     "/build/assets/show-ClWWDSnT.js"
+  ],
+  "resources/js/pages/admin/temple-rule/index.tsx": [
+    "/build/assets/temple-rule-CHxeMd6L.js"
   ],
   "resources/js/pages/admin/temple-scripture-category/create.tsx": [
     "/build/assets/create-DXO6c2Fe.js"

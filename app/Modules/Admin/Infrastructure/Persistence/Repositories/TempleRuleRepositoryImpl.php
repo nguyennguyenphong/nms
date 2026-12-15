@@ -77,7 +77,7 @@ class TempleRuleRepositoryImpl extends BaseRepository implements TempleRuleRepos
             ->first();
 
         if ($record === null) {
-            throw new NotFoundException('TempleInfo not found with ID: '.$entity->getId());
+            throw new NotFoundException('TempleRule not found with ID: '.$entity->getId());
         }
 
         $internalId = $record->id;
@@ -102,12 +102,12 @@ class TempleRuleRepositoryImpl extends BaseRepository implements TempleRuleRepos
                 'is_active' => $entity->getIsActive(),
                 'display_order' => $entity->getDisplayOrder(),
                 'updated_by' => $entity->getUpdatedBy(),
+                'version' => $expectedVersion + 1,
+                'updated_at' => now(),
             ]);
 
         if ($updatedRows === 0) {
-            throw new ConcurrencyException(
-                'The record has been updated by another request. Please reload the page and try again.'
-            );
+            throw new ConcurrencyException(static::CONCURRENCY_MESSAGE);
         }
 
         // Retrieve the updated model by internal ID

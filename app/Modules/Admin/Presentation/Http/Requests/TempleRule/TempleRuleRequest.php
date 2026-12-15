@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleRule;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 
 class TempleRuleRequest extends BaseFormRequest
 {
@@ -15,11 +16,22 @@ class TempleRuleRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
+        $sanitizer = app(HtmlContentSanitizer::class);
+
+        $sanitizedHtmlFields = [];
+        foreach (['description', 'preamble', 'general_regulations', 'retreatant_rules', 'schedule_content', 'prohibited_items'] as $field) {
+            $value = $this->input($field);
+            if (is_string($value)) {
+                $sanitizedHtmlFields[$field] = $sanitizer->sanitize($value, 'full');
+            }
+        }
+
         $this->merge([
-            'motto' => $this->filled('motto') ? trim($this->input('motto')) : null,
-            'note' => $this->filled('note') ? trim($this->input('note')) : null,
+            ...$sanitizedHtmlFields,
+            'motto' => $this->filled('motto') ? trim((string) $this->input('motto')) : null,
+            'note' => $this->filled('note') ? trim((string) $this->input('note')) : null,
             'is_active' => $this->normalizeBooleanInput($this->input('is_active', true)),
-            'display_order' => $this->has('display_order') ? (int) $this->input('display_order') : 1,
+            'display_order' => $this->filled('display_order') ? (int) $this->input('display_order') : 0,
         ]);
     }
 
@@ -39,19 +51,34 @@ class TempleRuleRequest extends BaseFormRequest
     public function messages(): array
     {
         return [
-            'motto.required' => 'Khẩu hiệu nội quy không được để trống.',
-            'motto.max' => 'Khẩu hiệu không được vượt quá 255 ký tự.',
-            'description.max' => 'Mô tả tổng quan vượt quá giới hạn ký tự cho phép.',
-            'preamble.required' => 'Lời mở đầu nội quy không được để trống.',
-            'general_regulations.required' => 'Quy định chung không được để trống.',
-            'retreatant_rules.required' => 'Nội quy dành cho khóa sinh không được để trống.',
-            'note.max' => 'Ghi chú phụ không được vượt quá 255 ký tự.',
-            'schedule_content.required' => 'Nội dung khung thời gian biểu không được để trống.',
-            'is_active.in' => 'Trạng thái hoạt động không hợp lệ.',
-            'display_order.integer' => 'Thứ tự hiển thị phải là số nguyên hợp lệ.',
+            'motto.required' => trans('admin.validation.required'),
+            'motto.string' => trans('admin.validation.string'),
+            'motto.max' => trans('admin.validation.max255', ['max' => 255]),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max65535', ['max' => 65535]),
+            'preamble.required' => trans('admin.validation.required'),
+            'preamble.string' => trans('admin.validation.string'),
+            'general_regulations.required' => trans('admin.validation.required'),
+            'general_regulations.string' => trans('admin.validation.string'),
+            'retreatant_rules.string' => trans('admin.validation.string'),
+            'note.string' => trans('admin.validation.string'),
+            'note.max' => trans('admin.validation.max255', ['max' => 255]),
+            'schedule_content.required' => trans('admin.validation.required'),
+            'schedule_content.string' => trans('admin.validation.string'),
+            'prohibited_items.string' => trans('admin.validation.string'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min0', ['min' => 0]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function storeRules(): array
     {
         return [
@@ -59,30 +86,22 @@ class TempleRuleRequest extends BaseFormRequest
             'description' => 'nullable|string|max:65535',
             'preamble' => 'required|string',
             'general_regulations' => 'required|string',
-            'retreatant_rules' => 'required|string',
+            'retreatant_rules' => 'nullable|string',
             'note' => 'nullable|string|max:255',
             'schedule_content' => 'required|string',
             'prohibited_items' => 'nullable|string',
             'is_active' => 'nullable|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9999',
+            'display_order' => 'nullable|integer|min:0|max:9998',
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function updateRules(): array
     {
-        $ruleId = $this->route('id') ?? $this->input('id');
-
         return [
-            'motto' => 'required|string|max:255',
-            'description' => 'nullable|string|max:65535',
-            'preamble' => 'required|string',
-            'general_regulations' => 'required|string',
-            'retreatant_rules' => 'required|string',
-            'note' => 'nullable|string|max:255',
-            'schedule_content' => 'required|string',
-            'prohibited_items' => 'nullable|string',
-            'is_active' => 'nullable|boolean',
-            'display_order' => 'nullable|integer|min:1|max:9999',
+            ...$this->storeRules(),
             'version' => 'required|integer|min:1',
         ];
     }

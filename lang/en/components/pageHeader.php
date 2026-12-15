@@ -129,6 +129,8 @@ return [
     'templeAbbotDetailDescription' => 'View, update abbot biography details, or export as PDF.',
     'templeAbbotDeleteTitle' => 'Delete Abbot Biography',
     'templeAbbotDeleteDescription' => 'Are you sure you want to move the abbot biography ":name" to the trash?',
+    'templeRuleTitle' => 'Temple Rules',
+    'templeRuleDescription' => 'Manage the rule motto, preamble, general regulations, retreatant rules, practice schedule, and prohibited items.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -172,5 +174,6 @@ return [
         'createMonastic' => 'Create Monastic Profile',
         'templeAbbots' => 'Abbot Biographies',
         'createTempleAbbot' => 'Create Abbot Biography',
+        'templeRule' => 'Temple Rules',
     ],
 ];

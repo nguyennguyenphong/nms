@@ -14,7 +14,7 @@ class TempleRuleDTO extends BaseDTO
         public readonly ?string $description,
         public readonly string $preamble,
         public readonly string $generalRegulations,
-        public readonly string $retreatantRules,
+        public readonly ?string $retreatantRules,
         public readonly ?string $note,
         public readonly string $scheduleContent,
         public readonly ?string $prohibitedItems,
@@ -36,13 +36,13 @@ class TempleRuleDTO extends BaseDTO
     {
         return new self(
             motto: (string) ($data['motto'] ?? ''),
-            description: isset($data['description']) ? (string) $data['description'] : null,
+            description: self::nullableTrimmedString($data['description'] ?? null),
             preamble: (string) ($data['preamble'] ?? ''),
             generalRegulations: (string) ($data['general_regulations'] ?? ''),
-            retreatantRules: (string) ($data['retreatant_rules'] ?? ''),
-            note: isset($data['note']) ? (string) $data['note'] : null,
+            retreatantRules: self::nullableTrimmedString($data['retreatant_rules'] ?? null),
+            note: self::nullableTrimmedString($data['note'] ?? null),
             scheduleContent: (string) ($data['schedule_content'] ?? ''),
-            prohibitedItems: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
+            prohibitedItems: self::nullableTrimmedString($data['prohibited_items'] ?? null),
             isActive: self::parseBool($data['is_active'] ?? null, true),
             displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             createdBy: $userId,
@@ -61,19 +61,30 @@ class TempleRuleDTO extends BaseDTO
         return new self(
             id: $id,
             motto: (string) ($data['motto'] ?? ''),
-            description: isset($data['description']) ? (string) $data['description'] : null,
+            description: self::nullableTrimmedString($data['description'] ?? null),
             preamble: (string) ($data['preamble'] ?? ''),
             generalRegulations: (string) ($data['general_regulations'] ?? ''),
-            retreatantRules: (string) ($data['retreatant_rules'] ?? ''),
-            note: isset($data['note']) ? (string) $data['note'] : null,
+            retreatantRules: self::nullableTrimmedString($data['retreatant_rules'] ?? null),
+            note: self::nullableTrimmedString($data['note'] ?? null),
             scheduleContent: (string) ($data['schedule_content'] ?? ''),
-            prohibitedItems: isset($data['prohibited_items']) ? (string) $data['prohibited_items'] : null,
+            prohibitedItems: self::nullableTrimmedString($data['prohibited_items'] ?? null),
             isActive: self::parseBool($data['is_active'] ?? null, true),
             displayOrder: isset($data['display_order']) ? (int) $data['display_order'] : 0,
             version: (int) ($data['version'] ?? 1),
             updatedBy: $userId,
             operation: 'update',
         );
+    }
+
+    private static function nullableTrimmedString(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 
     /**

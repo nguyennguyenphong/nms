@@ -123,4 +123,10 @@ return [
     'templeAbbotMediaContentDescription' => 'Upload portrait photo and enter notable achievements and detailed biography.',
     'templeAbbotSettings' => 'Status & Visibility',
     'templeAbbotSettingsDescription' => 'Configure display order, incumbent status, and public visibility.',
+    'templeRuleOverview' => 'Overview & Preamble',
+    'templeRuleOverviewDescription' => 'Configure the rule motto, overview description, preamble, display order, and active status.',
+    'templeRuleRegulations' => 'Regulations & Retreatant Rules',
+    'templeRuleRegulationsDescription' => 'Compose general temple regulations, specific rules for retreatants, and prohibited items.',
+    'templeRuleScheduleNote' => 'Practice Schedule & Notes',
+    'templeRuleScheduleNoteDescription' => 'Configure the daily practice schedule and additional notes.',
 ];
