@@ -10,13 +10,13 @@ use App\Modules\Admin\Application\DTOs\TempleAbbot\TempleAbbotDTO;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleAbbot as TempleAbbotEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Infrastructure\Jobs\ProcessTempleAbbotImage;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class TempleAbbotService extends BaseService
 {
     public function __construct(
-        protected TempleAbbotRepositoryInterface $repository
+        protected TempleAbbotRepositoryInterface $repository,
+        private readonly TempleAbbotMediaHelper $mediaHelper,
     ) {}
 
     /** @return array<int, TempleAbbotEntity> */
@@ -69,12 +69,14 @@ class TempleAbbotService extends BaseService
 
             $created = $this->repository->create($entity);
 
-            if ($dto->avatar && str_contains($dto->avatar, 'temp/')) {
-                ProcessTempleAbbotImage::dispatch(
-                    tempPath: $dto->avatar,
-                    templeAbbotId: $created->getId()
-                )->afterCommit();
-            }
+            $this->mediaHelper->dispatchAvatarSync(
+                modelId: $created->getId(),
+                avatar: $created->getAvatar(),
+                achievements: $created->getAchievements(),
+                note: $created->getNote(),
+                actorId: $dto->createdBy,
+                dharmaName: $created->getDharmaName(),
+            );
 
             return $created;
         });
@@ -103,7 +105,11 @@ class TempleAbbotService extends BaseService
                 return new UpdateResult($existingModel, false);
             }
 
-            $oldAvatarPath = $existingModel->getAvatarAbbot();
+            $avatarPath = $this->mediaHelper->resolveMediaField(
+                $existingModel->getAvatarAbbot(),
+                $dto->avatar,
+                $dto->removeAvatar,
+            );
 
             $entity = TempleAbbotEntity::update(
                 id: $existingModel->getId(),
@@ -126,7 +132,7 @@ class TempleAbbotService extends BaseService
                 homeTown: $dto->homeTown,
                 isPublished: $dto->isPublished,
                 status: $dto->status,
-                avatar: $oldAvatarPath,
+                avatar: $avatarPath,
                 displayOrder: $displayOrder,
                 version: $dto->version,
                 updatedBy: $dto->updatedBy
@@ -134,13 +140,14 @@ class TempleAbbotService extends BaseService
 
             $updated = $this->repository->update($entity);
 
-            if ($dto->avatar && str_contains($dto->avatar, 'temp/')) {
-                ProcessTempleAbbotImage::dispatch(
-                    tempPath: $dto->avatar,
-                    templeAbbotId: $updated->getId(),
-                    oldPath: $oldAvatarPath
-                )->afterCommit();
-            }
+            $this->mediaHelper->dispatchAvatarSync(
+                modelId: $updated->getId(),
+                avatar: $avatarPath,
+                achievements: $dto->achievements,
+                note: $dto->note,
+                actorId: $dto->updatedBy,
+                dharmaName: $dto->dharmaName,
+            );
 
             return new UpdateResult($updated, true);
         });
@@ -159,6 +166,14 @@ class TempleAbbotService extends BaseService
     public function getTotalDeletedData(): int
     {
         return $this->repository->getTotalDeletedData();
+    }
+
+    /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
     }
 
     public function getTotalHiddenData(): int
@@ -187,6 +202,7 @@ class TempleAbbotService extends BaseService
             || trim((string) $entity->getHomeTown()) !== trim((string) $dto->homeTown)
             || $entity->getStatus() !== $dto->status
             || $entity->getIsPublished() !== $dto->isPublished
+            || $dto->removeAvatar
             || ($dto->avatar !== null && trim((string) $entity->getAvatarAbbot()) !== trim((string) $dto->avatar))
             || (int) $entity->getDisplayOrder() !== (int) $displayOrder;
     }

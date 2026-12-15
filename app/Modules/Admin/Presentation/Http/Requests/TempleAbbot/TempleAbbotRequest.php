@@ -13,6 +13,15 @@ class TempleAbbotRequest extends BaseFormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        foreach (['is_current', 'is_published', 'status', 'remove_avatar'] as $field) {
+            if ($this->exists($field)) {
+                $this->merge([$field => $this->normalizeBooleanInput($this->input($field))]);
+            }
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -29,37 +38,38 @@ class TempleAbbotRequest extends BaseFormRequest
     public function messages(): array
     {
         return [
-            'dharma_name.required' => 'Vui lòng nhập pháp danh trụ trì.',
-            'dharma_name.string' => 'Pháp danh trụ trì phải là một chuỗi.',
-            'dharma_name.max' => 'Pháp danh trụ trì không được quá 255 ký tự.',
-            'dharma_name.min' => 'Pháp danh trụ trì phải lớn hơn 2 ký tự.',
-            'han_nom_name.max' => 'Tên Hán-Nôm không được quá 150 ký tự.',
-            'full_name.required' => 'Vui lòng nhập họ và tên trụ trì.',
-            'full_name.string' => 'Họ và tên trụ trì phải là một chuỗi.',
-            'full_name.max' => 'Họ và tên trụ trì không được quá 255 ký tự.',
-            'full_name.min' => 'Họ và tên trụ trì phải lớn hơn 2 ký tự.',
-            'date_of_birth.required' => 'Vui lòng nhập năm sinh.',
-            'date_of_birth.integer' => 'Năm sinh phải là một số nguyên.',
-            'date_of_birth.min' => 'Năm sinh phải từ 1800 trở lên.',
-            'date_of_birth.max' => 'Năm sinh không quá '.now()->year,
-            'home_town.string' => 'Quê quán phải là một chuỗi.',
-            'home_town.max' => 'Quê quán không được quá 255 ký tự.',
-            'ordination_year.integer' => 'Năm xuất gia phải là một số nguyên.',
-            'ordination_year.min' => 'Năm xuất gia phải từ 1800 trở lên.',
-            'ordination_year.max' => 'Năm xuất gia không quá '.now()->year,
-            'date_of_death.integer' => 'Năm viên tịch phải là một số nguyên.',
-            'date_of_death.min' => 'Năm viên tịch phải từ 1800 trở lên.',
-            'date_of_death.max' => 'Năm viên tịch không quá '.now()->year,
-            'tenure_start_year.integer' => 'Năm bắt đầu nhiệm kỳ phải là số nguyên.',
-            'tenure_end_year.integer' => 'Năm kết thúc nhiệm kỳ phải là số nguyên.',
-            'monastic_id.exists' => 'Tăng chúng được chọn không tồn tại trong hệ thống.',
-            'status.boolean' => 'Trạng thái không hợp lệ.',
-            'is_published.required' => 'Vui lòng chọn trạng thái hiển thị.',
-            'avatar.image' => 'Avatar phải là hình ảnh.',
-            'avatar.mimes' => 'Avatar phải là jpeg, png, jpg.',
-            'avatar.max' => 'Avatar dung lượng tối đa 2MB.',
-            'display_order.min' => 'Sắp xếp phải lớn hơn 0.',
-            'display_order.max' => 'Sắp xếp phải nhỏ hơn 9999.',
+            'dharma_name.required' => trans('admin.validation.required'),
+            'dharma_name.string' => trans('admin.validation.string'),
+            'dharma_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'dharma_name.min' => trans('admin.validation.min2', ['min' => 2]),
+            'han_nom_name.max' => trans('admin.validation.max150', ['max' => 150]),
+            'full_name.required' => trans('admin.validation.required'),
+            'full_name.string' => trans('admin.validation.string'),
+            'full_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'full_name.min' => trans('admin.validation.min2', ['min' => 2]),
+            'date_of_birth.required' => trans('admin.validation.required'),
+            'date_of_birth.integer' => trans('admin.validation.integer'),
+            'date_of_birth.min' => trans('admin.validation.min1800', ['min' => 1800]),
+            'date_of_birth.max' => trans('admin.validation.maxYear', ['max' => now()->year]),
+            'home_town.string' => trans('admin.validation.string'),
+            'home_town.max' => trans('admin.validation.max255', ['max' => 255]),
+            'ordination_year.integer' => trans('admin.validation.integer'),
+            'ordination_year.min' => trans('admin.validation.min1800', ['min' => 1800]),
+            'ordination_year.max' => trans('admin.validation.maxYear', ['max' => now()->year]),
+            'date_of_death.integer' => trans('admin.validation.integer'),
+            'date_of_death.min' => trans('admin.validation.min1800', ['min' => 1800]),
+            'date_of_death.max' => trans('admin.validation.maxYear', ['max' => now()->year]),
+            'tenure_start_year.integer' => trans('admin.validation.integer'),
+            'tenure_end_year.integer' => trans('admin.validation.integer'),
+            'monastic_id.exists' => trans('admin.validation.exists'),
+            'status.boolean' => trans('admin.validation.boolean'),
+            'is_published.required' => trans('admin.validation.required'),
+            'is_published.boolean' => trans('admin.validation.boolean'),
+            'avatar.image' => trans('admin.validation.image'),
+            'avatar.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
+            'avatar.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
+            'display_order.min' => trans('admin.validation.min1', ['min' => 1]),
+            'display_order.max' => trans('admin.validation.max9998', ['max' => 9998]),
         ];
     }
 
@@ -75,7 +85,7 @@ class TempleAbbotRequest extends BaseFormRequest
             if ($ordination !== null && $birth >= $ordination) {
                 $validator->errors()->add(
                     'ordination_year',
-                    'Năm thọ giới (xuất gia) phải lớn hơn năm sinh.'
+                    trans('admin.validation.abbotOrdinationAfterBirth')
                 );
             }
 
@@ -83,14 +93,14 @@ class TempleAbbotRequest extends BaseFormRequest
                 if ($birth >= $death) {
                     $validator->errors()->add(
                         'date_of_death',
-                        'Năm viên tịch phải lớn hơn năm sinh.'
+                        trans('admin.validation.abbotDeathAfterBirth')
                     );
                 }
 
                 if ($ordination !== null && $ordination >= $death) {
                     $validator->errors()->add(
                         'date_of_death',
-                        'Năm viên tịch phải lớn hơn năm thọ giới (xuất gia).'
+                        trans('admin.validation.abbotDeathAfterOrdination')
                     );
                 }
             }
@@ -98,14 +108,14 @@ class TempleAbbotRequest extends BaseFormRequest
             if ($tenureStart !== null && $tenureStart < $birth) {
                 $validator->errors()->add(
                     'tenure_start_year',
-                    'Năm bắt đầu nhiệm kỳ không thể nhỏ hơn năm sinh.'
+                    trans('admin.validation.abbotTenureStartAfterBirth')
                 );
             }
 
             if ($tenureStart !== null && $tenureEnd !== null && $tenureEnd < $tenureStart) {
                 $validator->errors()->add(
                     'tenure_end_year',
-                    'Năm kết thúc nhiệm kỳ không thể nhỏ hơn năm bắt đầu nhiệm kỳ.'
+                    trans('admin.validation.abbotTenureEndAfterStart')
                 );
             }
         });
@@ -148,7 +158,8 @@ class TempleAbbotRequest extends BaseFormRequest
             'monastic_id' => 'nullable|integer|exists:monastics,id',
             'status' => 'nullable|boolean',
             'is_published' => 'required|boolean',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'avatar' => $this->hasFile('avatar') ? 'file|image|mimes:jpeg,png,jpg,webp|max:2048' : 'nullable|string',
+            'remove_avatar' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
         ];
     }
@@ -190,7 +201,8 @@ class TempleAbbotRequest extends BaseFormRequest
             'monastic_id' => 'nullable|integer|exists:monastics,id',
             'status' => 'nullable|boolean',
             'is_published' => 'required|boolean',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'avatar' => $this->hasFile('avatar') ? 'file|image|mimes:jpeg,png,jpg,webp|max:2048' : 'nullable|string',
+            'remove_avatar' => 'nullable|boolean',
             'display_order' => 'nullable|integer|min:1|max:9998',
             'version' => 'required|integer|min:1',
         ];

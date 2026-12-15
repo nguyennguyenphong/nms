@@ -62,6 +62,8 @@ class HandleInertiaRequests extends Middleware
                     'admin.temple-scripture-category.index',
                     'admin.temple-info.index',
                     'admin.monastic.index',
+                    'admin.temple-abbot.index',
+                    'admin.temple-abbot.create',
                 ], true),
             ];
         };

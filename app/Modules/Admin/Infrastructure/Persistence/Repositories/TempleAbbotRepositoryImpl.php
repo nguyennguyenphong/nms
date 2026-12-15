@@ -143,7 +143,7 @@ class TempleAbbotRepositoryImpl extends BaseRepository implements TempleAbbotRep
         }
 
         // Retrieve the updated model by internal ID
-        $updatedModel = $this->model->query()->findOrFail($internalId);
+        $updatedModel = $this->model->query()->with(['creator', 'updater'])->findOrFail($internalId);
 
         return $this->mapToEntity($updatedModel);
     }
@@ -206,9 +206,33 @@ class TempleAbbotRepositoryImpl extends BaseRepository implements TempleAbbotRep
         return $this->model->query()->count('*');
     }
 
+    public function getTotalRecords(): int
+    {
+        return $this->model->query()->count('*');
+    }
+
     public function getTotalHiddenData(): int
     {
         return $this->model->query()->where('is_published', false)->count('*');
+    }
+
+    /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN is_current IS TRUE THEN 1 ELSE 0 END) as current_count')
+            ->selectRaw('SUM(CASE WHEN is_published IS FALSE THEN 1 ELSE 0 END) as hidden_count')
+            ->first();
+
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'current' => (int) ($row?->current_count ?? 0),
+            'hidden' => (int) ($row?->hidden_count ?? 0),
+            'deleted' => $this->getTotalDeletedData(),
+        ];
     }
 
     /**
@@ -219,37 +243,51 @@ class TempleAbbotRepositoryImpl extends BaseRepository implements TempleAbbotRep
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = (string) $filters['search'];
-            $query->where(function ($subQuery) use ($search): void {
-                $subQuery->where(function ($idQuery) use ($search): void {
-                    $searchId = trim($search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('dharma_name', 'like', "%{$search}%")
-                    ->orWhere('full_name', 'like', "%{$search}%")
-                    ->orWhere('han_nom_name', 'like', "%{$search}%")
-                    ->orWhere('tenure', 'like', "%{$search}%");
+            $rawSearch = trim((string) $filters['search']);
+            $escaped = str_replace(['\\', '%'], ['\\\\', '\\%'], $rawSearch);
+            $pattern = '%'.$escaped.'%';
+
+            $query->where(function ($subQuery) use ($pattern): void {
+                $subQuery->whereRaw('LOWER(dharma_name) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(full_name) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(han_nom_name) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(tenure) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(lineage_sect) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(teacher_name) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(home_town) like LOWER(?)', [$pattern])
+                    ->orWhereRaw('LOWER(education) like LOWER(?)', [$pattern])
+                    ->orWhereHas('creator', function ($creatorQuery) use ($pattern): void {
+                        $creatorQuery->whereRaw('LOWER(username) like LOWER(?)', [$pattern])
+                            ->orWhereRaw('LOWER(email) like LOWER(?)', [$pattern]);
+                    })
+                    ->orWhereHas('updater', function ($updaterQuery) use ($pattern): void {
+                        $updaterQuery->whereRaw('LOWER(username) like LOWER(?)', [$pattern])
+                            ->orWhereRaw('LOWER(email) like LOWER(?)', [$pattern]);
+                    });
             });
         }
 
-        $sortBy = $filters['sort_by'] ?? 'display_order';
-        $sortDir = $filters['sort_dir'] ?? 'asc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
             'id', 'dharma_name', 'full_name', 'date_of_birth',
             'tenure', 'tenure_start_year', 'is_current', 'is_published', 'display_order', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+            $query->orderBy($sortBy, $sortDir);
         } else {
-            $query->orderBy('display_order', 'asc');
+            $query->orderBy('updated_at', 'desc');
+        }
+
+        if ($sortBy !== 'id') {
+            $query->orderBy('id', 'desc');
         }
 
         $perPage = $this->resolvePerPage($filters);
+        $page = $this->resolvePage($filters);
 
-        return $query->paginate($perPage)
+        return $query->paginate($perPage, ['*'], 'page', $page)
             ->through(fn (TempleAbbotModel $model): TempleAbbotEntity => $this->mapToEntity($model));
     }
 }

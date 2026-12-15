@@ -66,4 +66,10 @@ return [
     'max65535' => 'This field must not exceed :max characters.',
     'beforeOrEqualToday' => 'The selected date must not be in the future.',
     'preceptAfterOrdination' => 'Full precept date must be after or equal to the ordination date.',
+    'min1800' => 'The year must be at least :min.',
+    'abbotOrdinationAfterBirth' => 'Ordination year must be greater than birth year.',
+    'abbotDeathAfterBirth' => 'Year of passing must be greater than birth year.',
+    'abbotDeathAfterOrdination' => 'Year of passing must be greater than ordination year.',
+    'abbotTenureStartAfterBirth' => 'Tenure start year cannot be earlier than birth year.',
+    'abbotTenureEndAfterStart' => 'Tenure end year cannot be earlier than tenure start year.',
 ];

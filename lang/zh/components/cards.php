@@ -115,4 +115,12 @@ return [
     'monasticMediaBioDescription' => '上传头像照片并编写生平事迹及弘法历程。',
     'monasticSettings' => '状态与显示设置',
     'monasticSettingsDescription' => '设置显示顺序、常住状态、公开显示及圆寂年份（如适用）。',
+    'templeAbbotInformation' => '住持基本信息',
+    'templeAbbotInformationDescription' => '填写法名、俗名、汉喃名、关联僧尼档案、籍贯及学历。',
+    'templeAbbotTenure' => '生卒年份、任期与法脉',
+    'templeAbbotTenureDescription' => '填写出生年份、出家年份、圆寂年份、住持任期、宗派及剃度师。',
+    'templeAbbotMediaContent' => '法相、功德行谊与传略',
+    'templeAbbotMediaContentDescription' => '上传住持法相并填写功德行谊及详细传略内容。',
+    'templeAbbotSettings' => '状态与显示设置',
+    'templeAbbotSettingsDescription' => '设置显示顺序、现任住持标记及公开显示状态。',
 ];

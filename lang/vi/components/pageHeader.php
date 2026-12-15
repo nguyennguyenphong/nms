@@ -121,6 +121,14 @@ return [
     'monasticDetailDescription' => 'Xem và cập nhật thông tin hồ sơ Tăng Ni, tông phong, ngày xuất gia, ngày thọ giới và tiểu sử.',
     'monasticDeleteTitle' => 'Xóa hồ sơ Tăng Ni',
     'monasticDeleteDescription' => 'Bạn có chắc chắn muốn chuyển hồ sơ Tăng Ni ":name" vào thùng rác?',
+    'templeAbbotTitle' => 'Tiểu sử Trụ trì',
+    'templeAbbotDescription' => 'Quản lý tiểu sử các đời Trụ trì qua các thời kỳ, nhiệm kỳ, tông phong, công hạnh và thông tin xuất bản.',
+    'templeAbbotCreateTitle' => 'Tạo tiểu sử Trụ trì',
+    'templeAbbotCreateDescription' => 'Thêm mới tiểu sử Trụ trì với thông tin pháp danh, nhiệm kỳ, tông phong, chân dung và công hạnh.',
+    'templeAbbotDetailTitle' => 'Chi tiết tiểu sử Trụ trì',
+    'templeAbbotDetailDescription' => 'Xem, cập nhật thông tin tiểu sử Trụ trì hoặc xuất bản PDF.',
+    'templeAbbotDeleteTitle' => 'Xóa tiểu sử Trụ trì',
+    'templeAbbotDeleteDescription' => 'Bạn có chắc chắn muốn chuyển tiểu sử Trụ trì ":name" vào thùng rác?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -161,5 +169,7 @@ return [
         'templeInfo' => 'Thông tin tự viện',
         'monastics' => 'Tăng Ni',
         'createMonastic' => 'Thêm hồ sơ Tăng Ni',
+        'templeAbbots' => 'Tiểu sử Trụ trì',
+        'createTempleAbbot' => 'Tạo tiểu sử Trụ trì',
     ],
 ];

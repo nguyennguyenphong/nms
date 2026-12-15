@@ -38,6 +38,7 @@ class TempleAbbotDTO extends BaseDTO
         public readonly ?int $id = null,
         public readonly ?int $version = null,
         private readonly string $operation = 'create',
+        public readonly bool $removeAvatar = false,
     ) {}
 
     /**
@@ -54,7 +55,7 @@ class TempleAbbotDTO extends BaseDTO
             dateOfBirth: (int) $data['date_of_birth'],
             dateOfDeath: self::parsePositiveInt($data['date_of_death'] ?? null),
             ordinationYear: self::parsePositiveInt($data['ordination_year'] ?? null),
-            tenure: (string) $data['tenure'],
+            tenure: (string) ($data['tenure'] ?? ''),
             tenureStartYear: self::parsePositiveInt($data['tenure_start_year'] ?? null),
             tenureEndYear: self::parsePositiveInt($data['tenure_end_year'] ?? null),
             isCurrent: self::parseBool($data['is_current'] ?? null),
@@ -87,7 +88,7 @@ class TempleAbbotDTO extends BaseDTO
             fullName: (string) $data['full_name'],
             dateOfBirth: (int) $data['date_of_birth'],
             dateOfDeath: self::parseNullableInt($data['date_of_death'] ?? null),
-            tenure: (string) $data['tenure'],
+            tenure: (string) ($data['tenure'] ?? ''),
             achievements: (string) $data['achievements'],
             note: isset($data['note']) ? (string) $data['note'] : null,
             education: (string) $data['education'],
@@ -136,6 +137,7 @@ class TempleAbbotDTO extends BaseDTO
             version: (int) ($data['version'] ?? 1),
             updatedBy: $userId,
             operation: 'update',
+            removeAvatar: self::parseBool($data['remove_avatar'] ?? null, false),
         );
     }
 

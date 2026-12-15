@@ -115,4 +115,12 @@ return [
     'monasticMediaBioDescription' => 'Tải lên ảnh đại diện và nội dung tiểu sử, quá trình tu học phụng sự.',
     'monasticSettings' => 'Trạng thái & Hiển thị',
     'monasticSettingsDescription' => 'Thiết lập thứ tự hiển thị, trạng thái cư trú, công khai và thông tin viên tịch (nếu có).',
+    'templeAbbotInformation' => 'Thông tin cơ bản Trụ trì',
+    'templeAbbotInformationDescription' => 'Pháp danh, thế danh, tên Hán-Nôm, hồ sơ Tăng Ni liên kết, quê quán và trình độ học vấn.',
+    'templeAbbotTenure' => 'Mốc thời gian, Nhiệm kỳ & Tông phong',
+    'templeAbbotTenureDescription' => 'Năm sinh, năm xuất gia, năm viên tịch, nhiệm kỳ trụ trì, tông phong và Bổn sư truyền thừa.',
+    'templeAbbotMediaContent' => 'Ảnh chân dung, Công hạnh & Tiểu sử',
+    'templeAbbotMediaContentDescription' => 'Tải lên ảnh chân dung, công hạnh đóng góp và nội dung tiểu sử chi tiết.',
+    'templeAbbotSettings' => 'Trạng thái & Hiển thị',
+    'templeAbbotSettingsDescription' => 'Thiết lập thứ tự hiển thị, vai trò đương nhiệm và trạng thái công khai.',
 ];

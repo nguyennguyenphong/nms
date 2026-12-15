@@ -24,5 +24,12 @@ interface TempleAbbotRepositoryInterface extends BaseRepositoryInterface, Ordera
 
     public function getTotalBiographies(): int;
 
+    public function getTotalRecords(): int;
+
     public function getTotalHiddenData(): int;
+
+    /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array;
 }

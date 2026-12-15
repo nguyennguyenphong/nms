@@ -142,6 +142,14 @@ export interface AdminTranslations {
         monasticMediaBioDescription: string;
         monasticSettings: string;
         monasticSettingsDescription: string;
+        templeAbbotInformation: string;
+        templeAbbotInformationDescription: string;
+        templeAbbotTenure: string;
+        templeAbbotTenureDescription: string;
+        templeAbbotMediaContent: string;
+        templeAbbotMediaContentDescription: string;
+        templeAbbotSettings: string;
+        templeAbbotSettingsDescription: string;
     };
     errors: {
         "401": {
@@ -706,6 +714,14 @@ export interface AdminTranslations {
         monasticDetailDescription: string;
         monasticDeleteTitle: string;
         monasticDeleteDescription: string;
+        templeAbbotTitle: string;
+        templeAbbotDescription: string;
+        templeAbbotCreateTitle: string;
+        templeAbbotCreateDescription: string;
+        templeAbbotDetailTitle: string;
+        templeAbbotDetailDescription: string;
+        templeAbbotDeleteTitle: string;
+        templeAbbotDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -746,6 +762,8 @@ export interface AdminTranslations {
             templeInfo: string;
             monastics: string;
             createMonastic: string;
+            templeAbbots: string;
+            createTempleAbbot: string;
         };
     };
     stats: {
@@ -869,6 +887,12 @@ export interface AdminTranslations {
         max65535: string;
         beforeOrEqualToday: string;
         preceptAfterOrdination: string;
+        min1800: string;
+        abbotOrdinationAfterBirth: string;
+        abbotDeathAfterBirth: string;
+        abbotDeathAfterOrdination: string;
+        abbotTenureStartAfterBirth: string;
+        abbotTenureEndAfterStart: string;
     };
     dashboard: {
         userRegistrationTitle: string;
@@ -2045,6 +2069,81 @@ export interface AdminTranslations {
             roleAtTemple: string;
             residenceStatus: string;
             publicationStatus: string;
+            displayOrder: string;
+            updatedAt: string;
+            createdAt: string;
+            createdBy: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    templeAbbot: {
+        dharmaName: string;
+        dharmaNamePlaceholder: string;
+        fullName: string;
+        fullNamePlaceholder: string;
+        hanNomName: string;
+        hanNomNamePlaceholder: string;
+        monastic: string;
+        monasticPlaceholder: string;
+        homeTown: string;
+        homeTownPlaceholder: string;
+        education: string;
+        educationPlaceholder: string;
+        dateOfBirth: string;
+        dateOfBirthPlaceholder: string;
+        ordinationYear: string;
+        ordinationYearPlaceholder: string;
+        dateOfDeath: string;
+        dateOfDeathPlaceholder: string;
+        tenure: string;
+        tenurePlaceholder: string;
+        tenureStartYear: string;
+        tenureStartYearPlaceholder: string;
+        tenureEndYear: string;
+        tenureEndYearPlaceholder: string;
+        lineageSect: string;
+        lineageSectPlaceholder: string;
+        teacherName: string;
+        teacherNamePlaceholder: string;
+        avatar: string;
+        avatarDescription: string;
+        achievements: string;
+        achievementsPlaceholder: string;
+        note: string;
+        notePlaceholder: string;
+        displayOrder: string;
+        isCurrent: string;
+        isCurrentDescription: string;
+        isPublished: string;
+        isPublishedDescription: string;
+        status: string;
+        statusDescription: string;
+        stats: {
+            total: string;
+            current: string;
+            hidden: string;
+            deleted: string;
+        };
+        statuses: {
+            current: string;
+            former: string;
+            published: string;
+            hidden: string;
+            active: string;
+            inactive: string;
+        };
+        table: {
+            index: string;
+            dharmaName: string;
+            fullName: string;
+            tenure: string;
+            isCurrent: string;
+            isPublished: string;
             displayOrder: string;
             updatedAt: string;
             createdAt: string;

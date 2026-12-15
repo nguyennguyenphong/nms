@@ -8,6 +8,9 @@ Route::prefix('temple-abbots')->as('temple-abbot.')->group(function () {
     // GET LIST UI
     Route::get('', [TempleAbbotController::class, 'index'])->name('index');
 
+    // SEARCH MONASTICS FOR LINKED ACCOUNT COMBOBOX
+    Route::get('/monastics/search', [TempleAbbotController::class, 'searchMonastics'])->name('monastics.search');
+
     // CREATE UI
     Route::get('/create', [TempleAbbotController::class, 'create'])->name('create');
 

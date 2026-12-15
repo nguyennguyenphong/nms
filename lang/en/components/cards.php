@@ -115,4 +115,12 @@ return [
     'monasticMediaBioDescription' => 'Upload avatar photo and enter biography and practice journey.',
     'monasticSettings' => 'Status & Visibility',
     'monasticSettingsDescription' => 'Configure display order, residence status, public visibility, and passing details if applicable.',
+    'templeAbbotInformation' => 'Basic Abbot Information',
+    'templeAbbotInformationDescription' => 'Dharma name, secular name, Han-Nom name, linked monastic profile, hometown, and education.',
+    'templeAbbotTenure' => 'Milestones, Tenure & Lineage',
+    'templeAbbotTenureDescription' => 'Birth year, ordination year, year of passing, abbot tenure, lineage sect, and preceptor master.',
+    'templeAbbotMediaContent' => 'Portrait, Achievements & Biography',
+    'templeAbbotMediaContentDescription' => 'Upload portrait photo and enter notable achievements and detailed biography.',
+    'templeAbbotSettings' => 'Status & Visibility',
+    'templeAbbotSettingsDescription' => 'Configure display order, incumbent status, and public visibility.',
 ];

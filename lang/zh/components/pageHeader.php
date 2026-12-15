@@ -121,6 +121,14 @@ return [
     'monasticDetailDescription' => '查看并更新僧尼档案、法脉、出家受戒日期及生平传记。',
     'monasticDeleteTitle' => '删除僧尼档案',
     'monasticDeleteDescription' => '您确定要将僧尼档案“:name”移至回收站吗？',
+    'templeAbbotTitle' => '住持传略',
+    'templeAbbotDescription' => '管理历代住持传略、任期、法脉宗派、功德行谊及发布状态。',
+    'templeAbbotCreateTitle' => '创建住持传略',
+    'templeAbbotCreateDescription' => '新增住持传略，填写法名、任期、宗派、法相及功德行谊。',
+    'templeAbbotDetailTitle' => '住持传略详情',
+    'templeAbbotDetailDescription' => '查看、更新住持传略信息或导出 PDF。',
+    'templeAbbotDeleteTitle' => '删除住持传略',
+    'templeAbbotDeleteDescription' => '您确定要将住持传略“:name”移至回收站吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -160,5 +168,7 @@ return [
         'templeInfo' => '寺院简介',
         'monastics' => '僧尼',
         'createMonastic' => '新增僧尼档案',
+        'templeAbbots' => '住持传略',
+        'createTempleAbbot' => '创建住持传略',
     ],
 ];

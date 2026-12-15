@@ -66,4 +66,10 @@ return [
     'max65535' => 'Trường này không được vượt quá :max ký tự.',
     'beforeOrEqualToday' => 'Ngày được chọn không được nằm trong tương lai.',
     'preceptAfterOrdination' => 'Ngày thọ đại giới phải sau hoặc trùng ngày xuất gia.',
+    'min1800' => 'Năm phải từ :min trở lên.',
+    'abbotOrdinationAfterBirth' => 'Năm thọ giới (xuất gia) phải lớn hơn năm sinh.',
+    'abbotDeathAfterBirth' => 'Năm viên tịch phải lớn hơn năm sinh.',
+    'abbotDeathAfterOrdination' => 'Năm viên tịch phải lớn hơn năm thọ giới (xuất gia).',
+    'abbotTenureStartAfterBirth' => 'Năm bắt đầu nhiệm kỳ không thể nhỏ hơn năm sinh.',
+    'abbotTenureEndAfterStart' => 'Năm kết thúc nhiệm kỳ không thể nhỏ hơn năm bắt đầu nhiệm kỳ.',
 ];

@@ -121,6 +121,14 @@ return [
     'monasticDetailDescription' => 'View and update the monastic profile, lineage, ordination dates, and biography.',
     'monasticDeleteTitle' => 'Delete Monastic Profile',
     'monasticDeleteDescription' => 'Are you sure you want to move the monastic profile ":name" to the trash?',
+    'templeAbbotTitle' => 'Abbot Biographies',
+    'templeAbbotDescription' => 'Manage biographies of temple abbots across eras, tenures, lineage, achievements, and publication status.',
+    'templeAbbotCreateTitle' => 'Create Abbot Biography',
+    'templeAbbotCreateDescription' => 'Add a new abbot biography with Dharma name, tenure, lineage, portrait, and achievements.',
+    'templeAbbotDetailTitle' => 'Abbot Biography Details',
+    'templeAbbotDetailDescription' => 'View, update abbot biography details, or export as PDF.',
+    'templeAbbotDeleteTitle' => 'Delete Abbot Biography',
+    'templeAbbotDeleteDescription' => 'Are you sure you want to move the abbot biography ":name" to the trash?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -162,5 +170,7 @@ return [
         'templeInfo' => 'Temple Information',
         'monastics' => 'Monastics',
         'createMonastic' => 'Create Monastic Profile',
+        'templeAbbots' => 'Abbot Biographies',
+        'createTempleAbbot' => 'Create Abbot Biography',
     ],
 ];

@@ -66,4 +66,10 @@ return [
     'max65535' => '此字段不能超过 :max 个字符。',
     'beforeOrEqualToday' => '所选日期不能晚于今天。',
     'preceptAfterOrdination' => '受具足戒日期必须晚于或等于出家日期。',
+    'min1800' => '年份必须不早于 :min 年。',
+    'abbotOrdinationAfterBirth' => '出家年份必须大于出生年份。',
+    'abbotDeathAfterBirth' => '圆寂年份必须大于出生年份。',
+    'abbotDeathAfterOrdination' => '圆寂年份必须大于出家年份。',
+    'abbotTenureStartAfterBirth' => '任期开始年份不能早于出生年份。',
+    'abbotTenureEndAfterStart' => '任期结束年份不能早于任期开始年份。',
 ];
