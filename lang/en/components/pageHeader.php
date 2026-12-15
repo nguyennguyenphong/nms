@@ -111,6 +111,8 @@ return [
     'templeNotificationLogDescription' => 'Monitor per-recipient notification delivery history from campaigns, delivery statuses, providers, and error details.',
     'templeNotificationLogDeleteTitle' => 'Delete Notification Log',
     'templeNotificationLogDeleteDescription' => 'Are you sure you want to delete the notification log ":name"? This action permanently removes the log record from the system.',
+    'templeInfoTitle' => 'Temple Information',
+    'templeInfoDescription' => 'Manage the temple introduction, history, opening hours, contact details, map, future direction, and bank account configuration.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -149,5 +151,6 @@ return [
         'createTempleGallery' => 'Create Gallery',
         'galleryCategories' => 'Gallery Categories',
         'createGalleryCategory' => 'Create Gallery Category',
+        'templeInfo' => 'Temple Information',
     ],
 ];

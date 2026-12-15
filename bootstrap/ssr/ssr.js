@@ -230,6 +230,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-gallery-category/delete.tsx": () => import("./assets/delete-kDk1D5cl.js"),
 	"./pages/admin/temple-gallery-category/index.tsx": () => import("./assets/temple-gallery-category-D-cDF5Sh.js"),
 	"./pages/admin/temple-gallery-category/show.tsx": () => import("./assets/show-BhXpODjg.js"),
+	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-k2LpsLq2.js"),
 	"./pages/admin/temple-news/create.tsx": () => import("./assets/create-Dsv9k3Vc.js"),
 	"./pages/admin/temple-news/delete.tsx": () => import("./assets/delete-CbUXqHNL.js"),
 	"./pages/admin/temple-news/index.tsx": () => import("./assets/temple-news-DAsY_hUF.js"),

@@ -34,4 +34,5 @@ return [
     'templeNews' => require __DIR__.'/pages/templeNews.php',
     'templeGallery' => require __DIR__.'/pages/templeGallery.php',
     'templeGalleryCategory' => require __DIR__.'/pages/templeGalleryCategory.php',
+    'templeInfo' => require __DIR__.'/pages/templeInfo.php',
 ];

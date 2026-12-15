@@ -111,6 +111,8 @@ return [
     'templeNotificationLogDescription' => 'Theo dõi lịch sử gửi thông báo từng người nhận từ các chiến dịch, trạng thái gửi/nhận, nhà cung cấp và chi tiết lỗi (nếu có).',
     'templeNotificationLogDeleteTitle' => 'Xóa nhật ký thông báo',
     'templeNotificationLogDeleteDescription' => 'Bạn có chắc chắn muốn xóa bản ghi nhật ký thông báo ":name"? Hành động này sẽ xóa vĩnh viễn bản ghi nhật ký khỏi hệ thống.',
+    'templeInfoTitle' => 'Thông tin tự viện',
+    'templeInfoDescription' => 'Quản lý thông tin giới thiệu, lịch sử hình thành, giờ mở cửa, liên hệ, bản đồ, định hướng tương lai và tài khoản ngân hàng của tự viện.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -148,5 +150,6 @@ return [
         'createTempleGallery' => 'Tạo bộ sưu tập ảnh',
         'galleryCategories' => 'Danh mục thư viện ảnh',
         'createGalleryCategory' => 'Tạo danh mục thư viện ảnh',
+        'templeInfo' => 'Thông tin tự viện',
     ],
 ];

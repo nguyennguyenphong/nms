@@ -111,6 +111,8 @@ return [
     'templeNotificationLogDescription' => '跟踪各活动向每个接收人的通知发送记录、送达状态、服务商信息及错误详情。',
     'templeNotificationLogDeleteTitle' => '删除通知日志',
     'templeNotificationLogDeleteDescription' => '您确定要删除通知日志“:name”吗？此操作将从系统中永久删除该日志记录。',
+    'templeInfoTitle' => '寺院简介',
+    'templeInfoDescription' => '管理寺院简介、历史沿革、开放时间、联系方式、地图、未来发展方向及银行账户信息。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -147,5 +149,6 @@ return [
         'createTempleGallery' => '创建图库',
         'galleryCategories' => '图库分类',
         'createGalleryCategory' => '创建图库分类',
+        'templeInfo' => '寺院简介',
     ],
 ];

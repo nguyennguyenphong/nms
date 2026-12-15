@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -33,19 +34,18 @@ beforeEach(function () {
     ], $overrides);
 });
 
-test('temple info form removes slug input and configures full editor for two validated images', function () {
+test('temple info index renders Inertia form with item and action urls', function () {
     $response = $this->get(route('admin.temple-info.index'));
 
     $response->assertOk()
-        ->assertDontSee('Đường dẫn tĩnh')
-        ->assertDontSee('name="slug"', false)
-        ->assertSee('data-editor-mode="full"', false)
-        ->assertSee('data-model-name="App\Models\TempleInfo"', false)
-        ->assertSee('data-max-images="2"', false)
-        ->assertSee('data-max-image-size-bytes="10485760"', false)
-        ->assertSee('data-accepted-image-types="jpg,jpeg,png,gif,webp"', false)
-        ->assertSee('Tối đa 2 ảnh; mỗi ảnh không quá 10 MB', false);
-})->group('legacy-blade');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/temple-info/index')
+            ->where('item', null)
+            ->where('urls.index', route('admin.temple-info.index'))
+            ->where('urls.store', route('admin.temple-info.store'))
+            ->where('urls.update', null)
+        );
+});
 
 test('store generates internal slug and allows empty direction fields', function () {
     $this->post(route('admin.temple-info.store'), ($this->validPayload)())

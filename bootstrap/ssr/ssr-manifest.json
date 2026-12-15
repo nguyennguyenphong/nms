@@ -509,6 +509,33 @@
   "resources/js/features/admin/temple-gallery/hooks/useTempleGallery.ts": [
     "/build/assets/temple-gallery-D6aPEAtD.js"
   ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/TempleInfoForm.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleContactSection.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleInformationSection.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleMediaMapSection.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/components/TempleOrientationBankSection.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/components/index.ts": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/hooks/index.ts": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/hooks/useTempleInfoForm.ts": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
+  "resources/js/features/admin/temple-info/components/TempleInfoForm/utils/getTempleInfoFormData.ts": [
+    "/build/assets/temple-info-k2LpsLq2.js"
+  ],
   "resources/js/features/admin/temple-news-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-6ChRHTuv.js"
   ],
@@ -931,6 +958,9 @@
   ],
   "resources/js/pages/admin/temple-gallery/show.tsx": [
     "/build/assets/show-Bz5QLBkI.js"
+  ],
+  "resources/js/pages/admin/temple-info/index.tsx": [
+    "/build/assets/temple-info-k2LpsLq2.js"
   ],
   "resources/js/pages/admin/temple-news-category/create.tsx": [
     "/build/assets/create-CRIqV00z.js"

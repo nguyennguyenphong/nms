@@ -31,13 +31,13 @@ class TempleInfoHistoryRule implements ValidationRule
         $imageCount = $imageCount === false ? 0 : $imageCount;
 
         if ($text === '' && $imageCount === 0) {
-            $fail('Vui lòng nhập lịch sử hình thành hoặc nội dung giới thiệu.');
+            $fail(trans('admin.validation.historyRequired'));
 
             return;
         }
 
         if ($imageCount > self::MAX_IMAGES) {
-            $fail('Lịch sử hình thành chỉ được chứa tối đa 2 ảnh.');
+            $fail(trans('admin.validation.historyMaxImages', ['max' => self::MAX_IMAGES]));
 
             return;
         }
@@ -49,7 +49,7 @@ class TempleInfoHistoryRule implements ValidationRule
         preg_match_all('/<img\b[^>]*\bsrc=(["\'])(.*?)\1/i', $value, $matches);
         $imageUrls = array_values(array_unique(array_map('html_entity_decode', $matches[2] ?? [])));
         if (count($imageUrls) === 0) {
-            $fail('Vui lòng chỉ chèn ảnh đã tải lên bằng trình soạn thảo.');
+            $fail(trans('admin.validation.historyApprovedImagesOnly'));
 
             return;
         }
@@ -76,7 +76,7 @@ class TempleInfoHistoryRule implements ValidationRule
             ->count('url');
 
         if ($validImages !== count($newImageUrls)) {
-            $fail('Ảnh phải có định dạng JPEG, JPG, PNG, GIF hoặc WebP và dung lượng tối đa 10 MB.');
+            $fail(trans('admin.validation.historyInvalidImages'));
         }
     }
 }

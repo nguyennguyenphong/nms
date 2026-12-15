@@ -14,7 +14,8 @@ use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TempleInfoController extends Controller
 {
@@ -31,13 +32,20 @@ class TempleInfoController extends Controller
     /**
      * Return directly to a single form. If data is present, display it for updating; if not, display an empty form for creation.
      */
-    public function index(): View
+    public function index(): Response
     {
         $entity = $this->getTempleInfoUseCase->execute();
         $templeInfo = $entity ? TempleInfoViewModel::fromEntity($entity) : null;
 
-        return view('pages.admin.temple-info.index', [
-            'templeInfo' => $templeInfo,
+        return Inertia::render('admin/temple-info/index', [
+            'item' => $templeInfo?->toArray(),
+            'urls' => [
+                'index' => route('admin.temple-info.index'),
+                'store' => route('admin.temple-info.store'),
+                'update' => $templeInfo
+                    ? route('admin.temple-info.update', ['id' => $templeInfo->id])
+                    : null,
+            ],
         ]);
     }
 

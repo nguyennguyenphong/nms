@@ -153,7 +153,7 @@ class TempleInfoRequest extends BaseFormRequest
             'phone' => 'required|string|regex:/^[0-9]{10,15}$/',
             'email' => 'required|email|max:100',
             'contact_person' => 'required|string|min:3|max:255',
-            'logo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'logo' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:2048',
             'slogan' => 'required|string|min:3|max:200',
 
             // Socials
@@ -233,168 +233,103 @@ class TempleInfoRequest extends BaseFormRequest
 
     private function storeMessages(): array
     {
-        return [
-            'name.required' => 'Tên nơi thờ tự không được để trống.',
-            'name.min' => 'Tên nơi thờ tự phải từ 3 ký tự trở lên.',
-            'name.max' => 'Tên nơi thờ tự không được vượt quá 255 ký tự.',
-
-            'slug.required' => 'Đường dẫn (slug) không được để trống.',
-            'slug.unique' => 'Đường dẫn định danh này đã tồn tại trên hệ thống.',
-            'slug.max' => 'Đường dẫn không được vượt quá 255 ký tự.',
-
-            'address.required' => 'Địa chỉ không được để trống.',
-            'address.min' => 'Địa chỉ phải từ 5 ký tự trở lên.',
-            'address.max' => 'Địa chỉ không được vượt quá 500 ký tự.',
-
-            'founding_year.required' => 'Năm thành lập không được để trống.',
-            'founding_year.integer' => 'Năm thành lập phải là một số nguyên hợp lệ.',
-            'founding_year.min' => 'Năm thành lập không hợp lệ.',
-            'founding_year.max' => 'Năm thành lập không được lớn hơn năm hiện tại.',
-
-            'description.max' => 'Mô tả không được vượt quá 2000 ký tự.',
-
-            'history.min' => 'Nội dung lịch sử quá ngắn, vui lòng bổ sung chi tiết.',
-            'history.required' => 'Vui lòng nhập lịch sử hình thành hoặc nội dung giới thiệu.',
-
-            'open_hours.required' => 'Giờ mở cửa không được để trống.',
-            'open_hours.date_format' => 'Giờ mở cửa phải tuân theo định dạng Giờ:Phút:Giây (HH:MM:SS).',
-
-            'close_hours.required' => 'Giờ đóng cửa không được để trống.',
-            'close_hours.date_format' => 'Giờ đóng cửa phải tuân theo định dạng Giờ:Phút:Giây (HH:MM:SS).',
-            'close_hours.after' => 'Giờ đóng cửa phải là mốc thời gian sau giờ mở cửa.',
-
-            'phone.required' => 'Số điện thoại không được để trống.',
-            'phone.regex' => 'Số điện thoại không đúng định dạng (chỉ chứa số, từ 10 đến 15 ký tự).',
-
-            'email.required' => 'Địa chỉ email không được để trống.',
-            'email.email' => 'Địa chỉ email không đúng định dạng.',
-            'email.max' => 'Email không được vượt quá 100 ký tự.',
-
-            'contact_person.required' => 'Tên người liên hệ không được để trống.',
-            'contact_person.string' => 'Tên người liên hệ phải là một chuỗi ký tự.',
-            'contact_person.max' => 'Tên người liên hệ không được vượt quá 255 ký tự.',
-            'contact_person.min' => 'Tên người liên hệ phải từ 3 ký tự trở lên.',
-
-            'logo.required' => 'Vui lòng tải lên ảnh logo.',
-            'logo.image' => 'Logo phải là một tệp hình ảnh hợp lệ.',
-            'logo.mimes' => 'Logo phải có định dạng JPEG, JPG hoặc PNG.',
-            'logo.max' => 'Dung lượng logo không được vượt quá 2 MB.',
-
-            'slogan.required' => 'Slogan không được để trống.',
-            'slogan.min' => 'Slogan phải từ 3 ký tự trở lên.',
-            'slogan.max' => 'Slogan không được vượt quá 200 ký tự.',
-
-            'facebook_url.url' => 'Đường dẫn Facebook không đúng định dạng URL.',
-            'facebook_url.max' => 'Đường dẫn Facebook không được vượt quá 255 ký tự.',
-            'youtube_url.url' => 'Đường dẫn Youtube không đúng định dạng URL.',
-            'youtube_url.max' => 'Đường dẫn Youtube không được vượt quá 255 ký tự.',
-            'tiktok_url.url' => 'Đường dẫn TikTok không đúng định dạng URL.',
-            'tiktok_url.max' => 'Đường dẫn TikTok không được vượt quá 255 ký tự.',
-            'zalo_url.url' => 'Đường dẫn Zalo không đúng định dạng URL.',
-            'zalo_url.max' => 'Đường dẫn Zalo không được vượt quá 255 ký tự.',
-
-            'bank_account_name.max' => 'Tên chủ tài khoản không được vượt quá 255 ký tự.',
-            'bank_account_number.max' => 'Số tài khoản không được vượt quá 50 ký tự.',
-            'bank_name.max' => 'Tên ngân hàng không được vượt quá 255 ký tự.',
-            'tax_code.max' => 'Mã số thuế không được vượt quá 50 ký tự.',
-
-            'map_embedded.required' => 'Đoạn mã nhúng bản đồ không được để trống.',
-
-            'map_latitude.numeric' => 'Vĩ độ bản đồ phải là một giá trị số.',
-            'map_latitude.between' => 'Vĩ độ bản đồ nằm ngoài phạm vi hợp lệ (-90 đến 90 độ).',
-            'map_longitude.numeric' => 'Kinh độ bản đồ phải là một giá trị số.',
-            'map_longitude.between' => 'Kinh độ bản đồ nằm ngoài phạm vi hợp lệ (-180 đến 180 độ).',
-
-            'future_direction_title.string' => 'Tiêu đề định hướng tương lai phải là một chuỗi ký tự.',
-            'future_direction_title.max' => 'Tiêu đề khẩu hiệu không được vượt quá 255 ký tự.',
-
-            'orientation_content.string' => 'Nội dung định hướng phải là một chuỗi ký tự.',
-
-            'orientation_slogan.string' => 'Slogan định hướng phải là một chuỗi ký tự.',
-            'orientation_slogan.max' => 'Sứ mệnh không được vượt quá 255 ký tự.',
-        ];
+        return $this->commonMessages();
     }
 
     private function updateMessages(): array
     {
         return [
-            'name.required' => 'Tên nơi thờ tự không được để trống.',
-            'name.min' => 'Tên nơi thờ tự phải từ 3 ký tự trở lên.',
-            'name.max' => 'Tên nơi thờ tự không được vượt quá 255 ký tự.',
+            'version.required' => trans('admin.validation.required'),
+            'version.integer' => trans('admin.validation.integer'),
+            'version.min' => trans('admin.validation.min1', ['min' => 1]),
+            ...$this->commonMessages(),
+        ];
+    }
 
-            'slug.required' => 'Đường dẫn định danh (slug) không được để trống.',
-            'slug.unique' => 'Đường dẫn định danh này đã tồn tại trên một cấu hình khác.',
-            'slug.max' => 'Đường dẫn không được vượt quá 255 ký tự.',
+    /**
+     * @return array<string, string>
+     */
+    private function commonMessages(): array
+    {
+        return [
+            'name.required' => trans('admin.validation.required'),
+            'name.min' => trans('admin.validation.min3', ['min' => 3]),
+            'name.max' => trans('admin.validation.max255', ['max' => 255]),
 
-            'address.required' => 'Địa chỉ không được để trống.',
-            'address.min' => 'Địa chỉ phải từ 5 ký tự trở lên.',
-            'address.max' => 'Địa chỉ không được vượt quá 500 ký tự.',
+            'slug.required' => trans('admin.validation.required'),
+            'slug.unique' => trans('admin.validation.unique'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
 
-            'founding_year.required' => 'Năm thành lập không được để trống.',
-            'founding_year.integer' => 'Năm thành lập phải là số nguyên hợp lệ.',
-            'founding_year.min' => 'Năm thành lập không hợp lệ.',
-            'founding_year.max' => 'Năm thành lập không được lớn hơn năm hiện tại.',
+            'address.required' => trans('admin.validation.required'),
+            'address.min' => trans('admin.validation.min5', ['min' => 5]),
+            'address.max' => trans('admin.validation.max500', ['max' => 500]),
 
-            'description.max' => 'Mô tả không được vượt quá 2000 ký tự.',
+            'founding_year.required' => trans('admin.validation.required'),
+            'founding_year.integer' => trans('admin.validation.integer'),
+            'founding_year.min' => trans('admin.validation.min1', ['min' => 1]),
+            'founding_year.max' => trans('admin.validation.maxYear', ['max' => now()->year]),
 
-            'history.min' => 'Nội dung lịch sử quá ngắn, vui lòng bổ sung chi tiết.',
-            'history.required' => 'Vui lòng nhập lịch sử hình thành hoặc nội dung giới thiệu.',
+            'description.max' => trans('admin.validation.max2000', ['max' => 2000]),
 
-            'open_hours.required' => 'Giờ mở cửa không được để trống.',
-            'open_hours.date_format' => 'Giờ mở cửa phải đúng định dạng Giờ:Phút:Giây (HH:MM:SS).',
+            'history.required' => trans('admin.validation.historyRequired'),
+            'history.min' => trans('admin.validation.min5', ['min' => 5]),
 
-            'close_hours.required' => 'Giờ đóng cửa không được để trống.',
-            'close_hours.date_format' => 'Giờ đóng cửa phải đúng định dạng Giờ:Phút:Giây (HH:MM:SS).',
-            'close_hours.after' => 'Giờ đóng cửa phải là mốc thời gian sau giờ mở cửa.',
+            'open_hours.required' => trans('admin.validation.required'),
+            'open_hours.date_format' => trans('admin.validation.timeFormat'),
 
-            'phone.required' => 'Số điện thoại không được để trống.',
-            'phone.regex' => 'Số điện thoại không đúng định dạng (chỉ chứa số, từ 10 đến 15 ký tự).',
+            'close_hours.required' => trans('admin.validation.required'),
+            'close_hours.date_format' => trans('admin.validation.timeFormat'),
+            'close_hours.after' => trans('admin.validation.afterOpenHours'),
 
-            'email.required' => 'Địa chỉ email không được để trống.',
-            'email.email' => 'Địa chỉ email không đúng định dạng.',
-            'email.max' => 'Email không được vượt quá 100 ký tự.',
+            'phone.required' => trans('admin.validation.required'),
+            'phone.regex' => trans('admin.validation.phoneDigits'),
 
-            'contact_person.required' => 'Tên người liên hệ không được để trống.',
-            'contact_person.string' => 'Tên người liên hệ phải là một chuỗi ký tự.',
-            'contact_person.max' => 'Tên người liên hệ không được vượt quá 255 ký tự.',
-            'contact_person.min' => 'Tên người liên hệ phải từ 3 ký tự trở lên.',
+            'email.required' => trans('admin.validation.required'),
+            'email.email' => trans('admin.validation.email'),
+            'email.max' => trans('admin.validation.max100', ['max' => 100]),
 
-            'logo.image' => 'Logo phải là một tệp hình ảnh hợp lệ.',
-            'logo.mimes' => 'Logo phải có định dạng JPEG, JPG hoặc PNG.',
-            'logo.max' => 'Dung lượng logo không được vượt quá 2 MB.',
+            'contact_person.required' => trans('admin.validation.required'),
+            'contact_person.string' => trans('admin.validation.string'),
+            'contact_person.max' => trans('admin.validation.max255', ['max' => 255]),
+            'contact_person.min' => trans('admin.validation.min3', ['min' => 3]),
 
-            'slogan.required' => 'Slogan không được để trống.',
-            'slogan.min' => 'Slogan phải từ 3 ký tự trở lên.',
-            'slogan.max' => 'Slogan không được vượt quá 200 ký tự.',
+            'logo.required' => trans('admin.validation.required'),
+            'logo.image' => trans('admin.validation.image'),
+            'logo.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, jpg, png, webp, gif']),
+            'logo.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
 
-            'facebook_url.url' => 'Đường dẫn Facebook không đúng định dạng URL.',
-            'facebook_url.max' => 'Đường dẫn Facebook không được vượt quá 255 ký tự.',
-            'youtube_url.url' => 'Đường dẫn Youtube không đúng định dạng URL.',
-            'youtube_url.max' => 'Đường dẫn Youtube không được vượt quá 255 ký tự.',
-            'tiktok_url.url' => 'Đường dẫn TikTok không đúng định dạng URL.',
-            'tiktok_url.max' => 'Đường dẫn TikTok không được vượt quá 255 ký tự.',
-            'zalo_url.url' => 'Đường dẫn Zalo không đúng định dạng URL.',
-            'zalo_url.max' => 'Đường dẫn Zalo không được vượt quá 255 ký tự.',
+            'slogan.required' => trans('admin.validation.required'),
+            'slogan.min' => trans('admin.validation.min3', ['min' => 3]),
+            'slogan.max' => trans('admin.validation.max200', ['max' => 200]),
 
-            'bank_account_name.max' => 'Tên chủ tài khoản không được vượt quá 255 ký tự.',
-            'bank_account_number.max' => 'Số tài khoản không được vượt quá 50 ký tự.',
-            'bank_name.max' => 'Tên ngân hàng không được vượt quá 255 ký tự.',
-            'tax_code.max' => 'Mã số thuế không được vượt quá 50 ký tự.',
+            'facebook_url.url' => trans('admin.validation.url'),
+            'facebook_url.max' => trans('admin.validation.max255', ['max' => 255]),
+            'youtube_url.url' => trans('admin.validation.url'),
+            'youtube_url.max' => trans('admin.validation.max255', ['max' => 255]),
+            'tiktok_url.url' => trans('admin.validation.url'),
+            'tiktok_url.max' => trans('admin.validation.max255', ['max' => 255]),
+            'zalo_url.url' => trans('admin.validation.url'),
+            'zalo_url.max' => trans('admin.validation.max255', ['max' => 255]),
 
-            'map_embedded.required' => 'Đoạn mã nhúng bản đồ không được để trống.',
+            'bank_account_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'bank_account_number.max' => trans('admin.validation.max50', ['max' => 50]),
+            'bank_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'tax_code.max' => trans('admin.validation.max50', ['max' => 50]),
 
-            'map_latitude.numeric' => 'Vĩ độ bản đồ phải là một giá trị số thực.',
-            'map_latitude.between' => 'Vĩ độ bản đồ phải nằm trong khoảng từ -90 đến 90 độ.',
-            'map_longitude.numeric' => 'Kinh độ bản đồ phải là một giá trị số thực.',
-            'map_longitude.between' => 'Kinh độ bản đồ phải nằm trong khoảng từ -180 đến 180 độ.',
+            'map_embedded.required' => trans('admin.validation.required'),
 
-            'future_direction_title.string' => 'Tiêu đề định hướng tương lai phải là một chuỗi ký tự.',
-            'future_direction_title.max' => 'Tiêu đề khẩu hiệu không được vượt quá 255 ký tự.',
+            'map_latitude.numeric' => trans('admin.validation.numeric'),
+            'map_latitude.between' => trans('admin.validation.between', ['min' => -90, 'max' => 90]),
+            'map_longitude.numeric' => trans('admin.validation.numeric'),
+            'map_longitude.between' => trans('admin.validation.between', ['min' => -180, 'max' => 180]),
 
-            'orientation_content.string' => 'Nội dung định hướng phải là một chuỗi ký tự.',
+            'future_direction_title.string' => trans('admin.validation.string'),
+            'future_direction_title.max' => trans('admin.validation.max255', ['max' => 255]),
 
-            'orientation_slogan.string' => 'Slogan định hướng phải là một chuỗi ký tự.',
-            'orientation_slogan.max' => 'Sứ mệnh không được vượt quá 255 ký tự.',
+            'orientation_content.string' => trans('admin.validation.string'),
+
+            'orientation_slogan.string' => trans('admin.validation.string'),
+            'orientation_slogan.max' => trans('admin.validation.max255', ['max' => 255]),
         ];
     }
 }

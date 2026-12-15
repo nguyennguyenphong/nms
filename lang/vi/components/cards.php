@@ -99,4 +99,12 @@ return [
     'galleryMediaDescription' => 'Tải lên ảnh thumbnail, ảnh banner, tối đa 50 hình ảnh và tối đa 2 video cho bộ sưu tập.',
     'galleryConfiguration' => 'Cấu hình hiển thị & xuất bản',
     'galleryConfigurationDescription' => 'Thiết lập trạng thái xuất bản, đánh dấu nổi bật và thứ tự hiển thị của bộ sưu tập.',
+    'templeInformation' => 'Thông tin chung & Lịch sử',
+    'templeInformationDescription' => 'Thiết lập tên tự viện, địa chỉ, năm thành lập, khẩu hiệu, giờ mở cửa, mô tả ngắn và lịch sử hình thành.',
+    'templeContact' => 'Liên hệ & Mạng xã hội',
+    'templeContactDescription' => 'Thông tin số điện thoại, email, người liên hệ và các kênh mạng xã hội chính thức.',
+    'templeMediaMap' => 'Logo & Bản đồ',
+    'templeMediaMapDescription' => 'Tải lên logo tự viện và cấu hình mã nhúng, tọa độ bản đồ Google Maps.',
+    'templeOrientationBank' => 'Định hướng & Tài khoản ngân hàng',
+    'templeOrientationBankDescription' => 'Thông tin định hướng phát triển tương lai và tài khoản ngân hàng tiếp nhận công đức.',
 ];

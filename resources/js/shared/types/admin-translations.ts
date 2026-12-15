@@ -126,6 +126,14 @@ export interface AdminTranslations {
         galleryMediaDescription: string;
         galleryConfiguration: string;
         galleryConfigurationDescription: string;
+        templeInformation: string;
+        templeInformationDescription: string;
+        templeContact: string;
+        templeContactDescription: string;
+        templeMediaMap: string;
+        templeMediaMapDescription: string;
+        templeOrientationBank: string;
+        templeOrientationBankDescription: string;
     };
     errors: {
         "401": {
@@ -680,6 +688,8 @@ export interface AdminTranslations {
         templeNotificationLogDescription: string;
         templeNotificationLogDeleteTitle: string;
         templeNotificationLogDeleteDescription: string;
+        templeInfoTitle: string;
+        templeInfoDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -717,6 +727,7 @@ export interface AdminTranslations {
             createTempleGallery: string;
             galleryCategories: string;
             createGalleryCategory: string;
+            templeInfo: string;
         };
     };
     stats: {
@@ -825,6 +836,17 @@ export interface AdminTranslations {
         in: string;
         date: string;
         minToday: string;
+        timeFormat: string;
+        afterOpenHours: string;
+        phoneDigits: string;
+        maxYear: string;
+        max200: string;
+        max100: string;
+        between: string;
+        historyRequired: string;
+        historyMaxImages: string;
+        historyApprovedImagesOnly: string;
+        historyInvalidImages: string;
     };
     dashboard: {
         userRegistrationTitle: string;
@@ -1882,5 +1904,58 @@ export interface AdminTranslations {
         templeGalleryCategoryDeleteEmpty: string;
         templeGalleryCategoryDeleteGalleries: string;
         templeGalleryCategoryDeleteChildren: string;
+    };
+    templeInfo: {
+        name: string;
+        namePlaceholder: string;
+        address: string;
+        addressPlaceholder: string;
+        foundingYear: string;
+        foundingYearPlaceholder: string;
+        slogan: string;
+        sloganPlaceholder: string;
+        openHours: string;
+        closeHours: string;
+        description: string;
+        descriptionPlaceholder: string;
+        history: string;
+        historyPlaceholder: string;
+        historyHint: string;
+        phone: string;
+        phonePlaceholder: string;
+        email: string;
+        emailPlaceholder: string;
+        contactPerson: string;
+        contactPersonPlaceholder: string;
+        facebookUrl: string;
+        facebookUrlPlaceholder: string;
+        youtubeUrl: string;
+        youtubeUrlPlaceholder: string;
+        tiktokUrl: string;
+        tiktokUrlPlaceholder: string;
+        zaloUrl: string;
+        zaloUrlPlaceholder: string;
+        logo: string;
+        logoDescription: string;
+        mapEmbedded: string;
+        mapEmbeddedPlaceholder: string;
+        mapLatitude: string;
+        mapLatitudePlaceholder: string;
+        mapLongitude: string;
+        mapLongitudePlaceholder: string;
+        futureDirectionTitle: string;
+        futureDirectionTitlePlaceholder: string;
+        orientationSlogan: string;
+        orientationSloganPlaceholder: string;
+        orientationContent: string;
+        orientationContentPlaceholder: string;
+        bankAccountName: string;
+        bankAccountNamePlaceholder: string;
+        bankAccountNumber: string;
+        bankAccountNumberPlaceholder: string;
+        bankName: string;
+        bankNamePlaceholder: string;
+        taxCode: string;
+        taxCodePlaceholder: string;
     };
 }

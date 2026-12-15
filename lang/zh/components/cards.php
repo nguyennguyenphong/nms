@@ -99,4 +99,12 @@ return [
     'galleryMediaDescription' => '上传缩略图、横幅、最多50张照片和最多2个视频。',
     'galleryConfiguration' => '显示与发布配置',
     'galleryConfigurationDescription' => '设置发布状态、推荐标记和显示顺序。',
+    'templeInformation' => '基本信息与历史沿革',
+    'templeInformationDescription' => '设置寺院名称、地址、建寺年份、标语、开放时间、简短描述及历史沿革。',
+    'templeContact' => '联系方式与社交媒体',
+    'templeContactDescription' => '设置联系电话、电子邮箱、联系人及官方社交媒体账号。',
+    'templeMediaMap' => '徽标与地图',
+    'templeMediaMapDescription' => '上传寺院徽标并配置 Google 地图嵌入代码及经纬度坐标。',
+    'templeOrientationBank' => '未来方向与银行账户',
+    'templeOrientationBankDescription' => '设置寺院未来发展方向及接收功德款的官方银行账户信息。',
 ];

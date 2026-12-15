@@ -99,4 +99,12 @@ return [
     'galleryMediaDescription' => 'Upload thumbnail, banner, up to 50 photos, and up to 2 videos for the gallery.',
     'galleryConfiguration' => 'Display & Publication Settings',
     'galleryConfigurationDescription' => 'Configure publication status, featured highlight, and display order.',
+    'templeInformation' => 'General Information & History',
+    'templeInformationDescription' => 'Configure the temple name, address, founding year, slogan, opening hours, short description, and history.',
+    'templeContact' => 'Contact & Social Media',
+    'templeContactDescription' => 'Configure contact phone, email, contact person, and official social media channels.',
+    'templeMediaMap' => 'Logo & Map',
+    'templeMediaMapDescription' => 'Upload the temple logo and configure Google Maps embed code and coordinates.',
+    'templeOrientationBank' => 'Future Direction & Bank Account',
+    'templeOrientationBankDescription' => 'Configure future development direction and official bank account details for donations.',
 ];
