@@ -27,7 +27,7 @@ function TempleAbbotDelete({ item, urls }) {
 					},
 					{
 						label: item.dharma_name,
-						href: item.edit_url
+						href: item.detail_url
 					},
 					{ label: t("actions.delete") }
 				]
@@ -68,4 +68,4 @@ function TempleAbbotDelete({ item, urls }) {
 }
 export { TempleAbbotDelete as default };
 
-//# sourceMappingURL=delete-CdeURN8S.js.map
+//# sourceMappingURL=delete-I1xyce4H.js.map

@@ -41,7 +41,7 @@ class TempleAbbotViewModel extends BaseViewModel
         public readonly ?string $createdName,
         public readonly ?string $updatedName,
         public readonly int $version,
-        public readonly string $editUrl,
+        public readonly string $detailUrl,
         public readonly string $deleteConfirmationUrl,
         public readonly string $deleteUrl,
     ) {}
@@ -80,7 +80,7 @@ class TempleAbbotViewModel extends BaseViewModel
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
             version: $entity->getVersion(),
-            editUrl: route('admin.temple-abbot.edit', $entity->getId()),
+            detailUrl: route('admin.temple-abbot.detail', $entity->getId()),
             deleteConfirmationUrl: route('admin.temple-abbot.confirmDelete', $entity->getId()),
             deleteUrl: route('admin.temple-abbot.delete', $entity->getId()),
         );
@@ -123,7 +123,7 @@ class TempleAbbotViewModel extends BaseViewModel
             'created_name' => $this->createdName,
             'updated_name' => $this->updatedName,
             'version' => $this->version,
-            'edit_url' => $this->editUrl,
+            'detail_url' => $this->detailUrl,
             'delete_confirmation_url' => $this->deleteConfirmationUrl,
             'delete_url' => $this->deleteUrl,
         ];

@@ -157,12 +157,12 @@ export function useMonasticAdditionalColumns(): DataTableColumn<MonasticItem>[] 
                 toggleable: false,
                 render: (row) => (
                     <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        <AppTooltip label={t('actions.view')} position="top" withArrow>
+                        <AppTooltip label={t('actions.edit')} position="top" withArrow>
                             <AppActionIcon
                                 variant="light"
                                 color="blue"
                                 onClick={() => router.visit(row.detail_url)}
-                                aria-label={t('actions.view')}
+                                aria-label={t('actions.edit')}
                             >
                                 <Icon name="eye" size={16} />
                             </AppActionIcon>

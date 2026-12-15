@@ -5,12 +5,12 @@ import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useMemo, useState } from "react";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
+import { t as StatusBadge } from "./StatusBadge-BHJaom4X.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-wRLP_ofT.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-2vq5eEw9.js";
-import { t as StatusBadge } from "./StatusBadge-BHJaom4X.js";
 import { t as DataTable } from "./DataTable-oQ2IE4rI.js";
-// resources/js/features/admin/temple-abbot/components/AbbotStats.tsx
-function AbbotStats({ locale, totalRecords, totalCurrent, totalHidden, totalDeletedData }) {
+// resources/js/features/admin/monastic/components/MonasticStats.tsx
+function MonasticStats({ locale, totalRecords, totalCurrent, totalHidden, totalDeletedData }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(CategoryStatsGrid, {
 		locale,
@@ -19,85 +19,38 @@ function AbbotStats({ locale, totalRecords, totalCurrent, totalHidden, totalDele
 		totalHidden,
 		totalDeleted: totalDeletedData,
 		labels: {
-			total: t("templeAbbot.stats.total"),
-			active: t("templeAbbot.stats.current"),
-			hidden: t("templeAbbot.stats.hidden"),
-			deleted: t("templeAbbot.stats.deleted")
+			total: t("monastic.stats.total"),
+			active: t("monastic.stats.current"),
+			hidden: t("monastic.stats.hidden"),
+			deleted: t("monastic.stats.deleted")
 		}
 	});
 }
-// resources/js/features/admin/temple-abbot/hooks/useAbbotAdditionalColumns.tsx
-function useAbbotAdditionalColumns() {
+// resources/js/features/admin/monastic/hooks/useMonasticAdditionalColumns.tsx
+function useMonasticAdditionalColumns() {
 	const { t } = useTranslation();
 	return useMemo(() => [
 		{
-			accessor: "han_nom_name",
-			title: t("templeAbbot.hanNomName"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 140,
-			render: (row) => row.han_nom_name || "—"
-		},
-		{
-			accessor: "date_of_birth",
-			title: t("templeAbbot.dateOfBirth"),
+			accessor: "rank_title",
+			title: t("monastic.table.rankTitle"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			width: 110,
-			render: (row) => row.date_of_birth ?? "—"
+			width: 150,
+			render: (row) => row.rank_title || "—"
 		},
 		{
-			accessor: "ordination_year",
-			title: t("templeAbbot.ordinationYear"),
+			accessor: "role_at_temple",
+			title: t("monastic.table.roleAtTemple"),
+			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			width: 120,
-			render: (row) => row.ordination_year ?? "—"
-		},
-		{
-			accessor: "date_of_death",
-			title: t("templeAbbot.dateOfDeath"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 120,
-			render: (row) => row.date_of_death ?? "—"
-		},
-		{
-			accessor: "lineage_sect",
-			title: t("templeAbbot.lineageSect"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 160,
-			render: (row) => row.lineage_sect || "—"
-		},
-		{
-			accessor: "teacher_name",
-			title: t("templeAbbot.teacherName"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 180,
-			render: (row) => row.teacher_name || "—"
-		},
-		{
-			accessor: "home_town",
-			title: t("templeAbbot.homeTown"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 160,
-			render: (row) => row.home_town || "—"
-		},
-		{
-			accessor: "education",
-			title: t("templeAbbot.education"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 180,
-			render: (row) => row.education || "—"
+			width: 150,
+			render: (row) => row.role_at_temple || "—"
 		},
 		{
 			accessor: "display_order",
-			title: t("templeAbbot.table.displayOrder"),
+			title: t("monastic.table.displayOrder"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
@@ -105,8 +58,78 @@ function useAbbotAdditionalColumns() {
 			textAlign: "center"
 		},
 		{
+			accessor: "han_nom_name",
+			title: t("monastic.hanNomName"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => row.han_nom_name || "—"
+		},
+		{
+			accessor: "lineage_sect",
+			title: t("monastic.lineageSect"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 160,
+			render: (row) => row.lineage_sect || "—"
+		},
+		{
+			accessor: "teacher_name",
+			title: t("monastic.teacherName"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 180,
+			render: (row) => row.teacher_name || "—"
+		},
+		{
+			accessor: "education_level",
+			title: t("monastic.educationLevel"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 180,
+			render: (row) => row.education_level || "—"
+		},
+		{
+			accessor: "ordination_date",
+			title: t("monastic.ordinationDate"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => row.ordination_date || "—"
+		},
+		{
+			accessor: "precept_date",
+			title: t("monastic.preceptDate"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => row.precept_date || "—"
+		},
+		{
+			accessor: "is_deceased",
+			title: t("monastic.isDeceased"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 130,
+			render: (row) => /* @__PURE__ */ jsx(StatusBadge, {
+				status: row.is_deceased ? "inactive" : "active",
+				labels: {
+					active: t("monastic.statuses.active"),
+					inactive: t("monastic.statuses.deceased")
+				}
+			})
+		},
+		{
+			accessor: "date_of_death",
+			title: t("monastic.dateOfDeath"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 120,
+			render: (row) => row.date_of_death ?? "—"
+		},
+		{
 			accessor: "created_at",
-			title: t("templeAbbot.table.createdAt"),
+			title: t("monastic.table.createdAt"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
@@ -115,7 +138,7 @@ function useAbbotAdditionalColumns() {
 		},
 		{
 			accessor: "created_name",
-			title: t("templeAbbot.table.createdBy"),
+			title: t("monastic.table.createdBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -124,7 +147,7 @@ function useAbbotAdditionalColumns() {
 		},
 		{
 			accessor: "updated_at",
-			title: t("templeAbbot.table.updatedAt"),
+			title: t("monastic.table.updatedAt"),
 			sortable: true,
 			toggleable: true,
 			width: 165,
@@ -132,7 +155,7 @@ function useAbbotAdditionalColumns() {
 		},
 		{
 			accessor: "updated_name",
-			title: t("templeAbbot.table.updatedBy"),
+			title: t("monastic.table.updatedBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -141,7 +164,7 @@ function useAbbotAdditionalColumns() {
 		},
 		{
 			accessor: "actions",
-			title: t("templeAbbot.table.actions"),
+			title: t("monastic.table.actions"),
 			width: 100,
 			textAlign: "right",
 			toggleable: false,
@@ -150,14 +173,14 @@ function useAbbotAdditionalColumns() {
 				justify: "flex-end",
 				wrap: "nowrap",
 				children: [/* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.view"),
+					label: t("actions.edit"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
 						color: "blue",
-						onClick: () => router.visit(row.edit_url),
-						"aria-label": t("actions.view"),
+						onClick: () => router.visit(row.detail_url),
+						"aria-label": t("actions.edit"),
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "eye",
 							size: 16
@@ -182,18 +205,18 @@ function useAbbotAdditionalColumns() {
 		}
 	], [t]);
 }
-// resources/js/features/admin/temple-abbot/hooks/useAbbotColumns.tsx
+// resources/js/features/admin/monastic/hooks/useMonasticColumns.tsx
 function resolveAvatarUrl(path) {
 	if (!path) return;
 	if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("/")) return path;
 	return `/${path}`;
 }
-function useAbbotColumns({ page, perPage }) {
+function useMonasticColumns({ page, perPage }) {
 	const { t } = useTranslation();
 	return useMemo(() => [
 		{
 			accessor: "index",
-			title: t("templeAbbot.table.index"),
+			title: t("monastic.table.index"),
 			width: 68,
 			textAlign: "center",
 			toggleable: false,
@@ -201,14 +224,14 @@ function useAbbotColumns({ page, perPage }) {
 		},
 		{
 			accessor: "dharma_name",
-			title: t("templeAbbot.table.dharmaName"),
+			title: t("monastic.table.dharmaName"),
 			sortable: true,
 			toggleable: false,
 			render: (row) => /* @__PURE__ */ jsxs(Group, {
 				gap: "sm",
 				wrap: "nowrap",
 				children: [/* @__PURE__ */ jsx(Avatar, {
-					src: resolveAvatarUrl(row.avatar_abbot ?? row.avatar),
+					src: resolveAvatarUrl(row.avatar),
 					alt: row.dharma_name,
 					radius: "xl",
 					size: "md",
@@ -231,35 +254,35 @@ function useAbbotColumns({ page, perPage }) {
 			})
 		},
 		{
-			accessor: "tenure",
-			title: t("templeAbbot.table.tenure"),
+			accessor: "gender",
+			title: t("monastic.table.gender"),
 			sortable: true,
-			width: 150,
-			render: (row) => row.tenure || "—"
+			width: 100,
+			render: (row) => row.gender_label
 		},
 		{
 			accessor: "is_current",
-			title: t("templeAbbot.table.isCurrent"),
+			title: t("monastic.table.residenceStatus"),
 			sortable: true,
 			width: 120,
 			render: (row) => /* @__PURE__ */ jsx(StatusBadge, {
 				status: row.is_current ? "active" : "inactive",
 				labels: {
-					active: t("templeAbbot.statuses.current"),
-					inactive: t("templeAbbot.statuses.former")
+					active: t("monastic.statuses.current"),
+					inactive: t("monastic.statuses.transferred")
 				}
 			})
 		},
 		{
 			accessor: "is_published",
-			title: t("templeAbbot.table.isPublished"),
+			title: t("monastic.table.publicationStatus"),
 			sortable: true,
 			width: 120,
 			render: (row) => /* @__PURE__ */ jsx(StatusBadge, {
 				status: row.is_published ? "published" : "inactive",
 				labels: {
-					published: t("templeAbbot.statuses.published"),
-					inactive: t("templeAbbot.statuses.hidden")
+					published: t("monastic.statuses.published"),
+					inactive: t("monastic.statuses.hidden")
 				}
 			})
 		}
@@ -269,23 +292,23 @@ function useAbbotColumns({ page, perPage }) {
 		t
 	]);
 }
-// resources/js/features/admin/temple-abbot/components/AbbotTable.tsx
+// resources/js/features/admin/monastic/components/MonasticTable.tsx
 var QUERY_TO_SORT_ACCESSOR = {
 	dharmaName: "dharma_name",
 	dharma_name: "dharma_name",
 	fullName: "full_name",
 	full_name: "full_name",
-	dateOfBirth: "date_of_birth",
-	date_of_birth: "date_of_birth",
-	tenure: "tenure",
-	tenureStartYear: "tenure_start_year",
-	tenure_start_year: "tenure_start_year",
+	gender: "gender",
+	rankTitle: "rank_title",
+	rank_title: "rank_title",
+	roleAtTemple: "role_at_temple",
+	role_at_temple: "role_at_temple",
+	displayOrder: "display_order",
+	display_order: "display_order",
 	isCurrent: "is_current",
 	is_current: "is_current",
 	isPublished: "is_published",
 	is_published: "is_published",
-	displayOrder: "display_order",
-	display_order: "display_order",
 	createdAt: "created_at",
 	created_at: "created_at",
 	updatedAt: "updated_at",
@@ -294,28 +317,28 @@ var QUERY_TO_SORT_ACCESSOR = {
 var SORT_ACCESSOR_TO_QUERY = {
 	dharma_name: "dharmaName",
 	full_name: "fullName",
-	date_of_birth: "dateOfBirth",
-	tenure: "tenure",
-	tenure_start_year: "tenureStartYear",
+	gender: "gender",
+	rank_title: "rankTitle",
+	role_at_temple: "roleAtTemple",
+	display_order: "displayOrder",
 	is_current: "isCurrent",
 	is_published: "isPublished",
-	display_order: "displayOrder",
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
-function AbbotTable({ abbots, filters, locale, indexUrl }) {
+function MonasticTable({ monastics, filters, locale, indexUrl }) {
 	const { t } = useTranslation();
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-	const perPage = filters.perPage ?? abbots.per_page ?? 10;
-	const page = filters.page ?? abbots.current_page ?? 1;
+	const perPage = filters.perPage ?? monastics.per_page ?? 10;
+	const page = filters.page ?? monastics.current_page ?? 1;
 	const [searchInput, setSearchInput] = useState(filters.search ?? "");
 	const sortBy = QUERY_TO_SORT_ACCESSOR[filters.sortBy ?? "updatedAt"] ?? "updated_at";
 	const sortDir = filters.sortDir === "asc" ? "asc" : "desc";
-	const columns = useAbbotColumns({
+	const columns = useMonasticColumns({
 		page,
 		perPage
 	});
-	const additionalColumns = useAbbotAdditionalColumns();
+	const additionalColumns = useMonasticAdditionalColumns();
 	const visitWithFilters = (next) => {
 		const mergedSearch = next.search !== void 0 ? next.search : filters.search ?? "";
 		const mergedSortBy = next.sortBy ?? SORT_ACCESSOR_TO_QUERY[sortBy] ?? "updatedAt";
@@ -339,17 +362,17 @@ function AbbotTable({ abbots, filters, locale, indexUrl }) {
 		direction: sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-temple-abbots-columns-v1",
-		records: abbots.data,
+		storeColumnsKey: "admin-monastics-columns-v7",
+		records: monastics.data,
 		columns,
 		idAccessor: "id",
 		minWidth: 720,
-		emptyTitle: t("templeAbbot.table.emptyTitle"),
-		emptyDescription: t("templeAbbot.table.emptyDescription"),
+		emptyTitle: t("monastic.table.emptyTitle"),
+		emptyDescription: t("monastic.table.emptyDescription"),
 		search: {
 			value: searchInput,
-			label: t("templeAbbot.table.search"),
-			placeholder: t("templeAbbot.table.placeholderSearch"),
+			label: t("monastic.table.search"),
+			placeholder: t("monastic.table.placeholderSearch"),
 			buttonLabel: t("actions.search"),
 			onChange: setSearchInput,
 			onSearch: () => visitWithFilters({
@@ -381,10 +404,10 @@ function AbbotTable({ abbots, filters, locale, indexUrl }) {
 			});
 		},
 		pagination: {
-			page: abbots.current_page,
+			page: monastics.current_page,
 			onPageChange: (nextPage) => visitWithFilters({ page: nextPage }),
-			totalRecords: abbots.total,
-			recordsPerPage: abbots.per_page,
+			totalRecords: monastics.total,
+			recordsPerPage: monastics.per_page,
 			onRecordsPerPageChange: (nextPerPage) => visitWithFilters({
 				perPage: nextPerPage,
 				page: 1
@@ -399,19 +422,19 @@ function AbbotTable({ abbots, filters, locale, indexUrl }) {
 		}
 	});
 }
-// resources/js/pages/admin/temple-abbot/index.tsx
-function TempleAbbotIndex({ abbots, totalRecords, totalCurrent, totalHidden, totalDeletedData, filters, urls }) {
+// resources/js/pages/admin/monastic/index.tsx
+function MonasticIndex({ monastics, totalRecords, totalCurrent, totalHidden, totalDeletedData, filters, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.sidebar.abbotsList"),
+		title: t("layout.sidebar.monastics"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: t("pageHeader.templeAbbotTitle"),
-					description: t("pageHeader.templeAbbotDescription"),
-					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.templeAbbots") }],
+					title: t("pageHeader.monasticTitle"),
+					description: t("pageHeader.monasticDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.monastics") }],
 					actions: urls.create ? /* @__PURE__ */ jsx(AppButton, {
 						onClick: () => router.visit(urls.create),
 						leftSection: /* @__PURE__ */ jsx(Icon, {
@@ -421,7 +444,7 @@ function TempleAbbotIndex({ abbots, totalRecords, totalCurrent, totalHidden, tot
 						children: t("actions.create")
 					}) : null
 				}),
-				/* @__PURE__ */ jsx(AbbotStats, {
+				/* @__PURE__ */ jsx(MonasticStats, {
 					locale,
 					totalRecords,
 					totalCurrent,
@@ -430,8 +453,8 @@ function TempleAbbotIndex({ abbots, totalRecords, totalCurrent, totalHidden, tot
 				}),
 				/* @__PURE__ */ jsx(SectionCard, {
 					padding: "md",
-					children: /* @__PURE__ */ jsx(AbbotTable, {
-						abbots,
+					children: /* @__PURE__ */ jsx(MonasticTable, {
+						monastics,
 						filters,
 						locale,
 						indexUrl: urls.index
@@ -441,6 +464,6 @@ function TempleAbbotIndex({ abbots, totalRecords, totalCurrent, totalHidden, tot
 		})
 	});
 }
-export { TempleAbbotIndex as default };
+export { MonasticIndex as default };
 
-//# sourceMappingURL=temple-abbot-DSZzTwvU.js.map
+//# sourceMappingURL=monastic-Zq852t0h.js.map

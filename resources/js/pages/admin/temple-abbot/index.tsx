@@ -3,6 +3,7 @@ import { Stack } from '@mantine/core';
 
 import AbbotStats from '@/features/admin/temple-abbot/components/AbbotStats';
 import AbbotTable from '@/features/admin/temple-abbot/components/AbbotTable';
+import { useTempleAbbot } from '@/features/admin/temple-abbot/hooks';
 import type { TempleAbbotIndexPageProps } from '@/features/admin/temple-abbot/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
@@ -22,6 +23,22 @@ export default function TempleAbbotIndex({
 }: TempleAbbotIndexPageProps) {
     const { locale } = usePage().props;
     const { t } = useTranslation();
+
+    const {
+        search,
+        setSearch,
+        fetching,
+        hasActiveFilters,
+        searchAbbots,
+        resetFilters,
+        changeSort,
+        changeRecordsPerPage,
+        visitIndex,
+    } = useTempleAbbot({
+        filters,
+        indexUrl: urls.index,
+        currentPage: abbots.current_page,
+    });
 
     return (
         <AdminLayout title={t('layout.sidebar.abbotsList')}>
@@ -58,7 +75,15 @@ export default function TempleAbbotIndex({
                         abbots={abbots}
                         filters={filters}
                         locale={locale}
-                        indexUrl={urls.index}
+                        search={search}
+                        fetching={fetching}
+                        hasActiveFilters={hasActiveFilters}
+                        onSearchChange={setSearch}
+                        onSearchSubmit={searchAbbots}
+                        onResetFilters={resetFilters}
+                        onSortChange={changeSort}
+                        onRecordsPerPageChange={changeRecordsPerPage}
+                        onPageChange={(nextPage) => visitIndex({ page: nextPage })}
                     />
                 </SectionCard>
             </Stack>

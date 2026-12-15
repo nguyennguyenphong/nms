@@ -133,7 +133,7 @@ class TempleAbbotController extends Controller
             $templeAbbot = $this->createTempleAbbotUseCase->execute($data);
 
             return redirect()
-                ->route('admin.temple-abbot.edit', ['id' => $templeAbbot->getId()])
+                ->route('admin.temple-abbot.detail', $templeAbbot->getId())
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),
@@ -147,7 +147,7 @@ class TempleAbbotController extends Controller
         }
     }
 
-    public function edit(int $id): Response|RedirectResponse
+    public function detail(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getTempleAbbotDetailUseCase->execute($id);
@@ -180,13 +180,13 @@ class TempleAbbotController extends Controller
 
             return $result->isDirty
                 ? redirect()
-                    ->route('admin.temple-abbot.edit', ['id' => $id])
+                    ->route('admin.temple-abbot.detail', $id)
                     ->with([
                         'type' => 'success',
                         'message' => trans('admin.messages.updated'),
                     ])
                 : redirect()
-                    ->route('admin.temple-abbot.edit', ['id' => $id])
+                    ->route('admin.temple-abbot.detail', $id)
                     ->with([
                         'type' => 'info',
                         'message' => trans('admin.messages.noChanges'),

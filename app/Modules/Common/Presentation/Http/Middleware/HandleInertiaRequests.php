@@ -177,7 +177,7 @@ class HandleInertiaRequests extends Middleware
                         $navigationLink('templeInformation', 'admin.temple-info.index', 'building', ['admin.temple-info.*']),
                         $navigationLink('monastics', 'admin.monastic.index', 'users', ['admin.monastic.*']),
                         $navigationMenu('abbotsTitle', 'users', [
-                            $navigationLink('abbotsList', 'admin.temple-abbot.index', 'list', ['admin.temple-abbot.index', 'admin.temple-abbot.edit', 'admin.temple-abbot.show']),
+                            $navigationLink('abbotsList', 'admin.temple-abbot.index', 'list', ['admin.temple-abbot.index', 'admin.temple-abbot.detail', 'admin.temple-abbot.edit', 'admin.temple-abbot.show']),
                             $navigationLink('abbotsCreate', 'admin.temple-abbot.create', 'plus'),
                         ], ['admin.temple-abbot.*']),
                         $navigationLink('templeRules', 'admin.rules.index', 'check', ['admin.rules.*']),

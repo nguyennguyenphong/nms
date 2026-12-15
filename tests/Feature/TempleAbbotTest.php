@@ -48,7 +48,7 @@ beforeEach(function () {
     ], $overrides));
 });
 
-test('temple abbot index, create, edit, and delete confirmation render Inertia pages', function () {
+test('temple abbot index, create, detail, and delete confirmation render Inertia pages', function () {
     $abbot = ($this->createAbbot)();
 
     $this->get(route('admin.temple-abbot.index'))
@@ -67,7 +67,7 @@ test('temple abbot index, create, edit, and delete confirmation render Inertia p
             ->has('monastics')
         );
 
-    $this->get(route('admin.temple-abbot.edit', ['id' => $abbot->id]))
+    $this->get(route('admin.temple-abbot.detail', ['id' => $abbot->id]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/temple-abbot/show')
@@ -83,11 +83,11 @@ test('temple abbot index, create, edit, and delete confirmation render Inertia p
         );
 });
 
-test('store saves temple abbot with RichEditorUploadService avatar and redirects to edit', function () {
+test('store saves temple abbot with RichEditorUploadService avatar and redirects to detail', function () {
     $response = $this->post(route('admin.temple-abbot.store'), ($this->validPayload)());
 
     $abbot = TempleAbbot::query()->firstOrFail();
-    $response->assertRedirect(route('admin.temple-abbot.edit', ['id' => $abbot->id]))
+    $response->assertRedirect(route('admin.temple-abbot.detail', ['id' => $abbot->id]))
         ->assertSessionHas('type', 'success');
 
     expect($abbot->avatar)->toStartWith('storage/'.now()->format('Y/m/d').'/abbot-')
@@ -113,7 +113,7 @@ test('update replaces, removes, and enforces optimistic locking and deletes clea
         'version' => 1,
         'dharma_name' => 'Hòa thượng Thích Minh Đức (Cập nhật)',
         'avatar' => $newAvatar,
-    ]))->assertRedirect(route('admin.temple-abbot.edit', ['id' => $abbot->id]))
+    ]))->assertRedirect(route('admin.temple-abbot.detail', ['id' => $abbot->id]))
         ->assertSessionHas('type', 'success');
 
     $abbot->refresh();
@@ -134,7 +134,7 @@ test('update replaces, removes, and enforces optimistic locking and deletes clea
         'dharma_name' => 'Hòa thượng Thích Minh Đức (Cập nhật)',
         'avatar' => null,
         'remove_avatar' => true,
-    ]))->assertRedirect(route('admin.temple-abbot.edit', ['id' => $abbot->id]));
+    ]))->assertRedirect(route('admin.temple-abbot.detail', ['id' => $abbot->id]));
 
     expect($abbot->fresh()->avatar)->toBeNull()
         ->and(Storage::disk('public')->exists(str_replace('storage/', '', $uploadedPath)))->toBeFalse();

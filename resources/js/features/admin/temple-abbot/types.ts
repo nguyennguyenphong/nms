@@ -40,10 +40,24 @@ export interface TempleAbbotItem {
     created_name: string | null;
     updated_name: string | null;
     version: number;
-    edit_url: string;
+    detail_url: string;
     delete_confirmation_url: string;
     delete_url: string;
 }
+
+export type TempleAbbotSortBy =
+    | 'dharmaName'
+    | 'fullName'
+    | 'dateOfBirth'
+    | 'tenure'
+    | 'tenureStartYear'
+    | 'isCurrent'
+    | 'isPublished'
+    | 'displayOrder'
+    | 'createdAt'
+    | 'updatedAt';
+
+export type TempleAbbotSortDirection = 'asc' | 'desc';
 
 export interface MonasticPrefill {
     dharma_name: string;

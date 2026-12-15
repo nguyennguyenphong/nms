@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import type { TempleAbbotItem } from '@/features/admin/temple-abbot/types';
 import { useTranslation } from '@/shared/i18n';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 import AppText from '@/shared/ui/typography/AppText';
 
 interface UseAbbotColumnsOptions {
@@ -66,43 +65,6 @@ export function useAbbotColumns({
                             )}
                         </Stack>
                     </Group>
-                ),
-            },
-            {
-                accessor: 'tenure',
-                title: t('templeAbbot.table.tenure'),
-                sortable: true,
-                width: 150,
-                render: (row) => row.tenure || '—',
-            },
-            {
-                accessor: 'is_current',
-                title: t('templeAbbot.table.isCurrent'),
-                sortable: true,
-                width: 120,
-                render: (row) => (
-                    <StatusBadge
-                        status={row.is_current ? 'active' : 'inactive'}
-                        labels={{
-                            active: t('templeAbbot.statuses.current'),
-                            inactive: t('templeAbbot.statuses.former'),
-                        }}
-                    />
-                ),
-            },
-            {
-                accessor: 'is_published',
-                title: t('templeAbbot.table.isPublished'),
-                sortable: true,
-                width: 120,
-                render: (row) => (
-                    <StatusBadge
-                        status={row.is_published ? 'published' : 'inactive'}
-                        labels={{
-                            published: t('templeAbbot.statuses.published'),
-                            inactive: t('templeAbbot.statuses.hidden'),
-                        }}
-                    />
                 ),
             },
         ],

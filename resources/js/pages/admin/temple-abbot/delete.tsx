@@ -36,7 +36,7 @@ export default function TempleAbbotDelete({ item, urls }: TempleAbbotDeleteProps
                     breadcrumbs={[
                         { label: t('pageHeader.breadcrumbs.dashboard') },
                         { label: t('pageHeader.breadcrumbs.templeAbbots'), href: urls.index },
-                        { label: item.dharma_name, href: item.edit_url },
+                        { label: item.dharma_name, href: item.detail_url },
                         { label: t('actions.delete') },
                     ]}
                 />

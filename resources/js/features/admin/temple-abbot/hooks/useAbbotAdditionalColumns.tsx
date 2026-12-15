@@ -6,6 +6,7 @@ import type { TempleAbbotItem } from '@/features/admin/temple-abbot/types';
 import { useTranslation } from '@/shared/i18n';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
+import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 import { Icon } from '@/shared/ui/icons/Icon';
 import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
@@ -14,6 +15,49 @@ export function useAbbotAdditionalColumns(): DataTableColumn<TempleAbbotItem>[] 
 
     return useMemo(
         () => [
+            {
+                accessor: 'tenure',
+                title: t('templeAbbot.table.tenure'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 150,
+                render: (row) => row.tenure || '—',
+            },
+            {
+                accessor: 'is_current',
+                title: t('templeAbbot.table.isCurrent'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 120,
+                render: (row) => (
+                    <StatusBadge
+                        status={row.is_current ? 'active' : 'inactive'}
+                        labels={{
+                            active: t('templeAbbot.statuses.current'),
+                            inactive: t('templeAbbot.statuses.former'),
+                        }}
+                    />
+                ),
+            },
+            {
+                accessor: 'is_published',
+                title: t('templeAbbot.table.isPublished'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 120,
+                render: (row) => (
+                    <StatusBadge
+                        status={row.is_published ? 'published' : 'inactive'}
+                        labels={{
+                            published: t('templeAbbot.statuses.published'),
+                            inactive: t('templeAbbot.statuses.hidden'),
+                        }}
+                    />
+                ),
+            },
             {
                 accessor: 'han_nom_name',
                 title: t('templeAbbot.hanNomName'),
@@ -131,12 +175,12 @@ export function useAbbotAdditionalColumns(): DataTableColumn<TempleAbbotItem>[] 
                 toggleable: false,
                 render: (row) => (
                     <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        <AppTooltip label={t('actions.view')} position="top" withArrow>
+                        <AppTooltip label={t('actions.edit')} position="top" withArrow>
                             <AppActionIcon
                                 variant="light"
                                 color="blue"
-                                onClick={() => router.visit(row.edit_url)}
-                                aria-label={t('actions.view')}
+                                onClick={() => router.visit(row.detail_url)}
+                                aria-label={t('actions.edit')}
                             >
                                 <Icon name="eye" size={16} />
                             </AppActionIcon>
