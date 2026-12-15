@@ -260,6 +260,48 @@
   "resources/js/features/admin/donation/utils/donationFormData.ts": [
     "/build/assets/hooks-DegIsZt8.js"
   ],
+  "resources/js/features/admin/monastic/components/MonasticForm/MonasticForm.tsx": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticInformationSection.tsx": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticLineageSection.tsx": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticMediaBioSection.tsx": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/components/MonasticSettingsSection.tsx": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/components/index.ts": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/hooks/index.ts": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/hooks/useMonasticForm.ts": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticForm/utils/getMonasticFormData.ts": [
+    "/build/assets/MonasticForm-T8X7R9En.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticStats.tsx": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
+  "resources/js/features/admin/monastic/components/MonasticTable.tsx": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
+  "resources/js/features/admin/monastic/hooks/index.ts": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
+  "resources/js/features/admin/monastic/hooks/useMonasticAdditionalColumns.tsx": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
+  "resources/js/features/admin/monastic/hooks/useMonasticColumns.tsx": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
   "resources/js/features/admin/retreat-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-Cr5mnW4t.js"
   ],
@@ -435,10 +477,10 @@
     "/build/assets/CategoryForm-DljbUiqk.js"
   ],
   "resources/js/features/admin/temple-gallery-category/components/GalleryCategoryTable.tsx": [
-    "/build/assets/temple-gallery-category-D2WAdTGv.js"
+    "/build/assets/temple-gallery-category-EPwIrHeC.js"
   ],
   "resources/js/features/admin/temple-gallery-category/components/TempleGalleryCategoryStats.tsx": [
-    "/build/assets/temple-gallery-category-D2WAdTGv.js"
+    "/build/assets/temple-gallery-category-EPwIrHeC.js"
   ],
   "resources/js/features/admin/temple-gallery-category/constants.ts": [
     "/build/assets/hooks-RQraW0a9.js"
@@ -887,6 +929,18 @@
   "resources/js/pages/admin/donation/show.tsx": [
     "/build/assets/show-CjUqwt_J.js"
   ],
+  "resources/js/pages/admin/monastic/create.tsx": [
+    "/build/assets/create-X2IMFIEv.js"
+  ],
+  "resources/js/pages/admin/monastic/delete.tsx": [
+    "/build/assets/delete-fddYIwqe.js"
+  ],
+  "resources/js/pages/admin/monastic/index.tsx": [
+    "/build/assets/monastic-Dq09UKAO.js"
+  ],
+  "resources/js/pages/admin/monastic/show.tsx": [
+    "/build/assets/show-DT06yRFf.js"
+  ],
   "resources/js/pages/admin/retreat-category/create.tsx": [
     "/build/assets/create-BFxLlmK8.js"
   ],
@@ -942,7 +996,7 @@
     "/build/assets/delete-BO06OF5t.js"
   ],
   "resources/js/pages/admin/temple-gallery-category/index.tsx": [
-    "/build/assets/temple-gallery-category-D2WAdTGv.js"
+    "/build/assets/temple-gallery-category-EPwIrHeC.js"
   ],
   "resources/js/pages/admin/temple-gallery-category/show.tsx": [
     "/build/assets/show-C08lHho4.js"

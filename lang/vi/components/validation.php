@@ -62,4 +62,8 @@ return [
     'historyMaxImages' => 'Lịch sử hình thành chỉ được chứa tối đa :max ảnh.',
     'historyApprovedImagesOnly' => 'Vui lòng chỉ chèn ảnh đã tải lên bằng trình soạn thảo.',
     'historyInvalidImages' => 'Ảnh phải có định dạng JPEG, JPG, PNG, GIF hoặc WebP và dung lượng tối đa 10 MB.',
+    'max150' => 'Trường này không được vượt quá :max ký tự.',
+    'max65535' => 'Trường này không được vượt quá :max ký tự.',
+    'beforeOrEqualToday' => 'Ngày được chọn không được nằm trong tương lai.',
+    'preceptAfterOrdination' => 'Ngày thọ đại giới phải sau hoặc trùng ngày xuất gia.',
 ];

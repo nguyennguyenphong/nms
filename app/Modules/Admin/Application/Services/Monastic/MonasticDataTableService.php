@@ -24,13 +24,13 @@ class MonasticDataTableService extends AbstractDataTableService
      */
     public function filters(Request $request): array
     {
-        $baseFilters = $this->extractBaseFilters($request, 'display_order', 'asc');
+        $baseFilters = $this->extractBaseFilters($request, 'updated_at', 'desc');
         $search = $baseFilters['search'];
 
         return [
             'search' => is_string($search) ? mb_substr(trim($search), 0, 100) : '',
-            'sort_by' => $baseFilters['sort_by'] !== '' ? $baseFilters['sort_by'] : 'display_order',
-            'sort_dir' => strtolower($baseFilters['sort_dir']) === 'desc' ? 'desc' : 'asc',
+            'sort_by' => $baseFilters['sort_by'] !== '' ? $baseFilters['sort_by'] : 'updated_at',
+            'sort_dir' => strtolower($baseFilters['sort_dir']) === 'asc' ? 'asc' : 'desc',
             'per_page' => $baseFilters['per_page'],
             'page' => $baseFilters['page'],
         ];

@@ -113,6 +113,14 @@ return [
     'templeNotificationLogDeleteDescription' => '您确定要删除通知日志“:name”吗？此操作将从系统中永久删除该日志记录。',
     'templeInfoTitle' => '寺院简介',
     'templeInfoDescription' => '管理寺院简介、历史沿革、开放时间、联系方式、地图、未来发展方向及银行账户信息。',
+    'monasticTitle' => '僧尼管理',
+    'monasticDescription' => '管理寺院僧尼档案、法名、法脉宗派、职务、戒腊及常住状态。',
+    'monasticCreateTitle' => '新增僧尼档案',
+    'monasticCreateDescription' => '创建新的僧尼档案，填写法名、宗派、头像照片及修行生平。',
+    'monasticDetailTitle' => '僧尼档案详情',
+    'monasticDetailDescription' => '查看并更新僧尼档案、法脉、出家受戒日期及生平传记。',
+    'monasticDeleteTitle' => '删除僧尼档案',
+    'monasticDeleteDescription' => '您确定要将僧尼档案“:name”移至回收站吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -150,5 +158,7 @@ return [
         'galleryCategories' => '图库分类',
         'createGalleryCategory' => '创建图库分类',
         'templeInfo' => '寺院简介',
+        'monastics' => '僧尼',
+        'createMonastic' => '新增僧尼档案',
     ],
 ];

@@ -107,4 +107,12 @@ return [
     'templeMediaMapDescription' => 'Tải lên logo tự viện và cấu hình mã nhúng, tọa độ bản đồ Google Maps.',
     'templeOrientationBank' => 'Định hướng & Tài khoản ngân hàng',
     'templeOrientationBankDescription' => 'Thông tin định hướng phát triển tương lai và tài khoản ngân hàng tiếp nhận công đức.',
+    'monasticInformation' => 'Thông tin cơ bản Tăng Ni',
+    'monasticInformationDescription' => 'Pháp danh, thế danh, tên Hán-Nôm, giới tính, giáo phẩm, chức vụ và tài khoản liên kết.',
+    'monasticLineage' => 'Tông phong & Quá trình tu học',
+    'monasticLineageDescription' => 'Thông tin tông phái, Bổn sư truyền thừa, trình độ Phật học và các mốc thời gian xuất gia, thọ giới.',
+    'monasticMediaBio' => 'Ảnh đại diện & Tiểu sử',
+    'monasticMediaBioDescription' => 'Tải lên ảnh đại diện và nội dung tiểu sử, quá trình tu học phụng sự.',
+    'monasticSettings' => 'Trạng thái & Hiển thị',
+    'monasticSettingsDescription' => 'Thiết lập thứ tự hiển thị, trạng thái cư trú, công khai và thông tin viên tịch (nếu có).',
 ];

@@ -62,4 +62,8 @@ return [
     'historyMaxImages' => 'History content may contain at most :max images.',
     'historyApprovedImagesOnly' => 'Please only insert images uploaded through the editor.',
     'historyInvalidImages' => 'Images must be in JPEG, JPG, PNG, GIF, or WebP format and at most 10 MB.',
+    'max150' => 'This field must not exceed :max characters.',
+    'max65535' => 'This field must not exceed :max characters.',
+    'beforeOrEqualToday' => 'The selected date must not be in the future.',
+    'preceptAfterOrdination' => 'Full precept date must be after or equal to the ordination date.',
 ];

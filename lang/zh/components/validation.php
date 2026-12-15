@@ -62,4 +62,8 @@ return [
     'historyMaxImages' => '历史内容最多只能包含 :max 张图片。',
     'historyApprovedImagesOnly' => '请仅插入通过编辑器上传的图片。',
     'historyInvalidImages' => '图片必须为 JPEG、JPG、PNG、GIF 或 WebP 格式，且大小不超过 10 MB。',
+    'max150' => '此字段不能超过 :max 个字符。',
+    'max65535' => '此字段不能超过 :max 个字符。',
+    'beforeOrEqualToday' => '所选日期不能晚于今天。',
+    'preceptAfterOrdination' => '受具足戒日期必须晚于或等于出家日期。',
 ];

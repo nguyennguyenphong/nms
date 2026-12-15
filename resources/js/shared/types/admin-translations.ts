@@ -134,6 +134,14 @@ export interface AdminTranslations {
         templeMediaMapDescription: string;
         templeOrientationBank: string;
         templeOrientationBankDescription: string;
+        monasticInformation: string;
+        monasticInformationDescription: string;
+        monasticLineage: string;
+        monasticLineageDescription: string;
+        monasticMediaBio: string;
+        monasticMediaBioDescription: string;
+        monasticSettings: string;
+        monasticSettingsDescription: string;
     };
     errors: {
         "401": {
@@ -690,6 +698,14 @@ export interface AdminTranslations {
         templeNotificationLogDeleteDescription: string;
         templeInfoTitle: string;
         templeInfoDescription: string;
+        monasticTitle: string;
+        monasticDescription: string;
+        monasticCreateTitle: string;
+        monasticCreateDescription: string;
+        monasticDetailTitle: string;
+        monasticDetailDescription: string;
+        monasticDeleteTitle: string;
+        monasticDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -728,6 +744,8 @@ export interface AdminTranslations {
             galleryCategories: string;
             createGalleryCategory: string;
             templeInfo: string;
+            monastics: string;
+            createMonastic: string;
         };
     };
     stats: {
@@ -847,6 +865,10 @@ export interface AdminTranslations {
         historyMaxImages: string;
         historyApprovedImagesOnly: string;
         historyInvalidImages: string;
+        max150: string;
+        max65535: string;
+        beforeOrEqualToday: string;
+        preceptAfterOrdination: string;
     };
     dashboard: {
         userRegistrationTitle: string;
@@ -1957,5 +1979,80 @@ export interface AdminTranslations {
         bankNamePlaceholder: string;
         taxCode: string;
         taxCodePlaceholder: string;
+    };
+    monastic: {
+        dharmaName: string;
+        dharmaNamePlaceholder: string;
+        fullName: string;
+        fullNamePlaceholder: string;
+        hanNomName: string;
+        hanNomNamePlaceholder: string;
+        lineageSect: string;
+        lineageSectPlaceholder: string;
+        teacherName: string;
+        teacherNamePlaceholder: string;
+        gender: string;
+        genderPlaceholder: string;
+        genders: {
+            male: string;
+            female: string;
+        };
+        roleAtTemple: string;
+        roleAtTemplePlaceholder: string;
+        rankTitle: string;
+        rankTitlePlaceholder: string;
+        userAccount: string;
+        userAccountPlaceholder: string;
+        educationLevel: string;
+        educationLevelPlaceholder: string;
+        ordinationDate: string;
+        ordinationDatePlaceholder: string;
+        preceptDate: string;
+        preceptDatePlaceholder: string;
+        displayOrder: string;
+        isCurrent: string;
+        isCurrentDescription: string;
+        isPublished: string;
+        isPublishedDescription: string;
+        isDeceased: string;
+        isDeceasedDescription: string;
+        dateOfDeath: string;
+        dateOfDeathPlaceholder: string;
+        avatar: string;
+        avatarDescription: string;
+        biography: string;
+        biographyPlaceholder: string;
+        stats: {
+            total: string;
+            current: string;
+            hidden: string;
+            deleted: string;
+        };
+        statuses: {
+            current: string;
+            transferred: string;
+            published: string;
+            hidden: string;
+            active: string;
+            deceased: string;
+        };
+        table: {
+            index: string;
+            dharmaName: string;
+            fullName: string;
+            gender: string;
+            rankTitle: string;
+            roleAtTemple: string;
+            residenceStatus: string;
+            publicationStatus: string;
+            displayOrder: string;
+            updatedAt: string;
+            createdAt: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
     };
 }

@@ -107,4 +107,12 @@ return [
     'templeMediaMapDescription' => '上传寺院徽标并配置 Google 地图嵌入代码及经纬度坐标。',
     'templeOrientationBank' => '未来方向与银行账户',
     'templeOrientationBankDescription' => '设置寺院未来发展方向及接收功德款的官方银行账户信息。',
+    'monasticInformation' => '僧尼基本信息',
+    'monasticInformationDescription' => '填写法名、俗名、汉喃名、僧众类别、僧阶、职务及关联账号。',
+    'monasticLineage' => '法脉传承与学修历程',
+    'monasticLineageDescription' => '填写宗派、剃度师、学历、出家日期及受具足戒日期。',
+    'monasticMediaBio' => '头像与生平传记',
+    'monasticMediaBioDescription' => '上传头像照片并编写生平事迹及弘法历程。',
+    'monasticSettings' => '状态与显示设置',
+    'monasticSettingsDescription' => '设置显示顺序、常住状态、公开显示及圆寂年份（如适用）。',
 ];

@@ -200,6 +200,25 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
     }
 
     /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        $row = $this->model->query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN is_current IS TRUE THEN 1 ELSE 0 END) as current_count')
+            ->selectRaw('SUM(CASE WHEN is_published IS FALSE THEN 1 ELSE 0 END) as hidden_count')
+            ->first();
+
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'current' => (int) ($row?->current_count ?? 0),
+            'hidden' => (int) ($row?->hidden_count ?? 0),
+            'deleted' => $this->getTotalDeletedData(),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      */
     public function getPaginated(array $filters): LengthAwarePaginator
@@ -214,13 +233,7 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
             $ascii = Str::ascii($normalized);
 
             $query->where(function (Builder $subQuery) use ($search, $rawSearch, $normalized, $ascii): void {
-                $subQuery->where(function (Builder $idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('dharma_name', 'like', $search)
+                $subQuery->where('dharma_name', 'like', $search)
                     ->orWhere('full_name', 'like', $search)
                     ->orWhere('han_nom_name', 'like', $search)
                     ->orWhere('lineage_sect', 'like', $search)
@@ -229,47 +242,25 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
                     ->orWhere('rank_title', 'like', $search)
                     ->orWhere('role_at_temple', 'like', $search)
                     ->orWhere('education_level', 'like', $search)
-                    ->orWhere('date_of_death', 'like', $search)
-                    ->orWhere('ordination_date', 'like', $search)
-                    ->orWhere('precept_date', 'like', $search)
-                    ->orWhere('created_at', 'like', $search)
-                    ->orWhere('updated_at', 'like', $search)
                     ->orWhereHas('user', function (Builder $userQuery) use ($search): void {
                         $userQuery->where('username', 'like', $search)
                             ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search)
-                            ->orWhere(function (Builder $idQuery) use ($search): void {
-                                $searchId = trim((string) $search, '%');
-                                if (is_numeric($searchId)) {
-                                    $idQuery->where('id', (int) $searchId);
-                                }
-                            });
+                            ->orWhere('phone', 'like', $search);
                     })
                     ->orWhereHas('creator', function (Builder $creatorQuery) use ($search): void {
                         $creatorQuery->where('username', 'like', $search)
                             ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search)
-                            ->orWhere(function (Builder $idQuery) use ($search): void {
-                                $searchId = trim((string) $search, '%');
-                                if (is_numeric($searchId)) {
-                                    $idQuery->where('id', (int) $searchId);
-                                }
-                            });
+                            ->orWhere('phone', 'like', $search);
                     })
                     ->orWhereHas('updater', function (Builder $updaterQuery) use ($search): void {
                         $updaterQuery->where('username', 'like', $search)
                             ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search)
-                            ->orWhere(function (Builder $idQuery) use ($search): void {
-                                $searchId = trim((string) $search, '%');
-                                if (is_numeric($searchId)) {
-                                    $idQuery->where('id', (int) $searchId);
-                                }
-                            });
+                            ->orWhere('phone', 'like', $search);
                     });
 
                 if (is_numeric($rawSearch)) {
-                    $subQuery->orWhere('display_order', (int) $rawSearch);
+                    $subQuery->orWhere('display_order', (int) $rawSearch)
+                        ->orWhere('date_of_death', (int) $rawSearch);
                 }
 
                 if (
@@ -320,8 +311,8 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
             });
         }
 
-        $sortBy = $filters['sort_by'] ?? 'display_order';
-        $sortDir = ($filters['sort_dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
             'id', 'version', 'dharma_name', 'full_name', 'han_nom_name', 'lineage_sect', 'teacher_name',
@@ -329,9 +320,9 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
             'date_of_death', 'display_order', 'is_current', 'is_published', 'is_deceased', 'created_at', 'updated_at',
         ];
         if (in_array($sortBy, $allowedSorts, true)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+            $query->orderBy($sortBy, $sortDir);
         } else {
-            $query->orderBy('display_order', 'asc');
+            $query->orderBy('updated_at', 'desc');
         }
 
         if ($sortBy !== 'id') {

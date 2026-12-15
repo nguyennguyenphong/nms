@@ -61,6 +61,7 @@ class HandleInertiaRequests extends Middleware
                     'admin.dharma-voice.create',
                     'admin.temple-scripture-category.index',
                     'admin.temple-info.index',
+                    'admin.monastic.index',
                 ], true),
             ];
         };

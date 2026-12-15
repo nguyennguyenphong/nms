@@ -38,6 +38,10 @@ class MonasticViewModel extends BaseViewModel
         public readonly ?int $updatedBy,
         public readonly ?string $createdName,
         public readonly ?string $updatedName,
+        public readonly string $genderLabel,
+        public readonly string $detailUrl,
+        public readonly string $deleteConfirmationUrl,
+        public readonly string $deleteUrl,
     ) {}
 
     public static function fromEntity(MonasticEntity $entity): self
@@ -71,6 +75,10 @@ class MonasticViewModel extends BaseViewModel
             updatedBy: $entity->getUpdatedBy(),
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
+            genderLabel: trans('admin.monastic.genders.'.$entity->getGender()),
+            detailUrl: route('admin.monastic.detail', $entity->getId()),
+            deleteConfirmationUrl: route('admin.monastic.confirmDelete', $entity->getId()),
+            deleteUrl: route('admin.monastic.delete', $entity->getId()),
         );
     }
 
@@ -110,6 +118,10 @@ class MonasticViewModel extends BaseViewModel
             'updated_by' => $this->updatedBy,
             'created_name' => $this->createdName,
             'updated_name' => $this->updatedName,
+            'gender_label' => $this->genderLabel,
+            'detail_url' => $this->detailUrl,
+            'delete_confirmation_url' => $this->deleteConfirmationUrl,
+            'delete_url' => $this->deleteUrl,
         ];
     }
 }

@@ -6,8 +6,8 @@ import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as CategoryStatsGrid } from "./CategoryStatsGrid-Dfbzd1BZ.js";
-import { n as PER_PAGE_OPTIONS } from "./useCategoryIndex-DyydAyMa.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CHkSn0n5.js";
+import { n as PER_PAGE_OPTIONS } from "./useCategoryIndex-DyydAyMa.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 // resources/js/features/admin/temple-gallery-category/components/GalleryCategoryTable.tsx
 function GalleryCategoryTable({ categories, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearch, onClearFilters, onSortChange, onPageChange, onRecordsPerPageChange, onEdit, onDelete }) {
@@ -138,4 +138,4 @@ function GalleryCategoryIndex({ categories, totalCategories, totalActive, totalH
 }
 export { GalleryCategoryIndex as default };
 
-//# sourceMappingURL=temple-gallery-category-D2WAdTGv.js.map
+//# sourceMappingURL=temple-gallery-category-EPwIrHeC.js.map

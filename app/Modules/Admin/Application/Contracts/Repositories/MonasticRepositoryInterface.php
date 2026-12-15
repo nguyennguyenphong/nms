@@ -24,4 +24,9 @@ interface MonasticRepositoryInterface extends BaseRepositoryInterface, Paginatab
     public function getTotalRecords(): int;
 
     public function getTotalHiddenData(): int;
+
+    /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array;
 }

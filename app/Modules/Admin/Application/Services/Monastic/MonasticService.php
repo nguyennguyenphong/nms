@@ -11,13 +11,12 @@ use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\Monastic as MonasticEntity;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class MonasticService extends BaseService
 {
     public function __construct(
         protected MonasticRepositoryInterface $repository,
+        private readonly MonasticMediaHelper $mediaHelper,
     ) {}
 
     /** @return array<int, MonasticEntity> */
@@ -63,7 +62,17 @@ class MonasticService extends BaseService
                 version: 1
             );
 
-            return $this->repository->create($entity);
+            $created = $this->repository->create($entity);
+
+            $this->mediaHelper->dispatchAvatarSync(
+                modelId: $created->getId(),
+                avatar: $created->getAvatar(),
+                biography: $created->getBiography(),
+                actorId: $dto->createdBy,
+                dharmaName: $created->getDharmaName(),
+            );
+
+            return $created;
         });
     }
 
@@ -85,8 +94,11 @@ class MonasticService extends BaseService
                 return new UpdateResult($existing, false);
             }
 
-            $oldAvatarPath = $existing->getAvatar();
-            $avatarPath = $dto->avatar ?? ($dto->removeAvatar ? null : $oldAvatarPath);
+            $avatarPath = $this->mediaHelper->resolveMediaField(
+                $existing->getAvatar(),
+                $dto->avatar,
+                $dto->removeAvatar,
+            );
 
             $entity = MonasticEntity::update(
                 id: $existing->getId(),
@@ -115,16 +127,13 @@ class MonasticService extends BaseService
 
             $updated = $this->repository->update($entity);
 
-            if ($oldAvatarPath && $oldAvatarPath !== $avatarPath) {
-                $cleanPath = ltrim(str_replace('storage/', '', $oldAvatarPath), '/');
-
-                DB::afterCommit(static function () use ($cleanPath): void {
-                    $disk = Storage::disk('public');
-                    if ($disk->exists($cleanPath)) {
-                        $disk->delete($cleanPath);
-                    }
-                });
-            }
+            $this->mediaHelper->dispatchAvatarSync(
+                modelId: $updated->getId(),
+                avatar: $avatarPath,
+                biography: $dto->biography,
+                actorId: $dto->updatedBy,
+                dharmaName: $dto->dharmaName,
+            );
 
             return new UpdateResult($updated, true);
         });
@@ -143,6 +152,14 @@ class MonasticService extends BaseService
     public function getTotalDeletedData(): int
     {
         return $this->repository->getTotalDeletedData();
+    }
+
+    /**
+     * @return array{total: int, current: int, hidden: int, deleted: int}
+     */
+    public function getStats(): array
+    {
+        return $this->repository->getStats();
     }
 
     public function getTotalHiddenData(): int

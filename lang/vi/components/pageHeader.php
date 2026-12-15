@@ -113,6 +113,14 @@ return [
     'templeNotificationLogDeleteDescription' => 'Bạn có chắc chắn muốn xóa bản ghi nhật ký thông báo ":name"? Hành động này sẽ xóa vĩnh viễn bản ghi nhật ký khỏi hệ thống.',
     'templeInfoTitle' => 'Thông tin tự viện',
     'templeInfoDescription' => 'Quản lý thông tin giới thiệu, lịch sử hình thành, giờ mở cửa, liên hệ, bản đồ, định hướng tương lai và tài khoản ngân hàng của tự viện.',
+    'monasticTitle' => 'Quản lý Tăng Ni',
+    'monasticDescription' => 'Quản lý hồ sơ Tăng Ni, pháp danh, tông phong, chức vụ, quá trình tu học và trạng thái cư trú tại tự viện.',
+    'monasticCreateTitle' => 'Thêm hồ sơ Tăng Ni',
+    'monasticCreateDescription' => 'Tạo mới hồ sơ Tăng Ni với đầy đủ thông tin pháp danh, tông phong, ảnh đại diện và tiểu sử tu học.',
+    'monasticDetailTitle' => 'Chi tiết hồ sơ Tăng Ni',
+    'monasticDetailDescription' => 'Xem và cập nhật thông tin hồ sơ Tăng Ni, tông phong, ngày xuất gia, ngày thọ giới và tiểu sử.',
+    'monasticDeleteTitle' => 'Xóa hồ sơ Tăng Ni',
+    'monasticDeleteDescription' => 'Bạn có chắc chắn muốn chuyển hồ sơ Tăng Ni ":name" vào thùng rác?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -151,5 +159,7 @@ return [
         'galleryCategories' => 'Danh mục thư viện ảnh',
         'createGalleryCategory' => 'Tạo danh mục thư viện ảnh',
         'templeInfo' => 'Thông tin tự viện',
+        'monastics' => 'Tăng Ni',
+        'createMonastic' => 'Thêm hồ sơ Tăng Ni',
     ],
 ];

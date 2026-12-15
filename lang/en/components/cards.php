@@ -107,4 +107,12 @@ return [
     'templeMediaMapDescription' => 'Upload the temple logo and configure Google Maps embed code and coordinates.',
     'templeOrientationBank' => 'Future Direction & Bank Account',
     'templeOrientationBankDescription' => 'Configure future development direction and official bank account details for donations.',
+    'monasticInformation' => 'Basic Monastic Information',
+    'monasticInformationDescription' => 'Dharma name, secular name, Han-Nom name, gender, ecclesiastical title, role, and linked user account.',
+    'monasticLineage' => 'Lineage & Practice History',
+    'monasticLineageDescription' => 'Lineage sect, preceptor master, Buddhist education level, ordination date, and full precept date.',
+    'monasticMediaBio' => 'Avatar & Biography',
+    'monasticMediaBioDescription' => 'Upload avatar photo and enter biography and practice journey.',
+    'monasticSettings' => 'Status & Visibility',
+    'monasticSettingsDescription' => 'Configure display order, residence status, public visibility, and passing details if applicable.',
 ];

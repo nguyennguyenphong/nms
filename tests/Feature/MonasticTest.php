@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -45,17 +46,30 @@ beforeEach(function () {
     ], $overrides));
 });
 
-test('admin monastic index and create screens render and edit route resolves its view', function () {
+test('admin monastic index, create, and detail screens render Inertia pages', function () {
     $this->get(route('admin.monastic.index'))->assertOk()
-        ->assertSee('Danh sách tăng ni');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/monastic/index')
+            ->has('monastics.data')
+            ->where('filters.sortBy', 'updatedAt')
+            ->where('filters.sortDir', 'desc')
+        );
 
     $this->get(route('admin.monastic.create'))->assertOk()
-        ->assertSee('Thêm mới tăng ni');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/monastic/create')
+            ->has('users')
+            ->has('genders')
+        );
 
     $monastic = ($this->createMonastic)();
     $this->get(route('admin.monastic.detail', $monastic->id))->assertOk()
-        ->assertSee('Cập nhật thông tin tăng ni');
-})->group('legacy-blade');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/monastic/show')
+            ->where('item.id', $monastic->id)
+            ->where('item.dharma_name', $monastic->dharma_name)
+        );
+});
 
 test('store validates and saves monastic profile and avatar', function () {
     $this->post(route('admin.monastic.store'), ($this->validPayload)())
@@ -65,9 +79,9 @@ test('store validates and saves monastic profile and avatar', function () {
     $avatarPath = $monastic->avatar;
 
     expect($monastic->dharma_name)->toBe('Thích Minh Tâm')
-        ->and($avatarPath)->toStartWith('monastics/')
+        ->and($avatarPath)->toStartWith('storage/'.now()->format('Y/m/d').'/monastic-')
         ->and(pathinfo($avatarPath, PATHINFO_EXTENSION))->toBe('jpg')
-        ->and(Storage::disk('public')->exists($avatarPath))->toBeTrue();
+        ->and(Storage::disk('public')->exists(str_replace('storage/', '', $avatarPath)))->toBeTrue();
 });
 
 test('linked user can only be assigned to one monastic profile', function () {
@@ -134,7 +148,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
     $replacementPath = $monastic->avatar;
 
     expect($replacementPath)->not->toBe($oldPath)
-        ->and($disk->exists($replacementPath))->toBeTrue()
+        ->and($disk->exists(str_replace('storage/', '', $replacementPath)))->toBeTrue()
         ->and($disk->exists($oldPath))->toBeFalse();
 
     $this->put(route('admin.monastic.update', $monastic->id), ($this->validPayload)([
@@ -144,7 +158,7 @@ test('update preserves identical avatar, replaces changed avatar, removes avatar
     ]))->assertRedirect();
 
     expect($monastic->fresh()->avatar)->toBeNull()
-        ->and($disk->exists($replacementPath))->toBeFalse();
+        ->and($disk->exists(str_replace('storage/', '', $replacementPath)))->toBeFalse();
 });
 
 test('update leaves an existing avatar unchanged when no replacement or removal is requested', function () {
@@ -253,26 +267,22 @@ test('datatable status aliases do not match unrelated gender or publication stat
         ->assertJsonPath('data.0.id', $matchingName->id);
 });
 
-test('delete confirmation requires the explicit archive phrase and deletion soft archives the profile', function () {
+test('delete confirmation renders Inertia page and deletion soft archives the profile', function () {
     $monastic = ($this->createMonastic)();
 
     $this->get(route('admin.monastic.confirmDelete', $monastic->id))
         ->assertOk()
-        ->assertSee('ARCHIVE MONASTIC');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/monastic/delete')
+            ->where('item.id', $monastic->id)
+        );
 
     $this->delete(route('admin.monastic.delete', $monastic->id))
-        ->assertSessionHasErrors(['confirmation']);
-
-    expect(Monastic::query()->find($monastic->id))->not->toBeNull();
-
-    $this->delete(route('admin.monastic.delete', $monastic->id), [
-        'confirmation' => 'ARCHIVE MONASTIC',
-    ])
         ->assertRedirect(route('admin.monastic.index'));
 
     expect(Monastic::query()->find($monastic->id))->toBeNull()
         ->and(Monastic::withTrashed()->find($monastic->id))->not->toBeNull();
-})->group('legacy-blade');
+});
 
 test('selecting a replacement avatar takes precedence over the remove flag', function () {
     $oldPath = UploadedFile::fake()->image('current.jpg', 240, 240)->store('monastics', 'public');
@@ -288,7 +298,7 @@ test('selecting a replacement avatar takes precedence over the remove flag', fun
     $monastic->refresh();
 
     expect($monastic->avatar)->not->toBe($oldPath)
-        ->and(Storage::disk('public')->exists($monastic->avatar))->toBeTrue()
+        ->and(Storage::disk('public')->exists(str_replace('storage/', '', $monastic->avatar)))->toBeTrue()
         ->and(Storage::disk('public')->exists($oldPath))->toBeFalse();
 });
 
@@ -340,7 +350,7 @@ test('update rejects stale version for optimistic locking', function () {
         'version' => 1,
         'dharma_name' => 'Thích Minh Tâm bị ghi đè',
     ]))->assertRedirect()
-        ->assertSessionHas('toast.type', 'error');
+        ->assertSessionHas('type', 'error');
 
     expect($monastic->fresh()->dharma_name)->toBe('Thích Minh Tâm')
         ->and($monastic->fresh()->version)->toBe(2);

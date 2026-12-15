@@ -1,0 +1,124 @@
+import { useMemo } from 'react';
+
+import type { MonasticItem } from '@/features/admin/monastic/types';
+import { useTranslation } from '@/shared/i18n';
+import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
+import StatusBadge from '@/shared/ui/data-display/StatusBadge';
+
+export function useMonasticAdditionalColumns(): DataTableColumn<MonasticItem>[] {
+    const { t } = useTranslation();
+
+    return useMemo(
+        () => [
+            {
+                accessor: 'rank_title',
+                title: t('monastic.table.rankTitle'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 150,
+                render: (row) => row.rank_title || '—',
+            },
+            {
+                accessor: 'role_at_temple',
+                title: t('monastic.table.roleAtTemple'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 150,
+                render: (row) => row.role_at_temple || '—',
+            },
+            {
+                accessor: 'display_order',
+                title: t('monastic.table.displayOrder'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 100,
+                textAlign: 'center',
+            },
+            {
+                accessor: 'han_nom_name',
+                title: t('monastic.hanNomName'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 140,
+                render: (row) => row.han_nom_name || '—',
+            },
+            {
+                accessor: 'lineage_sect',
+                title: t('monastic.lineageSect'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 160,
+                render: (row) => row.lineage_sect || '—',
+            },
+            {
+                accessor: 'teacher_name',
+                title: t('monastic.teacherName'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 180,
+                render: (row) => row.teacher_name || '—',
+            },
+            {
+                accessor: 'education_level',
+                title: t('monastic.educationLevel'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 180,
+                render: (row) => row.education_level || '—',
+            },
+            {
+                accessor: 'ordination_date',
+                title: t('monastic.ordinationDate'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 140,
+                render: (row) => row.ordination_date || '—',
+            },
+            {
+                accessor: 'precept_date',
+                title: t('monastic.preceptDate'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 140,
+                render: (row) => row.precept_date || '—',
+            },
+            {
+                accessor: 'is_deceased',
+                title: t('monastic.isDeceased'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 130,
+                render: (row) => (
+                    <StatusBadge
+                        status={row.is_deceased ? 'inactive' : 'active'}
+                        labels={{
+                            active: t('monastic.statuses.active'),
+                            inactive: t('monastic.statuses.deceased'),
+                        }}
+                    />
+                ),
+            },
+            {
+                accessor: 'date_of_death',
+                title: t('monastic.dateOfDeath'),
+                toggleable: true,
+                defaultToggle: false,
+                width: 120,
+                render: (row) => row.date_of_death ?? '—',
+            },
+            {
+                accessor: 'created_at',
+                title: t('monastic.table.createdAt'),
+                sortable: true,
+                toggleable: true,
+                defaultToggle: false,
+                width: 165,
+                render: (row) => row.created_at || '—',
+            },
+        ],
+        [t],
+    );
+}

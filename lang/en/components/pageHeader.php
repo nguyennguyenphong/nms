@@ -113,6 +113,14 @@ return [
     'templeNotificationLogDeleteDescription' => 'Are you sure you want to delete the notification log ":name"? This action permanently removes the log record from the system.',
     'templeInfoTitle' => 'Temple Information',
     'templeInfoDescription' => 'Manage the temple introduction, history, opening hours, contact details, map, future direction, and bank account configuration.',
+    'monasticTitle' => 'Monastics Management',
+    'monasticDescription' => 'Manage monastic profiles, Dharma names, lineage, temple roles, ordination records, and residence status.',
+    'monasticCreateTitle' => 'Create Monastic Profile',
+    'monasticCreateDescription' => 'Add a new monastic profile with Dharma name, lineage, avatar photo, and practice biography.',
+    'monasticDetailTitle' => 'Monastic Profile Details',
+    'monasticDetailDescription' => 'View and update the monastic profile, lineage, ordination dates, and biography.',
+    'monasticDeleteTitle' => 'Delete Monastic Profile',
+    'monasticDeleteDescription' => 'Are you sure you want to move the monastic profile ":name" to the trash?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -152,5 +160,7 @@ return [
         'galleryCategories' => 'Gallery Categories',
         'createGalleryCategory' => 'Create Gallery Category',
         'templeInfo' => 'Temple Information',
+        'monastics' => 'Monastics',
+        'createMonastic' => 'Create Monastic Profile',
     ],
 ];
