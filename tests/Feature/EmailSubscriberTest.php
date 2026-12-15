@@ -1,0 +1,181 @@
+<?php
+
+use App\Models\Buddhist;
+use App\Models\EmailSubscriber;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user, 'admin');
+
+    $this->validPayload = fn (array $overrides = []) => array_merge([
+        'email' => 'phattu@example.test',
+        'name' => 'Nguyễn Văn An',
+        'phone' => '0901234567',
+        'buddhist_id' => null,
+        'user_id' => null,
+        'subscription_type' => 'all',
+        'frequency' => 'weekly',
+        'status' => 'active',
+    ], $overrides);
+});
+
+test('email subscriber index, create, detail, and delete confirmation render Inertia pages', function () {
+    $subscriber = EmailSubscriber::query()->create([
+        'email' => 'subscriber@example.test',
+        'name' => 'Trần Thị Bình',
+        'phone' => '0912345678',
+        'subscription_type' => 'all',
+        'frequency' => 'weekly',
+        'status' => 'active',
+    ]);
+
+    $this->get(route('admin.email-subscriber.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/email-subscriber/index')
+            ->has('subscribers.data', 1)
+            ->where('filters.sortBy', 'updatedAt')
+            ->where('filters.sortDir', 'desc')
+            ->where('totalRecords', 1)
+            ->where('totalActive', 1)
+        );
+
+    $this->get(route('admin.email-subscriber.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/email-subscriber/create')
+            ->has('subscriptionTypes', 3)
+            ->has('subscriptionFrequencies', 3)
+            ->has('statuses', 4)
+            ->where('urls.searchUsers', route('admin.email-subscriber.users.search'))
+            ->where('urls.searchBuddhists', route('admin.email-subscriber.buddhists.search'))
+        );
+
+    $this->get(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/email-subscriber/show')
+            ->where('item.id', $subscriber->id)
+            ->where('item.email', 'subscriber@example.test')
+        );
+
+    $this->get(route('admin.email-subscriber.confirmDelete', ['id' => $subscriber->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/email-subscriber/delete')
+            ->where('item.id', $subscriber->id)
+        );
+});
+
+test('store creates email subscriber, enforces unique email, and redirects to detail', function () {
+    $linkedUser = User::factory()->create(['username' => 'sub_user']);
+    $buddhist = Buddhist::factory()->create([
+        'user_id' => $linkedUser->id,
+        'full_name' => 'Lê Minh Tâm',
+        'dharma_name' => 'Chơn Tâm',
+    ]);
+
+    $response = $this->post(route('admin.email-subscriber.store'), ($this->validPayload)([
+        'email' => '  PhatTu@Example.Test ',
+        'buddhist_id' => $buddhist->id,
+        'user_id' => $linkedUser->id,
+    ]));
+
+    $subscriber = EmailSubscriber::query()->firstOrFail();
+
+    $response->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
+        ->assertSessionHas('type', 'success');
+
+    expect($subscriber->email)->toBe('phattu@example.test')
+        ->and($subscriber->buddhist_id)->toBe($buddhist->id)
+        ->and($subscriber->user_id)->toBe($linkedUser->id)
+        ->and($subscriber->created_by)->toBe($this->user->id);
+
+    // Duplicate email rejected
+    $this->post(route('admin.email-subscriber.store'), ($this->validPayload)([
+        'email' => 'phattu@example.test',
+    ]))->assertSessionHasErrors(['email']);
+});
+
+test('search filters case-insensitively without matching record ID', function () {
+    $target = EmailSubscriber::query()->create([
+        'email' => 'quang.le@example.test',
+        'name' => 'Lê Minh Quang',
+        'subscription_type' => 'all',
+        'frequency' => 'weekly',
+        'status' => 'active',
+    ]);
+
+    $this->get(route('admin.email-subscriber.index', ['search' => (string) $target->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('subscribers.data', 0)
+        );
+
+    $this->get(route('admin.email-subscriber.index', ['search' => 'QUANG.LE']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('subscribers.data', 1)
+            ->where('subscribers.data.0.id', $target->id)
+        );
+});
+
+test('update handles unchanged payload, clearing links, status timestamps, async search endpoints, and delete', function () {
+    $linkedUser = User::factory()->create(['username' => 'search_user_sub']);
+    $buddhist = Buddhist::factory()->create([
+        'user_id' => $linkedUser->id,
+        'full_name' => 'Phạm Thu Hà',
+        'dharma_name' => 'Diệu Hà',
+    ]);
+
+    $this->post(route('admin.email-subscriber.store'), ($this->validPayload)([
+        'buddhist_id' => $buddhist->id,
+        'user_id' => $linkedUser->id,
+    ]))->assertRedirect();
+
+    $subscriber = EmailSubscriber::query()->firstOrFail();
+
+    // Unchanged payload -> info flash
+    $this->put(route('admin.email-subscriber.update', ['id' => $subscriber->id]), ($this->validPayload)([
+        'buddhist_id' => $buddhist->id,
+        'user_id' => $linkedUser->id,
+    ]))->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
+        ->assertSessionHas('type', 'info');
+
+    // Clear links and change status to unsubscribed
+    $this->put(route('admin.email-subscriber.update', ['id' => $subscriber->id]), ($this->validPayload)([
+        'buddhist_id' => null,
+        'user_id' => null,
+        'status' => 'unsubscribed',
+        'frequency' => 'monthly',
+    ]))->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
+        ->assertSessionHas('type', 'success');
+
+    $subscriber->refresh();
+    expect($subscriber->buddhist_id)->toBeNull()
+        ->and($subscriber->user_id)->toBeNull()
+        ->and($subscriber->status)->toBe('unsubscribed')
+        ->and($subscriber->frequency)->toBe('monthly')
+        ->and($subscriber->unsubscribed_at)->not->toBeNull();
+
+    // Async user and buddhist search endpoints
+    $this->getJson(route('admin.email-subscriber.users.search', ['search' => 'search_user_sub']))
+        ->assertOk()
+        ->assertJsonFragment(['value' => (string) $linkedUser->id]);
+
+    $this->getJson(route('admin.email-subscriber.buddhists.search', ['search' => 'diệu hà']))
+        ->assertOk()
+        ->assertJsonFragment(['value' => (string) $buddhist->id]);
+
+    // Soft delete
+    $this->delete(route('admin.email-subscriber.delete', ['id' => $subscriber->id]))
+        ->assertRedirect(route('admin.email-subscriber.index'))
+        ->assertSessionHas('type', 'success');
+
+    $this->assertSoftDeleted('email_subscribers', ['id' => $subscriber->id]);
+});

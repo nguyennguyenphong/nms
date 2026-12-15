@@ -17,25 +17,42 @@ class EmailSubscriberRequest extends BaseFormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'email' => $this->filled('email') ? mb_strtolower(trim((string) $this->input('email'))) : '',
+            'name' => $this->filled('name') ? trim((string) $this->input('name')) : null,
+            'phone' => $this->filled('phone') ? trim((string) $this->input('phone')) : null,
+            'buddhist_id' => $this->filled('buddhist_id') ? (int) $this->input('buddhist_id') : null,
+            'user_id' => $this->filled('user_id') ? (int) $this->input('user_id') : null,
+            'subscription_type' => $this->filled('subscription_type') ? trim((string) $this->input('subscription_type')) : SubscriptionType::ALL->value,
+            'frequency' => $this->filled('frequency') ? trim((string) $this->input('frequency')) : SubscriptionFrequency::WEEKLY->value,
+            'status' => $this->filled('status') ? trim((string) $this->input('status')) : EmailSubscriberStatus::ACTIVE->value,
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function rules(): array
     {
+        $id = $this->route('id');
+
         return [
-            'email' => 'nullable|string|email',
-            'name' => 'nullable|string',
-            'phone' => 'nullable|string',
-            'buddhist_id' => 'nullable|integer',
-            'user_id' => 'nullable|integer',
-            'subscription_type' => ['nullable', Rule::enum(SubscriptionType::class)],
-            'frequency' => ['nullable', Rule::enum(SubscriptionFrequency::class)],
-            'status' => ['nullable', Rule::enum(EmailSubscriberStatus::class)],
-            'verification_token' => 'nullable|string',
-            'verified_at' => 'nullable|string',
-            'last_sent_at' => 'nullable|string',
-            'subscribed_at' => 'nullable|string',
-            'unsubscribed_at' => 'nullable|string',
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('email_subscribers', 'email')->ignore($id),
+            ],
+            'name' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'buddhist_id' => ['nullable', 'integer', 'exists:buddhists,id'],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'subscription_type' => ['required', Rule::enum(SubscriptionType::class)],
+            'frequency' => ['required', Rule::enum(SubscriptionFrequency::class)],
+            'status' => ['required', Rule::enum(EmailSubscriberStatus::class)],
         ];
     }
 
@@ -45,33 +62,25 @@ class EmailSubscriberRequest extends BaseFormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Trường Email không được để trống.',
-            'email.string' => 'Trường Email phải là chuỗi ký tự.',
-            'email.email' => 'Trường Email phải là địa chỉ email hợp lệ.',
-            'name.required' => 'Trường Name không được để trống.',
-            'name.string' => 'Trường Name phải là chuỗi ký tự.',
-            'phone.required' => 'Trường Phone không được để trống.',
-            'phone.string' => 'Trường Phone phải là chuỗi ký tự.',
-            'buddhist_id.required' => 'Trường Buddhist Id không được để trống.',
-            'buddhist_id.integer' => 'Trường Buddhist Id phải là số nguyên.',
-            'user_id.required' => 'Trường User Id không được để trống.',
-            'user_id.integer' => 'Trường User Id phải là số nguyên.',
-            'subscription_type.required' => 'Trường Subscription Type không được để trống.',
-            'subscription_type.string' => 'Trường Subscription Type phải là chuỗi ký tự.',
-            'frequency.required' => 'Trường Frequency không được để trống.',
-            'frequency.string' => 'Trường Frequency phải là chuỗi ký tự.',
-            'status.required' => 'Trường Status không được để trống.',
-            'status.string' => 'Trường Status phải là chuỗi ký tự.',
-            'verification_token.required' => 'Trường Verification Token không được để trống.',
-            'verification_token.string' => 'Trường Verification Token phải là chuỗi ký tự.',
-            'verified_at.required' => 'Trường Verified At không được để trống.',
-            'verified_at.string' => 'Trường Verified At phải là chuỗi ký tự.',
-            'last_sent_at.required' => 'Trường Last Sent At không được để trống.',
-            'last_sent_at.string' => 'Trường Last Sent At phải là chuỗi ký tự.',
-            'subscribed_at.required' => 'Trường Subscribed At không được để trống.',
-            'subscribed_at.string' => 'Trường Subscribed At phải là chuỗi ký tự.',
-            'unsubscribed_at.required' => 'Trường Unsubscribed At không được để trống.',
-            'unsubscribed_at.string' => 'Trường Unsubscribed At phải là chuỗi ký tự.',
+            'email.required' => trans('admin.validation.required'),
+            'email.string' => trans('admin.validation.string'),
+            'email.email' => trans('admin.validation.email'),
+            'email.max' => trans('admin.validation.max255', ['max' => 255]),
+            'email.unique' => trans('admin.validation.unique'),
+            'name.string' => trans('admin.validation.string'),
+            'name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'phone.string' => trans('admin.validation.string'),
+            'phone.max' => trans('admin.validation.max20', ['max' => 20]),
+            'buddhist_id.integer' => trans('admin.validation.integer'),
+            'buddhist_id.exists' => trans('admin.validation.exists'),
+            'user_id.integer' => trans('admin.validation.integer'),
+            'user_id.exists' => trans('admin.validation.exists'),
+            'subscription_type.required' => trans('admin.validation.required'),
+            'subscription_type.in' => trans('admin.validation.in'),
+            'frequency.required' => trans('admin.validation.required'),
+            'frequency.in' => trans('admin.validation.in'),
+            'status.required' => trans('admin.validation.required'),
+            'status.in' => trans('admin.validation.in'),
         ];
     }
 }

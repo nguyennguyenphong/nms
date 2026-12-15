@@ -37,6 +37,7 @@ return [
     'templeInfo' => require __DIR__.'/pages/templeInfo.php',
     'templeRule' => require __DIR__.'/pages/templeRule.php',
     'buddhist' => require __DIR__.'/pages/buddhist.php',
+    'emailSubscriber' => require __DIR__.'/pages/emailSubscriber.php',
     'monastic' => require __DIR__.'/pages/monastic.php',
     'templeAbbot' => require __DIR__.'/pages/templeAbbot.php',
 ];

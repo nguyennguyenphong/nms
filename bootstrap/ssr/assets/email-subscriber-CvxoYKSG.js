@@ -1,32 +1,31 @@
 import { router, usePage } from "@inertiajs/react";
-import { Group, Stack } from "@mantine/core";
+import { Badge, Group, Stack } from "@mantine/core";
 import { t as CategoryStatsGrid } from "./CategoryStatsGrid-CQxhsHvo.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useCallback, useMemo, useState } from "react";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
-import { t as StatusBadge } from "./StatusBadge-BHJaom4X.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-wRLP_ofT.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-2vq5eEw9.js";
 import { t as DataTable } from "./DataTable-oQ2IE4rI.js";
-// resources/js/features/admin/buddhist/components/BuddhistStats.tsx
-function BuddhistStats({ locale, totalRecords, totalActive, totalHidden, totalDeleted }) {
+// resources/js/features/admin/email-subscriber/components/EmailSubscriberStats.tsx
+function EmailSubscriberStats({ locale, totalRecords, totalActive, totalPending, totalUnsubscribed }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(CategoryStatsGrid, {
 		locale,
 		totalCategories: totalRecords,
 		totalActive,
-		totalHidden,
-		totalDeleted,
+		totalHidden: totalPending,
+		totalDeleted: totalUnsubscribed,
 		labels: {
-			total: t("buddhist.stats.total"),
-			active: t("buddhist.stats.active"),
-			hidden: t("buddhist.stats.hidden"),
-			deleted: t("buddhist.stats.deleted")
+			total: t("emailSubscriber.stats.total"),
+			active: t("emailSubscriber.stats.active"),
+			hidden: t("emailSubscriber.stats.pending"),
+			deleted: t("emailSubscriber.stats.unsubscribed")
 		}
 	});
 }
-// resources/js/features/admin/buddhist/constants.ts
+// resources/js/features/admin/email-subscriber/constants.ts
 var DEFAULT_SORT_BY = "updatedAt";
 var DEFAULT_SORT_DIR = "desc";
 var PER_PAGE_OPTIONS = [
@@ -36,32 +35,42 @@ var PER_PAGE_OPTIONS = [
 	100
 ];
 var SORT_ACCESSOR_TO_QUERY = {
-	full_name: "fullName",
-	fullName: "fullName",
-	dharma_name: "dharmaName",
-	dharmaName: "dharmaName",
-	date_of_birth: "dateOfBirth",
-	dateOfBirth: "dateOfBirth",
-	refuge_date: "refugeDate",
-	refugeDate: "refugeDate",
-	member_status: "memberStatus",
-	memberStatus: "memberStatus",
+	email: "email",
+	name: "name",
+	phone: "phone",
+	subscription_type: "subscriptionType",
+	subscriptionType: "subscriptionType",
+	frequency: "frequency",
+	status: "status",
+	subscribed_at: "subscribedAt",
+	subscribedAt: "subscribedAt",
+	verified_at: "verifiedAt",
+	verifiedAt: "verifiedAt",
+	last_sent_at: "lastSentAt",
+	lastSentAt: "lastSentAt",
+	unsubscribed_at: "unsubscribedAt",
+	unsubscribedAt: "unsubscribedAt",
 	created_at: "createdAt",
 	createdAt: "createdAt",
 	updated_at: "updatedAt",
 	updatedAt: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
-	fullName: "full_name",
-	dharmaName: "dharma_name",
-	dateOfBirth: "date_of_birth",
-	refugeDate: "refuge_date",
-	memberStatus: "member_status",
+	email: "email",
+	name: "name",
+	phone: "phone",
+	subscriptionType: "subscription_type",
+	frequency: "frequency",
+	status: "status",
+	subscribedAt: "subscribed_at",
+	verifiedAt: "verified_at",
+	lastSentAt: "last_sent_at",
+	unsubscribedAt: "unsubscribed_at",
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
-// resources/js/features/admin/buddhist/hooks/useBuddhist.ts
-function useBuddhist({ filters, indexUrl, currentPage }) {
+// resources/js/features/admin/email-subscriber/hooks/useEmailSubscriber.ts
+function useEmailSubscriber({ filters, indexUrl, currentPage }) {
 	const [prevFilters, setPrevFilters] = useState({
 		search: filters.search,
 		perPage: filters.perPage
@@ -100,7 +109,7 @@ function useBuddhist({ filters, indexUrl, currentPage }) {
 		perPage,
 		currentPage
 	]);
-	const searchBuddhists = useCallback(() => {
+	const searchSubscribers = useCallback(() => {
 		visitIndex({
 			search: search.trim(),
 			page: 1
@@ -139,145 +148,121 @@ function useBuddhist({ filters, indexUrl, currentPage }) {
 		perPage,
 		fetching,
 		hasActiveFilters: Boolean(search.trim() || filters.search?.trim()) || (filters.sortBy ?? "updatedAt") !== "updatedAt" || (filters.sortDir ?? "desc") !== "desc" || Number(perPage) !== 10,
-		searchBuddhists,
+		searchSubscribers,
 		resetFilters,
 		changeSort,
 		changeRecordsPerPage,
 		visitIndex
 	};
 }
-// resources/js/features/admin/buddhist/hooks/useBuddhistAdditionalColumns.tsx
-function useBuddhistAdditionalColumns() {
+// resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberAdditionalColumns.tsx
+var STATUS_COLORS = {
+	active: "green",
+	verified: "teal",
+	pending: "yellow",
+	unsubscribed: "gray"
+};
+function useEmailSubscriberAdditionalColumns() {
 	const { t } = useTranslation();
 	return useMemo(() => [
 		{
-			accessor: "dharma_name",
-			title: t("buddhist.table.dharmaName"),
+			accessor: "phone",
+			title: t("emailSubscriber.table.phone"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			width: 150,
-			render: (row) => row.dharma_name || "—"
+			width: 140,
+			render: (row) => row.phone || "—"
 		},
 		{
-			accessor: "gender",
-			title: t("buddhist.table.gender"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 100,
-			render: (row) => {
-				if (row.gender === "male") return t("buddhist.genders.male");
-				if (row.gender === "female") return t("buddhist.genders.female");
-				if (row.gender === "other") return t("buddhist.genders.other");
-				return "—";
-			}
-		},
-		{
-			accessor: "date_of_birth",
-			title: t("buddhist.table.dateOfBirth"),
+			accessor: "subscription_type",
+			title: t("emailSubscriber.table.subscriptionType"),
 			sortable: true,
-			toggleable: true,
-			defaultToggle: false,
-			width: 120,
-			render: (row) => row.date_of_birth || "—"
-		},
-		{
-			accessor: "has_taken_refuge",
-			title: t("buddhist.table.hasTakenRefuge"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 130,
-			render: (row) => /* @__PURE__ */ jsx(StatusBadge, {
-				status: row.has_taken_refuge ? "active" : "inactive",
-				labels: {
-					active: t("buddhist.refugeStatuses.taken"),
-					inactive: t("buddhist.refugeStatuses.notTaken")
-				}
-			})
-		},
-		{
-			accessor: "refuge_date",
-			title: t("buddhist.table.refugeDate"),
-			sortable: true,
-			toggleable: true,
-			defaultToggle: false,
-			width: 120,
-			render: (row) => row.refuge_date || "—"
-		},
-		{
-			accessor: "refuge_master",
-			title: t("buddhist.table.refugeMaster"),
 			toggleable: true,
 			defaultToggle: false,
 			width: 160,
-			render: (row) => row.refuge_master || "—"
+			render: (row) => {
+				if (row.subscription_type === "all") return t("templeNotificationCampaign.subscriptionTypes.all");
+				if (row.subscription_type === "events") return t("templeNotificationCampaign.subscriptionTypes.events");
+				if (row.subscription_type === "weekly") return t("templeNotificationCampaign.subscriptionTypes.weekly");
+				return row.subscription_type || "—";
+			}
 		},
 		{
-			accessor: "refuge_certificate_number",
-			title: t("buddhist.table.refugeCertificateNumber"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 150,
-			render: (row) => row.refuge_certificate_number || "—"
-		},
-		{
-			accessor: "address",
-			title: t("buddhist.table.address"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 200,
-			render: (row) => row.address || "—"
-		},
-		{
-			accessor: "city",
-			title: t("buddhist.table.city"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 140,
-			render: (row) => row.city || "—"
-		},
-		{
-			accessor: "ward",
-			title: t("buddhist.table.ward"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 140,
-			render: (row) => row.ward || "—"
-		},
-		{
-			accessor: "occupation",
-			title: t("buddhist.table.occupation"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 150,
-			render: (row) => row.occupation || "—"
-		},
-		{
-			accessor: "education_level",
-			title: t("buddhist.table.educationLevel"),
-			toggleable: true,
-			defaultToggle: false,
-			width: 140,
-			render: (row) => row.education_level || "—"
-		},
-		{
-			accessor: "member_status",
-			title: t("buddhist.table.memberStatus"),
+			accessor: "frequency",
+			title: t("emailSubscriber.table.frequency"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			width: 130,
-			render: (row) => /* @__PURE__ */ jsx(StatusBadge, {
-				status: row.member_status ? "active" : "inactive",
-				labels: {
-					active: t("buddhist.statuses.active"),
-					inactive: t("buddhist.statuses.inactive")
-				}
-			})
+			width: 140,
+			render: (row) => {
+				if (row.frequency === "daily") return t("templeNotificationCampaign.subscriptionFrequencies.daily");
+				if (row.frequency === "weekly") return t("templeNotificationCampaign.subscriptionFrequencies.weekly");
+				if (row.frequency === "monthly") return t("templeNotificationCampaign.subscriptionFrequencies.monthly");
+				return row.frequency || "—";
+			}
+		},
+		{
+			accessor: "status",
+			title: t("emailSubscriber.table.status"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => {
+				const labelMap = {
+					active: t("emailSubscriber.statuses.active"),
+					verified: t("emailSubscriber.statuses.verified"),
+					pending: t("emailSubscriber.statuses.pending"),
+					unsubscribed: t("emailSubscriber.statuses.unsubscribed")
+				};
+				return /* @__PURE__ */ jsx(Badge, {
+					variant: "light",
+					color: STATUS_COLORS[row.status] ?? "gray",
+					size: "sm",
+					children: labelMap[row.status] ?? row.status
+				});
+			}
+		},
+		{
+			accessor: "subscribed_at",
+			title: t("emailSubscriber.table.subscribedAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 165,
+			render: (row) => row.subscribed_at || "—"
+		},
+		{
+			accessor: "verified_at",
+			title: t("emailSubscriber.table.verifiedAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 165,
+			render: (row) => row.verified_at || "—"
+		},
+		{
+			accessor: "last_sent_at",
+			title: t("emailSubscriber.table.lastSentAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 165,
+			render: (row) => row.last_sent_at || "—"
+		},
+		{
+			accessor: "unsubscribed_at",
+			title: t("emailSubscriber.table.unsubscribedAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 165,
+			render: (row) => row.unsubscribed_at || "—"
 		},
 		{
 			accessor: "created_at",
-			title: t("buddhist.table.createdAt"),
+			title: t("emailSubscriber.table.createdAt"),
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
@@ -286,7 +271,7 @@ function useBuddhistAdditionalColumns() {
 		},
 		{
 			accessor: "created_name",
-			title: t("buddhist.table.createdBy"),
+			title: t("emailSubscriber.table.createdBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -295,7 +280,7 @@ function useBuddhistAdditionalColumns() {
 		},
 		{
 			accessor: "updated_at",
-			title: t("buddhist.table.updatedAt"),
+			title: t("emailSubscriber.table.updatedAt"),
 			sortable: true,
 			toggleable: true,
 			width: 165,
@@ -303,7 +288,7 @@ function useBuddhistAdditionalColumns() {
 		},
 		{
 			accessor: "updated_name",
-			title: t("buddhist.table.updatedBy"),
+			title: t("emailSubscriber.table.updatedBy"),
 			sortable: false,
 			toggleable: true,
 			defaultToggle: false,
@@ -312,7 +297,7 @@ function useBuddhistAdditionalColumns() {
 		},
 		{
 			accessor: "actions",
-			title: t("buddhist.table.actions"),
+			title: t("emailSubscriber.table.actions"),
 			width: 100,
 			textAlign: "right",
 			toggleable: false,
@@ -353,19 +338,19 @@ function useBuddhistAdditionalColumns() {
 		}
 	], [t]);
 }
-// resources/js/features/admin/buddhist/hooks/useBuddhistColumns.tsx
-function useBuddhistColumns({ page, perPage }) {
+// resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberColumns.tsx
+function useEmailSubscriberColumns({ page, perPage }) {
 	const { t } = useTranslation();
 	return useMemo(() => [{
 		accessor: "index",
-		title: t("buddhist.table.index"),
+		title: t("emailSubscriber.table.index"),
 		width: 68,
 		textAlign: "center",
 		toggleable: false,
 		render: (_row, index) => (page - 1) * perPage + index + 1
 	}, {
-		accessor: "full_name",
-		title: t("buddhist.table.fullName"),
+		accessor: "email",
+		title: t("emailSubscriber.table.email"),
 		sortable: true,
 		toggleable: false,
 		render: (row) => /* @__PURE__ */ jsxs(Stack, {
@@ -375,12 +360,12 @@ function useBuddhistColumns({ page, perPage }) {
 				fw: 600,
 				size: "sm",
 				truncate: true,
-				children: row.full_name
-			}), row.dharma_name && /* @__PURE__ */ jsx(AppText, {
+				children: row.email
+			}), row.name && /* @__PURE__ */ jsx(AppText, {
 				size: "xs",
 				c: "dimmed",
 				truncate: true,
-				children: row.dharma_name
+				children: row.name
 			})]
 		})
 	}], [
@@ -389,36 +374,36 @@ function useBuddhistColumns({ page, perPage }) {
 		t
 	]);
 }
-// resources/js/features/admin/buddhist/components/BuddhistTable.tsx
-function BuddhistTable({ buddhists, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearchSubmit, onResetFilters, onSortChange, onRecordsPerPageChange, onPageChange }) {
+// resources/js/features/admin/email-subscriber/components/EmailSubscriberTable.tsx
+function EmailSubscriberTable({ subscribers, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearchSubmit, onResetFilters, onSortChange, onRecordsPerPageChange, onPageChange }) {
 	const { t } = useTranslation();
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-	const perPage = filters.perPage ?? buddhists.per_page ?? 10;
-	const page = filters.page ?? buddhists.current_page ?? 1;
+	const perPage = filters.perPage ?? subscribers.per_page ?? 10;
+	const page = filters.page ?? subscribers.current_page ?? 1;
 	const columnAccessor = QUERY_TO_COLUMN_ACCESSOR[(filters.sortBy ? SORT_ACCESSOR_TO_QUERY[filters.sortBy] : void 0) ?? "updatedAt"] ?? "updated_at";
 	const sortDir = filters.sortDir === "asc" || filters.sortDir === "desc" ? filters.sortDir : DEFAULT_SORT_DIR;
-	const columns = useBuddhistColumns({
+	const columns = useEmailSubscriberColumns({
 		page,
 		perPage
 	});
-	const additionalColumns = useBuddhistAdditionalColumns();
+	const additionalColumns = useEmailSubscriberAdditionalColumns();
 	const sortStatus = {
 		columnAccessor,
 		direction: sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-buddhists-columns-v1",
-		records: buddhists.data,
+		storeColumnsKey: "admin-email-subscribers-columns-v1",
+		records: subscribers.data,
 		columns,
 		idAccessor: "id",
 		minWidth: 720,
 		fetching,
-		emptyTitle: t("buddhist.table.emptyTitle"),
-		emptyDescription: t("buddhist.table.emptyDescription"),
+		emptyTitle: t("emailSubscriber.table.emptyTitle"),
+		emptyDescription: t("emailSubscriber.table.emptyDescription"),
 		search: {
 			value: search,
-			label: t("buddhist.table.search"),
-			placeholder: t("buddhist.table.placeholderSearch"),
+			label: t("emailSubscriber.table.search"),
+			placeholder: t("emailSubscriber.table.placeholderSearch"),
 			buttonLabel: t("actions.search"),
 			onChange: onSearchChange,
 			onSearch: onSearchSubmit
@@ -437,34 +422,34 @@ function BuddhistTable({ buddhists, filters, locale, search, fetching, hasActive
 			if (typeof accessor === "string") onSortChange(accessor, status.direction);
 		},
 		pagination: {
-			page: buddhists.current_page,
+			page: subscribers.current_page,
 			onPageChange,
-			totalRecords: buddhists.total,
-			recordsPerPage: buddhists.per_page,
+			totalRecords: subscribers.total,
+			recordsPerPage: subscribers.per_page,
 			onRecordsPerPageChange,
 			recordsPerPageOptions: [...PER_PAGE_OPTIONS],
 			paginationText: ({ from, to, totalRecords }) => `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`
 		}
 	});
 }
-// resources/js/pages/admin/buddhist/index.tsx
-function BuddhistIndex({ buddhists, totalRecords, totalActive, totalHidden, totalDeleted, filters, urls }) {
+// resources/js/pages/admin/email-subscriber/index.tsx
+function EmailSubscriberIndex({ subscribers, totalRecords, totalActive, totalPending, totalUnsubscribed, filters, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
-	const { search, setSearch, fetching, hasActiveFilters, searchBuddhists, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useBuddhist({
+	const { search, setSearch, fetching, hasActiveFilters, searchSubscribers, resetFilters, changeSort, changeRecordsPerPage, visitIndex } = useEmailSubscriber({
 		filters,
 		indexUrl: urls.index,
-		currentPage: buddhists.current_page
+		currentPage: subscribers.current_page
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("layout.sidebar.buddhists"),
+		title: t("layout.sidebar.emailSubscribers"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: t("pageHeader.buddhistTitle"),
-					description: t("pageHeader.buddhistDescription"),
-					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.buddhists") }],
+					title: t("pageHeader.emailSubscriberTitle"),
+					description: t("pageHeader.emailSubscriberDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.emailSubscribers") }],
 					actions: urls.create ? /* @__PURE__ */ jsx(AppButton, {
 						onClick: () => router.visit(urls.create),
 						leftSection: /* @__PURE__ */ jsx(Icon, {
@@ -474,24 +459,24 @@ function BuddhistIndex({ buddhists, totalRecords, totalActive, totalHidden, tota
 						children: t("actions.create")
 					}) : null
 				}),
-				/* @__PURE__ */ jsx(BuddhistStats, {
+				/* @__PURE__ */ jsx(EmailSubscriberStats, {
 					locale,
 					totalRecords,
 					totalActive,
-					totalHidden,
-					totalDeleted
+					totalPending,
+					totalUnsubscribed
 				}),
 				/* @__PURE__ */ jsx(SectionCard, {
 					padding: "md",
-					children: /* @__PURE__ */ jsx(BuddhistTable, {
-						buddhists,
+					children: /* @__PURE__ */ jsx(EmailSubscriberTable, {
+						subscribers,
 						filters,
 						locale,
 						search,
 						fetching,
 						hasActiveFilters,
 						onSearchChange: setSearch,
-						onSearchSubmit: searchBuddhists,
+						onSearchSubmit: searchSubscribers,
 						onResetFilters: resetFilters,
 						onSortChange: changeSort,
 						onRecordsPerPageChange: changeRecordsPerPage,
@@ -502,6 +487,6 @@ function BuddhistIndex({ buddhists, totalRecords, totalActive, totalHidden, tota
 		})
 	});
 }
-export { BuddhistIndex as default };
+export { EmailSubscriberIndex as default };
 
-//# sourceMappingURL=buddhist-BwWhfeP8.js.map
+//# sourceMappingURL=email-subscriber-CvxoYKSG.js.map

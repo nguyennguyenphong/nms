@@ -135,4 +135,8 @@ return [
     'buddhistRefugeDescription' => '皈依日期、皈依本师、皈依证编号及资质文件链接。',
     'buddhistContactSkills' => '联系方式、职业与义工专长',
     'buddhistContactSkillsDescription' => '常住地址、职业、学历水平及义工服务技能。',
+    'emailSubscriberInformation' => '订阅人信息',
+    'emailSubscriberInformationDescription' => '电子邮箱、姓名、联系电话以及可选的居士档案或系统账号关联。',
+    'emailSubscriberSettings' => '订阅偏好与状态',
+    'emailSubscriberSettingsDescription' => '设置订阅内容类型、发送频率及当前订阅状态。',
 ];

@@ -30,6 +30,8 @@ return new class extends Migration
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->unsignedBigInteger('updated_by')->nullable();
                 $table->index(['email', 'user_id', 'buddhist_id', 'status'], 'email_subscribers_idx');
                 $table->foreign('buddhist_id', 'fk_email_subscribers_buddhist')->references('id')->on('buddhists')->onUpdate('cascade')->onDelete('set null');
                 $table->foreign('user_id', 'fk_email_subscribers_user')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');

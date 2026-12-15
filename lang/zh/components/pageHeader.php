@@ -139,6 +139,14 @@ return [
     'buddhistDetailDescription' => '查看并更新居士档案、皈依记录、地址及义工专长信息。',
     'buddhistDeleteTitle' => '删除居士档案',
     'buddhistDeleteDescription' => '您确定要将居士档案“:name”移至回收站吗？',
+    'emailSubscriberTitle' => '邮件订阅管理',
+    'emailSubscriberDescription' => '管理订阅寺院资讯、法会活动及公告的邮箱订阅列表与发送状态。',
+    'emailSubscriberCreateTitle' => '新增邮件订阅',
+    'emailSubscriberCreateDescription' => '添加新的邮件订阅记录，设置订阅类型、发送频率及关联档案。',
+    'emailSubscriberDetailTitle' => '邮件订阅详情',
+    'emailSubscriberDetailDescription' => '查看并更新订阅人信息、发送频率及订阅状态。',
+    'emailSubscriberDeleteTitle' => '删除邮件订阅',
+    'emailSubscriberDeleteDescription' => '您确定要将订阅记录“:name”移至回收站吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -183,5 +191,7 @@ return [
         'templeRule' => '寺院规约',
         'buddhists' => '居士',
         'createBuddhist' => '新增居士档案',
+        'emailSubscribers' => '邮件订阅',
+        'createEmailSubscriber' => '新增邮件订阅',
     ],
 ];

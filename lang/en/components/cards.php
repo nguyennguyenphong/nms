@@ -135,4 +135,8 @@ return [
     'buddhistRefugeDescription' => 'Refuge date, refuge master, certificate number, and qualification document URL.',
     'buddhistContactSkills' => 'Contact, Occupation & Volunteer Skills',
     'buddhistContactSkillsDescription' => 'Residential address, occupation, education level, and volunteer skills.',
+    'emailSubscriberInformation' => 'Subscriber Information',
+    'emailSubscriberInformationDescription' => 'Email address, full name, phone number, and optional Buddhist profile or user account links.',
+    'emailSubscriberSettings' => 'Subscription Preferences & Status',
+    'emailSubscriberSettingsDescription' => 'Configure subscription content type, delivery frequency, and active status.',
 ];

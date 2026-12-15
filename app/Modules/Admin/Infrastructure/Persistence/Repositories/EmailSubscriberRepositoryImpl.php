@@ -47,11 +47,15 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             'frequency' => $entity->getFrequency(),
             'status' => $entity->getStatus(),
             'verification_token' => $entity->getVerificationToken(),
-            'verified_at' => $entity->getVerifiedAt()?->toDateString(),
-            'last_sent_at' => $entity->getLastSentAt()?->toDateString(),
-            'subscribed_at' => $entity->getSubscribedAt()?->toDateString(),
-            'unsubscribed_at' => $entity->getUnsubscribedAt()?->toDateString(),
+            'verified_at' => $entity->getVerifiedAt()?->toDateTimeString(),
+            'last_sent_at' => $entity->getLastSentAt()?->toDateTimeString(),
+            'subscribed_at' => $entity->getSubscribedAt()?->toDateTimeString(),
+            'unsubscribed_at' => $entity->getUnsubscribedAt()?->toDateTimeString(),
+            'created_by' => $entity->getCreatedBy(),
+            'updated_by' => $entity->getUpdatedBy(),
         ]);
+
+        $model->load(['creator', 'updater']);
 
         return $this->mapToEntity($model);
     }
@@ -79,12 +83,14 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             'frequency' => $entity->getFrequency(),
             'status' => $entity->getStatus(),
             'verification_token' => $entity->getVerificationToken(),
-            'verified_at' => $entity->getVerifiedAt()?->toDateString(),
-            'last_sent_at' => $entity->getLastSentAt()?->toDateString(),
-            'subscribed_at' => $entity->getSubscribedAt()?->toDateString(),
-            'unsubscribed_at' => $entity->getUnsubscribedAt()?->toDateString(),
+            'verified_at' => $entity->getVerifiedAt()?->toDateTimeString(),
+            'last_sent_at' => $entity->getLastSentAt()?->toDateTimeString(),
+            'subscribed_at' => $entity->getSubscribedAt()?->toDateTimeString(),
+            'unsubscribed_at' => $entity->getUnsubscribedAt()?->toDateTimeString(),
+            'updated_by' => $entity->getUpdatedBy(),
         ]);
         $model->save();
+        $model->load(['creator', 'updater']);
 
         return $this->mapToEntity($model);
     }
@@ -121,8 +127,8 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             updatedAt: $this->parseCarbon($model->updated_at),
             createdBy: $model->created_by,
             updatedBy: $model->updated_by,
-            createdName: $model->creator?->username ?? null,
-            updatedName: $model->updater?->username ?? null
+            createdName: $model->creator?->username ?? $model->creator?->name ?? null,
+            updatedName: $model->updater?->username ?? $model->updater?->name ?? null
         );
     }
 
@@ -135,17 +141,12 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($subQuery) use ($search): void {
-                $subQuery->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+            $search = trim((string) $filters['search']);
+            $likePattern = '%'.mb_strtolower($search).'%';
+            $query->where(function ($subQuery) use ($likePattern): void {
+                $subQuery->whereRaw('LOWER(email) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(name) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(phone) like ?', [$likePattern]);
             });
         }
 
@@ -153,16 +154,27 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
             $query->where('status', $filters['status']);
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
-            'id', 'email', 'name', 'phone', 'subscription_type', 'frequency', 'status', 'created_at', 'updated_at',
+            'email',
+            'name',
+            'phone',
+            'subscription_type',
+            'frequency',
+            'status',
+            'subscribed_at',
+            'verified_at',
+            'last_sent_at',
+            'unsubscribed_at',
+            'created_at',
+            'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        if (in_array($sortBy, $allowedSorts, true)) {
+            $query->orderBy($sortBy, $sortDir);
         } else {
-            $query->orderBy('id', 'desc');
+            $query->orderBy('updated_at', 'desc');
         }
 
         $perPage = $this->resolvePerPage($filters);
@@ -172,20 +184,22 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
     }
 
     /**
-     * @return array{active: int, unsubscribed: int, pending: int, total: int}
+     * @return array{active: int, unsubscribed: int, pending: int, total: int, deleted: int}
      */
     public function getCounts(): array
     {
         $active = $this->model->query()->whereIn('status', ['active', 'verified'])->count();
         $unsubscribed = $this->model->query()->where('status', 'unsubscribed')->count();
         $total = $this->model->query()->count();
-        $pending = $total - $active - $unsubscribed;
+        $pending = max(0, $total - $active - $unsubscribed);
+        $deleted = $this->model->onlyTrashed()->count();
 
         return [
             'active' => $active,
             'unsubscribed' => $unsubscribed,
             'pending' => $pending,
             'total' => $total,
+            'deleted' => $deleted,
         ];
     }
 }

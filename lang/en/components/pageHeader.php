@@ -139,6 +139,14 @@ return [
     'buddhistDetailDescription' => 'View and update Buddhist profile details, refuge records, address, and volunteer skills.',
     'buddhistDeleteTitle' => 'Delete Buddhist Profile',
     'buddhistDeleteDescription' => 'Are you sure you want to move the Buddhist profile ":name" to the trash?',
+    'emailSubscriberTitle' => 'Email Subscribers',
+    'emailSubscriberDescription' => 'Manage email newsletter subscribers, delivery frequencies, and subscription status.',
+    'emailSubscriberCreateTitle' => 'Create Email Subscriber',
+    'emailSubscriberCreateDescription' => 'Add a new email subscriber with content preferences, frequency, and optional profile links.',
+    'emailSubscriberDetailTitle' => 'Email Subscriber Details',
+    'emailSubscriberDetailDescription' => 'View and update subscriber details, delivery frequency, and subscription status.',
+    'emailSubscriberDeleteTitle' => 'Delete Email Subscriber',
+    'emailSubscriberDeleteDescription' => 'Are you sure you want to move the subscriber ":name" to the trash?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -185,5 +193,7 @@ return [
         'templeRule' => 'Temple Rules',
         'buddhists' => 'Buddhists',
         'createBuddhist' => 'Create Buddhist Profile',
+        'emailSubscribers' => 'Email Subscribers',
+        'createEmailSubscriber' => 'Create Email Subscriber',
     ],
 ];

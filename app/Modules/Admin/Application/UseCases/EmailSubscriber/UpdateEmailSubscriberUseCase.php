@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\UseCases\EmailSubscriber;
 
+use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailSubscriberService;
 use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\EmailSubscriber as EmailSubscriberEntity;
@@ -16,26 +17,45 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
     /**
      * @param  array<string, mixed>  $data
      */
-    public function execute(int $id, array $data): EmailSubscriberEntity
+    public function execute(int $id, array $data): UpdateResult
     {
         $existing = $this->service->findById($id);
+        $actorId = $this->resolveAuthId();
+
+        $nextStatus = array_key_exists('status', $data) && $data['status'] !== null
+            ? (string) $data['status']
+            : $existing->getStatus();
+
+        $verifiedAt = $existing->getVerifiedAt();
+        if ($nextStatus === 'verified' && $verifiedAt === null) {
+            $verifiedAt = Carbon::now();
+        }
+
+        $unsubscribedAt = $existing->getUnsubscribedAt();
+        if ($nextStatus === 'unsubscribed' && $unsubscribedAt === null) {
+            $unsubscribedAt = Carbon::now();
+        } elseif ($nextStatus !== 'unsubscribed') {
+            $unsubscribedAt = null;
+        }
+
         $entity = EmailSubscriberEntity::update(
             id: $existing->getId(),
-            email: isset($data['email']) ? (string) $data['email'] : $existing->getEmail(),
-            name: isset($data['name']) ? (string) $data['name'] : $existing->getName(),
-            phone: isset($data['phone']) ? (string) $data['phone'] : $existing->getPhone(),
-            buddhistId: isset($data['buddhist_id']) ? (int) $data['buddhist_id'] : $existing->getBuddhistId(),
-            userId: isset($data['user_id']) ? (int) $data['user_id'] : $existing->getUserId(),
-            subscriptionType: isset($data['subscription_type']) ? (string) $data['subscription_type'] : $existing->getSubscriptionType(),
-            frequency: isset($data['frequency']) ? (string) $data['frequency'] : $existing->getFrequency(),
-            status: isset($data['status']) ? (string) $data['status'] : $existing->getStatus(),
-            verificationToken: isset($data['verification_token']) ? (string) $data['verification_token'] : $existing->getVerificationToken(),
-            verifiedAt: isset($data['verified_at']) ? ($data['verified_at'] instanceof Carbon ? $data['verified_at'] : Carbon::parse((string) $data['verified_at'])) : $existing->getVerifiedAt(),
-            lastSentAt: isset($data['last_sent_at']) ? ($data['last_sent_at'] instanceof Carbon ? $data['last_sent_at'] : Carbon::parse((string) $data['last_sent_at'])) : $existing->getLastSentAt(),
-            subscribedAt: isset($data['subscribed_at']) ? ($data['subscribed_at'] instanceof Carbon ? $data['subscribed_at'] : Carbon::parse((string) $data['subscribed_at'])) : $existing->getSubscribedAt(),
-            unsubscribedAt: isset($data['unsubscribed_at']) ? ($data['unsubscribed_at'] instanceof Carbon ? $data['unsubscribed_at'] : Carbon::parse((string) $data['unsubscribed_at'])) : $existing->getUnsubscribedAt()
+            email: array_key_exists('email', $data) ? mb_strtolower(trim((string) $data['email'])) : $existing->getEmail(),
+            name: array_key_exists('name', $data) ? ($data['name'] !== null ? (string) $data['name'] : null) : $existing->getName(),
+            phone: array_key_exists('phone', $data) ? ($data['phone'] !== null ? (string) $data['phone'] : null) : $existing->getPhone(),
+            buddhistId: array_key_exists('buddhist_id', $data) ? ($data['buddhist_id'] !== null ? (int) $data['buddhist_id'] : null) : $existing->getBuddhistId(),
+            userId: array_key_exists('user_id', $data) ? ($data['user_id'] !== null ? (int) $data['user_id'] : null) : $existing->getUserId(),
+            subscriptionType: array_key_exists('subscription_type', $data) && $data['subscription_type'] !== null ? (string) $data['subscription_type'] : $existing->getSubscriptionType(),
+            frequency: array_key_exists('frequency', $data) && $data['frequency'] !== null ? (string) $data['frequency'] : $existing->getFrequency(),
+            status: $nextStatus,
+            verificationToken: array_key_exists('verification_token', $data) ? ($data['verification_token'] !== null ? (string) $data['verification_token'] : null) : $existing->getVerificationToken(),
+            verifiedAt: $verifiedAt,
+            lastSentAt: $existing->getLastSentAt(),
+            subscribedAt: $existing->getSubscribedAt(),
+            unsubscribedAt: $unsubscribedAt,
+            updatedBy: $actorId,
         );
 
-        return $this->service->update($entity);
+        return $this->service->updateWithDirtyCheck($existing, $entity);
     }
 }

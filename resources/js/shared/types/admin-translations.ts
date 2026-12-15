@@ -162,6 +162,10 @@ export interface AdminTranslations {
         buddhistRefugeDescription: string;
         buddhistContactSkills: string;
         buddhistContactSkillsDescription: string;
+        emailSubscriberInformation: string;
+        emailSubscriberInformationDescription: string;
+        emailSubscriberSettings: string;
+        emailSubscriberSettingsDescription: string;
     };
     errors: {
         "401": {
@@ -744,6 +748,14 @@ export interface AdminTranslations {
         buddhistDetailDescription: string;
         buddhistDeleteTitle: string;
         buddhistDeleteDescription: string;
+        emailSubscriberTitle: string;
+        emailSubscriberDescription: string;
+        emailSubscriberCreateTitle: string;
+        emailSubscriberCreateDescription: string;
+        emailSubscriberDetailTitle: string;
+        emailSubscriberDetailDescription: string;
+        emailSubscriberDeleteTitle: string;
+        emailSubscriberDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -789,6 +801,8 @@ export interface AdminTranslations {
             templeRule: string;
             buddhists: string;
             createBuddhist: string;
+            emailSubscribers: string;
+            createEmailSubscriber: string;
         };
     };
     stats: {
@@ -2136,6 +2150,60 @@ export interface AdminTranslations {
             occupation: string;
             educationLevel: string;
             memberStatus: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    emailSubscriber: {
+        email: string;
+        emailPlaceholder: string;
+        name: string;
+        namePlaceholder: string;
+        phone: string;
+        phonePlaceholder: string;
+        buddhistId: string;
+        buddhistIdPlaceholder: string;
+        userId: string;
+        userIdPlaceholder: string;
+        subscriptionType: string;
+        subscriptionTypePlaceholder: string;
+        frequency: string;
+        frequencyPlaceholder: string;
+        status: string;
+        statusPlaceholder: string;
+        frequencyNoticeTitle: string;
+        frequencyNotice: string;
+        statuses: {
+            active: string;
+            verified: string;
+            pending: string;
+            unsubscribed: string;
+        };
+        stats: {
+            total: string;
+            active: string;
+            pending: string;
+            unsubscribed: string;
+        };
+        table: {
+            index: string;
+            email: string;
+            name: string;
+            phone: string;
+            subscriptionType: string;
+            frequency: string;
+            status: string;
+            subscribedAt: string;
+            verifiedAt: string;
+            lastSentAt: string;
+            unsubscribedAt: string;
             createdAt: string;
             createdBy: string;
             updatedAt: string;

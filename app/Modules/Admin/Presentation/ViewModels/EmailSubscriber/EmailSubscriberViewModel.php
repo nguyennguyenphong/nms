@@ -19,7 +19,6 @@ class EmailSubscriberViewModel extends BaseViewModel
         public readonly string $subscriptionType,
         public readonly string $frequency,
         public readonly string $status,
-        public readonly ?string $verificationToken,
         public readonly ?string $verifiedAt,
         public readonly ?string $lastSentAt,
         public readonly string $subscribedAt,
@@ -27,14 +26,21 @@ class EmailSubscriberViewModel extends BaseViewModel
         public readonly ?string $deletedAt,
         public readonly string $createdAt,
         public readonly string $updatedAt,
+        public readonly ?int $createdBy,
+        public readonly ?int $updatedBy,
         public readonly ?string $createdName,
         public readonly ?string $updatedName,
+        public readonly string $detailUrl,
+        public readonly string $deleteConfirmationUrl,
+        public readonly string $deleteUrl,
     ) {}
 
     public static function fromEntity(EmailSubscriberEntity $entity): self
     {
+        $id = $entity->getId();
+
         return new self(
-            id: $entity->getId(),
+            id: $id,
             email: $entity->getEmail(),
             name: $entity->getName(),
             phone: $entity->getPhone(),
@@ -43,7 +49,6 @@ class EmailSubscriberViewModel extends BaseViewModel
             subscriptionType: $entity->getSubscriptionType(),
             frequency: $entity->getFrequency(),
             status: $entity->getStatus(),
-            verificationToken: $entity->getVerificationToken(),
             verifiedAt: $entity->getVerifiedAt()?->toDateTimeString(),
             lastSentAt: $entity->getLastSentAt()?->toDateTimeString(),
             subscribedAt: $entity->getSubscribedAt()?->toDateTimeString() ?? '',
@@ -51,8 +56,13 @@ class EmailSubscriberViewModel extends BaseViewModel
             deletedAt: $entity->getDeletedAt()?->toDateTimeString(),
             createdAt: $entity->getCreatedAt()?->toDateTimeString() ?? '',
             updatedAt: $entity->getUpdatedAt()?->toDateTimeString() ?? '',
+            createdBy: $entity->getCreatedBy(),
+            updatedBy: $entity->getUpdatedBy(),
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
+            detailUrl: route('admin.email-subscriber.detail', $id),
+            deleteConfirmationUrl: route('admin.email-subscriber.confirmDelete', $id),
+            deleteUrl: route('admin.email-subscriber.delete', $id),
         );
     }
 
@@ -71,16 +81,20 @@ class EmailSubscriberViewModel extends BaseViewModel
             'subscription_type' => $this->subscriptionType,
             'frequency' => $this->frequency,
             'status' => $this->status,
-            'verification_token' => $this->verificationToken,
-            'verified_at' => $this->verifiedAt,
-            'last_sent_at' => $this->lastSentAt,
-            'subscribed_at' => $this->subscribedAt,
-            'unsubscribed_at' => $this->unsubscribedAt,
-            'deleted_at' => $this->deletedAt,
-            'created_at' => $this->createdAt,
-            'updated_at' => $this->updatedAt,
+            'verified_at' => self::formatNullableDatetime($this->verifiedAt),
+            'last_sent_at' => self::formatNullableDatetime($this->lastSentAt),
+            'subscribed_at' => self::formatNullableDatetime($this->subscribedAt),
+            'unsubscribed_at' => self::formatNullableDatetime($this->unsubscribedAt),
+            'deleted_at' => self::formatNullableDatetime($this->deletedAt),
+            'created_at' => self::formatNullableDatetime($this->createdAt),
+            'updated_at' => self::formatNullableDatetime($this->updatedAt),
+            'created_by' => $this->createdBy,
+            'updated_by' => $this->updatedBy,
             'created_name' => $this->createdName,
             'updated_name' => $this->updatedName,
+            'detail_url' => $this->detailUrl,
+            'delete_confirmation_url' => $this->deleteConfirmationUrl,
+            'delete_url' => $this->deleteUrl,
         ];
     }
 }

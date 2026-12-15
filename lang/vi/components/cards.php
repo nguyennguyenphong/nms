@@ -135,4 +135,8 @@ return [
     'buddhistRefugeDescription' => 'Ngày quy y, Bổn sư truyền quy y, số chứng nhận quy y và đường dẫn hồ sơ minh chứng.',
     'buddhistContactSkills' => 'Liên hệ, Nghề nghiệp & Kỹ năng công quả',
     'buddhistContactSkillsDescription' => 'Địa chỉ cư trú, nghề nghiệp, trình độ học vấn và các kỹ năng tình nguyện đóng góp cho tự viện.',
+    'emailSubscriberInformation' => 'Thông tin người đăng ký',
+    'emailSubscriberInformationDescription' => 'Địa chỉ email, họ tên, số điện thoại và liên kết hồ sơ Phật tử hoặc tài khoản hệ thống.',
+    'emailSubscriberSettings' => 'Cấu hình nhận email & Trạng thái',
+    'emailSubscriberSettingsDescription' => 'Thiết lập loại nội dung đăng ký, tần suất gửi và trạng thái hoạt động.',
 ];

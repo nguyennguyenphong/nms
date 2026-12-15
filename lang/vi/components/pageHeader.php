@@ -139,6 +139,14 @@ return [
     'buddhistDetailDescription' => 'Xem và cập nhật thông tin hồ sơ Phật tử, ngày quy y, địa chỉ và kỹ năng công quả.',
     'buddhistDeleteTitle' => 'Xóa hồ sơ Phật tử',
     'buddhistDeleteDescription' => 'Bạn có chắc chắn muốn chuyển hồ sơ Phật tử ":name" vào thùng rác?',
+    'emailSubscriberTitle' => 'Người đăng ký nhận email',
+    'emailSubscriberDescription' => 'Quản lý danh sách người đăng ký nhận bản tin, sự kiện và thông báo qua email từ tự viện.',
+    'emailSubscriberCreateTitle' => 'Thêm người đăng ký nhận email',
+    'emailSubscriberCreateDescription' => 'Thêm mới người đăng ký nhận email với loại nội dung, tần suất gửi và liên kết hồ sơ.',
+    'emailSubscriberDetailTitle' => 'Chi tiết người đăng ký nhận email',
+    'emailSubscriberDetailDescription' => 'Xem và cập nhật thông tin người đăng ký, tần suất gửi và trạng thái nhận email.',
+    'emailSubscriberDeleteTitle' => 'Xóa người đăng ký nhận email',
+    'emailSubscriberDeleteDescription' => 'Bạn có chắc chắn muốn chuyển người đăng ký ":name" vào thùng rác?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -184,5 +192,7 @@ return [
         'templeRule' => 'Nội quy tự viện',
         'buddhists' => 'Phật tử',
         'createBuddhist' => 'Thêm hồ sơ Phật tử',
+        'emailSubscribers' => 'Người đăng ký nhận email',
+        'createEmailSubscriber' => 'Thêm người đăng ký nhận email',
     ],
 ];
