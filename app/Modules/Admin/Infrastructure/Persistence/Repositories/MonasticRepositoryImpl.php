@@ -227,35 +227,35 @@ class MonasticRepositoryImpl extends BaseRepository implements MonasticRepositor
 
         if (! empty($filters['search'])) {
             $rawSearch = trim((string) $filters['search']);
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $rawSearch);
-            $search = '%'.$escapedSearch.'%';
+            $escapedSearch = str_replace(['\\', '%'], ['\\\\', '\\%'], $rawSearch);
+            $search = '%'.mb_strtolower($escapedSearch).'%';
             $normalized = Str::lower($rawSearch);
             $ascii = Str::ascii($normalized);
 
             $query->where(function (Builder $subQuery) use ($search, $rawSearch, $normalized, $ascii): void {
-                $subQuery->where('dharma_name', 'like', $search)
-                    ->orWhere('full_name', 'like', $search)
-                    ->orWhere('han_nom_name', 'like', $search)
-                    ->orWhere('lineage_sect', 'like', $search)
-                    ->orWhere('teacher_name', 'like', $search)
-                    ->orWhere('gender', 'like', $search)
-                    ->orWhere('rank_title', 'like', $search)
-                    ->orWhere('role_at_temple', 'like', $search)
-                    ->orWhere('education_level', 'like', $search)
+                $subQuery->whereRaw('LOWER(dharma_name) like ?', [$search])
+                    ->orWhereRaw('LOWER(full_name) like ?', [$search])
+                    ->orWhereRaw('LOWER(han_nom_name) like ?', [$search])
+                    ->orWhereRaw('LOWER(lineage_sect) like ?', [$search])
+                    ->orWhereRaw('LOWER(teacher_name) like ?', [$search])
+                    ->orWhereRaw('LOWER(gender) like ?', [$search])
+                    ->orWhereRaw('LOWER(rank_title) like ?', [$search])
+                    ->orWhereRaw('LOWER(role_at_temple) like ?', [$search])
+                    ->orWhereRaw('LOWER(education_level) like ?', [$search])
                     ->orWhereHas('user', function (Builder $userQuery) use ($search): void {
-                        $userQuery->where('username', 'like', $search)
-                            ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search);
+                        $userQuery->whereRaw('LOWER(username) like ?', [$search])
+                            ->orWhereRaw('LOWER(email) like ?', [$search])
+                            ->orWhereRaw('LOWER(phone) like ?', [$search]);
                     })
                     ->orWhereHas('creator', function (Builder $creatorQuery) use ($search): void {
-                        $creatorQuery->where('username', 'like', $search)
-                            ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search);
+                        $creatorQuery->whereRaw('LOWER(username) like ?', [$search])
+                            ->orWhereRaw('LOWER(email) like ?', [$search])
+                            ->orWhereRaw('LOWER(phone) like ?', [$search]);
                     })
                     ->orWhereHas('updater', function (Builder $updaterQuery) use ($search): void {
-                        $updaterQuery->where('username', 'like', $search)
-                            ->orWhere('email', 'like', $search)
-                            ->orWhere('phone', 'like', $search);
+                        $updaterQuery->whereRaw('LOWER(username) like ?', [$search])
+                            ->orWhereRaw('LOWER(email) like ?', [$search])
+                            ->orWhereRaw('LOWER(phone) like ?', [$search]);
                     });
 
                 if (is_numeric($rawSearch)) {

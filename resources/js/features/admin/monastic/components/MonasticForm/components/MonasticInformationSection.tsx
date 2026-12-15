@@ -10,6 +10,7 @@ import { useTranslation } from '@/shared/i18n';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
+import SelectField from '@/shared/ui/forms/SelectField';
 
 interface MonasticInformationSectionProps {
     value: MonasticFormData;
@@ -148,7 +149,7 @@ export default function MonasticInformationSection({
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, md: 6 }}>
-                    <AppCombobox
+                    <SelectField
                         required
                         label={t('monastic.gender')}
                         placeholder={t('monastic.genderPlaceholder')}

@@ -29,7 +29,7 @@ class MonasticRequest extends BaseFormRequest
     public function rules(): array
     {
         $userIdRules = ['required', 'integer', 'exists:users,id'];
-        if ($this->route()?->getActionMethod() === 'update') {
+        if ($this->isUpdateRequest()) {
             $userIdRules[] = Rule::unique('monastics', 'user_id')
                 ->ignore((string) $this->route('id'), 'id');
         } else {

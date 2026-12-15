@@ -274,11 +274,11 @@ class MonasticController extends Controller
 
         if ($search !== null && $search !== '') {
             $escaped = str_replace(['\\', '%'], ['\\\\', '\\%'], $search);
-            $pattern = '%'.$escaped.'%';
+            $pattern = '%'.mb_strtolower($escaped).'%';
 
             $query->where(function ($subQuery) use ($pattern): void {
-                $subQuery->where('username', 'like', $pattern)
-                    ->orWhere('email', 'like', $pattern);
+                $subQuery->whereRaw('LOWER(username) like ?', [$pattern])
+                    ->orWhereRaw('LOWER(email) like ?', [$pattern]);
             });
         }
 
@@ -298,7 +298,7 @@ class MonasticController extends Controller
         $userIds = $users->pluck('id')->all();
         $linkedUserIds = $userIds === []
             ? []
-            : MonasticModel::query()
+            : MonasticModel::withTrashed()
                 ->whereIn('user_id', $userIds)
                 ->when(
                     $excludeMonasticId !== null,

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-import { o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
+import { n as SelectField, o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import "./DateField-TlxVeqrN.js";
 import { IconX } from "@tabler/icons-react";
@@ -119,7 +119,7 @@ function MonasticInformationSection({ value, errors, users, genders, monasticId,
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(AppCombobox, {
+				children: /* @__PURE__ */ jsx(SelectField, {
 					required: true,
 					label: t("monastic.gender"),
 					placeholder: t("monastic.genderPlaceholder"),
@@ -583,4 +583,4 @@ function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl, se
 }
 export { MonasticForm as t };
 
-//# sourceMappingURL=MonasticForm-kwvd3veH.js.map
+//# sourceMappingURL=MonasticForm-t_onWhlV.js.map
