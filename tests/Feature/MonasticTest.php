@@ -11,10 +11,12 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->admin = User::factory()->create();
+    $this->linkedUser = User::factory()->create();
     $this->actingAs($this->admin, 'admin');
     Storage::fake('public');
 
     $this->validPayload = fn (array $overrides = []) => array_merge([
+        'user_id' => $this->linkedUser->id,
         'dharma_name' => 'Thích Minh Tâm',
         'full_name' => 'Nguyễn Văn A',
         'gender' => 'male',
@@ -72,16 +74,24 @@ test('admin monastic index, create, and detail screens render Inertia pages', fu
 });
 
 test('store validates and saves monastic profile and avatar', function () {
-    $this->post(route('admin.monastic.store'), ($this->validPayload)())
-        ->assertRedirect(route('admin.monastic.index'));
+    $response = $this->post(route('admin.monastic.store'), ($this->validPayload)());
 
     $monastic = Monastic::query()->firstOrFail();
+    $response->assertRedirect(route('admin.monastic.detail', $monastic->id));
     $avatarPath = $monastic->avatar;
 
     expect($monastic->dharma_name)->toBe('Thích Minh Tâm')
         ->and($avatarPath)->toStartWith('storage/'.now()->format('Y/m/d').'/monastic-')
         ->and(pathinfo($avatarPath, PATHINFO_EXTENSION))->toBe('jpg')
         ->and(Storage::disk('public')->exists(str_replace('storage/', '', $avatarPath)))->toBeTrue();
+});
+
+test('store requires linked user account and rejects missing user_id', function () {
+    $this->post(route('admin.monastic.store'), ($this->validPayload)([
+        'user_id' => null,
+    ]))->assertSessionHasErrors(['user_id']);
+
+    expect(Monastic::query()->count())->toBe(0);
 });
 
 test('linked user can only be assigned to one monastic profile', function () {
@@ -303,16 +313,17 @@ test('selecting a replacement avatar takes precedence over the remove flag', fun
 });
 
 test('store and update persist all monastic model columns and increment version', function () {
-    $this->post(route('admin.monastic.store'), ($this->validPayload)([
+    $storeResponse = $this->post(route('admin.monastic.store'), ($this->validPayload)([
         'han_nom_name' => '釋明心',
         'lineage_sect' => 'Lâm Tế Chánh Tông',
         'teacher_name' => 'Hòa thượng Thích Minh Đức',
         'is_deceased' => true,
         'date_of_death' => 2020,
         'education_level' => 'Tiến sĩ Phật học',
-    ]))->assertRedirect(route('admin.monastic.index'));
+    ]));
 
     $monastic = Monastic::query()->firstOrFail();
+    $storeResponse->assertRedirect(route('admin.monastic.detail', $monastic->id));
 
     expect($monastic->version)->toBe(1)
         ->and($monastic->han_nom_name)->toBe('釋明心')

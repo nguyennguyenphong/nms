@@ -1,14 +1,10 @@
-import { router } from '@inertiajs/react';
 import { Avatar, Group, Stack } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { MonasticItem } from '@/features/admin/monastic/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import AppText from '@/shared/ui/typography/AppText';
 
 interface UseMonasticColumnsOptions {
@@ -107,44 +103,6 @@ export function useMonasticColumns({
                             inactive: t('monastic.statuses.hidden'),
                         }}
                     />
-                ),
-            },
-            {
-                accessor: 'updated_at',
-                title: t('monastic.table.updatedAt'),
-                sortable: true,
-                width: 165,
-                render: (row) => row.updated_at || '—',
-            },
-            {
-                accessor: 'actions',
-                title: t('monastic.table.actions'),
-                width: 100,
-                textAlign: 'right',
-                toggleable: false,
-                render: (row) => (
-                    <Group gap="xs" justify="flex-end" wrap="nowrap">
-                        <AppTooltip label={t('actions.view')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="blue"
-                                onClick={() => router.visit(row.detail_url)}
-                                aria-label={t('actions.view')}
-                            >
-                                <Icon name="eye" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                        <AppTooltip label={t('actions.delete')} position="top" withArrow>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                onClick={() => router.visit(row.delete_confirmation_url)}
-                                aria-label={t('actions.delete')}
-                            >
-                                <Icon name="trash" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    </Group>
                 ),
             },
         ],

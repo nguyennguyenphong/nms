@@ -4,8 +4,8 @@ import { t as CategoryStatsGrid } from "./CategoryStatsGrid-Dfbzd1BZ.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useMemo, useState } from "react";
-import { t as StatusBadge } from "./StatusBadge-BHJaom4X.js";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
+import { t as StatusBadge } from "./StatusBadge-BHJaom4X.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-CHkSn0n5.js";
 import { t as DataTable } from "./DataTable-D2cZP8Dj.js";
@@ -135,6 +135,73 @@ function useMonasticAdditionalColumns() {
 			defaultToggle: false,
 			width: 165,
 			render: (row) => row.created_at || "—"
+		},
+		{
+			accessor: "created_name",
+			title: t("monastic.table.createdBy"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => row.created_name || "—"
+		},
+		{
+			accessor: "updated_at",
+			title: t("monastic.table.updatedAt"),
+			sortable: true,
+			toggleable: true,
+			width: 165,
+			render: (row) => row.updated_at || "—"
+		},
+		{
+			accessor: "updated_name",
+			title: t("monastic.table.updatedBy"),
+			sortable: false,
+			toggleable: true,
+			defaultToggle: false,
+			width: 140,
+			render: (row) => row.updated_name || "—"
+		},
+		{
+			accessor: "actions",
+			title: t("monastic.table.actions"),
+			width: 100,
+			textAlign: "right",
+			toggleable: false,
+			render: (row) => /* @__PURE__ */ jsxs(Group, {
+				gap: "xs",
+				justify: "flex-end",
+				wrap: "nowrap",
+				children: [/* @__PURE__ */ jsx(AppTooltip, {
+					label: t("actions.view"),
+					position: "top",
+					withArrow: true,
+					children: /* @__PURE__ */ jsx(AppActionIcon, {
+						variant: "light",
+						color: "blue",
+						onClick: () => router.visit(row.detail_url),
+						"aria-label": t("actions.view"),
+						children: /* @__PURE__ */ jsx(Icon, {
+							name: "eye",
+							size: 16
+						})
+					})
+				}), /* @__PURE__ */ jsx(AppTooltip, {
+					label: t("actions.delete"),
+					position: "top",
+					withArrow: true,
+					children: /* @__PURE__ */ jsx(AppActionIcon, {
+						variant: "light",
+						color: "red",
+						onClick: () => router.visit(row.delete_confirmation_url),
+						"aria-label": t("actions.delete"),
+						children: /* @__PURE__ */ jsx(Icon, {
+							name: "trash",
+							size: 16
+						})
+					})
+				})]
+			})
 		}
 	], [t]);
 }
@@ -218,54 +285,6 @@ function useMonasticColumns({ page, perPage }) {
 					inactive: t("monastic.statuses.hidden")
 				}
 			})
-		},
-		{
-			accessor: "updated_at",
-			title: t("monastic.table.updatedAt"),
-			sortable: true,
-			width: 165,
-			render: (row) => row.updated_at || "—"
-		},
-		{
-			accessor: "actions",
-			title: t("monastic.table.actions"),
-			width: 100,
-			textAlign: "right",
-			toggleable: false,
-			render: (row) => /* @__PURE__ */ jsxs(Group, {
-				gap: "xs",
-				justify: "flex-end",
-				wrap: "nowrap",
-				children: [/* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.view"),
-					position: "top",
-					withArrow: true,
-					children: /* @__PURE__ */ jsx(AppActionIcon, {
-						variant: "light",
-						color: "blue",
-						onClick: () => router.visit(row.detail_url),
-						"aria-label": t("actions.view"),
-						children: /* @__PURE__ */ jsx(Icon, {
-							name: "eye",
-							size: 16
-						})
-					})
-				}), /* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.delete"),
-					position: "top",
-					withArrow: true,
-					children: /* @__PURE__ */ jsx(AppActionIcon, {
-						variant: "light",
-						color: "red",
-						onClick: () => router.visit(row.delete_confirmation_url),
-						"aria-label": t("actions.delete"),
-						children: /* @__PURE__ */ jsx(Icon, {
-							name: "trash",
-							size: 16
-						})
-					})
-				})]
-			})
 		}
 	], [
 		page,
@@ -343,7 +362,7 @@ function MonasticTable({ monastics, filters, locale, indexUrl }) {
 		direction: sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-monastics-columns-v6",
+		storeColumnsKey: "admin-monastics-columns-v7",
 		records: monastics.data,
 		columns,
 		idAccessor: "id",
@@ -447,4 +466,4 @@ function MonasticIndex({ monastics, totalRecords, totalCurrent, totalHidden, tot
 }
 export { MonasticIndex as default };
 
-//# sourceMappingURL=monastic-Dq09UKAO.js.map
+//# sourceMappingURL=monastic-CqdobOzL.js.map

@@ -83,6 +83,7 @@ export default function MonasticInformationSection({
 
                 <Grid.Col span={12}>
                     <AppCombobox
+                        required
                         label={t('monastic.userAccount')}
                         placeholder={t('monastic.userAccountPlaceholder')}
                         data={users}
@@ -90,7 +91,6 @@ export default function MonasticInformationSection({
                         error={errors.user_id}
                         onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
                         searchable
-                        clearable
                     />
                 </Grid.Col>
 

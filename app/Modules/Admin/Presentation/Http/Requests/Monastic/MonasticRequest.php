@@ -28,7 +28,7 @@ class MonasticRequest extends BaseFormRequest
      */
     public function rules(): array
     {
-        $userIdRules = ['nullable', 'integer', 'exists:users,id'];
+        $userIdRules = ['required', 'integer', 'exists:users,id'];
         if ($this->route()?->getActionMethod() === 'update') {
             $userIdRules[] = Rule::unique('monastics', 'user_id')
                 ->ignore((string) $this->route('id'), 'id');
@@ -78,6 +78,7 @@ class MonasticRequest extends BaseFormRequest
             'gender.in' => trans('admin.validation.in'),
             'role_at_temple.max' => trans('admin.validation.max150', ['max' => 150]),
             'rank_title.max' => trans('admin.validation.max150', ['max' => 150]),
+            'user_id.required' => trans('admin.validation.required'),
             'user_id.integer' => trans('admin.validation.integer'),
             'user_id.exists' => trans('admin.validation.exists'),
             'user_id.unique' => trans('admin.validation.unique'),

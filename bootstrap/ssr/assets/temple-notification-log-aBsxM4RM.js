@@ -211,14 +211,14 @@ function useLogAdditionalColumns({ onView, onDelete }) {
 				gap: "xs",
 				wrap: "nowrap",
 				children: [/* @__PURE__ */ jsx(AppTooltip, {
-					label: t("actions.view"),
+					label: t("actions.edit"),
 					position: "top",
 					withArrow: true,
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
-						title: t("actions.view"),
+						title: t("actions.edit"),
 						onClick: () => onView(log),
-						"aria-label": `${t("actions.view")}: ${log.recipient_email ?? log.id}`,
+						"aria-label": `${t("actions.edit")}: ${log.recipient_email ?? log.id}`,
 						children: /* @__PURE__ */ jsx(Icon, {
 							name: "eye",
 							size: 17
@@ -430,4 +430,4 @@ function TempleNotificationLogIndex({ logs, totalLogs, totalSent, totalDelivered
 }
 export { TempleNotificationLogIndex as default };
 
-//# sourceMappingURL=temple-notification-log-DptMmdfl.js.map
+//# sourceMappingURL=temple-notification-log-aBsxM4RM.js.map

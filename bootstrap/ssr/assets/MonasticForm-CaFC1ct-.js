@@ -2,7 +2,7 @@ import { ActionIcon, Box, Grid, Group, Image, Stack, Text } from "@mantine/core"
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-import { o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
+import { n as SelectField, o as SectionCard } from "./LanguageSwitcher-DQKJR_Fh.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import "./DateField-TlxVeqrN.js";
 import { IconX } from "@tabler/icons-react";
@@ -55,7 +55,7 @@ function MonasticInformationSection({ value, errors, users, genders, onChange })
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 4
+					md: 6
 				},
 				children: /* @__PURE__ */ jsx(TextField, {
 					label: t("monastic.hanNomName"),
@@ -69,9 +69,9 @@ function MonasticInformationSection({ value, errors, users, genders, onChange })
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 4
+					md: 6
 				},
-				children: /* @__PURE__ */ jsx(AppCombobox, {
+				children: /* @__PURE__ */ jsx(SelectField, {
 					required: true,
 					label: t("monastic.gender"),
 					placeholder: t("monastic.genderPlaceholder"),
@@ -82,19 +82,16 @@ function MonasticInformationSection({ value, errors, users, genders, onChange })
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 4
-				},
+				span: 12,
 				children: /* @__PURE__ */ jsx(AppCombobox, {
+					required: true,
 					label: t("monastic.userAccount"),
 					placeholder: t("monastic.userAccountPlaceholder"),
 					data: users,
 					value: value.user_id || null,
 					error: errors.user_id,
 					onChange: (nextValue) => onChange("user_id", nextValue ?? ""),
-					searchable: true,
-					clearable: true
+					searchable: true
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
@@ -164,10 +161,7 @@ function MonasticLineageSection({ value, errors, onChange }) {
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 4
-				},
+				span: 12,
 				children: /* @__PURE__ */ jsx(TextField, {
 					label: t("monastic.educationLevel"),
 					placeholder: t("monastic.educationLevelPlaceholder"),
@@ -180,7 +174,7 @@ function MonasticLineageSection({ value, errors, onChange }) {
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 4
+					md: 6
 				},
 				children: /* @__PURE__ */ jsx(DateField, {
 					mode: "date",
@@ -196,7 +190,7 @@ function MonasticLineageSection({ value, errors, onChange }) {
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 4
+					md: 6
 				},
 				children: /* @__PURE__ */ jsx(DateField, {
 					mode: "date",
@@ -234,10 +228,7 @@ function MonasticMediaBioSection({ value, errors, onChange }) {
 		title: t("cards.monasticMediaBio"),
 		description: t("cards.monasticMediaBioDescription"),
 		children: /* @__PURE__ */ jsxs(Grid, { children: [/* @__PURE__ */ jsx(Grid.Col, {
-			span: {
-				base: 12,
-				md: 4
-			},
+			span: 12,
 			children: /* @__PURE__ */ jsxs(Stack, {
 				gap: "sm",
 				children: [/* @__PURE__ */ jsx(AppDropzone, {
@@ -294,10 +285,7 @@ function MonasticMediaBioSection({ value, errors, onChange }) {
 				})]
 			})
 		}), /* @__PURE__ */ jsx(Grid.Col, {
-			span: {
-				base: 12,
-				md: 8
-			},
+			span: 12,
 			children: /* @__PURE__ */ jsx(TinyMCEEditor, {
 				label: t("monastic.biography"),
 				placeholder: t("monastic.biographyPlaceholder"),
@@ -319,11 +307,8 @@ function MonasticSettingsSection({ value, errors, onChange }) {
 		description: t("cards.monasticSettingsDescription"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
-			children: [/* @__PURE__ */ jsxs(Grid, { children: [/* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 6
-				},
+			children: [/* @__PURE__ */ jsx(Grid, { children: /* @__PURE__ */ jsx(Grid.Col, {
+				span: 12,
 				children: /* @__PURE__ */ jsx(NumberField, {
 					required: true,
 					label: t("monastic.displayOrder"),
@@ -333,27 +318,9 @@ function MonasticSettingsSection({ value, errors, onChange }) {
 					error: errors.display_order,
 					onChange: (nextValue) => onChange("display_order", typeof nextValue === "number" ? nextValue : "")
 				})
-			}), value.is_deceased && /* @__PURE__ */ jsx(Grid.Col, {
-				span: {
-					base: 12,
-					md: 6
-				},
-				children: /* @__PURE__ */ jsx(DateField, {
-					mode: "year",
-					clearable: true,
-					label: t("monastic.dateOfDeath"),
-					placeholder: t("monastic.dateOfDeathPlaceholder"),
-					value: value.date_of_death || null,
-					error: errors.date_of_death,
-					yearPickerProps: { maxDate: /* @__PURE__ */ new Date() },
-					onChange: (nextValue) => onChange("date_of_death", nextValue ?? "")
-				})
-			})] }), /* @__PURE__ */ jsxs(Grid, { children: [
+			}) }), /* @__PURE__ */ jsxs(Grid, { children: [
 				/* @__PURE__ */ jsx(Grid.Col, {
-					span: {
-						base: 12,
-						md: 4
-					},
+					span: 12,
 					children: /* @__PURE__ */ jsx(SwitchField, {
 						label: t("monastic.isCurrent"),
 						description: t("monastic.isCurrentDescription"),
@@ -363,10 +330,7 @@ function MonasticSettingsSection({ value, errors, onChange }) {
 					})
 				}),
 				/* @__PURE__ */ jsx(Grid.Col, {
-					span: {
-						base: 12,
-						md: 4
-					},
+					span: 12,
 					children: /* @__PURE__ */ jsx(SwitchField, {
 						label: t("monastic.isPublished"),
 						description: t("monastic.isPublishedDescription"),
@@ -376,10 +340,7 @@ function MonasticSettingsSection({ value, errors, onChange }) {
 					})
 				}),
 				/* @__PURE__ */ jsx(Grid.Col, {
-					span: {
-						base: 12,
-						md: 4
-					},
+					span: 12,
 					children: /* @__PURE__ */ jsx(SwitchField, {
 						label: t("monastic.isDeceased"),
 						description: t("monastic.isDeceasedDescription"),
@@ -390,6 +351,19 @@ function MonasticSettingsSection({ value, errors, onChange }) {
 							onChange("is_deceased", checked);
 							if (!checked) onChange("date_of_death", "");
 						}
+					})
+				}),
+				value.is_deceased && /* @__PURE__ */ jsx(Grid.Col, {
+					span: 12,
+					children: /* @__PURE__ */ jsx(DateField, {
+						mode: "year",
+						clearable: true,
+						label: t("monastic.dateOfDeath"),
+						placeholder: t("monastic.dateOfDeathPlaceholder"),
+						value: value.date_of_death || null,
+						error: errors.date_of_death,
+						yearPickerProps: { maxDate: /* @__PURE__ */ new Date() },
+						onChange: (nextValue) => onChange("date_of_death", nextValue ?? "")
 					})
 				})
 			] })]
@@ -555,4 +529,4 @@ function MonasticForm({ item, users, genders, indexUrl, actionUrl, deleteUrl }) 
 }
 export { MonasticForm as t };
 
-//# sourceMappingURL=MonasticForm-T8X7R9En.js.map
+//# sourceMappingURL=MonasticForm-CaFC1ct-.js.map

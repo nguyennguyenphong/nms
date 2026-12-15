@@ -119,15 +119,15 @@ export default function useLogAdditionalColumns({
                 render: (log) => (
                     <Group justify="flex-end" gap="xs" wrap="nowrap">
                         <AppTooltip
-                            label={t('actions.view')}
+                            label={t('actions.edit')}
                             position="top"
                             withArrow
                         >
                             <AppActionIcon
                                 variant="light"
-                                title={t('actions.view')}
+                                title={t('actions.edit')}
                                 onClick={() => onView(log)}
-                                aria-label={`${t('actions.view')}: ${log.recipient_email ?? log.id}`}
+                                aria-label={`${t('actions.edit')}: ${log.recipient_email ?? log.id}`}
                             >
                                 <Icon name="eye" size={17} />
                             </AppActionIcon>

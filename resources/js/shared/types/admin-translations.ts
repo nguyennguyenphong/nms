@@ -2048,6 +2048,8 @@ export interface AdminTranslations {
             displayOrder: string;
             updatedAt: string;
             createdAt: string;
+            createdBy: string;
+            updatedBy: string;
             actions: string;
             search: string;
             placeholderSearch: string;

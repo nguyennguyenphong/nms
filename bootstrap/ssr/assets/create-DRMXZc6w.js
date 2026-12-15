@@ -1,37 +1,36 @@
 import { Stack } from "@mantine/core";
-import { t as MonasticForm } from "./MonasticForm-T8X7R9En.js";
+import { t as MonasticForm } from "./MonasticForm-CaFC1ct-.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-CHkSn0n5.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/monastic/show.tsx
-function MonasticShow({ item, users, genders, urls }) {
+// resources/js/pages/admin/monastic/create.tsx
+function MonasticCreate({ users, genders, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: item.dharma_name,
+		title: t("pageHeader.monasticCreateTitle"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.monasticDetailTitle"),
-				description: t("pageHeader.monasticDetailDescription"),
+				title: t("pageHeader.monasticCreateTitle"),
+				description: t("pageHeader.monasticCreateDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.monastics"),
 						href: urls.index
 					},
-					{ label: item.dharma_name }
+					{ label: t("pageHeader.breadcrumbs.createMonastic") }
 				]
 			}), /* @__PURE__ */ jsx(MonasticForm, {
-				item,
+				item: null,
 				users,
 				genders,
 				indexUrl: urls.index,
-				actionUrl: urls.update,
-				deleteUrl: urls.deleteConfirmation
+				actionUrl: urls.store
 			})]
 		})
 	});
 }
-export { MonasticShow as default };
+export { MonasticCreate as default };
 
-//# sourceMappingURL=show-DT06yRFf.js.map
+//# sourceMappingURL=create-DRMXZc6w.js.map

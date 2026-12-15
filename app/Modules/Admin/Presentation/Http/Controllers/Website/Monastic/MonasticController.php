@@ -119,10 +119,10 @@ class MonasticController extends Controller
         $data = $this->mediaHelper->prepareStorePayload($request);
 
         try {
-            $this->createMonasticUseCase->execute($data);
+            $entity = $this->createMonasticUseCase->execute($data);
 
             return redirect()
-                ->route('admin.monastic.index')
+                ->route('admin.monastic.detail', $entity->getId())
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.created'),

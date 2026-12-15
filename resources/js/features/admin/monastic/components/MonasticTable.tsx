@@ -106,7 +106,7 @@ export default function MonasticTable({
 
     return (
         <DataTable<MonasticItem>
-            storeColumnsKey="admin-monastics-columns-v6"
+            storeColumnsKey="admin-monastics-columns-v7"
             records={monastics.data}
             columns={columns}
             idAccessor="id"
