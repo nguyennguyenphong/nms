@@ -2,8 +2,13 @@
 
 use App\Models\Buddhist;
 use App\Models\EmailSubscriber;
+use App\Models\TempleNews;
+use App\Models\TempleNewsCategory;
+use App\Models\TempleNotificationLog;
 use App\Models\User;
+use App\Modules\Admin\Infrastructure\Mail\SubscriberDigestMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -18,7 +23,7 @@ beforeEach(function () {
         'phone' => '0901234567',
         'buddhist_id' => null,
         'user_id' => null,
-        'subscription_type' => 'all',
+        'subscription_type' => ['all'],
         'frequency' => 'weekly',
         'status' => 'active',
     ], $overrides);
@@ -49,7 +54,7 @@ test('email subscriber index, create, detail, and delete confirmation render Ine
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/email-subscriber/create')
-            ->has('subscriptionTypes', 3)
+            ->has('subscriptionTypes', 7)
             ->has('subscriptionFrequencies', 3)
             ->has('statuses', 4)
             ->where('urls.searchUsers', route('admin.email-subscriber.users.search'))
@@ -178,4 +183,71 @@ test('update handles unchanged payload, clearing links, status timestamps, async
         ->assertSessionHas('type', 'success');
 
     $this->assertSoftDeleted('email_subscribers', ['id' => $subscriber->id]);
+});
+
+test('subscribed_types persistence, HTML digest sending, scheduled command, and one-click unsubscribe work', function () {
+    Mail::fake();
+
+    $this->post(route('admin.email-subscriber.store'), ($this->validPayload)([
+        'email' => 'digest@example.test',
+        'subscription_type' => ['news', 'events', 'dharma'],
+        'frequency' => 'daily',
+    ]))->assertRedirect();
+
+    $subscriber = EmailSubscriber::query()->where('email', 'digest@example.test')->firstOrFail();
+
+    expect($subscriber->subscription_type)->toBe('news,events,dharma')
+        ->and($subscriber->unsubscribe_token)->not->toBeEmpty()
+        ->and($subscriber->wantsContentType('news'))->toBeTrue()
+        ->and($subscriber->wantsContentType('charity'))->toBeFalse();
+
+    $category = TempleNewsCategory::query()->create([
+        'news_category_name' => 'Tin tức chùa',
+        'slug' => 'tin-tuc-chua',
+        'is_active' => true,
+    ]);
+
+    TempleNews::query()->create([
+        'category_id' => $category->id,
+        'author_id' => $this->user->id,
+        'title' => 'Thông báo Đại lễ Vu Lan',
+        'slug' => 'thong-bao-dai-le-vu-lan',
+        'summary' => 'Chương trình lễ hội mùa Vu Lan báo hiếu.',
+        'content' => '<p>Nội dung chi tiết đại lễ.</p>',
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    // Manual send digest from admin detail
+    $this->post(route('admin.email-subscriber.sendDigest', ['id' => $subscriber->id]))
+        ->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
+        ->assertSessionHas('type', 'success');
+
+    Mail::assertSent(SubscriberDigestMail::class, function (SubscriberDigestMail $mail) use ($subscriber) {
+        return $mail->hasTo($subscriber->email)
+            && $mail->sections !== []
+            && $mail->sections[0]['type'] === 'news';
+    });
+
+    $subscriber->refresh();
+    expect($subscriber->last_sent_at)->not->toBeNull();
+    expect(TempleNotificationLog::query()->where('subscriber_id', $subscriber->id)->where('status', 'sent')->count())->toBe(1);
+
+    // Command should skip subscriber already sent today unless --force
+    $this->artisan('temple:send-subscriber-digests', ['--frequency' => 'daily'])
+        ->assertSuccessful();
+    Mail::assertSentCount(1);
+
+    $this->artisan('temple:send-subscriber-digests', ['--frequency' => 'daily', '--force' => true])
+        ->assertSuccessful();
+    Mail::assertSentCount(2);
+
+    // One-click unsubscribe
+    $this->get(route('subscribe.unsubscribe', ['token' => $subscriber->unsubscribe_token]))
+        ->assertOk()
+        ->assertSee('Đã hủy đăng ký nhận email');
+
+    $subscriber->refresh();
+    expect($subscriber->status)->toBe('unsubscribed')
+        ->and($subscriber->unsubscribed_at)->not->toBeNull();
 });

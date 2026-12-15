@@ -38,7 +38,7 @@ class CampaignNotificationMail extends Mailable
     public function headers(): Headers
     {
         if (! $this->unsubscribeUrl) {
-            return new Headers();
+            return new Headers;
         }
 
         return new Headers(
@@ -51,37 +51,21 @@ class CampaignNotificationMail extends Mailable
 
     public function content(): Content
     {
-        $locale = in_array($this->subscriber->locale, ['vi', 'en', 'zh'], true)
-            ? $this->subscriber->locale
-            : 'vi';
-
         $recipientName = trim((string) ($this->subscriber->name ?: $this->subscriber->email));
-
-        $greeting = match ($locale) {
-            'en' => 'Dear '.$recipientName.',',
-            'zh' => '尊敬的 '.$recipientName.'，您好：',
-            default => 'Kính chào '.$recipientName.',',
-        };
-
-        $unsubscribeLabel = match ($locale) {
-            'en' => 'Unsubscribe',
-            'zh' => '取消订阅',
-            default => 'Hủy đăng ký nhận email',
-        };
 
         return new Content(
             view: 'emails.campaign-notification',
             with: [
-                'locale' => $locale,
+                'locale' => 'vi',
                 'subjectLine' => $this->subjectLine,
                 'templeName' => $this->templeInfo['name'],
                 'templeSlogan' => $this->templeInfo['slogan'] ?? null,
                 'templeAddress' => $this->templeInfo['address'] ?? null,
-                'greeting' => $greeting,
+                'greeting' => 'Kính chào '.$recipientName.',',
                 'campaignTitle' => $this->campaignTitle,
                 'htmlBody' => $this->htmlBody,
                 'unsubscribeUrl' => $this->unsubscribeUrl,
-                'unsubscribeLabel' => $unsubscribeLabel,
+                'unsubscribeLabel' => 'Hủy đăng ký nhận email',
             ],
         );
     }

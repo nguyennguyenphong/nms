@@ -138,6 +138,38 @@ export default function EmailSubscriberInformationSection({
             description={t('cards.emailSubscriberInformationDescription')}
         >
             <Grid>
+                <Grid.Col span={12}>
+                    <AppCombobox
+                        label={t('emailSubscriber.userId')}
+                        placeholder={t('emailSubscriber.userIdPlaceholder')}
+                        data={userSearchState.options}
+                        value={value.user_id || null}
+                        error={errors.user_id}
+                        searchable
+                        clearable
+                        loading={userSearchState.loading}
+                        searchValue={userSearchState.searchText}
+                        onSearchChange={userSearchState.setSearchText}
+                        onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
+                    />
+                </Grid.Col>
+
+                <Grid.Col span={12}>
+                    <AppCombobox
+                        label={t('emailSubscriber.buddhistId')}
+                        placeholder={t('emailSubscriber.buddhistIdPlaceholder')}
+                        data={buddhistSearchState.options}
+                        value={value.buddhist_id || null}
+                        error={errors.buddhist_id}
+                        searchable
+                        clearable
+                        loading={buddhistSearchState.loading}
+                        searchValue={buddhistSearchState.searchText}
+                        onSearchChange={buddhistSearchState.setSearchText}
+                        onChange={(nextValue) => onChange('buddhist_id', nextValue ?? '')}
+                    />
+                </Grid.Col>
+
                 <Grid.Col span={{ base: 12, md: 4 }}>
                     <TextField
                         autoFocus
@@ -171,38 +203,6 @@ export default function EmailSubscriberInformationSection({
                         value={value.phone}
                         error={errors.phone}
                         onChange={(event) => onChange('phone', event.currentTarget.value)}
-                    />
-                </Grid.Col>
-
-                <Grid.Col span={{ base: 12, md: 6 }}>
-                    <AppCombobox
-                        label={t('emailSubscriber.buddhistId')}
-                        placeholder={t('emailSubscriber.buddhistIdPlaceholder')}
-                        data={buddhistSearchState.options}
-                        value={value.buddhist_id || null}
-                        error={errors.buddhist_id}
-                        searchable
-                        clearable
-                        loading={buddhistSearchState.loading}
-                        searchValue={buddhistSearchState.searchText}
-                        onSearchChange={buddhistSearchState.setSearchText}
-                        onChange={(nextValue) => onChange('buddhist_id', nextValue ?? '')}
-                    />
-                </Grid.Col>
-
-                <Grid.Col span={{ base: 12, md: 6 }}>
-                    <AppCombobox
-                        label={t('emailSubscriber.userId')}
-                        placeholder={t('emailSubscriber.userIdPlaceholder')}
-                        data={userSearchState.options}
-                        value={value.user_id || null}
-                        error={errors.user_id}
-                        searchable
-                        clearable
-                        loading={userSearchState.loading}
-                        searchValue={userSearchState.searchText}
-                        onSearchChange={userSearchState.setSearchText}
-                        onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
                     />
                 </Grid.Col>
             </Grid>

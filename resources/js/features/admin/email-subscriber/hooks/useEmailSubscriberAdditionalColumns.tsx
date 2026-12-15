@@ -36,9 +36,18 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                 sortable: true,
                 toggleable: true,
                 defaultToggle: false,
-                width: 170,
+                width: 240,
                 render: (row) => {
-                    const map: Record<string, string> = {
+                    const types = (row.subscription_type || '')
+                        .split(',')
+                        .map((value) => value.trim())
+                        .filter(Boolean);
+
+                    if (types.length === 0) {
+                        return '—';
+                    }
+
+                    const labelMap: Record<string, string> = {
                         all: t('templeNotificationCampaign.subscriptionTypes.all'),
                         notifications: t(
                             'templeNotificationCampaign.subscriptionTypes.notifications',
@@ -51,49 +60,16 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                         ),
                         weekly: t('templeNotificationCampaign.subscriptionTypes.weekly'),
                     };
-                    return map[row.subscription_type] ?? (row.subscription_type || '—');
-                },
-            },
-            {
-                accessor: 'subscribed_types',
-                title: t('emailSubscriber.table.subscribedTypes'),
-                sortable: false,
-                toggleable: true,
-                defaultToggle: false,
-                width: 240,
-                render: (row) => {
-                    if (row.subscription_type === 'all') {
-                        return (
-                            <Badge variant="light" color="blue" size="sm">
-                                {t('templeNotificationCampaign.subscriptionTypes.all')}
-                            </Badge>
-                        );
-                    }
-
-                    const types = Array.isArray(row.subscribed_types)
-                        ? row.subscribed_types
-                        : [];
-
-                    if (types.length === 0) {
-                        return '—';
-                    }
-
-                    const labelMap: Record<string, string> = {
-                        notifications: t(
-                            'templeNotificationCampaign.subscriptionTypes.notifications',
-                        ),
-                        events: t('templeNotificationCampaign.subscriptionTypes.events'),
-                        news: t('templeNotificationCampaign.subscriptionTypes.news'),
-                        dharma: t('templeNotificationCampaign.subscriptionTypes.dharma'),
-                        charity: t(
-                            'templeNotificationCampaign.subscriptionTypes.charity',
-                        ),
-                    };
 
                     return (
                         <Group gap={4} wrap="wrap">
                             {types.map((type) => (
-                                <Badge key={type} variant="dot" color="teal" size="xs">
+                                <Badge
+                                    key={type}
+                                    variant={type === 'all' ? 'light' : 'dot'}
+                                    color={type === 'all' ? 'blue' : 'teal'}
+                                    size="xs"
+                                >
                                     {labelMap[type] ?? type}
                                 </Badge>
                             ))}
@@ -119,22 +95,6 @@ export function useEmailSubscriberAdditionalColumns(): DataTableColumn<EmailSubs
                         return t('templeNotificationCampaign.subscriptionFrequencies.monthly');
                     }
                     return row.frequency || '—';
-                },
-            },
-            {
-                accessor: 'locale',
-                title: t('emailSubscriber.table.locale'),
-                sortable: true,
-                toggleable: true,
-                defaultToggle: false,
-                width: 120,
-                render: (row) => {
-                    const localeMap: Record<string, string> = {
-                        vi: 'Tiếng Việt',
-                        en: 'English',
-                        zh: '中文',
-                    };
-                    return localeMap[row.locale] ?? (row.locale || '—');
                 },
             },
             {

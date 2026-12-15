@@ -65,6 +65,7 @@ class EmailDigestService
 
                 if (! $force && ! $this->isSubscriberDue($subscriber, $currentTime)) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -118,7 +119,7 @@ class EmailDigestService
     {
         $sentAt = $now ?? Carbon::now();
         $since = $this->resolveWindowStart($subscriber, $sentAt);
-        $locale = in_array($subscriber->locale, ['vi', 'en', 'zh'], true) ? $subscriber->locale : 'vi';
+        $locale = 'vi';
 
         if (empty($subscriber->unsubscribe_token)) {
             $subscriber->forceFill([

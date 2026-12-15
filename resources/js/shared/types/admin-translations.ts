@@ -1373,7 +1373,11 @@ export interface AdminTranslations {
         };
         subscriptionTypes: {
             all: string;
+            notifications: string;
             events: string;
+            news: string;
+            dharma: string;
+            charity: string;
             weekly: string;
         };
         subscriptionFrequencies: {
@@ -2178,6 +2182,10 @@ export interface AdminTranslations {
         frequencyPlaceholder: string;
         status: string;
         statusPlaceholder: string;
+        sendDigest: string;
+        digestSent: string;
+        digestFailed: string;
+        digestUnsubscribed: string;
         frequencyNoticeTitle: string;
         frequencyNotice: string;
         statuses: {

@@ -45,7 +45,6 @@ class EmailSubscriberController extends Controller
         'subscriptionType' => 'subscription_type',
         'subscription_type' => 'subscription_type',
         'frequency' => 'frequency',
-        'locale' => 'locale',
         'status' => 'status',
         'subscribedAt' => 'subscribed_at',
         'subscribed_at' => 'subscribed_at',
@@ -139,10 +138,8 @@ class EmailSubscriberController extends Controller
             'users' => $this->queryUserOptions(),
             'buddhists' => $this->queryBuddhistOptions(),
             'subscriptionTypes' => SubscriptionType::toSelectOptions(),
-            'contentSubscriptionTypes' => SubscriptionType::toContentSelectOptions(),
             'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
             'statuses' => EmailSubscriberStatus::toSelectOptions(),
-            'locales' => $this->localeSelectOptions(),
             'urls' => [
                 'index' => route('admin.email-subscriber.index'),
                 'store' => route('admin.email-subscriber.store'),
@@ -182,10 +179,8 @@ class EmailSubscriberController extends Controller
                 'users' => $this->queryUserOptions(selectedUserId: $entity->getUserId()),
                 'buddhists' => $this->queryBuddhistOptions(selectedBuddhistId: $entity->getBuddhistId()),
                 'subscriptionTypes' => SubscriptionType::toSelectOptions(),
-                'contentSubscriptionTypes' => SubscriptionType::toContentSelectOptions(),
                 'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
                 'statuses' => EmailSubscriberStatus::toSelectOptions(),
-                'locales' => $this->localeSelectOptions(),
                 'urls' => [
                     'index' => route('admin.email-subscriber.index'),
                     'update' => route('admin.email-subscriber.update', ['id' => $id]),
@@ -420,18 +415,6 @@ class EmailSubscriberController extends Controller
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
-    }
-
-    /**
-     * @return list<array{value: string, label: string}>
-     */
-    private function localeSelectOptions(): array
-    {
-        return [
-            ['value' => 'vi', 'label' => 'Tiếng Việt'],
-            ['value' => 'en', 'label' => 'English'],
-            ['value' => 'zh', 'label' => '中文'],
-        ];
     }
 
     private function redirectIndexWithError(string $message): RedirectResponse

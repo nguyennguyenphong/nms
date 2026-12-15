@@ -20,10 +20,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $buddhist_id
  * @property int|null $user_id
  * @property string $subscription_type
- * @property array<int, string>|null $subscribed_types
  * @property string $frequency
  * @property string $status
- * @property string $locale
  * @property string|null $verification_token
  * @property string|null $unsubscribe_token
  * @property Carbon|null $verified_at
@@ -65,10 +63,8 @@ class EmailSubscriber extends Model
         'buddhist_id',
         'user_id',
         'subscription_type',
-        'subscribed_types',
         'frequency',
         'status',
-        'locale',
         'verification_token',
         'unsubscribe_token',
         'verified_at',
@@ -99,7 +95,6 @@ class EmailSubscriber extends Model
         return [
             'buddhist_id' => 'integer',
             'user_id' => 'integer',
-            'subscribed_types' => 'array',
             'verified_at' => 'datetime',
             'last_sent_at' => 'datetime',
             'subscribed_at' => 'datetime',
@@ -191,20 +186,24 @@ class EmailSubscriber extends Model
      */
     public function wantsContentType(string $type): bool
     {
-        if ($this->subscription_type === 'all') {
+        $selected = array_values(array_filter(array_map(
+            static fn (string $value): string => trim($value),
+            explode(',', (string) $this->subscription_type)
+        )));
+
+        if ($selected === [] || in_array('all', $selected, true)) {
             return true;
         }
 
-        $types = is_array($this->subscribed_types) ? $this->subscribed_types : [];
-        if ($types !== []) {
-            return in_array($type, $types, true);
+        if (in_array($type, $selected, true)) {
+            return true;
         }
 
-        if ($this->subscription_type === 'weekly') {
-            return in_array($type, ['notifications', 'events', 'news'], true);
+        if (in_array('weekly', $selected, true) && in_array($type, ['notifications', 'events', 'news'], true)) {
+            return true;
         }
 
-        return $this->subscription_type === $type;
+        return false;
     }
 
     /**

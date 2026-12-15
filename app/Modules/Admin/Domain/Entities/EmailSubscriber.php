@@ -24,16 +24,9 @@ class EmailSubscriber extends BaseEntity
 
     private string $subscriptionType;
 
-    /**
-     * @var array<int, string>
-     */
-    private array $subscribedTypes;
-
     private string $frequency;
 
     private string $status;
-
-    private string $locale;
 
     private ?string $verificationToken;
 
@@ -73,8 +66,6 @@ class EmailSubscriber extends BaseEntity
         ?int $updatedBy = null,
         ?string $createdName = null,
         ?string $updatedName = null,
-        array $subscribedTypes = [],
-        string $locale = 'vi',
         ?string $unsubscribeToken = null
     ) {
         $this->id = $id;
@@ -84,10 +75,8 @@ class EmailSubscriber extends BaseEntity
         $this->buddhistId = $buddhistId;
         $this->userId = $userId;
         $this->subscriptionType = $subscriptionType;
-        $this->subscribedTypes = $subscribedTypes;
         $this->frequency = $frequency;
         $this->status = $status;
-        $this->locale = $locale;
         $this->verificationToken = $verificationToken;
         $this->unsubscribeToken = $unsubscribeToken;
         $this->verifiedAt = $verifiedAt;
@@ -121,8 +110,6 @@ class EmailSubscriber extends BaseEntity
         ?Carbon $unsubscribedAt,
         ?int $createdBy = null,
         ?int $updatedBy = null,
-        array $subscribedTypes = [],
-        string $locale = 'vi',
         ?string $unsubscribeToken = null
     ): self {
         return new self(
@@ -147,8 +134,6 @@ class EmailSubscriber extends BaseEntity
             $updatedBy,
             null,
             null,
-            $subscribedTypes,
-            $locale,
             $unsubscribeToken
         );
     }
@@ -169,8 +154,6 @@ class EmailSubscriber extends BaseEntity
         ?Carbon $subscribedAt,
         ?Carbon $unsubscribedAt,
         ?int $updatedBy = null,
-        array $subscribedTypes = [],
-        string $locale = 'vi',
         ?string $unsubscribeToken = null
     ): self {
         return new self(
@@ -195,8 +178,6 @@ class EmailSubscriber extends BaseEntity
             $updatedBy,
             null,
             null,
-            $subscribedTypes,
-            $locale,
             $unsubscribeToken
         );
     }
@@ -230,8 +211,6 @@ class EmailSubscriber extends BaseEntity
             updatedBy: self::parseNullableInt($attributes['updated_by'] ?? null),
             createdName: self::normalizeNullableString($attributes['created_name'] ?? null),
             updatedName: self::normalizeNullableString($attributes['updated_name'] ?? null),
-            subscribedTypes: is_array($attributes['subscribed_types'] ?? null) ? array_values($attributes['subscribed_types']) : [],
-            locale: (string) ($attributes['locale'] ?? 'vi'),
             unsubscribeToken: self::normalizeNullableString($attributes['unsubscribe_token'] ?? null),
         );
     }
@@ -266,14 +245,6 @@ class EmailSubscriber extends BaseEntity
         return $this->subscriptionType;
     }
 
-    /**
-     * @return array<int, string>
-     */
-    public function getSubscribedTypes(): array
-    {
-        return $this->subscribedTypes;
-    }
-
     public function getFrequency(): string
     {
         return $this->frequency;
@@ -282,11 +253,6 @@ class EmailSubscriber extends BaseEntity
     public function getStatus(): string
     {
         return $this->status;
-    }
-
-    public function getLocale(): string
-    {
-        return $this->locale;
     }
 
     public function getVerificationToken(): ?string

@@ -18,10 +18,8 @@ export default function EmailSubscriberForm({
     users,
     buddhists,
     subscriptionTypes,
-    contentSubscriptionTypes,
     subscriptionFrequencies,
     statuses,
-    locales,
     actionUrl,
     cancelUrl,
     sendDigestUrl,
@@ -65,10 +63,8 @@ export default function EmailSubscriberForm({
                     value={form.data}
                     errors={form.errors}
                     subscriptionTypes={subscriptionTypes}
-                    contentSubscriptionTypes={contentSubscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
                     statuses={statuses}
-                    locales={locales}
                     onChange={form.setData}
                 />
 

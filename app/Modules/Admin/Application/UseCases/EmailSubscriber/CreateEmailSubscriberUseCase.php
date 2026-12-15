@@ -35,13 +35,12 @@ class CreateEmailSubscriberUseCase extends BaseUseCase
             default => null,
         };
 
-        $subscribedTypes = isset($data['subscribed_types']) && is_array($data['subscribed_types'])
-            ? array_values(array_unique(array_map('strval', $data['subscribed_types'])))
-            : [];
-        $subscriptionType = isset($data['subscription_type']) ? (string) $data['subscription_type'] : 'all';
-        if ($subscriptionType === 'all') {
-            $subscribedTypes = [];
-        }
+        $rawTypes = $data['subscription_type'] ?? 'all';
+        $typesList = is_array($rawTypes) ? $rawTypes : explode(',', (string) $rawTypes);
+        $normalizedTypes = array_values(array_unique(array_filter(array_map('strval', $typesList))));
+        $subscriptionType = ($normalizedTypes === [] || in_array('all', $normalizedTypes, true))
+            ? 'all'
+            : implode(',', $normalizedTypes);
 
         $entity = EmailSubscriberEntity::create(
             email: isset($data['email']) ? mb_strtolower(trim((string) $data['email'])) : null,
@@ -59,8 +58,6 @@ class CreateEmailSubscriberUseCase extends BaseUseCase
             unsubscribedAt: $unsubscribedAt,
             createdBy: $actorId,
             updatedBy: $actorId,
-            subscribedTypes: $subscribedTypes,
-            locale: isset($data['locale']) ? (string) $data['locale'] : 'vi',
             unsubscribeToken: isset($data['unsubscribe_token']) ? (string) $data['unsubscribe_token'] : Str::random(48),
         );
 

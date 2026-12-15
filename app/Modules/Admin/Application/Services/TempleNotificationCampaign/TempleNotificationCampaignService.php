@@ -435,9 +435,8 @@ class TempleNotificationCampaignService extends BaseService
             'all_subscribers' => $recipients,
             'all_buddhists' => $this->constrainBuddhistProfiles($recipients, true),
             'all_event_subscribers' => $recipients->where(function (Builder $query): void {
-                $query->where('subscription_type', 'all')
-                    ->orWhere('subscription_type', 'events')
-                    ->orWhereJsonContains('subscribed_types', 'events');
+                $query->where('subscription_type', 'events')
+                    ->orWhere('subscription_type', 'like', '%events%');
             }),
             'all_admins' => $recipients->whereHas('user', function (Builder $users): void {
                 $users->where('is_active', true)
@@ -475,7 +474,7 @@ class TempleNotificationCampaignService extends BaseService
                     $sub->where('subscription_type', $type);
                     if ($type !== 'all') {
                         $sub->orWhere('subscription_type', 'all')
-                            ->orWhereJsonContains('subscribed_types', $type);
+                            ->orWhere('subscription_type', 'like', '%'.$type.'%');
                     }
                 })
             )

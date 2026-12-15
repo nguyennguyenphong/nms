@@ -15,10 +15,8 @@ interface EmailSubscriberShowProps {
     users: SelectOption[];
     buddhists: SelectOption[];
     subscriptionTypes: SelectOption[];
-    contentSubscriptionTypes: SelectOption[];
     subscriptionFrequencies: SelectOption[];
     statuses: SelectOption[];
-    locales: SelectOption[];
     urls: EmailSubscriberUrls & { update: string };
 }
 
@@ -27,10 +25,8 @@ export default function EmailSubscriberShow({
     users,
     buddhists,
     subscriptionTypes,
-    contentSubscriptionTypes,
     subscriptionFrequencies,
     statuses,
-    locales,
     urls,
 }: EmailSubscriberShowProps) {
     const { t } = useTranslation();
@@ -56,10 +52,8 @@ export default function EmailSubscriberShow({
                     users={users}
                     buddhists={buddhists}
                     subscriptionTypes={subscriptionTypes}
-                    contentSubscriptionTypes={contentSubscriptionTypes}
                     subscriptionFrequencies={subscriptionFrequencies}
                     statuses={statuses}
-                    locales={locales}
                     actionUrl={urls.update}
                     cancelUrl={urls.index}
                     sendDigestUrl={urls.sendDigest}

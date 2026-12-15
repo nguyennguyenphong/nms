@@ -79,9 +79,7 @@ class EmailSubscriberService extends BaseService
             || $existing->getBuddhistId() !== $next->getBuddhistId()
             || $existing->getUserId() !== $next->getUserId()
             || $existing->getSubscriptionType() !== $next->getSubscriptionType()
-            || $existing->getSubscribedTypes() !== $next->getSubscribedTypes()
             || $existing->getFrequency() !== $next->getFrequency()
-            || $existing->getStatus() !== $next->getStatus()
-            || $existing->getLocale() !== $next->getLocale();
+            || $existing->getStatus() !== $next->getStatus();
     }
 }

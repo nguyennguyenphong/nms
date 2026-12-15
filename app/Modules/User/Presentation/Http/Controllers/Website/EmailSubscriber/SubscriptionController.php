@@ -62,10 +62,8 @@ class SubscriptionController extends Controller
             'name' => $request->input('name') ?? explode('@', $email)[0],
             'phone' => $request->input('phone'),
             'subscription_type' => $request->input('subscription_type', 'all'),
-            'subscribed_types' => is_array($request->input('subscribed_types')) ? $request->input('subscribed_types') : [],
             'frequency' => $request->input('frequency', 'weekly'),
             'status' => 'active',
-            'locale' => in_array(app()->getLocale(), ['vi', 'en', 'zh'], true) ? app()->getLocale() : 'vi',
             'unsubscribe_token' => Str::random(48),
             'subscribed_at' => now(),
         ]);

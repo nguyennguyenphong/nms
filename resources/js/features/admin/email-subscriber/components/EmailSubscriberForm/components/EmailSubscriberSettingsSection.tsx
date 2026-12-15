@@ -16,10 +16,8 @@ interface EmailSubscriberSettingsSectionProps {
     value: EmailSubscriberFormData;
     errors: Partial<Record<keyof EmailSubscriberFormData, string>>;
     subscriptionTypes: SelectOption[];
-    contentSubscriptionTypes: SelectOption[];
     subscriptionFrequencies: SelectOption[];
     statuses: SelectOption[];
-    locales: SelectOption[];
     onChange: EmailSubscriberFormChange;
 }
 
@@ -27,14 +25,36 @@ export default function EmailSubscriberSettingsSection({
     value,
     errors,
     subscriptionTypes,
-    contentSubscriptionTypes,
     subscriptionFrequencies,
     statuses,
-    locales,
     onChange,
 }: EmailSubscriberSettingsSectionProps) {
     const { t } = useTranslation();
-    const isAllTypes = value.subscription_type === 'all';
+
+    const handleSubscriptionTypesChange = (nextValues: string[]) => {
+        if (nextValues.length === 0) {
+            onChange('subscription_type', ['all']);
+            return;
+        }
+
+        const hadAll = value.subscription_type.includes('all');
+        const hasAll = nextValues.includes('all');
+
+        if (hasAll && !hadAll) {
+            onChange('subscription_type', ['all']);
+            return;
+        }
+
+        if (hasAll && nextValues.length > 1) {
+            onChange(
+                'subscription_type',
+                nextValues.filter((item) => item !== 'all'),
+            );
+            return;
+        }
+
+        onChange('subscription_type', nextValues);
+    };
 
     return (
         <SectionCard
@@ -51,55 +71,21 @@ export default function EmailSubscriberSettingsSection({
                 </FeedbackAlert>
 
                 <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
-                        <SelectField
+                    <Grid.Col span={{ base: 12, md: 12 }}>
+                        <MultiSelectField
                             required
                             label={t('emailSubscriber.subscriptionType')}
                             placeholder={t('emailSubscriber.subscriptionTypePlaceholder')}
                             data={subscriptionTypes}
-                            value={value.subscription_type || null}
+                            value={value.subscription_type}
                             error={errors.subscription_type}
-                            onChange={(nextValue) => {
-                                const normalized = nextValue ?? 'all';
-                                onChange('subscription_type', normalized);
-                                if (normalized === 'all') {
-                                    onChange('subscribed_types', []);
-                                } else if (
-                                    contentSubscriptionTypes.some(
-                                        (option) => option.value === normalized,
-                                    ) &&
-                                    !value.subscribed_types.includes(normalized)
-                                ) {
-                                    onChange('subscribed_types', [
-                                        ...value.subscribed_types,
-                                        normalized,
-                                    ]);
-                                }
-                            }}
+                            searchable
+                            clearable
+                            onChange={handleSubscriptionTypesChange}
                         />
                     </Grid.Col>
 
                     <Grid.Col span={{ base: 12, md: 6 }}>
-                        <MultiSelectField
-                            label={t('emailSubscriber.subscribedTypes')}
-                            placeholder={
-                                isAllTypes
-                                    ? t('emailSubscriber.subscribedTypesAllHint')
-                                    : t('emailSubscriber.subscribedTypesPlaceholder')
-                            }
-                            data={contentSubscriptionTypes}
-                            value={isAllTypes ? [] : value.subscribed_types}
-                            error={errors.subscribed_types}
-                            disabled={isAllTypes}
-                            searchable
-                            clearable
-                            onChange={(nextValues) =>
-                                onChange('subscribed_types', nextValues)
-                            }
-                        />
-                    </Grid.Col>
-
-                    <Grid.Col span={{ base: 12, md: 4 }}>
                         <SelectField
                             required
                             label={t('emailSubscriber.frequency')}
@@ -113,21 +99,7 @@ export default function EmailSubscriberSettingsSection({
                         />
                     </Grid.Col>
 
-                    <Grid.Col span={{ base: 12, md: 4 }}>
-                        <SelectField
-                            required
-                            label={t('emailSubscriber.locale')}
-                            placeholder={t('emailSubscriber.localePlaceholder')}
-                            data={locales}
-                            value={value.locale || null}
-                            error={errors.locale}
-                            onChange={(nextValue) =>
-                                onChange('locale', nextValue ?? 'vi')
-                            }
-                        />
-                    </Grid.Col>
-
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                    <Grid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             required
                             label={t('emailSubscriber.status')}

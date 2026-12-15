@@ -38,21 +38,15 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
             $unsubscribedAt = null;
         }
 
-        $subscriptionType = array_key_exists('subscription_type', $data) && $data['subscription_type'] !== null
-            ? (string) $data['subscription_type']
-            : $existing->getSubscriptionType();
-
-        $subscribedTypes = array_key_exists('subscribed_types', $data)
-            ? (is_array($data['subscribed_types']) ? array_values(array_unique(array_map('strval', $data['subscribed_types']))) : [])
-            : $existing->getSubscribedTypes();
-
-        if ($subscriptionType === 'all') {
-            $subscribedTypes = [];
+        $subscriptionType = $existing->getSubscriptionType();
+        if (array_key_exists('subscription_type', $data) && $data['subscription_type'] !== null) {
+            $rawTypes = $data['subscription_type'];
+            $typesList = is_array($rawTypes) ? $rawTypes : explode(',', (string) $rawTypes);
+            $normalizedTypes = array_values(array_unique(array_filter(array_map('strval', $typesList))));
+            $subscriptionType = ($normalizedTypes === [] || in_array('all', $normalizedTypes, true))
+                ? 'all'
+                : implode(',', $normalizedTypes);
         }
-
-        $locale = array_key_exists('locale', $data) && $data['locale'] !== null
-            ? (string) $data['locale']
-            : $existing->getLocale();
 
         $entity = EmailSubscriberEntity::update(
             id: $existing->getId(),
@@ -70,8 +64,6 @@ class UpdateEmailSubscriberUseCase extends BaseUseCase
             subscribedAt: $existing->getSubscribedAt(),
             unsubscribedAt: $unsubscribedAt,
             updatedBy: $actorId,
-            subscribedTypes: $subscribedTypes,
-            locale: $locale,
             unsubscribeToken: $existing->getUnsubscribeToken(),
         );
 

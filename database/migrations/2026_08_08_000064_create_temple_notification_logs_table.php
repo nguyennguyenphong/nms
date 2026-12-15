@@ -14,7 +14,7 @@ return new class extends Migration
         if (! Schema::hasTable('temple_notification_logs')) {
             Schema::create('temple_notification_logs', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('campaign_id');
+                $table->unsignedBigInteger('campaign_id')->nullable();
                 $table->unsignedBigInteger('subscriber_id');
                 $table->string('recipient_email', 255)->nullable();
                 $table->string('recipient_phone', 20)->nullable();
