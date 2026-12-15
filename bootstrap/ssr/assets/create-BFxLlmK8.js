@@ -1,0 +1,33 @@
+import { Stack } from "@mantine/core";
+import { t as CategoryForm } from "./CategoryForm-Cr5mnW4t.js";
+import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { n as AdminLayout, t as PageHeader } from "./PageHeader-CHkSn0n5.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+// resources/js/pages/admin/retreat-category/create.tsx
+function RetreatCategoryCreate({ urls }) {
+	const { t } = useTranslation();
+	return /* @__PURE__ */ jsx(AdminLayout, {
+		title: t("layout.sidebar.createRetreatCategories"),
+		children: /* @__PURE__ */ jsxs(Stack, {
+			gap: "md",
+			children: [/* @__PURE__ */ jsx(PageHeader, {
+				title: t("pageHeader.retreatCategoryCreateTitle"),
+				description: t("pageHeader.retreatCategoryCreateDescription"),
+				breadcrumbs: [
+					{ label: t("pageHeader.breadcrumbs.dashboard") },
+					{
+						label: t("pageHeader.breadcrumbs.retreatCategories"),
+						href: urls.index
+					},
+					{ label: t("pageHeader.breadcrumbs.createRetreatCategory") }
+				]
+			}), /* @__PURE__ */ jsx(CategoryForm, {
+				indexUrl: urls.index,
+				actionUrl: urls.store
+			})]
+		})
+	});
+}
+export { RetreatCategoryCreate as default };
+
+//# sourceMappingURL=create-BFxLlmK8.js.map

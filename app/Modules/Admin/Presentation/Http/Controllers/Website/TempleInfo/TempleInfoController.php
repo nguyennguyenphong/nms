@@ -8,10 +8,14 @@ use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoMediaHelper;
 use App\Modules\Admin\Application\UseCases\TempleInfo\CreateTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\GetTempleInfoUseCase;
 use App\Modules\Admin\Application\UseCases\TempleInfo\UpdateTempleInfoUseCase;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Modules\Admin\Domain\Exceptions\ConcurrencyException;
+use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\TempleInfo\TempleInfoRequest;
 use App\Modules\Admin\Presentation\ViewModels\TempleInfo\TempleInfoViewModel;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -51,14 +55,22 @@ class TempleInfoController extends Controller
     {
         $data = $this->mediaHelper->prepareStorePayload($request);
 
-        $this->createTempleInfoUseCase->execute($data);
+        try {
+            $this->createTempleInfoUseCase->execute($data);
 
-        return redirect()
-            ->route('admin.temple-info.index')
-            ->with([
-                'type' => 'success',
-                'message' => trans('admin.messages.created'),
-            ]);
+            return redirect()
+                ->route('admin.temple-info.index')
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.created'),
+                ]);
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store temple info', $exception);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
+        }
     }
 
     /**
@@ -68,15 +80,51 @@ class TempleInfoController extends Controller
     {
         $existing = $this->getTempleInfoUseCase->execute();
         $data = $this->mediaHelper->prepareUpdateLogoPayload($request, $existing?->getLogo());
-        $result = $this->updateTempleInfoUseCase->execute($id, $data);
 
+        try {
+            $result = $this->updateTempleInfoUseCase->execute($id, $data);
+
+            return redirect()
+                ->route('admin.temple-info.index')
+                ->with([
+                    'type' => $result->isDirty ? 'success' : 'info',
+                    'message' => $result->isDirty
+                        ? trans('admin.messages.updated')
+                        : trans('admin.messages.noChanges'),
+                ]);
+        } catch (ConcurrencyException) {
+            return $this->redirectBackWithError(trans('admin.messages.concurrency'));
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (NotFoundException) {
+            return $this->redirectBackWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update temple info', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
+        }
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
         return redirect()
-            ->route('admin.temple-info.index')
+            ->back()
+            ->withInput()
             ->with([
-                'type' => $result->isDirty ? 'success' : 'info',
-                'message' => $result->isDirty
-                    ? trans('admin.messages.updated')
-                    : trans('admin.messages.noChanges'),
+                'type' => 'error',
+                'message' => $message,
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

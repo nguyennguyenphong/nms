@@ -27,6 +27,19 @@ interface AdminHeaderProps {
     onToggleMobile: () => void;
 }
 
+function resolveLogoUrl(logo: string | null | undefined): string {
+    const trimmed = logo?.trim();
+    if (!trimmed) {
+        return '/assets/images/logo.jpg';
+    }
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+        return trimmed;
+    }
+
+    return `/${trimmed}`;
+}
+
 export default function AdminHeader({
     admin,
     title,
@@ -37,6 +50,9 @@ export default function AdminHeader({
     const { locale, localeOptions } = usePage().props;
     const username = admin.user?.username ?? t('layout.header.admin');
     const initials = username.slice(0, 2).toLocaleUpperCase(locale);
+    const templeLogo = resolveLogoUrl(admin.templeInfo?.logo);
+    const templeName = admin.templeInfo?.name?.trim() || 'NMS';
+    const templeSlogan = admin.templeInfo?.slogan?.trim() || title;
     const [opened, { open, close }] = useDisclosure(false);
 
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -90,17 +106,20 @@ export default function AdminHeader({
                         className="cursor-pointer"
                     >
                         <Image
-                            src="/assets/images/logo.jpg"
-                            alt="NMS Logo"
+                            src={templeLogo}
+                            alt={templeName}
                             w={36}
                             h={36}
                             fit="contain"
+                            radius="sm"
                         />
 
                         <div className="min-w-0">
-                            <AppText fw={700} size="sm">NMS</AppText>
+                            <AppText fw={700} size="sm" truncate>
+                                {templeName}
+                            </AppText>
                             <AppText size="xs" c="dimmed" visibleFrom="sm" truncate>
-                                {title}
+                                {templeSlogan}
                             </AppText>
                         </div>
                     </Group>

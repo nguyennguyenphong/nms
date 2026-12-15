@@ -11,9 +11,12 @@ use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleInfo as TempleInfoEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class TempleInfoService extends BaseService
 {
+    public const CACHE_KEY = 'admin_temple_info_settings';
     public function __construct(
         protected TempleInfoRepositoryInterface $repository,
         private readonly TempleInfoMediaHelper $mediaHelper,
@@ -73,6 +76,10 @@ class TempleInfoService extends BaseService
             );
 
             $created = $this->repository->create($entity);
+
+            DB::afterCommit(static function (): void {
+                Cache::forget(self::CACHE_KEY);
+            });
 
             $this->mediaHelper->dispatchLogoSync(
                 modelId: $created->getId(),
@@ -145,6 +152,10 @@ class TempleInfoService extends BaseService
             );
 
             $updated = $this->repository->update($entity);
+
+            DB::afterCommit(static function (): void {
+                Cache::forget(self::CACHE_KEY);
+            });
 
             $this->mediaHelper->dispatchLogoSync(
                 modelId: $updated->getId(),

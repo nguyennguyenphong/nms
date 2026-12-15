@@ -81,6 +81,11 @@ export interface AdminSharedProps extends Record<string, unknown> {
             username: string;
             email: string;
         } | null;
+        templeInfo?: {
+            name: string | null;
+            slogan: string | null;
+            logo: string | null;
+        } | null;
         navigation: AdminNavigationGroup[];
         routes: {
             dashboard: string;

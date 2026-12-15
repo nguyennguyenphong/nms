@@ -2,8 +2,11 @@
 
 namespace App\Modules\Common\Presentation\Http\Middleware;
 
+use App\Models\TempleInfo;
+use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -57,6 +60,7 @@ class HandleInertiaRequests extends Middleware
                     'admin.dharma-voice.index',
                     'admin.dharma-voice.create',
                     'admin.temple-scripture-category.index',
+                    'admin.temple-info.index',
                 ], true),
             ];
         };
@@ -106,6 +110,7 @@ class HandleInertiaRequests extends Middleware
                     'username' => $adminUser->username,
                     'email' => $adminUser->email,
                 ] : null,
+                'templeInfo' => fn (): ?array => $this->resolveAdminTempleInfo(),
                 'navigation' => [
                     $navigationGroup('workspace', [
                         $navigationLink('overview', 'admin.dashboard.index', 'dashboard', ['admin.dashboard.*']),
@@ -222,5 +227,33 @@ class HandleInertiaRequests extends Middleware
                 'siteKey' => app(TurnstileService::class)->siteKey(),
             ],
         ];
+    }
+
+    /**
+     * @return array{name: string|null, slogan: string|null, logo: string|null}|null
+     */
+    private function resolveAdminTempleInfo(): ?array
+    {
+        try {
+            return Cache::remember(
+                TempleInfoService::CACHE_KEY,
+                now()->addHours(6),
+                static function (): ?array {
+                    $templeInfo = TempleInfo::query()->first(['name', 'slogan', 'logo']);
+
+                    if (! $templeInfo) {
+                        return null;
+                    }
+
+                    return [
+                        'name' => $templeInfo->name,
+                        'slogan' => $templeInfo->slogan,
+                        'logo' => $templeInfo->logo,
+                    ];
+                }
+            );
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

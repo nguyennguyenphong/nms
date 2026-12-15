@@ -41,6 +41,7 @@ test('temple info index renders Inertia form with item and action urls', functio
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/temple-info/index')
             ->where('item', null)
+            ->where('admin.templeInfo', null)
             ->where('urls.index', route('admin.temple-info.index'))
             ->where('urls.store', route('admin.temple-info.store'))
             ->where('urls.update', null)
