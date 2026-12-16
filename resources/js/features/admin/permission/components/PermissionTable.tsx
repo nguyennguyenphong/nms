@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { ActionIcon, Badge, Group, Text } from '@mantine/core';
-import type { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { Badge, Group, Text } from '@mantine/core';
+import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
 import {
@@ -17,8 +17,11 @@ import type {
     SortDirection,
 } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
+import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import DataTable from '@/shared/ui/data-display/DataTable';
+import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import { Icon } from '@/shared/ui/icons/Icon';
+import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 interface PermissionTableProps {
     permissions: PaginatedData<PermissionItem>;
@@ -103,48 +106,17 @@ export default function PermissionTable({
             accessor: 'is_active',
             title: t('permission.table.isActive'),
             sortable: true,
-            width: 130,
+            width: 140,
             render: (record) => (
                 <Badge
                     variant="light"
                     color={record.is_active ? 'green' : 'gray'}
                     size="sm"
                 >
-                    {record.is_active ? t('status.active') : t('status.inactive')}
+                    {record.is_active
+                        ? t('permission.stats.active')
+                        : t('permission.stats.inactive')}
                 </Badge>
-            ),
-        },
-        {
-            accessor: 'updated_at',
-            title: t('permission.table.updatedAt'),
-            sortable: true,
-            width: 165,
-            render: (record) => record.updated_at || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('permission.table.actions'),
-            width: 100,
-            textAlign: 'right',
-            render: (record) => (
-                <Group gap="xs" justify="flex-end" wrap="nowrap">
-                    <ActionIcon
-                        variant="subtle"
-                        color="blue"
-                        aria-label={t('actions.view')}
-                        onClick={() => router.visit(record.urls.show)}
-                    >
-                        <Icon name="eye" size={16} />
-                    </ActionIcon>
-                    <ActionIcon
-                        variant="subtle"
-                        color="red"
-                        aria-label={t('actions.delete')}
-                        onClick={() => router.visit(record.urls.deleteConfirmation)}
-                    >
-                        <Icon name="trash" size={16} />
-                    </ActionIcon>
-                </Group>
             ),
         },
     ];
@@ -153,29 +125,81 @@ export default function PermissionTable({
         {
             accessor: 'description',
             title: t('permission.table.description'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 240,
             render: (record) => record.description || '—',
         },
         {
             accessor: 'created_at',
             title: t('permission.table.createdAt'),
             sortable: true,
+            toggleable: true,
+            defaultToggle: false,
+            width: 170,
             render: (record) => record.created_at || '—',
         },
         {
             accessor: 'created_by_name',
             title: t('permission.table.createdBy'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 150,
             render: (record) => record.created_by_name || '—',
+        },
+        {
+            accessor: 'updated_at',
+            title: t('permission.table.updatedAt'),
+            sortable: true,
+            toggleable: true,
+            defaultToggle: true,
+            width: 170,
+            render: (record) => record.updated_at || '—',
         },
         {
             accessor: 'updated_by_name',
             title: t('permission.table.updatedBy'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 150,
             render: (record) => record.updated_by_name || '—',
+        },
+        {
+            accessor: 'actions',
+            title: t('permission.table.actions'),
+            width: 110,
+            textAlign: 'center',
+            toggleable: false,
+            render: (record) => (
+                <Group gap="xs" justify="center" wrap="nowrap">
+                    <AppTooltip label={t('actions.edit')}>
+                        <AppActionIcon
+                            variant="light"
+                            color="blue"
+                            aria-label={t('actions.edit')}
+                            onClick={() => router.visit(record.urls.show)}
+                        >
+                            <Icon name="eye" size={16} />
+                        </AppActionIcon>
+                    </AppTooltip>
+                    <AppTooltip label={t('actions.delete')}>
+                        <AppActionIcon
+                            variant="subtle"
+                            color="red"
+                            aria-label={t('actions.delete')}
+                            onClick={() => router.visit(record.urls.deleteConfirmation)}
+                        >
+                            <Icon name="trash" size={16} />
+                        </AppActionIcon>
+                    </AppTooltip>
+                </Group>
+            ),
         },
     ];
 
     return (
         <DataTable<PermissionItem>
-            storeColumnsKey="admin-permissions-columns-v1"
+            storeColumnsKey="admin-permissions-columns-v2"
             records={permissions.data}
             columns={columns}
             idAccessor="id"

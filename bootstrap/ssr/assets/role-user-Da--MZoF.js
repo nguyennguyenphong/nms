@@ -1,13 +1,13 @@
 import { t as __exportAll } from "./rolldown-runtime-D3KUYPsf.js";
 import { router, usePage } from "@inertiajs/react";
-import { Skeleton, Stack } from "@mantine/core";
-import { Suspense, lazy, useCallback, useState } from "react";
-import { t as CategoryStatsGrid } from "./CategoryStatsGrid-BJxtaG-w.js";
+import { SimpleGrid, Skeleton, Stack } from "@mantine/core";
+import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
+import { t as StatCard } from "./StatCard-C1GTeB_c.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/features/admin/role/constants.ts
+// resources/js/features/admin/role-user/constants.ts
 var DEFAULT_SORT_BY = "updatedAt";
 var DEFAULT_SORT_DIR = "desc";
 var PER_PAGE_OPTIONS = [
@@ -17,21 +17,21 @@ var PER_PAGE_OPTIONS = [
 	50
 ];
 var SORT_ACCESSOR_TO_QUERY = {
-	role_name: "roleName",
-	is_system: "isSystem",
+	assigned_at: "assignedAt",
+	revoked_at: "revokedAt",
 	is_active: "isActive",
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
-	roleName: "role_name",
-	isSystem: "is_system",
+	assignedAt: "assigned_at",
+	revokedAt: "revoked_at",
 	isActive: "is_active",
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
-// resources/js/features/admin/role/hooks/useRole.ts
-function useRole({ indexUrl, filters }) {
+// resources/js/features/admin/role-user/hooks/useRoleUser.ts
+function useRoleUser({ indexUrl, filters }) {
 	const [search, setSearch] = useState(filters.search ?? "");
 	const [fetching, setFetching] = useState(false);
 	const navigate = useCallback((nextFilters) => {
@@ -86,25 +86,26 @@ function useRole({ indexUrl, filters }) {
 		})
 	};
 }
-// resources/js/pages/admin/role/index.tsx
-var role_exports = /* @__PURE__ */ __exportAll({ default: () => RoleIndex });
-var RoleTable = lazy(() => import("./RoleTable-BsAuY094.js"));
-function RoleIndex({ roles, filters, totalRoles, activeRoles, inactiveRoles, systemRoles, urls }) {
+// resources/js/pages/admin/role-user/index.tsx
+var role_user_exports = /* @__PURE__ */ __exportAll({ default: () => RoleUserIndex });
+var RoleUserTable = lazy(() => import("./RoleUserTable-_wzsi_fn.js"));
+function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments, revokedAssignments, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
-	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = useRole({
+	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = useRoleUser({
 		indexUrl: urls.list,
 		filters
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.roleTitle"),
+		title: t("pageHeader.roleUserTitle"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: t("pageHeader.roleTitle"),
-					description: t("pageHeader.roleDescription"),
-					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.roles") }],
+					title: t("pageHeader.roleUserTitle"),
+					description: t("pageHeader.roleUserDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.roleUsers") }],
 					actions: urls.create ? /* @__PURE__ */ jsx(AppButton, {
 						leftSection: /* @__PURE__ */ jsx(Icon, {
 							name: "plus",
@@ -114,18 +115,27 @@ function RoleIndex({ roles, filters, totalRoles, activeRoles, inactiveRoles, sys
 						children: t("actions.create")
 					}) : void 0
 				}),
-				/* @__PURE__ */ jsx(CategoryStatsGrid, {
-					locale,
-					totalCategories: totalRoles,
-					totalActive: activeRoles,
-					totalHidden: inactiveRoles,
-					totalDeleted: systemRoles,
-					labels: {
-						total: t("role.stats.total"),
-						active: t("role.stats.active"),
-						hidden: t("role.stats.inactive"),
-						deleted: t("role.stats.system")
-					}
+				/* @__PURE__ */ jsxs(SimpleGrid, {
+					cols: {
+						base: 1,
+						sm: 3
+					},
+					children: [
+						/* @__PURE__ */ jsx(StatCard, {
+							label: t("roleUser.stats.total"),
+							value: numberFormat.format(totalAssignments)
+						}),
+						/* @__PURE__ */ jsx(StatCard, {
+							label: t("roleUser.stats.active"),
+							value: numberFormat.format(activeAssignments),
+							color: "green"
+						}),
+						/* @__PURE__ */ jsx(StatCard, {
+							label: t("roleUser.stats.revoked"),
+							value: numberFormat.format(revokedAssignments),
+							color: "orange"
+						})
+					]
 				}),
 				/* @__PURE__ */ jsx(SectionCard, {
 					padding: "md",
@@ -134,8 +144,8 @@ function RoleIndex({ roles, filters, totalRoles, activeRoles, inactiveRoles, sys
 							height: 320,
 							animate: true
 						}),
-						children: /* @__PURE__ */ jsx(RoleTable, {
-							roles,
+						children: /* @__PURE__ */ jsx(RoleUserTable, {
+							roleUsers,
 							filters,
 							locale,
 							search,
@@ -154,6 +164,6 @@ function RoleIndex({ roles, filters, totalRoles, activeRoles, inactiveRoles, sys
 		})
 	});
 }
-export { QUERY_TO_COLUMN_ACCESSOR as a, RoleIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, role_exports as t };
+export { QUERY_TO_COLUMN_ACCESSOR as a, RoleUserIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, role_user_exports as t };
 
-//# sourceMappingURL=role-BzTsIQZb.js.map
+//# sourceMappingURL=role-user-Da--MZoF.js.map

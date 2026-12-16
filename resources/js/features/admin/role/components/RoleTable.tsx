@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { ActionIcon, Badge, Group, Text } from '@mantine/core';
-import type { DataTableColumn, DataTableSortStatus } from 'mantine-datatable';
+import { Badge, Group, Text } from '@mantine/core';
+import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
 import {
@@ -17,8 +17,11 @@ import type {
     SortDirection,
 } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
+import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import DataTable from '@/shared/ui/data-display/DataTable';
+import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import { Icon } from '@/shared/ui/icons/Icon';
+import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 interface RoleTableProps {
     roles: PaginatedData<RoleItem>;
@@ -75,24 +78,20 @@ export default function RoleTable({
             sortable: true,
             render: (record) => (
                 <Group gap="xs" wrap="nowrap">
-                    <Text fw={500} size="sm">
+                    <Text fw={500} size="sm" style={{ whiteSpace: 'nowrap' }}>
                         {record.role_name}
                     </Text>
                     {record.is_system && (
-                        <Badge size="xs" variant="light" color="indigo">
+                        <Badge
+                            size="xs"
+                            variant="light"
+                            color="indigo"
+                            style={{ flexShrink: 0 }}
+                        >
                             {t('role.systemBadge')}
                         </Badge>
                     )}
                 </Group>
-            ),
-        },
-        {
-            accessor: 'description',
-            title: t('role.table.description'),
-            render: (record) => (
-                <Text size="sm" c="dimmed" lineClamp={1}>
-                    {record.description || '—'}
-                </Text>
             ),
         },
         {
@@ -113,78 +112,106 @@ export default function RoleTable({
             accessor: 'is_active',
             title: t('role.table.isActive'),
             sortable: true,
-            width: 130,
+            width: 140,
             render: (record) => (
                 <Badge
                     variant="light"
                     color={record.is_active ? 'green' : 'gray'}
                     size="sm"
                 >
-                    {record.is_active ? t('status.active') : t('status.inactive')}
+                    {record.is_active ? t('role.stats.active') : t('role.stats.inactive')}
                 </Badge>
-            ),
-        },
-        {
-            accessor: 'updated_at',
-            title: t('role.table.updatedAt'),
-            sortable: true,
-            width: 165,
-            render: (record) => record.updated_at || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('role.table.actions'),
-            width: 100,
-            textAlign: 'right',
-            render: (record) => (
-                <Group gap="xs" justify="flex-end" wrap="nowrap">
-                    <ActionIcon
-                        variant="subtle"
-                        color="blue"
-                        aria-label={t('actions.view')}
-                        onClick={() => router.visit(record.urls.show)}
-                    >
-                        <Icon name="eye" size={16} />
-                    </ActionIcon>
-                    {record.urls.deleteConfirmation && (
-                        <ActionIcon
-                            variant="subtle"
-                            color="red"
-                            aria-label={t('actions.delete')}
-                            onClick={() =>
-                                router.visit(record.urls.deleteConfirmation!)
-                            }
-                        >
-                            <Icon name="trash" size={16} />
-                        </ActionIcon>
-                    )}
-                </Group>
             ),
         },
     ];
 
     const additionalColumns: DataTableColumn<RoleItem>[] = [
         {
+            accessor: 'description',
+            title: t('role.table.description'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 240,
+            render: (record) => (
+                <Text size="sm" c="dimmed" lineClamp={1}>
+                    {record.description || '—'}
+                </Text>
+            ),
+        },
+        {
             accessor: 'created_at',
             title: t('role.table.createdAt'),
             sortable: true,
+            toggleable: true,
+            defaultToggle: false,
+            width: 170,
             render: (record) => record.created_at || '—',
         },
         {
             accessor: 'created_by_name',
             title: t('role.table.createdBy'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 150,
             render: (record) => record.created_by_name || '—',
+        },
+        {
+            accessor: 'updated_at',
+            title: t('role.table.updatedAt'),
+            sortable: true,
+            toggleable: true,
+            defaultToggle: true,
+            width: 170,
+            render: (record) => record.updated_at || '—',
         },
         {
             accessor: 'updated_by_name',
             title: t('role.table.updatedBy'),
+            toggleable: true,
+            defaultToggle: false,
+            width: 150,
             render: (record) => record.updated_by_name || '—',
+        },
+        {
+            accessor: 'actions',
+            title: t('role.table.actions'),
+            width: 110,
+            textAlign: 'center',
+            toggleable: false,
+            render: (record) => (
+                <Group gap="xs" justify="center" wrap="nowrap">
+                    <AppTooltip label={t('actions.edit')}>
+                        <AppActionIcon
+                            variant="light"
+                            color="blue"
+                            aria-label={t('actions.edit')}
+                            onClick={() => router.visit(record.urls.show)}
+                        >
+                            <Icon name="eye" size={16} />
+                        </AppActionIcon>
+                    </AppTooltip>
+                    {record.urls.deleteConfirmation && (
+                        <AppTooltip label={t('actions.delete')}>
+                            <AppActionIcon
+                                variant="subtle"
+                                color="red"
+                                aria-label={t('actions.delete')}
+                                onClick={() =>
+                                    router.visit(record.urls.deleteConfirmation!)
+                                }
+                            >
+                                <Icon name="trash" size={16} />
+                            </AppActionIcon>
+                        </AppTooltip>
+                    )}
+                </Group>
+            ),
         },
     ];
 
     return (
         <DataTable<RoleItem>
-            storeColumnsKey="admin-roles-columns-v1"
+            storeColumnsKey="admin-roles-columns-v2"
             records={roles.data}
             columns={columns}
             idAccessor="id"

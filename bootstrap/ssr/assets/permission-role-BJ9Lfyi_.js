@@ -7,7 +7,7 @@ import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { t as StatCard } from "./StatCard-C1GTeB_c.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/features/admin/role-user/constants.ts
+// resources/js/features/admin/permission-role/constants.ts
 var DEFAULT_SORT_BY = "updatedAt";
 var DEFAULT_SORT_DIR = "desc";
 var PER_PAGE_OPTIONS = [
@@ -17,21 +17,17 @@ var PER_PAGE_OPTIONS = [
 	50
 ];
 var SORT_ACCESSOR_TO_QUERY = {
-	assigned_at: "assignedAt",
-	revoked_at: "revokedAt",
 	is_active: "isActive",
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
-	assignedAt: "assigned_at",
-	revokedAt: "revoked_at",
 	isActive: "is_active",
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
-// resources/js/features/admin/role-user/hooks/useRoleUser.ts
-function useRoleUser({ indexUrl, filters }) {
+// resources/js/features/admin/permission-role/hooks/usePermissionRole.ts
+function usePermissionRole({ indexUrl, filters }) {
 	const [search, setSearch] = useState(filters.search ?? "");
 	const [fetching, setFetching] = useState(false);
 	const navigate = useCallback((nextFilters) => {
@@ -86,26 +82,26 @@ function useRoleUser({ indexUrl, filters }) {
 		})
 	};
 }
-// resources/js/pages/admin/role-user/index.tsx
-var role_user_exports = /* @__PURE__ */ __exportAll({ default: () => RoleUserIndex });
-var RoleUserTable = lazy(() => import("./RoleUserTable-BkQ73TZG.js"));
-function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments, revokedAssignments, urls }) {
+// resources/js/pages/admin/permission-role/index.tsx
+var permission_role_exports = /* @__PURE__ */ __exportAll({ default: () => PermissionRoleIndex });
+var PermissionRoleTable = lazy(() => import("./PermissionRoleTable-CjVWpCWN.js"));
+function PermissionRoleIndex({ permissionRoles, filters, totalAssignments, activeAssignments, inactiveAssignments, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
 	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = useRoleUser({
+	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = usePermissionRole({
 		indexUrl: urls.list,
 		filters
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.roleUserTitle"),
+		title: t("pageHeader.permissionRoleTitle"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: t("pageHeader.roleUserTitle"),
-					description: t("pageHeader.roleUserDescription"),
-					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.roleUsers") }],
+					title: t("pageHeader.permissionRoleTitle"),
+					description: t("pageHeader.permissionRoleDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.permissionRoles") }],
 					actions: urls.create ? /* @__PURE__ */ jsx(AppButton, {
 						leftSection: /* @__PURE__ */ jsx(Icon, {
 							name: "plus",
@@ -122,18 +118,18 @@ function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments
 					},
 					children: [
 						/* @__PURE__ */ jsx(StatCard, {
-							label: t("roleUser.stats.total"),
+							label: t("permissionRole.stats.total"),
 							value: numberFormat.format(totalAssignments)
 						}),
 						/* @__PURE__ */ jsx(StatCard, {
-							label: t("roleUser.stats.active"),
+							label: t("permissionRole.stats.active"),
 							value: numberFormat.format(activeAssignments),
 							color: "green"
 						}),
 						/* @__PURE__ */ jsx(StatCard, {
-							label: t("roleUser.stats.revoked"),
-							value: numberFormat.format(revokedAssignments),
-							color: "orange"
+							label: t("permissionRole.stats.inactive"),
+							value: numberFormat.format(inactiveAssignments),
+							color: "gray"
 						})
 					]
 				}),
@@ -144,8 +140,8 @@ function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments
 							height: 320,
 							animate: true
 						}),
-						children: /* @__PURE__ */ jsx(RoleUserTable, {
-							roleUsers,
+						children: /* @__PURE__ */ jsx(PermissionRoleTable, {
+							permissionRoles,
 							filters,
 							locale,
 							search,
@@ -164,6 +160,6 @@ function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments
 		})
 	});
 }
-export { QUERY_TO_COLUMN_ACCESSOR as a, RoleUserIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, role_user_exports as t };
+export { QUERY_TO_COLUMN_ACCESSOR as a, PermissionRoleIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, permission_role_exports as t };
 
-//# sourceMappingURL=role-user-B2QbJdR4.js.map
+//# sourceMappingURL=permission-role-BJ9Lfyi_.js.map

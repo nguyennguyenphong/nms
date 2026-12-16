@@ -1,15 +1,16 @@
-import { router, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
-import type { SyntheticEvent } from 'react';
+import { useForm } from '@inertiajs/react';
+import { Stack } from '@mantine/core';
+import { useState } from 'react';
 
 import type { RoleItem } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import AppButton from '@/shared/ui/actions/AppButton';
+import AppActions from '@/shared/ui/actions/AppActions';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
-import AppText from '@/shared/ui/typography/AppText';
+import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 
 interface RoleDeleteProps {
     item: RoleItem;
@@ -22,11 +23,11 @@ interface RoleDeleteProps {
 
 export default function RoleDelete({ item, urls }: RoleDeleteProps) {
     const { t } = useTranslation();
+    const [confirmOpened, setConfirmOpened] = useState(false);
     const form = useForm({});
 
-    function handleDelete(event: SyntheticEvent<HTMLFormElement>) {
-        event.preventDefault();
-        form.delete(urls.delete, { preserveScroll: true });
+    function handleDelete() {
+        form.delete(urls.delete);
     }
 
     return (
@@ -46,35 +47,41 @@ export default function RoleDelete({ item, urls }: RoleDeleteProps) {
                 />
 
                 <SectionCard title={item.role_name} description={item.description || undefined}>
-                    <form onSubmit={handleDelete}>
-                        <Stack gap="md">
-                            <AppText size="sm" c="dimmed">
-                                {t('pageHeader.roleDeleteDescription', {
-                                    name: item.role_name,
-                                })}
-                            </AppText>
-
-                            <Group justify="flex-end" gap="sm">
-                                <AppButton
-                                    variant="default"
-                                    disabled={form.processing}
-                                    onClick={() => router.visit(urls.show)}
-                                >
-                                    {t('actions.cancel')}
-                                </AppButton>
-                                <AppButton
-                                    type="submit"
-                                    color="red"
-                                    loading={form.processing}
-                                    leftSection={<Icon name="trash" size={16} />}
-                                >
-                                    {t('actions.delete')}
-                                </AppButton>
-                            </Group>
-                        </Stack>
-                    </form>
+                    <FeedbackAlert
+                        color="red"
+                        icon={<Icon name="alertTriangle" size={18} />}
+                        title={t('pageHeader.roleDeleteTitle')}
+                    >
+                        {t('pageHeader.roleDeleteDescription', {
+                            name: item.role_name,
+                        })}
+                    </FeedbackAlert>
                 </SectionCard>
+
+                <AppActions
+                    back={{ href: urls.list, label: t('actions.cancel') }}
+                    save={false}
+                    delete={{
+                        show: true,
+                        label: t('actions.delete'),
+                        loading: form.processing,
+                        variant: 'filled',
+                        onClick: () => setConfirmOpened(true),
+                    }}
+                    scrollTopLabel={t('actions.scrollToTop')}
+                />
             </Stack>
+
+            <ConfirmDialog
+                opened={confirmOpened}
+                title={t('overlay.modal.deleteTitle')}
+                message={t('overlay.modal.deleteMessage', { name: item.role_name })}
+                confirmLabel={t('actions.delete')}
+                cancelLabel={t('actions.cancel')}
+                loading={form.processing}
+                onClose={() => setConfirmOpened(false)}
+                onConfirm={handleDelete}
+            />
         </AdminLayout>
     );
 }

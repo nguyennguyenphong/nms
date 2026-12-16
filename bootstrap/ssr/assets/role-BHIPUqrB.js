@@ -1,13 +1,13 @@
 import { t as __exportAll } from "./rolldown-runtime-D3KUYPsf.js";
 import { router, usePage } from "@inertiajs/react";
-import { SimpleGrid, Skeleton, Stack } from "@mantine/core";
-import { Suspense, lazy, useCallback, useMemo, useState } from "react";
+import { Skeleton, Stack } from "@mantine/core";
+import { Suspense, lazy, useCallback, useState } from "react";
+import { t as CategoryStatsGrid } from "./CategoryStatsGrid-BJxtaG-w.js";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
-import { t as StatCard } from "./StatCard-C1GTeB_c.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/features/admin/permission/constants.ts
+// resources/js/features/admin/role/constants.ts
 var DEFAULT_SORT_BY = "updatedAt";
 var DEFAULT_SORT_DIR = "desc";
 var PER_PAGE_OPTIONS = [
@@ -17,23 +17,21 @@ var PER_PAGE_OPTIONS = [
 	50
 ];
 var SORT_ACCESSOR_TO_QUERY = {
-	permission_name: "permissionName",
-	resource: "resource",
-	action: "action",
+	role_name: "roleName",
+	is_system: "isSystem",
 	is_active: "isActive",
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
-	permissionName: "permission_name",
-	resource: "resource",
-	action: "action",
+	roleName: "role_name",
+	isSystem: "is_system",
 	isActive: "is_active",
 	createdAt: "created_at",
 	updatedAt: "updated_at"
 };
-// resources/js/features/admin/permission/hooks/usePermission.ts
-function usePermission({ indexUrl, filters }) {
+// resources/js/features/admin/role/hooks/useRole.ts
+function useRole({ indexUrl, filters }) {
 	const [search, setSearch] = useState(filters.search ?? "");
 	const [fetching, setFetching] = useState(false);
 	const navigate = useCallback((nextFilters) => {
@@ -88,26 +86,25 @@ function usePermission({ indexUrl, filters }) {
 		})
 	};
 }
-// resources/js/pages/admin/permission/index.tsx
-var permission_exports = /* @__PURE__ */ __exportAll({ default: () => PermissionIndex });
-var PermissionTable = lazy(() => import("./PermissionTable-DJVa_yka.js"));
-function PermissionIndex({ permissions, filters, totalPermissions, activePermissions, inactivePermissions, urls }) {
+// resources/js/pages/admin/role/index.tsx
+var role_exports = /* @__PURE__ */ __exportAll({ default: () => RoleIndex });
+var RoleTable = lazy(() => import("./RoleTable-Qn6on250.js"));
+function RoleIndex({ roles, filters, totalRoles, activeRoles, inactiveRoles, systemRoles, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
-	const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = usePermission({
+	const { search, setSearch, fetching, hasActiveFilters, handleSearchSubmit, handleResetFilters, handleSortChange, handleRecordsPerPageChange, handlePageChange } = useRole({
 		indexUrl: urls.list,
 		filters
 	});
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.permissionTitle"),
+		title: t("pageHeader.roleTitle"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(PageHeader, {
-					title: t("pageHeader.permissionTitle"),
-					description: t("pageHeader.permissionDescription"),
-					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.permissions") }],
+					title: t("pageHeader.roleTitle"),
+					description: t("pageHeader.roleDescription"),
+					breadcrumbs: [{ label: t("pageHeader.breadcrumbs.dashboard") }, { label: t("pageHeader.breadcrumbs.roles") }],
 					actions: urls.create ? /* @__PURE__ */ jsx(AppButton, {
 						leftSection: /* @__PURE__ */ jsx(Icon, {
 							name: "plus",
@@ -117,27 +114,18 @@ function PermissionIndex({ permissions, filters, totalPermissions, activePermiss
 						children: t("actions.create")
 					}) : void 0
 				}),
-				/* @__PURE__ */ jsxs(SimpleGrid, {
-					cols: {
-						base: 1,
-						sm: 3
-					},
-					children: [
-						/* @__PURE__ */ jsx(StatCard, {
-							label: t("permission.stats.total"),
-							value: numberFormat.format(totalPermissions)
-						}),
-						/* @__PURE__ */ jsx(StatCard, {
-							label: t("permission.stats.active"),
-							value: numberFormat.format(activePermissions),
-							color: "green"
-						}),
-						/* @__PURE__ */ jsx(StatCard, {
-							label: t("permission.stats.inactive"),
-							value: numberFormat.format(inactivePermissions),
-							color: "gray"
-						})
-					]
+				/* @__PURE__ */ jsx(CategoryStatsGrid, {
+					locale,
+					totalCategories: totalRoles,
+					totalActive: activeRoles,
+					totalHidden: inactiveRoles,
+					totalDeleted: systemRoles,
+					labels: {
+						total: t("role.stats.total"),
+						active: t("role.stats.active"),
+						hidden: t("role.stats.inactive"),
+						deleted: t("role.stats.system")
+					}
 				}),
 				/* @__PURE__ */ jsx(SectionCard, {
 					padding: "md",
@@ -146,8 +134,8 @@ function PermissionIndex({ permissions, filters, totalPermissions, activePermiss
 							height: 320,
 							animate: true
 						}),
-						children: /* @__PURE__ */ jsx(PermissionTable, {
-							permissions,
+						children: /* @__PURE__ */ jsx(RoleTable, {
+							roles,
 							filters,
 							locale,
 							search,
@@ -166,6 +154,6 @@ function PermissionIndex({ permissions, filters, totalPermissions, activePermiss
 		})
 	});
 }
-export { QUERY_TO_COLUMN_ACCESSOR as a, PermissionIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, permission_exports as t };
+export { QUERY_TO_COLUMN_ACCESSOR as a, RoleIndex as default, PER_PAGE_OPTIONS as i, DEFAULT_SORT_BY as n, SORT_ACCESSOR_TO_QUERY as o, DEFAULT_SORT_DIR as r, role_exports as t };
 
-//# sourceMappingURL=permission-BPw6zg7y.js.map
+//# sourceMappingURL=role-BHIPUqrB.js.map

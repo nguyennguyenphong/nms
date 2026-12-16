@@ -2541,4 +2541,39 @@ export interface AdminTranslations {
             emptyDescription: string;
         };
     };
+    role: {
+        roleName: string;
+        roleNamePlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        isActive: string;
+        isSystem: string;
+        systemBadge: string;
+        stats: {
+            total: string;
+            active: string;
+            inactive: string;
+            system: string;
+        };
+        messages: {
+            cannotDeleteSystem: string;
+        };
+        table: {
+            index: string;
+            roleName: string;
+            description: string;
+            usersCount: string;
+            permissionsCount: string;
+            isActive: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
 }

@@ -1,10 +1,12 @@
 import { router } from "@inertiajs/react";
-import { ActionIcon, Badge, Group, Stack, Text } from "@mantine/core";
+import { Badge, Group, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { a as QUERY_TO_COLUMN_ACCESSOR, i as PER_PAGE_OPTIONS, o as SORT_ACCESSOR_TO_QUERY } from "./role-user-B2QbJdR4.js";
+import { a as QUERY_TO_COLUMN_ACCESSOR, i as PER_PAGE_OPTIONS, o as SORT_ACCESSOR_TO_QUERY } from "./role-user-Da--MZoF.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { t as DataTable } from "./DataTable-EbZ09a0p.js";
 import { s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
+import { i as AppTooltip } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/features/admin/role-user/components/RoleUserTable.tsx
 function RoleUserTable({ roleUsers, filters, locale, search, fetching, hasActiveFilters, onSearchChange, onSearchSubmit, onResetFilters, onSortChange, onRecordsPerPageChange, onPageChange }) {
@@ -51,98 +53,127 @@ function RoleUserTable({ roleUsers, filters, locale, search, fetching, hasActive
 			})
 		},
 		{
-			accessor: "assigned_at",
-			title: t("roleUser.table.assignedAt"),
-			sortable: true,
-			width: 165,
-			render: (record) => record.assigned_at || "—"
-		},
-		{
 			accessor: "is_active",
 			title: t("roleUser.table.isActive"),
 			sortable: true,
-			width: 130,
+			width: 140,
 			render: (record) => /* @__PURE__ */ jsx(Badge, {
 				variant: "light",
 				color: record.is_active ? "green" : "orange",
 				size: "sm",
 				children: record.is_active ? t("roleUser.statuses.active") : t("roleUser.statuses.revoked")
 			})
-		},
-		{
-			accessor: "updated_at",
-			title: t("roleUser.table.updatedAt"),
-			sortable: true,
-			width: 165,
-			render: (record) => record.updated_at || "—"
-		},
-		{
-			accessor: "actions",
-			title: t("roleUser.table.actions"),
-			width: 100,
-			textAlign: "right",
-			render: (record) => /* @__PURE__ */ jsxs(Group, {
-				gap: "xs",
-				justify: "flex-end",
-				wrap: "nowrap",
-				children: [/* @__PURE__ */ jsx(ActionIcon, {
-					variant: "subtle",
-					color: "blue",
-					"aria-label": t("actions.view"),
-					onClick: () => router.visit(record.urls.show),
-					children: /* @__PURE__ */ jsx(Icon, {
-						name: "eye",
-						size: 16
-					})
-				}), /* @__PURE__ */ jsx(ActionIcon, {
-					variant: "subtle",
-					color: "red",
-					"aria-label": t("actions.delete"),
-					onClick: () => router.visit(record.urls.deleteConfirmation),
-					children: /* @__PURE__ */ jsx(Icon, {
-						name: "trash",
-						size: 16
-					})
-				})]
-			})
 		}
 	];
 	const additionalColumns = [
 		{
+			accessor: "assigned_at",
+			title: t("roleUser.table.assignedAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 170,
+			render: (record) => record.assigned_at || "—"
+		},
+		{
 			accessor: "assigned_by_name",
 			title: t("roleUser.table.assignedBy"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 150,
 			render: (record) => record.assigned_by_name || "—"
 		},
 		{
 			accessor: "revoked_at",
 			title: t("roleUser.table.revokedAt"),
 			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 170,
 			render: (record) => record.revoked_at || "—"
 		},
 		{
 			accessor: "revoked_by_name",
 			title: t("roleUser.table.revokedBy"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 150,
 			render: (record) => record.revoked_by_name || "—"
 		},
 		{
 			accessor: "created_at",
 			title: t("roleUser.table.createdAt"),
 			sortable: true,
+			toggleable: true,
+			defaultToggle: false,
+			width: 170,
 			render: (record) => record.created_at || "—"
 		},
 		{
 			accessor: "created_by_name",
 			title: t("roleUser.table.createdBy"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 150,
 			render: (record) => record.created_by_name || "—"
+		},
+		{
+			accessor: "updated_at",
+			title: t("roleUser.table.updatedAt"),
+			sortable: true,
+			toggleable: true,
+			defaultToggle: true,
+			width: 170,
+			render: (record) => record.updated_at || "—"
 		},
 		{
 			accessor: "updated_by_name",
 			title: t("roleUser.table.updatedBy"),
+			toggleable: true,
+			defaultToggle: false,
+			width: 150,
 			render: (record) => record.updated_by_name || "—"
+		},
+		{
+			accessor: "actions",
+			title: t("roleUser.table.actions"),
+			width: 110,
+			textAlign: "center",
+			toggleable: false,
+			render: (record) => /* @__PURE__ */ jsxs(Group, {
+				gap: "xs",
+				justify: "center",
+				wrap: "nowrap",
+				children: [/* @__PURE__ */ jsx(AppTooltip, {
+					label: t("actions.edit"),
+					children: /* @__PURE__ */ jsx(AppActionIcon, {
+						variant: "light",
+						color: "blue",
+						"aria-label": t("actions.edit"),
+						onClick: () => router.visit(record.urls.show),
+						children: /* @__PURE__ */ jsx(Icon, {
+							name: "eye",
+							size: 16
+						})
+					})
+				}), /* @__PURE__ */ jsx(AppTooltip, {
+					label: t("actions.delete"),
+					children: /* @__PURE__ */ jsx(AppActionIcon, {
+						variant: "subtle",
+						color: "red",
+						"aria-label": t("actions.delete"),
+						onClick: () => router.visit(record.urls.deleteConfirmation),
+						children: /* @__PURE__ */ jsx(Icon, {
+							name: "trash",
+							size: 16
+						})
+					})
+				})]
+			})
 		}
 	];
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-role-users-columns-v1",
+		storeColumnsKey: "admin-role-users-columns-v2",
 		records: roleUsers.data,
 		columns,
 		idAccessor: "id",
@@ -183,4 +214,4 @@ function RoleUserTable({ roleUsers, filters, locale, search, fetching, hasActive
 }
 export { RoleUserTable as default };
 
-//# sourceMappingURL=RoleUserTable-BkQ73TZG.js.map
+//# sourceMappingURL=RoleUserTable-_wzsi_fn.js.map

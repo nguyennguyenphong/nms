@@ -41,4 +41,5 @@ return [
     'monastic' => require __DIR__.'/pages/monastic.php',
     'templeAbbot' => require __DIR__.'/pages/templeAbbot.php',
     'user' => require __DIR__.'/pages/user.php',
+    'role' => require __DIR__.'/pages/role.php',
 ];
