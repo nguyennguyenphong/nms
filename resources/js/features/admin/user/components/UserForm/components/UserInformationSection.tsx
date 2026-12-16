@@ -110,6 +110,7 @@ export default function UserInformationSection({
                 <Grid.Col span={{ base: 12, md: 6 }}>
                     <PasswordField
                         required={!isUpdate}
+                        disabled={isUpdate}
                         label={t('user.password')}
                         placeholder={
                             isUpdate

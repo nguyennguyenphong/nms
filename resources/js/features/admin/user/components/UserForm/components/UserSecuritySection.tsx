@@ -115,6 +115,15 @@ export default function UserSecuritySection({
                             placeholder={t('user.lockedUntilPlaceholder')}
                             value={value.locked_until || null}
                             error={errors.locked_until}
+                            dateTimePickerProps={{
+                                minDate: (() => {
+                                    const tomorrow = new Date();
+                                    tomorrow.setHours(0, 0, 0, 0);
+                                    tomorrow.setDate(tomorrow.getDate() + 1);
+
+                                    return tomorrow;
+                                })(),
+                            }}
                             clearable
                             onChange={(nextValue) =>
                                 onChange(

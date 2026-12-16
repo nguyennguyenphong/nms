@@ -9,7 +9,7 @@ return [
     'phonePlaceholder' => '请输入10位数字手机号码',
     'password' => '密码',
     'passwordPlaceholder' => '请输入至少6位字符的密码',
-    'passwordUpdatePlaceholder' => '留空则保持原密码不变',
+    'passwordUpdatePlaceholder' => '请通过“重置密码”按钮修改',
     'isActive' => '账号启用状态',
     'twoFactorEnabled' => '双因素认证 (2FA)',
     'lockedUntil' => '锁定截止时间',
@@ -22,9 +22,18 @@ return [
     'lastLoginIp' => '最近登录 IP',
     'loginAttempts' => '登录失败次数',
     'resetPassword' => '重置密码',
-    'resetPasswordTitle' => '确认重置密码',
-    'resetPasswordConfirm' => '系统将为账号“:name”生成随机新密码并发送至邮箱“:email”，同时使现有会话失效。',
+    'resetPasswordTitle' => '重置账号密码',
+    'resetPasswordConfirm' => '为账号“:name”设置新密码并直接发送至邮箱“:email”，同时使现有会话失效。',
     'resetPasswordConfirmButton' => '重置并发送邮件',
+    'resetPasswordNewPassword' => '新密码',
+    'resetPasswordNewPasswordPlaceholder' => '输入新密码或随机生成（8-20个字符）',
+    'resetPasswordGeneratorTitle' => '随机密码生成器',
+    'resetPasswordLength' => '长度：:length 个字符',
+    'resetPasswordIncludeLetters' => '字母 (A-Z, a-z)',
+    'resetPasswordIncludeNumbers' => '数字 (0-9)',
+    'resetPasswordIncludeSymbols' => '特殊字符 (!@#$...)',
+    'resetPasswordGenerate' => '随机生成',
+    'resetPasswordHint' => '密码长度必须为8到20个字符，且至少包含1个字母和1个数字。',
     'unlockNow' => '立即解锁账号',
     'accountLockedAlert' => '该账号当前已锁定至 :time。',
     'twoFactorTitle' => '双因素认证 (2FA)',
@@ -50,6 +59,8 @@ return [
 
     'validation' => [
         'phoneRegex' => '联系电话必须为10位数字。',
+        'lockedUntilAfterToday' => '账号锁定截止时间必须晚于今天。',
+        'resetPasswordFormat' => '密码必须为8到20个字符，并包含至少1个字母和1个数字。',
     ],
 
     'messages' => [

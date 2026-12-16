@@ -22,7 +22,6 @@ class UpdateUserUseCase extends BaseUseCase
     public function execute(int $id, array $data): UpdateResult
     {
         $existing = $this->service->findById($id);
-        $hasNewPassword = array_key_exists('password', $data) && ! empty($data['password']);
 
         $userAvatar = $existing->getUserAvatar();
         if (! empty($data['remove_user_avatar'])) {
@@ -62,7 +61,7 @@ class UpdateUserUseCase extends BaseUseCase
             id: $existing->getId(),
             username: array_key_exists('username', $data) ? ($data['username'] !== null ? trim((string) $data['username']) : null) : $existing->getUsername(),
             email: array_key_exists('email', $data) ? ($data['email'] !== null ? mb_strtolower(trim((string) $data['email'])) : null) : $existing->getEmail(),
-            password: $hasNewPassword ? (string) $data['password'] : $existing->getPassword(),
+            password: $existing->getPassword(),
             phone: array_key_exists('phone', $data) ? ($data['phone'] !== null ? trim((string) $data['phone']) : null) : $existing->getPhone(),
             isActive: array_key_exists('is_active', $data) ? ($data['is_active'] !== null ? (bool) $data['is_active'] : null) : $existing->getUserStatus(),
             userAvatar: $userAvatar,

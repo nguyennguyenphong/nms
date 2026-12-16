@@ -32,7 +32,7 @@ export function serializeUserFormData(
         remove_image_qr: data.remove_image_qr ? 1 : 0,
     };
 
-    if (data.password && data.password.trim() !== '') {
+    if (!isUpdate && data.password && data.password.trim() !== '') {
         payload.password = data.password;
     }
 

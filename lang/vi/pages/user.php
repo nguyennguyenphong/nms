@@ -9,7 +9,7 @@ return [
     'phonePlaceholder' => 'Nhập số điện thoại gồm 10 chữ số',
     'password' => 'Mật khẩu',
     'passwordPlaceholder' => 'Nhập mật khẩu tối thiểu 6 ký tự',
-    'passwordUpdatePlaceholder' => 'Để trống nếu không muốn thay đổi mật khẩu',
+    'passwordUpdatePlaceholder' => 'Chỉ thay đổi qua nút Đặt lại mật khẩu',
     'isActive' => 'Trạng thái hoạt động',
     'twoFactorEnabled' => 'Xác thực hai bước (2FA)',
     'lockedUntil' => 'Khóa tài khoản đến',
@@ -22,9 +22,18 @@ return [
     'lastLoginIp' => 'IP đăng nhập gần nhất',
     'loginAttempts' => 'Số lần đăng nhập sai',
     'resetPassword' => 'Đặt lại mật khẩu',
-    'resetPasswordTitle' => 'Xác nhận đặt lại mật khẩu',
-    'resetPasswordConfirm' => 'Hệ thống sẽ tạo ngẫu nhiên mật khẩu mới cho tài khoản ":name" và gửi trực tiếp đến email ":email". Tài khoản sẽ bị đăng xuất khỏi các phiên hiện tại.',
+    'resetPasswordTitle' => 'Đặt lại mật khẩu tài khoản',
+    'resetPasswordConfirm' => 'Thiết lập mật khẩu mới cho tài khoản ":name" và gửi trực tiếp đến email ":email". Tài khoản sẽ bị đăng xuất khỏi các phiên hiện tại.',
     'resetPasswordConfirmButton' => 'Đặt lại & Gửi email',
+    'resetPasswordNewPassword' => 'Mật khẩu mới',
+    'resetPasswordNewPasswordPlaceholder' => 'Nhập mật khẩu mới hoặc tạo ngẫu nhiên (8-20 ký tự)',
+    'resetPasswordGeneratorTitle' => 'Tùy chọn tạo mật khẩu ngẫu nhiên',
+    'resetPasswordLength' => 'Độ dài: :length ký tự',
+    'resetPasswordIncludeLetters' => 'Chữ cái (A-Z, a-z)',
+    'resetPasswordIncludeNumbers' => 'Chữ số (0-9)',
+    'resetPasswordIncludeSymbols' => 'Ký tự đặc biệt (!@#$...)',
+    'resetPasswordGenerate' => 'Tạo ngẫu nhiên',
+    'resetPasswordHint' => 'Mật khẩu phải dài từ 8 đến 20 ký tự, bao gồm ít nhất 1 chữ cái và 1 chữ số.',
     'unlockNow' => 'Mở khóa tài khoản ngay',
     'accountLockedAlert' => 'Tài khoản này hiện đang bị khóa đến :time.',
     'twoFactorTitle' => 'Xác thực hai bước (2FA)',
@@ -50,6 +59,8 @@ return [
 
     'validation' => [
         'phoneRegex' => 'Số điện thoại phải gồm đúng 10 chữ số.',
+        'lockedUntilAfterToday' => 'Thời gian khóa tài khoản đến phải lớn hơn ngày hôm nay.',
+        'resetPasswordFormat' => 'Mật khẩu phải từ 8 đến 20 ký tự, có ít nhất 1 chữ cái và 1 chữ số.',
     ],
 
     'messages' => [

@@ -299,6 +299,12 @@ function UserSecuritySection({ item, value, errors, lockUrl, onChange }) {
 								placeholder: t("user.lockedUntilPlaceholder"),
 								value: value.locked_until || null,
 								error: errors.locked_until,
+								dateTimePickerProps: { minDate: (() => {
+									const tomorrow = /* @__PURE__ */ new Date();
+									tomorrow.setHours(0, 0, 0, 0);
+									tomorrow.setDate(tomorrow.getDate() + 1);
+									return tomorrow;
+								})() },
 								clearable: true,
 								onChange: (nextValue) => onChange("locked_until", typeof nextValue === "string" ? nextValue : "")
 							})
@@ -558,4 +564,4 @@ function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, delet
 }
 export { UserForm as t };
 
-//# sourceMappingURL=UserForm-BWRtloQV.js.map
+//# sourceMappingURL=UserForm-ZwzYwwaI.js.map

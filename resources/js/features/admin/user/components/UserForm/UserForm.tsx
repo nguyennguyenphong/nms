@@ -1,11 +1,12 @@
 import { router } from '@inertiajs/react';
-import { Group, Modal, Stack, Text } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { useState } from 'react';
 
 import {
     UserInformationSection,
     UserSecuritySection,
 } from '@/features/admin/user/components/UserForm/components';
+import ResetPasswordModal from '@/features/admin/user/components/UserForm/components/ResetPasswordModal';
 import { useUserForm } from '@/features/admin/user/components/UserForm/hooks';
 import type { UserFormProps } from '@/features/admin/user/components/UserForm/types';
 import { useTranslation } from '@/shared/i18n';
@@ -26,19 +27,19 @@ export default function UserForm({
     const [resetModalOpen, setResetModalOpen] = useState(false);
     const [resettingPassword, setResettingPassword] = useState(false);
 
-    const handleConfirmResetPassword = () => {
+    const handleConfirmResetPassword = (password: string) => {
         if (!resetPasswordUrl || resettingPassword) {
             return;
         }
         router.post(
             resetPasswordUrl,
-            {},
+            { password },
             {
                 preserveScroll: true,
                 onStart: () => setResettingPassword(true),
+                onSuccess: () => setResetModalOpen(false),
                 onFinish: () => {
                     setResettingPassword(false);
-                    setResetModalOpen(false);
                 },
             },
         );
@@ -98,39 +99,15 @@ export default function UserForm({
             </Stack>
 
             {item && resetPasswordUrl && (
-                <Modal
+                <ResetPasswordModal
+                    key={resetModalOpen ? 'open' : 'closed'}
                     opened={resetModalOpen}
-                    onClose={resettingPassword ? () => {} : () => setResetModalOpen(false)}
-                    title={t('user.resetPasswordTitle')}
-                    centered
-                >
-                    <Stack gap="md">
-                        <Text size="sm">
-                            {t('user.resetPasswordConfirm', {
-                                name: item.username,
-                                email: item.email,
-                            })}
-                        </Text>
-
-                        <Group justify="flex-end">
-                            <AppButton
-                                variant="default"
-                                disabled={resettingPassword}
-                                onClick={() => setResetModalOpen(false)}
-                            >
-                                {t('actions.cancel')}
-                            </AppButton>
-                            <AppButton
-                                color="orange"
-                                leftSection={<Icon name="mail" size={16} />}
-                                loading={resettingPassword}
-                                onClick={handleConfirmResetPassword}
-                            >
-                                {t('user.resetPasswordConfirmButton')}
-                            </AppButton>
-                        </Group>
-                    </Stack>
-                </Modal>
+                    loading={resettingPassword}
+                    username={item.username}
+                    email={item.email}
+                    onClose={() => setResetModalOpen(false)}
+                    onConfirm={handleConfirmResetPassword}
+                />
             )}
         </form>
     );

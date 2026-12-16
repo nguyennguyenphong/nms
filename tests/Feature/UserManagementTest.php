@@ -144,7 +144,7 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
     $target->refresh();
     expect($target->password)->toBe($originalPasswordHash);
 
-    // Update password and 2FA
+    // Regular update ignores password changes and updates 2FA
     $this->put(route('admin.user.update', ['id' => $target->id]), ($this->validPayload)([
         'password' => 'newpass123',
         'two_factor_enabled' => true,
@@ -154,7 +154,7 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
 
     $target->refresh();
     expect($target->two_factor_enabled)->toBeTrue()
-        ->and(Hash::check('newpass123', $target->password))->toBeTrue();
+        ->and($target->password)->toBe($originalPasswordHash);
 
     // Prevent locking or deleting self
     $this->post(route('admin.user.lock', ['id' => $this->admin->id]), ['is_active' => false])
@@ -193,25 +193,41 @@ test('admin can reset another user password and email it, but cannot reset own p
     ]);
 
     // Cannot reset own password
-    $this->post(route('admin.user.resetPassword', ['id' => $this->admin->id]))
-        ->assertSessionHas('type', 'error');
+    $this->post(route('admin.user.resetPassword', ['id' => $this->admin->id]), [
+        'password' => 'ResetPass123!',
+    ])->assertSessionHas('type', 'error');
 
     Mail::assertNothingSent();
 
-    // Reset target user's password
-    $this->post(route('admin.user.resetPassword', ['id' => $target->id]))
-        ->assertSessionHas('type', 'success');
+    // Reject invalid password formats (too short, missing digit, missing letter, > 20 chars)
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]), [
+        'password' => 'Ab1!',
+    ])->assertSessionHasErrors('password');
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]), [
+        'password' => 'OnlyLettersPass',
+    ])->assertSessionHasErrors('password');
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]), [
+        'password' => '1234567890',
+    ])->assertSessionHasErrors('password');
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]), [
+        'password' => 'Abcdefgh1234567890123',
+    ])->assertSessionHasErrors('password');
+
+    // Reset target user's password with valid 8-20 char password (letters + digits + symbols)
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]), [
+        'password' => 'Nms@2026Pass!',
+    ])->assertSessionHas('type', 'success');
 
     $target->refresh();
     expect(Hash::check('OldPassword123!', $target->password))->toBeFalse()
+        ->and(Hash::check('Nms@2026Pass!', $target->password))->toBeTrue()
         ->and($target->remember_token)->toBeNull()
         ->and($target->locked_until)->toBeNull()
         ->and($target->login_attempts)->toBe(0);
 
     Mail::assertSent(UserPasswordResetByAdminMail::class, function (UserPasswordResetByAdminMail $mail) use ($target) {
         return $mail->hasTo($target->email)
-            && strlen($mail->plainPassword) === 12
-            && Hash::check($mail->plainPassword, $target->password);
+            && $mail->plainPassword === 'Nms@2026Pass!';
     });
 });
 
@@ -305,4 +321,32 @@ test('locked account blocks login until unlocked via admin lock endpoint', funct
 
     expect(auth('admin')->check())->toBeTrue()
         ->and(auth('admin')->id())->toBe($target->id);
+});
+
+test('locked_until rejects past dates and today on user form and lock endpoint', function () {
+    $target = User::factory()->create([
+        'username' => 'date_guard_user',
+        'email' => 'date.guard@example.test',
+    ]);
+
+    // Store with yesterday's date fails
+    $this->post(route('admin.user.store'), ($this->validPayload)([
+        'username' => 'past_lock_user',
+        'email' => 'past.lock@example.test',
+        'locked_until' => now()->subDay()->toDateTimeString(),
+    ]))->assertSessionHasErrors('locked_until');
+
+    // Update with today's date fails
+    $this->put(route('admin.user.update', ['id' => $target->id]), ($this->validPayload)([
+        'username' => $target->username,
+        'email' => $target->email,
+        'password' => '',
+        'locked_until' => now()->toDateTimeString(),
+    ]))->assertSessionHasErrors('locked_until');
+
+    // Lock endpoint with today's date fails
+    $this->post(route('admin.user.lock', ['id' => $target->id]), [
+        'is_active' => false,
+        'locked_until' => now()->endOfDay()->toDateTimeString(),
+    ])->assertSessionHasErrors('locked_until');
 });

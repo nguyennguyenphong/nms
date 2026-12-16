@@ -285,19 +285,20 @@ class UserController extends Controller
 
     public function lockUser(Request $request, int $id): RedirectResponse
     {
+        if ((int) Auth::guard('admin')->id() === $id) {
+            return $this->redirectBackWithError(trans('admin.user.messages.cannotLockSelf'));
+        }
+
+        $request->validate([
+            'is_active' => ['required', 'boolean'],
+            'locked_until' => ['nullable', 'date', 'after:'.now()->endOfDay()->toDateTimeString()],
+        ], [
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'locked_until.date' => trans('admin.validation.date'),
+            'locked_until.after' => trans('admin.user.validation.lockedUntilAfterToday'),
+        ]);
+
         try {
-            if ((int) Auth::guard('admin')->id() === $id) {
-                return $this->redirectBackWithError(trans('admin.user.messages.cannotLockSelf'));
-            }
-
-            $request->validate([
-                'is_active' => ['required', 'boolean'],
-                'locked_until' => ['nullable', 'date'],
-            ], [
-                'is_active.boolean' => trans('admin.validation.boolean'),
-                'locked_until.date' => trans('admin.validation.date'),
-            ]);
-
             $user = User::query()->whereKey($id)->first();
             if ($user === null) {
                 return $this->redirectIndexWithError(trans('admin.messages.notFound'));
@@ -336,19 +337,29 @@ class UserController extends Controller
         }
     }
 
-    public function resetPassword(int $id, EmailDigestService $digestService): RedirectResponse
+    public function resetPassword(Request $request, int $id, EmailDigestService $digestService): RedirectResponse
     {
-        try {
-            if ((int) Auth::guard('admin')->id() === $id) {
-                return $this->redirectBackWithError(trans('admin.user.messages.cannotResetOwnPassword'));
-            }
+        if ((int) Auth::guard('admin')->id() === $id) {
+            return $this->redirectBackWithError(trans('admin.user.messages.cannotResetOwnPassword'));
+        }
 
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'max:20', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+        ], [
+            'password.required' => trans('admin.validation.required'),
+            'password.string' => trans('admin.validation.string'),
+            'password.min' => trans('admin.user.validation.resetPasswordFormat'),
+            'password.max' => trans('admin.user.validation.resetPasswordFormat'),
+            'password.regex' => trans('admin.user.validation.resetPasswordFormat'),
+        ]);
+
+        try {
             $user = User::query()->whereKey($id)->first();
             if ($user === null) {
                 return $this->redirectIndexWithError(trans('admin.messages.notFound'));
             }
 
-            $plainPassword = Str::password(12, symbols: false);
+            $plainPassword = (string) $validated['password'];
             $templeInfo = $digestService->resolveTempleInfo();
 
             $user->forceFill([

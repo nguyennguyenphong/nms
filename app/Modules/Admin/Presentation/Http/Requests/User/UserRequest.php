@@ -70,7 +70,7 @@ class UserRequest extends BaseFormRequest
             'phone' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'is_active' => ['required', 'boolean'],
             'two_factor_enabled' => ['nullable', 'boolean'],
-            'locked_until' => ['nullable', 'date'],
+            'locked_until' => ['nullable', 'date', 'after:'.now()->endOfDay()->toDateTimeString()],
             'user_avatar' => $this->hasFile('user_avatar')
                 ? ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
                 : ['nullable', 'string'],
@@ -108,6 +108,7 @@ class UserRequest extends BaseFormRequest
             'is_active.boolean' => trans('admin.validation.boolean'),
             'two_factor_enabled.boolean' => trans('admin.validation.boolean'),
             'locked_until.date' => trans('admin.validation.date'),
+            'locked_until.after' => trans('admin.user.validation.lockedUntilAfterToday'),
             'user_avatar.image' => trans('admin.validation.image'),
             'user_avatar.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
             'user_avatar.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),

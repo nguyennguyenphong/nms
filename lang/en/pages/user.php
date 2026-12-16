@@ -9,7 +9,7 @@ return [
     'phonePlaceholder' => 'Enter 10-digit phone number',
     'password' => 'Password',
     'passwordPlaceholder' => 'Enter password (minimum 6 characters)',
-    'passwordUpdatePlaceholder' => 'Leave blank to keep the current password',
+    'passwordUpdatePlaceholder' => 'Use the Reset Password button to change',
     'isActive' => 'Account Active Status',
     'twoFactorEnabled' => 'Two-Factor Authentication (2FA)',
     'lockedUntil' => 'Locked Until',
@@ -22,9 +22,18 @@ return [
     'lastLoginIp' => 'Last Login IP',
     'loginAttempts' => 'Failed Login Attempts',
     'resetPassword' => 'Reset Password',
-    'resetPasswordTitle' => 'Confirm Password Reset',
-    'resetPasswordConfirm' => 'The system will generate a random new password for ":name" and send it directly to ":email". Existing sessions will be invalidated.',
+    'resetPasswordTitle' => 'Reset Account Password',
+    'resetPasswordConfirm' => 'Set a new password for ":name" and send it directly to ":email". Existing sessions will be invalidated.',
     'resetPasswordConfirmButton' => 'Reset & Send Email',
+    'resetPasswordNewPassword' => 'New Password',
+    'resetPasswordNewPasswordPlaceholder' => 'Enter new password or generate randomly (8-20 chars)',
+    'resetPasswordGeneratorTitle' => 'Random Password Generator',
+    'resetPasswordLength' => 'Length: :length characters',
+    'resetPasswordIncludeLetters' => 'Letters (A-Z, a-z)',
+    'resetPasswordIncludeNumbers' => 'Numbers (0-9)',
+    'resetPasswordIncludeSymbols' => 'Special characters (!@#$...)',
+    'resetPasswordGenerate' => 'Generate',
+    'resetPasswordHint' => 'Password must be 8 to 20 characters and include at least 1 letter and 1 number.',
     'unlockNow' => 'Unlock Account Now',
     'accountLockedAlert' => 'This account is currently locked until :time.',
     'twoFactorTitle' => 'Two-Factor Authentication (2FA)',
@@ -50,6 +59,8 @@ return [
 
     'validation' => [
         'phoneRegex' => 'Phone number must be exactly 10 digits.',
+        'lockedUntilAfterToday' => 'Account lock until date must be greater than today.',
+        'resetPasswordFormat' => 'Password must be 8 to 20 characters with at least 1 letter and 1 number.',
     ],
 
     'messages' => [

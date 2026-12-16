@@ -2423,6 +2423,15 @@ export interface AdminTranslations {
         resetPasswordTitle: string;
         resetPasswordConfirm: string;
         resetPasswordConfirmButton: string;
+        resetPasswordNewPassword: string;
+        resetPasswordNewPasswordPlaceholder: string;
+        resetPasswordGeneratorTitle: string;
+        resetPasswordLength: string;
+        resetPasswordIncludeLetters: string;
+        resetPasswordIncludeNumbers: string;
+        resetPasswordIncludeSymbols: string;
+        resetPasswordGenerate: string;
+        resetPasswordHint: string;
         unlockNow: string;
         accountLockedAlert: string;
         twoFactorTitle: string;
@@ -2445,6 +2454,8 @@ export interface AdminTranslations {
         };
         validation: {
             phoneRegex: string;
+            lockedUntilAfterToday: string;
+            resetPasswordFormat: string;
         };
         messages: {
             cannotDeleteSelf: string;
