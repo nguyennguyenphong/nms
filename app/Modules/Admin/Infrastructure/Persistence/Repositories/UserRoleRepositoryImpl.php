@@ -14,32 +14,39 @@ class UserRoleRepositoryImpl extends BaseRepository implements UserRoleRepositor
     public function getCurrentRole(int $userId): ?RoleEntity
     {
         return Role::query()
-            ->join('role_users', 'roles.id', '=', 'role_users.role_id')
-            ->where('role_users.user_id', $userId)
-            ->whereNull('role_users.revoked_at')
-            ->select('roles.*')
+            ->join('role_user', 'role.id', '=', 'role_user.role_id')
+            ->where('role_user.user_id', $userId)
+            ->where('role_user.is_active', true)
+            ->whereNull('role_user.revoked_at')
+            ->whereNull('role_user.deleted_at')
+            ->select('role.*')
             ->first();
     }
 
     public function assign(int $userId, int $roleId, int $adminId): void
     {
         DB::transaction(function () use ($userId, $roleId, $adminId) {
-
-            // 1. Revoke old roles
-            DB::table('role_users')
+            DB::table('role_user')
                 ->where('user_id', $userId)
                 ->whereNull('revoked_at')
+                ->whereNull('deleted_at')
                 ->update([
+                    'is_active' => false,
                     'revoked_at' => now(),
                     'revoked_by' => $adminId,
+                    'updated_at' => now(),
                 ]);
 
-            // 2. Assign new role
-            DB::table('role_users')->insert([
+            DB::table('role_user')->insert([
                 'user_id' => $userId,
                 'role_id' => $roleId,
+                'is_active' => true,
                 'assigned_at' => now(),
                 'assigned_by' => $adminId,
+                'created_by' => $actorId = $adminId,
+                'updated_by' => $actorId,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
         });
     }

@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
 use App\Modules\Admin\Infrastructure\Mail\AdminTwoFactorOtpMail;
-use App\Modules\User\Domain\ValueObjects\OtpCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -201,11 +200,11 @@ class AdminAuthService extends BaseService
             return;
         }
 
-        $otp = OtpCode::generate();
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expiresAt = now()->addMinutes(5);
 
         Cache::put($this->passwordResetOtpCacheKey($email), [
-            'otp_hash' => OtpCode::hash($otp),
+            'otp_hash' => Hash::make($otp),
             'expires_at' => $expiresAt->timestamp,
             'attempts' => 0,
         ], $expiresAt);
@@ -245,7 +244,7 @@ class AdminAuthService extends BaseService
             ]);
         }
 
-        if (! OtpCode::verify($otp, $data['otp_hash'])) {
+        if (! Hash::check($otp, $data['otp_hash'])) {
             $data['attempts']++;
             Cache::put($cacheKey, $data, now()->addMinutes(5));
             throw ValidationException::withMessages([

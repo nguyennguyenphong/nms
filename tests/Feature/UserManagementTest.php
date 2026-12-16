@@ -139,9 +139,12 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
     $target = User::query()->where('username', 'phattu_user')->firstOrFail();
     $originalPasswordHash = $target->password;
 
-    // Personal QR PNG is automatically generated on create when not uploaded
-    expect($target->image_qr)->toEndWith('.png');
-    Storage::disk('public')->assertExists($target->image_qr);
+    // Personal QR PNG is automatically generated on create using dated MediaStorage path and contains username
+    $originalQrPath = $target->image_qr;
+    expect($originalQrPath)->toStartWith(now()->format('Y/m/d').'/')
+        ->and($originalQrPath)->toEndWith('.png')
+        ->and($target->qrCodePayload())->toContain('username='.urlencode($target->username));
+    Storage::disk('public')->assertExists($originalQrPath);
 
     // Unchanged payload (without password) -> info flash
     $this->put(route('admin.user.update', ['id' => $target->id]), ($this->validPayload)([
@@ -153,9 +156,10 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
     $target->refresh();
     expect($target->password)->toBe($originalPasswordHash);
 
-    // Regular update ignores password changes and updates 2FA
+    // Changing username regenerates QR code with updated username payload and cleans up old QR
     $this->put(route('admin.user.update', ['id' => $target->id]), ($this->validPayload)([
-        'password' => 'newpass123',
+        'username' => 'phattu_renamed',
+        'password' => '',
         'two_factor_enabled' => true,
     ]))
         ->assertRedirect(route('admin.user.show', ['id' => $target->id]))
@@ -163,7 +167,12 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
 
     $target->refresh();
     expect($target->two_factor_enabled)->toBeTrue()
-        ->and($target->password)->toBe($originalPasswordHash);
+        ->and($target->password)->toBe($originalPasswordHash)
+        ->and($target->image_qr)->not->toBe($originalQrPath)
+        ->and($target->image_qr)->toStartWith(now()->format('Y/m/d').'/')
+        ->and($target->qrCodePayload())->toContain('username=phattu_renamed');
+    Storage::disk('public')->assertMissing($originalQrPath);
+    Storage::disk('public')->assertExists($target->image_qr);
 
     // Prevent locking or deleting self
     $this->post(route('admin.user.lock', ['id' => $this->admin->id]), ['is_active' => false])

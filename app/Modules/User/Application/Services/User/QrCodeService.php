@@ -2,6 +2,7 @@
 
 namespace App\Modules\User\Application\Services\User;
 
+use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use App\Modules\User\Domain\Contracts\QrCodeable;
 use App\Modules\User\Domain\ValueObjects\QrCodeOptions;
 use BaconQrCode\Common\ErrorCorrectionLevel;
@@ -10,7 +11,7 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
-use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class QrCodeService
 {
@@ -20,44 +21,28 @@ class QrCodeService
             format: 'png',
         )
     ): string {
-        $identifier = $entity->qrCodeIdentifier();
-
         $directory = trim($entity->qrCodeBasePath(), '/');
 
-        $fileName = sprintf(
-            '%s%s.%s',
-            $options->prefix,
-            $identifier,
-            $options->format
-        );
-
-        $path = "{$directory}/{$fileName}";
-
-        Storage::disk('public')->makeDirectory($directory);
-        $fullPath = Storage::disk('public')->path($path);
-
         if ($options->format === 'png' && extension_loaded('gd')) {
-            $this->writePngQrCode(
+            $pngContents = $this->renderPngBytes(
                 payload: $entity->qrCodePayload(),
-                destinationPath: $fullPath,
                 size: $options->size,
                 margin: $options->margin,
             );
 
-            return $path;
+            return MediaStorage::put($pngContents, $directory, 'png');
         }
 
         $renderer = new ImageRenderer(
             new RendererStyle($options->size, $options->margin),
             new SvgImageBackEnd
         );
-        $svg = (new Writer($renderer))->writeString($entity->qrCodePayload());
-        file_put_contents($fullPath, $svg);
+        $svgContents = (new Writer($renderer))->writeString($entity->qrCodePayload());
 
-        return $path;
+        return MediaStorage::put($svgContents, $directory, 'svg');
     }
 
-    private function writePngQrCode(string $payload, string $destinationPath, int $size, int $margin): void
+    private function renderPngBytes(string $payload, int $size, int $margin): string
     {
         $qrCode = Encoder::encode($payload, ErrorCorrectionLevel::M());
         $matrix = $qrCode->getMatrix();
@@ -69,7 +54,7 @@ class QrCodeService
 
         $image = imagecreatetruecolor($imageSize, $imageSize);
         if ($image === false) {
-            throw new \RuntimeException('Failed to allocate GD image for QR code.');
+            throw new RuntimeException('Failed to allocate GD image for QR code.');
         }
 
         $white = imagecolorallocate($image, 255, 255, 255);
@@ -87,7 +72,15 @@ class QrCodeService
             }
         }
 
-        imagepng($image, $destinationPath);
+        ob_start();
+        imagepng($image);
+        $contents = ob_get_clean();
         imagedestroy($image);
+
+        if (! is_string($contents) || $contents === '') {
+            throw new RuntimeException('Failed to encode QR PNG image.');
+        }
+
+        return $contents;
     }
 }

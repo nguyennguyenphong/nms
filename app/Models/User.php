@@ -261,15 +261,20 @@ class User extends Authenticatable implements QrCodeable
 
     /**
      * QR code payload
-     * (URL main route)
+     * (URL main route containing username)
      */
     public function qrCodePayload(): string
     {
+        $query = http_build_query([
+            'uid' => $this->id,
+            'username' => $this->username,
+        ]);
+
         if (Route::has('account.index')) {
-            return route('account.index').'?uid='.$this->id;
+            return route('account.index').'?'.$query;
         }
 
-        return url('/users/'.$this->id);
+        return url('/users/'.$this->id).'?'.$query;
     }
 
     /**
@@ -277,7 +282,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function qrCodeBasePath(): string
     {
-        return 'uploads/users/qrs';
+        return '';
     }
 
     protected static function boot(): void

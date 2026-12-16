@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
 use App\Models\User;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
+use App\Modules\Admin\Application\Services\User\AdminUserQrCodeService;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\User\CreateUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\DeleteUserUseCase;
@@ -20,8 +21,6 @@ use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
-use App\Modules\User\Application\Services\User\QrCodeService;
-use App\Modules\User\Domain\ValueObjects\QrCodeOptions;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,7 +59,7 @@ class UserController extends Controller
         protected readonly UpdateUserUseCase $updateUseCase,
         protected readonly DeleteUserUseCase $deleteUseCase,
         protected readonly UserService $userService,
-        protected readonly QrCodeService $qrCodeService,
+        protected readonly AdminUserQrCodeService $qrCodeService,
     ) {}
 
     public function index(Request $request): Response
@@ -132,10 +131,10 @@ class UserController extends Controller
             $data = $request->validated();
 
             if ($request->hasFile('user_avatar')) {
-                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
+                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
             }
             if ($request->hasFile('image_qr')) {
-                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
+                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), '');
             }
 
             $created = $this->createUseCase->execute($data);
@@ -143,10 +142,7 @@ class UserController extends Controller
             if (empty($created->getImageQr())) {
                 $userModel = User::query()->whereKey($created->getId())->first();
                 if ($userModel !== null) {
-                    $qrPath = $this->qrCodeService->generate(
-                        $userModel,
-                        new QrCodeOptions(size: 320, margin: 2, format: 'png'),
-                    );
+                    $qrPath = $this->qrCodeService->generateForUser($userModel);
                     $userModel->forceFill(['image_qr' => $qrPath])->save();
                 }
             }
@@ -204,16 +200,31 @@ class UserController extends Controller
     public function update(UserRequest $request, int $id): RedirectResponse
     {
         try {
+            $existingUser = User::query()->whereKey($id)->first();
             $data = $request->validated();
 
             if ($request->hasFile('user_avatar')) {
-                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
+                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
             }
             if ($request->hasFile('image_qr')) {
-                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
+                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), '');
             }
 
             $result = $this->updateUseCase->execute($id, $data);
+            $dirty = $result->isDirty;
+
+            $usernameChanged = $existingUser !== null && $existingUser->username !== $data['username'];
+            if ($usernameChanged && ! $request->hasFile('image_qr') && ! $request->boolean('remove_image_qr')) {
+                $updatedUser = User::query()->whereKey($id)->first();
+                if ($updatedUser !== null) {
+                    if (! empty($updatedUser->image_qr)) {
+                        MediaStorage::deletePublicUrl($updatedUser->image_qr);
+                    }
+                    $newQrPath = $this->qrCodeService->generateForUser($updatedUser);
+                    $updatedUser->forceFill(['image_qr' => $newQrPath])->save();
+                    $dirty = true;
+                }
+            }
 
             if ((int) Auth::guard('admin')->id() === $id) {
                 $currentUser = User::query()->whereKey($id)->first();
@@ -241,8 +252,8 @@ class UserController extends Controller
             return redirect()
                 ->route('admin.user.show', ['id' => $id])
                 ->with([
-                    'type' => $result->isDirty ? 'success' : 'info',
-                    'message' => $result->isDirty
+                    'type' => $dirty ? 'success' : 'info',
+                    'message' => $dirty
                         ? trans('admin.messages.updated')
                         : trans('admin.messages.noChanges'),
                 ]);
