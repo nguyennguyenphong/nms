@@ -129,7 +129,6 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                             <AppActionIcon
                                 variant="light"
                                 color="blue"
-                                size="sm"
                                 aria-label={t('actions.edit')}
                                 onClick={() => router.visit(row.detail_url)}
                             >
@@ -140,7 +139,6 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                             <AppActionIcon
                                 variant="subtle"
                                 color="red"
-                                size="sm"
                                 aria-label={t('actions.delete')}
                                 onClick={() => router.visit(row.delete_confirmation_url)}
                             >

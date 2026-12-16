@@ -16,10 +16,24 @@ return [
     'lockedUntilPlaceholder' => '选择解锁时间（不锁定请留空）',
     'userAvatar' => '头像图片',
     'imageQr' => '个人二维码图片',
+    'imageQrAutoHint' => '如留空，系统将在保存后自动生成个人 PNG 二维码图片。',
     'roles' => '角色',
     'lastLoginAt' => '最近登录时间',
     'lastLoginIp' => '最近登录 IP',
     'loginAttempts' => '登录失败次数',
+    'resetPassword' => '重置密码',
+    'resetPasswordTitle' => '确认重置密码',
+    'resetPasswordConfirm' => '系统将为账号“:name”生成随机新密码并发送至邮箱“:email”，同时使现有会话失效。',
+    'resetPasswordConfirmButton' => '重置并发送邮件',
+    'unlockNow' => '立即解锁账号',
+    'accountLockedAlert' => '该账号当前已锁定至 :time。',
+    'twoFactorTitle' => '双因素认证 (2FA)',
+    'twoFactorDescription' => '请输入发送至 :email 的 6 位验证码以完成登录。',
+    'twoFactorOtpLabel' => '验证码',
+    'twoFactorOtpPlaceholder' => '请输入 6 位验证码',
+    'twoFactorVerify' => '验证并登录',
+    'twoFactorResend' => '重新发送验证码',
+    'twoFactorBackToLogin' => '返回登录',
 
     'statuses' => [
         'active' => '启用中',
@@ -41,7 +55,10 @@ return [
     'messages' => [
         'cannotDeleteSelf' => '无法删除当前登录的账号。',
         'cannotLockSelf' => '无法锁定或停用当前登录的账号。',
+        'cannotResetOwnPassword' => '无法在此处重置当前登录账号的密码。',
         'lockUpdated' => '账号锁定状态更新成功。',
+        'passwordResetSent' => '已生成新密码并发送至邮箱 :email。',
+        'passwordResetFailed' => '密码已重置，但邮件发送失败，请检查邮件配置。',
     ],
 
     'table' => [

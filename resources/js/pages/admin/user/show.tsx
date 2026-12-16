@@ -34,6 +34,8 @@ export default function UserShow({ item, urls }: UserShowProps) {
                     item={item}
                     actionUrl={urls.update}
                     cancelUrl={urls.index}
+                    lockUrl={urls.lock}
+                    resetPasswordUrl={urls.resetPassword}
                     deleteConfirmationUrl={urls.deleteConfirmation}
                 />
             </Stack>

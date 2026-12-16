@@ -16,10 +16,24 @@ return [
     'lockedUntilPlaceholder' => 'Chọn thời điểm mở khóa (để trống nếu không khóa)',
     'userAvatar' => 'Ảnh đại diện',
     'imageQr' => 'Mã QR cá nhân',
+    'imageQrAutoHint' => 'Nếu để trống, hệ thống sẽ tự động tạo file ảnh PNG mã QR cá nhân sau khi lưu.',
     'roles' => 'Vai trò',
     'lastLoginAt' => 'Đăng nhập gần nhất',
     'lastLoginIp' => 'IP đăng nhập gần nhất',
     'loginAttempts' => 'Số lần đăng nhập sai',
+    'resetPassword' => 'Đặt lại mật khẩu',
+    'resetPasswordTitle' => 'Xác nhận đặt lại mật khẩu',
+    'resetPasswordConfirm' => 'Hệ thống sẽ tạo ngẫu nhiên mật khẩu mới cho tài khoản ":name" và gửi trực tiếp đến email ":email". Tài khoản sẽ bị đăng xuất khỏi các phiên hiện tại.',
+    'resetPasswordConfirmButton' => 'Đặt lại & Gửi email',
+    'unlockNow' => 'Mở khóa tài khoản ngay',
+    'accountLockedAlert' => 'Tài khoản này hiện đang bị khóa đến :time.',
+    'twoFactorTitle' => 'Xác thực hai bước (2FA)',
+    'twoFactorDescription' => 'Nhập mã OTP gồm 6 chữ số đã được gửi đến email :email để hoàn tất đăng nhập.',
+    'twoFactorOtpLabel' => 'Mã xác thực OTP',
+    'twoFactorOtpPlaceholder' => 'Nhập 6 chữ số OTP',
+    'twoFactorVerify' => 'Xác nhận đăng nhập',
+    'twoFactorResend' => 'Gửi lại mã OTP',
+    'twoFactorBackToLogin' => 'Quay lại đăng nhập',
 
     'statuses' => [
         'active' => 'Đang hoạt động',
@@ -41,7 +55,10 @@ return [
     'messages' => [
         'cannotDeleteSelf' => 'Không thể xóa tài khoản đang đăng nhập.',
         'cannotLockSelf' => 'Không thể khóa hoặc vô hiệu hóa tài khoản đang đăng nhập.',
+        'cannotResetOwnPassword' => 'Không thể đặt lại mật khẩu cho chính tài khoản đang đăng nhập tại đây.',
         'lockUpdated' => 'Cập nhật trạng thái khóa tài khoản thành công.',
+        'passwordResetSent' => 'Đã tạo mật khẩu mới và gửi đến email :email thành công.',
+        'passwordResetFailed' => 'Đặt lại mật khẩu thành công nhưng gửi email thất bại. Vui lòng kiểm tra cấu hình SMTP.',
     ],
 
     'table' => [

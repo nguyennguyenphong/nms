@@ -1023,46 +1023,46 @@
     "/build/assets/hooks-Cj8jMnY_.js"
   ],
   "resources/js/features/admin/user/components/UserForm/UserForm.tsx": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/UserInformationSection.tsx": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/UserSecuritySection.tsx": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/index.ts": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/hooks/index.ts": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/hooks/useUserForm.ts": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserForm/utils/getUserFormData.ts": [
-    "/build/assets/UserForm-b7mvdBeD.js"
+    "/build/assets/UserForm-BWRtloQV.js"
   ],
   "resources/js/features/admin/user/components/UserStats.tsx": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/components/UserTable.tsx": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/constants.ts": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/hooks/index.ts": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/hooks/useUser.ts": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/hooks/useUserAdditionalColumns.tsx": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/admin/user/hooks/useUserColumns.tsx": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
@@ -1078,6 +1078,9 @@
   ],
   "resources/js/pages/admin/auth/login.tsx": [
     "/build/assets/login-DoLdSLf4.js"
+  ],
+  "resources/js/pages/admin/auth/two-factor-challenge.tsx": [
+    "/build/assets/two-factor-challenge-CAGgmQDY.js"
   ],
   "resources/js/pages/admin/auth/verify-otp.tsx": [
     "/build/assets/verify-otp-BTWj-y0q.js"
@@ -1365,16 +1368,16 @@
     "/build/assets/show-Bk7WHIse.js"
   ],
   "resources/js/pages/admin/user/create.tsx": [
-    "/build/assets/create-CjuVPhJy.js"
+    "/build/assets/create-BlzJ9di6.js"
   ],
   "resources/js/pages/admin/user/delete.tsx": [
     "/build/assets/delete-CRcLyk7U.js"
   ],
   "resources/js/pages/admin/user/index.tsx": [
-    "/build/assets/user-DanFdy0H.js"
+    "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/pages/admin/user/show.tsx": [
-    "/build/assets/show-BoJCkiK8.js"
+    "/build/assets/show-CuGLsSdf.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"

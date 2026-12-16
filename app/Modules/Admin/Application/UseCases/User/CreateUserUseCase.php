@@ -22,6 +22,11 @@ class CreateUserUseCase extends BaseUseCase
     {
         $authId = $this->resolveAuthId();
 
+        $twoFactorEnabled = isset($data['two_factor_enabled']) && (bool) $data['two_factor_enabled'];
+        $twoFactorSecret = $twoFactorEnabled
+            ? (isset($data['two_factor_secret']) && $data['two_factor_secret'] !== '' ? (string) $data['two_factor_secret'] : \Illuminate\Support\Str::random(32))
+            : null;
+
         $entity = UserEntity::create(
             username: isset($data['username']) ? trim((string) $data['username']) : null,
             email: isset($data['email']) ? mb_strtolower(trim((string) $data['email'])) : null,
@@ -35,8 +40,8 @@ class CreateUserUseCase extends BaseUseCase
             lockedUntil: isset($data['locked_until']) && ! empty($data['locked_until']) ? Carbon::parse($data['locked_until']) : null,
             emailVerifiedAt: isset($data['email_verified_at']) && ! empty($data['email_verified_at']) ? Carbon::parse($data['email_verified_at']) : null,
             phoneVerifiedAt: isset($data['phone_verified_at']) && ! empty($data['phone_verified_at']) ? Carbon::parse($data['phone_verified_at']) : null,
-            twoFactorEnabled: isset($data['two_factor_enabled']) ? (bool) $data['two_factor_enabled'] : null,
-            twoFactorSecret: isset($data['two_factor_secret']) ? (string) $data['two_factor_secret'] : null,
+            twoFactorEnabled: $twoFactorEnabled,
+            twoFactorSecret: $twoFactorSecret,
             rememberToken: isset($data['remember_token']) ? (string) $data['remember_token'] : null,
             imageQr: isset($data['image_qr']) ? (string) $data['image_qr'] : null,
             createdBy: $authId,

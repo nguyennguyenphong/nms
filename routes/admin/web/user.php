@@ -15,6 +15,7 @@ Route::prefix('users')->as('user.')->group(function () {
     Route::delete('/{id}', [UserController::class, 'destroy'])->whereNumber('id')->name('delete');
 
     Route::post('/{id}/lock', [UserController::class, 'lockUser'])->whereNumber('id')->name('lock');
+    Route::post('/{id}/reset-password', [UserController::class, 'resetPassword'])->whereNumber('id')->name('resetPassword');
 
     // Role & Permission Management Flow
     Route::get('gant/permission', [RolePermissionController::class, 'gant'])->name('gant');

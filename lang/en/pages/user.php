@@ -16,10 +16,24 @@ return [
     'lockedUntilPlaceholder' => 'Select unlock date and time (leave blank if unlocked)',
     'userAvatar' => 'Avatar Image',
     'imageQr' => 'Personal QR Code Image',
+    'imageQrAutoHint' => 'If left empty, a personal PNG QR code image will be generated automatically after saving.',
     'roles' => 'Roles',
     'lastLoginAt' => 'Last Login At',
     'lastLoginIp' => 'Last Login IP',
     'loginAttempts' => 'Failed Login Attempts',
+    'resetPassword' => 'Reset Password',
+    'resetPasswordTitle' => 'Confirm Password Reset',
+    'resetPasswordConfirm' => 'The system will generate a random new password for ":name" and send it directly to ":email". Existing sessions will be invalidated.',
+    'resetPasswordConfirmButton' => 'Reset & Send Email',
+    'unlockNow' => 'Unlock Account Now',
+    'accountLockedAlert' => 'This account is currently locked until :time.',
+    'twoFactorTitle' => 'Two-Factor Authentication (2FA)',
+    'twoFactorDescription' => 'Enter the 6-digit OTP sent to :email to complete sign in.',
+    'twoFactorOtpLabel' => 'OTP Code',
+    'twoFactorOtpPlaceholder' => 'Enter 6-digit OTP',
+    'twoFactorVerify' => 'Verify & Sign In',
+    'twoFactorResend' => 'Resend OTP',
+    'twoFactorBackToLogin' => 'Back to Sign In',
 
     'statuses' => [
         'active' => 'Active',
@@ -41,7 +55,10 @@ return [
     'messages' => [
         'cannotDeleteSelf' => 'You cannot delete the currently signed-in account.',
         'cannotLockSelf' => 'You cannot lock or deactivate the currently signed-in account.',
+        'cannotResetOwnPassword' => 'You cannot reset your own password from this screen.',
         'lockUpdated' => 'Account lock status updated successfully.',
+        'passwordResetSent' => 'A new password has been generated and sent to :email.',
+        'passwordResetFailed' => 'Password was reset, but sending the email failed. Please check your mail configuration.',
     ],
 
     'table' => [

@@ -7,10 +7,12 @@ namespace App\Modules\Admin\Application\Services\Auth;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
+use App\Modules\Admin\Infrastructure\Mail\AdminTwoFactorOtpMail;
 use App\Modules\User\Domain\ValueObjects\OtpCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -41,7 +43,7 @@ class AdminAuthService extends BaseService
 
         // Check if user is locked
         if ($user->locked_until && $user->locked_until->isFuture()) {
-            $diff = $user->locked_until->diffInMinutes(now());
+            $diff = max(1, (int) ceil(now()->diffInMinutes($user->locked_until, false)));
             throw ValidationException::withMessages([
                 'email' => __('admin.validation.accountLocked', ['minutes' => $diff]),
             ]);
@@ -79,6 +81,84 @@ class AdminAuthService extends BaseService
             ]);
         }
 
+        // Enforce 2FA OTP challenge when enabled
+        if ($user->two_factor_enabled) {
+            $this->issueTwoFactorChallenge($user, $remember);
+
+            return route('admin.auth.twoFactorChallenge');
+        }
+
+        return $this->completeAdminLogin($user, $remember);
+    }
+
+    public function verifyTwoFactorChallenge(string $otpCode): string
+    {
+        $userId = session('admin_2fa_pending_user_id');
+        if (! $userId) {
+            throw ValidationException::withMessages([
+                'otp' => __('admin.validation.otpInvalid'),
+            ]);
+        }
+
+        $cacheKey = 'admin_2fa_otp_'.$userId;
+        $hashedOtp = Cache::get($cacheKey);
+        if (! is_string($hashedOtp) || ! Hash::check(trim($otpCode), $hashedOtp)) {
+            throw ValidationException::withMessages([
+                'otp' => __('admin.validation.otpInvalid'),
+            ]);
+        }
+
+        $user = User::query()->whereKey((int) $userId)->first();
+        if (! $user || ! $user->is_active || ($user->locked_until && $user->locked_until->isFuture())) {
+            session()->forget(['admin_2fa_pending_user_id', 'admin_2fa_remember', 'admin_2fa_email']);
+            Cache::forget($cacheKey);
+            throw ValidationException::withMessages([
+                'otp' => __('admin.validation.accountInactive'),
+            ]);
+        }
+
+        $remember = (bool) session('admin_2fa_remember', false);
+        Cache::forget($cacheKey);
+        session()->forget(['admin_2fa_pending_user_id', 'admin_2fa_remember', 'admin_2fa_email']);
+
+        return $this->completeAdminLogin($user, $remember);
+    }
+
+    public function resendTwoFactorOtp(): void
+    {
+        $userId = session('admin_2fa_pending_user_id');
+        $remember = (bool) session('admin_2fa_remember', false);
+
+        if (! $userId) {
+            throw ValidationException::withMessages([
+                'otp' => __('admin.validation.otpInvalid'),
+            ]);
+        }
+
+        $user = User::query()->whereKey((int) $userId)->firstOrFail();
+        $this->issueTwoFactorChallenge($user, $remember);
+    }
+
+    private function issueTwoFactorChallenge(User $user, bool $remember): void
+    {
+        $otp = (string) random_int(100000, 999999);
+
+        Cache::put('admin_2fa_otp_'.$user->id, Hash::make($otp), now()->addMinutes(5));
+        session([
+            'admin_2fa_pending_user_id' => $user->id,
+            'admin_2fa_remember' => $remember,
+            'admin_2fa_email' => $user->email,
+        ]);
+
+        Mail::to($user->email)->send(new AdminTwoFactorOtpMail($user, $otp, [
+            'expires_in' => 5,
+            'ip' => request()->ip(),
+            'time' => now()->format('d/m/Y H:i:s'),
+        ]));
+    }
+
+    private function completeAdminLogin(User $user, bool $remember): string
+    {
         // Login using 'admin' guard
         if (! Auth::guard('admin')->loginUsingId($user->id, $remember)) {
             throw ValidationException::withMessages([

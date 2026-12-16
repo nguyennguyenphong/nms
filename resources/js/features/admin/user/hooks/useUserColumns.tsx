@@ -55,17 +55,31 @@ export function useUserColumns({
                 sortable: true,
                 toggleable: false,
                 width: 150,
-                render: (row) => (
-                    <Badge
-                        variant="light"
-                        color={row.is_active ? 'green' : 'gray'}
-                        size="sm"
-                    >
-                        {row.is_active
-                            ? t('user.statuses.active')
-                            : t('user.statuses.inactive')}
-                    </Badge>
-                ),
+                render: (row) => {
+                    const isLocked = Boolean(
+                        row.locked_until && new Date(row.locked_until) > new Date(),
+                    );
+
+                    if (isLocked) {
+                        return (
+                            <Badge variant="light" color="orange" size="sm">
+                                {t('user.statuses.locked')}
+                            </Badge>
+                        );
+                    }
+
+                    return (
+                        <Badge
+                            variant="light"
+                            color={row.is_active ? 'green' : 'gray'}
+                            size="sm"
+                        >
+                            {row.is_active
+                                ? t('user.statuses.active')
+                                : t('user.statuses.inactive')}
+                        </Badge>
+                    );
+                },
             },
         ],
         [page, perPage, t],

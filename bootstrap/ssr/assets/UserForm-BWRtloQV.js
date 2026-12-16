@@ -1,6 +1,6 @@
 import { router, useForm } from "@inertiajs/react";
-import { Badge, Box, Grid, Group, Image, Paper, Stack, Text } from "@mantine/core";
-import { useEffect, useMemo, useRef } from "react";
+import { Badge, Box, Grid, Group, Image, Modal, Paper, Stack, Text } from "@mantine/core";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as APP_DROPZONE_PRESETS, t as AppDropzone } from "./AppDropzone-DKMBNmN_.js";
 import { t as PasswordField } from "./PasswordField-D6AdtIRe.js";
@@ -8,6 +8,7 @@ import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { t as DateField } from "./DateField-B8tJzMPV.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-wRLP_ofT.js";
 import { jsx, jsxs } from "react/jsx-runtime";
+import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import "./DateField-TlxVeqrN.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as AppActions } from "./AppActions-BOWreGpq.js";
@@ -169,6 +170,7 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 						maxTotalSize: 2097152,
 						multiple: false,
 						label: t("user.imageQr"),
+						description: !isUpdate ? t("user.imageQrAutoHint") : void 0,
 						error: errors.image_qr,
 						showFileList: false
 					}), qrPreview && /* @__PURE__ */ jsxs(Box, {
@@ -213,135 +215,176 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 	});
 }
 // resources/js/features/admin/user/components/UserForm/components/UserSecuritySection.tsx
-function UserSecuritySection({ item, value, errors, onChange }) {
+function UserSecuritySection({ item, value, errors, lockUrl, onChange }) {
 	const { t } = useTranslation();
+	const [unlocking, setUnlocking] = useState(false);
+	const isCurrentlyLocked = Boolean(item?.locked_until && new Date(item.locked_until) > /* @__PURE__ */ new Date());
+	const handleUnlockNow = () => {
+		if (!lockUrl || unlocking) return;
+		router.post(lockUrl, {
+			is_active: true,
+			locked_until: null
+		}, {
+			preserveScroll: true,
+			onStart: () => setUnlocking(true),
+			onFinish: () => setUnlocking(false)
+		});
+	};
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.userSecurity"),
 		description: t("cards.userSecurityDescription"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
-			children: [/* @__PURE__ */ jsxs(Grid, {
-				align: "center",
-				children: [
-					/* @__PURE__ */ jsx(Grid.Col, {
-						span: {
-							base: 12,
-							md: 4
-						},
-						children: /* @__PURE__ */ jsx(SwitchField, {
-							label: t("user.isActive"),
-							checked: value.is_active,
-							error: errors.is_active,
-							onChange: (event) => onChange("is_active", event.currentTarget.checked)
-						})
+			children: [
+				isCurrentlyLocked && item?.locked_until && /* @__PURE__ */ jsx(FeedbackAlert, {
+					color: "orange",
+					icon: /* @__PURE__ */ jsx(Icon, {
+						name: "lockCheck",
+						size: 18
 					}),
-					/* @__PURE__ */ jsx(Grid.Col, {
-						span: {
-							base: 12,
-							md: 4
-						},
-						children: /* @__PURE__ */ jsx(SwitchField, {
-							label: t("user.twoFactorEnabled"),
-							checked: value.two_factor_enabled,
-							error: errors.two_factor_enabled,
-							onChange: (event) => onChange("two_factor_enabled", event.currentTarget.checked)
-						})
-					}),
-					/* @__PURE__ */ jsx(Grid.Col, {
-						span: {
-							base: 12,
-							md: 4
-						},
-						children: /* @__PURE__ */ jsx(DateField, {
-							mode: "datetime",
-							label: t("user.lockedUntil"),
-							placeholder: t("user.lockedUntilPlaceholder"),
-							value: value.locked_until || null,
-							error: errors.locked_until,
-							clearable: true,
-							onChange: (nextValue) => onChange("locked_until", typeof nextValue === "string" ? nextValue : "")
-						})
-					})
-				]
-			}), item && /* @__PURE__ */ jsx(Paper, {
-				withBorder: true,
-				p: "md",
-				radius: "md",
-				children: /* @__PURE__ */ jsxs(Grid, { children: [
-					/* @__PURE__ */ jsxs(Grid.Col, {
-						span: {
-							base: 12,
-							md: 3
-						},
+					children: /* @__PURE__ */ jsxs(Group, {
+						justify: "space-between",
+						align: "center",
+						wrap: "wrap",
+						gap: "sm",
 						children: [/* @__PURE__ */ jsx(Text, {
+							size: "sm",
+							children: t("user.accountLockedAlert", { time: item.locked_until })
+						}), lockUrl && /* @__PURE__ */ jsx(AppButton, {
+							type: "button",
 							size: "xs",
-							c: "dimmed",
-							children: t("user.roles")
-						}), /* @__PURE__ */ jsx(Group, {
-							gap: 4,
-							mt: 4,
-							wrap: "wrap",
-							children: item.roles.length > 0 ? item.roles.map((role) => /* @__PURE__ */ jsx(Badge, {
-								variant: "dot",
-								color: "blue",
-								size: "sm",
-								children: role
-							}, role)) : /* @__PURE__ */ jsx(Text, {
-								size: "sm",
-								children: "—"
+							variant: "light",
+							color: "orange",
+							loading: unlocking,
+							onClick: handleUnlockNow,
+							children: t("user.unlockNow")
+						})]
+					})
+				}),
+				/* @__PURE__ */ jsxs(Grid, {
+					align: "center",
+					children: [
+						/* @__PURE__ */ jsx(Grid.Col, {
+							span: {
+								base: 12,
+								md: 4
+							},
+							children: /* @__PURE__ */ jsx(SwitchField, {
+								label: t("user.isActive"),
+								checked: value.is_active,
+								error: errors.is_active,
+								onChange: (event) => onChange("is_active", event.currentTarget.checked)
 							})
-						})]
-					}),
-					/* @__PURE__ */ jsxs(Grid.Col, {
-						span: {
-							base: 12,
-							md: 3
-						},
-						children: [/* @__PURE__ */ jsx(Text, {
-							size: "xs",
-							c: "dimmed",
-							children: t("user.lastLoginAt")
-						}), /* @__PURE__ */ jsx(Text, {
-							size: "sm",
-							fw: 500,
-							mt: 4,
-							children: item.last_login_at || "—"
-						})]
-					}),
-					/* @__PURE__ */ jsxs(Grid.Col, {
-						span: {
-							base: 12,
-							md: 3
-						},
-						children: [/* @__PURE__ */ jsx(Text, {
-							size: "xs",
-							c: "dimmed",
-							children: t("user.lastLoginIp")
-						}), /* @__PURE__ */ jsx(Text, {
-							size: "sm",
-							fw: 500,
-							mt: 4,
-							children: item.last_login_ip || "—"
-						})]
-					}),
-					/* @__PURE__ */ jsxs(Grid.Col, {
-						span: {
-							base: 12,
-							md: 3
-						},
-						children: [/* @__PURE__ */ jsx(Text, {
-							size: "xs",
-							c: "dimmed",
-							children: t("user.loginAttempts")
-						}), /* @__PURE__ */ jsx(Text, {
-							size: "sm",
-							fw: 500,
-							mt: 4,
-							children: item.login_attempts
-						})]
-					})
-				] })
-			})]
+						}),
+						/* @__PURE__ */ jsx(Grid.Col, {
+							span: {
+								base: 12,
+								md: 4
+							},
+							children: /* @__PURE__ */ jsx(SwitchField, {
+								label: t("user.twoFactorEnabled"),
+								checked: value.two_factor_enabled,
+								error: errors.two_factor_enabled,
+								onChange: (event) => onChange("two_factor_enabled", event.currentTarget.checked)
+							})
+						}),
+						/* @__PURE__ */ jsx(Grid.Col, {
+							span: {
+								base: 12,
+								md: 4
+							},
+							children: /* @__PURE__ */ jsx(DateField, {
+								mode: "datetime",
+								label: t("user.lockedUntil"),
+								placeholder: t("user.lockedUntilPlaceholder"),
+								value: value.locked_until || null,
+								error: errors.locked_until,
+								clearable: true,
+								onChange: (nextValue) => onChange("locked_until", typeof nextValue === "string" ? nextValue : "")
+							})
+						})
+					]
+				}),
+				item && /* @__PURE__ */ jsx(Paper, {
+					withBorder: true,
+					p: "md",
+					radius: "md",
+					children: /* @__PURE__ */ jsxs(Grid, { children: [
+						/* @__PURE__ */ jsxs(Grid.Col, {
+							span: {
+								base: 12,
+								md: 3
+							},
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "xs",
+								c: "dimmed",
+								children: t("user.roles")
+							}), /* @__PURE__ */ jsx(Group, {
+								gap: 4,
+								mt: 4,
+								wrap: "wrap",
+								children: item.roles.length > 0 ? item.roles.map((role) => /* @__PURE__ */ jsx(Badge, {
+									variant: "dot",
+									color: "blue",
+									size: "sm",
+									children: role
+								}, role)) : /* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									children: "—"
+								})
+							})]
+						}),
+						/* @__PURE__ */ jsxs(Grid.Col, {
+							span: {
+								base: 12,
+								md: 3
+							},
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "xs",
+								c: "dimmed",
+								children: t("user.lastLoginAt")
+							}), /* @__PURE__ */ jsx(Text, {
+								size: "sm",
+								fw: 500,
+								mt: 4,
+								children: item.last_login_at || "—"
+							})]
+						}),
+						/* @__PURE__ */ jsxs(Grid.Col, {
+							span: {
+								base: 12,
+								md: 3
+							},
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "xs",
+								c: "dimmed",
+								children: t("user.lastLoginIp")
+							}), /* @__PURE__ */ jsx(Text, {
+								size: "sm",
+								fw: 500,
+								mt: 4,
+								children: item.last_login_ip || "—"
+							})]
+						}),
+						/* @__PURE__ */ jsxs(Grid.Col, {
+							span: {
+								base: 12,
+								md: 3
+							},
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "xs",
+								c: "dimmed",
+								children: t("user.loginAttempts")
+							}), /* @__PURE__ */ jsx(Text, {
+								size: "sm",
+								fw: 500,
+								mt: 4,
+								children: item.login_attempts
+							})]
+						})
+					] })
+				})
+			]
 		})
 	});
 }
@@ -413,15 +456,28 @@ function useUserForm({ item, actionUrl }) {
 	};
 }
 // resources/js/features/admin/user/components/UserForm/UserForm.tsx
-function UserForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
+function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, deleteConfirmationUrl }) {
 	const { t } = useTranslation();
 	const { form, submit } = useUserForm({
 		item,
 		actionUrl
 	});
-	return /* @__PURE__ */ jsx("form", {
+	const [resetModalOpen, setResetModalOpen] = useState(false);
+	const [resettingPassword, setResettingPassword] = useState(false);
+	const handleConfirmResetPassword = () => {
+		if (!resetPasswordUrl || resettingPassword) return;
+		router.post(resetPasswordUrl, {}, {
+			preserveScroll: true,
+			onStart: () => setResettingPassword(true),
+			onFinish: () => {
+				setResettingPassword(false);
+				setResetModalOpen(false);
+			}
+		});
+	};
+	return /* @__PURE__ */ jsxs("form", {
 		onSubmit: submit,
-		children: /* @__PURE__ */ jsxs(Stack, {
+		children: [/* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(UserInformationSection, {
@@ -434,6 +490,7 @@ function UserForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 					item,
 					value: form.data,
 					errors: form.errors,
+					lockUrl,
 					onChange: form.setData
 				}),
 				/* @__PURE__ */ jsx(AppActions, {
@@ -445,6 +502,18 @@ function UserForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 						label: t("actions.delete"),
 						onClick: () => router.visit(deleteConfirmationUrl)
 					} : false,
+					extraRightActions: item && resetPasswordUrl ? /* @__PURE__ */ jsx(AppButton, {
+						type: "button",
+						variant: "light",
+						color: "orange",
+						leftSection: /* @__PURE__ */ jsx(Icon, {
+							name: "refresh",
+							size: 16
+						}),
+						loading: resettingPassword,
+						onClick: () => setResetModalOpen(true),
+						children: t("user.resetPassword")
+					}) : void 0,
 					save: {
 						loading: form.processing,
 						label: t("actions.save")
@@ -452,9 +521,41 @@ function UserForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
-		})
+		}), item && resetPasswordUrl && /* @__PURE__ */ jsx(Modal, {
+			opened: resetModalOpen,
+			onClose: resettingPassword ? () => {} : () => setResetModalOpen(false),
+			title: t("user.resetPasswordTitle"),
+			centered: true,
+			children: /* @__PURE__ */ jsxs(Stack, {
+				gap: "md",
+				children: [/* @__PURE__ */ jsx(Text, {
+					size: "sm",
+					children: t("user.resetPasswordConfirm", {
+						name: item.username,
+						email: item.email
+					})
+				}), /* @__PURE__ */ jsxs(Group, {
+					justify: "flex-end",
+					children: [/* @__PURE__ */ jsx(AppButton, {
+						variant: "default",
+						disabled: resettingPassword,
+						onClick: () => setResetModalOpen(false),
+						children: t("actions.cancel")
+					}), /* @__PURE__ */ jsx(AppButton, {
+						color: "orange",
+						leftSection: /* @__PURE__ */ jsx(Icon, {
+							name: "mail",
+							size: 16
+						}),
+						loading: resettingPassword,
+						onClick: handleConfirmResetPassword,
+						children: t("user.resetPasswordConfirmButton")
+					})]
+				})]
+			})
+		})]
 	});
 }
 export { UserForm as t };
 
-//# sourceMappingURL=UserForm-b7mvdBeD.js.map
+//# sourceMappingURL=UserForm-BWRtloQV.js.map

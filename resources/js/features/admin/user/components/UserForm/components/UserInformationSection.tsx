@@ -196,6 +196,7 @@ export default function UserInformationSection({
                             maxTotalSize={2 * 1024 * 1024}
                             multiple={false}
                             label={t('user.imageQr')}
+                            description={!isUpdate ? t('user.imageQrAutoHint') : undefined}
                             error={errors.image_qr}
                             showFileList={false}
                         />

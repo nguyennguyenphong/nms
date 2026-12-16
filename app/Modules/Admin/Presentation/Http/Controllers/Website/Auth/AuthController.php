@@ -181,4 +181,57 @@ class AuthController extends Controller
             'message' => __('admin.messages.resendOtpSuccess'),
         ]);
     }
+
+    public function twoFactorChallenge(): RedirectResponse|Response
+    {
+        if (! session('admin_2fa_pending_user_id')) {
+            return redirect()->route('admin.auth.login');
+        }
+
+        return Inertia::render('admin/auth/two-factor-challenge', [
+            'email' => (string) session('admin_2fa_email', ''),
+            'urls' => [
+                'verify' => route('admin.auth.twoFactorChallenge.post'),
+                'resend' => route('admin.auth.twoFactorChallenge.resend'),
+                'login' => route('admin.auth.login'),
+            ],
+        ]);
+    }
+
+    public function twoFactorChallengePost(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+
+        try {
+            $redirectUrl = $this->authService->verifyTwoFactorChallenge(
+                $request->string('otp')->toString()
+            );
+
+            return redirect()->intended($redirectUrl)->with([
+                'type' => 'success',
+                'message' => __('admin.messages.success'),
+            ]);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors())->with([
+                'type' => 'error',
+                'message' => collect($exception->errors())->flatten()->first(),
+            ]);
+        }
+    }
+
+    public function twoFactorResend(): RedirectResponse
+    {
+        if (! session('admin_2fa_pending_user_id')) {
+            return redirect()->route('admin.auth.login');
+        }
+
+        $this->authService->resendTwoFactorOtp();
+
+        return back()->with([
+            'type' => 'success',
+            'message' => __('admin.messages.resendOtpSuccess'),
+        ]);
+    }
 }

@@ -2414,10 +2414,24 @@ export interface AdminTranslations {
         lockedUntilPlaceholder: string;
         userAvatar: string;
         imageQr: string;
+        imageQrAutoHint: string;
         roles: string;
         lastLoginAt: string;
         lastLoginIp: string;
         loginAttempts: string;
+        resetPassword: string;
+        resetPasswordTitle: string;
+        resetPasswordConfirm: string;
+        resetPasswordConfirmButton: string;
+        unlockNow: string;
+        accountLockedAlert: string;
+        twoFactorTitle: string;
+        twoFactorDescription: string;
+        twoFactorOtpLabel: string;
+        twoFactorOtpPlaceholder: string;
+        twoFactorVerify: string;
+        twoFactorResend: string;
+        twoFactorBackToLogin: string;
         statuses: {
             active: string;
             inactive: string;
@@ -2435,7 +2449,10 @@ export interface AdminTranslations {
         messages: {
             cannotDeleteSelf: string;
             cannotLockSelf: string;
+            cannotResetOwnPassword: string;
             lockUpdated: string;
+            passwordResetSent: string;
+            passwordResetFailed: string;
         };
         table: {
             index: string;

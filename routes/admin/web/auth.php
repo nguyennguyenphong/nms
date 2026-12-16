@@ -18,4 +18,8 @@ Route::prefix('auth')->as('auth.')->group(function () {
     Route::post('/confirm-password', [AuthController::class, 'confirmPasswordPost'])->middleware('throttle:5,1')->name('confirmPassword.post');
 
     Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1')->name('resendOtp');
+
+    Route::get('/two-factor-challenge', [AuthController::class, 'twoFactorChallenge'])->name('twoFactorChallenge');
+    Route::post('/two-factor-challenge', [AuthController::class, 'twoFactorChallengePost'])->middleware('throttle:5,1')->name('twoFactorChallenge.post');
+    Route::post('/two-factor-resend', [AuthController::class, 'twoFactorResend'])->middleware('throttle:5,1')->name('twoFactorChallenge.resend');
 });

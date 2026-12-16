@@ -252,7 +252,6 @@ function useUserAdditionalColumns() {
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "light",
 						color: "blue",
-						size: "sm",
 						"aria-label": t("actions.edit"),
 						onClick: () => router.visit(row.detail_url),
 						children: /* @__PURE__ */ jsx(Icon, {
@@ -265,7 +264,6 @@ function useUserAdditionalColumns() {
 					children: /* @__PURE__ */ jsx(AppActionIcon, {
 						variant: "subtle",
 						color: "red",
-						size: "sm",
 						"aria-label": t("actions.delete"),
 						onClick: () => router.visit(row.delete_confirmation_url),
 						children: /* @__PURE__ */ jsx(Icon, {
@@ -319,12 +317,20 @@ function useUserColumns({ page, perPage }) {
 			sortable: true,
 			toggleable: false,
 			width: 150,
-			render: (row) => /* @__PURE__ */ jsx(Badge, {
-				variant: "light",
-				color: row.is_active ? "green" : "gray",
-				size: "sm",
-				children: row.is_active ? t("user.statuses.active") : t("user.statuses.inactive")
-			})
+			render: (row) => {
+				if (Boolean(row.locked_until && new Date(row.locked_until) > /* @__PURE__ */ new Date())) return /* @__PURE__ */ jsx(Badge, {
+					variant: "light",
+					color: "orange",
+					size: "sm",
+					children: t("user.statuses.locked")
+				});
+				return /* @__PURE__ */ jsx(Badge, {
+					variant: "light",
+					color: row.is_active ? "green" : "gray",
+					size: "sm",
+					children: row.is_active ? t("user.statuses.active") : t("user.statuses.inactive")
+				});
+			}
 		}
 	], [
 		page,
@@ -446,4 +452,4 @@ function UserIndex({ users, totalUsers, totalActive, totalInactive, totalLocked,
 }
 export { UserIndex as default };
 
-//# sourceMappingURL=user-DanFdy0H.js.map
+//# sourceMappingURL=user-Dzh1nZW4.js.map

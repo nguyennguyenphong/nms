@@ -245,7 +245,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function qrCodeIdentifier(): string
     {
-        return $this->id;
+        return (string) $this->id;
     }
 
     /**
@@ -254,9 +254,11 @@ class User extends Authenticatable implements QrCodeable
      */
     public function qrCodePayload(): string
     {
-        return route('profile.index', [
-            'id' => $this->id,
-        ]);
+        if (\Illuminate\Support\Facades\Route::has('account.index')) {
+            return route('account.index').'?uid='.$this->id;
+        }
+
+        return url('/users/'.$this->id);
     }
 
     /**
@@ -264,7 +266,7 @@ class User extends Authenticatable implements QrCodeable
      */
     public function qrCodeBasePath(): string
     {
-        return 'media/users';
+        return 'uploads/users/qrs';
     }
 
     protected static function boot(): void

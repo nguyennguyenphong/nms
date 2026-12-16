@@ -54,6 +54,7 @@ export interface UserUrls {
     store?: string;
     update?: string;
     lock?: string;
+    resetPassword?: string;
     deleteConfirmation?: string;
     delete?: string;
 }

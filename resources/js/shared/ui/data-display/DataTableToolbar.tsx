@@ -4,7 +4,7 @@ import {
     IconFilterX,
     IconSearch,
 } from "@tabler/icons-react";
-import type { FormEvent, ReactNode } from "react";
+import type { SyntheticEvent, ReactNode } from "react";
 
 import AppButton from "@/shared/ui/actions/AppButton";
 import TextField from "@/shared/ui/forms/TextField";
@@ -54,7 +54,7 @@ export default function DataTableToolbar({
     onResetColumns,
     fetching,
 }: DataTableToolbarProps) {
-    function submitSearch(event: FormEvent<HTMLFormElement>) {
+    function submitSearch(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
         search?.onSearch();
     }

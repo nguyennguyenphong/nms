@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
 use App\Models\User;
+use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\User\CreateUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\DeleteUserUseCase;
@@ -14,15 +15,20 @@ use App\Modules\Admin\Application\UseCases\User\UpdateUserUseCase;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
+use App\Modules\Admin\Infrastructure\Mail\UserPasswordResetByAdminMail;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use App\Modules\User\Application\Services\User\QrCodeService;
+use App\Modules\User\Domain\ValueObjects\QrCodeOptions;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -55,6 +61,7 @@ class UserController extends Controller
         protected readonly UpdateUserUseCase $updateUseCase,
         protected readonly DeleteUserUseCase $deleteUseCase,
         protected readonly UserService $userService,
+        protected readonly QrCodeService $qrCodeService,
     ) {}
 
     public function index(Request $request): Response
@@ -134,6 +141,17 @@ class UserController extends Controller
 
             $created = $this->createUseCase->execute($data);
 
+            if (empty($created->getImageQr())) {
+                $userModel = User::query()->whereKey($created->getId())->first();
+                if ($userModel !== null) {
+                    $qrPath = $this->qrCodeService->generate(
+                        $userModel,
+                        new QrCodeOptions(size: 320, margin: 2, format: 'png'),
+                    );
+                    $userModel->forceFill(['image_qr' => $qrPath])->save();
+                }
+            }
+
             return redirect()
                 ->route('admin.user.show', ['id' => $created->getId()])
                 ->with([
@@ -171,6 +189,7 @@ class UserController extends Controller
                     'index' => route('admin.user.list'),
                     'update' => route('admin.user.update', ['id' => $id]),
                     'lock' => route('admin.user.lock', ['id' => $id]),
+                    'resetPassword' => route('admin.user.resetPassword', ['id' => $id]),
                     'deleteConfirmation' => route('admin.user.confirmDelete', ['id' => $id]),
                 ],
             ]);
@@ -285,12 +304,24 @@ class UserController extends Controller
             }
 
             $lockedUntil = $request->input('locked_until');
+            $parsedLockedUntil = ! empty($lockedUntil) ? Carbon::parse((string) $lockedUntil) : null;
+            $isActive = $request->boolean('is_active');
 
-            $user->update([
-                'is_active' => $request->boolean('is_active'),
-                'locked_until' => ! empty($lockedUntil) ? Carbon::parse((string) $lockedUntil) : null,
+            $updateData = [
+                'is_active' => $isActive,
+                'locked_until' => $parsedLockedUntil,
                 'updated_by' => Auth::guard('admin')->id(),
-            ]);
+            ];
+
+            if ($isActive && ($parsedLockedUntil === null || $parsedLockedUntil->isPast())) {
+                $updateData['login_attempts'] = 0;
+            }
+
+            if (! $isActive || ($parsedLockedUntil !== null && $parsedLockedUntil->isFuture())) {
+                $updateData['remember_token'] = null;
+            }
+
+            $user->forceFill($updateData)->save();
 
             return redirect()
                 ->back()
@@ -302,6 +333,49 @@ class UserController extends Controller
             $this->logError('Failed to update user lock status', $exception, ['id' => $id]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
+        }
+    }
+
+    public function resetPassword(int $id, EmailDigestService $digestService): RedirectResponse
+    {
+        try {
+            if ((int) Auth::guard('admin')->id() === $id) {
+                return $this->redirectBackWithError(trans('admin.user.messages.cannotResetOwnPassword'));
+            }
+
+            $user = User::query()->whereKey($id)->first();
+            if ($user === null) {
+                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            }
+
+            $plainPassword = Str::password(12, symbols: false);
+            $templeInfo = $digestService->resolveTempleInfo();
+
+            $user->forceFill([
+                'password' => $plainPassword,
+                'remember_token' => null,
+                'login_attempts' => 0,
+                'locked_until' => null,
+                'updated_by' => Auth::guard('admin')->id(),
+            ])->save();
+
+            Mail::to($user->email)->send(new UserPasswordResetByAdminMail(
+                user: $user,
+                plainPassword: $plainPassword,
+                templeName: $templeInfo['name'],
+                resetAt: now()->format('d/m/Y H:i:s'),
+            ));
+
+            return redirect()
+                ->route('admin.user.show', ['id' => $id])
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.user.messages.passwordResetSent', ['email' => $user->email]),
+                ]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to reset user password', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.user.messages.passwordResetFailed'));
         }
     }
 

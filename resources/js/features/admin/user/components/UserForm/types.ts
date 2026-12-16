@@ -23,5 +23,7 @@ export interface UserFormProps {
     item?: UserItem | null;
     actionUrl: string;
     cancelUrl: string;
+    lockUrl?: string;
+    resetPasswordUrl?: string;
     deleteConfirmationUrl?: string;
 }

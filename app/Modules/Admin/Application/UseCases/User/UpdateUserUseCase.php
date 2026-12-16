@@ -38,6 +38,26 @@ class UpdateUserUseCase extends BaseUseCase
             $imageQr = $data['image_qr'];
         }
 
+        $lockedUntil = array_key_exists('locked_until', $data)
+            ? (! empty($data['locked_until']) ? Carbon::parse($data['locked_until']) : null)
+            : $existing->getLockedUntil();
+
+        $loginAttempts = array_key_exists('login_attempts', $data)
+            ? ($data['login_attempts'] !== null ? (int) $data['login_attempts'] : null)
+            : $existing->getLoginAttempts();
+
+        if (array_key_exists('locked_until', $data) && $lockedUntil === null) {
+            $loginAttempts = 0;
+        }
+
+        $twoFactorEnabled = array_key_exists('two_factor_enabled', $data)
+            ? ($data['two_factor_enabled'] !== null ? (bool) $data['two_factor_enabled'] : $existing->getTwoFactorEnabled())
+            : $existing->getTwoFactorEnabled();
+
+        $twoFactorSecret = $twoFactorEnabled
+            ? ($existing->getTwoFactorSecret() ?: \Illuminate\Support\Str::random(32))
+            : null;
+
         $entity = UserEntity::update(
             id: $existing->getId(),
             username: array_key_exists('username', $data) ? ($data['username'] !== null ? trim((string) $data['username']) : null) : $existing->getUsername(),
@@ -48,12 +68,12 @@ class UpdateUserUseCase extends BaseUseCase
             userAvatar: $userAvatar,
             lastLoginAt: array_key_exists('last_login_at', $data) ? (! empty($data['last_login_at']) ? Carbon::parse($data['last_login_at']) : null) : $existing->getLastLoginAt(),
             lastLoginIp: array_key_exists('last_login_ip', $data) ? ($data['last_login_ip'] !== null ? (string) $data['last_login_ip'] : null) : $existing->getLastLoginIp(),
-            loginAttempts: array_key_exists('login_attempts', $data) ? ($data['login_attempts'] !== null ? (int) $data['login_attempts'] : null) : $existing->getLoginAttempts(),
-            lockedUntil: array_key_exists('locked_until', $data) ? (! empty($data['locked_until']) ? Carbon::parse($data['locked_until']) : null) : $existing->getLockedUntil(),
+            loginAttempts: $loginAttempts,
+            lockedUntil: $lockedUntil,
             emailVerifiedAt: array_key_exists('email_verified_at', $data) ? (! empty($data['email_verified_at']) ? Carbon::parse($data['email_verified_at']) : null) : $existing->getEmailVerifiedAt(),
             phoneVerifiedAt: array_key_exists('phone_verified_at', $data) ? (! empty($data['phone_verified_at']) ? Carbon::parse($data['phone_verified_at']) : null) : $existing->getPhoneVerifiedAt(),
-            twoFactorEnabled: array_key_exists('two_factor_enabled', $data) ? ($data['two_factor_enabled'] !== null ? (bool) $data['two_factor_enabled'] : null) : $existing->getTwoFactorEnabled(),
-            twoFactorSecret: array_key_exists('two_factor_secret', $data) ? ($data['two_factor_secret'] !== null ? (string) $data['two_factor_secret'] : null) : $existing->getTwoFactorSecret(),
+            twoFactorEnabled: $twoFactorEnabled,
+            twoFactorSecret: $twoFactorSecret,
             rememberToken: array_key_exists('remember_token', $data) ? ($data['remember_token'] !== null ? (string) $data['remember_token'] : null) : $existing->getRememberToken(),
             imageQr: $imageQr,
             updatedBy: $this->resolveAuthId()

@@ -1,4 +1,6 @@
+import { router } from '@inertiajs/react';
 import { Badge, Grid, Group, Paper, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
 
 import type {
     UserFormChange,
@@ -6,14 +8,18 @@ import type {
 } from '@/features/admin/user/components/UserForm/types';
 import type { UserItem } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
+import AppButton from '@/shared/ui/actions/AppButton';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import DateField from '@/shared/ui/forms/DateField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
+import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface UserSecuritySectionProps {
     item?: UserItem | null;
     value: UserFormData;
     errors: Partial<Record<keyof UserFormData, string>>;
+    lockUrl?: string;
     onChange: UserFormChange;
 }
 
@@ -21,9 +27,33 @@ export default function UserSecuritySection({
     item,
     value,
     errors,
+    lockUrl,
     onChange,
 }: UserSecuritySectionProps) {
     const { t } = useTranslation();
+    const [unlocking, setUnlocking] = useState(false);
+
+    const isCurrentlyLocked = Boolean(
+        item?.locked_until && new Date(item.locked_until) > new Date(),
+    );
+
+    const handleUnlockNow = () => {
+        if (!lockUrl || unlocking) {
+            return;
+        }
+        router.post(
+            lockUrl,
+            {
+                is_active: true,
+                locked_until: null,
+            },
+            {
+                preserveScroll: true,
+                onStart: () => setUnlocking(true),
+                onFinish: () => setUnlocking(false),
+            },
+        );
+    };
 
     return (
         <SectionCard
@@ -31,6 +61,30 @@ export default function UserSecuritySection({
             description={t('cards.userSecurityDescription')}
         >
             <Stack gap="md">
+                {isCurrentlyLocked && item?.locked_until && (
+                    <FeedbackAlert
+                        color="orange"
+                        icon={<Icon name="lockCheck" size={18} />}
+                    >
+                        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                            <Text size="sm">
+                                {t('user.accountLockedAlert', { time: item.locked_until })}
+                            </Text>
+                            {lockUrl && (
+                                <AppButton
+                                    type="button"
+                                    size="xs"
+                                    variant="light"
+                                    color="orange"
+                                    loading={unlocking}
+                                    onClick={handleUnlockNow}
+                                >
+                                    {t('user.unlockNow')}
+                                </AppButton>
+                            )}
+                        </Group>
+                    </FeedbackAlert>
+                )}
                 <Grid align="center">
                     <Grid.Col span={{ base: 12, md: 4 }}>
                         <SwitchField

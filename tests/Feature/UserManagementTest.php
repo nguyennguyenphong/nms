@@ -1,9 +1,14 @@
 <?php
 
+use App\Models\Role;
 use App\Models\User;
+use App\Modules\Admin\Infrastructure\Mail\AdminTwoFactorOtpMail;
+use App\Modules\Admin\Infrastructure\Mail\UserPasswordResetByAdminMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -119,9 +124,15 @@ test('search filters case-insensitively without matching record ID', function ()
 });
 
 test('update handles unchanged payload, optional password update, lock/unlock, self-protection, and delete', function () {
+    Storage::fake('public');
+
     $this->post(route('admin.user.store'), ($this->validPayload)())->assertRedirect();
     $target = User::query()->where('username', 'phattu_user')->firstOrFail();
     $originalPasswordHash = $target->password;
+
+    // Personal QR PNG is automatically generated on create when not uploaded
+    expect($target->image_qr)->toEndWith('.png');
+    Storage::disk('public')->assertExists($target->image_qr);
 
     // Unchanged payload (without password) -> info flash
     $this->put(route('admin.user.update', ['id' => $target->id]), ($this->validPayload)([
@@ -167,4 +178,131 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
         ->assertSessionHas('type', 'success');
 
     $this->assertSoftDeleted('users', ['id' => $target->id]);
+});
+
+test('admin can reset another user password and email it, but cannot reset own password', function () {
+    Mail::fake();
+
+    $target = User::factory()->create([
+        'username' => 'reset_target',
+        'email' => 'reset.target@example.test',
+        'password' => Hash::make('OldPassword123!'),
+        'remember_token' => 'old-remember-token',
+        'locked_until' => now()->addHours(2),
+        'login_attempts' => 4,
+    ]);
+
+    // Cannot reset own password
+    $this->post(route('admin.user.resetPassword', ['id' => $this->admin->id]))
+        ->assertSessionHas('type', 'error');
+
+    Mail::assertNothingSent();
+
+    // Reset target user's password
+    $this->post(route('admin.user.resetPassword', ['id' => $target->id]))
+        ->assertSessionHas('type', 'success');
+
+    $target->refresh();
+    expect(Hash::check('OldPassword123!', $target->password))->toBeFalse()
+        ->and($target->remember_token)->toBeNull()
+        ->and($target->locked_until)->toBeNull()
+        ->and($target->login_attempts)->toBe(0);
+
+    Mail::assertSent(UserPasswordResetByAdminMail::class, function (UserPasswordResetByAdminMail $mail) use ($target) {
+        return $mail->hasTo($target->email)
+            && strlen($mail->plainPassword) === 12
+            && Hash::check($mail->plainPassword, $target->password);
+    });
+});
+
+test('admin login enforces 2FA email OTP challenge when two_factor_enabled is true', function () {
+    Mail::fake();
+    auth('admin')->logout();
+
+    $adminRole = Role::firstOrCreate(['role_name' => 'admin']);
+
+    $user = User::factory()->create([
+        'username' => 'twofa_admin',
+        'email' => 'twofa.admin@example.test',
+        'password' => Hash::make('SecretPass123!'),
+        'is_active' => true,
+        'two_factor_enabled' => true,
+        'two_factor_secret' => 'ABCDEFGHIJKLMNOP',
+    ]);
+    $user->roles()->attach($adminRole->id, ['assigned_at' => now()]);
+
+    $this->post(route('admin.auth.login.post'), [
+        'email' => $user->email,
+        'password' => 'SecretPass123!',
+    ])->assertRedirect(route('admin.auth.twoFactorChallenge'));
+
+    expect(auth('admin')->check())->toBeFalse();
+
+    $capturedOtp = null;
+    Mail::assertSent(AdminTwoFactorOtpMail::class, function (AdminTwoFactorOtpMail $mail) use ($user, &$capturedOtp) {
+        $capturedOtp = $mail->otp;
+
+        return $mail->hasTo($user->email) && strlen($mail->otp) === 6;
+    });
+
+    expect($capturedOtp)->not->toBeNull();
+
+    // Invalid OTP stays on challenge page
+    $this->post(route('admin.auth.twoFactorChallenge.post'), [
+        'otp' => '000000',
+    ])->assertSessionHasErrors('otp');
+
+    expect(auth('admin')->check())->toBeFalse();
+
+    // Valid OTP completes admin login
+    $this->post(route('admin.auth.twoFactorChallenge.post'), [
+        'otp' => $capturedOtp,
+    ])->assertRedirect(route('admin.dashboard.index'));
+
+    expect(auth('admin')->check())->toBeTrue()
+        ->and(auth('admin')->id())->toBe($user->id);
+});
+
+test('locked account blocks login until unlocked via admin lock endpoint', function () {
+    $adminRole = Role::firstOrCreate(['role_name' => 'admin']);
+
+    $target = User::factory()->create([
+        'username' => 'lockable_admin',
+        'email' => 'lockable.admin@example.test',
+        'password' => Hash::make('SecretPass123!'),
+        'is_active' => true,
+        'locked_until' => now()->addMinutes(30),
+        'login_attempts' => 5,
+    ]);
+    $target->roles()->attach($adminRole->id, ['assigned_at' => now()]);
+
+    // Verify locked account cannot log in
+    auth('admin')->logout();
+    $this->post(route('admin.auth.login.post'), [
+        'email' => $target->email,
+        'password' => 'SecretPass123!',
+    ])->assertSessionHasErrors('email');
+    expect(auth('admin')->check())->toBeFalse();
+
+    // Admin unlocks the account
+    $this->actingAs($this->admin, 'admin');
+    $this->post(route('admin.user.lock', ['id' => $target->id]), [
+        'is_active' => true,
+        'locked_until' => null,
+    ])->assertSessionHas('type', 'success');
+
+    $target->refresh();
+    expect($target->is_active)->toBeTrue()
+        ->and($target->locked_until)->toBeNull()
+        ->and($target->login_attempts)->toBe(0);
+
+    // Unlocked account can now log in
+    auth('admin')->logout();
+    $this->post(route('admin.auth.login.post'), [
+        'email' => $target->email,
+        'password' => 'SecretPass123!',
+    ])->assertRedirect(route('admin.dashboard.index'));
+
+    expect(auth('admin')->check())->toBeTrue()
+        ->and(auth('admin')->id())->toBe($target->id);
 });
