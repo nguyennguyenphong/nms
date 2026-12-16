@@ -3,28 +3,28 @@
     "/build/assets/rolldown-runtime-D3KUYPsf.js"
   ],
   "resources/js/features/admin/activity-log/components/ActivityLogDetailView.tsx": [
-    "/build/assets/show-BPOgOuAa.js"
+    "/build/assets/show-Uh72I07N.js"
   ],
   "resources/js/features/admin/activity-log/components/ActivityLogStats.tsx": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/activity-log/components/ActivityLogTable.tsx": [
-    "/build/assets/ActivityLogTable-CINlkltj.js"
+    "/build/assets/ActivityLogTable-D5MwrQGq.js"
   ],
   "resources/js/features/admin/activity-log/constants.ts": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/activity-log/hooks/index.ts": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/activity-log/hooks/useActivityLog.ts": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/activity-log/hooks/useActivityLogAdditionalColumns.tsx": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/activity-log/hooks/useActivityLogColumns.tsx": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/features/admin/auth/components/AuthPageLayout.tsx": [
     "/build/assets/AuthPageLayout-BwJZ_gTy.js"
@@ -662,6 +662,30 @@
   "resources/js/features/admin/role/hooks/useRoleColumns.tsx": [
     "/build/assets/role-B_Np2xsn.js"
   ],
+  "resources/js/features/admin/security-log/components/SecurityLogDetailView.tsx": [
+    "/build/assets/show-EBxy9NXM.js"
+  ],
+  "resources/js/features/admin/security-log/components/SecurityLogStats.tsx": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/features/admin/security-log/components/SecurityLogTable.tsx": [
+    "/build/assets/SecurityLogTable-DywaM4zA.js"
+  ],
+  "resources/js/features/admin/security-log/constants.ts": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/features/admin/security-log/hooks/index.ts": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/features/admin/security-log/hooks/useSecurityLog.ts": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/features/admin/security-log/hooks/useSecurityLogAdditionalColumns.tsx": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/features/admin/security-log/hooks/useSecurityLogColumns.tsx": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
   "resources/js/features/admin/shared/category/CategoryStatsGrid.tsx": [
     "/build/assets/CategoryStatsGrid-DY-v_3Y2.js"
   ],
@@ -1260,10 +1284,10 @@
     "/build/assets/ErrorPageLayout-BvdDdVd8.js"
   ],
   "resources/js/pages/admin/activity-log/index.tsx": [
-    "/build/assets/activity-log-BHE6OBrb.js"
+    "/build/assets/activity-log-DCP7UXrP.js"
   ],
   "resources/js/pages/admin/activity-log/show.tsx": [
-    "/build/assets/show-BPOgOuAa.js"
+    "/build/assets/show-Uh72I07N.js"
   ],
   "resources/js/pages/admin/auth/confirm-password.tsx": [
     "/build/assets/confirm-password-DOTwY0od.js"
@@ -1450,6 +1474,12 @@
   ],
   "resources/js/pages/admin/role/show.tsx": [
     "/build/assets/show-B7aRa4i6.js"
+  ],
+  "resources/js/pages/admin/security-log/index.tsx": [
+    "/build/assets/security-log-BAPM8lQ5.js"
+  ],
+  "resources/js/pages/admin/security-log/show.tsx": [
+    "/build/assets/show-EBxy9NXM.js"
   ],
   "resources/js/pages/admin/temple-abbot/create.tsx": [
     "/build/assets/create-yIlBj3KJ.js"

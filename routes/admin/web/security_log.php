@@ -4,9 +4,11 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog\Security
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('security-log')->as('security-log.')->group(function () {
-    Route::get('', [SecurityLogController::class, 'index'])->name('list');
-    Route::post('', [SecurityLogController::class, 'store'])->name('store');
-    Route::get('/edit/{id}', [SecurityLogController::class, 'show'])->name('show');
-    Route::put('/update/{id}', [SecurityLogController::class, 'update'])->name('update');
-    Route::delete('/delete/{id}', [SecurityLogController::class, 'destroy'])->name('delete');
+    Route::get('', [SecurityLogController::class, 'index'])
+        ->middleware('permission:security_logs.read')
+        ->name('list');
+    Route::get('/{id}', [SecurityLogController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('permission:security_logs.read')
+        ->name('show');
 });

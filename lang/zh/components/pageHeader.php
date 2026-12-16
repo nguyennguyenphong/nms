@@ -191,6 +191,10 @@ return [
     'activityLogDescription' => '查看与审计系统全部操作记录及数据变更历史。',
     'activityLogDetailTitle' => '操作日志详情',
     'activityLogDetailDescription' => '查看操作人、请求上下文、链路追踪及数据变更详情。',
+    'securityLogTitle' => '安全日志',
+    'securityLogDescription' => '查看与监控登录认证、账号安全变更及访问告警事件。',
+    'securityLogDetailTitle' => '安全日志详情',
+    'securityLogDetailDescription' => '查看目标账号、IP 地理位置、链路追踪及安全变更详情。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -244,5 +248,6 @@ return [
         'roleUsers' => '用户角色',
         'permissionRoles' => '角色权限',
         'activityLogs' => '操作日志',
+        'securityLogs' => '安全日志',
     ],
 ];

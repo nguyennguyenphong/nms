@@ -1,6 +1,6 @@
 import { Grid, Stack } from "@mantine/core";
 import { useMemo } from "react";
-import { a as PER_PAGE_OPTIONS, n as useActivityLogColumns, o as QUERY_TO_COLUMN_ACCESSOR, r as useActivityLogAdditionalColumns, s as SORT_ACCESSOR_TO_QUERY } from "./activity-log-BHE6OBrb.js";
+import { a as PER_PAGE_OPTIONS, n as useActivityLogColumns, o as QUERY_TO_COLUMN_ACCESSOR, r as useActivityLogAdditionalColumns, s as SORT_ACCESSOR_TO_QUERY } from "./activity-log-DCP7UXrP.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-CyjNcuqg.js";
 import { o as SelectField } from "./FlashNotifications-X0BYLGMT.js";
@@ -30,7 +30,6 @@ function ActivityLogTable({ logs, filters, locale, search, fetching, hasActiveFi
 				},
 				children: /* @__PURE__ */ jsx(SelectField, {
 					clearable: true,
-					searchable: true,
 					label: t("activityLog.fields.action"),
 					placeholder: t("activityLog.filters.allActions"),
 					data: actionOptions,
@@ -44,7 +43,6 @@ function ActivityLogTable({ logs, filters, locale, search, fetching, hasActiveFi
 					sm: 4
 				},
 				children: /* @__PURE__ */ jsx(SelectField, {
-					clearable: true,
 					label: t("activityLog.fields.severity"),
 					placeholder: t("activityLog.filters.allSeverities"),
 					data: severityOptions,
@@ -58,7 +56,6 @@ function ActivityLogTable({ logs, filters, locale, search, fetching, hasActiveFi
 					sm: 4
 				},
 				children: /* @__PURE__ */ jsx(SelectField, {
-					clearable: true,
 					label: t("activityLog.fields.status"),
 					placeholder: t("activityLog.filters.allStatuses"),
 					data: statusOptions,
@@ -67,7 +64,7 @@ function ActivityLogTable({ logs, filters, locale, search, fetching, hasActiveFi
 				})
 			})
 		] }), /* @__PURE__ */ jsx(DataTable, {
-			storeColumnsKey: "admin-activity-logs-columns-v1",
+			storeColumnsKey: "admin-activity-logs-columns-v2",
 			records: logs.data,
 			columns,
 			idAccessor: "id",
@@ -109,4 +106,4 @@ function ActivityLogTable({ logs, filters, locale, search, fetching, hasActiveFi
 }
 export { ActivityLogTable as default };
 
-//# sourceMappingURL=ActivityLogTable-CINlkltj.js.map
+//# sourceMappingURL=ActivityLogTable-D5MwrQGq.js.map

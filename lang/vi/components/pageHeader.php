@@ -191,6 +191,10 @@ return [
     'activityLogDescription' => 'Theo dõi và đối soát toàn bộ lịch sử thao tác, thay đổi dữ liệu trên hệ thống.',
     'activityLogDetailTitle' => 'Chi tiết nhật ký hoạt động',
     'activityLogDetailDescription' => 'Xem thông tin đầy đủ về tác nhân, ngữ cảnh truy cập và chi tiết thay đổi dữ liệu.',
+    'securityLogTitle' => 'Nhật ký bảo mật',
+    'securityLogDescription' => 'Theo dõi và giám sát toàn bộ sự kiện đăng nhập, bảo mật tài khoản và cảnh báo truy cập.',
+    'securityLogDetailTitle' => 'Chi tiết nhật ký bảo mật',
+    'securityLogDetailDescription' => 'Xem thông tin đầy đủ về tài khoản mục tiêu, vị trí IP, truy vết và dữ liệu thay đổi.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -245,5 +249,6 @@ return [
         'roleUsers' => 'Vai trò người dùng',
         'permissionRoles' => 'Quyền của vai trò',
         'activityLogs' => 'Nhật ký hoạt động',
+        'securityLogs' => 'Nhật ký bảo mật',
     ],
 ];

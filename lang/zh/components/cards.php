@@ -159,4 +159,12 @@ return [
     'activityLogChangesDescription' => '变更字段列表、更新前后的快照与差异对比。',
     'activityLogMetadata' => '扩展元数据与诊断信息',
     'activityLogMetadataDescription' => '附加 Metadata、查询参数及错误详情（如有）。',
+    'securityLogOverview' => '安全事件与账号概览',
+    'securityLogOverviewDescription' => '事件类型、严重级别、目标账号及操作人信息。',
+    'securityLogContext' => '网络上下文、位置与链路追踪',
+    'securityLogContextDescription' => 'IP 地址、地理位置、设备、HTTP 请求及追踪 ID。',
+    'securityLogChanges' => '安全数据变更详情',
+    'securityLogChangesDescription' => '变更字段列表、更新前后的数据快照与差异对比。',
+    'securityLogMetadata' => '扩展元数据与诊断信息',
+    'securityLogMetadataDescription' => '附加 Metadata、查询参数及错误详情（如有）。',
 ];

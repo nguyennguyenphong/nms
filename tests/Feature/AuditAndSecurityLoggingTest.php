@@ -169,3 +169,57 @@ test('activity log UI is strictly read-only, enforces permission, and renders In
         ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.update'))->toBeFalse()
         ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.delete'))->toBeFalse();
 });
+
+test('security log UI is strictly read-only, enforces permission, and renders Inertia index and show', function () {
+    $superadminRole = Role::firstOrCreate(
+        ['role_name' => 'superadmin'],
+        ['is_system' => true, 'is_active' => true],
+    );
+    $admin = User::factory()->create(['is_active' => true]);
+    $admin->roles()->attach($superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+    $this->actingAs($admin, 'admin');
+
+    $log = SecurityLog::query()->create([
+        'user_id' => $admin->id,
+        'target_account' => $admin->email,
+        'username_snapshot' => $admin->username,
+        'role_code_snapshot' => 'superadmin',
+        'module' => 'AUTH',
+        'event_type' => 'login',
+        'action' => 'LOGIN',
+        'severity' => 'INFO',
+        'status' => SecurityLog::STATUS_SUCCESS,
+        'ip_address' => '127.0.0.1',
+        'location' => 'Vietnam',
+        'old_data' => ['attempts' => 1],
+        'new_data' => ['attempts' => 0],
+        'changed_fields' => ['attempts'],
+    ]);
+
+    $expectedTotal = SecurityLog::query()->count();
+
+    $this->get(route('admin.security-log.list'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/security-log/index')
+            ->where('totalLogs', $expectedTotal)
+            ->has('logs.data', $expectedTotal)
+            ->missing('logs.data.0.old_data')
+        );
+
+    $this->get(route('admin.security-log.show', ['id' => $log->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/security-log/show')
+            ->where('item.id', $log->id)
+            ->where('item.status', 'success')
+            ->where('item.changed_fields', ['attempts'])
+        );
+
+    expect(\Illuminate\Support\Facades\Route::has('admin.security-log.store'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('admin.security-log.update'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('admin.security-log.delete'))->toBeFalse();
+});

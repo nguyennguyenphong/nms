@@ -136,7 +136,7 @@ function useActivityLogAdditionalColumns() {
 			accessor: "ip_address",
 			title: t("activityLog.table.ipAddress"),
 			toggleable: true,
-			defaultToggle: true,
+			defaultToggle: false,
 			width: 140,
 			render: (record) => record.ip_address || "—"
 		},
@@ -351,7 +351,7 @@ function ActivityLogStats({ locale, totalLogs, successLogs, failedLogs, security
 }
 // resources/js/pages/admin/activity-log/index.tsx
 var activity_log_exports = /* @__PURE__ */ __exportAll({ default: () => ActivityLogIndex });
-var ActivityLogTable = lazy(() => import("./ActivityLogTable-CINlkltj.js"));
+var ActivityLogTable = lazy(() => import("./ActivityLogTable-D5MwrQGq.js"));
 function ActivityLogIndex({ logs, filters, totalLogs, successLogs, failedLogs, securityLogs, actionOptions, severityOptions, statusOptions, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
@@ -420,4 +420,4 @@ function ActivityLogIndex({ logs, filters, totalLogs, successLogs, failedLogs, s
 }
 export { PER_PAGE_OPTIONS as a, ActivityLogIndex as default, DEFAULT_SORT_DIR as i, useActivityLogColumns as n, QUERY_TO_COLUMN_ACCESSOR as o, useActivityLogAdditionalColumns as r, SORT_ACCESSOR_TO_QUERY as s, activity_log_exports as t };
 
-//# sourceMappingURL=activity-log-BHE6OBrb.js.map
+//# sourceMappingURL=activity-log-DCP7UXrP.js.map

@@ -6,7 +6,7 @@ import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
 import { a as SectionCard, s as Icon } from "./FlashNotifications-X0BYLGMT.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-B4b1xugy.js";
-// resources/js/features/admin/activity-log/components/ActivityLogDetailView.tsx
+// resources/js/features/admin/security-log/components/SecurityLogDetailView.tsx
 function InfoField({ label, value }) {
 	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Text, {
 		size: "xs",
@@ -35,7 +35,12 @@ function JsonBlock({ label, data }) {
 		children: JSON.stringify(data, null, 2)
 	})] });
 }
-function ActivityLogDetailView({ item, backUrl }) {
+var STATUS_COLORS = {
+	success: "green",
+	failed: "red",
+	suspicious: "orange"
+};
+function SecurityLogDetailView({ item, backUrl }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsxs(Stack, {
 		gap: "md",
@@ -46,12 +51,12 @@ function ActivityLogDetailView({ item, backUrl }) {
 					name: "infoCircle",
 					size: 18
 				}),
-				title: t("activityLog.readOnlyNoticeTitle"),
-				children: t("activityLog.readOnlyNotice")
+				title: t("securityLog.readOnlyNoticeTitle"),
+				children: t("securityLog.readOnlyNotice")
 			}),
 			/* @__PURE__ */ jsxs(SectionCard, {
-				title: t("cards.activityLogOverview"),
-				description: t("cards.activityLogOverviewDescription"),
+				title: t("cards.securityLogOverview"),
+				description: t("cards.securityLogOverviewDescription"),
 				children: [/* @__PURE__ */ jsxs(SimpleGrid, {
 					cols: {
 						base: 1,
@@ -61,41 +66,41 @@ function ActivityLogDetailView({ item, backUrl }) {
 					spacing: "md",
 					children: [
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.id"),
+							label: t("securityLog.fields.id"),
 							value: `#${item.id}`
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.createdAt"),
+							label: t("securityLog.fields.createdAt"),
 							value: item.created_at || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.actor"),
+							label: t("securityLog.fields.targetAccount"),
+							value: item.target_account || "—"
+						}),
+						/* @__PURE__ */ jsx(InfoField, {
+							label: t("securityLog.fields.actor"),
 							value: item.user_show_url && item.username_snapshot ? /* @__PURE__ */ jsx(Anchor, {
 								component: Link,
 								href: item.user_show_url,
 								size: "sm",
 								children: item.username_snapshot
-							}) : item.username_snapshot || t("activityLog.fields.systemActor")
+							}) : item.username_snapshot || t("securityLog.fields.systemActor")
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.role"),
+							label: t("securityLog.fields.role"),
 							value: item.role_code_snapshot || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.module"),
-							value: item.module
-						}),
-						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.action"),
+							label: t("securityLog.fields.eventType"),
 							value: /* @__PURE__ */ jsx(Badge, {
 								variant: "light",
-								color: "blue",
+								color: "indigo",
 								size: "sm",
-								children: item.action
+								children: item.event_type
 							})
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.severity"),
+							label: t("securityLog.fields.severity"),
 							value: /* @__PURE__ */ jsx(Badge, {
 								variant: "outline",
 								color: "indigo",
@@ -104,46 +109,46 @@ function ActivityLogDetailView({ item, backUrl }) {
 							})
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.status"),
+							label: t("securityLog.fields.status"),
 							value: /* @__PURE__ */ jsx(Badge, {
 								variant: "light",
-								color: item.status === "success" ? "green" : "red",
+								color: STATUS_COLORS[item.status] ?? "gray",
 								size: "sm",
-								children: item.status === "success" ? t("activityLog.statuses.success") : t("activityLog.statuses.failed")
+								children: t(`securityLog.statuses.${item.status}`)
 							})
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.tableName"),
+							label: t("securityLog.fields.module"),
+							value: item.module
+						}),
+						/* @__PURE__ */ jsx(InfoField, {
+							label: t("securityLog.fields.action"),
+							value: item.action || "—"
+						}),
+						/* @__PURE__ */ jsx(InfoField, {
+							label: t("securityLog.fields.tableName"),
 							value: item.table_name || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.recordId"),
+							label: t("securityLog.fields.recordId"),
 							value: item.record_id ? `#${item.record_id}` : "—"
-						}),
-						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.modelName"),
-							value: item.model_name || "—"
-						}),
-						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.isSecurityEvent"),
-							value: item.is_security_event ? t("activityLog.fields.yes") : t("activityLog.fields.no")
 						})
 					]
 				}), item.target_summary || item.description ? /* @__PURE__ */ jsxs(Stack, {
 					gap: "xs",
 					mt: "md",
 					children: [item.target_summary ? /* @__PURE__ */ jsx(InfoField, {
-						label: t("activityLog.fields.targetSummary"),
+						label: t("securityLog.fields.targetSummary"),
 						value: item.target_summary
 					}) : null, item.description ? /* @__PURE__ */ jsx(InfoField, {
-						label: t("activityLog.fields.description"),
+						label: t("securityLog.fields.description"),
 						value: item.description
 					}) : null]
 				}) : null]
 			}),
 			/* @__PURE__ */ jsxs(SectionCard, {
-				title: t("cards.activityLogContext"),
-				description: t("cards.activityLogContextDescription"),
+				title: t("cards.securityLogContext"),
+				description: t("cards.securityLogContextDescription"),
 				children: [/* @__PURE__ */ jsxs(SimpleGrid, {
 					cols: {
 						base: 1,
@@ -153,53 +158,53 @@ function ActivityLogDetailView({ item, backUrl }) {
 					spacing: "md",
 					children: [
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.ipAddress"),
+							label: t("securityLog.fields.ipAddress"),
 							value: item.ip_address || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.clientType"),
+							label: t("securityLog.fields.location"),
+							value: item.location || "—"
+						}),
+						/* @__PURE__ */ jsx(InfoField, {
+							label: t("securityLog.fields.clientType"),
 							value: item.client_type || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.durationMs"),
-							value: item.duration_ms !== null ? `${item.duration_ms} ms` : "—"
-						}),
-						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.method"),
+							label: t("securityLog.fields.method"),
 							value: item.method || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.statusCode"),
+							label: t("securityLog.fields.statusCode"),
 							value: item.status_code ?? "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.url"),
+							label: t("securityLog.fields.durationMs"),
+							value: item.duration_ms !== null ? `${item.duration_ms} ms` : "—"
+						}),
+						/* @__PURE__ */ jsx(InfoField, {
+							label: t("securityLog.fields.url"),
 							value: item.url || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.requestId"),
+							label: t("securityLog.fields.requestId"),
 							value: item.request_id || "—"
 						}),
 						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.traceId"),
+							label: t("securityLog.fields.traceId"),
 							value: item.trace_id || "—"
-						}),
-						/* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.spanId"),
-							value: item.span_id || "—"
 						})
 					]
 				}), item.user_agent ? /* @__PURE__ */ jsx(Stack, {
 					mt: "md",
 					children: /* @__PURE__ */ jsx(InfoField, {
-						label: t("activityLog.fields.userAgent"),
+						label: t("securityLog.fields.userAgent"),
 						value: item.user_agent
 					})
 				}) : null]
 			}),
-			item.changed_fields && item.changed_fields.length > 0 || item.old_values || item.new_values || item.diff_data ? /* @__PURE__ */ jsx(SectionCard, {
-				title: t("cards.activityLogChanges"),
-				description: t("cards.activityLogChangesDescription"),
+			item.changed_fields && item.changed_fields.length > 0 || item.old_data || item.new_data || item.diff_data ? /* @__PURE__ */ jsx(SectionCard, {
+				title: t("cards.securityLogChanges"),
+				description: t("cards.securityLogChangesDescription"),
 				children: /* @__PURE__ */ jsxs(Stack, {
 					gap: "md",
 					children: [
@@ -207,7 +212,7 @@ function ActivityLogDetailView({ item, backUrl }) {
 							size: "xs",
 							c: "dimmed",
 							mb: 6,
-							children: t("activityLog.fields.changedFields")
+							children: t("securityLog.fields.changedFields")
 						}), /* @__PURE__ */ jsx(Group, {
 							gap: "xs",
 							wrap: "wrap",
@@ -225,43 +230,43 @@ function ActivityLogDetailView({ item, backUrl }) {
 							},
 							spacing: "md",
 							children: [/* @__PURE__ */ jsx(JsonBlock, {
-								label: t("activityLog.fields.oldValues"),
-								data: item.old_values
+								label: t("securityLog.fields.oldData"),
+								data: item.old_data
 							}), /* @__PURE__ */ jsx(JsonBlock, {
-								label: t("activityLog.fields.newValues"),
-								data: item.new_values
+								label: t("securityLog.fields.newData"),
+								data: item.new_data
 							})]
 						}),
 						/* @__PURE__ */ jsx(JsonBlock, {
-							label: t("activityLog.fields.diffData"),
+							label: t("securityLog.fields.diffData"),
 							data: item.diff_data
 						})
 					]
 				})
 			}) : null,
 			item.query_params || item.metadata || item.error_message || item.stack_trace ? /* @__PURE__ */ jsx(SectionCard, {
-				title: t("cards.activityLogMetadata"),
-				description: t("cards.activityLogMetadataDescription"),
+				title: t("cards.securityLogMetadata"),
+				description: t("cards.securityLogMetadataDescription"),
 				children: /* @__PURE__ */ jsxs(Stack, {
 					gap: "md",
 					children: [
 						item.error_message ? /* @__PURE__ */ jsx(InfoField, {
-							label: t("activityLog.fields.errorMessage"),
+							label: t("securityLog.fields.errorMessage"),
 							value: item.error_message
 						}) : null,
 						/* @__PURE__ */ jsx(JsonBlock, {
-							label: t("activityLog.fields.queryParams"),
+							label: t("securityLog.fields.queryParams"),
 							data: item.query_params
 						}),
 						/* @__PURE__ */ jsx(JsonBlock, {
-							label: t("activityLog.fields.metadata"),
+							label: t("securityLog.fields.metadata"),
 							data: item.metadata
 						}),
 						item.stack_trace ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Text, {
 							size: "xs",
 							c: "dimmed",
 							mb: 4,
-							children: t("activityLog.fields.stackTrace")
+							children: t("securityLog.fields.stackTrace")
 						}), /* @__PURE__ */ jsx(Code, {
 							block: true,
 							style: {
@@ -285,32 +290,32 @@ function ActivityLogDetailView({ item, backUrl }) {
 		]
 	});
 }
-// resources/js/pages/admin/activity-log/show.tsx
-function ActivityLogShow({ item, urls }) {
+// resources/js/pages/admin/security-log/show.tsx
+function SecurityLogShow({ item, urls }) {
 	const { t } = useTranslation();
-	const label = `#${item.id} - ${item.module}.${item.action}`;
+	const label = `#${item.id} - ${item.event_type}`;
 	return /* @__PURE__ */ jsx(AdminLayout, {
 		title: label,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.activityLogDetailTitle"),
-				description: t("pageHeader.activityLogDetailDescription"),
+				title: t("pageHeader.securityLogDetailTitle"),
+				description: t("pageHeader.securityLogDetailDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
-						label: t("pageHeader.breadcrumbs.activityLogs"),
-						href: urls.index
+						label: t("pageHeader.breadcrumbs.securityLogs"),
+						href: urls.list
 					},
 					{ label }
 				]
-			}), /* @__PURE__ */ jsx(ActivityLogDetailView, {
+			}), /* @__PURE__ */ jsx(SecurityLogDetailView, {
 				item,
-				backUrl: urls.index
+				backUrl: urls.list
 			})]
 		})
 	});
 }
-export { ActivityLogShow as default };
+export { SecurityLogShow as default };
 
-//# sourceMappingURL=show-BPOgOuAa.js.map
+//# sourceMappingURL=show-EBxy9NXM.js.map

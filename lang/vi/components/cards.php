@@ -159,4 +159,12 @@ return [
     'activityLogChangesDescription' => 'Danh sách trường thay đổi, giá trị trước và sau khi cập nhật.',
     'activityLogMetadata' => 'Metadata & Thông tin lỗi',
     'activityLogMetadataDescription' => 'Dữ liệu mở rộng, tham số truy vấn và chi tiết lỗi (nếu có).',
+    'securityLogOverview' => 'Thông tin sự kiện bảo mật & Tài khoản',
+    'securityLogOverviewDescription' => 'Loại sự kiện, mức độ cảnh báo, tài khoản mục tiêu và tác nhân thực hiện.',
+    'securityLogContext' => 'Ngữ cảnh mạng, Vị trí & Truy vết',
+    'securityLogContextDescription' => 'Địa chỉ IP, vị trí, thiết bị, HTTP request và mã truy vết.',
+    'securityLogChanges' => 'Chi tiết thay đổi dữ liệu bảo mật',
+    'securityLogChangesDescription' => 'Các trường thay đổi, dữ liệu trước và sau khi cập nhật.',
+    'securityLogMetadata' => 'Metadata & Thông tin lỗi',
+    'securityLogMetadataDescription' => 'Dữ liệu mở rộng, tham số truy vấn và chi tiết lỗi (nếu có).',
 ];

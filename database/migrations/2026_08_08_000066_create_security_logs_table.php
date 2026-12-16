@@ -75,6 +75,9 @@ return new class extends Migration
 
                 $table->index(['user_id', 'event_type', 'severity', 'created_at'], 'security_logs_idx');
                 $table->index(['module', 'severity', 'created_at'], 'security_logs_module_severity_idx');
+                $table->index(['created_at'], 'security_logs_created_at_idx');
+                $table->index(['event_type', 'status', 'created_at'], 'security_logs_event_status_idx');
+                $table->index(['target_account'], 'security_logs_target_account_idx');
                 $table->index(['request_id'], 'security_logs_request_id_idx');
                 $table->index(['trace_id'], 'security_logs_trace_id_idx');
 

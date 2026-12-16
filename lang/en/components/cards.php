@@ -159,4 +159,12 @@ return [
     'activityLogChangesDescription' => 'Changed fields, before/after snapshots, and field diffs.',
     'activityLogMetadata' => 'Metadata & Diagnostics',
     'activityLogMetadataDescription' => 'Extended metadata, query parameters, and error diagnostics.',
+    'securityLogOverview' => 'Security Event & Account Overview',
+    'securityLogOverviewDescription' => 'Event type, severity, target account, and actor details.',
+    'securityLogContext' => 'Network Context, Location & Tracing',
+    'securityLogContextDescription' => 'IP address, geo-location, device, HTTP request, and trace identifiers.',
+    'securityLogChanges' => 'Security Data Change Details',
+    'securityLogChangesDescription' => 'Changed fields, before/after snapshots, and field diffs.',
+    'securityLogMetadata' => 'Metadata & Diagnostics',
+    'securityLogMetadataDescription' => 'Extended metadata, query parameters, and error diagnostics.',
 ];

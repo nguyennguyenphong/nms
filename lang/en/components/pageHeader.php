@@ -191,6 +191,10 @@ return [
     'activityLogDescription' => 'Observe and audit system operations and data modification history.',
     'activityLogDetailTitle' => 'Activity Log Details',
     'activityLogDetailDescription' => 'Inspect full actor context, network tracing, and before/after data diffs.',
+    'securityLogTitle' => 'Security Logs',
+    'securityLogDescription' => 'Monitor authentication events, account security changes, and access alerts.',
+    'securityLogDetailTitle' => 'Security Log Details',
+    'securityLogDetailDescription' => 'Inspect target account, IP location, distributed tracing, and security diffs.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -246,5 +250,6 @@ return [
         'roleUsers' => 'Role Users',
         'permissionRoles' => 'Role Permissions',
         'activityLogs' => 'Activity Logs',
+        'securityLogs' => 'Security Logs',
     ],
 ];

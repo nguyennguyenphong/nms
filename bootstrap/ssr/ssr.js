@@ -181,8 +181,8 @@ function AppProviders({ locale = "vi", children }) {
 }
 // resources/js/ssr.tsx
 var pages = /* #__PURE__ */ Object.assign({
-	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-BHE6OBrb.js").then((n) => n.t),
-	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-BPOgOuAa.js"),
+	"./pages/admin/activity-log/index.tsx": () => import("./assets/activity-log-DCP7UXrP.js").then((n) => n.t),
+	"./pages/admin/activity-log/show.tsx": () => import("./assets/show-Uh72I07N.js"),
 	"./pages/admin/auth/confirm-password.tsx": () => import("./assets/confirm-password-DOTwY0od.js"),
 	"./pages/admin/auth/forgot-password.tsx": () => import("./assets/forgot-password-DBsNAhUa.js"),
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-BSAZaEnU.js"),
@@ -245,6 +245,8 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/role-user/delete.tsx": () => import("./assets/delete-CijHmc6C.js"),
 	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-C2EnO4y9.js").then((n) => n.t),
 	"./pages/admin/role-user/show.tsx": () => import("./assets/show-CtrmthJy.js"),
+	"./pages/admin/security-log/index.tsx": () => import("./assets/security-log-BAPM8lQ5.js").then((n) => n.t),
+	"./pages/admin/security-log/show.tsx": () => import("./assets/show-EBxy9NXM.js"),
 	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-yIlBj3KJ.js"),
 	"./pages/admin/temple-abbot/delete.tsx": () => import("./assets/delete-CT8F0Q-c.js"),
 	"./pages/admin/temple-abbot/index.tsx": () => import("./assets/temple-abbot-BAvEWNB6.js"),
