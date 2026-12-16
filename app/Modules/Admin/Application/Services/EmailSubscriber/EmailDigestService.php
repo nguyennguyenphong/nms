@@ -69,8 +69,10 @@ class EmailDigestService
                     continue;
                 }
 
-                $ok = $this->sendDigestToSubscriber($subscriber, $currentTime);
-                if ($ok) {
+                $ok = $this->sendDigestToSubscriber($subscriber, $currentTime, skipIfEmpty: true);
+                if ($ok === null) {
+                    $skipped++;
+                } elseif ($ok) {
                     $sent++;
                 } else {
                     $failed++;
@@ -186,12 +188,15 @@ class EmailDigestService
 
     /**
      * Collect content and send a real HTML digest email to a single subscriber.
+     *
+     * @return bool|null Returns null when skipped because there are no items and $skipIfEmpty is true.
      */
     public function sendDigestToSubscriber(
         EmailSubscriber $subscriber,
         ?Carbon $now = null,
-        bool $todayOnly = false
-    ): bool {
+        bool $todayOnly = false,
+        bool $skipIfEmpty = false
+    ): ?bool {
         $sentAt = $now ?? Carbon::now();
         $since = $todayOnly
             ? $sentAt->copy()->startOfDay()
@@ -209,6 +214,9 @@ class EmailDigestService
 
         $templeInfo = $this->resolveTempleInfo();
         $sections = $this->collectSectionsForSubscriber($subscriber, $since, $until, $locale);
+        if ($skipIfEmpty && $sections === []) {
+            return null;
+        }
         $frequencyLabel = $this->resolveFrequencyLabel($subscriber->frequency, $locale);
         $subjectLine = $this->buildSubjectLine($templeInfo['name'], $frequencyLabel, $locale);
         $unsubscribeUrl = Route::has('subscribe.unsubscribe') && $subscriber->unsubscribe_token

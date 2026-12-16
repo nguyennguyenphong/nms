@@ -1,4 +1,3 @@
-import { Stack } from '@mantine/core';
 import { useMemo } from 'react';
 
 import type { EmailSubscriberItem } from '@/features/admin/email-subscriber/types';
@@ -33,17 +32,17 @@ export function useEmailSubscriberColumns({
                 sortable: true,
                 toggleable: false,
                 render: (row) => (
-                    <Stack gap={2} miw={0}>
-                        <AppText fw={600} size="sm" truncate>
-                            {row.email}
-                        </AppText>
-                        {row.name && (
-                            <AppText size="xs" c="dimmed" truncate>
-                                {row.name}
-                            </AppText>
-                        )}
-                    </Stack>
+                    <AppText fw={600} size="sm" truncate>
+                        {row.email}
+                    </AppText>
                 ),
+            },
+            {
+                accessor: 'name',
+                title: t('emailSubscriber.table.name'),
+                sortable: true,
+                toggleable: false,
+                render: (row) => row.name || '—',
             },
         ],
         [page, perPage, t],

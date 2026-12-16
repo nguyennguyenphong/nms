@@ -358,34 +358,35 @@ function useEmailSubscriberAdditionalColumns() {
 // resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberColumns.tsx
 function useEmailSubscriberColumns({ page, perPage }) {
 	const { t } = useTranslation();
-	return useMemo(() => [{
-		accessor: "index",
-		title: t("emailSubscriber.table.index"),
-		width: 68,
-		textAlign: "center",
-		toggleable: false,
-		render: (_row, index) => (page - 1) * perPage + index + 1
-	}, {
-		accessor: "email",
-		title: t("emailSubscriber.table.email"),
-		sortable: true,
-		toggleable: false,
-		render: (row) => /* @__PURE__ */ jsxs(Stack, {
-			gap: 2,
-			miw: 0,
-			children: [/* @__PURE__ */ jsx(AppText, {
+	return useMemo(() => [
+		{
+			accessor: "index",
+			title: t("emailSubscriber.table.index"),
+			width: 68,
+			textAlign: "center",
+			toggleable: false,
+			render: (_row, index) => (page - 1) * perPage + index + 1
+		},
+		{
+			accessor: "email",
+			title: t("emailSubscriber.table.email"),
+			sortable: true,
+			toggleable: false,
+			render: (row) => /* @__PURE__ */ jsx(AppText, {
 				fw: 600,
 				size: "sm",
 				truncate: true,
 				children: row.email
-			}), row.name && /* @__PURE__ */ jsx(AppText, {
-				size: "xs",
-				c: "dimmed",
-				truncate: true,
-				children: row.name
-			})]
-		})
-	}], [
+			})
+		},
+		{
+			accessor: "name",
+			title: t("emailSubscriber.table.name"),
+			sortable: true,
+			toggleable: false,
+			render: (row) => row.name || "—"
+		}
+	], [
 		page,
 		perPage,
 		t
@@ -409,7 +410,7 @@ function EmailSubscriberTable({ subscribers, filters, locale, search, fetching, 
 		direction: sortDir
 	};
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-email-subscribers-columns-v1",
+		storeColumnsKey: "admin-email-subscribers-columns-v2",
 		records: subscribers.data,
 		columns,
 		idAccessor: "id",
@@ -506,4 +507,4 @@ function EmailSubscriberIndex({ subscribers, totalRecords, totalActive, totalPen
 }
 export { EmailSubscriberIndex as default };
 
-//# sourceMappingURL=email-subscriber-D2jn1YHA.js.map
+//# sourceMappingURL=email-subscriber-BQ_IAbOs.js.map

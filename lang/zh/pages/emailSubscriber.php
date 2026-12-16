@@ -49,7 +49,7 @@ return [
 
     'table' => [
         'index' => '序号',
-        'email' => '邮箱与姓名',
+        'email' => '电子邮箱',
         'name' => '姓名',
         'phone' => '联系电话',
         'subscriptionType' => '订阅内容分类',

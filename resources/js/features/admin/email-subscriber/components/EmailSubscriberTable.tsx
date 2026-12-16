@@ -73,7 +73,7 @@ export default function EmailSubscriberTable({
 
     return (
         <DataTable<EmailSubscriberItem>
-            storeColumnsKey="admin-email-subscribers-columns-v1"
+            storeColumnsKey="admin-email-subscribers-columns-v2"
             records={subscribers.data}
             columns={columns}
             idAccessor="id"

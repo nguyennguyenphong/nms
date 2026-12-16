@@ -49,7 +49,7 @@ return [
 
     'table' => [
         'index' => 'No.',
-        'email' => 'Email & Name',
+        'email' => 'Email Address',
         'name' => 'Full Name',
         'phone' => 'Phone',
         'subscriptionType' => 'Subscription Categories',

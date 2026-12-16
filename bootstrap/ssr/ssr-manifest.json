@@ -342,25 +342,25 @@
     "/build/assets/EmailSubscriberForm-CPTOB-BW.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberStats.tsx": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberTable.tsx": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/constants.ts": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/hooks/index.ts": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/hooks/useEmailSubscriber.ts": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberAdditionalColumns.tsx": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberColumns.tsx": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/features/admin/monastic/components/MonasticForm/MonasticForm.tsx": [
     "/build/assets/MonasticForm-D8v_kwl1.js"
@@ -1122,7 +1122,7 @@
     "/build/assets/delete-Bz3GwM-T.js"
   ],
   "resources/js/pages/admin/email-subscriber/index.tsx": [
-    "/build/assets/email-subscriber-D2jn1YHA.js"
+    "/build/assets/email-subscriber-BQ_IAbOs.js"
   ],
   "resources/js/pages/admin/email-subscriber/show.tsx": [
     "/build/assets/show-D1Om3SDf.js"

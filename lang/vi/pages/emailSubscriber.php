@@ -49,7 +49,7 @@ return [
 
     'table' => [
         'index' => 'STT',
-        'email' => 'Email & Họ tên',
+        'email' => 'Địa chỉ email',
         'name' => 'Họ và tên',
         'phone' => 'Số điện thoại',
         'subscriptionType' => 'Loại tin nhận',

@@ -145,7 +145,8 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
 
         if (! empty($filters['search'])) {
             $search = trim((string) $filters['search']);
-            $likePattern = '%'.mb_strtolower($search).'%';
+            $escaped = str_replace(['\\', '%'], ['\\\\', '\\%'], $search);
+            $likePattern = '%'.mb_strtolower($escaped).'%';
             $query->where(function ($subQuery) use ($likePattern): void {
                 $subQuery->whereRaw('LOWER(email) like ?', [$likePattern])
                     ->orWhereRaw('LOWER(name) like ?', [$likePattern])
@@ -191,11 +192,20 @@ class EmailSubscriberRepositoryImpl extends BaseRepository implements EmailSubsc
      */
     public function getCounts(): array
     {
-        $active = $this->model->query()->whereIn('status', ['active', 'verified'])->count();
-        $unsubscribed = $this->model->query()->where('status', 'unsubscribed')->count();
-        $total = $this->model->query()->count();
+        $row = $this->model->withTrashed()
+            ->selectRaw("
+                SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END) as total,
+                SUM(CASE WHEN deleted_at IS NULL AND status IN ('active', 'verified') THEN 1 ELSE 0 END) as active,
+                SUM(CASE WHEN deleted_at IS NULL AND status = 'unsubscribed' THEN 1 ELSE 0 END) as unsubscribed,
+                SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) as deleted
+            ")
+            ->first();
+
+        $total = (int) ($row?->total ?? 0);
+        $active = (int) ($row?->active ?? 0);
+        $unsubscribed = (int) ($row?->unsubscribed ?? 0);
         $pending = max(0, $total - $active - $unsubscribed);
-        $deleted = $this->model->onlyTrashed()->count();
+        $deleted = (int) ($row?->deleted ?? 0);
 
         return [
             'active' => $active,
