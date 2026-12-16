@@ -107,7 +107,7 @@ Route::middleware('web')->group(function () {
      * Frontend AJAX Email Subscription
      */
     Route::post('/subscribe', [SubscriptionController::class, 'subscribe'])->name('subscribe');
-    Route::get('/huy-dang-ky/{token}', [SubscriptionController::class, 'unsubscribe'])->name('subscribe.unsubscribe');
+    Route::get('/buddhists/unsubscribe/{token}', [SubscriptionController::class, 'unsubscribe'])->name('subscribe.unsubscribe');
 });
 
 Route::get('/storage/{path}', function (string $path) {

@@ -113,6 +113,78 @@ class EmailDigestService
     }
 
     /**
+     * Build a full preview payload (metadata, sections, and rendered HTML) without sending.
+     *
+     * @return array{
+     *     recipient_email: string,
+     *     recipient_name: string,
+     *     frequency_label: string,
+     *     subscription_type_labels: list<string>,
+     *     subject: string,
+     *     sections: array<int, array{type: string, title: string, items: array<int, array{title: string, summary?: ?string, meta?: ?string, url?: ?string}>}>,
+     *     total_items: int,
+     *     html: string
+     * }
+     */
+    public function previewDigestForSubscriber(
+        EmailSubscriber $subscriber,
+        ?Carbon $now = null,
+        bool $todayOnly = true
+    ): array {
+        $sentAt = $now ?? Carbon::now();
+        $since = $todayOnly
+            ? $sentAt->copy()->startOfDay()
+            : $this->resolveWindowStart($subscriber, $sentAt);
+        $until = $todayOnly
+            ? $sentAt->copy()->endOfDay()
+            : $sentAt;
+        $locale = 'vi';
+
+        $templeInfo = $this->resolveTempleInfo();
+        $sections = $this->collectSectionsForSubscriber($subscriber, $since, $until, $locale);
+        $frequencyLabel = $this->resolveFrequencyLabel($subscriber->frequency, $locale);
+        $subjectLine = $this->buildSubjectLine($templeInfo['name'], $frequencyLabel, $locale);
+        $unsubscribeUrl = Route::has('subscribe.unsubscribe') && $subscriber->unsubscribe_token
+            ? route('subscribe.unsubscribe', ['token' => $subscriber->unsubscribe_token])
+            : null;
+
+        $mailable = new SubscriberDigestMail(
+            subscriber: $subscriber,
+            sections: $sections,
+            templeInfo: $templeInfo,
+            subjectLine: $subjectLine,
+            frequencyLabel: $frequencyLabel,
+            unsubscribeUrl: $unsubscribeUrl,
+        );
+
+        $rawTypes = array_values(array_filter(array_map(
+            static fn (string $v): string => trim($v),
+            explode(',', (string) $subscriber->subscription_type)
+        )));
+        $typeLabels = array_map(
+            static fn (string $type): string => SubscriptionType::tryFrom($type)?->label($locale) ?? $type,
+            $rawTypes !== [] ? $rawTypes : [SubscriptionType::ALL->value]
+        );
+
+        $totalItems = array_reduce(
+            $sections,
+            static fn (int $carry, array $section): int => $carry + count($section['items']),
+            0
+        );
+
+        return [
+            'recipient_email' => $subscriber->email,
+            'recipient_name' => trim((string) ($subscriber->name ?: $subscriber->email)),
+            'frequency_label' => $frequencyLabel,
+            'subscription_type_labels' => array_values($typeLabels),
+            'subject' => $subjectLine,
+            'sections' => $sections,
+            'total_items' => $totalItems,
+            'html' => $mailable->render(),
+        ];
+    }
+
+    /**
      * Collect content and send a real HTML digest email to a single subscriber.
      */
     public function sendDigestToSubscriber(

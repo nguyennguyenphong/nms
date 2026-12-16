@@ -6,6 +6,7 @@ import {
     EmailSubscriberInformationSection,
     EmailSubscriberSettingsSection,
 } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/components';
+import EmailSubscriberDigestModal from '@/features/admin/email-subscriber/components/EmailSubscriberForm/components/EmailSubscriberDigestModal';
 import { useEmailSubscriberForm } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/hooks';
 import type { EmailSubscriberFormProps } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/types';
 import { useTranslation } from '@/shared/i18n';
@@ -22,6 +23,7 @@ export default function EmailSubscriberForm({
     statuses,
     actionUrl,
     cancelUrl,
+    previewDigestUrl,
     sendDigestUrl,
     deleteConfirmationUrl,
     searchUsersUrl,
@@ -29,9 +31,10 @@ export default function EmailSubscriberForm({
 }: EmailSubscriberFormProps) {
     const { t } = useTranslation();
     const { form, submit } = useEmailSubscriberForm({ item, actionUrl });
+    const [digestModalOpen, setDigestModalOpen] = useState(false);
     const [sendingDigest, setSendingDigest] = useState(false);
 
-    const handleSendDigest = () => {
+    const handleConfirmSendDigest = () => {
         if (!sendDigestUrl || sendingDigest) {
             return;
         }
@@ -41,7 +44,10 @@ export default function EmailSubscriberForm({
             {
                 preserveScroll: true,
                 onStart: () => setSendingDigest(true),
-                onFinish: () => setSendingDigest(false),
+                onFinish: () => {
+                    setSendingDigest(false);
+                    setDigestModalOpen(false);
+                },
             },
         );
     };
@@ -96,7 +102,7 @@ export default function EmailSubscriberForm({
                                 leftSection={<Icon name="mail" size={16} />}
                                 loading={sendingDigest}
                                 disabled={item?.status === 'unsubscribed'}
-                                onClick={handleSendDigest}
+                                onClick={() => setDigestModalOpen(true)}
                             >
                                 {t('emailSubscriber.sendDigest')}
                             </AppButton>
@@ -109,6 +115,16 @@ export default function EmailSubscriberForm({
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
             </Stack>
+
+            {sendDigestUrl && (
+                <EmailSubscriberDigestModal
+                    opened={digestModalOpen}
+                    previewUrl={previewDigestUrl}
+                    sending={sendingDigest}
+                    onClose={() => setDigestModalOpen(false)}
+                    onConfirmSend={handleConfirmSendDigest}
+                />
+            )}
         </form>
     );
 }

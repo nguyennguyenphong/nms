@@ -251,6 +251,14 @@ test('subscribed_types persistence, HTML digest sending, scheduled command, and 
         'is_public' => true,
     ]);
 
+    // Preview digest modal payload
+    $this->getJson(route('admin.email-subscriber.previewDigest', ['id' => $subscriber->id]))
+        ->assertOk()
+        ->assertJsonPath('data.recipient_email', $subscriber->email)
+        ->assertJsonPath('data.total_items', 2)
+        ->assertJsonFragment(['type' => 'news'])
+        ->assertJsonFragment(['type' => 'dharma']);
+
     // Manual send digest from admin detail
     $this->post(route('admin.email-subscriber.sendDigest', ['id' => $subscriber->id]))
         ->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))

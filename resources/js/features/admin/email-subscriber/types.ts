@@ -63,6 +63,7 @@ export interface EmailSubscriberUrls {
     create?: string;
     store?: string;
     update?: string;
+    previewDigest?: string;
     sendDigest?: string;
     deleteConfirmation?: string;
     delete?: string;

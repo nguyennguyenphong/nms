@@ -184,6 +184,7 @@ class EmailSubscriberController extends Controller
                 'urls' => array_filter([
                     'index' => route('admin.email-subscriber.index'),
                     'update' => route('admin.email-subscriber.update', ['id' => $id]),
+                    'previewDigest' => app()->isProduction() ? null : route('admin.email-subscriber.previewDigest', ['id' => $id]),
                     'sendDigest' => app()->isProduction() ? null : route('admin.email-subscriber.sendDigest', ['id' => $id]),
                     'deleteConfirmation' => route('admin.email-subscriber.confirmDelete', ['id' => $id]),
                     'searchUsers' => route('admin.email-subscriber.users.search'),
@@ -405,6 +406,24 @@ class EmailSubscriberController extends Controller
             'per_page' => $perPage,
             'page' => $page,
         ];
+    }
+
+    public function previewDigest(int $id, EmailDigestService $digestService): JsonResponse
+    {
+        if (app()->isProduction()) {
+            abort(404);
+        }
+
+        $subscriber = EmailSubscriberModel::query()->whereKey($id)->first();
+        if ($subscriber === null) {
+            return response()->json([
+                'message' => trans('admin.messages.notFound'),
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $digestService->previewDigestForSubscriber($subscriber, todayOnly: true),
+        ]);
     }
 
     public function sendDigest(int $id, EmailDigestService $digestService): RedirectResponse

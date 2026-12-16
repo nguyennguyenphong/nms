@@ -61,7 +61,7 @@ class CampaignNotificationMail extends Mailable
                 'templeName' => $this->templeInfo['name'],
                 'templeSlogan' => $this->templeInfo['slogan'] ?? null,
                 'templeAddress' => $this->templeInfo['address'] ?? null,
-                'greeting' => 'Kính chào '.$recipientName.',',
+                'greeting' => 'Kính gửi quý Phật tử & thiện hữu '.$recipientName.',',
                 'campaignTitle' => $this->campaignTitle,
                 'htmlBody' => $this->htmlBody,
                 'unsubscribeUrl' => $this->unsubscribeUrl,

@@ -32,6 +32,7 @@ export interface EmailSubscriberFormProps {
     statuses: SelectOption[];
     actionUrl: string;
     cancelUrl: string;
+    previewDigestUrl?: string;
     sendDigestUrl?: string;
     deleteConfirmationUrl?: string;
     searchUsersUrl?: string;

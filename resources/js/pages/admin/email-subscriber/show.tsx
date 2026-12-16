@@ -56,6 +56,7 @@ export default function EmailSubscriberShow({
                     statuses={statuses}
                     actionUrl={urls.update}
                     cancelUrl={urls.index}
+                    previewDigestUrl={urls.previewDigest}
                     sendDigestUrl={urls.sendDigest}
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     searchUsersUrl={urls.searchUsers}

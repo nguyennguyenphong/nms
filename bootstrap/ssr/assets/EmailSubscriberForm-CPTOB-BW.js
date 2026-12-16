@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Grid, MultiSelect, Stack } from "@mantine/core";
+import { Badge, Box, Center, Divider, Grid, Group, Loader, Modal, MultiSelect, Paper, Stack, Text } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { t as AppCombobox } from "./AppCombobox-BEn1M5sQ.js";
@@ -311,6 +311,212 @@ function EmailSubscriberSettingsSection({ value, errors, subscriptionTypes, subs
 		})
 	});
 }
+// resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/components/EmailSubscriberDigestModal.tsx
+function EmailSubscriberDigestModal({ opened, previewUrl, sending, onClose, onConfirmSend }) {
+	const { t } = useTranslation();
+	const [loading, setLoading] = useState(false);
+	const [errorKey, setErrorKey] = useState(null);
+	const [preview, setPreview] = useState(null);
+	useEffect(() => {
+		if (!opened || !previewUrl) return;
+		const controller = new AbortController();
+		const loadPreview = async () => {
+			setLoading(true);
+			setErrorKey(null);
+			try {
+				const response = await fetch(previewUrl, {
+					headers: { Accept: "application/json" },
+					signal: controller.signal
+				});
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				const payload = await response.json();
+				setPreview(payload.data ?? null);
+			} catch (err) {
+				if (err.name !== "AbortError") setErrorKey("messages.error");
+			} finally {
+				if (!controller.signal.aborted) setLoading(false);
+			}
+		};
+		loadPreview();
+		return () => {
+			controller.abort();
+		};
+	}, [opened, previewUrl]);
+	return /* @__PURE__ */ jsx(Modal, {
+		opened,
+		onClose: sending ? () => {} : onClose,
+		title: t("emailSubscriber.digestModalTitle"),
+		size: "xl",
+		centered: true,
+		children: loading ? /* @__PURE__ */ jsx(Center, {
+			py: "xl",
+			children: /* @__PURE__ */ jsx(Loader, { size: "md" })
+		}) : errorKey ? /* @__PURE__ */ jsxs(Stack, {
+			gap: "md",
+			children: [/* @__PURE__ */ jsx(FeedbackAlert, {
+				color: "red",
+				icon: /* @__PURE__ */ jsx(Icon, {
+					name: "alertTriangle",
+					size: 18
+				}),
+				children: t(errorKey)
+			}), /* @__PURE__ */ jsx(Group, {
+				justify: "flex-end",
+				children: /* @__PURE__ */ jsx(AppButton, {
+					variant: "default",
+					onClick: onClose,
+					children: t("actions.cancel")
+				})
+			})]
+		}) : preview ? /* @__PURE__ */ jsxs(Stack, {
+			gap: "md",
+			children: [
+				/* @__PURE__ */ jsx(Paper, {
+					withBorder: true,
+					p: "md",
+					radius: "md",
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "xs",
+						children: [
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "flex-start",
+								wrap: "wrap",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									c: "dimmed",
+									children: t("emailSubscriber.digestRecipient")
+								}), /* @__PURE__ */ jsxs(Text, {
+									size: "sm",
+									fw: 600,
+									children: [
+										preview.recipient_name,
+										" (",
+										preview.recipient_email,
+										")"
+									]
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "flex-start",
+								wrap: "wrap",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									c: "dimmed",
+									children: t("emailSubscriber.digestSubject")
+								}), /* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									children: preview.subject
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								wrap: "wrap",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									c: "dimmed",
+									children: t("emailSubscriber.digestFrequency")
+								}), /* @__PURE__ */ jsx(Badge, {
+									variant: "light",
+									color: "blue",
+									size: "sm",
+									children: preview.frequency_label
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "flex-start",
+								wrap: "wrap",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									c: "dimmed",
+									children: t("emailSubscriber.digestCategories")
+								}), /* @__PURE__ */ jsx(Group, {
+									gap: 6,
+									justify: "flex-end",
+									wrap: "wrap",
+									children: preview.subscription_type_labels.map((label) => /* @__PURE__ */ jsx(Badge, {
+										variant: "dot",
+										color: "teal",
+										size: "sm",
+										children: label
+									}, label))
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								wrap: "wrap",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 600,
+									c: "dimmed",
+									children: t("emailSubscriber.digestContentSummary")
+								}), /* @__PURE__ */ jsx(Badge, {
+									variant: "light",
+									color: "orange",
+									size: "sm",
+									children: preview.sections.length > 0 ? `${preview.sections.map((s) => `${s.title} (${s.items.length})`).join(", ")}` : "0"
+								})]
+							})
+						]
+					})
+				}),
+				preview.total_items === 0 && /* @__PURE__ */ jsx(FeedbackAlert, {
+					color: "yellow",
+					icon: /* @__PURE__ */ jsx(Icon, {
+						name: "infoCircle",
+						size: 18
+					}),
+					children: t("emailSubscriber.digestEmptyNotice")
+				}),
+				/* @__PURE__ */ jsxs(Box, { children: [/* @__PURE__ */ jsx(Text, {
+					size: "sm",
+					fw: 600,
+					mb: "xs",
+					children: t("emailSubscriber.digestHtmlPreview")
+				}), /* @__PURE__ */ jsx("iframe", {
+					title: t("emailSubscriber.digestHtmlPreview"),
+					srcDoc: preview.html,
+					sandbox: "",
+					style: {
+						width: "100%",
+						height: 380,
+						border: "1px solid var(--mantine-color-gray-3)",
+						borderRadius: 8,
+						backgroundColor: "#f5efe4"
+					}
+				})] }),
+				/* @__PURE__ */ jsx(Divider, {}),
+				/* @__PURE__ */ jsxs(Group, {
+					justify: "flex-end",
+					children: [/* @__PURE__ */ jsx(AppButton, {
+						variant: "default",
+						disabled: sending,
+						onClick: onClose,
+						children: t("actions.cancel")
+					}), /* @__PURE__ */ jsx(AppButton, {
+						color: "teal",
+						leftSection: /* @__PURE__ */ jsx(Icon, {
+							name: "mail",
+							size: 16
+						}),
+						loading: sending,
+						onClick: onConfirmSend,
+						children: t("emailSubscriber.digestConfirmSend")
+					})]
+				})
+			]
+		}) : null
+	});
+}
 // resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/utils/getEmailSubscriberFormData.ts
 function getEmailSubscriberFormData(item) {
 	return {
@@ -370,24 +576,28 @@ function useEmailSubscriberForm({ item, actionUrl }) {
 	};
 }
 // resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/EmailSubscriberForm.tsx
-function EmailSubscriberForm({ item, users, buddhists, subscriptionTypes, subscriptionFrequencies, statuses, actionUrl, cancelUrl, sendDigestUrl, deleteConfirmationUrl, searchUsersUrl, searchBuddhistsUrl }) {
+function EmailSubscriberForm({ item, users, buddhists, subscriptionTypes, subscriptionFrequencies, statuses, actionUrl, cancelUrl, previewDigestUrl, sendDigestUrl, deleteConfirmationUrl, searchUsersUrl, searchBuddhistsUrl }) {
 	const { t } = useTranslation();
 	const { form, submit } = useEmailSubscriberForm({
 		item,
 		actionUrl
 	});
+	const [digestModalOpen, setDigestModalOpen] = useState(false);
 	const [sendingDigest, setSendingDigest] = useState(false);
-	const handleSendDigest = () => {
+	const handleConfirmSendDigest = () => {
 		if (!sendDigestUrl || sendingDigest) return;
 		router.post(sendDigestUrl, {}, {
 			preserveScroll: true,
 			onStart: () => setSendingDigest(true),
-			onFinish: () => setSendingDigest(false)
+			onFinish: () => {
+				setSendingDigest(false);
+				setDigestModalOpen(false);
+			}
 		});
 	};
-	return /* @__PURE__ */ jsx("form", {
+	return /* @__PURE__ */ jsxs("form", {
 		onSubmit: submit,
-		children: /* @__PURE__ */ jsxs(Stack, {
+		children: [/* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [
 				/* @__PURE__ */ jsx(EmailSubscriberInformationSection, {
@@ -430,7 +640,7 @@ function EmailSubscriberForm({ item, users, buddhists, subscriptionTypes, subscr
 						}),
 						loading: sendingDigest,
 						disabled: item?.status === "unsubscribed",
-						onClick: handleSendDigest,
+						onClick: () => setDigestModalOpen(true),
 						children: t("emailSubscriber.sendDigest")
 					}) : void 0,
 					save: {
@@ -440,9 +650,15 @@ function EmailSubscriberForm({ item, users, buddhists, subscriptionTypes, subscr
 					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
-		})
+		}), sendDigestUrl && /* @__PURE__ */ jsx(EmailSubscriberDigestModal, {
+			opened: digestModalOpen,
+			previewUrl: previewDigestUrl,
+			sending: sendingDigest,
+			onClose: () => setDigestModalOpen(false),
+			onConfirmSend: handleConfirmSendDigest
+		})]
 	});
 }
 export { EmailSubscriberForm as t };
 
-//# sourceMappingURL=EmailSubscriberForm-CvgCfJ6I.js.map
+//# sourceMappingURL=EmailSubscriberForm-CPTOB-BW.js.map

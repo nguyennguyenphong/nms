@@ -2183,6 +2183,15 @@ export interface AdminTranslations {
         status: string;
         statusPlaceholder: string;
         sendDigest: string;
+        digestModalTitle: string;
+        digestRecipient: string;
+        digestSubject: string;
+        digestFrequency: string;
+        digestCategories: string;
+        digestContentSummary: string;
+        digestEmptyNotice: string;
+        digestHtmlPreview: string;
+        digestConfirmSend: string;
         digestSent: string;
         digestFailed: string;
         digestUnsubscribed: string;
