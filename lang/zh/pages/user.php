@@ -50,6 +50,11 @@ return [
         'locked' => '已锁定',
     ],
 
+    'twoFactorStatuses' => [
+        'enabled' => '已启用',
+        'disabled' => '未设置',
+    ],
+
     'stats' => [
         'total' => '账号总数',
         'active' => '启用中',

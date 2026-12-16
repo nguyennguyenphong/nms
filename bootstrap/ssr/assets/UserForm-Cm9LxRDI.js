@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { ActionIcon, Badge, Box, Checkbox, Grid, Group, Image, Modal, Paper, Slider, Stack, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Badge, Box, Grid, Group, Image, Modal, Slider, Stack, Text, TextInput } from "@mantine/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as APP_DROPZONE_PRESETS, t as AppDropzone } from "./AppDropzone-DPABaSXJ.js";
@@ -8,9 +8,10 @@ import { t as TextField } from "./TextField-C8zZjeCH.js";
 import { o as SectionCard, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
-import { t as DateField } from "./DateField-B8tJzMPV.js";
 import "./DateField-TlxVeqrN.js";
+import { t as DateField } from "./DateField-B8tJzMPV.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
+import { t as CheckboxField } from "./CheckboxField-DTc8U9Ry.js";
 import { t as AppActions } from "./AppActions-CypXh-o5.js";
 // resources/js/features/admin/user/utils/passwordGenerator.ts
 var LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -101,7 +102,7 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 6
+					md: 5
 				},
 				children: /* @__PURE__ */ jsx(TextField, {
 					label: t("user.phone"),
@@ -114,7 +115,7 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 			/* @__PURE__ */ jsx(Grid.Col, {
 				span: {
 					base: 12,
-					md: 6
+					md: 7
 				},
 				children: /* @__PURE__ */ jsxs(Stack, {
 					gap: 6,
@@ -217,18 +218,18 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 					md: 6
 				},
 				children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "xs",
+					gap: "5px",
 					children: [/* @__PURE__ */ jsx(Text, {
 						size: "sm",
 						fw: 500,
 						children: t("user.imageQr")
 					}), isUpdate && qrPreview ? /* @__PURE__ */ jsxs(Box, {
-						className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900",
+						className: "relative overflow-hidden rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900",
 						children: [/* @__PURE__ */ jsx(Image, {
 							src: qrPreview,
 							alt: t("user.imageQr"),
 							radius: "md",
-							h: 160,
+							h: 143,
 							w: "100%",
 							fit: "contain"
 						}), /* @__PURE__ */ jsx(Text, {
@@ -240,7 +241,7 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 							children: String(value.image_qr ?? "")
 						})]
 					}) : /* @__PURE__ */ jsx(Box, {
-						className: "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900",
+						className: "rounded-md mt-0 border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900",
 						children: /* @__PURE__ */ jsx(Text, {
 							size: "xs",
 							c: "dimmed",
@@ -455,7 +456,7 @@ function ResetPasswordModal({ opened, loading, username, email, onClose, onConfi
 		opened,
 		onClose: loading ? () => {} : onClose,
 		title: t("user.resetPasswordTitle"),
-		size: "md",
+		size: "lg",
 		centered: true,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
@@ -492,93 +493,88 @@ function ResetPasswordModal({ opened, loading, username, email, onClose, onConfi
 						})
 					})
 				}),
-				/* @__PURE__ */ jsx(Paper, {
-					withBorder: true,
-					p: "sm",
-					radius: "md",
-					children: /* @__PURE__ */ jsxs(Stack, {
-						gap: "sm",
-						children: [
-							/* @__PURE__ */ jsxs(Group, {
-								justify: "space-between",
-								align: "center",
-								children: [/* @__PURE__ */ jsx(Text, {
-									size: "sm",
-									fw: 500,
-									children: t("user.resetPasswordGeneratorTitle")
-								}), /* @__PURE__ */ jsx(AppButton, {
-									type: "button",
+				/* @__PURE__ */ jsx(SectionCard, { children: /* @__PURE__ */ jsxs(Stack, {
+					gap: "sm",
+					children: [
+						/* @__PURE__ */ jsxs(Group, {
+							justify: "space-between",
+							align: "center",
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "sm",
+								fw: 500,
+								children: t("user.resetPasswordGeneratorTitle")
+							}), /* @__PURE__ */ jsx(AppButton, {
+								type: "button",
+								size: "xs",
+								variant: "light",
+								leftSection: /* @__PURE__ */ jsx(Icon, {
+									name: "refresh",
+									size: 14
+								}),
+								disabled: !canGenerate || loading,
+								onClick: handleGenerate,
+								children: t("user.resetPasswordGenerate")
+							})]
+						}),
+						/* @__PURE__ */ jsxs(Stack, {
+							gap: 4,
+							children: [/* @__PURE__ */ jsx(Text, {
+								size: "xs",
+								fw: 500,
+								children: t("user.resetPasswordLength", { length: String(length) })
+							}), /* @__PURE__ */ jsx(Slider, {
+								min: 8,
+								max: 20,
+								step: 1,
+								value: length,
+								onChange: setLength,
+								marks: [
+									{
+										value: 8,
+										label: "8"
+									},
+									{
+										value: 12,
+										label: "12"
+									},
+									{
+										value: 16,
+										label: "16"
+									},
+									{
+										value: 20,
+										label: "20"
+									}
+								],
+								mb: "xs"
+							})]
+						}),
+						/* @__PURE__ */ jsxs(Group, {
+							gap: "md",
+							wrap: "wrap",
+							children: [
+								/* @__PURE__ */ jsx(CheckboxField, {
 									size: "xs",
-									variant: "light",
-									leftSection: /* @__PURE__ */ jsx(Icon, {
-										name: "refresh",
-										size: 14
-									}),
-									disabled: !canGenerate || loading,
-									onClick: handleGenerate,
-									children: t("user.resetPasswordGenerate")
-								})]
-							}),
-							/* @__PURE__ */ jsxs(Stack, {
-								gap: 4,
-								children: [/* @__PURE__ */ jsx(Text, {
+									label: t("user.resetPasswordIncludeLetters"),
+									checked: includeLetters,
+									onChange: (event) => setIncludeLetters(event.currentTarget.checked)
+								}),
+								/* @__PURE__ */ jsx(CheckboxField, {
 									size: "xs",
-									fw: 500,
-									children: t("user.resetPasswordLength", { length: String(length) })
-								}), /* @__PURE__ */ jsx(Slider, {
-									min: 8,
-									max: 20,
-									step: 1,
-									value: length,
-									onChange: setLength,
-									marks: [
-										{
-											value: 8,
-											label: "8"
-										},
-										{
-											value: 12,
-											label: "12"
-										},
-										{
-											value: 16,
-											label: "16"
-										},
-										{
-											value: 20,
-											label: "20"
-										}
-									],
-									mb: "xs"
-								})]
-							}),
-							/* @__PURE__ */ jsxs(Group, {
-								gap: "md",
-								wrap: "wrap",
-								children: [
-									/* @__PURE__ */ jsx(Checkbox, {
-										size: "xs",
-										label: t("user.resetPasswordIncludeLetters"),
-										checked: includeLetters,
-										onChange: (event) => setIncludeLetters(event.currentTarget.checked)
-									}),
-									/* @__PURE__ */ jsx(Checkbox, {
-										size: "xs",
-										label: t("user.resetPasswordIncludeNumbers"),
-										checked: includeNumbers,
-										onChange: (event) => setIncludeNumbers(event.currentTarget.checked)
-									}),
-									/* @__PURE__ */ jsx(Checkbox, {
-										size: "xs",
-										label: t("user.resetPasswordIncludeSymbols"),
-										checked: includeSymbols,
-										onChange: (event) => setIncludeSymbols(event.currentTarget.checked)
-									})
-								]
-							})
-						]
-					})
-				}),
+									label: t("user.resetPasswordIncludeNumbers"),
+									checked: includeNumbers,
+									onChange: (event) => setIncludeNumbers(event.currentTarget.checked)
+								}),
+								/* @__PURE__ */ jsx(CheckboxField, {
+									size: "xs",
+									label: t("user.resetPasswordIncludeSymbols"),
+									checked: includeSymbols,
+									onChange: (event) => setIncludeSymbols(event.currentTarget.checked)
+								})
+							]
+						})
+					]
+				}) }),
 				/* @__PURE__ */ jsxs(Group, {
 					justify: "flex-end",
 					mt: "xs",
@@ -745,4 +741,4 @@ function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, delet
 }
 export { UserForm as t };
 
-//# sourceMappingURL=UserForm-DvDz7JnP.js.map
+//# sourceMappingURL=UserForm-Cm9LxRDI.js.map

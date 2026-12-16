@@ -175,12 +175,12 @@ function useUserAdditionalColumns() {
 			sortable: true,
 			toggleable: true,
 			defaultToggle: false,
-			width: 130,
+			width: 155,
 			render: (row) => /* @__PURE__ */ jsx(Badge, {
 				variant: "light",
 				color: row.two_factor_enabled ? "teal" : "gray",
 				size: "sm",
-				children: row.two_factor_enabled ? "2FA" : "—"
+				children: row.two_factor_enabled ? t("user.twoFactorStatuses.enabled") : t("user.twoFactorStatuses.disabled")
 			})
 		},
 		{
@@ -452,4 +452,4 @@ function UserIndex({ users, totalUsers, totalActive, totalInactive, totalLocked,
 }
 export { UserIndex as default };
 
-//# sourceMappingURL=user-Czyqihwe.js.map
+//# sourceMappingURL=user-C8m2VR3W.js.map

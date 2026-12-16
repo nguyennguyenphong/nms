@@ -50,6 +50,11 @@ return [
         'locked' => 'Đang bị khóa',
     ],
 
+    'twoFactorStatuses' => [
+        'enabled' => 'Đã bật',
+        'disabled' => 'Chưa thiết lập',
+    ],
+
     'stats' => [
         'total' => 'Tổng tài khoản',
         'active' => 'Đang hoạt động',

@@ -207,17 +207,17 @@ export default function UserInformationSection({
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, md: 6 }}>
-                    <Stack gap="xs">
+                    <Stack gap="5px">
                         <Text size="sm" fw={500}>
                             {t('user.imageQr')}
                         </Text>
                         {isUpdate && qrPreview ? (
-                            <Box className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
+                            <Box className="relative overflow-hidden rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
                                 <Image
                                     src={qrPreview}
                                     alt={t('user.imageQr')}
                                     radius="md"
-                                    h={160}
+                                    h={143}
                                     w="100%"
                                     fit="contain"
                                 />
@@ -226,7 +226,7 @@ export default function UserInformationSection({
                                 </Text>
                             </Box>
                         ) : (
-                            <Box className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+                            <Box className="rounded-md mt-0 border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
                                 <Text size="xs" c="dimmed">
                                     {t('user.imageQrAutoHint')}
                                 </Text>

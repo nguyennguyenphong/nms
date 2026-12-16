@@ -2501,6 +2501,10 @@ export interface AdminTranslations {
             inactive: string;
             locked: string;
         };
+        twoFactorStatuses: {
+            enabled: string;
+            disabled: string;
+        };
         stats: {
             total: string;
             active: string;

@@ -52,14 +52,16 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                 sortable: true,
                 toggleable: true,
                 defaultToggle: false,
-                width: 130,
+                width: 155,
                 render: (row) => (
                     <Badge
                         variant="light"
                         color={row.two_factor_enabled ? 'teal' : 'gray'}
                         size="sm"
                     >
-                        {row.two_factor_enabled ? '2FA' : '—'}
+                        {row.two_factor_enabled
+                            ? t('user.twoFactorStatuses.enabled')
+                            : t('user.twoFactorStatuses.disabled')}
                     </Badge>
                 ),
             },

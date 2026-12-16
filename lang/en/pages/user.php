@@ -50,6 +50,11 @@ return [
         'locked' => 'Locked',
     ],
 
+    'twoFactorStatuses' => [
+        'enabled' => 'Enabled',
+        'disabled' => 'Not configured',
+    ],
+
     'stats' => [
         'total' => 'Total Accounts',
         'active' => 'Active',
