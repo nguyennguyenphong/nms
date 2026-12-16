@@ -41,12 +41,13 @@ class PermissionRequest extends BaseFormRequest
                 'max:255',
                 Rule::unique('permissions', 'permission_name')->ignore($id)->whereNull('deleted_at'),
             ],
-            'resource' => ['required', 'string', 'min:2', 'max:255'],
+            'resource' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-z0-9_-]+$/'],
             'action' => [
                 'required',
                 'string',
                 'min:2',
                 'max:255',
+                'regex:/^[a-z0-9_-]+$/',
                 Rule::unique('permissions', 'action')
                     ->where(fn ($query) => $query->where('resource', $resource)->whereNull('deleted_at'))
                     ->ignore($id),
@@ -71,10 +72,12 @@ class PermissionRequest extends BaseFormRequest
             'resource.string' => trans('admin.validation.string'),
             'resource.min' => trans('admin.validation.min', ['min' => 2]),
             'resource.max' => trans('admin.validation.max255', ['max' => 255]),
+            'resource.regex' => trans('admin.permission.validation.identifierFormat'),
             'action.required' => trans('admin.validation.required'),
             'action.string' => trans('admin.validation.string'),
             'action.min' => trans('admin.validation.min', ['min' => 2]),
             'action.max' => trans('admin.validation.max255', ['max' => 255]),
+            'action.regex' => trans('admin.permission.validation.identifierFormat'),
             'action.unique' => trans('admin.permission.validation.resourceActionUnique'),
             'description.string' => trans('admin.validation.string'),
             'description.max' => trans('admin.validation.max255', ['max' => 255]),

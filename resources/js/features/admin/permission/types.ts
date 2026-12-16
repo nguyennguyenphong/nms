@@ -10,6 +10,12 @@ export interface PaginatedData<T> {
     to: number | null;
 }
 
+export interface PermissionRoleSummary {
+    id: number;
+    role_name: string;
+    show_url: string;
+}
+
 export interface PermissionItem {
     id: number;
     permission_name: string;
@@ -17,6 +23,7 @@ export interface PermissionItem {
     action: string;
     description: string | null;
     is_active: boolean;
+    roles: PermissionRoleSummary[];
     created_at: string | null;
     updated_at: string | null;
     created_by_name: string | null;

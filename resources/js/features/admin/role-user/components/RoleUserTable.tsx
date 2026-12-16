@@ -1,5 +1,3 @@
-import { router } from '@inertiajs/react';
-import { Badge, Group, Stack, Text } from '@mantine/core';
 import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
@@ -10,6 +8,10 @@ import {
     QUERY_TO_COLUMN_ACCESSOR,
     SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/role-user/constants';
+import {
+    useRoleUserAdditionalColumns,
+    useRoleUserColumns,
+} from '@/features/admin/role-user/hooks';
 import type {
     PaginatedData,
     RoleUserFilters,
@@ -17,11 +19,7 @@ import type {
     SortDirection,
 } from '@/features/admin/role-user/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import DataTable from '@/shared/ui/data-display/DataTable';
-import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 interface RoleUserTableProps {
     roleUsers: PaginatedData<RoleUserItem>;
@@ -64,159 +62,8 @@ export default function RoleUserTable({
         direction: filters.sortDir ?? DEFAULT_SORT_DIR,
     };
 
-    const columns: DataTableColumn<RoleUserItem>[] = [
-        {
-            accessor: 'index',
-            title: t('roleUser.table.index'),
-            width: 68,
-            textAlign: 'center',
-            render: (_record, index) => (page - 1) * perPage + index + 1,
-        },
-        {
-            accessor: 'user_name',
-            title: t('roleUser.table.user'),
-            render: (record) => (
-                <Stack gap={2}>
-                    <Text fw={500} size="sm">
-                        {record.user_name || '—'}
-                    </Text>
-                    {record.user_email && (
-                        <Text size="xs" c="dimmed">
-                            {record.user_email}
-                        </Text>
-                    )}
-                </Stack>
-            ),
-        },
-        {
-            accessor: 'role_name',
-            title: t('roleUser.table.role'),
-            render: (record) => (
-                <Badge variant="light" color="indigo" size="sm">
-                    {record.role_name || '—'}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'is_active',
-            title: t('roleUser.table.isActive'),
-            sortable: true,
-            width: 140,
-            render: (record) => (
-                <Badge
-                    variant="light"
-                    color={record.is_active ? 'green' : 'orange'}
-                    size="sm"
-                >
-                    {record.is_active
-                        ? t('roleUser.statuses.active')
-                        : t('roleUser.statuses.revoked')}
-                </Badge>
-            ),
-        },
-    ];
-
-    const additionalColumns: DataTableColumn<RoleUserItem>[] = [
-        {
-            accessor: 'assigned_at',
-            title: t('roleUser.table.assignedAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: false,
-            width: 170,
-            render: (record) => record.assigned_at || '—',
-        },
-        {
-            accessor: 'assigned_by_name',
-            title: t('roleUser.table.assignedBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.assigned_by_name || '—',
-        },
-        {
-            accessor: 'revoked_at',
-            title: t('roleUser.table.revokedAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: false,
-            width: 170,
-            render: (record) => record.revoked_at || '—',
-        },
-        {
-            accessor: 'revoked_by_name',
-            title: t('roleUser.table.revokedBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.revoked_by_name || '—',
-        },
-        {
-            accessor: 'created_at',
-            title: t('roleUser.table.createdAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: false,
-            width: 170,
-            render: (record) => record.created_at || '—',
-        },
-        {
-            accessor: 'created_by_name',
-            title: t('roleUser.table.createdBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.created_by_name || '—',
-        },
-        {
-            accessor: 'updated_at',
-            title: t('roleUser.table.updatedAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: true,
-            width: 170,
-            render: (record) => record.updated_at || '—',
-        },
-        {
-            accessor: 'updated_by_name',
-            title: t('roleUser.table.updatedBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.updated_by_name || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('roleUser.table.actions'),
-            width: 110,
-            textAlign: 'center',
-            toggleable: false,
-            render: (record) => (
-                <Group gap="xs" justify="center" wrap="nowrap">
-                    <AppTooltip label={t('actions.edit')}>
-                        <AppActionIcon
-                            variant="light"
-                            color="blue"
-                            aria-label={t('actions.edit')}
-                            onClick={() => router.visit(record.urls.show)}
-                        >
-                            <Icon name="eye" size={16} />
-                        </AppActionIcon>
-                    </AppTooltip>
-                    <AppTooltip label={t('actions.delete')}>
-                        <AppActionIcon
-                            variant="subtle"
-                            color="red"
-                            aria-label={t('actions.delete')}
-                            onClick={() => router.visit(record.urls.deleteConfirmation)}
-                        >
-                            <Icon name="trash" size={16} />
-                        </AppActionIcon>
-                    </AppTooltip>
-                </Group>
-            ),
-        },
-    ];
+    const columns = useRoleUserColumns({ page, perPage });
+    const additionalColumns = useRoleUserAdditionalColumns();
 
     return (
         <DataTable<RoleUserItem>

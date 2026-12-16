@@ -21,7 +21,9 @@ export interface PermissionRoleItem {
     role_id: number;
     permission_id: number;
     role_name: string | null;
+    role_show_url: string | null;
     permission_name: string | null;
+    permission_show_url: string | null;
     permission_resource: string | null;
     permission_action: string | null;
     is_active: boolean;

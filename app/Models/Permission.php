@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -84,6 +85,21 @@ class Permission extends Model
     /* =======================================================
      | RELATIONSHIPS
      |=======================================================*/
+
+    /**
+     * Get the roles associated with this permission.
+     *
+     * @return BelongsToMany<Role>
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'permission_role', 'permission_id', 'role_id')
+            ->withPivot(['is_active'])
+            ->wherePivotNull('deleted_at')
+            ->wherePivot('is_active', true)
+            ->where('role.is_active', true)
+            ->withTimestamps();
+    }
 
     /**
      * Get the user who created this permission.

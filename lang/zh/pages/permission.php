@@ -19,6 +19,7 @@ return [
 
     'validation' => [
         'resourceActionUnique' => '该资源与操作的组合已存在。',
+        'identifierFormat' => '仅允许小写字母、数字、下划线 (_) 或连字符 (-)。',
     ],
 
     'table' => [
@@ -27,6 +28,7 @@ return [
         'resource' => '资源',
         'action' => '操作',
         'description' => '描述',
+        'rolesCount' => '角色数',
         'isActive' => '状态',
         'createdAt' => '创建时间',
         'createdBy' => '创建人',

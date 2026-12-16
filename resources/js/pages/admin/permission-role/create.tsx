@@ -8,7 +8,9 @@ import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const PermissionRoleForm = lazy(
     () =>
-        import('@/features/admin/permission-role/components/PermissionRoleForm'),
+        import(
+            '@/features/admin/permission-role/components/PermissionRoleForm/PermissionRoleForm'
+        ),
 );
 
 interface PermissionRoleCreateProps {

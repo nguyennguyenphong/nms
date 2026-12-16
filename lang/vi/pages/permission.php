@@ -19,6 +19,7 @@ return [
 
     'validation' => [
         'resourceActionUnique' => 'Cặp tài nguyên và hành động này đã tồn tại.',
+        'identifierFormat' => 'Chỉ chấp nhận chữ thường, chữ số, gạch dưới (_) hoặc gạch ngang (-).',
     ],
 
     'table' => [
@@ -27,6 +28,7 @@ return [
         'resource' => 'Tài nguyên',
         'action' => 'Hành động',
         'description' => 'Mô tả',
+        'rolesCount' => 'Vai trò',
         'isActive' => 'Trạng thái',
         'createdAt' => 'Ngày tạo',
         'createdBy' => 'Người tạo',

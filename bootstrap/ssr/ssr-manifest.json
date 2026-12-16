@@ -407,29 +407,83 @@
   "resources/js/features/admin/monastic/hooks/useMonasticColumns.tsx": [
     "/build/assets/monastic-BwInIXud.js"
   ],
-  "resources/js/features/admin/permission-role/components/PermissionRoleForm.tsx": [
-    "/build/assets/PermissionRoleForm-CxJy1LkO.js"
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/PermissionRoleForm.tsx": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/components/PermissionRoleInformationSection.tsx": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/components/index.ts": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/hooks/index.ts": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/hooks/usePermissionRoleForm.ts": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleForm/utils/getPermissionRoleFormData.ts": [
+    "/build/assets/PermissionRoleForm-CgnheuJC.js"
+  ],
+  "resources/js/features/admin/permission-role/components/PermissionRoleStats.tsx": [
+    "/build/assets/permission-role-ChlCqguj.js"
   ],
   "resources/js/features/admin/permission-role/components/PermissionRoleTable.tsx": [
-    "/build/assets/PermissionRoleTable-Bhb3GcHE.js"
+    "/build/assets/PermissionRoleTable-BISx8uCa.js"
   ],
   "resources/js/features/admin/permission-role/constants.ts": [
-    "/build/assets/permission-role-9fcFdwRL.js"
+    "/build/assets/permission-role-ChlCqguj.js"
+  ],
+  "resources/js/features/admin/permission-role/hooks/index.ts": [
+    "/build/assets/permission-role-ChlCqguj.js"
   ],
   "resources/js/features/admin/permission-role/hooks/usePermissionRole.ts": [
-    "/build/assets/permission-role-9fcFdwRL.js"
+    "/build/assets/permission-role-ChlCqguj.js"
   ],
-  "resources/js/features/admin/permission/components/PermissionForm.tsx": [
-    "/build/assets/PermissionForm-BUx2E-_f.js"
+  "resources/js/features/admin/permission-role/hooks/usePermissionRoleAdditionalColumns.tsx": [
+    "/build/assets/permission-role-ChlCqguj.js"
+  ],
+  "resources/js/features/admin/permission-role/hooks/usePermissionRoleColumns.tsx": [
+    "/build/assets/permission-role-ChlCqguj.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/PermissionForm.tsx": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/components/PermissionInformationSection.tsx": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/components/index.ts": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/hooks/index.ts": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/hooks/usePermissionForm.ts": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionForm/utils/getPermissionFormData.ts": [
+    "/build/assets/PermissionForm-mxyTeawA.js"
+  ],
+  "resources/js/features/admin/permission/components/PermissionStats.tsx": [
+    "/build/assets/permission-M8lnWpel.js"
   ],
   "resources/js/features/admin/permission/components/PermissionTable.tsx": [
-    "/build/assets/PermissionTable-NRyZoCaH.js"
+    "/build/assets/PermissionTable-BJvcvE35.js"
   ],
   "resources/js/features/admin/permission/constants.ts": [
-    "/build/assets/permission-CwNvRE8f.js"
+    "/build/assets/permission-M8lnWpel.js"
+  ],
+  "resources/js/features/admin/permission/hooks/index.ts": [
+    "/build/assets/permission-M8lnWpel.js"
   ],
   "resources/js/features/admin/permission/hooks/usePermission.ts": [
-    "/build/assets/permission-CwNvRE8f.js"
+    "/build/assets/permission-M8lnWpel.js"
+  ],
+  "resources/js/features/admin/permission/hooks/usePermissionAdditionalColumns.tsx": [
+    "/build/assets/permission-M8lnWpel.js"
+  ],
+  "resources/js/features/admin/permission/hooks/usePermissionColumns.tsx": [
+    "/build/assets/permission-M8lnWpel.js"
   ],
   "resources/js/features/admin/retreat-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-v3PWSL55.js"
@@ -506,29 +560,83 @@
   "resources/js/features/admin/retreat/hooks/useRetreatColumns.ts": [
     "/build/assets/retreat-BVK6docf.js"
   ],
-  "resources/js/features/admin/role-user/components/RoleUserForm.tsx": [
-    "/build/assets/RoleUserForm-BMTiLJF4.js"
+  "resources/js/features/admin/role-user/components/RoleUserForm/RoleUserForm.tsx": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserForm/components/RoleUserInformationSection.tsx": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserForm/components/index.ts": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserForm/hooks/index.ts": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserForm/hooks/useRoleUserForm.ts": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserForm/utils/getRoleUserFormData.ts": [
+    "/build/assets/RoleUserForm-0J_OVdOy.js"
+  ],
+  "resources/js/features/admin/role-user/components/RoleUserStats.tsx": [
+    "/build/assets/role-user-s4JqutF4.js"
   ],
   "resources/js/features/admin/role-user/components/RoleUserTable.tsx": [
-    "/build/assets/RoleUserTable-3B8EXtVP.js"
+    "/build/assets/RoleUserTable-wPR_dLg3.js"
   ],
   "resources/js/features/admin/role-user/constants.ts": [
-    "/build/assets/role-user-2bmBfZ1h.js"
+    "/build/assets/role-user-s4JqutF4.js"
+  ],
+  "resources/js/features/admin/role-user/hooks/index.ts": [
+    "/build/assets/role-user-s4JqutF4.js"
   ],
   "resources/js/features/admin/role-user/hooks/useRoleUser.ts": [
-    "/build/assets/role-user-2bmBfZ1h.js"
+    "/build/assets/role-user-s4JqutF4.js"
   ],
-  "resources/js/features/admin/role/components/RoleForm.tsx": [
-    "/build/assets/RoleForm-bVh1Sj3T.js"
+  "resources/js/features/admin/role-user/hooks/useRoleUserAdditionalColumns.tsx": [
+    "/build/assets/role-user-s4JqutF4.js"
+  ],
+  "resources/js/features/admin/role-user/hooks/useRoleUserColumns.tsx": [
+    "/build/assets/role-user-s4JqutF4.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/RoleForm.tsx": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/components/RoleInformationSection.tsx": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/components/index.ts": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/hooks/index.ts": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/hooks/useRoleForm.ts": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleForm/utils/getRoleFormData.ts": [
+    "/build/assets/RoleForm-BH2BzVh1.js"
+  ],
+  "resources/js/features/admin/role/components/RoleStats.tsx": [
+    "/build/assets/role-CSG-x4RA.js"
   ],
   "resources/js/features/admin/role/components/RoleTable.tsx": [
-    "/build/assets/RoleTable-C4HR9NvE.js"
+    "/build/assets/RoleTable-3q3vxXIn.js"
   ],
   "resources/js/features/admin/role/constants.ts": [
-    "/build/assets/role-Dtg1R4Ue.js"
+    "/build/assets/role-CSG-x4RA.js"
+  ],
+  "resources/js/features/admin/role/hooks/index.ts": [
+    "/build/assets/role-CSG-x4RA.js"
   ],
   "resources/js/features/admin/role/hooks/useRole.ts": [
-    "/build/assets/role-Dtg1R4Ue.js"
+    "/build/assets/role-CSG-x4RA.js"
+  ],
+  "resources/js/features/admin/role/hooks/useRoleAdditionalColumns.tsx": [
+    "/build/assets/role-CSG-x4RA.js"
+  ],
+  "resources/js/features/admin/role/hooks/useRoleColumns.tsx": [
+    "/build/assets/role-CSG-x4RA.js"
   ],
   "resources/js/features/admin/shared/category/CategoryStatsGrid.tsx": [
     "/build/assets/CategoryStatsGrid-BJxtaG-w.js"
@@ -1242,28 +1350,28 @@
     "/build/assets/show-sBMBHWc5.js"
   ],
   "resources/js/pages/admin/permission-role/create.tsx": [
-    "/build/assets/create-BlWT7wmx.js"
+    "/build/assets/create-DGV-6pbk.js"
   ],
   "resources/js/pages/admin/permission-role/delete.tsx": [
     "/build/assets/delete-ChNRmAAH.js"
   ],
   "resources/js/pages/admin/permission-role/index.tsx": [
-    "/build/assets/permission-role-9fcFdwRL.js"
+    "/build/assets/permission-role-ChlCqguj.js"
   ],
   "resources/js/pages/admin/permission-role/show.tsx": [
-    "/build/assets/show-CqpC22Vi.js"
+    "/build/assets/show-B4hks5YV.js"
   ],
   "resources/js/pages/admin/permission/create.tsx": [
-    "/build/assets/create-D7kxqVXu.js"
+    "/build/assets/create-DGZ2F4JF.js"
   ],
   "resources/js/pages/admin/permission/delete.tsx": [
     "/build/assets/delete-Cy-k4TU7.js"
   ],
   "resources/js/pages/admin/permission/index.tsx": [
-    "/build/assets/permission-CwNvRE8f.js"
+    "/build/assets/permission-M8lnWpel.js"
   ],
   "resources/js/pages/admin/permission/show.tsx": [
-    "/build/assets/show-NC_SyRAQ.js"
+    "/build/assets/show-C4ADI43M.js"
   ],
   "resources/js/pages/admin/retreat-category/create.tsx": [
     "/build/assets/create-DLys3sYL.js"
@@ -1290,28 +1398,28 @@
     "/build/assets/show-BdElTJkt.js"
   ],
   "resources/js/pages/admin/role-user/create.tsx": [
-    "/build/assets/create-Bl9XgCvL.js"
+    "/build/assets/create-D_VZ-hQZ.js"
   ],
   "resources/js/pages/admin/role-user/delete.tsx": [
     "/build/assets/delete-X_b_VYWT.js"
   ],
   "resources/js/pages/admin/role-user/index.tsx": [
-    "/build/assets/role-user-2bmBfZ1h.js"
+    "/build/assets/role-user-s4JqutF4.js"
   ],
   "resources/js/pages/admin/role-user/show.tsx": [
-    "/build/assets/show-sJ7hvxZW.js"
+    "/build/assets/show-CxIrSNPz.js"
   ],
   "resources/js/pages/admin/role/create.tsx": [
-    "/build/assets/create-m1LYC0EN.js"
+    "/build/assets/create-kqRwo0aS.js"
   ],
   "resources/js/pages/admin/role/delete.tsx": [
     "/build/assets/delete-D4K9TBla.js"
   ],
   "resources/js/pages/admin/role/index.tsx": [
-    "/build/assets/role-Dtg1R4Ue.js"
+    "/build/assets/role-CSG-x4RA.js"
   ],
   "resources/js/pages/admin/role/show.tsx": [
-    "/build/assets/show-C8hGMbU7.js"
+    "/build/assets/show-WWNy3SZ5.js"
   ],
   "resources/js/pages/admin/temple-abbot/create.tsx": [
     "/build/assets/create-D0n-IbHa.js"

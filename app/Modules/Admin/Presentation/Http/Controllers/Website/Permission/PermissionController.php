@@ -36,7 +36,7 @@ class PermissionController extends Controller
         $filters = $this->resolveFilters($request);
 
         $query = Permission::query()
-            ->with(['creator:id,username', 'updater:id,username']);
+            ->with(['creator:id,username', 'updater:id,username', 'roles:id,role_name']);
 
         if ($filters['search'] !== null) {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
@@ -140,7 +140,7 @@ class PermissionController extends Controller
     public function show(int $id): Response|RedirectResponse
     {
         $permission = Permission::query()
-            ->with(['creator:id,username', 'updater:id,username'])
+            ->with(['creator:id,username', 'updater:id,username', 'roles:id,role_name'])
             ->whereKey($id)
             ->first();
 
@@ -161,7 +161,7 @@ class PermissionController extends Controller
     public function confirmDelete(int $id): Response|RedirectResponse
     {
         $permission = Permission::query()
-            ->with(['creator:id,username', 'updater:id,username'])
+            ->with(['creator:id,username', 'updater:id,username', 'roles:id,role_name'])
             ->whereKey($id)
             ->first();
 
@@ -257,6 +257,14 @@ class PermissionController extends Controller
             'action' => $permission->action,
             'description' => $permission->description,
             'is_active' => (bool) $permission->is_active,
+            'roles' => $permission->roles
+                ->map(static fn ($role): array => [
+                    'id' => (int) $role->id,
+                    'role_name' => (string) $role->role_name,
+                    'show_url' => route('admin.role.show', ['id' => $role->id]),
+                ])
+                ->values()
+                ->all(),
             'created_at' => $permission->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $permission->updated_at?->format('Y-m-d H:i:s'),
             'created_by_name' => $permission->creator?->username,

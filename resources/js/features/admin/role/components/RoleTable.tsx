@@ -1,5 +1,3 @@
-import { router } from '@inertiajs/react';
-import { Badge, Group, Text } from '@mantine/core';
 import type { DataTableSortStatus } from 'mantine-datatable';
 import { useMemo } from 'react';
 
@@ -10,6 +8,7 @@ import {
     QUERY_TO_COLUMN_ACCESSOR,
     SORT_ACCESSOR_TO_QUERY,
 } from '@/features/admin/role/constants';
+import { useRoleAdditionalColumns, useRoleColumns } from '@/features/admin/role/hooks';
 import type {
     PaginatedData,
     RoleFilters,
@@ -17,11 +16,7 @@ import type {
     SortDirection,
 } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
-import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import DataTable from '@/shared/ui/data-display/DataTable';
-import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-import AppTooltip from '@/shared/ui/overlays/Tooltip';
 
 interface RoleTableProps {
     roles: PaginatedData<RoleItem>;
@@ -64,150 +59,8 @@ export default function RoleTable({
         direction: filters.sortDir ?? DEFAULT_SORT_DIR,
     };
 
-    const columns: DataTableColumn<RoleItem>[] = [
-        {
-            accessor: 'index',
-            title: t('role.table.index'),
-            width: 68,
-            textAlign: 'center',
-            render: (_record, index) => (page - 1) * perPage + index + 1,
-        },
-        {
-            accessor: 'role_name',
-            title: t('role.table.roleName'),
-            sortable: true,
-            render: (record) => (
-                <Group gap="xs" wrap="nowrap">
-                    <Text fw={500} size="sm" style={{ whiteSpace: 'nowrap' }}>
-                        {record.role_name}
-                    </Text>
-                    {record.is_system && (
-                        <Badge
-                            size="xs"
-                            variant="light"
-                            color="indigo"
-                            style={{ flexShrink: 0 }}
-                        >
-                            {t('role.systemBadge')}
-                        </Badge>
-                    )}
-                </Group>
-            ),
-        },
-        {
-            accessor: 'users_count',
-            title: t('role.table.usersCount'),
-            textAlign: 'center',
-            width: 110,
-            render: (record) => numberFormat.format(record.users_count),
-        },
-        {
-            accessor: 'permissions_count',
-            title: t('role.table.permissionsCount'),
-            textAlign: 'center',
-            width: 120,
-            render: (record) => numberFormat.format(record.permissions_count),
-        },
-        {
-            accessor: 'is_active',
-            title: t('role.table.isActive'),
-            sortable: true,
-            width: 140,
-            render: (record) => (
-                <Badge
-                    variant="light"
-                    color={record.is_active ? 'green' : 'gray'}
-                    size="sm"
-                >
-                    {record.is_active ? t('role.stats.active') : t('role.stats.inactive')}
-                </Badge>
-            ),
-        },
-    ];
-
-    const additionalColumns: DataTableColumn<RoleItem>[] = [
-        {
-            accessor: 'description',
-            title: t('role.table.description'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 240,
-            render: (record) => (
-                <Text size="sm" c="dimmed" lineClamp={1}>
-                    {record.description || '—'}
-                </Text>
-            ),
-        },
-        {
-            accessor: 'created_at',
-            title: t('role.table.createdAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: false,
-            width: 170,
-            render: (record) => record.created_at || '—',
-        },
-        {
-            accessor: 'created_by_name',
-            title: t('role.table.createdBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.created_by_name || '—',
-        },
-        {
-            accessor: 'updated_at',
-            title: t('role.table.updatedAt'),
-            sortable: true,
-            toggleable: true,
-            defaultToggle: true,
-            width: 170,
-            render: (record) => record.updated_at || '—',
-        },
-        {
-            accessor: 'updated_by_name',
-            title: t('role.table.updatedBy'),
-            toggleable: true,
-            defaultToggle: false,
-            width: 150,
-            render: (record) => record.updated_by_name || '—',
-        },
-        {
-            accessor: 'actions',
-            title: t('role.table.actions'),
-            width: 110,
-            textAlign: 'center',
-            toggleable: false,
-            render: (record) => (
-                <Group gap="xs" justify="center" wrap="nowrap">
-                    <AppTooltip label={t('actions.edit')}>
-                        <AppActionIcon
-                            variant="light"
-                            color="blue"
-                            aria-label={t('actions.edit')}
-                            onClick={() => router.visit(record.urls.show)}
-                        >
-                            <Icon name="eye" size={16} />
-                        </AppActionIcon>
-                    </AppTooltip>
-                    {record.urls.deleteConfirmation && (
-                        <AppTooltip label={t('actions.delete')}>
-                            <AppActionIcon
-                                variant="subtle"
-                                color="red"
-                                aria-label={t('actions.delete')}
-                                onClick={() =>
-                                    router.visit(record.urls.deleteConfirmation!)
-                                }
-                            >
-                                <Icon name="trash" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
-                    )}
-                </Group>
-            ),
-        },
-    ];
+    const columns = useRoleColumns({ page, perPage });
+    const additionalColumns = useRoleAdditionalColumns();
 
     return (
         <DataTable<RoleItem>

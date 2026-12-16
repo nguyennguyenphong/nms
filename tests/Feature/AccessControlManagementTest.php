@@ -117,6 +117,14 @@ test('permission module supports Inertia CRUD, unique resource-action validation
 
     $permission = Permission::query()->where('resource', 'news')->where('action', 'create')->firstOrFail();
 
+    // Invalid resource/action format rejected
+    $this->post(route('admin.permission.store'), [
+        'permission_name' => 'Invalid Format',
+        'resource' => 'invalid resource!',
+        'action' => 'bad action',
+        'is_active' => true,
+    ])->assertSessionHasErrors(['resource', 'action']);
+
     // Duplicate resource+action rejected
     $this->post(route('admin.permission.store'), [
         'permission_name' => 'Create News Duplicate',
@@ -127,7 +135,10 @@ test('permission module supports Inertia CRUD, unique resource-action validation
 
     $this->get(route('admin.permission.show', ['id' => $permission->id]))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('admin/permission/show'));
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/permission/show')
+            ->where('item.roles', [])
+        );
 
     $this->get(route('admin.permission.confirmDelete', ['id' => $permission->id]))
         ->assertOk()

@@ -42,4 +42,5 @@ return [
     'templeAbbot' => require __DIR__.'/pages/templeAbbot.php',
     'user' => require __DIR__.'/pages/user.php',
     'role' => require __DIR__.'/pages/role.php',
+    'permission' => require __DIR__.'/pages/permission.php',
 ];

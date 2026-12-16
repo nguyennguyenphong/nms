@@ -1,13 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import { SimpleGrid, Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense, useMemo } from 'react';
+import { Skeleton, Stack } from '@mantine/core';
+import { lazy, Suspense } from 'react';
 
-import { usePermissionRole } from '@/features/admin/permission-role/hooks/usePermissionRole';
+import PermissionRoleStats from '@/features/admin/permission-role/components/PermissionRoleStats';
+import { usePermissionRole } from '@/features/admin/permission-role/hooks';
 import type { PermissionRoleIndexPageProps } from '@/features/admin/permission-role/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
-import StatCard from '@/shared/ui/data-display/StatCard';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -29,7 +29,6 @@ export default function PermissionRoleIndex({
 }: PermissionRoleIndexPageProps) {
     const { locale } = usePage().props;
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
     const {
         search,
@@ -68,22 +67,12 @@ export default function PermissionRoleIndex({
                     }
                 />
 
-                <SimpleGrid cols={{ base: 1, sm: 3 }}>
-                    <StatCard
-                        label={t('permissionRole.stats.total')}
-                        value={numberFormat.format(totalAssignments)}
-                    />
-                    <StatCard
-                        label={t('permissionRole.stats.active')}
-                        value={numberFormat.format(activeAssignments)}
-                        color="green"
-                    />
-                    <StatCard
-                        label={t('permissionRole.stats.inactive')}
-                        value={numberFormat.format(inactiveAssignments)}
-                        color="gray"
-                    />
-                </SimpleGrid>
+                <PermissionRoleStats
+                    locale={locale}
+                    totalAssignments={totalAssignments}
+                    activeAssignments={activeAssignments}
+                    inactiveAssignments={inactiveAssignments}
+                />
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

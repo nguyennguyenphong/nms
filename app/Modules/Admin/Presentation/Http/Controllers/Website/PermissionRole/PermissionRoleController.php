@@ -318,7 +318,13 @@ class PermissionRoleController extends Controller
             'role_id' => $permissionRole->role_id,
             'permission_id' => $permissionRole->permission_id,
             'role_name' => $permissionRole->role?->role_name,
+            'role_show_url' => $permissionRole->role_id
+                ? route('admin.role.show', ['id' => $permissionRole->role_id])
+                : null,
             'permission_name' => $permissionRole->permission?->permission_name,
+            'permission_show_url' => $permissionRole->permission_id
+                ? route('admin.permission.show', ['id' => $permissionRole->permission_id])
+                : null,
             'permission_resource' => $permissionRole->permission?->resource,
             'permission_action' => $permissionRole->permission?->action,
             'is_active' => (bool) $permissionRole->is_active,

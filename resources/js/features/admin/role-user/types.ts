@@ -22,7 +22,9 @@ export interface RoleUserItem {
     role_id: number;
     user_name: string | null;
     user_email: string | null;
+    user_show_url: string | null;
     role_name: string | null;
+    role_show_url: string | null;
     is_active: boolean;
     assigned_at: string | null;
     assigned_by_name: string | null;

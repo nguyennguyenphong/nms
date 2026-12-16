@@ -2,8 +2,8 @@ import { router, usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import CategoryStatsGrid from '@/features/admin/shared/category/CategoryStatsGrid';
-import { useRole } from '@/features/admin/role/hooks/useRole';
+import RoleStats from '@/features/admin/role/components/RoleStats';
+import { useRole } from '@/features/admin/role/hooks';
 import type { RoleIndexPageProps } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
@@ -63,18 +63,12 @@ export default function RoleIndex({
                     }
                 />
 
-                <CategoryStatsGrid
+                <RoleStats
                     locale={locale}
-                    totalCategories={totalRoles}
-                    totalActive={activeRoles}
-                    totalHidden={inactiveRoles}
-                    totalDeleted={systemRoles}
-                    labels={{
-                        total: t('role.stats.total'),
-                        active: t('role.stats.active'),
-                        hidden: t('role.stats.inactive'),
-                        deleted: t('role.stats.system'),
-                    }}
+                    totalRoles={totalRoles}
+                    activeRoles={activeRoles}
+                    inactiveRoles={inactiveRoles}
+                    systemRoles={systemRoles}
                 />
 
                 <SectionCard padding="md">

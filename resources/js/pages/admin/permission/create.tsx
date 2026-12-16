@@ -6,7 +6,10 @@ import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const PermissionForm = lazy(
-    () => import('@/features/admin/permission/components/PermissionForm'),
+    () =>
+        import(
+            '@/features/admin/permission/components/PermissionForm/PermissionForm'
+        ),
 );
 
 interface PermissionCreateProps {

@@ -1,13 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import { SimpleGrid, Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense, useMemo } from 'react';
+import { Skeleton, Stack } from '@mantine/core';
+import { lazy, Suspense } from 'react';
 
-import { useRoleUser } from '@/features/admin/role-user/hooks/useRoleUser';
+import RoleUserStats from '@/features/admin/role-user/components/RoleUserStats';
+import { useRoleUser } from '@/features/admin/role-user/hooks';
 import type { RoleUserIndexPageProps } from '@/features/admin/role-user/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
-import StatCard from '@/shared/ui/data-display/StatCard';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -26,7 +26,6 @@ export default function RoleUserIndex({
 }: RoleUserIndexPageProps) {
     const { locale } = usePage().props;
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
     const {
         search,
@@ -65,22 +64,12 @@ export default function RoleUserIndex({
                     }
                 />
 
-                <SimpleGrid cols={{ base: 1, sm: 3 }}>
-                    <StatCard
-                        label={t('roleUser.stats.total')}
-                        value={numberFormat.format(totalAssignments)}
-                    />
-                    <StatCard
-                        label={t('roleUser.stats.active')}
-                        value={numberFormat.format(activeAssignments)}
-                        color="green"
-                    />
-                    <StatCard
-                        label={t('roleUser.stats.revoked')}
-                        value={numberFormat.format(revokedAssignments)}
-                        color="orange"
-                    />
-                </SimpleGrid>
+                <RoleUserStats
+                    locale={locale}
+                    totalAssignments={totalAssignments}
+                    activeAssignments={activeAssignments}
+                    revokedAssignments={revokedAssignments}
+                />
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

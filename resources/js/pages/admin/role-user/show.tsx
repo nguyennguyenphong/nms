@@ -10,7 +10,7 @@ import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const RoleUserForm = lazy(
-    () => import('@/features/admin/role-user/components/RoleUserForm'),
+    () => import('@/features/admin/role-user/components/RoleUserForm/RoleUserForm'),
 );
 
 interface RoleUserShowProps {

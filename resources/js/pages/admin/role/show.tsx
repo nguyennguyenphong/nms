@@ -6,7 +6,9 @@ import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
-const RoleForm = lazy(() => import('@/features/admin/role/components/RoleForm'));
+const RoleForm = lazy(
+    () => import('@/features/admin/role/components/RoleForm/RoleForm'),
+);
 
 interface RoleShowProps {
     item: RoleItem;

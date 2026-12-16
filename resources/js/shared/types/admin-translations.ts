@@ -2581,4 +2581,42 @@ export interface AdminTranslations {
             emptyDescription: string;
         };
     };
+    permission: {
+        permissionName: string;
+        permissionNamePlaceholder: string;
+        resource: string;
+        resourcePlaceholder: string;
+        action: string;
+        actionPlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        isActive: string;
+        stats: {
+            total: string;
+            active: string;
+            inactive: string;
+        };
+        validation: {
+            resourceActionUnique: string;
+            identifierFormat: string;
+        };
+        table: {
+            index: string;
+            permissionName: string;
+            resource: string;
+            action: string;
+            description: string;
+            rolesCount: string;
+            isActive: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
 }

@@ -1,13 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
-import { SimpleGrid, Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense, useMemo } from 'react';
+import { Skeleton, Stack } from '@mantine/core';
+import { lazy, Suspense } from 'react';
 
-import { usePermission } from '@/features/admin/permission/hooks/usePermission';
+import PermissionStats from '@/features/admin/permission/components/PermissionStats';
+import { usePermission } from '@/features/admin/permission/hooks';
 import type { PermissionIndexPageProps } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import AppButton from '@/shared/ui/actions/AppButton';
-import StatCard from '@/shared/ui/data-display/StatCard';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -26,7 +26,6 @@ export default function PermissionIndex({
 }: PermissionIndexPageProps) {
     const { locale } = usePage().props;
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
     const {
         search,
@@ -65,22 +64,12 @@ export default function PermissionIndex({
                     }
                 />
 
-                <SimpleGrid cols={{ base: 1, sm: 3 }}>
-                    <StatCard
-                        label={t('permission.stats.total')}
-                        value={numberFormat.format(totalPermissions)}
-                    />
-                    <StatCard
-                        label={t('permission.stats.active')}
-                        value={numberFormat.format(activePermissions)}
-                        color="green"
-                    />
-                    <StatCard
-                        label={t('permission.stats.inactive')}
-                        value={numberFormat.format(inactivePermissions)}
-                        color="gray"
-                    />
-                </SimpleGrid>
+                <PermissionStats
+                    locale={locale}
+                    totalPermissions={totalPermissions}
+                    activePermissions={activePermissions}
+                    inactivePermissions={inactivePermissions}
+                />
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

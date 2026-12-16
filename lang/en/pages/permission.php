@@ -19,6 +19,7 @@ return [
 
     'validation' => [
         'resourceActionUnique' => 'This resource and action combination already exists.',
+        'identifierFormat' => 'Only lowercase letters, numbers, underscores (_), or hyphens (-) are allowed.',
     ],
 
     'table' => [
@@ -27,6 +28,7 @@ return [
         'resource' => 'Resource',
         'action' => 'Action',
         'description' => 'Description',
+        'rolesCount' => 'Roles',
         'isActive' => 'Status',
         'createdAt' => 'Created At',
         'createdBy' => 'Created By',

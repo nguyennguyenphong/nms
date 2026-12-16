@@ -337,7 +337,13 @@ class RoleUserController extends Controller
             'role_id' => $roleUser->role_id,
             'user_name' => $roleUser->user?->username,
             'user_email' => $roleUser->user?->email,
+            'user_show_url' => $roleUser->user_id
+                ? route('admin.user.show', ['id' => $roleUser->user_id])
+                : null,
             'role_name' => $roleUser->role?->role_name,
+            'role_show_url' => $roleUser->role_id
+                ? route('admin.role.show', ['id' => $roleUser->role_id])
+                : null,
             'is_active' => (bool) $roleUser->is_active,
             'assigned_at' => $roleUser->assigned_at?->format('Y-m-d H:i:s'),
             'assigned_by_name' => $roleUser->assigner?->username,
