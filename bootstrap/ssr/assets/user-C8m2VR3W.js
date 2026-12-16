@@ -7,7 +7,7 @@ import { useCallback, useMemo, useState } from "react";
 import { t as AppActionIcon } from "./AppActionIcon-CfBIUFjJ.js";
 import { a as AppText, o as SectionCard, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { i as AppTooltip, n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
-import { t as DataTable } from "./DataTable-EbZ09a0p.js";
+import { t as DataTable } from "./DataTable-DR-Rcnrt.js";
 // resources/js/features/admin/user/components/UserStats.tsx
 function UserStats({ locale, totalUsers, totalActive, totalInactive, totalLocked }) {
 	const { t } = useTranslation();
@@ -452,4 +452,8 @@ function UserIndex({ users, totalUsers, totalActive, totalInactive, totalLocked,
 }
 export { UserIndex as default };
 
+<<<<<<<< HEAD:bootstrap/ssr/assets/user-C8m2VR3W.js
 //# sourceMappingURL=user-C8m2VR3W.js.map
+========
+//# sourceMappingURL=user-Ba5YDhx_.js.map
+>>>>>>>> 73-improve-table-horizontal-scrolling-to-display-full:bootstrap/ssr/assets/user-Ba5YDhx_.js
