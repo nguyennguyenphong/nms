@@ -1,5 +1,10 @@
 export type SortDirection = 'asc' | 'desc';
 
+export interface SelectOption {
+    value: string;
+    label: string;
+}
+
 export interface PaginatedData<T> {
     data: T[];
     current_page: number;

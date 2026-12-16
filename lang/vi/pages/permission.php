@@ -4,12 +4,20 @@ return [
     'permissionName' => 'Tên quyền hạn',
     'permissionNamePlaceholder' => 'Nhập tên quyền hạn (ví dụ: Quản lý bài viết)',
     'resource' => 'Tài nguyên (Resource)',
-    'resourcePlaceholder' => 'Ví dụ: news, events, users',
+    'resourcePlaceholder' => 'Chọn tài nguyên (table_name)',
     'action' => 'Hành động (Action)',
-    'actionPlaceholder' => 'Ví dụ: create, read, update, delete',
+    'actionPlaceholder' => 'Chọn hành động',
+    'actionOptions' => [
+        'create' => 'create - Thêm mới',
+        'read' => 'read - Xem',
+        'update' => 'update - Cập nhật',
+        'delete' => 'delete - Xóa',
+    ],
     'description' => 'Mô tả',
     'descriptionPlaceholder' => 'Nhập mô tả chi tiết cho quyền hạn',
     'isActive' => 'Trạng thái hoạt động',
+
+    'alreadyExists' => 'Đã tồn tại',
 
     'stats' => [
         'total' => 'Tổng quyền hạn',
@@ -20,6 +28,12 @@ return [
     'validation' => [
         'resourceActionUnique' => 'Cặp tài nguyên và hành động này đã tồn tại.',
         'identifierFormat' => 'Chỉ chấp nhận chữ thường, chữ số, gạch dưới (_) hoặc gạch ngang (-).',
+        'invalidAction' => 'Hành động phải thuộc danh sách chuẩn (create, read, update, delete).',
+        'invalidResource' => 'Tài nguyên không tồn tại hoặc chưa được kích hoạt trong bảng models.',
+    ],
+
+    'messages' => [
+        'cannotDeleteAssigned' => 'Không thể xóa quyền hạn đang được gán cho vai trò. Vui lòng gỡ quyền khỏi vai trò trước.',
     ],
 
     'table' => [

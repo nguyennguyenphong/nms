@@ -447,22 +447,22 @@
     "/build/assets/permission-role-ChlCqguj.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/PermissionForm.tsx": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/components/PermissionInformationSection.tsx": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/components/index.ts": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/hooks/index.ts": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/hooks/usePermissionForm.ts": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionForm/utils/getPermissionFormData.ts": [
-    "/build/assets/PermissionForm-mxyTeawA.js"
+    "/build/assets/PermissionForm-PtvqyQ5R.js"
   ],
   "resources/js/features/admin/permission/components/PermissionStats.tsx": [
     "/build/assets/permission-aL2DmIpw.js"
@@ -1362,7 +1362,7 @@
     "/build/assets/show-B4hks5YV.js"
   ],
   "resources/js/pages/admin/permission/create.tsx": [
-    "/build/assets/create-DGZ2F4JF.js"
+    "/build/assets/create-CS1bl8Xl.js"
   ],
   "resources/js/pages/admin/permission/delete.tsx": [
     "/build/assets/delete-Cy-k4TU7.js"
@@ -1371,7 +1371,7 @@
     "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/pages/admin/permission/show.tsx": [
-    "/build/assets/show-C4ADI43M.js"
+    "/build/assets/show-CNLpbuB8.js"
   ],
   "resources/js/pages/admin/retreat-category/create.tsx": [
     "/build/assets/create-DLys3sYL.js"

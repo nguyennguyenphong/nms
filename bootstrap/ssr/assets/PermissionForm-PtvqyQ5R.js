@@ -1,15 +1,24 @@
 import { router, useForm } from "@inertiajs/react";
 import { Grid, Stack } from "@mantine/core";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
+import { o as SectionCard, r as SelectField } from "./LanguageSwitcher-DZqRyt_D.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as TextareaField } from "./TextareaField-g6S228Ke.js";
 import { t as TextField } from "./TextField-C8zZjeCH.js";
-import { o as SectionCard } from "./LanguageSwitcher-DZqRyt_D.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as AppActions } from "./AppActions-CypXh-o5.js";
 // resources/js/features/admin/permission/components/PermissionForm/components/PermissionInformationSection.tsx
-function PermissionInformationSection({ value, errors, onChange }) {
+function PermissionInformationSection({ resources, actions, existingActionsByResource, value, errors, onChange }) {
 	const { t } = useTranslation();
+	const usedActions = value.resource ? existingActionsByResource[value.resource] ?? [] : [];
+	const actionOptions = actions.map((option) => {
+		const isUsed = usedActions.includes(option.value);
+		return {
+			value: option.value,
+			label: isUsed ? `${option.label} (${t("permission.alreadyExists")})` : option.label,
+			disabled: isUsed
+		};
+	});
 	return /* @__PURE__ */ jsx(SectionCard, {
 		title: t("cards.permissionInformation"),
 		description: t("cards.permissionInformationDescription"),
@@ -46,13 +55,20 @@ function PermissionInformationSection({ value, errors, onChange }) {
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(TextField, {
+				children: /* @__PURE__ */ jsx(SelectField, {
 					required: true,
+					searchable: true,
 					label: t("permission.resource"),
 					placeholder: t("permission.resourcePlaceholder"),
-					value: value.resource,
+					data: resources,
+					value: value.resource || null,
 					error: errors.resource,
-					onChange: (event) => onChange("resource", event.currentTarget.value)
+					onChange: (nextValue) => {
+						const nextResource = nextValue ?? "";
+						onChange("resource", nextResource);
+						const nextUsedActions = nextResource ? existingActionsByResource[nextResource] ?? [] : [];
+						if (value.action && nextUsedActions.includes(value.action)) onChange("action", "");
+					}
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
@@ -60,13 +76,15 @@ function PermissionInformationSection({ value, errors, onChange }) {
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(TextField, {
+				children: /* @__PURE__ */ jsx(SelectField, {
 					required: true,
+					searchable: true,
 					label: t("permission.action"),
 					placeholder: t("permission.actionPlaceholder"),
-					value: value.action,
+					data: actionOptions,
+					value: value.action || null,
 					error: errors.action,
-					onChange: (event) => onChange("action", event.currentTarget.value)
+					onChange: (nextValue) => onChange("action", nextValue ?? "")
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
@@ -109,7 +127,7 @@ function usePermissionForm({ item, actionUrl }) {
 	};
 }
 // resources/js/features/admin/permission/components/PermissionForm/PermissionForm.tsx
-function PermissionForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
+function PermissionForm({ item, resources, actions, existingActionsByResource = {}, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 	const { t } = useTranslation();
 	const { form, submit } = usePermissionForm({
 		item,
@@ -120,6 +138,9 @@ function PermissionForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PermissionInformationSection, {
+				resources,
+				actions,
+				existingActionsByResource,
 				value: form.data,
 				errors: form.errors,
 				onChange: form.setData
@@ -143,4 +164,4 @@ function PermissionForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 }
 export { PermissionForm as default };
 
-//# sourceMappingURL=PermissionForm-mxyTeawA.js.map
+//# sourceMappingURL=PermissionForm-PtvqyQ5R.js.map

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permission;
 
+use App\Models\Model as SystemModel;
 use App\Models\Permission;
+use App\Models\PermissionRole;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -83,7 +86,12 @@ class PermissionController extends Controller
 
     public function create(): Response
     {
+        $options = $this->resolveFormOptions();
+
         return Inertia::render('admin/permission/create', [
+            'resources' => $options['resources'],
+            'actions' => $options['actions'],
+            'existingActionsByResource' => $options['existingActionsByResource'],
             'urls' => [
                 'list' => route('admin.permission.list'),
                 'store' => route('admin.permission.store'),
@@ -97,23 +105,26 @@ class PermissionController extends Controller
             $data = $request->validated();
             $adminId = Auth::guard('admin')->id();
 
-            $trashed = Permission::withTrashed()
-                ->where('resource', $data['resource'])
-                ->where('action', $data['action'])
-                ->whereNotNull('deleted_at')
-                ->first();
+            $permission = DB::transaction(function () use ($data, $adminId): Permission {
+                $trashed = Permission::withTrashed()
+                    ->where('resource', $data['resource'])
+                    ->where('action', $data['action'])
+                    ->whereNotNull('deleted_at')
+                    ->first();
 
-            if ($trashed !== null) {
-                $trashed->restore();
-                $trashed->forceFill([
-                    'permission_name' => $data['permission_name'],
-                    'description' => $data['description'] ?? null,
-                    'is_active' => (bool) $data['is_active'],
-                    'updated_by' => $adminId,
-                ])->save();
-                $permission = $trashed;
-            } else {
-                $permission = Permission::query()->create([
+                if ($trashed !== null) {
+                    $trashed->restore();
+                    $trashed->forceFill([
+                        'permission_name' => $data['permission_name'],
+                        'description' => $data['description'] ?? null,
+                        'is_active' => (bool) $data['is_active'],
+                        'updated_by' => $adminId,
+                    ])->save();
+
+                    return $trashed;
+                }
+
+                return Permission::query()->create([
                     'permission_name' => $data['permission_name'],
                     'resource' => $data['resource'],
                     'action' => $data['action'],
@@ -122,7 +133,7 @@ class PermissionController extends Controller
                     'created_by' => $adminId,
                     'updated_by' => $adminId,
                 ]);
-            }
+            });
 
             return redirect()
                 ->route('admin.permission.show', ['id' => $permission->id])
@@ -148,8 +159,13 @@ class PermissionController extends Controller
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         }
 
+        $options = $this->resolveFormOptions($permission);
+
         return Inertia::render('admin/permission/show', [
             'item' => $this->formatPermission($permission),
+            'resources' => $options['resources'],
+            'actions' => $options['actions'],
+            'existingActionsByResource' => $options['existingActionsByResource'],
             'urls' => [
                 'list' => route('admin.permission.list'),
                 'update' => route('admin.permission.update', ['id' => $id]),
@@ -188,6 +204,23 @@ class PermissionController extends Controller
             }
 
             $data = $request->validated();
+
+            $trashedConflict = Permission::withTrashed()
+                ->where('resource', $data['resource'])
+                ->where('action', $data['action'])
+                ->where('id', '!=', $permission->id)
+                ->whereNotNull('deleted_at')
+                ->exists();
+
+            if ($trashedConflict) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->withErrors([
+                        'action' => trans('admin.permission.validation.resourceActionUnique'),
+                    ]);
+            }
+
             $permission->fill([
                 'permission_name' => $data['permission_name'],
                 'resource' => $data['resource'],
@@ -205,8 +238,10 @@ class PermissionController extends Controller
                     ]);
             }
 
-            $permission->updated_by = Auth::guard('admin')->id();
-            $permission->save();
+            DB::transaction(function () use ($permission): void {
+                $permission->updated_by = Auth::guard('admin')->id();
+                $permission->save();
+            });
 
             return redirect()
                 ->route('admin.permission.show', ['id' => $id])
@@ -229,8 +264,20 @@ class PermissionController extends Controller
                 return $this->redirectIndexWithError(trans('admin.messages.notFound'));
             }
 
-            $permission->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-            $permission->delete();
+            $hasAssignedRoles = PermissionRole::query()
+                ->where('permission_id', $permission->id)
+                ->where('is_active', true)
+                ->whereNull('deleted_at')
+                ->exists();
+
+            if ($hasAssignedRoles) {
+                return $this->redirectBackWithError(trans('admin.permission.messages.cannotDeleteAssigned'));
+            }
+
+            DB::transaction(function () use ($permission): void {
+                $permission->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
+                $permission->delete();
+            });
 
             return redirect()
                 ->route('admin.permission.list')
@@ -306,6 +353,73 @@ class PermissionController extends Controller
             'sort_dir' => $sortDir,
             'per_page' => $perPage,
             'page' => max(1, (int) $request->query('page', 1)),
+        ];
+    }
+
+    /**
+     * @return array{
+     *     resources: list<array{value: string, label: string}>,
+     *     actions: list<array{value: string, label: string}>,
+     *     existingActionsByResource: array<string, list<string>>
+     * }
+     */
+    private function resolveFormOptions(?Permission $permission = null): array
+    {
+        $tableNames = SystemModel::query()
+            ->where('is_active', true)
+            ->whereNotNull('table_name')
+            ->where('table_name', '!=', '')
+            ->orderBy('table_name')
+            ->pluck('table_name')
+            ->map(static fn ($tableName): string => (string) $tableName)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($permission !== null && filled($permission->resource) && ! in_array($permission->resource, $tableNames, true)) {
+            array_unshift($tableNames, $permission->resource);
+        }
+
+        $resources = array_map(
+            static fn (string $tableName): array => [
+                'value' => $tableName,
+                'label' => $tableName,
+            ],
+            $tableNames,
+        );
+
+        $standardActions = ['create', 'read', 'update', 'delete'];
+        $actions = array_map(
+            static fn (string $action): array => [
+                'value' => $action,
+                'label' => trans("admin.permission.actionOptions.{$action}"),
+            ],
+            $standardActions,
+        );
+
+        if ($permission !== null && filled($permission->action) && ! in_array($permission->action, $standardActions, true)) {
+            array_unshift($actions, [
+                'value' => $permission->action,
+                'label' => $permission->action,
+            ]);
+        }
+
+        $existingActionsByResource = Permission::query()
+            ->when($permission !== null, static fn ($query) => $query->where('id', '!=', $permission->id))
+            ->get(['resource', 'action'])
+            ->groupBy('resource')
+            ->map(static fn ($rows): array => $rows
+                ->pluck('action')
+                ->map(static fn ($action): string => (string) $action)
+                ->unique()
+                ->values()
+                ->all())
+            ->all();
+
+        return [
+            'resources' => $resources,
+            'actions' => $actions,
+            'existingActionsByResource' => $existingActionsByResource,
         ];
     }
 

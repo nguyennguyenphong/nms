@@ -1,4 +1,4 @@
-import type { PermissionItem } from '@/features/admin/permission/types';
+import type { PermissionItem, SelectOption } from '@/features/admin/permission/types';
 
 export interface PermissionFormData {
     permission_name: string;
@@ -15,6 +15,9 @@ export type PermissionFormChange = <K extends keyof PermissionFormData>(
 
 export interface PermissionFormProps {
     item?: PermissionItem | null;
+    resources: SelectOption[];
+    actions: SelectOption[];
+    existingActionsByResource?: Record<string, string[]>;
     actionUrl: string;
     cancelUrl: string;
     deleteConfirmationUrl?: string | null;

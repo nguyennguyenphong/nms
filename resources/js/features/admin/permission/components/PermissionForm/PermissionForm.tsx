@@ -9,6 +9,9 @@ import AppActions from '@/shared/ui/actions/AppActions';
 
 export default function PermissionForm({
     item,
+    resources,
+    actions,
+    existingActionsByResource = {},
     actionUrl,
     cancelUrl,
     deleteConfirmationUrl,
@@ -20,6 +23,9 @@ export default function PermissionForm({
         <form onSubmit={submit}>
             <Stack gap="md">
                 <PermissionInformationSection
+                    resources={resources}
+                    actions={actions}
+                    existingActionsByResource={existingActionsByResource}
                     value={form.data}
                     errors={form.errors}
                     onChange={form.setData}

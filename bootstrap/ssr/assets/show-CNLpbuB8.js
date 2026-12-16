@@ -3,24 +3,24 @@ import { Suspense, lazy } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/permission/create.tsx
-var PermissionForm = lazy(() => import("./PermissionForm-mxyTeawA.js"));
-function PermissionCreate({ urls }) {
+// resources/js/pages/admin/permission/show.tsx
+var PermissionForm = lazy(() => import("./PermissionForm-PtvqyQ5R.js"));
+function PermissionShow({ item, resources, actions, existingActionsByResource, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.permissionCreateTitle"),
+		title: item.permission_name,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.permissionCreateTitle"),
-				description: t("pageHeader.permissionCreateDescription"),
+				title: t("pageHeader.permissionDetailTitle"),
+				description: t("pageHeader.permissionDetailDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.permissions"),
 						href: urls.list
 					},
-					{ label: t("actions.create") }
+					{ label: item.permission_name }
 				]
 			}), /* @__PURE__ */ jsx(Suspense, {
 				fallback: /* @__PURE__ */ jsx(Skeleton, {
@@ -28,13 +28,18 @@ function PermissionCreate({ urls }) {
 					animate: true
 				}),
 				children: /* @__PURE__ */ jsx(PermissionForm, {
-					actionUrl: urls.store,
-					cancelUrl: urls.list
+					item,
+					resources,
+					actions,
+					existingActionsByResource,
+					actionUrl: urls.update,
+					cancelUrl: urls.list,
+					deleteConfirmationUrl: urls.deleteConfirmation
 				})
 			})]
 		})
 	});
 }
-export { PermissionCreate as default };
+export { PermissionShow as default };
 
-//# sourceMappingURL=create-DGZ2F4JF.js.map
+//# sourceMappingURL=show-CNLpbuB8.js.map

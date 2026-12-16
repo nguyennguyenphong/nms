@@ -3,24 +3,24 @@ import { Suspense, lazy } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/permission/show.tsx
-var PermissionForm = lazy(() => import("./PermissionForm-mxyTeawA.js"));
-function PermissionShow({ item, urls }) {
+// resources/js/pages/admin/permission/create.tsx
+var PermissionForm = lazy(() => import("./PermissionForm-PtvqyQ5R.js"));
+function PermissionCreate({ resources, actions, existingActionsByResource, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: item.permission_name,
+		title: t("pageHeader.permissionCreateTitle"),
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.permissionDetailTitle"),
-				description: t("pageHeader.permissionDetailDescription"),
+				title: t("pageHeader.permissionCreateTitle"),
+				description: t("pageHeader.permissionCreateDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.permissions"),
 						href: urls.list
 					},
-					{ label: item.permission_name }
+					{ label: t("actions.create") }
 				]
 			}), /* @__PURE__ */ jsx(Suspense, {
 				fallback: /* @__PURE__ */ jsx(Skeleton, {
@@ -28,15 +28,16 @@ function PermissionShow({ item, urls }) {
 					animate: true
 				}),
 				children: /* @__PURE__ */ jsx(PermissionForm, {
-					item,
-					actionUrl: urls.update,
-					cancelUrl: urls.list,
-					deleteConfirmationUrl: urls.deleteConfirmation
+					resources,
+					actions,
+					existingActionsByResource,
+					actionUrl: urls.store,
+					cancelUrl: urls.list
 				})
 			})]
 		})
 	});
 }
-export { PermissionShow as default };
+export { PermissionCreate as default };
 
-//# sourceMappingURL=show-C4ADI43M.js.map
+//# sourceMappingURL=create-CS1bl8Xl.js.map

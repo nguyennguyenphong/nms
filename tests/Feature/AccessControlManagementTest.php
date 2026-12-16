@@ -133,6 +133,14 @@ test('permission module supports Inertia CRUD, unique resource-action validation
         'is_active' => true,
     ])->assertSessionHasErrors('action');
 
+    // Non-standard action rejected
+    $this->post(route('admin.permission.store'), [
+        'permission_name' => 'Custom Action News',
+        'resource' => 'news',
+        'action' => 'custom_action',
+        'is_active' => true,
+    ])->assertSessionHasErrors('action');
+
     $this->get(route('admin.permission.show', ['id' => $permission->id]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page

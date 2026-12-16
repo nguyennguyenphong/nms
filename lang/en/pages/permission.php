@@ -4,12 +4,20 @@ return [
     'permissionName' => 'Permission Name',
     'permissionNamePlaceholder' => 'Enter permission name (e.g. Manage News)',
     'resource' => 'Resource',
-    'resourcePlaceholder' => 'e.g. news, events, users',
+    'resourcePlaceholder' => 'Select resource (table_name)',
     'action' => 'Action',
-    'actionPlaceholder' => 'e.g. create, read, update, delete',
+    'actionPlaceholder' => 'Select action',
+    'actionOptions' => [
+        'create' => 'create - Create',
+        'read' => 'read - Read',
+        'update' => 'update - Update',
+        'delete' => 'delete - Delete',
+    ],
     'description' => 'Description',
     'descriptionPlaceholder' => 'Enter a detailed description for this permission',
     'isActive' => 'Active Status',
+
+    'alreadyExists' => 'Already exists',
 
     'stats' => [
         'total' => 'Total Permissions',
@@ -20,6 +28,12 @@ return [
     'validation' => [
         'resourceActionUnique' => 'This resource and action combination already exists.',
         'identifierFormat' => 'Only lowercase letters, numbers, underscores (_), or hyphens (-) are allowed.',
+        'invalidAction' => 'Action must be one of the standard actions (create, read, update, delete).',
+        'invalidResource' => 'The selected resource does not exist or is inactive in models.',
+    ],
+
+    'messages' => [
+        'cannotDeleteAssigned' => 'Cannot delete a permission that is currently assigned to roles. Please revoke it from roles first.',
     ],
 
     'table' => [
