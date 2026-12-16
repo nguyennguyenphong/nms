@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Middleware;
 
+use App\Models\RoleUser;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -25,8 +26,10 @@ class EnsureAdminAccountActive
 
         $isLocked = $user->locked_until !== null && $user->locked_until->isFuture();
         $isInactive = ! $user->is_active || $user->deleted_at !== null;
+        $hasRoleHistory = RoleUser::withTrashed()->where('user_id', $user->id)->exists();
+        $lostAllRoles = $hasRoleHistory && ! $user->roles()->exists();
 
-        if (! $isLocked && ! $isInactive) {
+        if (! $isLocked && ! $isInactive && ! $lostAllRoles) {
             return $next($request);
         }
 
@@ -34,7 +37,9 @@ class EnsureAdminAccountActive
             ? __('admin.validation.accountLocked', [
                 'minutes' => max(1, (int) ceil(now()->diffInMinutes($user->locked_until, false))),
             ])
-            : __('admin.validation.accountInactive');
+            : ($lostAllRoles
+                ? __('admin.validation.accessDenied')
+                : __('admin.validation.accountInactive'));
 
         Auth::guard('admin')->logout();
 

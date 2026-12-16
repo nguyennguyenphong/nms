@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Admin\Application\Security;
 
-use App\Modules\Admin\Domain\Entities\User;
+use App\Models\User;
 
 class PermissionChecker
 {
@@ -17,23 +19,10 @@ class PermissionChecker
 
     public function allows(string $permission): bool
     {
-        // Super admin shortcut (OPTIONAL)
-        if ($this->user->roles()->where('name', 'admin')->exists()) {
-            return true;
+        if (! $this->user->is_active || $this->user->isLocked()) {
+            return false;
         }
 
-        // Cache permission
-        return cache()->remember(
-            $this->cacheKey($permission),
-            600,
-            fn () => $this->user->permissions()
-                ->where('permissions.name', $permission)
-                ->exists()
-        );
-    }
-
-    protected function cacheKey(string $permission): string
-    {
-        return "perm:user:{$this->user->id}:{$permission}";
+        return $this->user->canDo($permission);
     }
 }

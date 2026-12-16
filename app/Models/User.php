@@ -130,8 +130,12 @@ class User extends Authenticatable implements QrCodeable
                 'assigned_by',
                 'revoked_at',
                 'revoked_by',
+                'is_active',
             ])
-            ->wherePivotNull('revoked_at');
+            ->wherePivotNull('revoked_at')
+            ->wherePivotNull('deleted_at')
+            ->wherePivot('is_active', true)
+            ->where('role.is_active', true);
     }
 
     /**
@@ -187,18 +191,24 @@ class User extends Authenticatable implements QrCodeable
         }
 
         $parts = explode('.', $permission, 2);
-        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
-            return false;
+        if (count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '') {
+            [$resource, $action] = $parts;
+
+            return $this->roles()
+                ->whereHas('permissions', function ($query) use ($resource, $action) {
+                    $query->where('permissions.resource', $resource)
+                        ->where('permissions.action', $action)
+                        ->where('permissions.is_active', true);
+                })
+                ->exists();
         }
 
-        [$resource, $action] = $parts;
-
-        return $this->roles()->where('role.is_active', true)
-            ->whereHas('permissions', function ($query) use ($resource, $action) {
-                $query->where('permissions.resource', $resource)
-                    ->where('permissions.action', $action)
+        return $this->roles()
+            ->whereHas('permissions', function ($query) use ($permission) {
+                $query->where('permissions.permission_name', $permission)
                     ->where('permissions.is_active', true);
-            })->exists();
+            })
+            ->exists();
     }
 
     /* =======================================================

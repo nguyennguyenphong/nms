@@ -101,8 +101,11 @@ class Role extends Model
                 'assigned_by',
                 'revoked_at',
                 'revoked_by',
+                'is_active',
             ])
-            ->wherePivotNull('revoked_at');
+            ->wherePivotNull('revoked_at')
+            ->wherePivotNull('deleted_at')
+            ->wherePivot('is_active', true);
     }
 
     /**
@@ -113,6 +116,10 @@ class Role extends Model
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(Permission::class, 'permission_role', 'role_id', 'permission_id')
+            ->withPivot(['is_active'])
+            ->wherePivotNull('deleted_at')
+            ->wherePivot('is_active', true)
+            ->where('permissions.is_active', true)
             ->withTimestamps();
     }
 

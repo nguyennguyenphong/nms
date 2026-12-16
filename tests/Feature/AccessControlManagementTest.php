@@ -11,21 +11,25 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $this->superadminRole = Role::firstOrCreate(
+        ['role_name' => 'superadmin'],
+        ['is_system' => true, 'is_active' => true],
+    );
+
     $this->admin = User::factory()->create([
         'username' => 'access_admin',
         'email' => 'access.admin@example.test',
+        'is_active' => true,
+    ]);
+    $this->admin->roles()->attach($this->superadminRole->id, [
+        'assigned_at' => now(),
         'is_active' => true,
     ]);
     $this->actingAs($this->admin, 'admin');
 });
 
 test('role module supports Inertia CRUD, system role protection, and soft delete', function () {
-    $systemRole = Role::query()->create([
-        'role_name' => 'superadmin',
-        'description' => 'System root role',
-        'is_system' => true,
-        'is_active' => true,
-    ]);
+    $systemRole = $this->superadminRole;
 
     $this->get(route('admin.role.list'))
         ->assertOk()
@@ -246,4 +250,72 @@ test('permission-role module manages role permissions, prevents duplicates, and 
         'permission_id' => $permission->id,
         'is_active' => true,
     ])->assertRedirect(route('admin.permission-role.show', ['id' => $assignment->id]));
+});
+
+test('revoking or deactivating role, permission, role-user, or permission-role immediately blocks user actions', function () {
+    $operator = User::factory()->create([
+        'username' => 'rbac_operator',
+        'email' => 'rbac.operator@example.test',
+        'is_active' => true,
+    ]);
+    $role = Role::query()->create([
+        'role_name' => 'rbac_viewer',
+        'is_active' => true,
+    ]);
+    $readPerm = Permission::query()->create([
+        'permission_name' => 'View Roles',
+        'resource' => 'roles',
+        'action' => 'read',
+        'is_active' => true,
+    ]);
+    $permRole = PermissionRole::query()->create([
+        'role_id' => $role->id,
+        'permission_id' => $readPerm->id,
+        'is_active' => true,
+    ]);
+    $roleUser = RoleUser::query()->create([
+        'user_id' => $operator->id,
+        'role_id' => $role->id,
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    // Operator can read roles, but cannot create roles (403)
+    $this->actingAs($operator, 'admin');
+    $this->get(route('admin.role.list'))->assertOk();
+    $this->post(route('admin.role.store'), [
+        'role_name' => 'forbidden_role',
+        'is_active' => true,
+    ])->assertForbidden();
+
+    // 1. Deactivating PermissionRole immediately blocks operator (403)
+    $permRole->update(['is_active' => false]);
+    $this->get(route('admin.role.list'))->assertForbidden();
+
+    // Re-enable PermissionRole -> operator can read again
+    $permRole->update(['is_active' => true]);
+    $this->get(route('admin.role.list'))->assertOk();
+
+    // 2. Deactivating Permission immediately blocks operator (403)
+    $readPerm->update(['is_active' => false]);
+    $this->get(route('admin.role.list'))->assertForbidden();
+
+    // Re-enable Permission -> operator can read again
+    $readPerm->update(['is_active' => true]);
+    $this->get(route('admin.role.list'))->assertOk();
+
+    // 3. Deactivating Role (while user has no other active role) logs user out to login
+    $role->update(['is_active' => false]);
+    $this->get(route('admin.role.list'))->assertRedirect(route('admin.auth.login'));
+    expect(auth('admin')->check())->toBeFalse();
+
+    // Re-enable Role and re-authenticate
+    $role->update(['is_active' => true]);
+    $this->actingAs($operator, 'admin');
+    $this->get(route('admin.role.list'))->assertOk();
+
+    // 4. Revoking RoleUser logs user out to login immediately
+    $roleUser->update(['is_active' => false, 'revoked_at' => now()]);
+    $this->get(route('admin.role.list'))->assertRedirect(route('admin.auth.login'));
+    expect(auth('admin')->check())->toBeFalse();
 });

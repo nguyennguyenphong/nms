@@ -15,9 +15,19 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $superadminRole = Role::firstOrCreate(
+        ['role_name' => 'superadmin'],
+        ['is_system' => true, 'is_active' => true],
+    );
+
     $this->admin = User::factory()->create([
         'username' => 'admin_master',
         'email' => 'admin.master@example.test',
+        'is_active' => true,
+    ]);
+    $this->admin->roles()->attach($superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
     ]);
     $this->actingAs($this->admin, 'admin');
 
@@ -364,9 +374,14 @@ test('locked or deactivated authenticated admin is automatically logged out and 
     expect(auth('admin')->check())->toBeFalse();
 
     // 2. Superadmin locks their own account via update -> immediately logged out to login
+    $superadminRole = Role::query()->where('role_name', 'superadmin')->firstOrFail();
     $superadmin = User::factory()->create([
         'username' => 'superadmin_self_lock',
         'email' => 'superadmin.selflock@example.test',
+        'is_active' => true,
+    ]);
+    $superadmin->roles()->attach($superadminRole->id, [
+        'assigned_at' => now(),
         'is_active' => true,
     ]);
     $this->actingAs($superadmin, 'admin');
