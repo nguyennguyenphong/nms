@@ -4,7 +4,7 @@ import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // resources/js/pages/admin/role/show.tsx
-var RoleForm = lazy(() => import("./RoleForm-BHEpcYbX.js"));
+var RoleForm = lazy(() => import("./RoleForm-bVh1Sj3T.js"));
 function RoleShow({ item, urls }) {
 	const { t } = useTranslation();
 	return /* @__PURE__ */ jsx(AdminLayout, {
@@ -39,4 +39,4 @@ function RoleShow({ item, urls }) {
 }
 export { RoleShow as default };
 
-//# sourceMappingURL=show-DjY1OM_W.js.map
+//# sourceMappingURL=show-C8hGMbU7.js.map

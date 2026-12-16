@@ -18,6 +18,7 @@ return [
 
     'messages' => [
         'cannotDeleteSystem' => 'Protected system roles cannot be deleted.',
+        'cannotModifySystem' => 'Protected system roles cannot be renamed or deactivated.',
     ],
 
     'table' => [

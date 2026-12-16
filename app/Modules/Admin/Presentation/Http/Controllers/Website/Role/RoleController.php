@@ -177,6 +177,11 @@ class RoleController extends Controller
             }
 
             $data = $request->validated();
+
+            if ($role->is_system && (! (bool) $data['is_active'] || $data['role_name'] !== $role->role_name)) {
+                return $this->redirectBackWithError(trans('admin.role.messages.cannotModifySystem'));
+            }
+
             $role->fill([
                 'role_name' => $data['role_name'],
                 'description' => $data['description'] ?? null,

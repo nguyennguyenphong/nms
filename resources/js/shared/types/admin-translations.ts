@@ -2557,6 +2557,7 @@ export interface AdminTranslations {
         };
         messages: {
             cannotDeleteSystem: string;
+            cannotModifySystem: string;
         };
         table: {
             index: string;

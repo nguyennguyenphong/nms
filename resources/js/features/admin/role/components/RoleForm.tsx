@@ -54,6 +54,7 @@ export default function RoleForm({
                             <TextField
                                 required
                                 autoFocus
+                                disabled={Boolean(item?.is_system)}
                                 label={t('role.roleName')}
                                 placeholder={t('role.roleNamePlaceholder')}
                                 value={form.data.role_name}
@@ -67,6 +68,7 @@ export default function RoleForm({
                         <Grid.Col span={{ base: 12, md: 3 }}>
                             <SwitchField
                                 label={t('role.isActive')}
+                                disabled={Boolean(item?.is_system)}
                                 checked={form.data.is_active}
                                 error={form.errors.is_active}
                                 onChange={(event) =>

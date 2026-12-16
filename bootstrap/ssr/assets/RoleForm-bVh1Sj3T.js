@@ -38,6 +38,7 @@ function RoleForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 						children: /* @__PURE__ */ jsx(TextField, {
 							required: true,
 							autoFocus: true,
+							disabled: Boolean(item?.is_system),
 							label: t("role.roleName"),
 							placeholder: t("role.roleNamePlaceholder"),
 							value: form.data.role_name,
@@ -52,6 +53,7 @@ function RoleForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 						},
 						children: /* @__PURE__ */ jsx(SwitchField, {
 							label: t("role.isActive"),
+							disabled: Boolean(item?.is_system),
 							checked: form.data.is_active,
 							error: form.errors.is_active,
 							onChange: (event) => form.setData("is_active", event.currentTarget.checked)
@@ -102,4 +104,4 @@ function RoleForm({ item, actionUrl, cancelUrl, deleteConfirmationUrl }) {
 }
 export { RoleForm as default };
 
-//# sourceMappingURL=RoleForm-BHEpcYbX.js.map
+//# sourceMappingURL=RoleForm-bVh1Sj3T.js.map

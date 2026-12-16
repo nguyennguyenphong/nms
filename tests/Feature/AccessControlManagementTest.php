@@ -69,7 +69,14 @@ test('role module supports Inertia CRUD, system role protection, and soft delete
         'is_active' => true,
     ])->assertSessionHas('type', 'info');
 
-    // System role cannot be deleted
+    // System role cannot be renamed, deactivated, or deleted
+    $this->put(route('admin.role.update', ['id' => $systemRole->id]), [
+        'role_name' => 'renamed_superadmin',
+        'description' => 'Attempt rename',
+        'is_system' => true,
+        'is_active' => false,
+    ])->assertSessionHas('type', 'error');
+
     $this->get(route('admin.role.confirmDelete', ['id' => $systemRole->id]))
         ->assertRedirect(route('admin.role.list'))
         ->assertSessionHas('type', 'error');
