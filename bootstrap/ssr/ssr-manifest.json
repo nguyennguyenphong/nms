@@ -1022,6 +1022,48 @@
   "resources/js/features/admin/temple-scripture/utils/scriptureFormData.ts": [
     "/build/assets/hooks-Cj8jMnY_.js"
   ],
+  "resources/js/features/admin/user/components/UserForm/UserForm.tsx": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/components/UserInformationSection.tsx": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/components/UserSecuritySection.tsx": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/components/index.ts": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/hooks/index.ts": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/hooks/useUserForm.ts": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/utils/getUserFormData.ts": [
+    "/build/assets/UserForm-b7mvdBeD.js"
+  ],
+  "resources/js/features/admin/user/components/UserStats.tsx": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/components/UserTable.tsx": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/constants.ts": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/hooks/index.ts": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/hooks/useUser.ts": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/hooks/useUserAdditionalColumns.tsx": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/features/admin/user/hooks/useUserColumns.tsx": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-CZF0U5zZ.js"
   ],
@@ -1321,6 +1363,18 @@
   ],
   "resources/js/pages/admin/temple-scripture/show.tsx": [
     "/build/assets/show-Bk7WHIse.js"
+  ],
+  "resources/js/pages/admin/user/create.tsx": [
+    "/build/assets/create-CjuVPhJy.js"
+  ],
+  "resources/js/pages/admin/user/delete.tsx": [
+    "/build/assets/delete-CRcLyk7U.js"
+  ],
+  "resources/js/pages/admin/user/index.tsx": [
+    "/build/assets/user-DanFdy0H.js"
+  ],
+  "resources/js/pages/admin/user/show.tsx": [
+    "/build/assets/show-BoJCkiK8.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
 use App\Models\User;
+use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\User\CreateUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\DeleteUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\GetAllUserUseCase;
 use App\Modules\Admin\Application\UseCases\User\GetUserDetailUseCase;
 use App\Modules\Admin\Application\UseCases\User\UpdateUserUseCase;
+use App\Modules\Admin\Domain\Entities\User as UserEntity;
+use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
@@ -18,95 +21,110 @@ use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
+    private const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
+    private const SORT_COLUMN_MAP = [
+        'username' => 'username',
+        'email' => 'email',
+        'phone' => 'phone',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'twoFactorEnabled' => 'two_factor_enabled',
+        'two_factor_enabled' => 'two_factor_enabled',
+        'lastLoginAt' => 'last_login_at',
+        'last_login_at' => 'last_login_at',
+        'lockedUntil' => 'locked_until',
+        'locked_until' => 'locked_until',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
     public function __construct(
         protected readonly CreateUserUseCase $createUseCase,
         protected readonly GetAllUserUseCase $getAllUseCase,
         protected readonly GetUserDetailUseCase $getDetailUseCase,
         protected readonly UpdateUserUseCase $updateUseCase,
         protected readonly DeleteUserUseCase $deleteUseCase,
+        protected readonly UserService $userService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
-        $filters = [
-            'search' => $request->query('search'),
-            'is_active' => $request->query('is_active'),
-            'sort_by' => $request->query('sort_by', 'id'),
-            'sort_dir' => $request->query('sort_dir', 'desc'),
-            'per_page' => $request->query('per_page', 10),
-        ];
-
+        $filters = $this->resolveFilters($request);
         $paginator = $this->getAllUseCase->execute($filters);
-        $paginator->through(function ($entity) {
-            $viewModel = UserViewModel::fromEntity($entity);
-            $userModel = User::with('roles')->where('id', $entity->getId())->first();
-            $viewModel->roles = $userModel ? $userModel->roles->pluck('name')->toArray() : [];
 
-            return $viewModel;
+        $userIds = collect($paginator->items())
+            ->map(static fn (UserEntity $entity): int => $entity->getId())
+            ->all();
+
+        $rolesByUserId = $userIds !== []
+            ? User::query()
+                ->with('roles:id,role_name')
+                ->whereIn('id', $userIds)
+                ->get()
+                ->mapWithKeys(static fn (User $user): array => [
+                    $user->id => $user->roles
+                        ->map(static fn ($role): string => (string) $role->role_name)
+                        ->values()
+                        ->all(),
+                ])
+                ->all()
+            : [];
+
+        $paginator->through(static function (UserEntity $entity) use ($rolesByUserId): array {
+            $viewModel = UserViewModel::fromEntity($entity);
+            $viewModel->roles = $rolesByUserId[$entity->getId()] ?? [];
+
+            return $viewModel->toArray();
         });
 
-        $totalUsers = User::count();
-        $totalDeletedData = User::onlyTrashed()->count();
-        $totalHiddenData = User::where('is_active', false)->count();
-        $currentTime = now()->format('H:i d-m-Y');
+        $counts = $this->userService->getCounts();
 
-        return view('pages.admin.user.index', [
-            'items' => $paginator,
-            'totalUsers' => $totalUsers,
-            'totalDeletedData' => $totalDeletedData,
-            'totalHiddenData' => $totalHiddenData,
-            'currentTime' => $currentTime,
+        return Inertia::render('admin/user/index', [
+            'users' => $paginator,
+            'totalUsers' => $counts['total'],
+            'totalActive' => $counts['active'],
+            'totalInactive' => $counts['inactive'],
+            'totalLocked' => $counts['locked'],
+            'totalDeleted' => $counts['deleted'],
+            'filters' => [
+                'search' => $filters['search'],
+                'sortBy' => $filters['sortBy'],
+                'sortDir' => $filters['sortDir'],
+                'perPage' => $filters['perPage'],
+                'page' => $filters['page'],
+            ],
+            'urls' => [
+                'index' => route('admin.user.list'),
+                'create' => route('admin.user.create'),
+            ],
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
-        return view('pages.admin.user.create');
+        return Inertia::render('admin/user/create', [
+            'urls' => [
+                'index' => route('admin.user.list'),
+                'store' => route('admin.user.store'),
+            ],
+        ]);
     }
 
     public function store(UserRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        if ($request->hasFile('user_avatar')) {
-            $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
-        }
-        if ($request->hasFile('image_qr')) {
-            $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
-        }
-
-        $this->createUseCase->execute($data);
-
-        return redirect()->route('admin.user.list')->with('toast', [
-            'type' => 'success',
-            'message' => 'Tạo thành công!',
-        ]);
-    }
-
-    public function show(int $id): View|RedirectResponse
-    {
-        try {
-            $entity = $this->getDetailUseCase->execute($id);
-            $viewModel = UserViewModel::fromEntity($entity);
-
-            return view('pages.admin.user.show', [
-                'item' => $viewModel,
-            ]);
-        } catch (NotFoundException $exception) {
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
-            ]);
-        }
-    }
-
-    public function update(UserRequest $request, int $id): RedirectResponse
-    {
         try {
             $data = $request->validated();
+
             if ($request->hasFile('user_avatar')) {
                 $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
             }
@@ -114,90 +132,244 @@ class UserController extends Controller
                 $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
             }
 
-            $this->updateUseCase->execute($id, $data);
+            $created = $this->createUseCase->execute($data);
 
-            return redirect()->back()->with('toast', [
-                'type' => 'success',
-                'message' => 'Cập nhật thành công!',
-            ]);
-        } catch (NotFoundException $exception) {
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
-            ]);
+            return redirect()
+                ->route('admin.user.show', ['id' => $created->getId()])
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.created'),
+                ]);
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to store user', $exception);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
-    public function confirmDelete(int $id): View|RedirectResponse
+    public function show(int $id): Response|RedirectResponse
     {
         try {
             $entity = $this->getDetailUseCase->execute($id);
             $viewModel = UserViewModel::fromEntity($entity);
+            $userModel = User::query()
+                ->with('roles:id,role_name')
+                ->where('id', $id)
+                ->first();
+            $viewModel->roles = $userModel
+                ? $userModel->roles
+                    ->map(static fn ($role): string => (string) $role->role_name)
+                    ->values()
+                    ->all()
+                : [];
 
-            return view('pages.admin.user.delete', [
-                'item' => $viewModel,
+            return Inertia::render('admin/user/show', [
+                'item' => $viewModel->toArray(),
+                'urls' => [
+                    'index' => route('admin.user.list'),
+                    'update' => route('admin.user.update', ['id' => $id]),
+                    'lock' => route('admin.user.lock', ['id' => $id]),
+                    'deleteConfirmation' => route('admin.user.confirmDelete', ['id' => $id]),
+                ],
             ]);
-        } catch (NotFoundException $exception) {
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load user detail', $exception, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
+        }
+    }
+
+    public function update(UserRequest $request, int $id): RedirectResponse
+    {
+        try {
+            $data = $request->validated();
+
+            if ($request->hasFile('user_avatar')) {
+                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), 'uploads/users/avatars');
+            }
+            if ($request->hasFile('image_qr')) {
+                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), 'uploads/users/qrs');
+            }
+
+            $result = $this->updateUseCase->execute($id, $data);
+
+            return redirect()
+                ->route('admin.user.show', ['id' => $id])
+                ->with([
+                    'type' => $result->isDirty ? 'success' : 'info',
+                    'message' => $result->isDirty
+                        ? trans('admin.messages.updated')
+                        : trans('admin.messages.noChanges'),
+                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update user', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
+        }
+    }
+
+    public function confirmDelete(int $id): Response|RedirectResponse
+    {
+        try {
+            $entity = $this->getDetailUseCase->execute($id);
+
+            return Inertia::render('admin/user/delete', [
+                'item' => UserViewModel::fromEntity($entity)->toArray(),
+                'urls' => [
+                    'index' => route('admin.user.list'),
+                    'detail' => route('admin.user.show', ['id' => $id]),
+                    'delete' => route('admin.user.delete', ['id' => $id]),
+                ],
             ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to load user delete confirmation', $exception, ['id' => $id]);
+
+            return $this->redirectIndexWithError(trans('admin.messages.error'));
         }
     }
 
     public function destroy(int $id): RedirectResponse
     {
         try {
+            if ((int) Auth::guard('admin')->id() === $id) {
+                return $this->redirectBackWithError(trans('admin.user.messages.cannotDeleteSelf'));
+            }
+
             $this->deleteUseCase->execute($id);
 
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'success',
-                'message' => 'Xóa thành công!',
-            ]);
-        } catch (NotFoundException $exception) {
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'error',
-                'message' => 'Không tìm thấy tài khoản hoặc tài khoản đã bị xóa.',
-            ]);
+            return redirect()
+                ->route('admin.user.list')
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.messages.deleted'),
+                ]);
+        } catch (NotFoundException) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        } catch (BusinessException $exception) {
+            return $this->redirectBackWithError($exception->getMessage());
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to delete user', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
     }
 
     public function lockUser(Request $request, int $id): RedirectResponse
     {
         try {
+            if ((int) Auth::guard('admin')->id() === $id) {
+                return $this->redirectBackWithError(trans('admin.user.messages.cannotLockSelf'));
+            }
+
             $request->validate([
-                'is_active' => 'required|boolean',
-                'locked_until' => 'nullable|date',
+                'is_active' => ['required', 'boolean'],
+                'locked_until' => ['nullable', 'date'],
             ], [
-                'is_active.boolean' => 'Trạng thái tài khoản không hợp lệ.',
-                'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
+                'is_active.boolean' => trans('admin.validation.boolean'),
+                'locked_until.date' => trans('admin.validation.date'),
             ]);
 
-            $user = User::where('id', $id)->firstOrFail();
+            $user = User::query()->whereKey($id)->first();
+            if ($user === null) {
+                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            }
 
             $lockedUntil = $request->input('locked_until');
 
-            $updateData = [
+            $user->update([
                 'is_active' => $request->boolean('is_active'),
-            ];
-
-            if (! empty($lockedUntil)) {
-                $updateData['locked_until'] = Carbon::parse($lockedUntil);
-            } else {
-                $updateData['locked_until'] = null;
-            }
-
-            $user->update($updateData);
-
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'success',
-                'message' => 'Cập nhật trạng thái khóa tài khoản thành công!',
+                'locked_until' => ! empty($lockedUntil) ? Carbon::parse((string) $lockedUntil) : null,
+                'updated_by' => Auth::guard('admin')->id(),
             ]);
-        } catch (\Exception $exception) {
-            return redirect()->route('admin.user.list')->with('toast', [
-                'type' => 'error',
-                'message' => 'Lỗi: '.$exception->getMessage(),
-            ]);
+
+            return redirect()
+                ->back()
+                ->with([
+                    'type' => 'success',
+                    'message' => trans('admin.user.messages.lockUpdated'),
+                ]);
+        } catch (\Throwable $exception) {
+            $this->logError('Failed to update user lock status', $exception, ['id' => $id]);
+
+            return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @return array{search: ?string, sortBy: string, sortDir: string, perPage: int, sort_by: string, sort_dir: string, per_page: int, page: int}
+     */
+    private function resolveFilters(Request $request): array
+    {
+        $rawSearch = $request->query('search');
+        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
+        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+
+        $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
+        $sortByKey = is_string($requestedSortBy) && array_key_exists($requestedSortBy, self::SORT_COLUMN_MAP)
+            ? $requestedSortBy
+            : 'updatedAt';
+        $sortColumn = self::SORT_COLUMN_MAP[$sortByKey];
+
+        $requestedSortDir = strtolower((string) $request->query('sortDir', $request->query('sort_dir', 'desc')));
+        $sortDir = in_array($requestedSortDir, ['asc', 'desc'], true) ? $requestedSortDir : 'desc';
+
+        $requestedPerPage = (int) $request->query('perPage', $request->query('per_page', self::PER_PAGE_OPTIONS[0]));
+        $perPage = in_array($requestedPerPage, self::PER_PAGE_OPTIONS, true) ? $requestedPerPage : self::PER_PAGE_OPTIONS[0];
+
+        $page = max(1, (int) $request->query('page', 1));
+
+        return [
+            'search' => $search,
+            'sortBy' => $sortByKey,
+            'sortDir' => $sortDir,
+            'perPage' => $perPage,
+            'sort_by' => $sortColumn,
+            'sort_dir' => $sortDir,
+            'per_page' => $perPage,
+            'page' => $page,
+        ];
+    }
+
+    private function redirectIndexWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.user.list')
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    private function redirectBackWithError(string $message): RedirectResponse
+    {
+        return redirect()
+            ->back()
+            ->withInput()
+            ->with([
+                'type' => 'error',
+                'message' => $message,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function logError(string $message, \Throwable $exception, array $context = []): void
+    {
+        Log::error($message, [
+            ...$context,
+            'error' => $exception->getMessage(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
     }
 }

@@ -139,4 +139,8 @@ return [
     'emailSubscriberInformationDescription' => 'Địa chỉ email, họ tên, số điện thoại và liên kết hồ sơ Phật tử hoặc tài khoản hệ thống.',
     'emailSubscriberSettings' => 'Cấu hình nhận email & Trạng thái',
     'emailSubscriberSettingsDescription' => 'Thiết lập loại nội dung đăng ký, tần suất gửi và trạng thái hoạt động.',
+    'userInformation' => 'Thông tin tài khoản',
+    'userInformationDescription' => 'Tên đăng nhập, địa chỉ email, số điện thoại, mật khẩu và hình ảnh đại diện.',
+    'userSecurity' => 'Bảo mật & Trạng thái tài khoản',
+    'userSecurityDescription' => 'Trạng thái kích hoạt, xác thực hai bước, thời hạn khóa và nhật ký đăng nhập.',
 ];

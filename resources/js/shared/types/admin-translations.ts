@@ -166,6 +166,10 @@ export interface AdminTranslations {
         emailSubscriberInformationDescription: string;
         emailSubscriberSettings: string;
         emailSubscriberSettingsDescription: string;
+        userInformation: string;
+        userInformationDescription: string;
+        userSecurity: string;
+        userSecurityDescription: string;
     };
     errors: {
         "401": {
@@ -756,6 +760,14 @@ export interface AdminTranslations {
         emailSubscriberDetailDescription: string;
         emailSubscriberDeleteTitle: string;
         emailSubscriberDeleteDescription: string;
+        userTitle: string;
+        userDescription: string;
+        userCreateTitle: string;
+        userCreateDescription: string;
+        userDetailTitle: string;
+        userDetailDescription: string;
+        userDeleteTitle: string;
+        userDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -803,6 +815,8 @@ export interface AdminTranslations {
             createBuddhist: string;
             emailSubscribers: string;
             createEmailSubscriber: string;
+            users: string;
+            createUser: string;
         };
     };
     stats: {
@@ -2376,6 +2390,66 @@ export interface AdminTranslations {
             updatedAt: string;
             createdAt: string;
             createdBy: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    user: {
+        username: string;
+        usernamePlaceholder: string;
+        email: string;
+        emailPlaceholder: string;
+        phone: string;
+        phonePlaceholder: string;
+        password: string;
+        passwordPlaceholder: string;
+        passwordUpdatePlaceholder: string;
+        isActive: string;
+        twoFactorEnabled: string;
+        lockedUntil: string;
+        lockedUntilPlaceholder: string;
+        userAvatar: string;
+        imageQr: string;
+        roles: string;
+        lastLoginAt: string;
+        lastLoginIp: string;
+        loginAttempts: string;
+        statuses: {
+            active: string;
+            inactive: string;
+            locked: string;
+        };
+        stats: {
+            total: string;
+            active: string;
+            inactive: string;
+            locked: string;
+        };
+        validation: {
+            phoneRegex: string;
+        };
+        messages: {
+            cannotDeleteSelf: string;
+            cannotLockSelf: string;
+            lockUpdated: string;
+        };
+        table: {
+            index: string;
+            username: string;
+            email: string;
+            phone: string;
+            roles: string;
+            isActive: string;
+            twoFactorEnabled: string;
+            lastLoginAt: string;
+            lockedUntil: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
             updatedBy: string;
             actions: string;
             search: string;

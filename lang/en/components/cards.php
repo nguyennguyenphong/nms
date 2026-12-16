@@ -139,4 +139,8 @@ return [
     'emailSubscriberInformationDescription' => 'Email address, full name, phone number, and optional Buddhist profile or user account links.',
     'emailSubscriberSettings' => 'Subscription Preferences & Status',
     'emailSubscriberSettingsDescription' => 'Configure subscription content type, delivery frequency, and active status.',
+    'userInformation' => 'Account Information',
+    'userInformationDescription' => 'Username, email address, phone number, password, and avatar or QR images.',
+    'userSecurity' => 'Security & Account Status',
+    'userSecurityDescription' => 'Activation status, two-factor authentication, lock duration, and login history.',
 ];

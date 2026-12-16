@@ -37,12 +37,18 @@ class UserViewModel extends BaseViewModel
         public readonly ?int $updatedBy,
         public readonly ?string $createdName,
         public readonly ?string $updatedName,
+        public readonly string $detailUrl,
+        public readonly string $deleteConfirmationUrl,
+        public readonly string $deleteUrl,
+        public readonly string $lockUrl,
     ) {}
 
     public static function fromEntity(UserEntity $entity): self
     {
+        $id = $entity->getId();
+
         return new self(
-            id: $entity->getId(),
+            id: $id,
             username: $entity->getUsername(),
             email: $entity->getEmail(),
             password: $entity->getPassword(),
@@ -66,6 +72,10 @@ class UserViewModel extends BaseViewModel
             updatedBy: $entity->getUpdatedBy(),
             createdName: $entity->getCreatedName(),
             updatedName: $entity->getUpdatedName(),
+            detailUrl: route('admin.user.show', $id),
+            deleteConfirmationUrl: route('admin.user.confirmDelete', $id),
+            deleteUrl: route('admin.user.delete', $id),
+            lockUrl: route('admin.user.lock', $id),
         );
     }
 
@@ -78,7 +88,6 @@ class UserViewModel extends BaseViewModel
             'id' => $this->id,
             'username' => $this->username,
             'email' => $this->email,
-            'password' => $this->password,
             'phone' => $this->phone,
             'is_active' => $this->isActive,
             'user_avatar' => $this->userAvatar,
@@ -89,8 +98,6 @@ class UserViewModel extends BaseViewModel
             'email_verified_at' => self::formatNullableDatetime($this->emailVerifiedAt),
             'phone_verified_at' => self::formatNullableDatetime($this->phoneVerifiedAt),
             'two_factor_enabled' => $this->twoFactorEnabled,
-            'two_factor_secret' => $this->twoFactorSecret,
-            'remember_token' => $this->rememberToken,
             'image_qr' => $this->imageQr,
             'deleted_at' => self::formatNullableDatetime($this->deletedAt),
             'created_at' => self::formatNullableDatetime($this->createdAt),
@@ -99,7 +106,11 @@ class UserViewModel extends BaseViewModel
             'updated_by' => $this->updatedBy,
             'created_name' => $this->createdName,
             'updated_name' => $this->updatedName,
-            'roles' => $this->roles,
+            'roles' => $this->roles ?? [],
+            'detail_url' => $this->detailUrl,
+            'delete_confirmation_url' => $this->deleteConfirmationUrl,
+            'delete_url' => $this->deleteUrl,
+            'lock_url' => $this->lockUrl,
         ];
     }
 }

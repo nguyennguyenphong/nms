@@ -23,11 +23,11 @@ class CreateUserUseCase extends BaseUseCase
         $authId = $this->resolveAuthId();
 
         $entity = UserEntity::create(
-            username: isset($data['username']) ? (string) $data['username'] : null,
-            email: isset($data['email']) ? (string) $data['email'] : null,
+            username: isset($data['username']) ? trim((string) $data['username']) : null,
+            email: isset($data['email']) ? mb_strtolower(trim((string) $data['email'])) : null,
             password: isset($data['password']) ? (string) $data['password'] : null,
-            phone: isset($data['phone']) ? (string) $data['phone'] : null,
-            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : null,
+            phone: isset($data['phone']) ? trim((string) $data['phone']) : null,
+            isActive: isset($data['is_active']) ? (bool) $data['is_active'] : true,
             userAvatar: isset($data['user_avatar']) ? (string) $data['user_avatar'] : null,
             lastLoginAt: isset($data['last_login_at']) && ! empty($data['last_login_at']) ? Carbon::parse($data['last_login_at']) : null,
             lastLoginIp: isset($data['last_login_ip']) ? (string) $data['last_login_ip'] : null,

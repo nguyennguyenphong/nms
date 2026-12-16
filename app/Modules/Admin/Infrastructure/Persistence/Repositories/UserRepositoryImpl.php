@@ -54,6 +54,8 @@ class UserRepositoryImpl extends BaseRepository implements UserRepositoryInterfa
             'updated_by' => $entity->getUpdatedBy(),
         ]);
 
+        $model->load(['creator', 'updater']);
+
         return $this->mapToEntity($model);
     }
 
@@ -90,6 +92,7 @@ class UserRepositoryImpl extends BaseRepository implements UserRepositoryInterfa
             'updated_by' => $entity->getUpdatedBy(),
         ]);
         $model->save();
+        $model->load(['creator', 'updater']);
 
         return $this->mapToEntity($model);
     }
@@ -112,40 +115,73 @@ class UserRepositoryImpl extends BaseRepository implements UserRepositoryInterfa
         $query = $this->model->query()->with(['creator', 'updater']);
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where(function ($idQuery) use ($search): void {
-                    $searchId = trim((string) $search, '%');
-                    if (is_numeric($searchId)) {
-                        $idQuery->where('id', (int) $searchId);
-                    }
-                })
-                    ->orWhere('username', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+            $search = trim((string) $filters['search']);
+            $escaped = str_replace(['\\', '%'], ['\\\\', '\\%'], $search);
+            $likePattern = '%'.mb_strtolower($escaped).'%';
+            $query->where(function ($subQuery) use ($likePattern): void {
+                $subQuery->whereRaw('LOWER(username) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(email) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(phone) like ?', [$likePattern]);
             });
         }
 
-        if (! empty($filters['is_active'])) {
-            $query->where('is_active', (bool) $filters['is_active']);
+        if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null && $filters['is_active'] !== '') {
+            $isActive = filter_var($filters['is_active'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($isActive !== null) {
+                $query->where('is_active', $isActive);
+            }
         }
 
-        $sortBy = $filters['sort_by'] ?? 'id';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        $sortBy = $filters['sort_by'] ?? 'updated_at';
+        $sortDir = ($filters['sort_dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         $allowedSorts = [
-            'id', 'id', 'username', 'email', 'phone', 'is_active', 'created_at',
+            'username',
+            'email',
+            'phone',
+            'is_active',
+            'last_login_at',
+            'locked_until',
+            'two_factor_enabled',
+            'created_at',
+            'updated_at',
         ];
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortDir === 'desc' ? 'desc' : 'asc');
+        if (in_array($sortBy, $allowedSorts, true)) {
+            $query->orderBy($sortBy, $sortDir);
         } else {
-            $query->orderBy('id', 'desc');
+            $query->orderBy('updated_at', 'desc');
         }
 
         $perPage = $this->resolvePerPage($filters);
 
         return $query->paginate($perPage)
             ->through(fn (UserModel $model): UserEntity => $this->mapToEntity($model));
+    }
+
+    /**
+     * @return array{total: int, active: int, inactive: int, locked: int, deleted: int}
+     */
+    public function getCounts(): array
+    {
+        $now = now()->toDateTimeString();
+        $row = $this->model->withTrashed()
+            ->selectRaw(
+                'SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END) as total, '
+                .'SUM(CASE WHEN deleted_at IS NULL AND is_active = true THEN 1 ELSE 0 END) as active, '
+                .'SUM(CASE WHEN deleted_at IS NULL AND is_active = false THEN 1 ELSE 0 END) as inactive, '
+                .'SUM(CASE WHEN deleted_at IS NULL AND locked_until IS NOT NULL AND locked_until > ? THEN 1 ELSE 0 END) as locked, '
+                .'SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) as deleted',
+                [$now]
+            )
+            ->first();
+
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'active' => (int) ($row?->active ?? 0),
+            'inactive' => (int) ($row?->inactive ?? 0),
+            'locked' => (int) ($row?->locked ?? 0),
+            'deleted' => (int) ($row?->deleted ?? 0),
+        ];
     }
 
     /**

@@ -139,4 +139,8 @@ return [
     'emailSubscriberInformationDescription' => '电子邮箱、姓名、联系电话以及可选的居士档案或系统账号关联。',
     'emailSubscriberSettings' => '订阅偏好与状态',
     'emailSubscriberSettingsDescription' => '设置订阅内容类型、发送频率及当前订阅状态。',
+    'userInformation' => '账号基本信息',
+    'userInformationDescription' => '用户名、电子邮箱、联系电话、密码以及头像和个人二维码。',
+    'userSecurity' => '安全与账号状态',
+    'userSecurityDescription' => '启用状态、双因素认证、锁定截止时间及最近登录记录。',
 ];

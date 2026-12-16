@@ -16,7 +16,7 @@ abstract class BaseUseCase
      */
     protected function resolveAuthId(): ?int
     {
-        $authId = Auth::id();
+        $authId = Auth::id() ?? Auth::guard('admin')->id();
 
         return $authId !== null ? (int) $authId : null;
     }

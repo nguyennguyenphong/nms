@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Requests\User;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends BaseFormRequest
 {
@@ -13,14 +14,72 @@ class UserRequest extends BaseFormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $merge = [
+            'username' => $this->filled('username') ? trim((string) $this->input('username')) : '',
+            'email' => $this->filled('email') ? mb_strtolower(trim((string) $this->input('email'))) : '',
+            'phone' => $this->filled('phone') ? trim((string) $this->input('phone')) : null,
+            'locked_until' => $this->filled('locked_until') ? trim((string) $this->input('locked_until')) : null,
+        ];
+
+        foreach (['is_active', 'two_factor_enabled', 'remove_user_avatar', 'remove_image_qr'] as $booleanField) {
+            if ($this->has($booleanField)) {
+                $parsed = filter_var($this->input($booleanField), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                $merge[$booleanField] = $parsed ?? false;
+            }
+        }
+
+        if (! $this->has('is_active')) {
+            $merge['is_active'] = true;
+        }
+
+        if (! $this->has('two_factor_enabled')) {
+            $merge['two_factor_enabled'] = false;
+        }
+
+        $this->merge($merge);
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
+        $id = $this->route('id');
+        $isUpdate = $this->isUpdateRequest();
+
+        return [
+            'username' => [
+                'required',
+                'string',
+                'min:6',
+                'max:255',
+                Rule::unique('users', 'username')->ignore($id),
+            ],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($id),
+            ],
+            'password' => $isUpdate
+                ? ['nullable', 'string', 'min:6', 'max:255']
+                : ['required', 'string', 'min:6', 'max:255'],
+            'phone' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
+            'is_active' => ['required', 'boolean'],
+            'two_factor_enabled' => ['nullable', 'boolean'],
+            'locked_until' => ['nullable', 'date'],
+            'user_avatar' => $this->hasFile('user_avatar')
+                ? ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
+                : ['nullable', 'string'],
+            'remove_user_avatar' => ['nullable', 'boolean'],
+            'image_qr' => $this->hasFile('image_qr')
+                ? ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
+                : ['nullable', 'string'],
+            'remove_image_qr' => ['nullable', 'boolean'],
+        ];
     }
 
     /**
@@ -28,84 +87,33 @@ class UserRequest extends BaseFormRequest
      */
     public function messages(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateMessages()
-            : $this->storeMessages();
-    }
-
-    private function storeRules(): array
-    {
         return [
-            'username' => 'required|string|min:6|unique:users,username',
-            'email' => 'required|string|email|unique:users,email',
-            'password' => 'required|string|min:6',
-            'phone' => 'nullable|string|regex:/^[0-9]{10}$/',
-            'is_active' => 'required|boolean',
-            'user_avatar' => 'nullable|string',
-            'image_qr' => 'nullable|string',
-        ];
-    }
-
-    private function updateRules(): array
-    {
-        $id = $this->route('id');
-
-        return [
-            'username' => 'required|string|min:6|unique:users,username,'.$id.',id',
-            'email' => 'required|string|email|unique:users,email,'.$id.',id',
-            'password' => 'nullable|string|min:6',
-            'phone' => 'nullable|string|regex:/^[0-9]{10}$/',
-            'is_active' => 'required|boolean',
-            'user_avatar' => 'nullable|string',
-            'image_qr' => 'nullable|string',
-            'locked_until' => 'nullable|date',
-        ];
-    }
-
-    private function storeMessages(): array
-    {
-        return [
-            'username.required' => 'Tên đăng nhập không được để trống.',
-            'username.string' => 'Tên đăng nhập phải là chuỗi ký tự.',
-            'username.min' => 'Tên đăng nhập phải có ít nhất 6 ký tự.',
-            'username.unique' => 'Tên đăng nhập đã tồn tại trong hệ thống.',
-
-            'email.required' => 'Địa chỉ Email không được để trống.',
-            'email.string' => 'Địa chỉ Email phải là chuỗi ký tự.',
-            'email.email' => 'Địa chỉ Email phải là địa chỉ email hợp lệ.',
-            'email.unique' => 'Địa chỉ Email đã tồn tại trong hệ thống.',
-
-            'password.required' => 'Mật khẩu không được để trống.',
-            'password.string' => 'Mật khẩu phải là chuỗi ký tự.',
-            'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
-
-            'phone.regex' => 'Số điện thoại phải bao gồm đúng 10 chữ số.',
-
-            'is_active.required' => 'Trạng thái tài khoản không được để trống.',
-            'is_active.boolean' => 'Trạng thái tài khoản không hợp lệ.',
-        ];
-    }
-
-    private function updateMessages(): array
-    {
-        return [
-            'username.required' => 'Tên đăng nhập không được để trống.',
-            'username.string' => 'Tên đăng nhập phải là chuỗi ký tự.',
-            'username.min' => 'Tên đăng nhập phải có ít nhất 6 ký tự.',
-            'username.unique' => 'Tên đăng nhập đã tồn tại trong hệ thống.',
-
-            'email.required' => 'Địa chỉ Email không được để trống.',
-            'email.string' => 'Địa chỉ Email phải là chuỗi ký tự.',
-            'email.email' => 'Địa chỉ Email phải là địa chỉ email hợp lệ.',
-            'email.unique' => 'Địa chỉ Email đã tồn tại trong hệ thống.',
-
-            'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
-
-            'phone.regex' => 'Số điện thoại phải bao gồm đúng 10 chữ số.',
-
-            'is_active.required' => 'Trường User Status không được để trống.',
-            'is_active.boolean' => 'Trường User Status không hợp lệ.',
-            'locked_until.date' => 'Thời gian khóa tài khoản không đúng định dạng ngày tháng.',
+            'username.required' => trans('admin.validation.required'),
+            'username.string' => trans('admin.validation.string'),
+            'username.min' => trans('admin.validation.min', ['min' => 6]),
+            'username.max' => trans('admin.validation.max255', ['max' => 255]),
+            'username.unique' => trans('admin.validation.unique'),
+            'email.required' => trans('admin.validation.required'),
+            'email.string' => trans('admin.validation.string'),
+            'email.email' => trans('admin.validation.email'),
+            'email.max' => trans('admin.validation.max255', ['max' => 255]),
+            'email.unique' => trans('admin.validation.unique'),
+            'password.required' => trans('admin.validation.required'),
+            'password.string' => trans('admin.validation.string'),
+            'password.min' => trans('admin.validation.min', ['min' => 6]),
+            'password.max' => trans('admin.validation.max255', ['max' => 255]),
+            'phone.string' => trans('admin.validation.string'),
+            'phone.regex' => trans('admin.user.validation.phoneRegex'),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'two_factor_enabled.boolean' => trans('admin.validation.boolean'),
+            'locked_until.date' => trans('admin.validation.date'),
+            'user_avatar.image' => trans('admin.validation.image'),
+            'user_avatar.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
+            'user_avatar.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
+            'image_qr.image' => trans('admin.validation.image'),
+            'image_qr.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
+            'image_qr.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
         ];
     }
 }

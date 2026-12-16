@@ -147,6 +147,14 @@ return [
     'emailSubscriberDetailDescription' => 'View and update subscriber details, delivery frequency, and subscription status.',
     'emailSubscriberDeleteTitle' => 'Delete Email Subscriber',
     'emailSubscriberDeleteDescription' => 'Are you sure you want to move the subscriber ":name" to the trash?',
+    'userTitle' => 'User Accounts',
+    'userDescription' => 'Manage system user accounts, active statuses, security settings, and access roles.',
+    'userCreateTitle' => 'Create User Account',
+    'userCreateDescription' => 'Create a new system account with contact details and security configuration.',
+    'userDetailTitle' => 'User Account Details',
+    'userDetailDescription' => 'View and update user account details, avatar, QR code, and security status.',
+    'userDeleteTitle' => 'Delete User Account',
+    'userDeleteDescription' => 'Are you sure you want to move the user account ":name" to the trash?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -195,5 +203,7 @@ return [
         'createBuddhist' => 'Create Buddhist Profile',
         'emailSubscribers' => 'Email Subscribers',
         'createEmailSubscriber' => 'Create Email Subscriber',
+        'users' => 'User Accounts',
+        'createUser' => 'Create User Account',
     ],
 ];

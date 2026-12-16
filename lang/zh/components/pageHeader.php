@@ -147,6 +147,14 @@ return [
     'emailSubscriberDetailDescription' => '查看并更新订阅人信息、发送频率及订阅状态。',
     'emailSubscriberDeleteTitle' => '删除邮件订阅',
     'emailSubscriberDeleteDescription' => '您确定要将订阅记录“:name”移至回收站吗？',
+    'userTitle' => '用户账号管理',
+    'userDescription' => '管理系统用户账号、启用状态、安全配置和角色权限。',
+    'userCreateTitle' => '新增用户账号',
+    'userCreateDescription' => '创建新的系统登录账号及联系信息和安全配置。',
+    'userDetailTitle' => '用户账号详情',
+    'userDetailDescription' => '查看和更新用户账号信息、头像、个人二维码及安全状态。',
+    'userDeleteTitle' => '删除用户账号',
+    'userDeleteDescription' => '您确定要将用户账号“:name”移至回收站吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -193,5 +201,7 @@ return [
         'createBuddhist' => '新增居士档案',
         'emailSubscribers' => '邮件订阅',
         'createEmailSubscriber' => '新增邮件订阅',
+        'users' => '用户账号管理',
+        'createUser' => '新增用户账号',
     ],
 ];

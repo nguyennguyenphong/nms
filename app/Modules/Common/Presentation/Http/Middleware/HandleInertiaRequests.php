@@ -186,7 +186,7 @@ class HandleInertiaRequests extends Middleware
                     ]),
                     $navigationGroup('systemManagement', [
                         $navigationMenu('usersTitle', 'users', [
-                            $navigationLink('usersList', 'admin.user.list', 'list', ['admin.user.list', 'admin.user.edit']),
+                            $navigationLink('usersList', 'admin.user.list', 'list', ['admin.user.list', 'admin.user.show', 'admin.user.confirmDelete']),
                             $navigationLink('usersCreate', 'admin.user.create', 'plus'),
                             $navigationLink('userPermissions', 'admin.user.gant', 'shield', ['admin.user.gant']),
                         ], ['admin.user.*']),

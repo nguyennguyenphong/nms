@@ -4,17 +4,17 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\User\RolePermissionC
 use App\Modules\Admin\Presentation\Http\Controllers\Website\User\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('user')->as('user.')->group(function () {
+Route::prefix('users')->as('user.')->group(function () {
     // User CRUD
     Route::get('', [UserController::class, 'index'])->name('list');
-    Route::get('create', [UserController::class, 'create'])->name('create');
+    Route::get('/create', [UserController::class, 'create'])->name('create');
     Route::post('', [UserController::class, 'store'])->name('store');
-    Route::get('/edit/{id}', [UserController::class, 'show'])->name('show');
-    Route::get('{id}/delete', [UserController::class, 'confirmDelete'])->name('confirmDelete');
-    Route::put('/update/{id}', [UserController::class, 'update'])->name('update');
-    Route::delete('/delete/{id}', [UserController::class, 'destroy'])->name('delete');
+    Route::get('/{id}', [UserController::class, 'show'])->whereNumber('id')->name('show');
+    Route::get('/{id}/delete', [UserController::class, 'confirmDelete'])->whereNumber('id')->name('confirmDelete');
+    Route::put('/{id}', [UserController::class, 'update'])->whereNumber('id')->name('update');
+    Route::delete('/{id}', [UserController::class, 'destroy'])->whereNumber('id')->name('delete');
 
-    Route::post('/lock/{id}', [UserController::class, 'lockUser'])->name('lock');
+    Route::post('/{id}/lock', [UserController::class, 'lockUser'])->whereNumber('id')->name('lock');
 
     // Role & Permission Management Flow
     Route::get('gant/permission', [RolePermissionController::class, 'gant'])->name('gant');

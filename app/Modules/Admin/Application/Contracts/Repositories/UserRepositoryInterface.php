@@ -24,4 +24,9 @@ interface UserRepositoryInterface extends BaseRepositoryInterface, PaginatableRe
     public function update(UserEntity $entity): UserEntity;
 
     public function getForCombobox(): array;
+
+    /**
+     * @return array{total: int, active: int, inactive: int, locked: int, deleted: int}
+     */
+    public function getCounts(): array;
 }

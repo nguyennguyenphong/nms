@@ -147,6 +147,14 @@ return [
     'emailSubscriberDetailDescription' => 'Xem và cập nhật thông tin người đăng ký, tần suất gửi và trạng thái nhận email.',
     'emailSubscriberDeleteTitle' => 'Xóa người đăng ký nhận email',
     'emailSubscriberDeleteDescription' => 'Bạn có chắc chắn muốn chuyển người đăng ký ":name" vào thùng rác?',
+    'userTitle' => 'Tài khoản người dùng',
+    'userDescription' => 'Quản lý danh sách tài khoản hệ thống, trạng thái hoạt động, bảo mật và phân quyền.',
+    'userCreateTitle' => 'Thêm tài khoản người dùng',
+    'userCreateDescription' => 'Tạo mới tài khoản đăng nhập hệ thống với thông tin liên hệ và cấu hình bảo mật.',
+    'userDetailTitle' => 'Chi tiết tài khoản người dùng',
+    'userDetailDescription' => 'Xem và cập nhật thông tin tài khoản, ảnh đại diện, mã QR và trạng thái bảo mật.',
+    'userDeleteTitle' => 'Xóa tài khoản người dùng',
+    'userDeleteDescription' => 'Bạn có chắc chắn muốn chuyển tài khoản ":name" vào thùng rác?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -194,5 +202,7 @@ return [
         'createBuddhist' => 'Thêm hồ sơ Phật tử',
         'emailSubscribers' => 'Người đăng ký nhận email',
         'createEmailSubscriber' => 'Thêm người đăng ký nhận email',
+        'users' => 'Tài khoản người dùng',
+        'createUser' => 'Thêm tài khoản người dùng',
     ],
 ];

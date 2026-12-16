@@ -40,4 +40,5 @@ return [
     'emailSubscriber' => require __DIR__.'/pages/emailSubscriber.php',
     'monastic' => require __DIR__.'/pages/monastic.php',
     'templeAbbot' => require __DIR__.'/pages/templeAbbot.php',
+    'user' => require __DIR__.'/pages/user.php',
 ];

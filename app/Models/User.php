@@ -75,6 +75,8 @@ class User extends Authenticatable implements QrCodeable
         'last_login_ip',
         'login_attempts',
         'locked_until',
+        'created_by',
+        'updated_by',
     ];
 
     /**
