@@ -25,4 +25,5 @@ return [
     'update' => 'Cập nhật',
     'yes' => 'Có',
     'no' => 'Không',
+    'view' => 'Xem',
 ];

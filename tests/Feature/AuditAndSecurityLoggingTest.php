@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ActivityLog;
+use App\Models\Role;
 use App\Models\SecurityLog;
 use App\Models\TempleEventCategory;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -114,4 +116,56 @@ test('auth events automatically dispatch enterprise security logs', function () 
         ->and($failed->severity)->toBe('WARNING')
         ->and($failed->target_account)->toBe($user->email)
         ->and($failed->is_security_event)->toBeTrue();
+});
+
+test('activity log UI is strictly read-only, enforces permission, and renders Inertia index and show', function () {
+    $superadminRole = Role::firstOrCreate(
+        ['role_name' => 'superadmin'],
+        ['is_system' => true, 'is_active' => true],
+    );
+    $admin = User::factory()->create(['is_active' => true]);
+    $admin->roles()->attach($superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+    $this->actingAs($admin, 'admin');
+
+    $log = ActivityLog::query()->create([
+        'user_id' => $admin->id,
+        'username_snapshot' => $admin->username,
+        'role_code_snapshot' => 'superadmin',
+        'module' => 'USERS',
+        'action' => 'update',
+        'severity' => 'INFO',
+        'table_name' => 'users',
+        'record_id' => $admin->id,
+        'target_summary' => 'User #'.$admin->id,
+        'status' => 'success',
+        'old_values' => ['phone' => '0900000000'],
+        'new_values' => ['phone' => '0911111111'],
+        'changed_fields' => ['phone'],
+    ]);
+
+    $expectedTotal = ActivityLog::query()->count();
+
+    $this->get(route('admin.activity-log.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/activity-log/index')
+            ->where('totalLogs', $expectedTotal)
+            ->has('logs.data', $expectedTotal)
+            ->missing('logs.data.0.old_values')
+        );
+
+    $this->get(route('admin.activity-log.show', ['id' => $log->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/activity-log/show')
+            ->where('item.id', $log->id)
+            ->where('item.changed_fields', ['phone'])
+        );
+
+    expect(\Illuminate\Support\Facades\Route::has('admin.activity-log.store'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.update'))->toBeFalse()
+        ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.delete'))->toBeFalse();
 });

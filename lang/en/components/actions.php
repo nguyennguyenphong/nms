@@ -25,4 +25,5 @@ return [
     'update' => 'Update',
     'yes' => 'Yes',
     'no' => 'No',
+    'view' => 'View',
 ];

@@ -151,4 +151,12 @@ return [
     'roleUserInformationDescription' => 'Chọn người dùng, vai trò và trạng thái hiệu lực.',
     'permissionRoleInformation' => 'Thông tin gán quyền cho vai trò',
     'permissionRoleInformationDescription' => 'Chọn vai trò, quyền hạn và trạng thái hiệu lực.',
+    'activityLogOverview' => 'Thông tin sự kiện & Tác nhân',
+    'activityLogOverviewDescription' => 'Chi tiết hành động, phân hệ, đối tượng tác động và người thực hiện.',
+    'activityLogContext' => 'Ngữ cảnh mạng & Truy vết (Tracing)',
+    'activityLogContextDescription' => 'Địa chỉ IP, thiết bị, HTTP request và mã truy vết phân tán.',
+    'activityLogChanges' => 'Chi tiết thay đổi dữ liệu',
+    'activityLogChangesDescription' => 'Danh sách trường thay đổi, giá trị trước và sau khi cập nhật.',
+    'activityLogMetadata' => 'Metadata & Thông tin lỗi',
+    'activityLogMetadataDescription' => 'Dữ liệu mở rộng, tham số truy vấn và chi tiết lỗi (nếu có).',
 ];

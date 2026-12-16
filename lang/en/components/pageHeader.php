@@ -187,6 +187,10 @@ return [
     'permissionRoleDetailDescription' => 'View and update role permission assignment status.',
     'permissionRoleDeleteTitle' => 'Delete Role Permission Assignment',
     'permissionRoleDeleteDescription' => 'Are you sure you want to delete the permission assignment ":name"?',
+    'activityLogTitle' => 'Activity Logs',
+    'activityLogDescription' => 'Observe and audit system operations and data modification history.',
+    'activityLogDetailTitle' => 'Activity Log Details',
+    'activityLogDetailDescription' => 'Inspect full actor context, network tracing, and before/after data diffs.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -241,5 +245,6 @@ return [
         'permissions' => 'Permissions',
         'roleUsers' => 'Role Users',
         'permissionRoles' => 'Role Permissions',
+        'activityLogs' => 'Activity Logs',
     ],
 ];

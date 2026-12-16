@@ -187,6 +187,10 @@ return [
     'permissionRoleDetailDescription' => 'Xem và cập nhật trạng thái hiệu lực của phân quyền vai trò.',
     'permissionRoleDeleteTitle' => 'Xóa phân quyền vai trò',
     'permissionRoleDeleteDescription' => 'Bạn có chắc chắn muốn xóa phân quyền ":name"?',
+    'activityLogTitle' => 'Nhật ký hoạt động',
+    'activityLogDescription' => 'Theo dõi và đối soát toàn bộ lịch sử thao tác, thay đổi dữ liệu trên hệ thống.',
+    'activityLogDetailTitle' => 'Chi tiết nhật ký hoạt động',
+    'activityLogDetailDescription' => 'Xem thông tin đầy đủ về tác nhân, ngữ cảnh truy cập và chi tiết thay đổi dữ liệu.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -240,5 +244,6 @@ return [
         'permissions' => 'Quyền hạn',
         'roleUsers' => 'Vai trò người dùng',
         'permissionRoles' => 'Quyền của vai trò',
+        'activityLogs' => 'Nhật ký hoạt động',
     ],
 ];

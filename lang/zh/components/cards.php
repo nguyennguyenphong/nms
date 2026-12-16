@@ -151,4 +151,12 @@ return [
     'roleUserInformationDescription' => '选择用户、角色及生效状态。',
     'permissionRoleInformation' => '角色权限分配信息',
     'permissionRoleInformationDescription' => '选择角色、权限及启用状态。',
+    'activityLogOverview' => '事件与操作人概览',
+    'activityLogOverviewDescription' => '操作类型、所属模块、目标记录与操作人信息。',
+    'activityLogContext' => '网络上下文与链路追踪',
+    'activityLogContextDescription' => 'IP 地址、客户端设备、HTTP 请求及追踪 ID。',
+    'activityLogChanges' => '数据变更详情',
+    'activityLogChangesDescription' => '变更字段列表、更新前后的快照与差异对比。',
+    'activityLogMetadata' => '扩展元数据与诊断信息',
+    'activityLogMetadataDescription' => '附加 Metadata、查询参数及错误详情（如有）。',
 ];

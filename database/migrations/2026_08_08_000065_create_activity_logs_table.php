@@ -71,10 +71,13 @@ return new class extends Migration
                 $table->json('metadata')->nullable();
                 $table->timestamp('created_at')->useCurrent();
 
-                $table->index(['user_id', 'model_type', 'record_id', 'created_at'], 'activity_logs_idx');
+                $table->index(['user_id', 'model_type', 'record_id'], 'activity_logs_idx');
                 $table->index(['module', 'severity', 'created_at'], 'activity_logs_module_severity_idx');
                 $table->index(['request_id'], 'activity_logs_request_id_idx');
                 $table->index(['trace_id'], 'activity_logs_trace_id_idx');
+                $table->index(['created_at'], 'activity_logs_created_at_idx');
+                $table->index(['action', 'status', 'created_at'], 'activity_logs_action_status_idx');
+                $table->index(['table_name', 'record_id'], 'activity_logs_table_record_idx');
 
                 $table->foreign('user_id', 'fk_activity_logs_user')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');
                 $table->foreign('impersonated_by', 'fk_activity_logs_impersonated_by')->references('id')->on('users')->onUpdate('cascade')->onDelete('set null');

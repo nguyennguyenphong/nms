@@ -187,6 +187,10 @@ return [
     'permissionRoleDetailDescription' => '查看和更新角色权限分配状态。',
     'permissionRoleDeleteTitle' => '删除角色权限分配',
     'permissionRoleDeleteDescription' => '您确定要删除角色权限分配“:name”吗？',
+    'activityLogTitle' => '操作日志',
+    'activityLogDescription' => '查看与审计系统全部操作记录及数据变更历史。',
+    'activityLogDetailTitle' => '操作日志详情',
+    'activityLogDetailDescription' => '查看操作人、请求上下文、链路追踪及数据变更详情。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -239,5 +243,6 @@ return [
         'permissions' => '权限管理',
         'roleUsers' => '用户角色',
         'permissionRoles' => '角色权限',
+        'activityLogs' => '操作日志',
     ],
 ];

@@ -151,4 +151,12 @@ return [
     'roleUserInformationDescription' => 'Select user, role, and active status.',
     'permissionRoleInformation' => 'Role Permission Assignment',
     'permissionRoleInformationDescription' => 'Select role, permission, and active status.',
+    'activityLogOverview' => 'Event & Actor Overview',
+    'activityLogOverviewDescription' => 'Action, module, target record, and actor details.',
+    'activityLogContext' => 'Network Context & Distributed Tracing',
+    'activityLogContextDescription' => 'IP address, client device, HTTP request, and trace identifiers.',
+    'activityLogChanges' => 'Data Change Details',
+    'activityLogChangesDescription' => 'Changed fields, before/after snapshots, and field diffs.',
+    'activityLogMetadata' => 'Metadata & Diagnostics',
+    'activityLogMetadataDescription' => 'Extended metadata, query parameters, and error diagnostics.',
 ];
