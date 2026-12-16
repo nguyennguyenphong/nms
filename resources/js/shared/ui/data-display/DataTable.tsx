@@ -88,9 +88,14 @@ export default function DataTable<Row>({
     className,
     ...sortProps
 }: DataTableProps<Row>) {
-    const tableColumns = columnVisibility?.columns
+    const resolvedStoreKey = storeColumnsKey ?? 'admin-datatable-columns';
+    const rawColumns = columnVisibility?.columns
         ? [...columns, ...columnVisibility.columns]
         : columns;
+    const tableColumns = rawColumns.map((column) => ({
+        ...column,
+        resizable: column.resizable ?? column.accessor !== 'actions',
+    }));
     const columnLabels = Object.fromEntries(
         tableColumns.map((column) => [
             String(column.accessor),
@@ -103,13 +108,14 @@ export default function DataTable<Row>({
         setColumnsToggle,
         resetColumnsToggle,
     } = useDataTableColumns({
-        key: storeColumnsKey,
+        key: resolvedStoreKey,
         columns: tableColumns,
     });
 
     const tableProps = {
         columns: effectiveColumns,
-        storeColumnsKey,
+        storeColumnsKey: resolvedStoreKey,
+        independentColumnResizing: true,
         records,
         idAccessor,
         minHeight,
@@ -123,7 +129,6 @@ export default function DataTable<Row>({
                 width: '100%',
             },
             table: {
-                width: 'max-content',
                 minWidth: `max(100%, ${minWidth}px)`,
             },
             header: {

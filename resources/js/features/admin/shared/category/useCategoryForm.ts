@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 
 export function useCategoryForm<
     TItem extends { version: number },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     TFormData extends Record<string, any>,
 >(
     item: TItem | undefined,
