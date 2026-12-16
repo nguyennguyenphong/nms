@@ -221,7 +221,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/monastic/show.tsx": () => import("./assets/show-sBMBHWc5.js"),
 	"./pages/admin/permission/create.tsx": () => import("./assets/create-DGZ2F4JF.js"),
 	"./pages/admin/permission/delete.tsx": () => import("./assets/delete-Cy-k4TU7.js"),
-	"./pages/admin/permission/index.tsx": () => import("./assets/permission-M8lnWpel.js").then((n) => n.t),
+	"./pages/admin/permission/index.tsx": () => import("./assets/permission-aL2DmIpw.js").then((n) => n.t),
 	"./pages/admin/permission/show.tsx": () => import("./assets/show-C4ADI43M.js"),
 	"./pages/admin/permission-role/create.tsx": () => import("./assets/create-DGV-6pbk.js"),
 	"./pages/admin/permission-role/delete.tsx": () => import("./assets/delete-ChNRmAAH.js"),

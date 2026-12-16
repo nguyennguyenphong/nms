@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { c as SORT_ACCESSOR_TO_QUERY, n as usePermissionColumns, o as PER_PAGE_OPTIONS, r as usePermissionAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./permission-M8lnWpel.js";
+import { c as SORT_ACCESSOR_TO_QUERY, n as usePermissionColumns, o as PER_PAGE_OPTIONS, r as usePermissionAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./permission-aL2DmIpw.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-CYvHy-F1.js";
 import { jsx } from "react/jsx-runtime";
@@ -19,7 +19,7 @@ function PermissionTable({ permissions, filters, locale, search, fetching, hasAc
 	});
 	const additionalColumns = usePermissionAdditionalColumns();
 	return /* @__PURE__ */ jsx(DataTable, {
-		storeColumnsKey: "admin-permissions-columns-v2",
+		storeColumnsKey: "admin-permissions-columns-v3",
 		records: permissions.data,
 		columns,
 		idAccessor: "id",
@@ -60,4 +60,4 @@ function PermissionTable({ permissions, filters, locale, search, fetching, hasAc
 }
 export { PermissionTable as default };
 
-//# sourceMappingURL=PermissionTable-BJvcvE35.js.map
+//# sourceMappingURL=PermissionTable-DVcxL5Ax.js.map

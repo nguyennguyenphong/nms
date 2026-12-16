@@ -67,7 +67,7 @@ export default function PermissionTable({
 
     return (
         <DataTable<PermissionItem>
-            storeColumnsKey="admin-permissions-columns-v2"
+            storeColumnsKey="admin-permissions-columns-v3"
             records={permissions.data}
             columns={columns}
             idAccessor="id"

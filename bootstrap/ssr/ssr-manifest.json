@@ -465,25 +465,25 @@
     "/build/assets/PermissionForm-mxyTeawA.js"
   ],
   "resources/js/features/admin/permission/components/PermissionStats.tsx": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/permission/components/PermissionTable.tsx": [
-    "/build/assets/PermissionTable-BJvcvE35.js"
+    "/build/assets/PermissionTable-DVcxL5Ax.js"
   ],
   "resources/js/features/admin/permission/constants.ts": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/permission/hooks/index.ts": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/permission/hooks/usePermission.ts": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/permission/hooks/usePermissionAdditionalColumns.tsx": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/permission/hooks/usePermissionColumns.tsx": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/features/admin/retreat-category/components/CategoryForm.tsx": [
     "/build/assets/CategoryForm-v3PWSL55.js"
@@ -1368,7 +1368,7 @@
     "/build/assets/delete-Cy-k4TU7.js"
   ],
   "resources/js/pages/admin/permission/index.tsx": [
-    "/build/assets/permission-M8lnWpel.js"
+    "/build/assets/permission-aL2DmIpw.js"
   ],
   "resources/js/pages/admin/permission/show.tsx": [
     "/build/assets/show-C4ADI43M.js"

@@ -284,7 +284,7 @@ function PermissionStats({ locale, totalPermissions, activePermissions, inactive
 }
 // resources/js/pages/admin/permission/index.tsx
 var permission_exports = /* @__PURE__ */ __exportAll({ default: () => PermissionIndex });
-var PermissionTable = lazy(() => import("./PermissionTable-BJvcvE35.js"));
+var PermissionTable = lazy(() => import("./PermissionTable-DVcxL5Ax.js"));
 function PermissionIndex({ permissions, filters, totalPermissions, activePermissions, inactivePermissions, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
@@ -345,4 +345,4 @@ function PermissionIndex({ permissions, filters, totalPermissions, activePermiss
 }
 export { DEFAULT_SORT_DIR as a, SORT_ACCESSOR_TO_QUERY as c, PermissionIndex as default, DEFAULT_SORT_BY as i, usePermissionColumns as n, PER_PAGE_OPTIONS as o, usePermissionAdditionalColumns as r, QUERY_TO_COLUMN_ACCESSOR as s, permission_exports as t };
 
-//# sourceMappingURL=permission-M8lnWpel.js.map
+//# sourceMappingURL=permission-aL2DmIpw.js.map
