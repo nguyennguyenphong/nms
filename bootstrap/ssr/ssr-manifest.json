@@ -579,25 +579,25 @@
     "/build/assets/RoleUserForm-C8bhbKr4.js"
   ],
   "resources/js/features/admin/role-user/components/RoleUserStats.tsx": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role-user/components/RoleUserTable.tsx": [
-    "/build/assets/RoleUserTable-C5p1xUQ3.js"
+    "/build/assets/RoleUserTable-vTYOoQoW.js"
   ],
   "resources/js/features/admin/role-user/constants.ts": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role-user/hooks/index.ts": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role-user/hooks/useRoleUser.ts": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role-user/hooks/useRoleUserAdditionalColumns.tsx": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role-user/hooks/useRoleUserColumns.tsx": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/features/admin/role/components/RoleForm/RoleForm.tsx": [
     "/build/assets/RoleForm-BH2BzVh1.js"
@@ -1404,7 +1404,7 @@
     "/build/assets/delete-X_b_VYWT.js"
   ],
   "resources/js/pages/admin/role-user/index.tsx": [
-    "/build/assets/role-user-NrQL-dfS.js"
+    "/build/assets/role-user-i-0RxSYk.js"
   ],
   "resources/js/pages/admin/role-user/show.tsx": [
     "/build/assets/show-UoNZpjD_.js"

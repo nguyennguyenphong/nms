@@ -220,6 +220,23 @@ test('role-user module manages assignments, revocation timestamps, and prevents 
         ->assertRedirect(route('admin.role-user.list'));
 
     $this->assertSoftDeleted('role_user', ['id' => $assignment->id]);
+
+    // Last active superadmin assignment cannot be revoked or deleted
+    $lastSuperadminAssignment = RoleUser::query()
+        ->where('user_id', $this->admin->id)
+        ->where('role_id', $this->superadminRole->id)
+        ->firstOrFail();
+
+    $this->put(route('admin.role-user.update', ['id' => $lastSuperadminAssignment->id]), [
+        'user_id' => $this->admin->id,
+        'role_id' => $this->superadminRole->id,
+        'is_active' => false,
+    ])->assertSessionHas('type', 'error');
+
+    $this->delete(route('admin.role-user.delete', ['id' => $lastSuperadminAssignment->id]))
+        ->assertSessionHas('type', 'error');
+
+    $this->assertNotSoftDeleted('role_user', ['id' => $lastSuperadminAssignment->id]);
 });
 
 test('permission-role module manages role permissions, prevents duplicates, and restores soft-deleted entries', function () {

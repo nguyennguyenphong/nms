@@ -18,6 +18,8 @@ var PER_PAGE_OPTIONS = [
 	50
 ];
 var SORT_ACCESSOR_TO_QUERY = {
+	user_name: "userName",
+	role_name: "roleName",
 	assigned_at: "assignedAt",
 	revoked_at: "revokedAt",
 	is_active: "isActive",
@@ -25,6 +27,8 @@ var SORT_ACCESSOR_TO_QUERY = {
 	updated_at: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
+	userName: "user_name",
+	roleName: "role_name",
 	assignedAt: "assigned_at",
 	revokedAt: "revoked_at",
 	isActive: "is_active",
@@ -297,7 +301,7 @@ function RoleUserStats({ locale, totalAssignments, activeAssignments, revokedAss
 }
 // resources/js/pages/admin/role-user/index.tsx
 var role_user_exports = /* @__PURE__ */ __exportAll({ default: () => RoleUserIndex });
-var RoleUserTable = lazy(() => import("./RoleUserTable-C5p1xUQ3.js"));
+var RoleUserTable = lazy(() => import("./RoleUserTable-vTYOoQoW.js"));
 function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments, revokedAssignments, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
@@ -358,4 +362,4 @@ function RoleUserIndex({ roleUsers, filters, totalAssignments, activeAssignments
 }
 export { DEFAULT_SORT_DIR as a, SORT_ACCESSOR_TO_QUERY as c, RoleUserIndex as default, DEFAULT_SORT_BY as i, useRoleUserColumns as n, PER_PAGE_OPTIONS as o, useRoleUserAdditionalColumns as r, QUERY_TO_COLUMN_ACCESSOR as s, role_user_exports as t };
 
-//# sourceMappingURL=role-user-NrQL-dfS.js.map
+//# sourceMappingURL=role-user-i-0RxSYk.js.map

@@ -22,10 +22,13 @@ return [
 
     'validation' => [
         'uniqueAssignment' => 'Người dùng này đã được gán vai trò đã chọn.',
+        'inactiveUser' => 'Tài khoản người dùng được chọn đang ngừng hoạt động.',
+        'inactiveRole' => 'Vai trò được chọn đang ngừng hoạt động.',
     ],
 
     'messages' => [
         'cannotRevokeLastSuperadmin' => 'Không thể sửa, thu hồi hoặc xóa phân quyền superadmin đang hoạt động cuối cùng của hệ thống.',
+        'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền gán, chỉnh sửa hoặc thu hồi vai trò superadmin.',
     ],
 
     'table' => [

@@ -22,10 +22,13 @@ return [
 
     'validation' => [
         'uniqueAssignment' => 'This user already has the selected role assigned.',
+        'inactiveUser' => 'The selected user account is inactive.',
+        'inactiveRole' => 'The selected role is inactive.',
     ],
 
     'messages' => [
         'cannotRevokeLastSuperadmin' => 'Cannot modify, revoke, or delete the last active superadmin assignment in the system.',
+        'onlySuperadminCanManageSuperadmin' => 'Only a superadmin account can assign, modify, or revoke the superadmin role.',
     ],
 
     'table' => [

@@ -241,7 +241,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/role/show.tsx": () => import("./assets/show-WWNy3SZ5.js"),
 	"./pages/admin/role-user/create.tsx": () => import("./assets/create-DjjhnhFH.js"),
 	"./pages/admin/role-user/delete.tsx": () => import("./assets/delete-X_b_VYWT.js"),
-	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-NrQL-dfS.js").then((n) => n.t),
+	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-i-0RxSYk.js").then((n) => n.t),
 	"./pages/admin/role-user/show.tsx": () => import("./assets/show-UoNZpjD_.js"),
 	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-gNk2tiek.js"),
 	"./pages/admin/temple-abbot/delete.tsx": () => import("./assets/delete-DznrAB-W.js"),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\RoleUser;
 
+use App\Models\RoleUser;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,13 +27,25 @@ class RoleUserRequest extends BaseFormRequest
     {
         $id = $this->route('id');
         $userId = $this->input('user_id');
+        $roleId = $this->input('role_id');
+        $existing = $id !== null ? RoleUser::query()->whereKey($id)->first() : null;
+
+        $userExistsRule = Rule::exists('users', 'id')->whereNull('deleted_at');
+        if ($existing === null || (int) $userId !== (int) $existing->user_id) {
+            $userExistsRule->where('is_active', true);
+        }
+
+        $roleExistsRule = Rule::exists('role', 'id')->whereNull('deleted_at');
+        if ($existing === null || (int) $roleId !== (int) $existing->role_id) {
+            $roleExistsRule->where('is_active', true);
+        }
 
         return [
-            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+            'user_id' => ['required', 'integer', $userExistsRule],
             'role_id' => [
                 'required',
                 'integer',
-                Rule::exists('role', 'id')->whereNull('deleted_at'),
+                $roleExistsRule,
                 Rule::unique('role_user', 'role_id')
                     ->where(fn ($query) => $query->where('user_id', $userId)->whereNull('deleted_at'))
                     ->ignore($id),

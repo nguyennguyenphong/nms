@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { c as SORT_ACCESSOR_TO_QUERY, n as useRoleUserColumns, o as PER_PAGE_OPTIONS, r as useRoleUserAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./role-user-NrQL-dfS.js";
+import { c as SORT_ACCESSOR_TO_QUERY, n as useRoleUserColumns, o as PER_PAGE_OPTIONS, r as useRoleUserAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./role-user-i-0RxSYk.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-DYdwHpTK.js";
 import { jsx } from "react/jsx-runtime";
@@ -60,4 +60,4 @@ function RoleUserTable({ roleUsers, filters, locale, search, fetching, hasActive
 }
 export { RoleUserTable as default };
 
-//# sourceMappingURL=RoleUserTable-C5p1xUQ3.js.map
+//# sourceMappingURL=RoleUserTable-vTYOoQoW.js.map
