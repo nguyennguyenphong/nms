@@ -1,0 +1,249 @@
+<?php
+
+use App\Models\Permission;
+use App\Models\PermissionRole;
+use App\Models\Role;
+use App\Models\RoleUser;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->admin = User::factory()->create([
+        'username' => 'access_admin',
+        'email' => 'access.admin@example.test',
+        'is_active' => true,
+    ]);
+    $this->actingAs($this->admin, 'admin');
+});
+
+test('role module supports Inertia CRUD, system role protection, and soft delete', function () {
+    $systemRole = Role::query()->create([
+        'role_name' => 'superadmin',
+        'description' => 'System root role',
+        'is_system' => true,
+        'is_active' => true,
+    ]);
+
+    $this->get(route('admin.role.list'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/role/index')
+            ->where('totalRoles', 1)
+            ->where('systemRoles', 1)
+            ->where('filters.sortBy', 'updatedAt')
+            ->where('filters.sortDir', 'desc')
+        );
+
+    $this->get(route('admin.role.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role/create'));
+
+    $this->post(route('admin.role.store'), [
+        'role_name' => 'content_editor',
+        'description' => 'Manages articles',
+        'is_system' => false,
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $role = Role::query()->where('role_name', 'content_editor')->firstOrFail();
+
+    $this->get(route('admin.role.show', ['id' => $role->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/role/show')
+            ->where('item.id', $role->id)
+        );
+
+    // Unchanged update -> info
+    $this->put(route('admin.role.update', ['id' => $role->id]), [
+        'role_name' => 'content_editor',
+        'description' => 'Manages articles',
+        'is_system' => false,
+        'is_active' => true,
+    ])->assertSessionHas('type', 'info');
+
+    // System role cannot be deleted
+    $this->get(route('admin.role.confirmDelete', ['id' => $systemRole->id]))
+        ->assertRedirect(route('admin.role.list'))
+        ->assertSessionHas('type', 'error');
+    $this->delete(route('admin.role.delete', ['id' => $systemRole->id]))
+        ->assertSessionHas('type', 'error');
+
+    // Regular role delete flow
+    $this->get(route('admin.role.confirmDelete', ['id' => $role->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role/delete'));
+
+    $this->delete(route('admin.role.delete', ['id' => $role->id]))
+        ->assertRedirect(route('admin.role.list'))
+        ->assertSessionHas('type', 'success');
+
+    $this->assertSoftDeleted('role', ['id' => $role->id]);
+});
+
+test('permission module supports Inertia CRUD, unique resource-action validation, and soft delete restore', function () {
+    $this->get(route('admin.permission.list'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/permission/index')
+            ->where('filters.sortBy', 'updatedAt')
+        );
+
+    $this->get(route('admin.permission.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission/create'));
+
+    $this->post(route('admin.permission.store'), [
+        'permission_name' => 'Create News',
+        'resource' => 'news',
+        'action' => 'create',
+        'description' => 'Create temple news',
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $permission = Permission::query()->where('resource', 'news')->where('action', 'create')->firstOrFail();
+
+    // Duplicate resource+action rejected
+    $this->post(route('admin.permission.store'), [
+        'permission_name' => 'Create News Duplicate',
+        'resource' => 'news',
+        'action' => 'create',
+        'is_active' => true,
+    ])->assertSessionHasErrors('action');
+
+    $this->get(route('admin.permission.show', ['id' => $permission->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission/show'));
+
+    $this->get(route('admin.permission.confirmDelete', ['id' => $permission->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission/delete'));
+
+    $this->delete(route('admin.permission.delete', ['id' => $permission->id]))
+        ->assertRedirect(route('admin.permission.list'))
+        ->assertSessionHas('type', 'success');
+
+    $this->assertSoftDeleted('permissions', ['id' => $permission->id]);
+
+    // Re-creating same resource+action restores cleanly
+    $this->post(route('admin.permission.store'), [
+        'permission_name' => 'Create News Restored',
+        'resource' => 'news',
+        'action' => 'create',
+        'is_active' => true,
+    ])->assertRedirect(route('admin.permission.show', ['id' => $permission->id]));
+});
+
+test('role-user module manages assignments, revocation timestamps, and prevents duplicates', function () {
+    $member = User::factory()->create(['username' => 'member_one', 'is_active' => true]);
+    $role = Role::query()->create(['role_name' => 'moderator', 'is_active' => true]);
+
+    $this->get(route('admin.role-user.list'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/index'));
+
+    $this->get(route('admin.role-user.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/create'));
+
+    $this->post(route('admin.role-user.store'), [
+        'user_id' => $member->id,
+        'role_id' => $role->id,
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $assignment = RoleUser::query()->where('user_id', $member->id)->where('role_id', $role->id)->firstOrFail();
+    expect($assignment->assigned_by)->toBe($this->admin->id)
+        ->and($assignment->revoked_at)->toBeNull();
+
+    // Duplicate rejected
+    $this->post(route('admin.role-user.store'), [
+        'user_id' => $member->id,
+        'role_id' => $role->id,
+        'is_active' => true,
+    ])->assertSessionHasErrors('role_id');
+
+    $this->get(route('admin.role-user.show', ['id' => $assignment->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/show'));
+
+    // Revoke sets revoked_at and revoked_by
+    $this->put(route('admin.role-user.update', ['id' => $assignment->id]), [
+        'user_id' => $member->id,
+        'role_id' => $role->id,
+        'is_active' => false,
+    ])->assertRedirect(route('admin.role-user.show', ['id' => $assignment->id]));
+
+    $assignment->refresh();
+    expect($assignment->is_active)->toBeFalse()
+        ->and($assignment->revoked_at)->not->toBeNull()
+        ->and($assignment->revoked_by)->toBe($this->admin->id);
+
+    $this->get(route('admin.role-user.confirmDelete', ['id' => $assignment->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/delete'));
+
+    $this->delete(route('admin.role-user.delete', ['id' => $assignment->id]))
+        ->assertRedirect(route('admin.role-user.list'));
+
+    $this->assertSoftDeleted('role_user', ['id' => $assignment->id]);
+});
+
+test('permission-role module manages role permissions, prevents duplicates, and restores soft-deleted entries', function () {
+    $role = Role::query()->create(['role_name' => 'auditor', 'is_active' => true]);
+    $permission = Permission::query()->create([
+        'permission_name' => 'View Logs',
+        'resource' => 'logs',
+        'action' => 'read',
+        'is_active' => true,
+    ]);
+
+    $this->get(route('admin.permission-role.list'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/index'));
+
+    $this->get(route('admin.permission-role.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/create'));
+
+    $this->post(route('admin.permission-role.store'), [
+        'role_id' => $role->id,
+        'permission_id' => $permission->id,
+        'is_active' => true,
+    ])->assertRedirect();
+
+    $assignment = PermissionRole::query()
+        ->where('role_id', $role->id)
+        ->where('permission_id', $permission->id)
+        ->firstOrFail();
+
+    // Duplicate rejected
+    $this->post(route('admin.permission-role.store'), [
+        'role_id' => $role->id,
+        'permission_id' => $permission->id,
+        'is_active' => true,
+    ])->assertSessionHasErrors('permission_id');
+
+    $this->get(route('admin.permission-role.show', ['id' => $assignment->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/show'));
+
+    $this->get(route('admin.permission-role.confirmDelete', ['id' => $assignment->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/delete'));
+
+    $this->delete(route('admin.permission-role.delete', ['id' => $assignment->id]))
+        ->assertRedirect(route('admin.permission-role.list'));
+
+    $this->assertSoftDeleted('permission_role', ['id' => $assignment->id]);
+
+    // Re-create restores softly deleted record
+    $this->post(route('admin.permission-role.store'), [
+        'role_id' => $role->id,
+        'permission_id' => $permission->id,
+        'is_active' => true,
+    ])->assertRedirect(route('admin.permission-role.show', ['id' => $assignment->id]));
+});

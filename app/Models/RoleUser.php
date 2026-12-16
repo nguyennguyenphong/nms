@@ -51,7 +51,7 @@ class RoleUser extends Pivot
      *
      * @var string
      */
-    protected $table = 'role_users';
+    protected $table = 'role_user';
 
     /**
      * The attributes that are mass assignable.
@@ -65,7 +65,7 @@ class RoleUser extends Pivot
         'assigned_by',
         'revoked_at',
         'revoked_by',
-        'status',
+        'is_active',
         'created_by',
         'updated_by',
     ];
@@ -91,7 +91,7 @@ class RoleUser extends Pivot
             'role_id' => 'integer',
             'assigned_by' => 'integer',
             'revoked_by' => 'integer',
-            'status' => 'integer',
+            'is_active' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'assigned_at' => 'datetime',

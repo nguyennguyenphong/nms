@@ -47,7 +47,6 @@ class Permission extends Model
      */
     protected $fillable = [
         'permission_name',
-        'display_name',
         'description',
         'resource',
         'action',

@@ -1,0 +1,57 @@
+export type SortDirection = 'asc' | 'desc';
+
+export interface PaginatedData<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+}
+
+export interface PermissionItem {
+    id: number;
+    permission_name: string;
+    resource: string;
+    action: string;
+    description: string | null;
+    is_active: boolean;
+    created_at: string | null;
+    updated_at: string | null;
+    created_by_name: string | null;
+    updated_by_name: string | null;
+    urls: {
+        show: string;
+        deleteConfirmation: string;
+    };
+}
+
+export interface PermissionFilters {
+    search?: string | null;
+    sortBy?: string;
+    sortDir?: SortDirection;
+    perPage?: number;
+    page?: number;
+}
+
+export interface PermissionIndexPageProps {
+    permissions: PaginatedData<PermissionItem>;
+    filters: PermissionFilters;
+    totalPermissions: number;
+    activePermissions: number;
+    inactivePermissions: number;
+    perPageOptions: number[];
+    urls: {
+        list: string;
+        create: string;
+    };
+}
+
+export interface PermissionFormData {
+    permission_name: string;
+    resource: string;
+    action: string;
+    description: string;
+    is_active: boolean;
+}

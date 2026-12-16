@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'roleName' => 'Role Name',
+    'roleNamePlaceholder' => 'Enter role name (e.g. editor, moderator)',
+    'description' => 'Description',
+    'descriptionPlaceholder' => 'Enter a brief description of the role scope',
+    'isActive' => 'Active Status',
+    'isSystem' => 'System Role',
+    'systemBadge' => 'System',
+
+    'stats' => [
+        'total' => 'Total Roles',
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'system' => 'System Roles',
+    ],
+
+    'messages' => [
+        'cannotDeleteSystem' => 'Protected system roles cannot be deleted.',
+    ],
+
+    'table' => [
+        'index' => 'No.',
+        'roleName' => 'Role Name',
+        'description' => 'Description',
+        'usersCount' => 'Users',
+        'permissionsCount' => 'Permissions',
+        'isActive' => 'Status',
+        'createdAt' => 'Created At',
+        'createdBy' => 'Created By',
+        'updatedAt' => 'Updated At',
+        'updatedBy' => 'Updated By',
+        'actions' => 'Actions',
+        'search' => 'Search by role name or description',
+        'placeholderSearch' => 'Enter role name or description',
+        'emptyTitle' => 'No roles found',
+        'emptyDescription' => 'Click Create to add the first role.',
+    ],
+];

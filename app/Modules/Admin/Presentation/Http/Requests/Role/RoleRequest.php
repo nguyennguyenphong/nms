@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Requests\Role;
 
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Validation\Rule;
 
 class RoleRequest extends BaseFormRequest
 {
@@ -13,36 +14,52 @@ class RoleRequest extends BaseFormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeBooleanInputs(['is_active', 'is_system']);
+        $this->merge([
+            'role_name' => trim((string) $this->input('role_name', '')),
+            'description' => $this->filled('description') ? trim((string) $this->input('description')) : null,
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        return $this->isUpdateRequest()
-            ? $this->updateRules()
-            : $this->storeRules();
-    }
+        $id = $this->route('id');
 
-    private function storeRules(): array
-    {
         return [
-            'name' => 'required|string|max:255',
-            'display_name' => 'required|string|unique:roles,display_name|max:255',
-            'description' => 'nullable|string',
-            'is_active' => 'required|boolean',
+            'role_name' => [
+                'required',
+                'string',
+                'min:2',
+                'max:255',
+                Rule::unique('role', 'role_name')->ignore($id)->whereNull('deleted_at'),
+            ],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_system' => ['nullable', 'boolean'],
+            'is_active' => ['required', 'boolean'],
         ];
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, string>
      */
-    private function updateRules(): array
+    public function messages(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'display_name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['required', 'boolean'],
+            'role_name.required' => trans('admin.validation.required'),
+            'role_name.string' => trans('admin.validation.string'),
+            'role_name.min' => trans('admin.validation.min', ['min' => 2]),
+            'role_name.max' => trans('admin.validation.max255', ['max' => 255]),
+            'role_name.unique' => trans('admin.validation.unique'),
+            'description.string' => trans('admin.validation.string'),
+            'description.max' => trans('admin.validation.max255', ['max' => 255]),
+            'is_system.boolean' => trans('admin.validation.boolean'),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
         ];
     }
 }

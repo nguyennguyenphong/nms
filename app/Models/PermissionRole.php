@@ -37,7 +37,7 @@ class PermissionRole extends Model
      *
      * @var string
      */
-    protected $table = 'permission_roles';
+    protected $table = 'permission_role';
 
     /**
      * The attributes that are mass assignable.

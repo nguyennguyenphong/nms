@@ -49,7 +49,6 @@ class Role extends Model
      */
     protected $fillable = [
         'role_name',
-        'display_name',
         'description',
         'is_active',
         'is_system',

@@ -1,0 +1,44 @@
+<?php
+
+return [
+    'user' => '用户',
+    'userPlaceholder' => '选择用户账号',
+    'role' => '角色',
+    'rolePlaceholder' => '选择要分配的角色',
+    'isActive' => '分配有效',
+
+    'statuses' => [
+        'active' => '生效中',
+        'revoked' => '已撤销',
+    ],
+
+    'stats' => [
+        'total' => '分配总数',
+        'active' => '生效中',
+        'revoked' => '已撤销',
+    ],
+
+    'validation' => [
+        'uniqueAssignment' => '该用户已分配此角色。',
+    ],
+
+    'table' => [
+        'index' => '序号',
+        'user' => '用户',
+        'role' => '角色',
+        'assignedAt' => '分配时间',
+        'assignedBy' => '分配人',
+        'revokedAt' => '撤销时间',
+        'revokedBy' => '撤销人',
+        'isActive' => '状态',
+        'createdAt' => '创建时间',
+        'createdBy' => '创建人',
+        'updatedAt' => '更新时间',
+        'updatedBy' => '更新人',
+        'actions' => '操作',
+        'search' => '按用户名、电子邮箱或角色名称搜索',
+        'placeholderSearch' => '请输入用户名、邮箱或角色',
+        'emptyTitle' => '暂无用户角色分配记录',
+        'emptyDescription' => '点击新增按钮为用户分配角色。',
+    ],
+];

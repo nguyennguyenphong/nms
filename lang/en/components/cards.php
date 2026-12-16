@@ -143,4 +143,12 @@ return [
     'userInformationDescription' => 'Username, email address, phone number, password, and avatar or QR images.',
     'userSecurity' => 'Security & Account Status',
     'userSecurityDescription' => 'Activation status, two-factor authentication, lock duration, and login history.',
+    'roleInformation' => 'Role Information',
+    'roleInformationDescription' => 'Role name, scope description, system flag, and active status.',
+    'permissionInformation' => 'Permission Information',
+    'permissionInformationDescription' => 'Permission name, resource, action, and description.',
+    'roleUserInformation' => 'User Role Assignment',
+    'roleUserInformationDescription' => 'Select user, role, and active status.',
+    'permissionRoleInformation' => 'Role Permission Assignment',
+    'permissionRoleInformationDescription' => 'Select role, permission, and active status.',
 ];

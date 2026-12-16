@@ -143,4 +143,12 @@ return [
     'userInformationDescription' => 'Tên đăng nhập, địa chỉ email, số điện thoại, mật khẩu và hình ảnh đại diện.',
     'userSecurity' => 'Bảo mật & Trạng thái tài khoản',
     'userSecurityDescription' => 'Trạng thái kích hoạt, xác thực hai bước, thời hạn khóa và nhật ký đăng nhập.',
+    'roleInformation' => 'Thông tin vai trò',
+    'roleInformationDescription' => 'Tên vai trò, mô tả phạm vi, cờ hệ thống và trạng thái kích hoạt.',
+    'permissionInformation' => 'Thông tin quyền hạn',
+    'permissionInformationDescription' => 'Tên quyền, tài nguyên (resource), hành động (action) và mô tả.',
+    'roleUserInformation' => 'Thông tin gán vai trò người dùng',
+    'roleUserInformationDescription' => 'Chọn người dùng, vai trò và trạng thái hiệu lực.',
+    'permissionRoleInformation' => 'Thông tin gán quyền cho vai trò',
+    'permissionRoleInformationDescription' => 'Chọn vai trò, quyền hạn và trạng thái hiệu lực.',
 ];

@@ -143,4 +143,12 @@ return [
     'userInformationDescription' => '用户名、电子邮箱、联系电话、密码以及头像和个人二维码。',
     'userSecurity' => '安全与账号状态',
     'userSecurityDescription' => '启用状态、双因素认证、锁定截止时间及最近登录记录。',
+    'roleInformation' => '角色信息',
+    'roleInformationDescription' => '角色名称、范围描述、系统标记及启用状态。',
+    'permissionInformation' => '权限信息',
+    'permissionInformationDescription' => '权限名称、资源、操作及描述。',
+    'roleUserInformation' => '用户角色分配信息',
+    'roleUserInformationDescription' => '选择用户、角色及生效状态。',
+    'permissionRoleInformation' => '角色权限分配信息',
+    'permissionRoleInformationDescription' => '选择角色、权限及启用状态。',
 ];

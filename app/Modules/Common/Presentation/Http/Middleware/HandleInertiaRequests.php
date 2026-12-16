@@ -188,8 +188,23 @@ class HandleInertiaRequests extends Middleware
                         $navigationMenu('usersTitle', 'users', [
                             $navigationLink('usersList', 'admin.user.list', 'list', ['admin.user.list', 'admin.user.show', 'admin.user.confirmDelete']),
                             $navigationLink('usersCreate', 'admin.user.create', 'plus'),
-                            $navigationLink('userPermissions', 'admin.user.gant', 'shield', ['admin.user.gant']),
                         ], ['admin.user.*']),
+                        $navigationMenu('rolesTitle', 'shield', [
+                            $navigationLink('rolesList', 'admin.role.list', 'list', ['admin.role.list', 'admin.role.show', 'admin.role.confirmDelete']),
+                            $navigationLink('rolesCreate', 'admin.role.create', 'plus'),
+                        ], ['admin.role.*']),
+                        $navigationMenu('permissionsTitle', 'settings', [
+                            $navigationLink('permissionsList', 'admin.permission.list', 'list', ['admin.permission.list', 'admin.permission.show', 'admin.permission.confirmDelete']),
+                            $navigationLink('permissionsCreate', 'admin.permission.create', 'plus'),
+                        ], ['admin.permission.*']),
+                        $navigationMenu('roleUsersTitle', 'users', [
+                            $navigationLink('roleUsersList', 'admin.role-user.list', 'list', ['admin.role-user.list', 'admin.role-user.show', 'admin.role-user.confirmDelete']),
+                            $navigationLink('roleUsersCreate', 'admin.role-user.create', 'plus'),
+                        ], ['admin.role-user.*']),
+                        $navigationMenu('permissionRolesTitle', 'shield', [
+                            $navigationLink('permissionRolesList', 'admin.permission-role.list', 'list', ['admin.permission-role.list', 'admin.permission-role.show', 'admin.permission-role.confirmDelete']),
+                            $navigationLink('permissionRolesCreate', 'admin.permission-role.create', 'plus'),
+                        ], ['admin.permission-role.*']),
                         $navigationMenu('logsTitle', 'activity', [
                             $navigationLink('activityLogs', 'admin.activity-log.index', 'list', ['admin.activity-log.*']),
                             $navigationLink('securityLogs', 'admin.security-log.list', 'shield', ['admin.security-log.*']),

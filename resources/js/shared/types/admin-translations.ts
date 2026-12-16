@@ -170,6 +170,14 @@ export interface AdminTranslations {
         userInformationDescription: string;
         userSecurity: string;
         userSecurityDescription: string;
+        roleInformation: string;
+        roleInformationDescription: string;
+        permissionInformation: string;
+        permissionInformationDescription: string;
+        roleUserInformation: string;
+        roleUserInformationDescription: string;
+        permissionRoleInformation: string;
+        permissionRoleInformationDescription: string;
     };
     errors: {
         "401": {
@@ -502,7 +510,18 @@ export interface AdminTranslations {
             usersTitle: string;
             usersList: string;
             usersCreate: string;
-            userPermissions: string;
+            rolesTitle: string;
+            rolesList: string;
+            rolesCreate: string;
+            permissionsTitle: string;
+            permissionsList: string;
+            permissionsCreate: string;
+            roleUsersTitle: string;
+            roleUsersList: string;
+            roleUsersCreate: string;
+            permissionRolesTitle: string;
+            permissionRolesList: string;
+            permissionRolesCreate: string;
             logsTitle: string;
             activityLogs: string;
             securityLogs: string;
@@ -768,6 +787,38 @@ export interface AdminTranslations {
         userDetailDescription: string;
         userDeleteTitle: string;
         userDeleteDescription: string;
+        roleTitle: string;
+        roleDescription: string;
+        roleCreateTitle: string;
+        roleCreateDescription: string;
+        roleDetailTitle: string;
+        roleDetailDescription: string;
+        roleDeleteTitle: string;
+        roleDeleteDescription: string;
+        permissionTitle: string;
+        permissionDescription: string;
+        permissionCreateTitle: string;
+        permissionCreateDescription: string;
+        permissionDetailTitle: string;
+        permissionDetailDescription: string;
+        permissionDeleteTitle: string;
+        permissionDeleteDescription: string;
+        roleUserTitle: string;
+        roleUserDescription: string;
+        roleUserCreateTitle: string;
+        roleUserCreateDescription: string;
+        roleUserDetailTitle: string;
+        roleUserDetailDescription: string;
+        roleUserDeleteTitle: string;
+        roleUserDeleteDescription: string;
+        permissionRoleTitle: string;
+        permissionRoleDescription: string;
+        permissionRoleCreateTitle: string;
+        permissionRoleCreateDescription: string;
+        permissionRoleDetailTitle: string;
+        permissionRoleDetailDescription: string;
+        permissionRoleDeleteTitle: string;
+        permissionRoleDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             eventCategories: string;
@@ -817,6 +868,10 @@ export interface AdminTranslations {
             createEmailSubscriber: string;
             users: string;
             createUser: string;
+            roles: string;
+            permissions: string;
+            roleUsers: string;
+            permissionRoles: string;
         };
     };
     stats: {
