@@ -8,6 +8,7 @@ use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class CreateUserUseCase extends BaseUseCase
 {
@@ -24,7 +25,7 @@ class CreateUserUseCase extends BaseUseCase
 
         $twoFactorEnabled = isset($data['two_factor_enabled']) && (bool) $data['two_factor_enabled'];
         $twoFactorSecret = $twoFactorEnabled
-            ? (isset($data['two_factor_secret']) && $data['two_factor_secret'] !== '' ? (string) $data['two_factor_secret'] : \Illuminate\Support\Str::random(32))
+            ? (isset($data['two_factor_secret']) && $data['two_factor_secret'] !== '' ? (string) $data['two_factor_secret'] : Str::random(32))
             : null;
 
         $entity = UserEntity::create(

@@ -9,6 +9,7 @@ use App\Modules\Admin\Application\Services\User\UserService;
 use App\Modules\Admin\Application\UseCases\BaseUseCase;
 use App\Modules\Admin\Domain\Entities\User as UserEntity;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class UpdateUserUseCase extends BaseUseCase
 {
@@ -54,7 +55,7 @@ class UpdateUserUseCase extends BaseUseCase
             : $existing->getTwoFactorEnabled();
 
         $twoFactorSecret = $twoFactorEnabled
-            ? ($existing->getTwoFactorSecret() ?: \Illuminate\Support\Str::random(32))
+            ? ($existing->getTwoFactorSecret() ?: Str::random(32))
             : null;
 
         $entity = UserEntity::update(
