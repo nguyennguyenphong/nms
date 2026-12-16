@@ -6,6 +6,8 @@ return [
     'role' => 'Vai trò',
     'rolePlaceholder' => 'Chọn vai trò cần gán',
     'isActive' => 'Hiệu lực gán vai trò',
+    'revokeHintTitle' => 'Lưu ý khi thu hồi quyền',
+    'revokeHint' => 'Để thu hồi quyền của người dùng khỏi vai trò, hãy xóa người dùng đó khỏi vai trò (nút Xóa) hoặc tắt "Hiệu lực gán vai trò". Không đổi sang tài khoản khác nếu chỉ muốn thu hồi quyền.',
 
     'statuses' => [
         'active' => 'Đang hiệu lực',

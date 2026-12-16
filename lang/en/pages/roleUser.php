@@ -6,6 +6,8 @@ return [
     'role' => 'Role',
     'rolePlaceholder' => 'Select a role to assign',
     'isActive' => 'Assignment Active',
+    'revokeHintTitle' => 'How to revoke permissions',
+    'revokeHint' => 'To revoke a user\'s permissions from this role, remove the user from the role (Delete) or turn off "Assignment Active". Do not reassign to another user just to revoke access.',
 
     'statuses' => [
         'active' => 'Active',

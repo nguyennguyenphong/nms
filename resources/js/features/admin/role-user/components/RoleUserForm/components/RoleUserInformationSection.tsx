@@ -8,8 +8,10 @@ import type {
 import type { RoleUserItem, SelectOption } from '@/features/admin/role-user/types';
 import { useTranslation } from '@/shared/i18n';
 import AppCombobox from '@/shared/ui/combobox/AppCombobox';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import SelectField from '@/shared/ui/forms/SelectField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
+import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface RoleUserInformationSectionProps {
@@ -155,6 +157,16 @@ export default function RoleUserInformationSection({
                             onChange('is_active', event.currentTarget.checked)
                         }
                     />
+                </Grid.Col>
+
+                <Grid.Col span={12}>
+                    <FeedbackAlert
+                        color="blue"
+                        icon={<Icon name="infoCircle" size={18} />}
+                        title={t('roleUser.revokeHintTitle')}
+                    >
+                        {t('roleUser.revokeHint')}
+                    </FeedbackAlert>
                 </Grid.Col>
 
                 {item ? (

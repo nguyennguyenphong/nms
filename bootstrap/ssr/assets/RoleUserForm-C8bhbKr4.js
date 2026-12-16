@@ -3,7 +3,8 @@ import { Grid, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as AppCombobox } from "./AppCombobox-qXoo6T3H.js";
-import { o as SectionCard, r as SelectField } from "./LanguageSwitcher-DZqRyt_D.js";
+import { t as FeedbackAlert } from "./FeedbackAlert-C_p5mOAW.js";
+import { o as SectionCard, r as SelectField, s as Icon } from "./LanguageSwitcher-DZqRyt_D.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 import { t as AppActions } from "./AppActions-CypXh-o5.js";
@@ -104,6 +105,18 @@ function RoleUserInformationSection({ item, users, roles, searchUsersUrl, value,
 					checked: value.is_active,
 					error: errors.is_active,
 					onChange: (event) => onChange("is_active", event.currentTarget.checked)
+				})
+			}),
+			/* @__PURE__ */ jsx(Grid.Col, {
+				span: 12,
+				children: /* @__PURE__ */ jsx(FeedbackAlert, {
+					color: "blue",
+					icon: /* @__PURE__ */ jsx(Icon, {
+						name: "infoCircle",
+						size: 18
+					}),
+					title: t("roleUser.revokeHintTitle"),
+					children: t("roleUser.revokeHint")
 				})
 			}),
 			item ? /* @__PURE__ */ jsx(Grid.Col, {
@@ -225,4 +238,4 @@ function RoleUserForm({ item, users, roles, actionUrl, cancelUrl, deleteConfirma
 }
 export { RoleUserForm as default };
 
-//# sourceMappingURL=RoleUserForm-D0xFe-ym.js.map
+//# sourceMappingURL=RoleUserForm-C8bhbKr4.js.map

@@ -6,6 +6,8 @@ return [
     'role' => '角色',
     'rolePlaceholder' => '选择要分配的角色',
     'isActive' => '分配有效',
+    'revokeHintTitle' => '撤销权限注意事项',
+    'revokeHint' => '要撤销用户的角色权限，请从角色中删除该用户（点击删除按钮）或关闭“分配有效”。如果只是想撤销权限，请不要切换到其他账号。',
 
     'statuses' => [
         'active' => '生效中',
