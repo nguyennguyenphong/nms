@@ -181,14 +181,14 @@ class EmailSubscriberController extends Controller
                 'subscriptionTypes' => SubscriptionType::toSelectOptions(),
                 'subscriptionFrequencies' => SubscriptionFrequency::toSelectOptions(),
                 'statuses' => EmailSubscriberStatus::toSelectOptions(),
-                'urls' => [
+                'urls' => array_filter([
                     'index' => route('admin.email-subscriber.index'),
                     'update' => route('admin.email-subscriber.update', ['id' => $id]),
-                    'sendDigest' => route('admin.email-subscriber.sendDigest', ['id' => $id]),
+                    'sendDigest' => app()->isProduction() ? null : route('admin.email-subscriber.sendDigest', ['id' => $id]),
                     'deleteConfirmation' => route('admin.email-subscriber.confirmDelete', ['id' => $id]),
                     'searchUsers' => route('admin.email-subscriber.users.search'),
                     'searchBuddhists' => route('admin.email-subscriber.buddhists.search'),
-                ],
+                ], static fn (?string $url): bool => $url !== null),
             ]);
         } catch (NotFoundException) {
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
@@ -267,10 +267,13 @@ class EmailSubscriberController extends Controller
     /**
      * @return list<array{value: string, label: string}>
      */
+    /**
+     * @return list<array{value: string, label: string, email: ?string, phone: ?string, name: ?string, buddhist_id: ?string, buddhist_label: ?string}>
+     */
     private function queryUserOptions(?string $search = null, ?int $selectedUserId = null): array
     {
         $query = User::query()
-            ->select(['id', 'username', 'email'])
+            ->select(['id', 'username', 'email', 'phone'])
             ->orderBy('username');
 
         if ($search !== null && $search !== '') {
@@ -287,7 +290,7 @@ class EmailSubscriberController extends Controller
 
         if ($selectedUserId !== null && ! $users->contains('id', $selectedUserId)) {
             $selectedUser = User::query()
-                ->select(['id', 'username', 'email'])
+                ->select(['id', 'username', 'email', 'phone'])
                 ->where('id', $selectedUserId)
                 ->first();
 
@@ -296,11 +299,32 @@ class EmailSubscriberController extends Controller
             }
         }
 
+        $userIds = $users->pluck('id')->all();
+        $buddhistsByUserId = $userIds !== []
+            ? Buddhist::query()
+                ->select(['id', 'user_id', 'full_name', 'dharma_name'])
+                ->whereIn('user_id', $userIds)
+                ->get()
+                ->keyBy('user_id')
+            : collect();
+
         return $users
-            ->map(static fn (User $user): array => [
-                'value' => (string) $user->id,
-                'label' => trim(($user->username ?? '').($user->email ? ' ('.$user->email.')' : '')),
-            ])
+            ->map(static function (User $user) use ($buddhistsByUserId): array {
+                /** @var Buddhist|null $buddhist */
+                $buddhist = $buddhistsByUserId->get($user->id);
+
+                return [
+                    'value' => (string) $user->id,
+                    'label' => trim(($user->username ?? '').($user->email ? ' ('.$user->email.')' : '')),
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'name' => $buddhist?->full_name ?: $user->username,
+                    'buddhist_id' => $buddhist !== null ? (string) $buddhist->id : null,
+                    'buddhist_label' => $buddhist !== null
+                        ? trim($buddhist->full_name.($buddhist->dharma_name ? ' ('.$buddhist->dharma_name.')' : ''))
+                        : null,
+                ];
+            })
             ->values()
             ->all();
     }
@@ -385,6 +409,10 @@ class EmailSubscriberController extends Controller
 
     public function sendDigest(int $id, EmailDigestService $digestService): RedirectResponse
     {
+        if (app()->isProduction()) {
+            abort(404);
+        }
+
         try {
             $subscriber = EmailSubscriberModel::query()->whereKey($id)->first();
             if ($subscriber === null) {
@@ -400,7 +428,7 @@ class EmailSubscriberController extends Controller
                     ]);
             }
 
-            $sent = $digestService->sendDigestToSubscriber($subscriber);
+            $sent = $digestService->sendDigestToSubscriber($subscriber, todayOnly: true);
 
             return redirect()
                 ->route('admin.email-subscriber.detail', ['id' => $id])

@@ -57,6 +57,12 @@ export default function EmailSubscriberForm({
                     searchUsersUrl={searchUsersUrl}
                     searchBuddhistsUrl={searchBuddhistsUrl}
                     onChange={form.setData}
+                    onBatchChange={(patch) =>
+                        form.setData((prev) => ({
+                            ...prev,
+                            ...patch,
+                        }))
+                    }
                 />
 
                 <EmailSubscriberSettingsSection

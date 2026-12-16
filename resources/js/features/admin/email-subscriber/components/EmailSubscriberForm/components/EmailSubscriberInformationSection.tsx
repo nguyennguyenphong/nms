@@ -2,6 +2,7 @@ import { Grid } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 
 import type {
+    EmailSubscriberFormBatchChange,
     EmailSubscriberFormChange,
     EmailSubscriberFormData,
 } from '@/features/admin/email-subscriber/components/EmailSubscriberForm/types';
@@ -21,7 +22,36 @@ function useRemoteSearchOptions(
     const [searchText, setSearchText] = useState('');
     const [loading, setLoading] = useState(false);
     const abortRef = useRef<AbortController | null>(null);
-    const hasSearchedRef = useRef(false);
+    const cacheRef = useRef<Map<string, SelectOption[]>>(new Map());
+    const selectedValueRef = useRef(selectedValue);
+    const initialOptionsRef = useRef(initialOptions);
+
+    useEffect(() => {
+        selectedValueRef.current = selectedValue;
+    }, [selectedValue]);
+
+    useEffect(() => {
+        initialOptionsRef.current = initialOptions;
+        cacheRef.current.set('', initialOptions);
+    }, [initialOptions]);
+
+    const handleSearchChange = (nextSearch: string) => {
+        setSearchText(nextSearch);
+        const trimmed = nextSearch.trim();
+        if (trimmed === '') {
+            abortRef.current?.abort();
+            setLoading(false);
+            setRemoteOptions(null);
+            return;
+        }
+
+        const cached = cacheRef.current.get(trimmed.toLocaleLowerCase());
+        if (cached) {
+            abortRef.current?.abort();
+            setLoading(false);
+            setRemoteOptions(cached);
+        }
+    };
 
     useEffect(() => {
         if (!searchUrl) {
@@ -29,11 +59,11 @@ function useRemoteSearchOptions(
         }
 
         const trimmed = searchText.trim();
-        if (trimmed === '' && !hasSearchedRef.current) {
+        const cacheKey = trimmed.toLocaleLowerCase();
+
+        if (trimmed === '' || cacheRef.current.has(cacheKey)) {
             return;
         }
-
-        hasSearchedRef.current = true;
 
         const timer = window.setTimeout(async () => {
             abortRef.current?.abort();
@@ -43,11 +73,9 @@ function useRemoteSearchOptions(
 
             try {
                 const url = new URL(searchUrl, window.location.origin);
-                if (trimmed !== '') {
-                    url.searchParams.set('search', trimmed);
-                }
-                if (selectedValue) {
-                    url.searchParams.set(selectedParamKey, selectedValue);
+                url.searchParams.set('search', trimmed);
+                if (selectedValueRef.current) {
+                    url.searchParams.set(selectedParamKey, selectedValueRef.current);
                 }
 
                 const response = await fetch(url.toString(), {
@@ -61,11 +89,13 @@ function useRemoteSearchOptions(
 
                 const payload = (await response.json()) as { data?: SelectOption[] };
                 const fetched = payload.data ?? [];
+                cacheRef.current.set(cacheKey, fetched);
 
                 setRemoteOptions((prev) => {
-                    const source = prev ?? initialOptions;
-                    const selected = selectedValue
-                        ? source.find((option) => option.value === selectedValue)
+                    const currentSelected = selectedValueRef.current;
+                    const source = prev ?? initialOptionsRef.current;
+                    const selected = currentSelected
+                        ? source.find((option) => option.value === currentSelected)
                         : undefined;
 
                     if (selected && !fetched.some((option) => option.value === selected.value)) {
@@ -88,12 +118,12 @@ function useRemoteSearchOptions(
         return () => {
             window.clearTimeout(timer);
         };
-    }, [searchText, searchUrl, selectedValue, selectedParamKey, initialOptions]);
+    }, [searchText, searchUrl, selectedParamKey]);
 
     return {
         options: remoteOptions ?? initialOptions,
         searchText,
-        setSearchText,
+        setSearchText: handleSearchChange,
         loading,
     };
 }
@@ -106,6 +136,7 @@ interface EmailSubscriberInformationSectionProps {
     searchUsersUrl?: string;
     searchBuddhistsUrl?: string;
     onChange: EmailSubscriberFormChange;
+    onBatchChange?: EmailSubscriberFormBatchChange;
 }
 
 export default function EmailSubscriberInformationSection({
@@ -116,6 +147,7 @@ export default function EmailSubscriberInformationSection({
     searchUsersUrl,
     searchBuddhistsUrl,
     onChange,
+    onBatchChange,
 }: EmailSubscriberInformationSectionProps) {
     const { t } = useTranslation();
 
@@ -132,6 +164,75 @@ export default function EmailSubscriberInformationSection({
         'selectedBuddhistId',
     );
 
+    const selectedUserWithBuddhist = value.user_id
+        ? userSearchState.options.find(
+              (option) => option.value === value.user_id && option.buddhist_id,
+          )
+        : undefined;
+
+    const buddhistOptions =
+        selectedUserWithBuddhist?.buddhist_id &&
+        selectedUserWithBuddhist.buddhist_label &&
+        !buddhistSearchState.options.some(
+            (option) => option.value === selectedUserWithBuddhist.buddhist_id,
+        )
+            ? [
+                  {
+                      value: selectedUserWithBuddhist.buddhist_id,
+                      label: selectedUserWithBuddhist.buddhist_label,
+                  },
+                  ...buddhistSearchState.options,
+              ]
+            : buddhistSearchState.options;
+
+    const applyPatch = (patch: Partial<EmailSubscriberFormData>) => {
+        if (onBatchChange) {
+            onBatchChange(patch);
+            return;
+        }
+
+        (
+            Object.entries(patch) as [
+                keyof EmailSubscriberFormData,
+                EmailSubscriberFormData[keyof EmailSubscriberFormData],
+            ][]
+        ).forEach(([field, fieldValue]) => {
+            onChange(field, fieldValue);
+        });
+    };
+
+    const handleUserChange = (nextValue: string | null) => {
+        const nextUserId = nextValue ?? '';
+
+        if (!nextUserId) {
+            applyPatch({
+                user_id: '',
+                buddhist_id: '',
+                email: '',
+                phone: '',
+                name: '',
+            });
+            return;
+        }
+
+        const matchedUser = userSearchState.options.find(
+            (option) => option.value === nextUserId,
+        );
+
+        if (!matchedUser) {
+            applyPatch({ user_id: nextUserId });
+            return;
+        }
+
+        applyPatch({
+            user_id: nextUserId,
+            buddhist_id: matchedUser.buddhist_id ?? '',
+            email: matchedUser.email ?? '',
+            phone: matchedUser.phone ?? '',
+            name: matchedUser.name ?? '',
+        });
+    };
+
     return (
         <SectionCard
             title={t('cards.emailSubscriberInformation')}
@@ -147,10 +248,11 @@ export default function EmailSubscriberInformationSection({
                         error={errors.user_id}
                         searchable
                         clearable
+                        filterOptions={false}
                         loading={userSearchState.loading}
                         searchValue={userSearchState.searchText}
                         onSearchChange={userSearchState.setSearchText}
-                        onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
+                        onChange={handleUserChange}
                     />
                 </Grid.Col>
 
@@ -158,11 +260,12 @@ export default function EmailSubscriberInformationSection({
                     <AppCombobox
                         label={t('emailSubscriber.buddhistId')}
                         placeholder={t('emailSubscriber.buddhistIdPlaceholder')}
-                        data={buddhistSearchState.options}
+                        data={buddhistOptions}
                         value={value.buddhist_id || null}
                         error={errors.buddhist_id}
                         searchable
                         clearable
+                        filterOptions={false}
                         loading={buddhistSearchState.loading}
                         searchValue={buddhistSearchState.searchText}
                         onSearchChange={buddhistSearchState.setSearchText}

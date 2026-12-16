@@ -5,6 +5,8 @@ use App\Models\EmailSubscriber;
 use App\Models\TempleNews;
 use App\Models\TempleNewsCategory;
 use App\Models\TempleNotificationLog;
+use App\Models\TempleScripture;
+use App\Models\TempleScriptureCategory;
 use App\Models\User;
 use App\Modules\Admin\Infrastructure\Mail\SubscriberDigestMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,7 +173,22 @@ test('update handles unchanged payload, clearing links, status timestamps, async
     // Async user and buddhist search endpoints
     $this->getJson(route('admin.email-subscriber.users.search', ['search' => 'search_user_sub']))
         ->assertOk()
-        ->assertJsonFragment(['value' => (string) $linkedUser->id]);
+        ->assertJsonFragment([
+            'value' => (string) $linkedUser->id,
+            'buddhist_id' => (string) $buddhist->id,
+            'name' => 'Phạm Thu Hà',
+            'email' => $linkedUser->email,
+        ]);
+
+    $userWithoutBuddhist = User::factory()->create(['username' => 'no_buddhist_user']);
+    $this->getJson(route('admin.email-subscriber.users.search', ['search' => 'no_buddhist_user']))
+        ->assertOk()
+        ->assertJsonFragment([
+            'value' => (string) $userWithoutBuddhist->id,
+            'buddhist_id' => null,
+            'email' => $userWithoutBuddhist->email,
+            'name' => 'no_buddhist_user',
+        ]);
 
     $this->getJson(route('admin.email-subscriber.buddhists.search', ['search' => 'diệu hà']))
         ->assertOk()
@@ -218,15 +235,32 @@ test('subscribed_types persistence, HTML digest sending, scheduled command, and 
         'published_at' => now(),
     ]);
 
+    $scriptureCategory = TempleScriptureCategory::query()->create([
+        'scripture_category_name' => 'Kinh điển',
+        'slug' => 'kinh-dien',
+        'is_active' => true,
+    ]);
+
+    TempleScripture::query()->create([
+        'category_id' => $scriptureCategory->id,
+        'title' => 'Kinh Báo Hiếu Phụ Mẫu',
+        'slug' => 'kinh-bao-hieu-phu-mau',
+        'author' => 'Hòa thượng Thích Trí Quang',
+        'summary' => 'Bản dịch kinh Báo Hiếu.',
+        'content' => '<p>Nội dung kinh.</p>',
+        'is_public' => true,
+    ]);
+
     // Manual send digest from admin detail
     $this->post(route('admin.email-subscriber.sendDigest', ['id' => $subscriber->id]))
         ->assertRedirect(route('admin.email-subscriber.detail', ['id' => $subscriber->id]))
         ->assertSessionHas('type', 'success');
 
     Mail::assertSent(SubscriberDigestMail::class, function (SubscriberDigestMail $mail) use ($subscriber) {
+        $types = array_column($mail->sections, 'type');
+
         return $mail->hasTo($subscriber->email)
-            && $mail->sections !== []
-            && $mail->sections[0]['type'] === 'news';
+            && $types === ['news', 'dharma'];
     });
 
     $subscriber->refresh();

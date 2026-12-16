@@ -43,6 +43,11 @@ export type EmailSubscriberSortDirection = 'asc' | 'desc';
 export interface SelectOption {
     value: string;
     label: string;
+    email?: string | null;
+    phone?: string | null;
+    name?: string | null;
+    buddhist_id?: string | null;
+    buddhist_label?: string | null;
 }
 
 export interface EmailSubscriberFilters {

@@ -19,6 +19,10 @@ export type EmailSubscriberFormChange = <K extends keyof EmailSubscriberFormData
     value: EmailSubscriberFormData[K],
 ) => void;
 
+export type EmailSubscriberFormBatchChange = (
+    patch: Partial<EmailSubscriberFormData>,
+) => void;
+
 export interface EmailSubscriberFormProps {
     item?: EmailSubscriberItem | null;
     users: SelectOption[];

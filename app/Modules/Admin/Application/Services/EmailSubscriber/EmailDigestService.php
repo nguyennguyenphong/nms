@@ -115,10 +115,18 @@ class EmailDigestService
     /**
      * Collect content and send a real HTML digest email to a single subscriber.
      */
-    public function sendDigestToSubscriber(EmailSubscriber $subscriber, ?Carbon $now = null): bool
-    {
+    public function sendDigestToSubscriber(
+        EmailSubscriber $subscriber,
+        ?Carbon $now = null,
+        bool $todayOnly = false
+    ): bool {
         $sentAt = $now ?? Carbon::now();
-        $since = $this->resolveWindowStart($subscriber, $sentAt);
+        $since = $todayOnly
+            ? $sentAt->copy()->startOfDay()
+            : $this->resolveWindowStart($subscriber, $sentAt);
+        $until = $todayOnly
+            ? $sentAt->copy()->endOfDay()
+            : $sentAt;
         $locale = 'vi';
 
         if (empty($subscriber->unsubscribe_token)) {
@@ -128,7 +136,7 @@ class EmailDigestService
         }
 
         $templeInfo = $this->resolveTempleInfo();
-        $sections = $this->collectSectionsForSubscriber($subscriber, $since, $sentAt, $locale);
+        $sections = $this->collectSectionsForSubscriber($subscriber, $since, $until, $locale);
         $frequencyLabel = $this->resolveFrequencyLabel($subscriber->frequency, $locale);
         $subjectLine = $this->buildSubjectLine($templeInfo['name'], $frequencyLabel, $locale);
         $unsubscribeUrl = Route::has('subscribe.unsubscribe') && $subscriber->unsubscribe_token
@@ -327,7 +335,7 @@ class EmailDigestService
             ->where('status', 'published')
             ->where(function ($query) use ($since, $until): void {
                 $query->whereBetween('created_at', [$since, $until])
-                    ->orWhere('start_date', '>=', $since);
+                    ->orWhereBetween('start_date', [$since, $until]);
             })
             ->orderByDesc('start_date')
             ->limit(4)
@@ -407,7 +415,7 @@ class EmailDigestService
             ->all();
 
         $scriptures = TempleScripture::query()
-            ->where('status', 'published')
+            ->where('is_public', true)
             ->whereBetween('created_at', [$since, $until])
             ->orderByDesc('created_at')
             ->limit(3)
@@ -435,7 +443,7 @@ class EmailDigestService
             ->whereIn('status', ['planned', 'ongoing'])
             ->where(function ($query) use ($since, $until): void {
                 $query->whereBetween('created_at', [$since, $until])
-                    ->orWhere('start_date', '>=', $since);
+                    ->orWhereBetween('start_date', [$since, $until]);
             })
             ->orderByDesc('start_date')
             ->limit(5)
