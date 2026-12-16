@@ -22,6 +22,10 @@ return [
         'uniqueAssignment' => 'This user already has the selected role assigned.',
     ],
 
+    'messages' => [
+        'cannotRevokeLastSuperadmin' => 'Cannot modify, revoke, or delete the last active superadmin assignment in the system.',
+    ],
+
     'table' => [
         'index' => 'No.',
         'user' => 'User',

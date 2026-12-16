@@ -1,4 +1,5 @@
 import { Grid, Paper, SimpleGrid, Text } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
 
 import type {
     RoleUserFormChange,
@@ -6,6 +7,7 @@ import type {
 } from '@/features/admin/role-user/components/RoleUserForm/types';
 import type { RoleUserItem, SelectOption } from '@/features/admin/role-user/types';
 import { useTranslation } from '@/shared/i18n';
+import AppCombobox from '@/shared/ui/combobox/AppCombobox';
 import SelectField from '@/shared/ui/forms/SelectField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -14,6 +16,7 @@ interface RoleUserInformationSectionProps {
     item?: RoleUserItem | null;
     users: SelectOption[];
     roles: SelectOption[];
+    searchUsersUrl?: string;
     value: RoleUserFormData;
     errors: Partial<Record<keyof RoleUserFormData, string>>;
     onChange: RoleUserFormChange;
@@ -23,11 +26,89 @@ export default function RoleUserInformationSection({
     item,
     users,
     roles,
+    searchUsersUrl,
     value,
     errors,
     onChange,
 }: RoleUserInformationSectionProps) {
     const { t } = useTranslation();
+    const [remoteUsers, setRemoteUsers] = useState<SelectOption[] | null>(null);
+    const [userSearch, setUserSearch] = useState('');
+    const [loadingUsers, setLoadingUsers] = useState(false);
+    const abortRef = useRef<AbortController | null>(null);
+    const hasSearchedRef = useRef(false);
+
+    const userOptions = remoteUsers ?? users;
+
+    useEffect(() => {
+        if (!searchUsersUrl) {
+            return;
+        }
+
+        const trimmed = userSearch.trim();
+        if (trimmed === '' && !hasSearchedRef.current) {
+            return;
+        }
+
+        hasSearchedRef.current = true;
+
+        const timer = window.setTimeout(async () => {
+            abortRef.current?.abort();
+            const controller = new AbortController();
+            abortRef.current = controller;
+            setLoadingUsers(true);
+
+            try {
+                const url = new URL(searchUsersUrl, window.location.origin);
+                if (trimmed !== '') {
+                    url.searchParams.set('search', trimmed);
+                }
+                if (value.user_id) {
+                    url.searchParams.set('selectedUserId', value.user_id);
+                }
+
+                const response = await fetch(url.toString(), {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const payload = (await response.json()) as { data?: SelectOption[] };
+                const fetched = payload.data ?? [];
+
+                setRemoteUsers((prev) => {
+                    const source = prev ?? users;
+                    const selected = value.user_id
+                        ? source.find((option) => option.value === value.user_id)
+                        : undefined;
+
+                    if (
+                        selected &&
+                        !fetched.some((option) => option.value === selected.value)
+                    ) {
+                        return [selected, ...fetched];
+                    }
+
+                    return fetched;
+                });
+            } catch (error) {
+                if ((error as { name?: string }).name !== 'AbortError') {
+                    console.error('Failed to search users:', error);
+                }
+            } finally {
+                if (abortRef.current === controller) {
+                    setLoadingUsers(false);
+                }
+            }
+        }, 300);
+
+        return () => {
+            window.clearTimeout(timer);
+        };
+    }, [userSearch, searchUsersUrl, users, value.user_id]);
 
     return (
         <SectionCard
@@ -36,14 +117,18 @@ export default function RoleUserInformationSection({
         >
             <Grid>
                 <Grid.Col span={{ base: 12, md: 6 }}>
-                    <SelectField
+                    <AppCombobox
                         required
                         searchable
+                        clearable
                         label={t('roleUser.user')}
                         placeholder={t('roleUser.userPlaceholder')}
-                        data={users}
+                        data={userOptions}
                         value={value.user_id || null}
                         error={errors.user_id}
+                        loading={loadingUsers}
+                        searchValue={userSearch}
+                        onSearchChange={setUserSearch}
                         onChange={(nextValue) => onChange('user_id', nextValue ?? '')}
                     />
                 </Grid.Col>

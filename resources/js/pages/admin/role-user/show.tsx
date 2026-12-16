@@ -21,6 +21,7 @@ interface RoleUserShowProps {
         list: string;
         update: string;
         deleteConfirmation: string;
+        searchUsers?: string;
     };
 }
 
@@ -57,6 +58,7 @@ export default function RoleUserShow({
                         actionUrl={urls.update}
                         cancelUrl={urls.list}
                         deleteConfirmationUrl={urls.deleteConfirmation}
+                        searchUsersUrl={urls.searchUsers}
                     />
                 </Suspense>
             </Stack>

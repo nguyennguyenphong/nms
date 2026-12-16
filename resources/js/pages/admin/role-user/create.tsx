@@ -16,6 +16,7 @@ interface RoleUserCreateProps {
     urls: {
         list: string;
         store: string;
+        searchUsers?: string;
     };
 }
 
@@ -48,6 +49,7 @@ export default function RoleUserCreate({
                         roles={roles}
                         actionUrl={urls.store}
                         cancelUrl={urls.list}
+                        searchUsersUrl={urls.searchUsers}
                     />
                 </Suspense>
             </Stack>

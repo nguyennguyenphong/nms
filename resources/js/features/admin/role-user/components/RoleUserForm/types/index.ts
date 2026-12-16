@@ -18,4 +18,5 @@ export interface RoleUserFormProps {
     actionUrl: string;
     cancelUrl: string;
     deleteConfirmationUrl?: string | null;
+    searchUsersUrl?: string;
 }

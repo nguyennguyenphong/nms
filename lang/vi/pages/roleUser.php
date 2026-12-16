@@ -22,6 +22,10 @@ return [
         'uniqueAssignment' => 'Người dùng này đã được gán vai trò đã chọn.',
     ],
 
+    'messages' => [
+        'cannotRevokeLastSuperadmin' => 'Không thể sửa, thu hồi hoặc xóa phân quyền superadmin đang hoạt động cuối cùng của hệ thống.',
+    ],
+
     'table' => [
         'index' => 'STT',
         'user' => 'Người dùng',

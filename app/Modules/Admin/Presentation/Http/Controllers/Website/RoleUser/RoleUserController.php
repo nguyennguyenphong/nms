@@ -9,6 +9,7 @@ use App\Models\RoleUser;
 use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\RoleUser\RoleUserRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,8 @@ use Inertia\Response;
 class RoleUserController extends Controller
 {
     private const PER_PAGE_OPTIONS = [10, 15, 25, 50];
+
+    private const USER_SEARCH_LIMIT = 20;
 
     private const SORT_COLUMN_MAP = [
         'assignedAt' => 'assigned_at',
@@ -92,14 +95,31 @@ class RoleUserController extends Controller
         ]);
     }
 
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
+
+        $rawSelected = $request->query('selectedUserId');
+        $selectedUserId = is_numeric($rawSelected) ? (int) $rawSelected : null;
+
+        return response()->json([
+            'data' => $this->queryUserOptions(
+                search: $search !== '' ? $search : null,
+                selectedUserId: $selectedUserId,
+            ),
+        ]);
+    }
+
     public function create(): Response
     {
         return Inertia::render('admin/role-user/create', [
-            'users' => $this->getUserOptions(),
+            'users' => $this->queryUserOptions(),
             'roles' => $this->getRoleOptions(),
             'urls' => [
                 'list' => route('admin.role-user.list'),
                 'store' => route('admin.role-user.store'),
+                'searchUsers' => route('admin.role-user.users.search'),
             ],
         ]);
     }
@@ -154,14 +174,19 @@ class RoleUserController extends Controller
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         }
 
+        if ($this->isLastActiveSuperadminAssignment($roleUser)) {
+            return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
+        }
+
         return Inertia::render('admin/role-user/show', [
             'item' => $this->formatRoleUser($roleUser),
-            'users' => $this->getUserOptions($roleUser->user_id),
+            'users' => $this->queryUserOptions(selectedUserId: $roleUser->user_id),
             'roles' => $this->getRoleOptions($roleUser->role_id),
             'urls' => [
                 'list' => route('admin.role-user.list'),
                 'update' => route('admin.role-user.update', ['id' => $id]),
                 'deleteConfirmation' => route('admin.role-user.confirmDelete', ['id' => $id]),
+                'searchUsers' => route('admin.role-user.users.search'),
             ],
         ]);
     }
@@ -184,6 +209,10 @@ class RoleUserController extends Controller
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         }
 
+        if ($this->isLastActiveSuperadminAssignment($roleUser)) {
+            return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
+        }
+
         return Inertia::render('admin/role-user/delete', [
             'item' => $this->formatRoleUser($roleUser),
             'urls' => [
@@ -202,9 +231,22 @@ class RoleUserController extends Controller
                 return $this->redirectIndexWithError(trans('admin.messages.notFound'));
             }
 
+            if ($this->isLastActiveSuperadminAssignment($roleUser)) {
+                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
+            }
+
             $data = $request->validated();
             $nextActive = (bool) $data['is_active'];
             $wasActive = (bool) $roleUser->is_active;
+
+            if (
+                $this->isLastActiveSuperadminAssignment($roleUser)
+                && ((int) $data['user_id'] !== (int) $roleUser->user_id
+                    || (int) $data['role_id'] !== (int) $roleUser->role_id
+                    || ! $nextActive)
+            ) {
+                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
+            }
 
             $roleUser->fill([
                 'user_id' => (int) $data['user_id'],
@@ -256,6 +298,10 @@ class RoleUserController extends Controller
                 return $this->redirectIndexWithError(trans('admin.messages.notFound'));
             }
 
+            if ($this->isLastActiveSuperadminAssignment($roleUser)) {
+                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
+            }
+
             $adminId = Auth::guard('admin')->id();
             $roleUser->forceFill([
                 'revoked_at' => $roleUser->revoked_at ?? now(),
@@ -280,20 +326,43 @@ class RoleUserController extends Controller
     /**
      * @return array<int, array{value: string, label: string, disabled: bool}>
      */
-    private function getUserOptions(?int $selectedUserId = null): array
+    private function queryUserOptions(?string $search = null, ?int $selectedUserId = null): array
     {
-        return User::query()
+        $query = User::query()
             ->select(['id', 'username', 'email', 'is_active'])
-            ->where(function ($query) use ($selectedUserId): void {
-                $query->where('is_active', true);
+            ->where(function ($subQuery) use ($selectedUserId): void {
+                $subQuery->where('is_active', true);
                 if ($selectedUserId !== null) {
-                    $query->orWhereKey($selectedUserId);
+                    $subQuery->orWhereKey($selectedUserId);
                 }
             })
-            ->orderBy('username')
-            ->limit(200)
-            ->get()
-            ->map(fn (User $user): array => [
+            ->orderBy('username');
+
+        if ($search !== null && $search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $pattern = '%'.mb_strtolower($escaped).'%';
+
+            $query->where(function ($subQuery) use ($pattern): void {
+                $subQuery->whereRaw('LOWER(username) like ?', [$pattern])
+                    ->orWhereRaw('LOWER(email) like ?', [$pattern]);
+            });
+        }
+
+        $users = $query->limit(self::USER_SEARCH_LIMIT)->get();
+
+        if ($selectedUserId !== null && ! $users->contains('id', $selectedUserId)) {
+            $selectedUser = User::query()
+                ->select(['id', 'username', 'email', 'is_active'])
+                ->whereKey($selectedUserId)
+                ->first();
+
+            if ($selectedUser !== null) {
+                $users->prepend($selectedUser);
+            }
+        }
+
+        return $users
+            ->map(static fn (User $user): array => [
                 'value' => (string) $user->id,
                 'label' => $user->email ? "{$user->username} ({$user->email})" : $user->username,
                 'disabled' => ! $user->is_active,
@@ -391,6 +460,25 @@ class RoleUserController extends Controller
             'per_page' => $perPage,
             'page' => max(1, (int) $request->query('page', 1)),
         ];
+    }
+
+    private function isLastActiveSuperadminAssignment(RoleUser $roleUser): bool
+    {
+        if (! $roleUser->is_active) {
+            return false;
+        }
+
+        $superadminRole = Role::query()->where('role_name', 'superadmin')->first();
+        if ($superadminRole === null || (int) $roleUser->role_id !== (int) $superadminRole->id) {
+            return false;
+        }
+
+        return ! RoleUser::query()
+            ->where('role_id', $superadminRole->id)
+            ->where('is_active', true)
+            ->where('id', '!=', $roleUser->id)
+            ->whereHas('user', static fn ($query) => $query->where('is_active', true))
+            ->exists();
     }
 
     private function redirectIndexWithError(string $message): RedirectResponse

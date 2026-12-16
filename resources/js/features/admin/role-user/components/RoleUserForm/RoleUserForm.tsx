@@ -14,6 +14,7 @@ export default function RoleUserForm({
     actionUrl,
     cancelUrl,
     deleteConfirmationUrl,
+    searchUsersUrl,
 }: RoleUserFormProps) {
     const { t } = useTranslation();
     const { form, submit } = useRoleUserForm({ item, actionUrl });
@@ -25,6 +26,7 @@ export default function RoleUserForm({
                     item={item}
                     users={users}
                     roles={roles}
+                    searchUsersUrl={searchUsersUrl}
                     value={form.data}
                     errors={form.errors}
                     onChange={form.setData}
