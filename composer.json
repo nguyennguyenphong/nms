@@ -24,7 +24,7 @@
         "owen-it/laravel-auditing": "^14.0",
         "pbmedia/laravel-ffmpeg": "^8.7",
         "pusher/pusher-php-server": "^7.2",
-        "simplesoftwareio/simple-qrcode": "^4.2",
+        "bacon/bacon-qr-code": "^2.0",
         "spatie/browsershot": "^5.4",
         "spatie/laravel-activitylog": "^4.11",
         "spatie/laravel-analytics": "^5.7",

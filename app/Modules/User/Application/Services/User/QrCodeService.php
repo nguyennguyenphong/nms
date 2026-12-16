@@ -6,8 +6,11 @@ use App\Modules\User\Domain\Contracts\QrCodeable;
 use App\Modules\User\Domain\ValueObjects\QrCodeOptions;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Support\Facades\Storage;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class QrCodeService
 {
@@ -44,13 +47,12 @@ class QrCodeService
             return $path;
         }
 
-        QrCode::format('svg')
-            ->size($options->size)
-            ->margin($options->margin)
-            ->generate(
-                $entity->qrCodePayload(),
-                $fullPath
-            );
+        $renderer = new ImageRenderer(
+            new RendererStyle($options->size, $options->margin),
+            new SvgImageBackEnd
+        );
+        $svg = (new Writer($renderer))->writeString($entity->qrCodePayload());
+        file_put_contents($fullPath, $svg);
 
         return $path;
     }
