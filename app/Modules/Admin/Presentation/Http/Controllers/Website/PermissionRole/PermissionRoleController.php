@@ -502,7 +502,7 @@ class PermissionRoleController extends Controller
         int $nextPermissionId,
     ): bool {
         $actor = Auth::guard('admin')->user();
-        if (! $actor instanceof User || $actor->hasRole('superadmin')) {
+        if (! $actor instanceof User) {
             return false;
         }
 

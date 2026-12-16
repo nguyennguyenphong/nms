@@ -362,3 +362,39 @@ test('revoking or deactivating role, permission, role-user, or permission-role i
     $this->get(route('admin.role.list'))->assertRedirect(route('admin.auth.login'));
     expect(auth('admin')->check())->toBeFalse();
 });
+
+test('superadmin obeys permission_role when permissions are configured', function () {
+    $usersRead = Permission::query()->create([
+        'permission_name' => 'users.read',
+        'resource' => 'users',
+        'action' => 'read',
+        'is_active' => true,
+    ]);
+    $usersCreate = Permission::query()->create([
+        'permission_name' => 'users.create',
+        'resource' => 'users',
+        'action' => 'create',
+        'is_active' => true,
+    ]);
+
+    $readAssignment = PermissionRole::query()->create([
+        'role_id' => $this->superadminRole->id,
+        'permission_id' => $usersRead->id,
+        'is_active' => true,
+    ]);
+    $createAssignment = PermissionRole::query()->create([
+        'role_id' => $this->superadminRole->id,
+        'permission_id' => $usersCreate->id,
+        'is_active' => true,
+    ]);
+
+    $this->get(route('admin.user.list'))->assertOk();
+    $this->get(route('admin.user.create'))->assertOk();
+
+    // Deactivating users.read and users.create on superadmin blocks access immediately (403)
+    $readAssignment->update(['is_active' => false]);
+    $createAssignment->update(['is_active' => false]);
+
+    $this->get(route('admin.user.list'))->assertForbidden();
+    $this->get(route('admin.user.create'))->assertForbidden();
+});

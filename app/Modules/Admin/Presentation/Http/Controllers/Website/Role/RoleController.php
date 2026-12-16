@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Role;
 
 use App\Models\Role;
+use App\Models\RoleUser;
+use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\Role\RoleRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -96,14 +99,37 @@ class RoleController extends Controller
     {
         try {
             $data = $request->validated();
-            $role = Role::query()->create([
-                'role_name' => $data['role_name'],
-                'description' => $data['description'] ?? null,
-                'is_system' => (bool) ($data['is_system'] ?? false),
-                'is_active' => (bool) $data['is_active'],
-                'created_by' => Auth::guard('admin')->id(),
-                'updated_by' => Auth::guard('admin')->id(),
-            ]);
+            $actor = Auth::guard('admin')->user();
+            $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+            $adminId = Auth::guard('admin')->id();
+
+            $role = DB::transaction(function () use ($data, $isSuperadmin, $adminId): Role {
+                $trashed = Role::withTrashed()
+                    ->where('role_name', $data['role_name'])
+                    ->whereNotNull('deleted_at')
+                    ->first();
+
+                if ($trashed !== null) {
+                    $trashed->restore();
+                    $trashed->forceFill([
+                        'description' => $data['description'] ?? null,
+                        'is_system' => $isSuperadmin && (bool) ($data['is_system'] ?? false),
+                        'is_active' => (bool) $data['is_active'],
+                        'updated_by' => $adminId,
+                    ])->save();
+
+                    return $trashed;
+                }
+
+                return Role::query()->create([
+                    'role_name' => $data['role_name'],
+                    'description' => $data['description'] ?? null,
+                    'is_system' => $isSuperadmin && (bool) ($data['is_system'] ?? false),
+                    'is_active' => (bool) $data['is_active'],
+                    'created_by' => $adminId,
+                    'updated_by' => $adminId,
+                ]);
+            });
 
             return redirect()
                 ->route('admin.role.show', ['id' => $role->id])
@@ -198,8 +224,10 @@ class RoleController extends Controller
                     ]);
             }
 
-            $role->updated_by = Auth::guard('admin')->id();
-            $role->save();
+            DB::transaction(function () use ($role): void {
+                $role->updated_by = Auth::guard('admin')->id();
+                $role->save();
+            });
 
             return redirect()
                 ->route('admin.role.show', ['id' => $id])
@@ -226,8 +254,24 @@ class RoleController extends Controller
                 return $this->redirectBackWithError(trans('admin.role.messages.cannotDeleteSystem'));
             }
 
-            $role->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-            $role->delete();
+            $hasActiveUsers = RoleUser::query()
+                ->where('role_id', $role->id)
+                ->where('is_active', true)
+                ->whereNull('revoked_at')
+                ->whereNull('deleted_at')
+                ->exists();
+
+            if ($hasActiveUsers) {
+                return $this->redirectBackWithError(trans('admin.role.messages.cannotDeleteAssigned'));
+            }
+
+            DB::transaction(function () use ($role): void {
+                $role->forceFill([
+                    'is_active' => false,
+                    'updated_by' => Auth::guard('admin')->id(),
+                ])->save();
+                $role->delete();
+            });
 
             return redirect()
                 ->route('admin.role.list')

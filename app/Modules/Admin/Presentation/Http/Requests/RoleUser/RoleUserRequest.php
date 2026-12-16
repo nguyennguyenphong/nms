@@ -28,15 +28,16 @@ class RoleUserRequest extends BaseFormRequest
         $id = $this->route('id');
         $userId = $this->input('user_id');
         $roleId = $this->input('role_id');
+        $isActivating = $this->boolean('is_active');
         $existing = $id !== null ? RoleUser::query()->whereKey($id)->first() : null;
 
         $userExistsRule = Rule::exists('users', 'id')->whereNull('deleted_at');
-        if ($existing === null || (int) $userId !== (int) $existing->user_id) {
+        if ($isActivating || $existing === null || (int) $userId !== (int) $existing->user_id) {
             $userExistsRule->where('is_active', true);
         }
 
         $roleExistsRule = Rule::exists('role', 'id')->whereNull('deleted_at');
-        if ($existing === null || (int) $roleId !== (int) $existing->role_id) {
+        if ($isActivating || $existing === null || (int) $roleId !== (int) $existing->role_id) {
             $roleExistsRule->where('is_active', true);
         }
 

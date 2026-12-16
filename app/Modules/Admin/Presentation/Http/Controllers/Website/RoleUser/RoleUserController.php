@@ -367,6 +367,7 @@ class RoleUserController extends Controller
             DB::transaction(function () use ($roleUser): void {
                 $adminId = Auth::guard('admin')->id();
                 $roleUser->forceFill([
+                    'is_active' => false,
                     'revoked_at' => $roleUser->revoked_at ?? now(),
                     'revoked_by' => $roleUser->revoked_by ?? $adminId,
                     'updated_by' => $adminId,

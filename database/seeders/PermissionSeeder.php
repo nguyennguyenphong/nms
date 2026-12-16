@@ -16,7 +16,10 @@ class PermissionSeeder extends Seeder
     private array $tables = [
         // --- CORE SYSTEM & USER MANAGEMENT ---
         'users' => 'User Account',
-        'role' => 'Role & Permission',
+        'roles' => 'Role Management',
+        'permissions' => 'Permission Management',
+        'role_users' => 'User Role Assignment',
+        'permission_roles' => 'Role Permission Assignment',
         'buddhists' => 'Buddhist Member',
         'comments' => 'Comment Management',
         'settings' => 'System Setting',

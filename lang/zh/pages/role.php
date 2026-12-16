@@ -19,6 +19,7 @@ return [
     'messages' => [
         'cannotDeleteSystem' => '受保护的系统角色不可删除。',
         'cannotModifySystem' => '受保护的系统角色不可重命名或停用。',
+        'cannotDeleteAssigned' => '无法删除已分配给生效用户的角色。请先从用户中撤销该角色。',
     ],
 
     'table' => [

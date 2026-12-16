@@ -19,6 +19,7 @@ return [
     'messages' => [
         'cannotDeleteSystem' => 'Protected system roles cannot be deleted.',
         'cannotModifySystem' => 'Protected system roles cannot be renamed or deactivated.',
+        'cannotDeleteAssigned' => 'Cannot delete a role that is currently assigned to active users. Please revoke it from users first.',
     ],
 
     'table' => [

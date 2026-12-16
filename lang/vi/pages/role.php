@@ -19,6 +19,7 @@ return [
     'messages' => [
         'cannotDeleteSystem' => 'Không thể xóa vai trò hệ thống được bảo vệ.',
         'cannotModifySystem' => 'Không thể đổi tên hoặc ngừng kích hoạt vai trò hệ thống được bảo vệ.',
+        'cannotDeleteAssigned' => 'Không thể xóa vai trò đang được gán cho người dùng. Vui lòng thu hồi vai trò khỏi người dùng trước.',
     ],
 
     'table' => [
