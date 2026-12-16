@@ -113,9 +113,22 @@ export default function DataTable<Row>({
         records,
         idAccessor,
         minHeight,
-        style: {
-            width: '100%',
-            minWidth,
+        scrollAreaProps: {
+            type: 'auto' as const,
+            scrollbarSize: 8,
+            offsetScrollbars: 'x' as const,
+        },
+        styles: {
+            root: {
+                width: '100%',
+            },
+            table: {
+                width: 'max-content',
+                minWidth: `max(100%, ${minWidth}px)`,
+            },
+            header: {
+                whiteSpace: 'nowrap' as const,
+            },
         },
         withTableBorder: false,
         borderRadius: 'md' as const,
