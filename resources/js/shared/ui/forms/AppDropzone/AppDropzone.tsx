@@ -162,7 +162,7 @@ function AppDropzone({
                 {!readOnly && (
                     <Tooltip label={t("overlay.tooltip.delete")}>
                         <AppActionIcon
-                            variant="subtle"
+                            variant="light"
                             color="red"
                             onClick={() => handleRemove(file)}
                             disabled={disabled || loading}

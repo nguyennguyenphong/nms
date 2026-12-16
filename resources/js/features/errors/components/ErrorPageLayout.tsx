@@ -185,7 +185,7 @@ export default function ErrorPageLayout({
 
                                     {status === 401 && (
                                         <AppButton
-                                            variant="subtle"
+                                            variant="light"
                                             leftSection={<IconHome size={17} />}
                                             loading={navigatingKey === 'secondary'}
                                             onClick={() => handleNavigate(homeUrl, 'secondary')}

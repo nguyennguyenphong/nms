@@ -190,7 +190,7 @@ export default function UserInformationSection({
                                     </Text>
                                     <AppButton
                                         size="xs"
-                                        variant="subtle"
+                                        variant="light"
                                         color="red"
                                         leftSection={<Icon name="trash" size={14} />}
                                         onClick={() => {

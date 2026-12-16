@@ -147,7 +147,7 @@ export default function DharmaVoiceMediaSection({
                                     <ActionIcon
                                         size="xs"
                                         color="red"
-                                        variant="subtle"
+                                        variant="light"
                                         onClick={() => {
                                             form.setData('media_url', '');
                                             form.setData('remove_media_file', true);

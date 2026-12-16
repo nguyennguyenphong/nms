@@ -68,7 +68,7 @@ export function usePermissionRoleAdditionalColumns(): DataTableColumn<Permission
                         </AppTooltip>
                         <AppTooltip label={t('actions.delete')}>
                             <AppActionIcon
-                                variant="subtle"
+                                variant="light"
                                 color="red"
                                 aria-label={t('actions.delete')}
                                 onClick={() => router.visit(record.urls.deleteConfirmation)}

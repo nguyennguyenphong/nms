@@ -156,7 +156,7 @@ export default function DataTableToolbar({
                                 <Divider />
                                 <AppButton
                                     type="button"
-                                    variant="subtle"
+                                    variant="light"
                                     size="xs"
                                     onClick={onResetColumns}
                                     leftSection={<Icon name="refresh" size={16} />}

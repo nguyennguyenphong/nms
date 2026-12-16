@@ -43,4 +43,5 @@ return [
     'user' => require __DIR__.'/pages/user.php',
     'role' => require __DIR__.'/pages/role.php',
     'permission' => require __DIR__.'/pages/permission.php',
+    'roleUser' => require __DIR__.'/pages/roleUser.php',
 ];

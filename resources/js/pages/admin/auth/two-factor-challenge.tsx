@@ -70,7 +70,7 @@ export default function TwoFactorChallengePage({
                         </Link>
                         <AppButton
                             type="button"
-                            variant="subtle"
+                            variant="light"
                             loading={resendForm.processing}
                             leftSection={<Icon name="refresh" size={15} />}
                             onClick={resendOtp}

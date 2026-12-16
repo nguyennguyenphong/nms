@@ -139,7 +139,7 @@ export function useUserAdditionalColumns(): DataTableColumn<UserItem>[] {
                         </AppTooltip>
                         <AppTooltip label={t('actions.delete')}>
                             <AppActionIcon
-                                variant="subtle"
+                                variant="light"
                                 color="red"
                                 aria-label={t('actions.delete')}
                                 onClick={() => router.visit(row.delete_confirmation_url)}

@@ -58,7 +58,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                         </Link>
                         <AppButton
                             type="button"
-                            variant="subtle"
+                            variant="light"
                             loading={resendForm.processing}
                             leftSection={<Icon name="refresh" size={15} />}
                             onClick={resendOtp}

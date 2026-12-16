@@ -108,7 +108,7 @@ export default function ResetPasswordModal({
                     }}
                     rightSection={
                         <ActionIcon
-                            variant="subtle"
+                            variant="light"
                             color="gray"
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label="toggle password visibility"

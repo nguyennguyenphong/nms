@@ -326,7 +326,7 @@ export default function AppCombobox({
                             <Loader size="xs" />
                         ) : clearable && selectedValue ? (
                             <ActionIcon
-                                variant="subtle"
+                                variant="light"
                                 color="gray"
                                 size="sm"
                                 aria-label="Clear selection"
