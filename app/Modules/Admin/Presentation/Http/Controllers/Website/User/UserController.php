@@ -216,6 +216,29 @@ class UserController extends Controller
 
             $result = $this->updateUseCase->execute($id, $data);
 
+            if ((int) Auth::guard('admin')->id() === $id) {
+                $currentUser = User::query()->whereKey($id)->first();
+                $isLockedNow = $currentUser?->locked_until !== null && $currentUser->locked_until->isFuture();
+                if ($currentUser === null || ! $currentUser->is_active || $isLockedNow) {
+                    $message = $isLockedNow
+                        ? __('admin.validation.accountLocked', [
+                            'minutes' => max(1, (int) ceil(now()->diffInMinutes($currentUser->locked_until, false))),
+                        ])
+                        : __('admin.validation.accountInactive');
+
+                    Auth::guard('admin')->logout();
+                    $locale = app()->getLocale();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    $request->session()->put('locale', $locale);
+
+                    return redirect()->route('admin.auth.login')->with([
+                        'type' => 'error',
+                        'message' => $message,
+                    ]);
+                }
+            }
+
             return redirect()
                 ->route('admin.user.show', ['id' => $id])
                 ->with([

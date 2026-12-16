@@ -1023,25 +1023,28 @@
     "/build/assets/hooks-Cj8jMnY_.js"
   ],
   "resources/js/features/admin/user/components/UserForm/UserForm.tsx": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
+  ],
+  "resources/js/features/admin/user/components/UserForm/components/ResetPasswordModal.tsx": [
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/UserInformationSection.tsx": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/UserSecuritySection.tsx": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/components/index.ts": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/hooks/index.ts": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/hooks/useUserForm.ts": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserForm/utils/getUserFormData.ts": [
-    "/build/assets/UserForm-ZwzYwwaI.js"
+    "/build/assets/UserForm-U1sXAQEW.js"
   ],
   "resources/js/features/admin/user/components/UserStats.tsx": [
     "/build/assets/user-Dzh1nZW4.js"
@@ -1368,7 +1371,7 @@
     "/build/assets/show-Bk7WHIse.js"
   ],
   "resources/js/pages/admin/user/create.tsx": [
-    "/build/assets/create-Nd8f346O.js"
+    "/build/assets/create-lgdwCrmn.js"
   ],
   "resources/js/pages/admin/user/delete.tsx": [
     "/build/assets/delete-CRcLyk7U.js"
@@ -1377,7 +1380,7 @@
     "/build/assets/user-Dzh1nZW4.js"
   ],
   "resources/js/pages/admin/user/show.tsx": [
-    "/build/assets/show-DuDmzXQ5.js"
+    "/build/assets/show-Da8JwHh8.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-Dn1sEClU.js"

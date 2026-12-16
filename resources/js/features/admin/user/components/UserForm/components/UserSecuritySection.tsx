@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Badge, Grid, Group, Paper, Stack, Text } from '@mantine/core';
+import { Grid, Badge, Group, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
 import type {
@@ -86,7 +86,7 @@ export default function UserSecuritySection({
                     </FeedbackAlert>
                 )}
                 <Grid align="center">
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                    <Grid.Col span={{ base: 12, md: 3 }}>
                         <SwitchField
                             label={t('user.isActive')}
                             checked={value.is_active}
@@ -97,7 +97,7 @@ export default function UserSecuritySection({
                         />
                     </Grid.Col>
 
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                    <Grid.Col span={{ base: 12, md: 3 }}>
                         <SwitchField
                             label={t('user.twoFactorEnabled')}
                             checked={value.two_factor_enabled}
@@ -108,7 +108,7 @@ export default function UserSecuritySection({
                         />
                     </Grid.Col>
 
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                    <Grid.Col span={{ base: 12, md: 6 }}>
                         <DateField
                             mode="datetime"
                             label={t('user.lockedUntil')}
@@ -136,7 +136,7 @@ export default function UserSecuritySection({
                 </Grid>
 
                 {item && (
-                    <Paper withBorder p="md" radius="md">
+                    <SectionCard>
                         <Grid>
                             <Grid.Col span={{ base: 12, md: 3 }}>
                                 <Text size="xs" c="dimmed">
@@ -182,7 +182,7 @@ export default function UserSecuritySection({
                                 </Text>
                             </Grid.Col>
                         </Grid>
-                    </Paper>
+                    </SectionCard>
                 )}
             </Stack>
         </SectionCard>

@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Badge, Box, Grid, Group, Image, Modal, Paper, Stack, Text } from "@mantine/core";
+import { ActionIcon, Badge, Box, Checkbox, Grid, Group, Image, Modal, Paper, Slider, Stack, Text, TextInput } from "@mantine/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { r as useTranslation, t as AppButton } from "./AppButton-CuYlyF8D.js";
 import { n as APP_DROPZONE_PRESETS, t as AppDropzone } from "./AppDropzone-DKMBNmN_.js";
@@ -83,6 +83,7 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 				},
 				children: /* @__PURE__ */ jsx(PasswordField, {
 					required: !isUpdate,
+					disabled: isUpdate,
 					label: t("user.password"),
 					placeholder: isUpdate ? t("user.passwordUpdatePlaceholder") : t("user.passwordPlaceholder"),
 					value: value.password,
@@ -394,6 +395,215 @@ function UserSecuritySection({ item, value, errors, lockUrl, onChange }) {
 		})
 	});
 }
+// resources/js/features/admin/user/components/UserForm/components/ResetPasswordModal.tsx
+var LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+var NUMBERS = "0123456789";
+var SYMBOLS = "!@#$%^&*()-_=+[]{}";
+var PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,20}$/;
+function pickRandomChar(pool) {
+	if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+		const array = /* @__PURE__ */ new Uint32Array(1);
+		crypto.getRandomValues(array);
+		return pool.charAt((array[0] ?? 0) % pool.length);
+	}
+	return pool.charAt(Math.floor(Math.random() * pool.length));
+}
+function generatePassword(length, includeLetters, includeNumbers, includeSymbols) {
+	const pools = [];
+	if (includeLetters) pools.push(LETTERS);
+	if (includeNumbers) pools.push(NUMBERS);
+	if (includeSymbols) pools.push(SYMBOLS);
+	if (pools.length === 0) return "";
+	const chars = pools.map((pool) => pickRandomChar(pool));
+	const combinedPool = pools.join("");
+	while (chars.length < length) chars.push(pickRandomChar(combinedPool));
+	for (let i = chars.length - 1; i > 0; i -= 1) {
+		const swapIndex = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" ? (() => {
+			const arr = /* @__PURE__ */ new Uint32Array(1);
+			crypto.getRandomValues(arr);
+			return (arr[0] ?? 0) % (i + 1);
+		})() : Math.floor(Math.random() * (i + 1));
+		const current = chars[i] ?? "";
+		const swapped = chars[swapIndex] ?? "";
+		chars[i] = swapped;
+		chars[swapIndex] = current;
+	}
+	return chars.join("");
+}
+function ResetPasswordModal({ opened, loading, username, email, onClose, onConfirm }) {
+	const { t } = useTranslation();
+	const [password, setPassword] = useState(() => generatePassword(12, true, true, true));
+	const [passwordError, setPasswordError] = useState(null);
+	const [showPassword, setShowPassword] = useState(true);
+	const [length, setLength] = useState(12);
+	const [includeLetters, setIncludeLetters] = useState(true);
+	const [includeNumbers, setIncludeNumbers] = useState(true);
+	const [includeSymbols, setIncludeSymbols] = useState(true);
+	const handleGenerate = () => {
+		const nextPassword = generatePassword(length, includeLetters, includeNumbers, includeSymbols);
+		setPassword(nextPassword);
+		setPasswordError(PASSWORD_PATTERN.test(nextPassword) ? null : t("user.validation.resetPasswordFormat"));
+	};
+	const handleSubmit = () => {
+		if (!PASSWORD_PATTERN.test(password)) {
+			setPasswordError(t("user.validation.resetPasswordFormat"));
+			return;
+		}
+		setPasswordError(null);
+		onConfirm(password);
+	};
+	const canGenerate = includeLetters || includeNumbers || includeSymbols;
+	return /* @__PURE__ */ jsx(Modal, {
+		opened,
+		onClose: loading ? () => {} : onClose,
+		title: t("user.resetPasswordTitle"),
+		size: "md",
+		centered: true,
+		children: /* @__PURE__ */ jsxs(Stack, {
+			gap: "md",
+			children: [
+				/* @__PURE__ */ jsx(Text, {
+					size: "sm",
+					c: "dimmed",
+					children: t("user.resetPasswordConfirm", {
+						name: username,
+						email
+					})
+				}),
+				/* @__PURE__ */ jsx(TextInput, {
+					required: true,
+					label: t("user.resetPasswordNewPassword"),
+					placeholder: t("user.resetPasswordNewPasswordPlaceholder"),
+					description: t("user.resetPasswordHint"),
+					value: password,
+					error: passwordError,
+					type: showPassword ? "text" : "password",
+					maxLength: 20,
+					onChange: (event) => {
+						setPassword(event.currentTarget.value);
+						if (passwordError) setPasswordError(null);
+					},
+					rightSection: /* @__PURE__ */ jsx(ActionIcon, {
+						variant: "subtle",
+						color: "gray",
+						onClick: () => setShowPassword((prev) => !prev),
+						"aria-label": "toggle password visibility",
+						children: /* @__PURE__ */ jsx(Icon, {
+							name: showPassword ? "eyeOff" : "eye",
+							size: 16
+						})
+					})
+				}),
+				/* @__PURE__ */ jsx(Paper, {
+					withBorder: true,
+					p: "sm",
+					radius: "md",
+					children: /* @__PURE__ */ jsxs(Stack, {
+						gap: "sm",
+						children: [
+							/* @__PURE__ */ jsxs(Group, {
+								justify: "space-between",
+								align: "center",
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "sm",
+									fw: 500,
+									children: t("user.resetPasswordGeneratorTitle")
+								}), /* @__PURE__ */ jsx(AppButton, {
+									type: "button",
+									size: "xs",
+									variant: "light",
+									leftSection: /* @__PURE__ */ jsx(Icon, {
+										name: "refresh",
+										size: 14
+									}),
+									disabled: !canGenerate || loading,
+									onClick: handleGenerate,
+									children: t("user.resetPasswordGenerate")
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Stack, {
+								gap: 4,
+								children: [/* @__PURE__ */ jsx(Text, {
+									size: "xs",
+									fw: 500,
+									children: t("user.resetPasswordLength", { length: String(length) })
+								}), /* @__PURE__ */ jsx(Slider, {
+									min: 8,
+									max: 20,
+									step: 1,
+									value: length,
+									onChange: setLength,
+									marks: [
+										{
+											value: 8,
+											label: "8"
+										},
+										{
+											value: 12,
+											label: "12"
+										},
+										{
+											value: 16,
+											label: "16"
+										},
+										{
+											value: 20,
+											label: "20"
+										}
+									],
+									mb: "xs"
+								})]
+							}),
+							/* @__PURE__ */ jsxs(Group, {
+								gap: "md",
+								wrap: "wrap",
+								children: [
+									/* @__PURE__ */ jsx(Checkbox, {
+										size: "xs",
+										label: t("user.resetPasswordIncludeLetters"),
+										checked: includeLetters,
+										onChange: (event) => setIncludeLetters(event.currentTarget.checked)
+									}),
+									/* @__PURE__ */ jsx(Checkbox, {
+										size: "xs",
+										label: t("user.resetPasswordIncludeNumbers"),
+										checked: includeNumbers,
+										onChange: (event) => setIncludeNumbers(event.currentTarget.checked)
+									}),
+									/* @__PURE__ */ jsx(Checkbox, {
+										size: "xs",
+										label: t("user.resetPasswordIncludeSymbols"),
+										checked: includeSymbols,
+										onChange: (event) => setIncludeSymbols(event.currentTarget.checked)
+									})
+								]
+							})
+						]
+					})
+				}),
+				/* @__PURE__ */ jsxs(Group, {
+					justify: "flex-end",
+					mt: "xs",
+					children: [/* @__PURE__ */ jsx(AppButton, {
+						variant: "default",
+						disabled: loading,
+						onClick: onClose,
+						children: t("actions.cancel")
+					}), /* @__PURE__ */ jsx(AppButton, {
+						color: "orange",
+						leftSection: /* @__PURE__ */ jsx(Icon, {
+							name: "mail",
+							size: 16
+						}),
+						loading,
+						onClick: handleSubmit,
+						children: t("user.resetPasswordConfirmButton")
+					})]
+				})
+			]
+		})
+	});
+}
 // resources/js/features/admin/user/components/UserForm/utils/getUserFormData.ts
 function getUserFormData(item) {
 	return {
@@ -421,7 +631,7 @@ function serializeUserFormData(data, isUpdate) {
 		remove_user_avatar: data.remove_user_avatar ? 1 : 0,
 		remove_image_qr: data.remove_image_qr ? 1 : 0
 	};
-	if (data.password && data.password.trim() !== "") payload.password = data.password;
+	if (!isUpdate && data.password && data.password.trim() !== "") payload.password = data.password;
 	if (data.user_avatar instanceof File) payload.user_avatar = data.user_avatar;
 	if (data.image_qr instanceof File) payload.image_qr = data.image_qr;
 	if (isUpdate) payload._method = "put";
@@ -470,14 +680,14 @@ function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, delet
 	});
 	const [resetModalOpen, setResetModalOpen] = useState(false);
 	const [resettingPassword, setResettingPassword] = useState(false);
-	const handleConfirmResetPassword = () => {
+	const handleConfirmResetPassword = (password) => {
 		if (!resetPasswordUrl || resettingPassword) return;
-		router.post(resetPasswordUrl, {}, {
+		router.post(resetPasswordUrl, { password }, {
 			preserveScroll: true,
 			onStart: () => setResettingPassword(true),
+			onSuccess: () => setResetModalOpen(false),
 			onFinish: () => {
 				setResettingPassword(false);
-				setResetModalOpen(false);
 			}
 		});
 	};
@@ -527,41 +737,16 @@ function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, delet
 					scrollTopLabel: t("actions.scrollToTop")
 				})
 			]
-		}), item && resetPasswordUrl && /* @__PURE__ */ jsx(Modal, {
+		}), item && resetPasswordUrl && /* @__PURE__ */ jsx(ResetPasswordModal, {
 			opened: resetModalOpen,
-			onClose: resettingPassword ? () => {} : () => setResetModalOpen(false),
-			title: t("user.resetPasswordTitle"),
-			centered: true,
-			children: /* @__PURE__ */ jsxs(Stack, {
-				gap: "md",
-				children: [/* @__PURE__ */ jsx(Text, {
-					size: "sm",
-					children: t("user.resetPasswordConfirm", {
-						name: item.username,
-						email: item.email
-					})
-				}), /* @__PURE__ */ jsxs(Group, {
-					justify: "flex-end",
-					children: [/* @__PURE__ */ jsx(AppButton, {
-						variant: "default",
-						disabled: resettingPassword,
-						onClick: () => setResetModalOpen(false),
-						children: t("actions.cancel")
-					}), /* @__PURE__ */ jsx(AppButton, {
-						color: "orange",
-						leftSection: /* @__PURE__ */ jsx(Icon, {
-							name: "mail",
-							size: 16
-						}),
-						loading: resettingPassword,
-						onClick: handleConfirmResetPassword,
-						children: t("user.resetPasswordConfirmButton")
-					})]
-				})]
-			})
-		})]
+			loading: resettingPassword,
+			username: item.username,
+			email: item.email,
+			onClose: () => setResetModalOpen(false),
+			onConfirm: handleConfirmResetPassword
+		}, resetModalOpen ? "open" : "closed")]
 	});
 }
 export { UserForm as t };
 
-//# sourceMappingURL=UserForm-ZwzYwwaI.js.map
+//# sourceMappingURL=UserForm-U1sXAQEW.js.map

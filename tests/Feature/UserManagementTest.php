@@ -350,3 +350,36 @@ test('locked_until rejects past dates and today on user form and lock endpoint',
         'locked_until' => now()->endOfDay()->toDateTimeString(),
     ])->assertSessionHasErrors('locked_until');
 });
+
+test('locked or deactivated authenticated admin is automatically logged out and redirected to login', function () {
+    // 1. Authenticated admin gets locked in DB -> next request redirects to login
+    $this->admin->forceFill([
+        'locked_until' => now()->addDay(),
+    ])->save();
+
+    $this->get(route('admin.user.list'))
+        ->assertRedirect(route('admin.auth.login'))
+        ->assertSessionHas('type', 'error');
+
+    expect(auth('admin')->check())->toBeFalse();
+
+    // 2. Superadmin locks their own account via update -> immediately logged out to login
+    $superadmin = User::factory()->create([
+        'username' => 'superadmin_self_lock',
+        'email' => 'superadmin.selflock@example.test',
+        'is_active' => true,
+    ]);
+    $this->actingAs($superadmin, 'admin');
+
+    $this->put(route('admin.user.update', ['id' => $superadmin->id]), ($this->validPayload)([
+        'username' => $superadmin->username,
+        'email' => $superadmin->email,
+        'password' => '',
+        'is_active' => true,
+        'locked_until' => now()->addDay()->toDateTimeString(),
+    ]))
+        ->assertRedirect(route('admin.auth.login'))
+        ->assertSessionHas('type', 'error');
+
+    expect(auth('admin')->check())->toBeFalse();
+});

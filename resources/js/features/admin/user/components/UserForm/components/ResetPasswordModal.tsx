@@ -8,20 +8,23 @@ import {
     Stack,
     Text,
     TextInput,
-} from '@mantine/core';
-import { useState } from 'react';
+} from "@mantine/core";
+import { useState } from "react";
 
-import { useTranslation } from '@/shared/i18n';
-import AppButton from '@/shared/ui/actions/AppButton';
-import { Icon } from '@/shared/ui/icons/Icon';
+import { useTranslation } from "@/shared/i18n";
+import AppButton from "@/shared/ui/actions/AppButton";
+import { Icon } from "@/shared/ui/icons/Icon";
 
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-const NUMBERS = '0123456789';
-const SYMBOLS = '!@#$%^&*()-_=+[]{}';
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const NUMBERS = "0123456789";
+const SYMBOLS = "!@#$%^&*()-_=+[]{}";
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,20}$/;
 
 function pickRandomChar(pool: string): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    if (
+        typeof crypto !== "undefined" &&
+        typeof crypto.getRandomValues === "function"
+    ) {
         const array = new Uint32Array(1);
         crypto.getRandomValues(array);
 
@@ -43,11 +46,11 @@ function generatePassword(
     if (includeSymbols) pools.push(SYMBOLS);
 
     if (pools.length === 0) {
-        return '';
+        return "";
     }
 
     const chars: string[] = pools.map((pool) => pickRandomChar(pool));
-    const combinedPool = pools.join('');
+    const combinedPool = pools.join("");
 
     while (chars.length < length) {
         chars.push(pickRandomChar(combinedPool));
@@ -55,7 +58,8 @@ function generatePassword(
 
     for (let i = chars.length - 1; i > 0; i -= 1) {
         const swapIndex =
-            typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function'
+            typeof crypto !== "undefined" &&
+            typeof crypto.getRandomValues === "function"
                 ? (() => {
                       const arr = new Uint32Array(1);
                       crypto.getRandomValues(arr);
@@ -64,13 +68,13 @@ function generatePassword(
                   })()
                 : Math.floor(Math.random() * (i + 1));
 
-        const current = chars[i] ?? '';
-        const swapped = chars[swapIndex] ?? '';
+        const current = chars[i] ?? "";
+        const swapped = chars[swapIndex] ?? "";
         chars[i] = swapped;
         chars[swapIndex] = current;
     }
 
-    return chars.join('');
+    return chars.join("");
 }
 
 export interface ResetPasswordModalProps {
@@ -110,13 +114,15 @@ export default function ResetPasswordModal({
         );
         setPassword(nextPassword);
         setPasswordError(
-            PASSWORD_PATTERN.test(nextPassword) ? null : t('user.validation.resetPasswordFormat'),
+            PASSWORD_PATTERN.test(nextPassword)
+                ? null
+                : t("user.validation.resetPasswordFormat"),
         );
     };
 
     const handleSubmit = () => {
         if (!PASSWORD_PATTERN.test(password)) {
-            setPasswordError(t('user.validation.resetPasswordFormat'));
+            setPasswordError(t("user.validation.resetPasswordFormat"));
 
             return;
         }
@@ -131,13 +137,13 @@ export default function ResetPasswordModal({
         <Modal
             opened={opened}
             onClose={loading ? () => {} : onClose}
-            title={t('user.resetPasswordTitle')}
-            size="md"
+            title={t("user.resetPasswordTitle")}
+            size="lg"
             centered
         >
             <Stack gap="md">
                 <Text size="sm" c="dimmed">
-                    {t('user.resetPasswordConfirm', {
+                    {t("user.resetPasswordConfirm", {
                         name: username,
                         email,
                     })}
@@ -145,12 +151,12 @@ export default function ResetPasswordModal({
 
                 <TextInput
                     required
-                    label={t('user.resetPasswordNewPassword')}
-                    placeholder={t('user.resetPasswordNewPasswordPlaceholder')}
-                    description={t('user.resetPasswordHint')}
+                    label={t("user.resetPasswordNewPassword")}
+                    placeholder={t("user.resetPasswordNewPasswordPlaceholder")}
+                    description={t("user.resetPasswordHint")}
                     value={password}
                     error={passwordError}
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     maxLength={20}
                     onChange={(event) => {
                         setPassword(event.currentTarget.value);
@@ -165,7 +171,10 @@ export default function ResetPasswordModal({
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label="toggle password visibility"
                         >
-                            <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
+                            <Icon
+                                name={showPassword ? "eyeOff" : "eye"}
+                                size={16}
+                            />
                         </ActionIcon>
                     }
                 />
@@ -174,7 +183,7 @@ export default function ResetPasswordModal({
                     <Stack gap="sm">
                         <Group justify="space-between" align="center">
                             <Text size="sm" fw={500}>
-                                {t('user.resetPasswordGeneratorTitle')}
+                                {t("user.resetPasswordGeneratorTitle")}
                             </Text>
                             <AppButton
                                 type="button"
@@ -184,13 +193,15 @@ export default function ResetPasswordModal({
                                 disabled={!canGenerate || loading}
                                 onClick={handleGenerate}
                             >
-                                {t('user.resetPasswordGenerate')}
+                                {t("user.resetPasswordGenerate")}
                             </AppButton>
                         </Group>
 
                         <Stack gap={4}>
                             <Text size="xs" fw={500}>
-                                {t('user.resetPasswordLength', { length: String(length) })}
+                                {t("user.resetPasswordLength", {
+                                    length: String(length),
+                                })}
                             </Text>
                             <Slider
                                 min={8}
@@ -199,10 +210,10 @@ export default function ResetPasswordModal({
                                 value={length}
                                 onChange={setLength}
                                 marks={[
-                                    { value: 8, label: '8' },
-                                    { value: 12, label: '12' },
-                                    { value: 16, label: '16' },
-                                    { value: 20, label: '20' },
+                                    { value: 8, label: "8" },
+                                    { value: 12, label: "12" },
+                                    { value: 16, label: "16" },
+                                    { value: 20, label: "20" },
                                 ]}
                                 mb="xs"
                             />
@@ -211,26 +222,32 @@ export default function ResetPasswordModal({
                         <Group gap="md" wrap="wrap">
                             <Checkbox
                                 size="xs"
-                                label={t('user.resetPasswordIncludeLetters')}
+                                label={t("user.resetPasswordIncludeLetters")}
                                 checked={includeLetters}
                                 onChange={(event) =>
-                                    setIncludeLetters(event.currentTarget.checked)
+                                    setIncludeLetters(
+                                        event.currentTarget.checked,
+                                    )
                                 }
                             />
                             <Checkbox
                                 size="xs"
-                                label={t('user.resetPasswordIncludeNumbers')}
+                                label={t("user.resetPasswordIncludeNumbers")}
                                 checked={includeNumbers}
                                 onChange={(event) =>
-                                    setIncludeNumbers(event.currentTarget.checked)
+                                    setIncludeNumbers(
+                                        event.currentTarget.checked,
+                                    )
                                 }
                             />
                             <Checkbox
                                 size="xs"
-                                label={t('user.resetPasswordIncludeSymbols')}
+                                label={t("user.resetPasswordIncludeSymbols")}
                                 checked={includeSymbols}
                                 onChange={(event) =>
-                                    setIncludeSymbols(event.currentTarget.checked)
+                                    setIncludeSymbols(
+                                        event.currentTarget.checked,
+                                    )
                                 }
                             />
                         </Group>
@@ -238,8 +255,12 @@ export default function ResetPasswordModal({
                 </Paper>
 
                 <Group justify="flex-end" mt="xs">
-                    <AppButton variant="default" disabled={loading} onClick={onClose}>
-                        {t('actions.cancel')}
+                    <AppButton
+                        variant="default"
+                        disabled={loading}
+                        onClick={onClose}
+                    >
+                        {t("actions.cancel")}
                     </AppButton>
                     <AppButton
                         color="orange"
@@ -247,7 +268,7 @@ export default function ResetPasswordModal({
                         loading={loading}
                         onClick={handleSubmit}
                     >
-                        {t('user.resetPasswordConfirmButton')}
+                        {t("user.resetPasswordConfirmButton")}
                     </AppButton>
                 </Group>
             </Stack>

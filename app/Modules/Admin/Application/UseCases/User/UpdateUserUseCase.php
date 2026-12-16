@@ -78,6 +78,6 @@ class UpdateUserUseCase extends BaseUseCase
             updatedBy: $this->resolveAuthId()
         );
 
-        return $this->service->updateWithDirtyCheck($existing, $entity, $hasNewPassword);
+        return $this->service->updateWithDirtyCheck($existing, $entity, false);
     }
 }
