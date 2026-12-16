@@ -12,6 +12,41 @@ import { t as DateField } from "./DateField-B8tJzMPV.js";
 import "./DateField-TlxVeqrN.js";
 import { t as SwitchField } from "./SwitchField-Btt-QCN2.js";
 import { t as AppActions } from "./AppActions-CypXh-o5.js";
+// resources/js/features/admin/user/utils/passwordGenerator.ts
+var LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+var NUMBERS = "0123456789";
+var SYMBOLS = "!@#$%^&*()-_=+[]{}";
+var USER_PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,20}$/;
+function pickRandomChar(pool) {
+	if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+		const array = /* @__PURE__ */ new Uint32Array(1);
+		crypto.getRandomValues(array);
+		return pool.charAt((array[0] ?? 0) % pool.length);
+	}
+	return pool.charAt(Math.floor(Math.random() * pool.length));
+}
+function generateUserPassword(length = 12, includeLetters = true, includeNumbers = true, includeSymbols = true) {
+	const pools = [];
+	if (includeLetters) pools.push(LETTERS);
+	if (includeNumbers) pools.push(NUMBERS);
+	if (includeSymbols) pools.push(SYMBOLS);
+	if (pools.length === 0) return "";
+	const chars = pools.map((pool) => pickRandomChar(pool));
+	const combinedPool = pools.join("");
+	while (chars.length < length) chars.push(pickRandomChar(combinedPool));
+	for (let i = chars.length - 1; i > 0; i -= 1) {
+		const swapIndex = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" ? (() => {
+			const arr = /* @__PURE__ */ new Uint32Array(1);
+			crypto.getRandomValues(arr);
+			return (arr[0] ?? 0) % (i + 1);
+		})() : Math.floor(Math.random() * (i + 1));
+		const current = chars[i] ?? "";
+		const swapped = chars[swapIndex] ?? "";
+		chars[i] = swapped;
+		chars[swapIndex] = current;
+	}
+	return chars.join("");
+}
 // resources/js/features/admin/user/components/UserForm/components/UserInformationSection.tsx
 function useImagePreviewUrl(fileOrPath, removed) {
 	const objectUrl = useMemo(() => fileOrPath instanceof File ? URL.createObjectURL(fileOrPath) : null, [fileOrPath]);
@@ -81,14 +116,39 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 					base: 12,
 					md: 6
 				},
-				children: /* @__PURE__ */ jsx(PasswordField, {
-					required: !isUpdate,
-					disabled: isUpdate,
-					label: t("user.password"),
-					placeholder: isUpdate ? t("user.passwordUpdatePlaceholder") : t("user.passwordPlaceholder"),
-					value: value.password,
-					error: errors.password,
-					onChange: (event) => onChange("password", event.currentTarget.value)
+				children: /* @__PURE__ */ jsxs(Stack, {
+					gap: 6,
+					children: [/* @__PURE__ */ jsx(PasswordField, {
+						required: !isUpdate,
+						disabled: isUpdate,
+						maxLength: 20,
+						label: t("user.password"),
+						placeholder: isUpdate ? t("user.passwordUpdatePlaceholder") : t("user.passwordPlaceholder"),
+						value: value.password,
+						error: errors.password,
+						onChange: (event) => onChange("password", event.currentTarget.value)
+					}), !isUpdate && /* @__PURE__ */ jsxs(Group, {
+						justify: "space-between",
+						align: "center",
+						gap: "xs",
+						wrap: "nowrap",
+						children: [/* @__PURE__ */ jsx(Text, {
+							size: "xs",
+							c: "dimmed",
+							children: t("user.resetPasswordHint")
+						}), /* @__PURE__ */ jsx(AppButton, {
+							type: "button",
+							size: "xs",
+							variant: "light",
+							style: { flexShrink: 0 },
+							leftSection: /* @__PURE__ */ jsx(Icon, {
+								name: "refresh",
+								size: 14
+							}),
+							onClick: () => onChange("password", generateUserPassword(12, true, true, true)),
+							children: t("user.resetPasswordGenerate")
+						})]
+					})]
 				})
 			}),
 			/* @__PURE__ */ jsx(Grid.Col, {
@@ -157,58 +217,35 @@ function UserInformationSection({ value, errors, isUpdate, onChange }) {
 					md: 6
 				},
 				children: /* @__PURE__ */ jsxs(Stack, {
-					gap: "sm",
-					children: [/* @__PURE__ */ jsx(AppDropzone, {
-						value: value.image_qr instanceof File ? [value.image_qr] : [],
-						onChange: (files) => {
-							const nextFile = files[0] ?? null;
-							onChange("image_qr", nextFile);
-							if (nextFile) onChange("remove_image_qr", false);
-						},
-						accept: APP_DROPZONE_PRESETS.image.accept,
-						maxSize: 2097152,
-						maxFiles: 1,
-						maxTotalSize: 2097152,
-						multiple: false,
-						label: t("user.imageQr"),
-						description: !isUpdate ? t("user.imageQrAutoHint") : void 0,
-						error: errors.image_qr,
-						showFileList: false
-					}), qrPreview && /* @__PURE__ */ jsxs(Box, {
-						className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900",
+					gap: "xs",
+					children: [/* @__PURE__ */ jsx(Text, {
+						size: "sm",
+						fw: 500,
+						children: t("user.imageQr")
+					}), isUpdate && qrPreview ? /* @__PURE__ */ jsxs(Box, {
+						className: "relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900",
 						children: [/* @__PURE__ */ jsx(Image, {
 							src: qrPreview,
 							alt: t("user.imageQr"),
 							radius: "md",
-							h: 140,
+							h: 160,
 							w: "100%",
 							fit: "contain"
-						}), /* @__PURE__ */ jsxs(Group, {
-							justify: "space-between",
-							align: "center",
+						}), /* @__PURE__ */ jsx(Text, {
+							size: "xs",
+							c: "dimmed",
+							ta: "center",
 							mt: "xs",
-							px: 4,
-							children: [/* @__PURE__ */ jsx(Text, {
-								size: "xs",
-								c: "dimmed",
-								truncate: true,
-								className: "max-w-[70%]",
-								children: value.image_qr instanceof File ? value.image_qr.name : String(value.image_qr ?? "")
-							}), /* @__PURE__ */ jsx(AppButton, {
-								size: "xs",
-								variant: "subtle",
-								color: "red",
-								leftSection: /* @__PURE__ */ jsx(Icon, {
-									name: "trash",
-									size: 14
-								}),
-								onClick: () => {
-									onChange("image_qr", null);
-									onChange("remove_image_qr", true);
-								},
-								children: t("actions.delete")
-							})]
+							truncate: true,
+							children: String(value.image_qr ?? "")
 						})]
+					}) : /* @__PURE__ */ jsx(Box, {
+						className: "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900",
+						children: /* @__PURE__ */ jsx(Text, {
+							size: "xs",
+							c: "dimmed",
+							children: t("user.imageQrAutoHint")
+						})
 					})]
 				})
 			})
@@ -391,43 +428,9 @@ function UserSecuritySection({ item, value, errors, lockUrl, onChange }) {
 	});
 }
 // resources/js/features/admin/user/components/UserForm/components/ResetPasswordModal.tsx
-var LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-var NUMBERS = "0123456789";
-var SYMBOLS = "!@#$%^&*()-_=+[]{}";
-var PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,20}$/;
-function pickRandomChar(pool) {
-	if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
-		const array = /* @__PURE__ */ new Uint32Array(1);
-		crypto.getRandomValues(array);
-		return pool.charAt((array[0] ?? 0) % pool.length);
-	}
-	return pool.charAt(Math.floor(Math.random() * pool.length));
-}
-function generatePassword(length, includeLetters, includeNumbers, includeSymbols) {
-	const pools = [];
-	if (includeLetters) pools.push(LETTERS);
-	if (includeNumbers) pools.push(NUMBERS);
-	if (includeSymbols) pools.push(SYMBOLS);
-	if (pools.length === 0) return "";
-	const chars = pools.map((pool) => pickRandomChar(pool));
-	const combinedPool = pools.join("");
-	while (chars.length < length) chars.push(pickRandomChar(combinedPool));
-	for (let i = chars.length - 1; i > 0; i -= 1) {
-		const swapIndex = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" ? (() => {
-			const arr = /* @__PURE__ */ new Uint32Array(1);
-			crypto.getRandomValues(arr);
-			return (arr[0] ?? 0) % (i + 1);
-		})() : Math.floor(Math.random() * (i + 1));
-		const current = chars[i] ?? "";
-		const swapped = chars[swapIndex] ?? "";
-		chars[i] = swapped;
-		chars[swapIndex] = current;
-	}
-	return chars.join("");
-}
 function ResetPasswordModal({ opened, loading, username, email, onClose, onConfirm }) {
 	const { t } = useTranslation();
-	const [password, setPassword] = useState(() => generatePassword(12, true, true, true));
+	const [password, setPassword] = useState(() => generateUserPassword(12, true, true, true));
 	const [passwordError, setPasswordError] = useState(null);
 	const [showPassword, setShowPassword] = useState(true);
 	const [length, setLength] = useState(12);
@@ -435,12 +438,12 @@ function ResetPasswordModal({ opened, loading, username, email, onClose, onConfi
 	const [includeNumbers, setIncludeNumbers] = useState(true);
 	const [includeSymbols, setIncludeSymbols] = useState(true);
 	const handleGenerate = () => {
-		const nextPassword = generatePassword(length, includeLetters, includeNumbers, includeSymbols);
+		const nextPassword = generateUserPassword(length, includeLetters, includeNumbers, includeSymbols);
 		setPassword(nextPassword);
-		setPasswordError(PASSWORD_PATTERN.test(nextPassword) ? null : t("user.validation.resetPasswordFormat"));
+		setPasswordError(USER_PASSWORD_PATTERN.test(nextPassword) ? null : t("user.validation.resetPasswordFormat"));
 	};
 	const handleSubmit = () => {
-		if (!PASSWORD_PATTERN.test(password)) {
+		if (!USER_PASSWORD_PATTERN.test(password)) {
 			setPasswordError(t("user.validation.resetPasswordFormat"));
 			return;
 		}
@@ -452,7 +455,7 @@ function ResetPasswordModal({ opened, loading, username, email, onClose, onConfi
 		opened,
 		onClose: loading ? () => {} : onClose,
 		title: t("user.resetPasswordTitle"),
-		size: "lg",
+		size: "md",
 		centered: true,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
@@ -623,12 +626,10 @@ function serializeUserFormData(data, isUpdate) {
 		is_active: data.is_active ? 1 : 0,
 		two_factor_enabled: data.two_factor_enabled ? 1 : 0,
 		locked_until: data.locked_until || null,
-		remove_user_avatar: data.remove_user_avatar ? 1 : 0,
-		remove_image_qr: data.remove_image_qr ? 1 : 0
+		remove_user_avatar: data.remove_user_avatar ? 1 : 0
 	};
 	if (!isUpdate && data.password && data.password.trim() !== "") payload.password = data.password;
 	if (data.user_avatar instanceof File) payload.user_avatar = data.user_avatar;
-	if (data.image_qr instanceof File) payload.image_qr = data.image_qr;
 	if (isUpdate) payload._method = "put";
 	return payload;
 }
@@ -744,4 +745,4 @@ function UserForm({ item, actionUrl, cancelUrl, lockUrl, resetPasswordUrl, delet
 }
 export { UserForm as t };
 
-//# sourceMappingURL=UserForm-BuZkYtpZ.js.map
+//# sourceMappingURL=UserForm-DvDz7JnP.js.map

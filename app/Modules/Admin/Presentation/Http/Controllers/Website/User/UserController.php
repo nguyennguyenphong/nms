@@ -133,18 +133,13 @@ class UserController extends Controller
             if ($request->hasFile('user_avatar')) {
                 $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
             }
-            if ($request->hasFile('image_qr')) {
-                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), '');
-            }
 
             $created = $this->createUseCase->execute($data);
 
-            if (empty($created->getImageQr())) {
-                $userModel = User::query()->whereKey($created->getId())->first();
-                if ($userModel !== null) {
-                    $qrPath = $this->qrCodeService->generateForUser($userModel);
-                    $userModel->forceFill(['image_qr' => $qrPath])->save();
-                }
+            $userModel = User::query()->whereKey($created->getId())->first();
+            if ($userModel !== null) {
+                $qrPath = $this->qrCodeService->generateForUser($userModel);
+                $userModel->forceFill(['image_qr' => $qrPath])->save();
             }
 
             return redirect()
@@ -206,15 +201,12 @@ class UserController extends Controller
             if ($request->hasFile('user_avatar')) {
                 $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
             }
-            if ($request->hasFile('image_qr')) {
-                $data['image_qr'] = MediaStorage::store($request->file('image_qr'), '');
-            }
 
             $result = $this->updateUseCase->execute($id, $data);
             $dirty = $result->isDirty;
 
             $usernameChanged = $existingUser !== null && $existingUser->username !== $data['username'];
-            if ($usernameChanged && ! $request->hasFile('image_qr') && ! $request->boolean('remove_image_qr')) {
+            if ($usernameChanged || empty($existingUser?->image_qr)) {
                 $updatedUser = User::query()->whereKey($id)->first();
                 if ($updatedUser !== null) {
                     if (! empty($updatedUser->image_qr)) {
@@ -403,7 +395,7 @@ class UserController extends Controller
                 'updated_by' => Auth::guard('admin')->id(),
             ])->save();
 
-            Mail::to($user->email)->send(new UserPasswordResetByAdminMail(
+            Mail::to($user->email)->queue(new UserPasswordResetByAdminMail(
                 user: $user,
                 plainPassword: $plainPassword,
                 templeName: $templeInfo['name'],

@@ -29,7 +29,6 @@ export function serializeUserFormData(
         two_factor_enabled: data.two_factor_enabled ? 1 : 0,
         locked_until: data.locked_until || null,
         remove_user_avatar: data.remove_user_avatar ? 1 : 0,
-        remove_image_qr: data.remove_image_qr ? 1 : 0,
     };
 
     if (!isUpdate && data.password && data.password.trim() !== '') {
@@ -38,10 +37,6 @@ export function serializeUserFormData(
 
     if (data.user_avatar instanceof File) {
         payload.user_avatar = data.user_avatar;
-    }
-
-    if (data.image_qr instanceof File) {
-        payload.image_qr = data.image_qr;
     }
 
     if (isUpdate) {

@@ -65,8 +65,8 @@ class UserRequest extends BaseFormRequest
                 Rule::unique('users', 'email')->ignore($id),
             ],
             'password' => $isUpdate
-                ? ['nullable', 'string', 'min:6', 'max:255']
-                : ['required', 'string', 'min:6', 'max:255'],
+                ? ['nullable', 'string']
+                : ['required', 'string', 'min:8', 'max:20', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
             'phone' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'is_active' => ['required', 'boolean'],
             'two_factor_enabled' => ['nullable', 'boolean'],
@@ -75,10 +75,6 @@ class UserRequest extends BaseFormRequest
                 ? ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
                 : ['nullable', 'string'],
             'remove_user_avatar' => ['nullable', 'boolean'],
-            'image_qr' => $this->hasFile('image_qr')
-                ? ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048']
-                : ['nullable', 'string'],
-            'remove_image_qr' => ['nullable', 'boolean'],
         ];
     }
 
@@ -100,8 +96,9 @@ class UserRequest extends BaseFormRequest
             'email.unique' => trans('admin.validation.unique'),
             'password.required' => trans('admin.validation.required'),
             'password.string' => trans('admin.validation.string'),
-            'password.min' => trans('admin.validation.min', ['min' => 6]),
-            'password.max' => trans('admin.validation.max255', ['max' => 255]),
+            'password.min' => trans('admin.user.validation.resetPasswordFormat'),
+            'password.max' => trans('admin.user.validation.resetPasswordFormat'),
+            'password.regex' => trans('admin.user.validation.resetPasswordFormat'),
             'phone.string' => trans('admin.validation.string'),
             'phone.regex' => trans('admin.user.validation.phoneRegex'),
             'is_active.required' => trans('admin.validation.required'),
@@ -112,9 +109,6 @@ class UserRequest extends BaseFormRequest
             'user_avatar.image' => trans('admin.validation.image'),
             'user_avatar.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
             'user_avatar.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
-            'image_qr.image' => trans('admin.validation.image'),
-            'image_qr.mimes' => trans('admin.validation.mimes', ['mimes' => 'jpeg, png, jpg, webp']),
-            'image_qr.max' => trans('admin.validation.maxFileSize', ['max' => '2 MB']),
         ];
     }
 }

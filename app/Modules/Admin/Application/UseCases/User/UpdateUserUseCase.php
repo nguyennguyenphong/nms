@@ -32,11 +32,6 @@ class UpdateUserUseCase extends BaseUseCase
         }
 
         $imageQr = $existing->getImageQr();
-        if (! empty($data['remove_image_qr'])) {
-            $imageQr = null;
-        } elseif (array_key_exists('image_qr', $data) && is_string($data['image_qr']) && $data['image_qr'] !== '') {
-            $imageQr = $data['image_qr'];
-        }
 
         $lockedUntil = array_key_exists('locked_until', $data)
             ? (! empty($data['locked_until']) ? Carbon::parse($data['locked_until']) : null)

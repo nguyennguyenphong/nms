@@ -5,6 +5,7 @@ import type {
     UserFormChange,
     UserFormData,
 } from '@/features/admin/user/components/UserForm/types';
+import { generateUserPassword } from '@/features/admin/user/utils/passwordGenerator';
 import { useTranslation } from '@/shared/i18n';
 import AppButton from '@/shared/ui/actions/AppButton';
 import AppDropzone, { APP_DROPZONE_PRESETS } from '@/shared/ui/forms/AppDropzone';
@@ -95,7 +96,7 @@ export default function UserInformationSection({
                     />
                 </Grid.Col>
 
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                <Grid.Col span={{ base: 12, md: 5 }}>
                     <TextField
                         label={t('user.phone')}
                         placeholder={t('user.phonePlaceholder')}
@@ -107,22 +108,47 @@ export default function UserInformationSection({
                     />
                 </Grid.Col>
 
-                <Grid.Col span={{ base: 12, md: 6 }}>
-                    <PasswordField
-                        required={!isUpdate}
-                        disabled={isUpdate}
-                        label={t('user.password')}
-                        placeholder={
-                            isUpdate
-                                ? t('user.passwordUpdatePlaceholder')
-                                : t('user.passwordPlaceholder')
-                        }
-                        value={value.password}
-                        error={errors.password}
-                        onChange={(event) =>
-                            onChange('password', event.currentTarget.value)
-                        }
-                    />
+                <Grid.Col span={{ base: 12, md: 7 }}>
+                    <Stack gap={6}>
+                        <PasswordField
+                            required={!isUpdate}
+                            disabled={isUpdate}
+                            maxLength={20}
+                            label={t('user.password')}
+                            placeholder={
+                                isUpdate
+                                    ? t('user.passwordUpdatePlaceholder')
+                                    : t('user.passwordPlaceholder')
+                            }
+                            value={value.password}
+                            error={errors.password}
+                            onChange={(event) =>
+                                onChange('password', event.currentTarget.value)
+                            }
+                        />
+                        {!isUpdate && (
+                            <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
+                                <Text size="xs" c="dimmed">
+                                    {t('user.resetPasswordHint')}
+                                </Text>
+                                <AppButton
+                                    type="button"
+                                    size="xs"
+                                    variant="light"
+                                    style={{ flexShrink: 0 }}
+                                    leftSection={<Icon name="refresh" size={14} />}
+                                    onClick={() =>
+                                        onChange(
+                                            'password',
+                                            generateUserPassword(12, true, true, true),
+                                        )
+                                    }
+                                >
+                                    {t('user.resetPasswordGenerate')}
+                                </AppButton>
+                            </Group>
+                        )}
+                    </Stack>
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, md: 6 }}>
@@ -181,56 +207,29 @@ export default function UserInformationSection({
                 </Grid.Col>
 
                 <Grid.Col span={{ base: 12, md: 6 }}>
-                    <Stack gap="sm">
-                        <AppDropzone
-                            value={value.image_qr instanceof File ? [value.image_qr] : []}
-                            onChange={(files) => {
-                                const nextFile = files[0] ?? null;
-                                onChange('image_qr', nextFile);
-                                if (nextFile) {
-                                    onChange('remove_image_qr', false);
-                                }
-                            }}
-                            accept={APP_DROPZONE_PRESETS.image.accept}
-                            maxSize={2 * 1024 * 1024}
-                            maxFiles={1}
-                            maxTotalSize={2 * 1024 * 1024}
-                            multiple={false}
-                            label={t('user.imageQr')}
-                            description={!isUpdate ? t('user.imageQrAutoHint') : undefined}
-                            error={errors.image_qr}
-                            showFileList={false}
-                        />
-
-                        {qrPreview && (
-                            <Box className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900">
+                    <Stack gap="xs">
+                        <Text size="sm" fw={500}>
+                            {t('user.imageQr')}
+                        </Text>
+                        {isUpdate && qrPreview ? (
+                            <Box className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
                                 <Image
                                     src={qrPreview}
                                     alt={t('user.imageQr')}
                                     radius="md"
-                                    h={140}
+                                    h={160}
                                     w="100%"
                                     fit="contain"
                                 />
-                                <Group justify="space-between" align="center" mt="xs" px={4}>
-                                    <Text size="xs" c="dimmed" truncate className="max-w-[70%]">
-                                        {value.image_qr instanceof File
-                                            ? value.image_qr.name
-                                            : String(value.image_qr ?? '')}
-                                    </Text>
-                                    <AppButton
-                                        size="xs"
-                                        variant="subtle"
-                                        color="red"
-                                        leftSection={<Icon name="trash" size={14} />}
-                                        onClick={() => {
-                                            onChange('image_qr', null);
-                                            onChange('remove_image_qr', true);
-                                        }}
-                                    >
-                                        {t('actions.delete')}
-                                    </AppButton>
-                                </Group>
+                                <Text size="xs" c="dimmed" ta="center" mt="xs" truncate>
+                                    {String(value.image_qr ?? '')}
+                                </Text>
+                            </Box>
+                        ) : (
+                            <Box className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+                                <Text size="xs" c="dimmed">
+                                    {t('user.imageQrAutoHint')}
+                                </Text>
                             </Box>
                         )}
                     </Stack>

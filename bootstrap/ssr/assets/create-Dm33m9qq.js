@@ -1,5 +1,5 @@
 import { Stack } from "@mantine/core";
-import { t as UserForm } from "./UserForm-BuZkYtpZ.js";
+import { t as UserForm } from "./UserForm-DvDz7JnP.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -30,4 +30,4 @@ function UserCreate({ urls }) {
 }
 export { UserCreate as default };
 
-//# sourceMappingURL=create-BoSZIgVo.js.map
+//# sourceMappingURL=create-Dm33m9qq.js.map

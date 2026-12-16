@@ -92,7 +92,6 @@ test('store creates user with media uploads, enforces unique username/email, and
     $response = $this->post(route('admin.user.store'), ($this->validPayload)([
         'email' => '  PhatTu.User@Example.Test ',
         'user_avatar' => UploadedFile::fake()->image('avatar.png', 100, 100),
-        'image_qr' => UploadedFile::fake()->image('qr.png', 100, 100),
     ]));
 
     $created = User::query()->where('username', 'phattu_user')->firstOrFail();
@@ -109,6 +108,15 @@ test('store creates user with media uploads, enforces unique username/email, and
     // Duplicate username/email rejected
     $this->post(route('admin.user.store'), ($this->validPayload)())
         ->assertSessionHasErrors(['username', 'email']);
+
+    // Weak passwords on create are rejected (same 8-20 char letter+digit rule as resetPassword)
+    foreach (['Ab1!', 'OnlyLettersHere', '123456789', 'Abcdefgh1234567890123'] as $weakPassword) {
+        $this->post(route('admin.user.store'), ($this->validPayload)([
+            'username' => 'weak_pass_user',
+            'email' => 'weak.pass@example.test',
+            'password' => $weakPassword,
+        ]))->assertSessionHasErrors('password');
+    }
 });
 
 test('search filters case-insensitively without matching record ID', function () {
@@ -243,7 +251,7 @@ test('admin can reset another user password and email it, but cannot reset own p
         ->and($target->locked_until)->toBeNull()
         ->and($target->login_attempts)->toBe(0);
 
-    Mail::assertSent(UserPasswordResetByAdminMail::class, function (UserPasswordResetByAdminMail $mail) use ($target) {
+    Mail::assertQueued(UserPasswordResetByAdminMail::class, function (UserPasswordResetByAdminMail $mail) use ($target) {
         return $mail->hasTo($target->email)
             && $mail->plainPassword === 'Nms@2026Pass!';
     });
