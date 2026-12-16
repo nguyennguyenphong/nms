@@ -19,6 +19,7 @@ interface PermissionRoleCreateProps {
     urls: {
         list: string;
         store: string;
+        searchPermissions?: string;
     };
 }
 
@@ -51,6 +52,7 @@ export default function PermissionRoleCreate({
                         permissions={permissions}
                         actionUrl={urls.store}
                         cancelUrl={urls.list}
+                        searchPermissionsUrl={urls.searchPermissions}
                     />
                 </Suspense>
             </Stack>

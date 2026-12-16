@@ -22,6 +22,13 @@ return [
 
     'validation' => [
         'uniqueAssignment' => '该用户已分配此角色。',
+        'inactiveUser' => '所选用户账号已停用。',
+        'inactiveRole' => '所选角色已停用。',
+    ],
+
+    'messages' => [
+        'cannotRevokeLastSuperadmin' => '无法修改、撤销或删除系统中最后一个生效的超级管理员（superadmin）角色分配。',
+        'onlySuperadminCanManageSuperadmin' => '只有超级管理员（superadmin）账号才能分配、修改或撤销超级管理员角色。',
     ],
 
     'table' => [

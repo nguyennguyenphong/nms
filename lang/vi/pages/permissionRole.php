@@ -6,6 +6,9 @@ return [
     'permission' => 'Quyền hạn',
     'permissionPlaceholder' => 'Chọn quyền hạn cần gán',
     'isActive' => 'Trạng thái hoạt động',
+    'alreadyAssigned' => 'Đã gán cho vai trò này',
+    'revokeHintTitle' => 'Lưu ý khi thu hồi quyền của vai trò',
+    'revokeHint' => 'Để thu hồi quyền khỏi vai trò, hãy xóa bản ghi phân quyền (nút Xóa) hoặc tắt "Trạng thái hoạt động". Không đổi sang vai trò hoặc quyền hạn khác nếu chỉ muốn thu hồi quyền.',
 
     'stats' => [
         'total' => 'Tổng phân quyền',
@@ -15,6 +18,12 @@ return [
 
     'validation' => [
         'uniqueAssignment' => 'Vai trò này đã được gán quyền hạn đã chọn.',
+        'uniqueResourceAction' => 'Vai trò này đã có quyền với cùng tài nguyên và hành động này.',
+    ],
+
+    'messages' => [
+        'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền gán, chỉnh sửa hoặc thu hồi phân quyền của vai trò superadmin.',
+        'cannotRevokeOwnManagementPermission' => 'Không thể tắt hoặc xóa quyền quản lý phân quyền cuối cùng mà chính tài khoản của bạn đang sử dụng.',
     ],
 
     'table' => [

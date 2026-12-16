@@ -18,11 +18,15 @@ var PER_PAGE_OPTIONS = [
 	50
 ];
 var SORT_ACCESSOR_TO_QUERY = {
+	role_name: "roleName",
+	permission_name: "permissionName",
 	is_active: "isActive",
 	created_at: "createdAt",
 	updated_at: "updatedAt"
 };
 var QUERY_TO_COLUMN_ACCESSOR = {
+	roleName: "role_name",
+	permissionName: "permission_name",
 	isActive: "is_active",
 	createdAt: "created_at",
 	updatedAt: "updated_at"
@@ -259,7 +263,7 @@ function PermissionRoleStats({ locale, totalAssignments, activeAssignments, inac
 }
 // resources/js/pages/admin/permission-role/index.tsx
 var permission_role_exports = /* @__PURE__ */ __exportAll({ default: () => PermissionRoleIndex });
-var PermissionRoleTable = lazy(() => import("./PermissionRoleTable-DIsfxWJa.js"));
+var PermissionRoleTable = lazy(() => import("./PermissionRoleTable-CxSGf6bQ.js"));
 function PermissionRoleIndex({ permissionRoles, filters, totalAssignments, activeAssignments, inactiveAssignments, urls }) {
 	const { locale } = usePage().props;
 	const { t } = useTranslation();
@@ -320,4 +324,4 @@ function PermissionRoleIndex({ permissionRoles, filters, totalAssignments, activ
 }
 export { DEFAULT_SORT_DIR as a, SORT_ACCESSOR_TO_QUERY as c, PermissionRoleIndex as default, DEFAULT_SORT_BY as i, usePermissionRoleColumns as n, PER_PAGE_OPTIONS as o, usePermissionRoleAdditionalColumns as r, QUERY_TO_COLUMN_ACCESSOR as s, permission_role_exports as t };
 
-//# sourceMappingURL=permission-role-54jU2sb1.js.map
+//# sourceMappingURL=permission-role-DOp85bcc.js.map

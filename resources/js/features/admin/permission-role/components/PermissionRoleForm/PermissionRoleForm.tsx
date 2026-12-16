@@ -14,6 +14,7 @@ export default function PermissionRoleForm({
     actionUrl,
     cancelUrl,
     deleteConfirmationUrl,
+    searchPermissionsUrl,
 }: PermissionRoleFormProps) {
     const { t } = useTranslation();
     const { form, submit } = usePermissionRoleForm({ item, actionUrl });
@@ -22,8 +23,10 @@ export default function PermissionRoleForm({
         <form onSubmit={submit}>
             <Stack gap="md">
                 <PermissionRoleInformationSection
+                    permissionRoleId={item?.id}
                     roles={roles}
                     permissions={permissions}
+                    searchPermissionsUrl={searchPermissionsUrl}
                     value={form.data}
                     errors={form.errors}
                     onChange={form.setData}

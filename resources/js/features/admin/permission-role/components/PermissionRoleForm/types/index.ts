@@ -21,4 +21,5 @@ export interface PermissionRoleFormProps {
     actionUrl: string;
     cancelUrl: string;
     deleteConfirmationUrl?: string | null;
+    searchPermissionsUrl?: string;
 }

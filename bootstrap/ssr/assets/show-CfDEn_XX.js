@@ -3,24 +3,25 @@ import { Suspense, lazy } from "react";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { n as AdminLayout, t as PageHeader } from "./PageHeader-Bvxp7-o4.js";
 import { jsx, jsxs } from "react/jsx-runtime";
-// resources/js/pages/admin/permission-role/create.tsx
-var PermissionRoleForm = lazy(() => import("./PermissionRoleForm-CgnheuJC.js"));
-function PermissionRoleCreate({ roles, permissions, urls }) {
+// resources/js/pages/admin/permission-role/show.tsx
+var PermissionRoleForm = lazy(() => import("./PermissionRoleForm-DqzYb9Hy.js"));
+function PermissionRoleShow({ item, roles, permissions, urls }) {
 	const { t } = useTranslation();
+	const displayLabel = `${item.role_name ?? item.role_id} - ${item.permission_name ?? item.permission_id}`;
 	return /* @__PURE__ */ jsx(AdminLayout, {
-		title: t("pageHeader.permissionRoleCreateTitle"),
+		title: displayLabel,
 		children: /* @__PURE__ */ jsxs(Stack, {
 			gap: "md",
 			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("pageHeader.permissionRoleCreateTitle"),
-				description: t("pageHeader.permissionRoleCreateDescription"),
+				title: t("pageHeader.permissionRoleDetailTitle"),
+				description: t("pageHeader.permissionRoleDetailDescription"),
 				breadcrumbs: [
 					{ label: t("pageHeader.breadcrumbs.dashboard") },
 					{
 						label: t("pageHeader.breadcrumbs.permissionRoles"),
 						href: urls.list
 					},
-					{ label: t("actions.create") }
+					{ label: displayLabel }
 				]
 			}), /* @__PURE__ */ jsx(Suspense, {
 				fallback: /* @__PURE__ */ jsx(Skeleton, {
@@ -28,15 +29,18 @@ function PermissionRoleCreate({ roles, permissions, urls }) {
 					animate: true
 				}),
 				children: /* @__PURE__ */ jsx(PermissionRoleForm, {
+					item,
 					roles,
 					permissions,
-					actionUrl: urls.store,
-					cancelUrl: urls.list
+					actionUrl: urls.update,
+					cancelUrl: urls.list,
+					deleteConfirmationUrl: urls.deleteConfirmation,
+					searchPermissionsUrl: urls.searchPermissions
 				})
 			})]
 		})
 	});
 }
-export { PermissionRoleCreate as default };
+export { PermissionRoleShow as default };
 
-//# sourceMappingURL=create-DGV-6pbk.js.map
+//# sourceMappingURL=show-CfDEn_XX.js.map

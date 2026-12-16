@@ -2588,9 +2588,16 @@ export interface AdminTranslations {
         resourcePlaceholder: string;
         action: string;
         actionPlaceholder: string;
+        actionOptions: {
+            create: string;
+            read: string;
+            update: string;
+            delete: string;
+        };
         description: string;
         descriptionPlaceholder: string;
         isActive: string;
+        alreadyExists: string;
         stats: {
             total: string;
             active: string;
@@ -2599,6 +2606,11 @@ export interface AdminTranslations {
         validation: {
             resourceActionUnique: string;
             identifierFormat: string;
+            invalidAction: string;
+            invalidResource: string;
+        };
+        messages: {
+            cannotDeleteAssigned: string;
         };
         table: {
             index: string;
@@ -2607,6 +2619,87 @@ export interface AdminTranslations {
             action: string;
             description: string;
             rolesCount: string;
+            isActive: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    roleUser: {
+        user: string;
+        userPlaceholder: string;
+        role: string;
+        rolePlaceholder: string;
+        isActive: string;
+        revokeHintTitle: string;
+        revokeHint: string;
+        statuses: {
+            active: string;
+            revoked: string;
+        };
+        stats: {
+            total: string;
+            active: string;
+            revoked: string;
+        };
+        validation: {
+            uniqueAssignment: string;
+            inactiveUser: string;
+            inactiveRole: string;
+        };
+        messages: {
+            cannotRevokeLastSuperadmin: string;
+            onlySuperadminCanManageSuperadmin: string;
+        };
+        table: {
+            index: string;
+            user: string;
+            role: string;
+            assignedAt: string;
+            assignedBy: string;
+            revokedAt: string;
+            revokedBy: string;
+            isActive: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    permissionRole: {
+        role: string;
+        rolePlaceholder: string;
+        permission: string;
+        permissionPlaceholder: string;
+        isActive: string;
+        revokeHintTitle: string;
+        revokeHint: string;
+        stats: {
+            total: string;
+            active: string;
+            inactive: string;
+        };
+        validation: {
+            uniqueAssignment: string;
+        };
+        messages: {
+            onlySuperadminCanManageSuperadmin: string;
+        };
+        table: {
+            index: string;
+            role: string;
+            permission: string;
             isActive: string;
             createdAt: string;
             createdBy: string;

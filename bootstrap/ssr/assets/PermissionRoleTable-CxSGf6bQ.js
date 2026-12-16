@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { c as SORT_ACCESSOR_TO_QUERY, n as usePermissionRoleColumns, o as PER_PAGE_OPTIONS, r as usePermissionRoleAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./permission-role-54jU2sb1.js";
+import { c as SORT_ACCESSOR_TO_QUERY, n as usePermissionRoleColumns, o as PER_PAGE_OPTIONS, r as usePermissionRoleAdditionalColumns, s as QUERY_TO_COLUMN_ACCESSOR } from "./permission-role-DOp85bcc.js";
 import { r as useTranslation } from "./AppButton-CuYlyF8D.js";
 import { t as DataTable } from "./DataTable-DYdwHpTK.js";
 import { jsx } from "react/jsx-runtime";
@@ -60,4 +60,4 @@ function PermissionRoleTable({ permissionRoles, filters, locale, search, fetchin
 }
 export { PermissionRoleTable as default };
 
-//# sourceMappingURL=PermissionRoleTable-DIsfxWJa.js.map
+//# sourceMappingURL=PermissionRoleTable-CxSGf6bQ.js.map

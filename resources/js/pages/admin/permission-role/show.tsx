@@ -24,6 +24,7 @@ interface PermissionRoleShowProps {
         list: string;
         update: string;
         deleteConfirmation: string;
+        searchPermissions?: string;
     };
 }
 
@@ -60,6 +61,7 @@ export default function PermissionRoleShow({
                         actionUrl={urls.update}
                         cancelUrl={urls.list}
                         deleteConfirmationUrl={urls.deleteConfirmation}
+                        searchPermissionsUrl={urls.searchPermissions}
                     />
                 </Suspense>
             </Stack>
