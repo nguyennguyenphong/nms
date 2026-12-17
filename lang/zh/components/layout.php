@@ -116,7 +116,7 @@ return [
         'securityLogs' => '安全日志',
         'settingsTitle' => '系统设置',
         'generalSettings' => '常规设置',
-        'policyTerms' => '条款政策',
+        'legalAndPolicies' => '法律与政策',
         'exportTemplates' => '导出模板',
         'menuConfiguration' => '菜单配置',
     ],

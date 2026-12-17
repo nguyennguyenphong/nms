@@ -527,7 +527,7 @@ export interface AdminTranslations {
             securityLogs: string;
             settingsTitle: string;
             generalSettings: string;
-            policyTerms: string;
+            legalAndPolicies: string;
             exportTemplates: string;
             menuConfiguration: string;
         };

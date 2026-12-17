@@ -111,6 +111,10 @@ class DateTimeHelper
     private static function resolveDateFormat(): string
     {
         try {
+            if (! function_exists('app') || ! app()->bound('config')) {
+                return self::DATE_FORMAT;
+            }
+
             return app(SystemSettingService::class)->getDateFormat(self::DATE_FORMAT);
         } catch (\Throwable) {
             return self::DATE_FORMAT;
@@ -120,6 +124,10 @@ class DateTimeHelper
     private static function resolveDateTimeFormat(string $timeFormat = self::TIME_FORMAT): string
     {
         try {
+            if (! function_exists('app') || ! app()->bound('config')) {
+                return self::DATE_FORMAT.' '.$timeFormat;
+            }
+
             return app(SystemSettingService::class)->getDateTimeFormat(self::DATE_FORMAT, $timeFormat);
         } catch (\Throwable) {
             return self::DATE_FORMAT.' '.$timeFormat;
@@ -129,9 +137,13 @@ class DateTimeHelper
     private static function resolveTimezone(): string
     {
         try {
+            if (! function_exists('app') || ! app()->bound('config')) {
+                return date_default_timezone_get() ?: 'Asia/Ho_Chi_Minh';
+            }
+
             return app(SystemSettingService::class)->getTimezone();
         } catch (\Throwable) {
-            return (string) config('app.timezone', 'Asia/Ho_Chi_Minh');
+            return date_default_timezone_get() ?: 'Asia/Ho_Chi_Minh';
         }
     }
 

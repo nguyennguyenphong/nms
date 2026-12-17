@@ -17,5 +17,5 @@ it('shares the translated nested legacy navigation with admin pages', function (
             ->where('admin.navigation.1.items.0.children.2.inertia', true)
             ->where('admin.navigation.2.items.0.children.1.href', route('admin.donation.create'))
             ->where('admin.navigation.3.items.1.children.1.href', route('admin.temple-gallery.index'))
-            ->where('admin.navigation.5.items.2.children.3.href', route('admin.temple-menu.list')));
+            ->where('admin.navigation.5.items.6.children.3.href', route('admin.temple-menu.list')));
 });
