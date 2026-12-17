@@ -1,11 +1,14 @@
 <?php
 
+use App\Helpers\DateTimeHelper;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -230,7 +233,7 @@ test('setting module supports select options, color validation, seeder defaults,
     ])->assertRedirect();
 
     // Seeder adds missing defaults without overwriting customized font_family/font_color
-    $this->seed(\Database\Seeders\SettingSeeder::class);
+    $this->seed(SettingSeeder::class);
     expect(Setting::query()->where('key_name', 'font_family')->firstOrFail()->value)->toBe('Helvetica');
     expect(Setting::query()->where('key_name', 'font_color')->firstOrFail()->value)->toBe('#7c2d12');
     expect(Setting::query()->where('key_name', 'timezone')->firstOrFail()->value)->toBe('Asia/Ho_Chi_Minh');
@@ -249,9 +252,9 @@ test('setting module supports select options, color validation, seeder defaults,
         );
 
     // DateTimeHelper respects configured date_format and timezone, and updates immediately when changed
-    $sampleUtc = \Illuminate\Support\Carbon::parse('2026-12-17 00:30:00', 'UTC');
-    expect(\App\Helpers\DateTimeHelper::formatDate($sampleUtc))->toBe('17/12/2026');
-    expect(\App\Helpers\DateTimeHelper::formatDateTime($sampleUtc))->toBe('17/12/2026 07:30:00');
+    $sampleUtc = Carbon::parse('2026-12-17 00:30:00', 'UTC');
+    expect(DateTimeHelper::formatDate($sampleUtc))->toBe('17/12/2026');
+    expect(DateTimeHelper::formatDateTime($sampleUtc))->toBe('17/12/2026 07:30:00');
 
     $dateFormatSetting = Setting::query()->where('key_name', 'date_format')->firstOrFail();
     $this->put(route('admin.setting.update', ['id' => $dateFormatSetting->id]), [
@@ -263,6 +266,6 @@ test('setting module supports select options, color validation, seeder defaults,
         'is_encrypted' => false,
     ])->assertRedirect();
 
-    expect(\App\Helpers\DateTimeHelper::formatDate($sampleUtc))->toBe('2026/12/17');
-    expect(\App\Helpers\DateTimeHelper::formatDateTime($sampleUtc))->toBe('2026/12/17 07:30:00');
+    expect(DateTimeHelper::formatDate($sampleUtc))->toBe('2026/12/17');
+    expect(DateTimeHelper::formatDateTime($sampleUtc))->toBe('2026/12/17 07:30:00');
 });

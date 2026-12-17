@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permission;
 
-use App\Models\Model as SystemModel;
 use App\Helpers\DateTimeHelper;
+use App\Models\Model as SystemModel;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;

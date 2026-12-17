@@ -8,8 +8,8 @@ use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Enums\CharityActivityType;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
-use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
+use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 
 /**
  * Class CharityActivityViewModel

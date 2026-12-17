@@ -11,6 +11,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -165,9 +166,9 @@ test('activity log UI is strictly read-only, enforces permission, and renders In
             ->where('item.changed_fields', ['phone'])
         );
 
-    expect(\Illuminate\Support\Facades\Route::has('admin.activity-log.store'))->toBeFalse()
-        ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.update'))->toBeFalse()
-        ->and(\Illuminate\Support\Facades\Route::has('admin.activity-log.delete'))->toBeFalse();
+    expect(Route::has('admin.activity-log.store'))->toBeFalse()
+        ->and(Route::has('admin.activity-log.update'))->toBeFalse()
+        ->and(Route::has('admin.activity-log.delete'))->toBeFalse();
 });
 
 test('security log UI is strictly read-only, enforces permission, and renders Inertia index and show', function () {
@@ -219,7 +220,7 @@ test('security log UI is strictly read-only, enforces permission, and renders In
             ->where('item.changed_fields', ['attempts'])
         );
 
-    expect(\Illuminate\Support\Facades\Route::has('admin.security-log.store'))->toBeFalse()
-        ->and(\Illuminate\Support\Facades\Route::has('admin.security-log.update'))->toBeFalse()
-        ->and(\Illuminate\Support\Facades\Route::has('admin.security-log.delete'))->toBeFalse();
+    expect(Route::has('admin.security-log.store'))->toBeFalse()
+        ->and(Route::has('admin.security-log.update'))->toBeFalse()
+        ->and(Route::has('admin.security-log.delete'))->toBeFalse();
 });
