@@ -72,7 +72,10 @@ class DonationFundDataTableService extends AbstractDataTableService
 
         $requestedSortBy = $request->query('sortBy', $baseFilters['sort_by']);
         $requestedSortDir = $request->query('sortDir', $baseFilters['sort_dir']);
-        $requestedPerPage = $request->query('perPage', $baseFilters['per_page']);
+        $rawPerPage = $request->query('perPage');
+        $requestedPerPage = is_scalar($rawPerPage) && ! is_bool($rawPerPage)
+            ? (int) $rawPerPage
+            : (int) $baseFilters['per_page'];
 
         $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
         $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';

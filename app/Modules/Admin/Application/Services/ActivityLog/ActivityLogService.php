@@ -63,6 +63,8 @@ class ActivityLogService extends BaseService
         $modelClass = $model ? get_class($model) : null;
         $tableName = $model instanceof Model ? $model->getTable() : ($context['table_name'] ?? null);
         $severity = $context['severity'] ?? $this->resolveDefaultSeverity($action, $context['error_message'] ?? null);
+        $fallbackFields = $sanitizedNew !== [] ? array_keys($sanitizedNew) : [];
+        $changedFields = $diff !== [] ? array_keys($diff) : $fallbackFields;
 
         $data = [
             ...$ctx,
@@ -79,7 +81,7 @@ class ActivityLogService extends BaseService
             'old_values' => $sanitizedOld !== [] ? $sanitizedOld : null,
             'new_values' => $sanitizedNew !== [] ? $sanitizedNew : null,
             'diff_data' => $diff !== [] ? $diff : null,
-            'changed_fields' => $diff !== [] ? array_keys($diff) : ($sanitizedNew !== [] ? array_keys($sanitizedNew) : []),
+            'changed_fields' => $changedFields,
             'status_code' => $context['status_code'] ?? 200,
             'status' => $context['status'] ?? 1,
             'is_security_event' => (bool) ($context['is_security_event'] ?? false),

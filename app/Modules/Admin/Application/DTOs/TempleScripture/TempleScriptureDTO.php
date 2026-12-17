@@ -30,7 +30,7 @@ class TempleScriptureDTO extends BaseDTO
         public readonly ?string $categoryName = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        public readonly string $operation = 'create'
     ) {}
 
     /**

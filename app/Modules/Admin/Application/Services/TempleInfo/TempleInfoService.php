@@ -112,7 +112,6 @@ class TempleInfoService extends BaseService
                 return new UpdateResult($existingEntity, false);
             }
 
-            $oldLogoPath = $existingEntity->getLogo();
             $logoPath = $this->mediaHelper->resolveMediaField(
                 $existingEntity->getLogo(),
                 $dto->logo,

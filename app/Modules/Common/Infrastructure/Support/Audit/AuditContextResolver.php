@@ -20,6 +20,8 @@ class AuditContextResolver
 
     public const SPAN_ID_ATTR = '_audit_span_id';
 
+    private const REDACTED_VALUE = '[REDACTED]';
+
     /**
      * @var list<string>
      */
@@ -51,7 +53,9 @@ class AuditContextResolver
         $traceId = self::resolveTraceId($request, $requestId);
         $spanId = self::resolveSpanId($request);
         $ipAddress = $overrides['ip_address'] ?? ($request?->ip() ?: '127.0.0.1');
-        $userAgent = $overrides['user_agent'] ?? ($request?->userAgent() ?: (app()->runningInConsole() ? 'CLI/Artisan' : 'Unknown'));
+        $defaultUserAgent = app()->runningInConsole() ? 'CLI/Artisan' : 'Unknown';
+        $requestUserAgent = $request?->userAgent() ?: $defaultUserAgent;
+        $userAgent = $overrides['user_agent'] ?? $requestUserAgent;
         $isConsole = app()->runningInConsole() && ! app()->runningUnitTests();
 
         $roleSnapshot = self::resolveRoleSnapshot($user);
@@ -97,7 +101,7 @@ class AuditContextResolver
 
         foreach ($data as $key => $value) {
             if (self::isSensitiveKey((string) $key)) {
-                $sanitized[$key] = '[REDACTED]';
+                $sanitized[$key] = self::REDACTED_VALUE;
 
                 continue;
             }
@@ -106,6 +110,15 @@ class AuditContextResolver
         }
 
         return $sanitized;
+    }
+
+    private static function formatDiffValue(mixed $value, bool $isSensitive): mixed
+    {
+        if ($isSensitive) {
+            return self::REDACTED_VALUE;
+        }
+
+        return is_array($value) ? self::sanitizeArray($value) : $value;
     }
 
     /**
@@ -125,8 +138,8 @@ class AuditContextResolver
             if ($oldValue !== $newValue) {
                 $isSensitive = self::isSensitiveKey((string) $field);
                 $diff[(string) $field] = [
-                    'old' => $isSensitive ? '[REDACTED]' : (is_array($oldValue) ? self::sanitizeArray($oldValue) : $oldValue),
-                    'new' => $isSensitive ? '[REDACTED]' : (is_array($newValue) ? self::sanitizeArray($newValue) : $newValue),
+                    'old' => self::formatDiffValue($oldValue, $isSensitive),
+                    'new' => self::formatDiffValue($newValue, $isSensitive),
                 ];
             }
         }
@@ -230,19 +243,17 @@ class AuditContextResolver
         $agent = new Agent;
         $agent->setUserAgent($userAgent);
 
+        $deviceCode = SecurityLog::DEVICE_LAPTOP;
+
         if ($agent->isTablet()) {
-            return SecurityLog::DEVICE_IPAD;
+            $deviceCode = SecurityLog::DEVICE_IPAD;
+        } elseif ($agent->isMobile()) {
+            $deviceCode = SecurityLog::DEVICE_MOBILE;
+        } elseif ($agent->isDesktop()) {
+            $deviceCode = SecurityLog::DEVICE_DESKTOP;
         }
 
-        if ($agent->isMobile()) {
-            return SecurityLog::DEVICE_MOBILE;
-        }
-
-        if ($agent->isDesktop()) {
-            return SecurityLog::DEVICE_DESKTOP;
-        }
-
-        return SecurityLog::DEVICE_LAPTOP;
+        return $deviceCode;
     }
 
     private static function resolveRequestId(?Request $request): string

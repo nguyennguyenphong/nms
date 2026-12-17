@@ -398,10 +398,10 @@ class EmailDigestService
             ->orderByDesc('created_at')
             ->limit(5)
             ->get()
-            ->map(fn (TempleNotificationCampaign $campaign): array => [
-                'title' => $campaign->title,
+            ->map(static fn (object $campaign): array => [
+                'title' => (string) ($campaign->title ?? ''),
                 'summary' => Str::limit(strip_tags((string) ($campaign->description ?? '')), 180),
-                'meta' => DateTimeHelper::formatNullableDateTime($campaign->created_at, 'H:i'),
+                'meta' => DateTimeHelper::formatNullableDateTime($campaign->created_at ?? null, 'H:i'),
                 'url' => url('/'),
             ])
             ->all();
@@ -421,7 +421,7 @@ class EmailDigestService
             ->orderByDesc('start_date')
             ->limit(4)
             ->get()
-            ->map(fn (TempleEvent $event): array => [
+            ->map(fn (object $event): array => [
                 'title' => $event->title,
                 'summary' => Str::limit(strip_tags((string) ($event->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([
@@ -438,7 +438,7 @@ class EmailDigestService
             ->orderByDesc('start_time')
             ->limit(3)
             ->get()
-            ->map(fn (TempleRetreat $retreat): array => [
+            ->map(fn (object $retreat): array => [
                 'title' => $retreat->retreat_name,
                 'summary' => Str::limit(strip_tags((string) ($retreat->description ?? '')), 180),
                 'meta' => DateTimeHelper::formatNullableDateTime($retreat->start_time, 'H:i'),
@@ -464,7 +464,7 @@ class EmailDigestService
             ->orderByDesc('created_at')
             ->limit(5)
             ->get()
-            ->map(fn (TempleNews $news): array => [
+            ->map(fn (object $news): array => [
                 'title' => $news->title,
                 'summary' => Str::limit(strip_tags((string) ($news->summary ?: $news->content)), 180),
                 'meta' => DateTimeHelper::formatNullableDate($news->published_at ?? $news->created_at),
@@ -484,7 +484,7 @@ class EmailDigestService
             ->orderByDesc('created_at')
             ->limit(3)
             ->get()
-            ->map(fn (DharmaVoice $voice): array => [
+            ->map(fn (object $voice): array => [
                 'title' => $voice->title,
                 'summary' => Str::limit(strip_tags((string) ($voice->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([
@@ -501,7 +501,7 @@ class EmailDigestService
             ->orderByDesc('created_at')
             ->limit(3)
             ->get()
-            ->map(fn (TempleScripture $scripture): array => [
+            ->map(fn (object $scripture): array => [
                 'title' => $scripture->title,
                 'summary' => Str::limit(strip_tags((string) ($scripture->summary ?: $scripture->content)), 180),
                 'meta' => trim(implode(' · ', array_filter([
@@ -529,7 +529,7 @@ class EmailDigestService
             ->orderByDesc('start_date')
             ->limit(5)
             ->get()
-            ->map(fn (CharityActivity $activity): array => [
+            ->map(fn (object $activity): array => [
                 'title' => $activity->title,
                 'summary' => Str::limit(strip_tags((string) ($activity->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([

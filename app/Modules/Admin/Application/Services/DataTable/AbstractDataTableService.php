@@ -20,7 +20,13 @@ abstract class AbstractDataTableService
         int $default = self::DEFAULT_PER_PAGE,
         int $max = self::MAX_PER_PAGE,
     ): int {
-        $perPage = (int) $request->query('per_page', $default);
+        $rawPerPage = $request->query('per_page');
+
+        if (! is_scalar($rawPerPage) || is_bool($rawPerPage)) {
+            return $default;
+        }
+
+        $perPage = (int) $rawPerPage;
 
         if ($perPage <= 0 || $perPage > $max) {
             return $default;
@@ -39,12 +45,15 @@ abstract class AbstractDataTableService
         string $defaultSortBy = 'updated_at',
         string $defaultSortDir = 'desc',
     ): array {
+        $rawPage = $request->query('page');
+        $page = is_scalar($rawPage) && ! is_bool($rawPage) ? (int) $rawPage : 1;
+
         return [
             'search' => $request->query('search'),
             'sort_by' => (string) $request->query('sort_by', $defaultSortBy),
             'sort_dir' => (string) $request->query('sort_dir', $defaultSortDir),
             'per_page' => $this->resolvePerPage($request),
-            'page' => max(1, (int) $request->query('page', 1)),
+            'page' => max(1, $page),
         ];
     }
 }

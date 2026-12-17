@@ -56,25 +56,25 @@ class TempleInfoDTO extends BaseDTO
             name: (string) ($data['name'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
             address: (string) ($data['address'] ?? ''),
-            foundingYear: isset($data['founding_year']) ? (int) $data['founding_year'] : 0,
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            history: isset($data['history']) ? (string) $data['history'] : null,
-            openHours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
-            closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
-            phone: isset($data['phone']) ? (string) $data['phone'] : null,
-            email: isset($data['email']) ? (string) $data['email'] : null,
-            logo: isset($data['logo']) && is_string($data['logo']) && $data['logo'] !== '' ? $data['logo'] : null,
+            foundingYear: self::intOrDefault($data['founding_year'] ?? null, 0),
+            description: self::nullableString($data['description'] ?? null),
+            history: self::nullableString($data['history'] ?? null),
+            openHours: self::nullableString($data['open_hours'] ?? null),
+            closeHours: self::nullableString($data['close_hours'] ?? null),
+            phone: self::nullableString($data['phone'] ?? null),
+            email: self::nullableString($data['email'] ?? null),
+            logo: self::nonEmptyString($data['logo'] ?? null),
             slogan: (string) ($data['slogan'] ?? ''),
-            facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
-            youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
-            tiktokUrl: isset($data['tiktok_url']) ? (string) $data['tiktok_url'] : null,
-            zaloUrl: isset($data['zalo_url']) ? (string) $data['zalo_url'] : null,
-            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
-            bankAccountName: isset($data['bank_account_name']) ? (string) $data['bank_account_name'] : null,
-            bankAccountNumber: isset($data['bank_account_number']) ? (string) $data['bank_account_number'] : null,
-            bankName: isset($data['bank_name']) ? (string) $data['bank_name'] : null,
-            taxCode: isset($data['tax_code']) ? (string) $data['tax_code'] : null,
-            mapEmbedded: isset($data['map_embedded']) ? (string) $data['map_embedded'] : null,
+            facebookUrl: self::nullableString($data['facebook_url'] ?? null),
+            youtubeUrl: self::nullableString($data['youtube_url'] ?? null),
+            tiktokUrl: self::nullableString($data['tiktok_url'] ?? null),
+            zaloUrl: self::nullableString($data['zalo_url'] ?? null),
+            contactPerson: self::nullableString($data['contact_person'] ?? null),
+            bankAccountName: self::nullableString($data['bank_account_name'] ?? null),
+            bankAccountNumber: self::nullableString($data['bank_account_number'] ?? null),
+            bankName: self::nullableString($data['bank_name'] ?? null),
+            taxCode: self::nullableString($data['tax_code'] ?? null),
+            mapEmbedded: self::nullableString($data['map_embedded'] ?? null),
             mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
             mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
             futureDirectionTitle: (string) ($data['future_direction_title'] ?? ''),
@@ -98,35 +98,54 @@ class TempleInfoDTO extends BaseDTO
             name: (string) ($data['name'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
             address: (string) ($data['address'] ?? ''),
-            foundingYear: isset($data['founding_year']) ? (int) $data['founding_year'] : 0,
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            history: isset($data['history']) ? (string) $data['history'] : null,
-            openHours: isset($data['open_hours']) ? (string) $data['open_hours'] : null,
-            closeHours: isset($data['close_hours']) ? (string) $data['close_hours'] : null,
-            phone: isset($data['phone']) ? (string) $data['phone'] : null,
-            email: isset($data['email']) ? (string) $data['email'] : null,
-            logo: isset($data['logo']) && is_string($data['logo']) && $data['logo'] !== '' ? $data['logo'] : null,
+            foundingYear: self::intOrDefault($data['founding_year'] ?? null, 0),
+            description: self::nullableString($data['description'] ?? null),
+            history: self::nullableString($data['history'] ?? null),
+            openHours: self::nullableString($data['open_hours'] ?? null),
+            closeHours: self::nullableString($data['close_hours'] ?? null),
+            phone: self::nullableString($data['phone'] ?? null),
+            email: self::nullableString($data['email'] ?? null),
+            logo: self::nonEmptyString($data['logo'] ?? null),
             slogan: (string) ($data['slogan'] ?? ''),
-            facebookUrl: isset($data['facebook_url']) ? (string) $data['facebook_url'] : null,
-            youtubeUrl: isset($data['youtube_url']) ? (string) $data['youtube_url'] : null,
-            tiktokUrl: isset($data['tiktok_url']) ? (string) $data['tiktok_url'] : null,
-            zaloUrl: isset($data['zalo_url']) ? (string) $data['zalo_url'] : null,
-            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
-            bankAccountName: isset($data['bank_account_name']) ? (string) $data['bank_account_name'] : null,
-            bankAccountNumber: isset($data['bank_account_number']) ? (string) $data['bank_account_number'] : null,
-            bankName: isset($data['bank_name']) ? (string) $data['bank_name'] : null,
-            taxCode: isset($data['tax_code']) ? (string) $data['tax_code'] : null,
-            mapEmbedded: isset($data['map_embedded']) ? (string) $data['map_embedded'] : null,
+            facebookUrl: self::nullableString($data['facebook_url'] ?? null),
+            youtubeUrl: self::nullableString($data['youtube_url'] ?? null),
+            tiktokUrl: self::nullableString($data['tiktok_url'] ?? null),
+            zaloUrl: self::nullableString($data['zalo_url'] ?? null),
+            contactPerson: self::nullableString($data['contact_person'] ?? null),
+            bankAccountName: self::nullableString($data['bank_account_name'] ?? null),
+            bankAccountNumber: self::nullableString($data['bank_account_number'] ?? null),
+            bankName: self::nullableString($data['bank_name'] ?? null),
+            taxCode: self::nullableString($data['tax_code'] ?? null),
+            mapEmbedded: self::nullableString($data['map_embedded'] ?? null),
             mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
             mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
             futureDirectionTitle: (string) ($data['future_direction_title'] ?? ''),
             orientationContent: (string) ($data['orientation_content'] ?? ''),
             orientationSlogan: (string) ($data['orientation_slogan'] ?? ''),
-            version: (int) ($data['version'] ?? 1),
+            version: self::intOrDefault($data['version'] ?? null, 1),
             removeLogo: (bool) ($data['remove_logo'] ?? $data['logo_removed'] ?? false),
             updatedBy: $userId,
             operation: 'update',
         );
+    }
+
+    private static function nullableString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return is_scalar($value) ? (string) $value : null;
+    }
+
+    private static function nonEmptyString(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private static function intOrDefault(mixed $value, int $default): int
+    {
+        return $value !== null ? (int) $value : $default;
     }
 
     /**

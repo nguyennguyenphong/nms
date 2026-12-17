@@ -32,12 +32,10 @@ class TempleNewsCategoryService extends BaseService
     public function getStats(): array
     {
         /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
-        $stats = $this->rememberStats(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
             fn (): array => $this->repository->getStats()
         );
-
-        return $stats;
     }
 
     /**
@@ -148,7 +146,7 @@ class TempleNewsCategoryService extends BaseService
             TempleNews::query()
                 ->where('category_id', $entity->getId())
                 ->chunkById(100, function ($newsItems): void {
-                    $newsItems->each(fn (TempleNews $news): ?bool => $news->delete());
+                    $newsItems->each(fn (object $news): ?bool => $news->delete());
                 });
 
             $deleted = $this->repository->delete($id);

@@ -24,52 +24,43 @@ class TranslationService
      */
     public function translateArticle($article, string $targetLocale): object
     {
-        // If target is Vietnamese (original), return as is
-        if ($targetLocale === 'vi') {
+        if ($targetLocale === 'vi' || empty($this->apiKey)) {
+            if ($targetLocale !== 'vi') {
+                Log::warning('GEMINI_API_KEY is missing. Skipping translation.');
+            }
+
             return $article;
         }
 
         $cacheKey = "article_translation_{$article->id}_{$targetLocale}";
 
-        // If we already have a valid translation in cache, return it
         if (Cache::has($cacheKey)) {
             $cachedData = Cache::get($cacheKey);
             if (is_array($cachedData)) {
-                $translated = clone $article;
-                $translated->title = $cachedData['title'] ?? $article->title;
-                $translated->summary = $cachedData['summary'] ?? $article->summary;
-                $translated->content = $cachedData['content'] ?? $article->content;
-
-                return $translated;
+                return $this->hydrateTranslatedArticle($article, $cachedData);
             }
         }
 
-        // If API Key is missing, do NOT translate and do NOT cache
-        if (empty($this->apiKey)) {
-            Log::warning('GEMINI_API_KEY is missing. Skipping translation.');
+        return $this->performArticleTranslation($article, $cacheKey);
+    }
 
-            return $article;
-        }
-
+    private function performArticleTranslation(object $article, string $cacheKey): object
+    {
         try {
             $translated = clone $article;
 
-            // Translate Title
             if (! empty($article->title)) {
                 $translated->title = $this->translateText($article->title, 'Vietnamese', 'English');
             }
 
-            // Translate Summary
             if (! empty($article->summary)) {
                 $translated->summary = $this->translateText($article->summary, 'Vietnamese', 'English');
             }
 
-            // Translate Content (preserves HTML)
             if (! empty($article->content)) {
                 $translated->content = $this->translateHtml($article->content, 'Vietnamese', 'English');
             }
 
-            // Only cache if translation completes successfully
             Cache::forever($cacheKey, [
                 'title' => $translated->title,
                 'summary' => $translated->summary,
@@ -80,9 +71,18 @@ class TranslationService
         } catch (\Throwable $e) {
             Log::error('Gemini translation failed: '.$e->getMessage());
 
-            // Return original article on failure, do NOT cache the failed state
             return $article;
         }
+    }
+
+    private function hydrateTranslatedArticle(object $article, array $data): object
+    {
+        $translated = clone $article;
+        $translated->title = $data['title'] ?? $article->title;
+        $translated->summary = $data['summary'] ?? $article->summary;
+        $translated->content = $data['content'] ?? $article->content;
+
+        return $translated;
     }
 
     /**

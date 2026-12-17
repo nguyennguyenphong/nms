@@ -20,7 +20,7 @@ class TempleNotificationCategoryDTO extends BaseDTO
         public readonly ?int $updatedBy,
         public readonly ?int $createdBy = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        public readonly string $operation = 'create'
     ) {}
 
     /**

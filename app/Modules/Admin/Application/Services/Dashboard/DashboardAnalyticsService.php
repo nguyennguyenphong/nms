@@ -100,21 +100,37 @@ class DashboardAnalyticsService
     {
         return TempleNews::query()
             ->with(['category:id,name', 'creator:id,username', 'author:id,username'])
-            ->select(['id', 'category_id', 'author_id', 'created_by', 'title', 'status', 'view_count', 'created_at', 'published_at'])
+            ->select([
+                'id',
+                'category_id',
+                'author_id',
+                'created_by',
+                'title',
+                'status',
+                'view_count',
+                'created_at',
+                'published_at',
+            ])
             ->orderByDesc('view_count')
             ->limit($limit)
             ->get()
-            ->map(static fn (TempleNews $news): array => [
-                'id' => $news->id,
-                'title' => $news->title,
-                'category' => $news->category?->name ?: 'Chưa phân loại',
-                'author' => $news->creator?->username ?: ($news->author?->username ?: 'Ban biên tập'),
-                'status' => (string) $news->status,
-                'views' => (int) $news->view_count,
-                'createdAt' => $news->created_at?->toIso8601String(),
-                'publishedAt' => $news->published_at?->toIso8601String(),
-                'detailUrl' => route('admin.temple-news.detail', $news->id),
-            ])
+            ->map(static function (object $news): array {
+                $authorName = $news->creator?->username
+                    ?? $news->author?->username
+                    ?? 'Ban biên tập';
+
+                return [
+                    'id' => $news->id,
+                    'title' => $news->title,
+                    'category' => $news->category?->name ?: 'Chưa phân loại',
+                    'author' => $authorName !== '' ? $authorName : 'Ban biên tập',
+                    'status' => (string) $news->status,
+                    'views' => (int) $news->view_count,
+                    'createdAt' => $news->created_at?->toIso8601String(),
+                    'publishedAt' => $news->published_at?->toIso8601String(),
+                    'detailUrl' => route('admin.temple-news.detail', $news->id),
+                ];
+            })
             ->values()
             ->all();
     }
@@ -130,78 +146,12 @@ class DashboardAnalyticsService
      */
     public function getRecentActivities(int $limit = 15): array
     {
-        $activities = [];
-
-        try {
-            $logs = ActivityLog::query()
-                ->select(['id', 'description', 'created_at'])
-                ->latest('created_at')
-                ->limit($limit)
-                ->get();
-
-            foreach ($logs as $log) {
-                $activities[] = [
-                    'badge_label' => 'Hệ thống',
-                    'title' => $log->description ?: 'Thực hiện tác vụ trong hệ thống',
-                    'link' => route('admin.activity-log.index'),
-                    'user_name' => 'Quản trị viên',
-                    'time' => $log->created_at ?: now(),
-                ];
-            }
-        } catch (\Throwable) {
-            // Graceful fallback when activity logs table or route is unavailable
-        }
-
-        $recentNews = TempleNews::query()
-            ->with(['creator:id,username'])
-            ->select(['id', 'title', 'created_by', 'created_at'])
-            ->latest('created_at')
-            ->limit(10)
-            ->get();
-
-        foreach ($recentNews as $newsItem) {
-            $activities[] = [
-                'badge_label' => 'Tin tức',
-                'title' => 'Đăng tải bài viết: '.$newsItem->title,
-                'link' => route('admin.temple-news.detail', $newsItem->id),
-                'user_name' => $newsItem->creator?->username ?: 'Ban Biên Tập',
-                'time' => $newsItem->created_at ?: now(),
-            ];
-        }
-
-        $recentComments = Comment::query()
-            ->with(['creator:id,username', 'user:id,username'])
-            ->select(['id', 'user_id', 'created_by', 'content', 'created_at'])
-            ->latest('created_at')
-            ->limit(8)
-            ->get();
-
-        foreach ($recentComments as $comment) {
-            $activities[] = [
-                'badge_label' => 'Bình luận',
-                'title' => 'Độc giả gửi bình luận: "'.Str::limit((string) $comment->content, 45).'"',
-                'link' => route('admin.comment.list'),
-                'user_name' => $comment->creator?->username ?: ($comment->user?->username ?: 'Phật tử độc giả'),
-                'time' => $comment->created_at ?: now(),
-            ];
-        }
-
-        $recentEvents = TempleEvent::query()
-            ->select(['id', 'title', 'created_at'])
-            ->whereNotNull('created_at')
-            ->latest('created_at')
-            ->limit(6)
-            ->get();
-
-        foreach ($recentEvents as $event) {
-            $activities[] = [
-                'badge_label' => 'Sự kiện',
-                'title' => 'Lên lịch sự kiện Phật sự: '.$event->title,
-                'link' => route('admin.temple-event.detail', $event->id),
-                'user_name' => 'Ban Trị Sự',
-                'time' => $event->created_at,
-            ];
-        }
+        $activities = [
+            ...$this->collectSystemLogActivities($limit),
+            ...$this->collectNewsActivities(),
+            ...$this->collectCommentActivities(),
+            ...$this->collectEventActivities(),
+        ];
 
         usort($activities, static function (array $a, array $b): int {
             $tA = $a['time'] instanceof Carbon ? $a['time']->timestamp : 0;
@@ -210,13 +160,120 @@ class DashboardAnalyticsService
             return $tB <=> $tA;
         });
 
-        return array_map(static fn (array $activity): array => [
+        return array_map(
+            fn (array $activity): array => $this->formatActivityItem($activity),
+            array_slice($activities, 0, $limit)
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function collectSystemLogActivities(int $limit): array
+    {
+        try {
+            $logs = ActivityLog::query()
+                ->select(['id', 'description', 'created_at'])
+                ->latest('created_at')
+                ->limit($limit)
+                ->get();
+
+            return $logs->map(static fn (object $log): array => [
+                'badge_label' => 'Hệ thống',
+                'title' => $log->description ?: 'Thực hiện tác vụ trong hệ thống',
+                'link' => route('admin.activity-log.index'),
+                'user_name' => 'Quản trị viên',
+                'time' => $log->created_at ?: now(),
+            ])->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function collectNewsActivities(): array
+    {
+        $recentNews = TempleNews::query()
+            ->with(['creator:id,username'])
+            ->select(['id', 'title', 'created_by', 'created_at'])
+            ->latest('created_at')
+            ->limit(10)
+            ->get();
+
+        return $recentNews->map(static fn (object $newsItem): array => [
+            'badge_label' => 'Tin tức',
+            'title' => 'Đăng tải bài viết: '.$newsItem->title,
+            'link' => route('admin.temple-news.detail', $newsItem->id),
+            'user_name' => $newsItem->creator?->username ?: 'Ban Biên Tập',
+            'time' => $newsItem->created_at ?: now(),
+        ])->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function collectCommentActivities(): array
+    {
+        $recentComments = Comment::query()
+            ->with(['creator:id,username', 'user:id,username'])
+            ->select(['id', 'user_id', 'created_by', 'content', 'created_at'])
+            ->latest('created_at')
+            ->limit(8)
+            ->get();
+
+        return $recentComments->map(static function (object $comment): array {
+            $userName = $comment->creator?->username
+                ?? $comment->user?->username
+                ?? 'Phật tử độc giả';
+
+            return [
+                'badge_label' => 'Bình luận',
+                'title' => 'Độc giả gửi bình luận: "'.Str::limit((string) $comment->content, 45).'"',
+                'link' => route('admin.comment.list'),
+                'user_name' => $userName !== '' ? $userName : 'Phật tử độc giả',
+                'time' => $comment->created_at ?: now(),
+            ];
+        })->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function collectEventActivities(): array
+    {
+        $recentEvents = TempleEvent::query()
+            ->select(['id', 'title', 'created_at'])
+            ->whereNotNull('created_at')
+            ->latest('created_at')
+            ->limit(6)
+            ->get();
+
+        return $recentEvents->map(static fn (object $event): array => [
+            'badge_label' => 'Sự kiện',
+            'title' => 'Lên lịch sự kiện Phật sự: '.$event->title,
+            'link' => route('admin.temple-event.detail', $event->id),
+            'user_name' => 'Ban Trị Sự',
+            'time' => $event->created_at,
+        ])->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $activity
+     * @return array<string, mixed>
+     */
+    private function formatActivityItem(array $activity): array
+    {
+        $time = $activity['time'] ?? null;
+
+        return [
             'type' => $activity['badge_label'],
             'title' => $activity['title'],
             'userName' => $activity['user_name'],
-            'timeAgo' => ($activity['time'] instanceof Carbon) ? $activity['time']->diffForHumans() : 'Vừa xong',
+            'timeAgo' => $time instanceof Carbon ? $time->diffForHumans() : 'Vừa xong',
             'href' => $activity['link'] ?? null,
-        ], array_slice($activities, 0, $limit));
+        ];
     }
 
     /**
@@ -268,10 +325,12 @@ class DashboardAnalyticsService
                 $now,
                 $usersByDay,
                 $buddhistsByDay,
-                'users',
-                'buddhists',
-                'total_users',
-                'total_buddhists',
+                [
+                    'primary_key' => 'users',
+                    'secondary_key' => 'buddhists',
+                    'primary_total_key' => 'total_users',
+                    'secondary_total_key' => 'total_buddhists',
+                ],
             ),
             'summary' => [
                 'total_users' => $totalUsers,
@@ -334,10 +393,12 @@ class DashboardAnalyticsService
                 $now,
                 $subscribedByDay,
                 $unsubscribedByDay,
-                'subscribed',
-                'unsubscribed',
-                'total_subscribed',
-                'total_unsubscribed',
+                [
+                    'primary_key' => 'subscribed',
+                    'secondary_key' => 'unsubscribed',
+                    'primary_total_key' => 'total_subscribed',
+                    'secondary_total_key' => 'total_unsubscribed',
+                ],
             ),
             'summary' => [
                 'total' => $total,
@@ -354,28 +415,42 @@ class DashboardAnalyticsService
      *
      * @param  array<string, int>  $primaryByDay
      * @param  array<string, int>  $secondaryByDay
+     * @param  array{
+     *     primary_key: string,
+     *     secondary_key: string,
+     *     primary_total_key: string,
+     *     secondary_total_key: string
+     * }  $keys
      * @return array<string, array<string, mixed>>
      */
     private function buildTimeSeriesPeriods(
         Carbon $now,
         array $primaryByDay,
         array $secondaryByDay,
-        string $primaryKey,
-        string $secondaryKey,
-        string $primaryTotalKey,
-        string $secondaryTotalKey,
+        array $keys = [
+            'primary_key' => 'primary',
+            'secondary_key' => 'secondary',
+            'primary_total_key' => 'primary_total',
+            'secondary_total_key' => 'secondary_total',
+        ],
     ): array {
         return [
-            '7d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 7, 1, $primaryKey, $secondaryKey, $primaryTotalKey, $secondaryTotalKey),
-            '30d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 6, 5, $primaryKey, $secondaryKey, $primaryTotalKey, $secondaryTotalKey),
-            '90d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 6, 15, $primaryKey, $secondaryKey, $primaryTotalKey, $secondaryTotalKey),
-            '1y' => $this->aggregateMonthlyBuckets($now, $primaryByDay, $secondaryByDay, 12, $primaryKey, $secondaryKey, $primaryTotalKey, $secondaryTotalKey),
+            '7d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 7, 1, $keys),
+            '30d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 6, 5, $keys),
+            '90d' => $this->aggregateDailyBuckets($now, $primaryByDay, $secondaryByDay, 6, 15, $keys),
+            '1y' => $this->aggregateMonthlyBuckets($now, $primaryByDay, $secondaryByDay, 12, $keys),
         ];
     }
 
     /**
      * @param  array<string, int>  $primaryByDay
      * @param  array<string, int>  $secondaryByDay
+     * @param  array{
+     *     primary_key: string,
+     *     secondary_key: string,
+     *     primary_total_key: string,
+     *     secondary_total_key: string
+     * }  $keys
      * @return array<string, mixed>
      */
     private function aggregateDailyBuckets(
@@ -384,10 +459,12 @@ class DashboardAnalyticsService
         array $secondaryByDay,
         int $bucketCount,
         int $daysPerBucket,
-        string $primaryKey,
-        string $secondaryKey,
-        string $primaryTotalKey,
-        string $secondaryTotalKey,
+        array $keys = [
+            'primary_key' => 'primary',
+            'secondary_key' => 'secondary',
+            'primary_total_key' => 'primary_total',
+            'secondary_total_key' => 'secondary_total',
+        ],
     ): array {
         $labels = [];
         $primarySeries = [];
@@ -420,10 +497,10 @@ class DashboardAnalyticsService
 
         return [
             'categories' => $labels,
-            $primaryKey => $primarySeries,
-            $secondaryKey => $secondarySeries,
-            $primaryTotalKey => $primaryTotal,
-            $secondaryTotalKey => $secondaryTotal,
+            $keys['primary_key'] => $primarySeries,
+            $keys['secondary_key'] => $secondarySeries,
+            $keys['primary_total_key'] => $primaryTotal,
+            $keys['secondary_total_key'] => $secondaryTotal,
             'avg' => round($primaryTotal / $totalDays, 1),
         ];
     }
@@ -431,6 +508,12 @@ class DashboardAnalyticsService
     /**
      * @param  array<string, int>  $primaryByDay
      * @param  array<string, int>  $secondaryByDay
+     * @param  array{
+     *     primary_key: string,
+     *     secondary_key: string,
+     *     primary_total_key: string,
+     *     secondary_total_key: string
+     * }  $keys
      * @return array<string, mixed>
      */
     private function aggregateMonthlyBuckets(
@@ -438,10 +521,12 @@ class DashboardAnalyticsService
         array $primaryByDay,
         array $secondaryByDay,
         int $monthCount,
-        string $primaryKey,
-        string $secondaryKey,
-        string $primaryTotalKey,
-        string $secondaryTotalKey,
+        array $keys = [
+            'primary_key' => 'primary',
+            'secondary_key' => 'secondary',
+            'primary_total_key' => 'primary_total',
+            'secondary_total_key' => 'secondary_total',
+        ],
     ): array {
         $labels = [];
         $primarySeries = [];
@@ -472,10 +557,10 @@ class DashboardAnalyticsService
 
         return [
             'categories' => $labels,
-            $primaryKey => $primarySeries,
-            $secondaryKey => $secondarySeries,
-            $primaryTotalKey => $primaryTotal,
-            $secondaryTotalKey => $secondaryTotal,
+            $keys['primary_key'] => $primarySeries,
+            $keys['secondary_key'] => $secondarySeries,
+            $keys['primary_total_key'] => $primaryTotal,
+            $keys['secondary_total_key'] => $secondaryTotal,
             'avg' => round($primaryTotal / $monthCount, 1),
         ];
     }

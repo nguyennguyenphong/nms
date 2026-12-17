@@ -4,26 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\TempleNotificationCampaign;
 
-use App\Models\EmailSubscriber;
 use App\Models\TempleNotificationCampaign as TempleNotificationCampaignModel;
 use App\Models\TempleNotificationLog;
 use App\Modules\Admin\Application\Contracts\Repositories\TempleNotificationCampaignRepositoryInterface;
 use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleNotificationCampaign\TempleNotificationCampaignDTO;
 use App\Modules\Admin\Application\Services\BaseService;
-use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Domain\Entities\TempleNotificationCampaign as TempleNotificationCampaignEntity;
-use App\Modules\Admin\Domain\Enums\EmailSubscriberStatus;
-use App\Modules\Admin\Domain\Enums\SubscriptionType;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
-use App\Modules\Admin\Infrastructure\Mail\CampaignNotificationMail;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 /**
@@ -33,12 +23,12 @@ use Illuminate\Support\Str;
  */
 class TempleNotificationCampaignService extends BaseService
 {
-    /**
-     * TempleNotificationCampaignService constructor.
-     */
     public function __construct(
-        protected TempleNotificationCampaignRepositoryInterface $repository
-    ) {}
+        protected TempleNotificationCampaignRepositoryInterface $repository,
+        protected ?TempleNotificationCampaignDispatchService $dispatchService = null,
+    ) {
+        $this->dispatchService ??= new TempleNotificationCampaignDispatchService;
+    }
 
     /**
      * Get all campaigns as domain entities.
@@ -66,8 +56,6 @@ class TempleNotificationCampaignService extends BaseService
     public function create(TempleNotificationCampaignDTO $dto): TempleNotificationCampaignEntity
     {
         return $this->transaction(function () use ($dto) {
-            $id = ! empty($dto->id) ? $dto->id : null;
-
             $slug = ! empty($dto->slug) ? Str::slug($dto->slug) : null;
 
             $entity = TempleNotificationCampaignEntity::create(
@@ -106,28 +94,14 @@ class TempleNotificationCampaignService extends BaseService
      */
     public function update(TempleNotificationCampaignDTO $dto): UpdateResult
     {
-        return $this->transaction(function () use ($dto) {
+        return $this->transaction(function () use ($dto): UpdateResult {
             $existingModel = $this->repository->findById($dto->id);
 
             if (! $existingModel) {
                 throw new NotFoundException('Not found temple notification campaign by '.$dto->id);
             }
 
-            $nameChanged = trim($existingModel->getTitle()) !== trim($dto->title);
-            $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingModel->getSlug();
-
-            if ($slugManuallyChanged) {
-                $slug = Str::slug($dto->slug);
-            } elseif ($nameChanged || empty($dto->slug)) {
-                $modelInstance = TempleNotificationCampaignModel::where('id', $dto->id)->first();
-                if ($modelInstance) {
-                    $slug = generateSlug($modelInstance, $dto->title);
-                } else {
-                    $slug = Str::slug($dto->title);
-                }
-            } else {
-                $slug = $existingModel->getSlug();
-            }
+            $slug = $this->resolveSlugForUpdate($existingModel, $dto);
 
             if (! $this->hasChanges($existingModel, $dto, $slug)) {
                 return new UpdateResult($existingModel, false);
@@ -212,60 +186,7 @@ class TempleNotificationCampaignService extends BaseService
      */
     public function dispatchDueCampaigns(?Carbon $now = null): array
     {
-        $currentTime = $now ?? now();
-        $processedCount = 0;
-        $totalLogsCreated = 0;
-
-        $immediateCampaigns = TempleNotificationCampaignModel::query()
-            ->where('schedule_type', 'immediate')
-            ->where('status', 'scheduled')
-            ->get();
-
-        foreach ($immediateCampaigns as $campaign) {
-            $logsCount = $this->executeCampaignDispatch($campaign, $currentTime, true);
-            if ($logsCount !== null) {
-                $processedCount++;
-                $totalLogsCreated += $logsCount;
-            }
-        }
-
-        $scheduledCampaigns = TempleNotificationCampaignModel::query()
-            ->pendingCronTrigger()
-            ->get();
-
-        foreach ($scheduledCampaigns as $campaign) {
-            if ($campaign->isScheduledDue($currentTime)) {
-                $logsCount = $this->executeCampaignDispatch($campaign, $currentTime, true);
-                if ($logsCount === null) {
-                    continue;
-                }
-
-                $processedCount++;
-                $totalLogsCreated += $logsCount;
-            }
-        }
-
-        // 2. Fetch active recurring campaigns due today
-        $recurringCampaigns = TempleNotificationCampaignModel::query()
-            ->recurringActive()
-            ->get();
-
-        foreach ($recurringCampaigns as $campaign) {
-            if ($campaign->isRecurringDueToday($currentTime)) {
-                $logsCount = $this->executeCampaignDispatch($campaign, $currentTime, true);
-                if ($logsCount === null) {
-                    continue;
-                }
-
-                $processedCount++;
-                $totalLogsCreated += $logsCount;
-            }
-        }
-
-        return [
-            'processed' => $processedCount,
-            'logs_created' => $totalLogsCreated,
-        ];
+        return $this->dispatchService->dispatchDueCampaigns($now);
     }
 
     /**
@@ -277,268 +198,29 @@ class TempleNotificationCampaignService extends BaseService
      */
     public function dispatchCampaignByCode(int $id): int
     {
-        $campaign = TempleNotificationCampaignModel::query()->where('id', $id)->first();
+        return $this->dispatchService->dispatchCampaignByCode($id);
+    }
 
-        if ($campaign === null) {
-            throw new NotFoundException('TempleNotificationCampaign not found with ID: '.$id);
+    private function resolveSlugForUpdate(
+        TempleNotificationCampaignEntity $existingModel,
+        TempleNotificationCampaignDTO $dto,
+    ): string {
+        $nameChanged = trim($existingModel->getTitle()) !== trim($dto->title);
+        $slugManuallyChanged = ! empty($dto->slug) && Str::slug($dto->slug) !== $existingModel->getSlug();
+
+        if ($slugManuallyChanged) {
+            return Str::slug($dto->slug);
         }
 
-        return $this->executeCampaignDispatch($campaign, now(), false) ?? 0;
-    }
+        if ($nameChanged || empty($dto->slug)) {
+            $modelInstance = TempleNotificationCampaignModel::where('id', $dto->id)->first();
 
-    /**
-     * Execute atomic sending and logging transaction for a given campaign.
-     */
-    protected function executeCampaignDispatch(
-        TempleNotificationCampaignModel $campaign,
-        Carbon $currentTime,
-        bool $onlyIfDue
-    ): ?int {
-        return $this->transaction(function () use ($campaign, $currentTime, $onlyIfDue) {
-            $lockedCampaign = TempleNotificationCampaignModel::query()
-                ->whereKey($campaign->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($onlyIfDue) {
-                $isDue = match ($lockedCampaign->schedule_type) {
-                    'immediate' => $lockedCampaign->status === 'scheduled',
-                    'recurring' => $lockedCampaign->isRecurringDueToday($currentTime),
-                    'scheduled' => $lockedCampaign->isScheduledDue($currentTime),
-                    default => false,
-                };
-
-                if (! $isDue) {
-                    return null;
-                }
-            }
-
-            $lockedCampaign->status = 'sending';
-            $lockedCampaign->save();
-
-            $logsCount = 0;
-            $sentCount = 0;
-            $sentAt = now();
-            $templeInfo = app(EmailDigestService::class)->resolveTempleInfo();
-            $lockedCampaign->loadMissing('template');
-
-            $this->resolveRecipients($lockedCampaign)->chunkById(500, function (Collection $subscribers) use (
-                $lockedCampaign,
-                $sentAt,
-                $templeInfo,
-                &$logsCount,
-                &$sentCount
-            ): void {
-                $logRows = [];
-                $subscriberIds = [];
-
-                $subjectLine = $lockedCampaign->template?->subject ?: $lockedCampaign->title;
-                $htmlBody = $lockedCampaign->description ?: ($lockedCampaign->template?->content ?? $lockedCampaign->title);
-
-                foreach ($subscribers as $subscriber) {
-                    $status = 'sent';
-                    $errorMessage = null;
-
-                    if ($lockedCampaign->channel === 'email') {
-                        if (empty($subscriber->unsubscribe_token)) {
-                            $subscriber->forceFill(['unsubscribe_token' => Str::random(48)])->save();
-                        }
-
-                        $unsubscribeUrl = Route::has('subscribe.unsubscribe') && $subscriber->unsubscribe_token
-                            ? route('subscribe.unsubscribe', ['token' => $subscriber->unsubscribe_token])
-                            : null;
-
-                        try {
-                            Mail::to($subscriber->email)->send(new CampaignNotificationMail(
-                                subscriber: $subscriber,
-                                subjectLine: $subjectLine,
-                                campaignTitle: $lockedCampaign->title,
-                                htmlBody: (string) $htmlBody,
-                                templeInfo: $templeInfo,
-                                unsubscribeUrl: $unsubscribeUrl,
-                            ));
-                        } catch (\Throwable $exception) {
-                            $status = 'failed';
-                            $errorMessage = Str::limit($exception->getMessage(), 500);
-                            Log::error('Failed to send campaign email', [
-                                'campaign_id' => $lockedCampaign->id,
-                                'subscriber_id' => $subscriber->id,
-                                'error' => $exception->getMessage(),
-                            ]);
-                        }
-                    }
-
-                    $logRows[] = [
-                        'campaign_id' => $lockedCampaign->id,
-                        'subscriber_id' => $subscriber->id,
-                        'recipient_email' => $subscriber->email,
-                        'recipient_phone' => $subscriber->phone,
-                        'channel' => $lockedCampaign->channel,
-                        'status' => $status,
-                        'subject' => $subjectLine,
-                        'content' => (string) $htmlBody,
-                        'error_message' => $errorMessage,
-                        'sent_at' => $sentAt,
-                        'delivered_at' => $status === 'sent' ? $sentAt : null,
-                        'created_at' => $sentAt,
-                        'updated_at' => $sentAt,
-                    ];
-
-                    if ($status === 'sent') {
-                        $subscriberIds[] = $subscriber->id;
-                        $sentCount++;
-                    }
-                }
-
-                if ($logRows !== []) {
-                    TempleNotificationLog::query()->insert($logRows);
-                    if ($subscriberIds !== []) {
-                        EmailSubscriber::query()
-                            ->whereIn('id', $subscriberIds)
-                            ->update([
-                                'last_sent_at' => $sentAt,
-                                'updated_at' => $sentAt,
-                            ]);
-                    }
-                    $logsCount += count($logRows);
-                }
-            });
-
-            $lockedCampaign->recipient_count = $logsCount;
-            $lockedCampaign->sent_count = $sentCount;
-            $lockedCampaign->delivered_count = $sentCount;
-            $lockedCampaign->sent_at = $sentAt;
-            $lockedCampaign->status = $lockedCampaign->schedule_type === 'recurring' ? 'scheduled' : 'completed';
-            $lockedCampaign->save();
-
-            return $logsCount;
-        });
-    }
-
-    /**
-     * Resolve only active, opted-in subscribers that belong to the selected audience.
-     *
-     * @return Builder<EmailSubscriber>
-     */
-    private function resolveRecipients(TempleNotificationCampaignModel $campaign): Builder
-    {
-        $recipients = EmailSubscriber::query()
-            ->whereIn('status', [
-                EmailSubscriberStatus::ACTIVE->value,
-                EmailSubscriberStatus::VERIFIED->value,
-                'subscribed',
-            ])
-            ->whereNull('unsubscribed_at');
-
-        return match ($campaign->target_type) {
-            'none' => $recipients->whereKey([]),
-            'all_subscribers' => $recipients,
-            'all_buddhists' => $this->constrainBuddhistProfiles($recipients, true),
-            'all_event_subscribers' => $recipients->where(function (Builder $query): void {
-                $query->where('subscription_type', 'events')
-                    ->orWhere('subscription_type', 'like', '%events%');
-            }),
-            'all_admins' => $recipients->whereHas('user', function (Builder $users): void {
-                $users->where('is_active', true)
-                    ->whereHas('roles', function (Builder $roles): void {
-                        $roles->where('role.is_active', true)
-                            ->where('role_user.is_active', true)
-                            ->whereNull('role_user.deleted_at')
-                            ->whereIn('role.role_name', ['admin', 'superadmin']);
-                    });
-            }),
-            'segment' => $this->applySegmentFilters($recipients, $campaign->segment_filter),
-            default => $recipients->whereRaw('1 = 0'),
-        };
-    }
-
-    /**
-     * Apply the supported subscriber filters for a custom segment.
-     *
-     * @param  Builder<EmailSubscriber>  $recipients
-     * @param  array<string, mixed>|null  $filters
-     * @return Builder<EmailSubscriber>
-     */
-    private function applySegmentFilters(Builder $recipients, ?array $filters): Builder
-    {
-        if (! $this->isValidSegmentFilter($filters)) {
-            return $recipients->whereRaw('1 = 0');
+            return $modelInstance
+                ? generateSlug($modelInstance, $dto->title)
+                : Str::slug($dto->title);
         }
 
-        /** @var array<string, mixed> $filters */
-        return $recipients
-            ->when(
-                isset($filters['subscription_type']),
-                fn (Builder $query) => $query->where(function (Builder $sub) use ($filters): void {
-                    $type = (string) $filters['subscription_type'];
-                    $sub->where('subscription_type', $type);
-                    if ($type !== 'all') {
-                        $sub->orWhere('subscription_type', 'all')
-                            ->orWhere('subscription_type', 'like', '%'.$type.'%');
-                    }
-                })
-            )
-            ->when(
-                isset($filters['frequency']),
-                fn (Builder $query) => $query->where('frequency', $filters['frequency'])
-            )
-            ->when(
-                array_key_exists('buddhist_only', $filters) && filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN),
-                fn (Builder $query) => $this->constrainBuddhistProfiles($query, true)
-            )
-            ->when(
-                array_key_exists('buddhist_only', $filters) && ! filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN),
-                fn (Builder $query) => $this->constrainBuddhistProfiles($query, false)
-            );
-    }
-
-    /**
-     * @param  array<string, mixed>|null  $filters
-     */
-    private function isValidSegmentFilter(?array $filters): bool
-    {
-        $allowedFilters = ['subscription_type', 'frequency', 'buddhist_only'];
-        $allowedSubscriptionTypes = array_map(
-            static fn (SubscriptionType $type): string => $type->value,
-            SubscriptionType::cases()
-        );
-        if (
-            $filters === null
-            || $filters === []
-            || array_diff(array_keys($filters), $allowedFilters) !== []
-            || array_filter($filters, fn (mixed $filter) => $filter !== null && $filter !== '') === []
-            || (isset($filters['subscription_type']) && ! in_array($filters['subscription_type'], $allowedSubscriptionTypes, true))
-            || (isset($filters['frequency']) && ! in_array($filters['frequency'], ['daily', 'weekly', 'monthly'], true))
-        ) {
-            return false;
-        }
-
-        if (array_key_exists('buddhist_only', $filters)) {
-            if ($filters['buddhist_only'] === null || $filters['buddhist_only'] === '') {
-                return false;
-            }
-
-            if (filter_var($filters['buddhist_only'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Include or exclude subscribers linked to active Buddhist profiles.
-     *
-     * @param  Builder<EmailSubscriber>  $recipients
-     * @return Builder<EmailSubscriber>
-     */
-    private function constrainBuddhistProfiles(Builder $recipients, bool $include): Builder
-    {
-        $profileConstraint = fn (Builder $profiles) => $profiles->where('member_status', true);
-
-        return $include
-            ? $recipients->whereHas('buddhist', $profileConstraint)
-            : $recipients->whereDoesntHave('buddhist', $profileConstraint);
+        return (string) $existingModel->getSlug();
     }
 
     /**

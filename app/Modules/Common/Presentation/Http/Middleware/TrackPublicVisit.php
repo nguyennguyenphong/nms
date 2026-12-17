@@ -27,34 +27,22 @@ class TrackPublicVisit
 
     private function shouldTrack(Request $request, Response $response): bool
     {
-        if (! $request->isMethod('GET')) {
-            return false;
-        }
-
-        if ($response->getStatusCode() >= 400 || $response->isRedirection()) {
+        if (! $request->isMethod('GET') || $response->getStatusCode() >= 400 || $response->isRedirection()) {
             return false;
         }
 
         $adminPrefix = trim((string) config('admin.prefix', 'admin'), '/');
-        if (
-            ($adminPrefix !== '' && $request->is($adminPrefix.'*'))
+        $isExcludedPath = ($adminPrefix !== '' && $request->is($adminPrefix.'*'))
             || $request->is('admin*')
             || $request->routeIs('admin.*')
-            || $request->is('up', 'broadcasting/*', 'storage/*', 'build/*', 'api/*')
-        ) {
-            return false;
-        }
+            || $request->is('up', 'broadcasting/*', 'storage/*', 'build/*', 'api/*');
 
-        if ($request->expectsJson() && $request->header('X-Inertia') !== 'true') {
-            return false;
-        }
+        $isNonInertiaJson = $request->expectsJson() && $request->header('X-Inertia') !== 'true';
 
         $userAgent = (string) $request->userAgent();
-        if ($userAgent === '' || preg_match(self::BOT_PATTERN, $userAgent) === 1) {
-            return false;
-        }
+        $isBotOrEmptyAgent = $userAgent === '' || preg_match(self::BOT_PATTERN, $userAgent) === 1;
 
-        return true;
+        return ! $isExcludedPath && ! $isNonInertiaJson && ! $isBotOrEmptyAgent;
     }
 
     private function resolveVisitorHash(Request $request): string

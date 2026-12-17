@@ -72,7 +72,8 @@ class CharityActivityDataTableService extends AbstractDataTableService
 
         $requestedSortBy = $request->query('sortBy', $baseFilters['sort_by']);
         $requestedSortDir = $request->query('sortDir', $baseFilters['sort_dir']);
-        $requestedPerPage = $request->query('perPage', $baseFilters['per_page']);
+        $rawPerPage = $request->query('perPage');
+        $requestedPerPage = is_numeric($rawPerPage) ? (int) $rawPerPage : (int) $baseFilters['per_page'];
 
         $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
         $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';

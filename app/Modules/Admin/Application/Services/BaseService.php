@@ -39,13 +39,11 @@ abstract class BaseService
     protected function rememberStats(string $cacheKey, callable $resolver): array
     {
         /** @var array<string, mixed> $stats */
-        $stats = Cache::remember(
+        return Cache::remember(
             $cacheKey,
             now()->addMinutes(static::STATS_CACHE_TTL_MINUTES),
             $resolver
         );
-
-        return $stats;
     }
 
     /**

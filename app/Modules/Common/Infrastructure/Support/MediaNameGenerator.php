@@ -2,6 +2,7 @@
 
 namespace App\Modules\Common\Infrastructure\Support;
 
+use App\Exceptions\MediaNameGenerationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -32,7 +33,7 @@ class MediaNameGenerator
             }
         }
 
-        throw new RuntimeException('Unable to generate unique media filename.');
+        throw MediaNameGenerationException::exhaustedAttempts($maxAttempts, $directory);
     }
 
     /**

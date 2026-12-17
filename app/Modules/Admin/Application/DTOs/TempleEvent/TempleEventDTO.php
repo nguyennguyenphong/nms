@@ -58,32 +58,54 @@ class TempleEventDTO extends BaseDTO
             eventCategoryId: (int) $data['event_category_id'],
             title: (string) $data['title'],
             slug: self::normalizeNullableString($data['slug'] ?? null),
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            content: isset($data['content']) ? (string) $data['content'] : null,
+            description: self::nullableString($data['description'] ?? null),
+            content: self::nullableString($data['content'] ?? null),
             eventType: (string) ($data['event_type'] ?? 'other'),
-            location: isset($data['location']) ? (string) $data['location'] : null,
+            location: self::nullableString($data['location'] ?? null),
             mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
             mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
-            startDate: isset($data['start_date']) ? (string) $data['start_date'] : null,
-            endDate: isset($data['end_date']) ? (string) $data['end_date'] : null,
+            startDate: self::nullableString($data['start_date'] ?? null),
+            endDate: self::nullableString($data['end_date'] ?? null),
             requiresApproval: self::parseBool($data['requires_approval'] ?? null),
             requiresRegistration: self::parseBool($data['requires_registration'] ?? null),
             maxParticipants: self::parseNullableInt($data['max_participants'] ?? null),
-            currentParticipants: isset($data['current_participants']) ? (int) $data['current_participants'] : 0,
+            currentParticipants: self::intOrDefault($data['current_participants'] ?? null, 0),
             status: (string) ($data['status'] ?? 'draft'),
-            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
-            contactPhone: isset($data['contact_phone']) ? (string) $data['contact_phone'] : null,
-            contactEmail: isset($data['contact_email']) ? (string) $data['contact_email'] : null,
-            viewCount: isset($data['view_count']) ? (int) $data['view_count'] : 0,
-            thumbnail: isset($data['thumbnail']) && is_string($data['thumbnail']) ? $data['thumbnail'] : null,
-            banner: isset($data['banner']) && is_string($data['banner']) ? $data['banner'] : null,
+            contactPerson: self::nullableString($data['contact_person'] ?? null),
+            contactPhone: self::nullableString($data['contact_phone'] ?? null),
+            contactEmail: self::nullableString($data['contact_email'] ?? null),
+            viewCount: self::intOrDefault($data['view_count'] ?? null, 0),
+            thumbnail: self::nullableString($data['thumbnail'] ?? null),
+            banner: self::nullableString($data['banner'] ?? null),
             createdBy: $userId,
             updatedBy: $userId,
-            contentSetting: is_array($data['content_setting'] ?? null) ? $data['content_setting'] : null,
+            contentSetting: self::nullableArray($data['content_setting'] ?? null),
             id: null,
             operation: 'create',
-            tags: isset($data['tags']) && is_array($data['tags']) ? $data['tags'] : null,
+            tags: self::nullableArray($data['tags'] ?? null),
         );
+    }
+
+    private static function nullableString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return is_scalar($value) ? (string) $value : null;
+    }
+
+    private static function intOrDefault(mixed $value, int $default): int
+    {
+        return $value !== null ? (int) $value : $default;
+    }
+
+    /**
+     * @return array<mixed>|null
+     */
+    private static function nullableArray(mixed $value): ?array
+    {
+        return is_array($value) ? $value : null;
     }
 
     /**
@@ -98,32 +120,32 @@ class TempleEventDTO extends BaseDTO
             eventCategoryId: (int) $data['event_category_id'],
             title: (string) $data['title'],
             slug: self::normalizeNullableString($data['slug'] ?? null),
-            description: isset($data['description']) ? (string) $data['description'] : null,
-            content: isset($data['content']) ? (string) $data['content'] : null,
+            description: self::nullableString($data['description'] ?? null),
+            content: self::nullableString($data['content'] ?? null),
             eventType: (string) ($data['event_type'] ?? 'other'),
-            location: isset($data['location']) ? (string) $data['location'] : null,
+            location: self::nullableString($data['location'] ?? null),
             mapLatitude: self::parseNullableFloat($data['map_latitude'] ?? null),
             mapLongitude: self::parseNullableFloat($data['map_longitude'] ?? null),
-            startDate: isset($data['start_date']) ? (string) $data['start_date'] : null,
-            endDate: isset($data['end_date']) ? (string) $data['end_date'] : null,
+            startDate: self::nullableString($data['start_date'] ?? null),
+            endDate: self::nullableString($data['end_date'] ?? null),
             requiresApproval: self::parseBool($data['requires_approval'] ?? null),
             requiresRegistration: self::parseBool($data['requires_registration'] ?? null),
             maxParticipants: self::parseNullableInt($data['max_participants'] ?? null),
-            currentParticipants: isset($data['current_participants']) ? (int) $data['current_participants'] : 0,
+            currentParticipants: self::intOrDefault($data['current_participants'] ?? null, 0),
             status: (string) ($data['status'] ?? 'draft'),
-            contactPerson: isset($data['contact_person']) ? (string) $data['contact_person'] : null,
-            contactPhone: isset($data['contact_phone']) ? (string) $data['contact_phone'] : null,
-            contactEmail: isset($data['contact_email']) ? (string) $data['contact_email'] : null,
-            viewCount: isset($data['view_count']) ? (int) $data['view_count'] : 0,
-            thumbnail: array_key_exists('thumbnail', $data) && is_string($data['thumbnail']) ? $data['thumbnail'] : null,
-            banner: array_key_exists('banner', $data) && is_string($data['banner']) ? $data['banner'] : null,
+            contactPerson: self::nullableString($data['contact_person'] ?? null),
+            contactPhone: self::nullableString($data['contact_phone'] ?? null),
+            contactEmail: self::nullableString($data['contact_email'] ?? null),
+            viewCount: self::intOrDefault($data['view_count'] ?? null, 0),
+            thumbnail: self::nullableString($data['thumbnail'] ?? null),
+            banner: self::nullableString($data['banner'] ?? null),
             removeThumbnail: self::parseBool($data['remove_thumbnail'] ?? null),
             removeBanner: self::parseBool($data['remove_banner'] ?? null),
-            version: isset($data['version']) ? (int) $data['version'] : 1,
+            version: self::intOrDefault($data['version'] ?? null, 1),
             updatedBy: $userId,
-            contentSetting: is_array($data['content_setting'] ?? null) ? $data['content_setting'] : null,
+            contentSetting: self::nullableArray($data['content_setting'] ?? null),
             operation: 'update',
-            tags: array_key_exists('tags', $data) && is_array($data['tags']) ? $data['tags'] : null,
+            tags: self::nullableArray($data['tags'] ?? null),
         );
     }
 

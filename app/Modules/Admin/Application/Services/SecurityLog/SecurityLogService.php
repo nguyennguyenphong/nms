@@ -59,6 +59,8 @@ class SecurityLogService extends BaseService
         $targetAccount = $context['target_account']
             ?? $ctx['username_snapshot']
             ?? null;
+        $fallbackFields = $sanitizedNew !== [] ? array_keys($sanitizedNew) : [];
+        $changedFields = $diff !== [] ? array_keys($diff) : $fallbackFields;
 
         $data = [
             ...$ctx,
@@ -74,7 +76,7 @@ class SecurityLogService extends BaseService
             'old_data' => $sanitizedOld !== [] ? $sanitizedOld : null,
             'new_data' => $sanitizedNew !== [] ? $sanitizedNew : null,
             'diff_data' => $diff !== [] ? $diff : null,
-            'changed_fields' => $diff !== [] ? array_keys($diff) : ($sanitizedNew !== [] ? array_keys($sanitizedNew) : []),
+            'changed_fields' => $changedFields,
             'location' => $context['location'] ?? ($ctx['ip_country'] !== 'UNKNOWN' ? $ctx['ip_country'] : 'Unknown'),
             'status_code' => $context['status_code'] ?? 200,
             'status' => $context['status'] ?? SecurityLogModel::STATUS_SUCCESS,

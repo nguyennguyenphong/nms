@@ -36,7 +36,7 @@ class BuddhistDTO extends BaseDTO
         public readonly ?int $updatedBy,
         public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
-        private readonly string $operation = 'create'
+        public readonly string $operation = 'create'
     ) {}
 
     /**

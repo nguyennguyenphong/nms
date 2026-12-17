@@ -27,29 +27,21 @@ class ErrorResponseRenderer
     public function render(Response $response, Throwable $exception, Request $request): Response
     {
         $status = $response->getStatusCode();
+        $isDebugServerError = $status === 500 && config('app.debug') && ! app()->runningUnitTests();
 
-        if (! array_key_exists($status, self::PAGE_MAP)) {
+        if (! array_key_exists($status, self::PAGE_MAP) || $isDebugServerError) {
             return $response;
         }
-
-        $requestId = $this->resolveRequestId($request);
 
         if ($request->expectsJson()) {
-            return response()->json([
-                'message' => $this->resolveJsonMessage($status, $exception),
-                'status' => $status,
-                'request_id' => $requestId,
-            ], $status, $response->headers->all());
-        }
-
-        if ($status === 500 && config('app.debug') && ! app()->runningUnitTests()) {
-            return $response;
+            return $this->renderJsonErrorResponse($response, $exception, $request, $status);
         }
 
         $this->hydrateLocaleAndTranslations($request);
 
         $isAdmin = $this->isAdminRequest($request);
         $isAuthenticated = $request->user('admin') !== null || $request->user() !== null;
+        $requestId = $this->resolveRequestId($request);
 
         $props = [
             'status' => $status,
@@ -75,6 +67,19 @@ class ErrorResponseRenderer
         return Inertia::render(self::PAGE_MAP[$status], $props)
             ->toResponse($request)
             ->setStatusCode($status);
+    }
+
+    private function renderJsonErrorResponse(
+        Response $response,
+        Throwable $exception,
+        Request $request,
+        int $status
+    ): Response {
+        return response()->json([
+            'message' => $this->resolveJsonMessage($status, $exception),
+            'status' => $status,
+            'request_id' => $this->resolveRequestId($request),
+        ], $status, $response->headers->all());
     }
 
     private function hydrateLocaleAndTranslations(Request $request): void

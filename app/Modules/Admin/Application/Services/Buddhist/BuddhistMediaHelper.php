@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\Buddhist;
 
 use App\Models\Buddhist as BuddhistModel;
 use App\Modules\Admin\Application\Services\Media\AbstractContentMediaHelper;
+use App\Modules\Admin\Domain\Exceptions\RefugeCardPdfException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
@@ -48,7 +49,7 @@ class BuddhistMediaHelper extends AbstractContentMediaHelper
     ): string {
         $tmpPath = tempnam(sys_get_temp_dir(), 'refuge-card-');
         if ($tmpPath === false) {
-            throw new \RuntimeException('Unable to allocate temporary file for refuge card PDF.');
+            throw RefugeCardPdfException::unableToAllocateTempFile();
         }
 
         try {

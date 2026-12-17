@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\ExportTemplate;
 
 use App\Models\ExportTemplate;
 use App\Models\Model;
+use App\Modules\Admin\Domain\Exceptions\UnsafeExportTemplateException;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPDFInstance;
 use Illuminate\Support\Facades\Blade;
@@ -35,7 +36,7 @@ class DynamicPdfExportService
                 $htmlWithCss = $css.$template->html_content;
 
                 if (preg_match('/@php\b|<\?php|<\?=/i', $htmlWithCss) === 1) {
-                    throw new \RuntimeException('Unsafe PHP/Blade directive detected in export template.');
+                    throw UnsafeExportTemplateException::unsafeDirectiveDetected();
                 }
 
                 $renderedHtml = Blade::render($htmlWithCss, $data);

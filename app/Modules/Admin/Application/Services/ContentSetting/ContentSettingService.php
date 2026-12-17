@@ -7,7 +7,6 @@ namespace App\Modules\Admin\Application\Services\ContentSetting;
 use App\Modules\Admin\Application\Contracts\Repositories\ContentSettingRepositoryInterface;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\ContentSetting as ContentSettingEntity;
-use Illuminate\Support\Str;
 
 class ContentSettingService extends BaseService
 {
@@ -30,8 +29,6 @@ class ContentSettingService extends BaseService
      */
     public function createSetting(array $data, string $contentType, int $contentId, int $id): ContentSettingEntity
     {
-        $id = (string) Str::uuid7();
-
         $settingEntity = ContentSettingEntity::create(
             contentType: $contentType,
             contentId: $contentId,

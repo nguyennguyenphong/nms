@@ -59,57 +59,16 @@ class TempleEventService extends BaseService
                 ? Str::slug($dto->slug)
                 : generateSlug(new TempleEventModel, $dto->title);
 
-            $contact = $this->resolveContactInfo($dto);
-
             $entity = TempleEventEntity::create(
                 eventCategoryId: (int) $dto->eventCategoryId,
                 title: (string) $dto->title,
                 description: (string) $dto->description,
                 content: (string) $dto->content,
-                options: [
-                    'slug' => $slug,
-                    'event_type' => $dto->eventType,
-                    'location' => $dto->location,
-                    'map_latitude' => $dto->mapLatitude,
-                    'map_longitude' => $dto->mapLongitude,
-                    'start_date' => $dto->startDate ? Carbon::parse($dto->startDate) : null,
-                    'end_date' => $dto->endDate ? Carbon::parse($dto->endDate) : null,
-                    'requires_approval' => $dto->requiresApproval,
-                    'requires_registration' => $dto->requiresRegistration,
-                    'max_participants' => $dto->maxParticipants,
-                    'current_participants' => $dto->currentParticipants,
-                    'status' => $dto->status,
-                    'contact_person' => $contact['contact_person'],
-                    'contact_phone' => $contact['contact_phone'],
-                    'contact_email' => $contact['contact_email'],
-                    'view_count' => 0,
-                    'thumbnail' => $dto->thumbnail,
-                    'banner' => $dto->banner,
-                    'content_setting' => $dto->contentSetting,
-                    'created_by' => $dto->createdBy,
-                    'updated_by' => $dto->updatedBy,
-                    'version' => 1,
-                ],
+                options: $this->buildCreateOptions($dto, $slug),
             );
 
             $created = $this->repository->create($entity);
-
-            if ($dto->contentSetting) {
-                $this->contentSettingHelper->sync(
-                    dto: $dto,
-                    contentId: $created->getId(),
-                    slug: ($slug ?: Str::slug($dto->title)).'-settings',
-                    sortOrder: $sortOrder,
-                    isCreate: true
-                );
-            }
-
-            if ($dto->tags !== null && $dto->tags !== []) {
-                $createdModel = TempleEventModel::query()->find($created->getId());
-                if ($createdModel) {
-                    $this->tagSyncService->sync($createdModel, $dto->tags, $dto->createdBy);
-                }
-            }
+            $this->syncCreatedRelations($dto, $created, $slug, $sortOrder);
 
             $this->mediaHelper->dispatchSync(
                 modelId: $created->getId(),
@@ -122,6 +81,65 @@ class TempleEventService extends BaseService
 
             return $this->repository->findById($created->getId());
         });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildCreateOptions(TempleEventDTO $dto, string $slug): array
+    {
+        $contact = $this->resolveContactInfo($dto);
+
+        return [
+            'slug' => $slug,
+            'event_type' => $dto->eventType,
+            'location' => $dto->location,
+            'map_latitude' => $dto->mapLatitude,
+            'map_longitude' => $dto->mapLongitude,
+            'start_date' => $dto->startDate ? Carbon::parse($dto->startDate) : null,
+            'end_date' => $dto->endDate ? Carbon::parse($dto->endDate) : null,
+            'requires_approval' => $dto->requiresApproval,
+            'requires_registration' => $dto->requiresRegistration,
+            'max_participants' => $dto->maxParticipants,
+            'current_participants' => $dto->currentParticipants,
+            'status' => $dto->status,
+            'contact_person' => $contact['contact_person'],
+            'contact_phone' => $contact['contact_phone'],
+            'contact_email' => $contact['contact_email'],
+            'view_count' => 0,
+            'thumbnail' => $dto->thumbnail,
+            'banner' => $dto->banner,
+            'content_setting' => $dto->contentSetting,
+            'created_by' => $dto->createdBy,
+            'updated_by' => $dto->updatedBy,
+            'version' => 1,
+        ];
+    }
+
+    private function syncCreatedRelations(
+        TempleEventDTO $dto,
+        TempleEventEntity $created,
+        string $slug,
+        mixed $sortOrder,
+    ): void {
+        if ($dto->contentSetting) {
+            $this->contentSettingHelper->sync(
+                dto: $dto,
+                contentId: $created->getId(),
+                slug: ($slug ?: Str::slug($dto->title)).'-settings',
+                sortOrder: $sortOrder,
+                isCreate: true
+            );
+        }
+
+        if ($dto->tags === null || $dto->tags === []) {
+            return;
+        }
+
+        $createdModel = TempleEventModel::query()->find($created->getId());
+        if ($createdModel !== null) {
+            $this->tagSyncService->sync($createdModel, $dto->tags, $dto->createdBy);
+        }
     }
 
     /**
@@ -152,7 +170,6 @@ class TempleEventService extends BaseService
                 );
             }
 
-            $contact = $this->resolveContactInfo($dto);
             $sortOrder = $this->contentSettingHelper->resolveSortOrderForUpdate($existing, $dto);
             $slug = $this->resolveSlugForUpdate($existing, $dto);
 
@@ -160,55 +177,9 @@ class TempleEventService extends BaseService
                 return new UpdateResult($existing, false);
             }
 
-            $thumbnail = $this->mediaHelper->resolveMediaField($existing->getThumbnail(), $dto->thumbnail, (bool) $dto->removeThumbnail);
-            $banner = $this->mediaHelper->resolveMediaField($existing->getBanner(), $dto->banner, (bool) $dto->removeBanner);
-
-            $existing->applyUpdate(
-                eventCategoryId: (int) $dto->eventCategoryId,
-                title: (string) $dto->title,
-                slug: $slug,
-                description: (string) $dto->description,
-                content: (string) $dto->content,
-                eventType: (string) $dto->eventType,
-                location: $dto->location,
-                mapLatitude: $dto->mapLatitude,
-                mapLongitude: $dto->mapLongitude,
-                startDate: $dto->startDate ? Carbon::parse($dto->startDate) : null,
-                endDate: $dto->endDate ? Carbon::parse($dto->endDate) : null,
-                requiresApproval: (bool) $dto->requiresApproval,
-                requiresRegistration: (bool) $dto->requiresRegistration,
-                maxParticipants: $dto->maxParticipants,
-                currentParticipants: (int) ($dto->currentParticipants ?? 0),
-                status: (string) $dto->status,
-                contactPerson: $contact['contact_person'],
-                contactPhone: $contact['contact_phone'],
-                contactEmail: $contact['contact_email'],
-                viewCount: (int) ($dto->viewCount ?? $existing->getViewCount()),
-                thumbnail: $thumbnail,
-                banner: $banner,
-                contentSetting: $dto->contentSetting,
-                updatedBy: $dto->updatedBy,
-                version: $dto->version,
-            );
-
+            [$thumbnail, $banner] = $this->applyEventUpdate($existing, $dto, $slug);
             $this->repository->update($existing);
-
-            if ($dto->contentSetting) {
-                $this->contentSettingHelper->sync(
-                    dto: $dto,
-                    contentId: $existing->getId(),
-                    slug: ($slug ?: $existing->getSlug()).'-settings',
-                    sortOrder: $sortOrder,
-                    isCreate: false
-                );
-            }
-
-            if ($dto->tags !== null) {
-                $updatedModel = TempleEventModel::query()->find($existing->getId());
-                if ($updatedModel) {
-                    $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updatedBy);
-                }
-            }
+            $this->syncUpdatedRelations($dto, $existing, $slug, $sortOrder);
 
             $this->mediaHelper->dispatchSync(
                 modelId: $existing->getId(),
@@ -221,6 +192,80 @@ class TempleEventService extends BaseService
 
             return new UpdateResult($this->repository->findById($dto->id), true);
         });
+    }
+
+    /**
+     * @return array{0: mixed, 1: mixed}
+     */
+    private function applyEventUpdate(TempleEventEntity $existing, TempleEventDTO $dto, string $slug): array
+    {
+        $contact = $this->resolveContactInfo($dto);
+        $thumbnail = $this->mediaHelper->resolveMediaField(
+            $existing->getThumbnail(),
+            $dto->thumbnail,
+            (bool) $dto->removeThumbnail
+        );
+        $banner = $this->mediaHelper->resolveMediaField(
+            $existing->getBanner(),
+            $dto->banner,
+            (bool) $dto->removeBanner
+        );
+
+        $existing->applyUpdate(
+            eventCategoryId: (int) $dto->eventCategoryId,
+            title: (string) $dto->title,
+            slug: $slug,
+            description: (string) $dto->description,
+            content: (string) $dto->content,
+            eventType: (string) $dto->eventType,
+            location: $dto->location,
+            mapLatitude: $dto->mapLatitude,
+            mapLongitude: $dto->mapLongitude,
+            startDate: $dto->startDate ? Carbon::parse($dto->startDate) : null,
+            endDate: $dto->endDate ? Carbon::parse($dto->endDate) : null,
+            requiresApproval: (bool) $dto->requiresApproval,
+            requiresRegistration: (bool) $dto->requiresRegistration,
+            maxParticipants: $dto->maxParticipants,
+            currentParticipants: (int) ($dto->currentParticipants ?? 0),
+            status: (string) $dto->status,
+            contactPerson: $contact['contact_person'],
+            contactPhone: $contact['contact_phone'],
+            contactEmail: $contact['contact_email'],
+            viewCount: (int) ($dto->viewCount ?? $existing->getViewCount()),
+            thumbnail: $thumbnail,
+            banner: $banner,
+            contentSetting: $dto->contentSetting,
+            updatedBy: $dto->updatedBy,
+            version: $dto->version,
+        );
+
+        return [$thumbnail, $banner];
+    }
+
+    private function syncUpdatedRelations(
+        TempleEventDTO $dto,
+        TempleEventEntity $existing,
+        string $slug,
+        mixed $sortOrder,
+    ): void {
+        if ($dto->contentSetting) {
+            $this->contentSettingHelper->sync(
+                dto: $dto,
+                contentId: $existing->getId(),
+                slug: ($slug ?: $existing->getSlug()).'-settings',
+                sortOrder: $sortOrder,
+                isCreate: false
+            );
+        }
+
+        if ($dto->tags === null) {
+            return;
+        }
+
+        $updatedModel = TempleEventModel::query()->find($existing->getId());
+        if ($updatedModel !== null) {
+            $this->tagSyncService->sync($updatedModel, $dto->tags, $dto->updatedBy);
+        }
     }
 
     public function delete(int $id): bool

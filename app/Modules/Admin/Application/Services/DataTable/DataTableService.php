@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\DataTable;
 
+use App\Modules\Admin\Domain\Exceptions\MissingQueryBuilderException;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -59,18 +60,18 @@ class DataTableService
      */
     public function fromPaginator(LengthAwarePaginator $paginator, ?int $totalRecords = null, ?Closure $transformer = null): array
     {
-        $items = $paginator->getCollection()->map(function ($item) use ($transformer) {
+        $items = $paginator->getCollection()->map(function (mixed $item) use ($transformer): array {
             if ($transformer) {
-                return $transformer($item);
-            }
-            if (is_array($item)) {
-                return $item;
-            }
-            if (method_exists($item, 'toArray')) {
-                return $item->toArray();
+                $result = $transformer($item);
+            } elseif (is_array($item)) {
+                $result = $item;
+            } elseif (is_object($item) && method_exists($item, 'toArray')) {
+                $result = $item->toArray();
+            } else {
+                $result = (array) $item;
             }
 
-            return (array) $item;
+            return $result;
         })->values()->all();
 
         return [
@@ -184,7 +185,7 @@ class DataTableService
     public function handle(Request $request): array
     {
         if ($this->query === null) {
-            throw new \RuntimeException('Query builder must be set via from() before calling handle().');
+            throw MissingQueryBuilderException::beforeHandle();
         }
 
         $rawSearch = trim((string) $request->query('search', ''));
@@ -194,12 +195,14 @@ class DataTableService
 
         $this->applySort($request);
 
-        $perPage = (int) $request->query('per_page', 10);
+        $rawPerPage = $request->query('per_page');
+        $perPage = is_scalar($rawPerPage) && ! is_bool($rawPerPage) ? (int) $rawPerPage : 10;
         if ($perPage <= 0 || $perPage > 200) {
             $perPage = 10;
         }
 
-        $page = (int) $request->query('page', 1);
+        $rawPage = $request->query('page');
+        $page = is_scalar($rawPage) && ! is_bool($rawPage) ? (int) $rawPage : 1;
         if ($page <= 0) {
             $page = 1;
         }
@@ -224,53 +227,80 @@ class DataTableService
         $ascii = Str::ascii($normalized);
 
         $this->query->where(function (Builder $q) use ($search, $rawSearch, $normalized, $ascii) {
-            // 1. Direct text columns
-            foreach ($this->searchableColumns as $col) {
-                $q->orWhere($col, 'like', $search);
-            }
+            $this->applyDirectColumnSearch($q, $search);
+            $this->applyNumericSearch($q, $rawSearch);
+            $this->applyRelationSearch($q, $search);
+            $this->applyEnumSearch($q, $normalized, $ascii);
 
-            // 2. Numeric columns
-            if (is_numeric($rawSearch)) {
-                $num = is_float($rawSearch + 0) ? (float) $rawSearch : (int) $rawSearch;
-                foreach ($this->searchableNumbers as $numCol) {
-                    $q->orWhere($numCol, $num);
-                }
-            }
-
-            // 3. Relationships
-            foreach ($this->searchableRelations as $relation => $columns) {
-                $q->orWhereHas($relation, function (Builder $relQuery) use ($columns, $search) {
-                    $relQuery->where(function (Builder $subQ) use ($columns, $search) {
-                        foreach ($columns as $idx => $col) {
-                            if ($idx === 0) {
-                                $subQ->where($col, 'like', $search);
-                            } else {
-                                $subQ->orWhere($col, 'like', $search);
-                            }
-                        }
-                    });
-                });
-            }
-
-            // 4. Localized Enum Mappings
-            foreach ($this->searchableEnums as $field => $mappings) {
-                foreach ($mappings as $dbValue => $keywords) {
-                    foreach ((array) $keywords as $kw) {
-                        $kwNormalized = Str::lower($kw);
-                        $kwAscii = Str::ascii($kwNormalized);
-                        if (str_contains($normalized, $kwNormalized) || str_contains($ascii, $kwAscii)) {
-                            $q->orWhere($field, $dbValue);
-                            break;
-                        }
-                    }
-                }
-            }
-
-            // 5. Date Parsing & Formats
             if (! empty($this->searchableDates)) {
                 $this->applyDateSearch($q, $rawSearch);
             }
         });
+    }
+
+    private function applyDirectColumnSearch(Builder $q, string $search): void
+    {
+        foreach ($this->searchableColumns as $col) {
+            $q->orWhere($col, 'like', $search);
+        }
+    }
+
+    private function applyNumericSearch(Builder $q, string $rawSearch): void
+    {
+        if (! is_numeric($rawSearch)) {
+            return;
+        }
+
+        $num = is_float($rawSearch + 0) ? (float) $rawSearch : (int) $rawSearch;
+
+        foreach ($this->searchableNumbers as $numCol) {
+            $q->orWhere($numCol, $num);
+        }
+    }
+
+    private function applyRelationSearch(Builder $q, string $search): void
+    {
+        foreach ($this->searchableRelations as $relation => $columns) {
+            $q->orWhereHas($relation, function (Builder $relQuery) use ($columns, $search) {
+                $relQuery->where(function (Builder $subQ) use ($columns, $search) {
+                    foreach ($columns as $idx => $col) {
+                        if ($idx === 0) {
+                            $subQ->where($col, 'like', $search);
+                        } else {
+                            $subQ->orWhere($col, 'like', $search);
+                        }
+                    }
+                });
+            });
+        }
+    }
+
+    private function applyEnumSearch(Builder $q, string $normalized, string $ascii): void
+    {
+        foreach ($this->searchableEnums as $field => $mappings) {
+            foreach ($mappings as $dbValue => $keywords) {
+                if ($this->matchesAnyKeyword($keywords, $normalized, $ascii)) {
+                    $q->orWhere($field, $dbValue);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  string|array<int, string>  $keywords
+     */
+    private function matchesAnyKeyword(string|array $keywords, string $normalized, string $ascii): bool
+    {
+        foreach ((array) $keywords as $kw) {
+            $kwNormalized = Str::lower($kw);
+            $kwAscii = Str::ascii($kwNormalized);
+
+            if (str_contains($normalized, $kwNormalized) || str_contains($ascii, $kwAscii)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -307,7 +337,9 @@ class DataTableService
                     $q->orWhere($dateCol, 'like', '%'.$formatted.'%');
                 }
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            // Ignore invalid date search input so other search facets continue working.
+            report($e);
         }
     }
 

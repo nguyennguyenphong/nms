@@ -10,29 +10,30 @@ use App\Modules\Admin\Application\DTOs\Shared\UpdateResult;
 use App\Modules\Admin\Application\DTOs\TempleGalleryCategory\TempleGalleryCategoryDTO;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Domain\Entities\TempleGalleryCategory as TempleGalleryCategoryEntity;
-use App\Modules\Admin\Domain\Exceptions\BusinessException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TempleGalleryCategoryService extends BaseService
 {
-    public const STATS_CACHE_KEY = 'temple_gallery_category_stats';
+    public const STATS_CACHE_KEY = TempleGalleryCategoryStatsService::STATS_CACHE_KEY;
 
     public function __construct(
         protected TempleGalleryCategoryRepositoryInterface $repository,
         protected TempleGalleryCategoryMediaHelper $mediaHelper,
-    ) {}
+        protected ?TempleGalleryCategoryHierarchyService $hierarchyService = null,
+        protected ?TempleGalleryCategoryStatsService $statsService = null,
+    ) {
+        $this->hierarchyService ??= new TempleGalleryCategoryHierarchyService;
+        $this->statsService ??= new TempleGalleryCategoryStatsService($this->repository);
+    }
 
     /**
      * @return array{total: int, active: int, hidden: int, deleted: int}
      */
     public function getStats(): array
     {
-        return $this->rememberStats(
-            self::STATS_CACHE_KEY,
-            fn (): array => $this->repository->getStats()
-        );
+        return $this->statsService->getStats();
     }
 
     /**
@@ -67,7 +68,7 @@ class TempleGalleryCategoryService extends BaseService
     public function create(TempleGalleryCategoryDTO $dto): TempleGalleryCategoryEntity
     {
         return $this->transaction(function () use ($dto): TempleGalleryCategoryEntity {
-            $this->validateParentDepth($dto->parentId);
+            $this->hierarchyService->validateParentDepth($dto->parentId);
 
             $displayOrder = $dto->displayOrder > 0
                 ? $dto->displayOrder
@@ -76,8 +77,7 @@ class TempleGalleryCategoryService extends BaseService
             $modelInstance = new TempleGalleryCategoryModel;
             $slugSource = ! empty($dto->slug) ? (string) $dto->slug : $dto->galleryCategoryName;
             $slug = generateSlug($modelInstance, $slugSource);
-
-            $depthLevel = $this->calculateDepthLevel($dto->parentId);
+            $depthLevel = $this->hierarchyService->calculateDepthLevel($dto->parentId);
 
             $entity = TempleGalleryCategoryEntity::create(
                 galleryCategoryName: $dto->galleryCategoryName,
@@ -95,7 +95,7 @@ class TempleGalleryCategoryService extends BaseService
             );
 
             $created = $this->repository->create($entity);
-            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
+            $this->statsService->forgetStats();
 
             $this->mediaHelper->dispatchSync(
                 categoryId: $created->getId(),
@@ -112,7 +112,7 @@ class TempleGalleryCategoryService extends BaseService
     {
         return $this->transaction(function () use ($dto): UpdateResult {
             $existing = $this->repository->findById((int) $dto->id);
-            $this->validateParentForUpdate($existing->getId(), $dto->parentId);
+            $this->hierarchyService->validateParentForUpdate($existing->getId(), $dto->parentId);
 
             $displayOrder = $dto->displayOrder > 0
                 ? $dto->displayOrder
@@ -137,14 +137,14 @@ class TempleGalleryCategoryService extends BaseService
                 coverImage: $coverImage,
                 isActive: $dto->isActive,
                 displayOrder: $displayOrder,
-                depthLevel: $this->calculateDepthLevel($dto->parentId),
+                depthLevel: $this->hierarchyService->calculateDepthLevel($dto->parentId),
                 slug: $slug,
                 updatedBy: $dto->updatedBy,
                 version: $dto->version,
             );
 
             $saved = $this->repository->update($existing);
-            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
+            $this->statsService->forgetStats();
 
             DB::afterCommit(function () use ($existingCoverImage, $coverImage): void {
                 $this->mediaHelper->deleteReplacedCoverImage($existingCoverImage, $coverImage);
@@ -173,35 +173,15 @@ class TempleGalleryCategoryService extends BaseService
             }
 
             $deleted = $this->repository->delete($id);
-            $this->forgetCacheKeys(self::STATS_CACHE_KEY);
+            $this->statsService->forgetStats();
 
             return $deleted;
         });
     }
 
-    public function getTotalCategories(): int
-    {
-        return $this->getStats()['total'];
-    }
-
-    public function getActiveCategories(): int
-    {
-        return $this->getStats()['active'];
-    }
-
-    public function getHiddenCategories(): int
-    {
-        return $this->getStats()['hidden'];
-    }
-
     public function getRootCategoriesCount(): int
     {
         return $this->repository->getRootCategoriesCount();
-    }
-
-    public function getTotalDeletedData(): int
-    {
-        return $this->getStats()['deleted'];
     }
 
     /**
@@ -228,37 +208,6 @@ class TempleGalleryCategoryService extends BaseService
         return $this->repository->getAvailableParents($excludeId);
     }
 
-    public function calculateDepthLevel(?int $parentId): int
-    {
-        if (empty($parentId)) {
-            return 1;
-        }
-
-        $parent = TempleGalleryCategoryModel::query()->find($parentId);
-        if (! $parent) {
-            return 1;
-        }
-
-        return empty($parent->parent_id) ? 2 : 3;
-    }
-
-    private function validateParentForUpdate(int $categoryId, ?int $parentId): void
-    {
-        if ($parentId === null) {
-            return;
-        }
-
-        if ($parentId === $categoryId) {
-            throw new BusinessException('Không thể chọn chính danh mục này làm danh mục cha.');
-        }
-
-        if ($this->isDescendantOf($parentId, $categoryId)) {
-            throw new BusinessException('Không thể chọn danh mục con làm danh mục cha.');
-        }
-
-        $this->validateSubtreeDepth($categoryId, $parentId);
-    }
-
     private function resolveSlugForUpdate(
         TempleGalleryCategoryEntity $existing,
         TempleGalleryCategoryDTO $dto
@@ -278,57 +227,7 @@ class TempleGalleryCategoryService extends BaseService
         return $existing->getSlug() ?? '';
     }
 
-    protected function validateParentDepth(?int $parentId): void
-    {
-        if (empty($parentId)) {
-            return;
-        }
-
-        $parent = TempleGalleryCategoryModel::query()->find($parentId);
-        if ($parent && $parent->getDepthLevel() >= 3) {
-            throw new BusinessException('Danh mục cha đã đạt cấp thứ 3. Hệ thống chỉ cho phép tối đa 3 cấp danh mục.');
-        }
-    }
-
-    protected function validateSubtreeDepth(?int $categoryId, ?int $parentId): void
-    {
-        $parentDepth = $parentId ? $this->calculateDepthLevel($parentId) : 0;
-        $maxSubtreeDepth = $categoryId ? $this->getSubtreeHeight($categoryId) : 1;
-
-        if (($parentDepth + $maxSubtreeDepth) > 3) {
-            throw new BusinessException('Cấu trúc phân cấp vượt quá giới hạn tối đa 3 cấp.');
-        }
-    }
-
-    protected function getSubtreeHeight(int $categoryId): int
-    {
-        $children = TempleGalleryCategoryModel::query()->where('parent_id', $categoryId)->get();
-        if ($children->isEmpty()) {
-            return 1;
-        }
-
-        $maxChildHeight = 0;
-        foreach ($children as $child) {
-            $maxChildHeight = max($maxChildHeight, $this->getSubtreeHeight((int) $child->id));
-        }
-
-        return 1 + $maxChildHeight;
-    }
-
-    protected function isDescendantOf(int $candidateId, int $ancestorId): bool
-    {
-        $current = TempleGalleryCategoryModel::query()->find($candidateId);
-        while ($current && $current->parent_id) {
-            if ((int) $current->parent_id === $ancestorId) {
-                return true;
-            }
-            $current = TempleGalleryCategoryModel::query()->find($current->parent_id);
-        }
-
-        return false;
-    }
-
-    protected function hasChanges(
+    private function hasChanges(
         TempleGalleryCategoryEntity $existing,
         TempleGalleryCategoryDTO $dto,
         string $newSlug,

@@ -2,12 +2,13 @@
 
 namespace App\Modules\Common\Infrastructure\Support;
 
+use App\Exceptions\HtmlParseException;
+use DOMAttr;
 use DOMComment;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 use InvalidArgumentException;
-use RuntimeException;
 
 class HtmlContentSanitizer
 {
@@ -84,12 +85,12 @@ class HtmlContentSanitizer
         libxml_use_internal_errors($previousErrorSetting);
 
         if (! $loaded) {
-            throw new RuntimeException('Unable to parse CKEditor HTML.');
+            throw HtmlParseException::unableToParse();
         }
 
         $wrapper = $document->getElementsByTagName('div')->item(0);
         if ($wrapper === null) {
-            throw new RuntimeException('Unable to locate the CKEditor HTML root.');
+            throw HtmlParseException::unableToLocateRoot();
         }
 
         foreach (iterator_to_array($wrapper->childNodes) as $child) {
@@ -120,59 +121,77 @@ class HtmlContentSanitizer
         }
 
         $tag = strtolower($node->tagName);
+
         if (! in_array($tag, $allowedElements, true)) {
-            $parent = $node->parentNode;
-            if ($parent === null) {
-                return;
-            }
-
-            if (in_array($tag, ['script', 'style', 'object', 'embed', 'svg', 'math'], true)) {
-                $parent->removeChild($node);
-
-                return;
-            }
+            $this->handleDisallowedElement($node, $tag, $allowedElements, $mode);
+        } elseif ($this->shouldRemoveAllowedElement($node, $tag, $mode)) {
+            $node->parentNode?->removeChild($node);
+        } else {
+            $this->sanitizeElementAttributes($node, $tag);
+            $this->applyTagPostRules($node, $tag);
 
             foreach (iterator_to_array($node->childNodes) as $child) {
                 $this->sanitizeNode($child, $allowedElements, $mode);
             }
+        }
+    }
 
-            while ($node->firstChild !== null) {
-                $parent->insertBefore($node->firstChild, $node);
-            }
+    /**
+     * @param  array<int, string>  $allowedElements
+     */
+    private function handleDisallowedElement(
+        DOMElement $node,
+        string $tag,
+        array $allowedElements,
+        string $mode
+    ): void {
+        $parent = $node->parentNode;
+        if ($parent === null) {
+            return;
+        }
+
+        if (in_array($tag, ['script', 'style', 'object', 'embed', 'svg', 'math'], true)) {
             $parent->removeChild($node);
 
             return;
         }
 
+        foreach (iterator_to_array($node->childNodes) as $child) {
+            $this->sanitizeNode($child, $allowedElements, $mode);
+        }
+
+        while ($node->firstChild !== null) {
+            $parent->insertBefore($node->firstChild, $node);
+        }
+
+        $parent->removeChild($node);
+    }
+
+    private function shouldRemoveAllowedElement(DOMElement $node, string $tag, string $mode): bool
+    {
         if ($mode !== 'full' && $tag === 'figure') {
             $classes = preg_split('/\s+/', trim($node->getAttribute('class'))) ?: [];
             if (array_intersect($classes, ['image', 'media']) !== []) {
-                $node->parentNode?->removeChild($node);
-
-                return;
+                return true;
             }
         }
 
         if ($tag === 'input' && strtolower($node->getAttribute('type')) !== 'checkbox') {
-            $node->parentNode?->removeChild($node);
-
-            return;
+            return true;
         }
 
-        if (
-            $mode === 'full'
+        return $mode === 'full'
             && in_array($tag, ['img', 'iframe', 'oembed'], true)
-            && ! $this->hasSafeMediaSource($node, $tag)
-        ) {
-            $node->parentNode?->removeChild($node);
+            && ! $this->hasSafeMediaSource($node, $tag);
+    }
 
-            return;
-        }
-
+    private function sanitizeElementAttributes(DOMElement $node, string $tag): void
+    {
         $allowedAttributes = [
             ...(self::ALLOWED_ATTRIBUTES['*'] ?? []),
             ...(self::ALLOWED_ATTRIBUTES[$tag] ?? []),
         ];
+
         foreach (iterator_to_array($node->attributes) as $attribute) {
             $name = strtolower($attribute->name);
             if (! in_array($name, $allowedAttributes, true)) {
@@ -181,29 +200,41 @@ class HtmlContentSanitizer
                 continue;
             }
 
-            if ($name === 'style') {
-                $style = $this->sanitizeStyle($attribute->value);
-                if ($style === '') {
-                    $node->removeAttributeNode($attribute);
-                } else {
-                    $node->setAttribute('style', $style);
-                }
-            } elseif (in_array($name, ['href', 'src', 'poster'], true) && ! $this->isSafeUrl($attribute->value)) {
-                $node->removeAttributeNode($attribute);
-            } elseif (in_array($name, ['data-oembed-url', 'url'], true) && ! $this->isSafeMediaUrl($attribute->value)) {
-                $node->removeAttributeNode($attribute);
-            } elseif (in_array($name, ['width', 'height', 'colspan', 'rowspan', 'start', 'value', 'frameborder'], true)
-                && ! preg_match('/^\d{1,4}$/', $attribute->value)) {
-                $node->removeAttributeNode($attribute);
-            } elseif ($name === 'type' && $tag === 'ol' && ! in_array($attribute->value, ['1', 'a', 'A', 'i', 'I'], true)) {
-                $node->removeAttributeNode($attribute);
-            } elseif ($name === 'type' && $tag === 'source' && ! preg_match('/^(video|audio)\/[a-zA-Z0-9.+-]+$/', $attribute->value)) {
-                $node->removeAttributeNode($attribute);
-            } elseif ($name === 'class') {
-                $node->setAttribute('class', preg_replace('/[^a-zA-Z0-9 _-]/', '', $attribute->value) ?? '');
-            }
+            $this->sanitizeSingleAttribute($node, $attribute, $tag, $name);
         }
+    }
 
+    private function sanitizeSingleAttribute(
+        DOMElement $node,
+        DOMAttr $attribute,
+        string $tag,
+        string $name
+    ): void {
+        if ($name === 'style') {
+            $style = $this->sanitizeStyle($attribute->value);
+            if ($style === '') {
+                $node->removeAttributeNode($attribute);
+            } else {
+                $node->setAttribute('style', $style);
+            }
+        } elseif (in_array($name, ['href', 'src', 'poster'], true) && ! $this->isSafeUrl($attribute->value)) {
+            $node->removeAttributeNode($attribute);
+        } elseif (in_array($name, ['data-oembed-url', 'url'], true) && ! $this->isSafeMediaUrl($attribute->value)) {
+            $node->removeAttributeNode($attribute);
+        } elseif (in_array($name, ['width', 'height', 'colspan', 'rowspan', 'start', 'value', 'frameborder'], true)
+            && ! preg_match('/^\d{1,4}$/', $attribute->value)) {
+            $node->removeAttributeNode($attribute);
+        } elseif ($name === 'type' && $tag === 'ol' && ! in_array($attribute->value, ['1', 'a', 'A', 'i', 'I'], true)) {
+            $node->removeAttributeNode($attribute);
+        } elseif ($name === 'type' && $tag === 'source' && ! preg_match('/^(video|audio)\/[a-zA-Z0-9.+-]+$/', $attribute->value)) {
+            $node->removeAttributeNode($attribute);
+        } elseif ($name === 'class') {
+            $node->setAttribute('class', preg_replace('/[^a-zA-Z0-9 _-]/', '', $attribute->value) ?? '');
+        }
+    }
+
+    private function applyTagPostRules(DOMElement $node, string $tag): void
+    {
         if ($tag === 'input') {
             $node->setAttribute('disabled', 'disabled');
         }
@@ -215,10 +246,6 @@ class HtmlContentSanitizer
         if ($tag === 'img') {
             $classes = preg_split('/\s+/', trim($node->getAttribute('class'))) ?: [];
             $node->setAttribute('class', implode(' ', array_unique(array_filter([...$classes, 'img-fluid']))));
-        }
-
-        foreach (iterator_to_array($node->childNodes) as $child) {
-            $this->sanitizeNode($child, $allowedElements, $mode);
         }
     }
 

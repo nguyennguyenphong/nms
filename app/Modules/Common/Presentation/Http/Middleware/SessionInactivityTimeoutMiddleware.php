@@ -22,13 +22,7 @@ class SessionInactivityTimeoutMiddleware
         /** @var User|null $user */
         $user = Auth::guard('admin')->user() ?? Auth::guard('web')->user() ?? $request->user();
 
-        // Guest users have no session timeout to enforce
-        if (! $user) {
-            return $next($request);
-        }
-
-        // Check if the user is exempt from inactivity timeout
-        if ($this->isExemptFromTimeout($user)) {
+        if (! $user || $this->isExemptFromTimeout($user)) {
             return $next($request);
         }
 
@@ -36,33 +30,37 @@ class SessionInactivityTimeoutMiddleware
         $lastActivity = session('admin_last_activity_time');
 
         if ($lastActivity && (time() - $lastActivity > $timeout)) {
-            Auth::guard('admin')->logout();
-            Auth::guard('web')->logout();
-
-            $locale = app()->getLocale();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            $request->session()->put('locale', $locale);
-
-            $message = __('admin.messages.sessionExpired');
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $message,
-                    'redirect' => route('admin.auth.login'),
-                ], 401);
-            }
-
-            return redirect()->route('admin.auth.login')->with('toast', [
-                'type' => 'warning',
-                'message' => $message,
-            ]);
+            return $this->handleExpiredSession($request);
         }
 
-        // Update the last activity timestamp
         session(['admin_last_activity_time' => time()]);
 
         return $next($request);
+    }
+
+    private function handleExpiredSession(Request $request): Response
+    {
+        Auth::guard('admin')->logout();
+        Auth::guard('web')->logout();
+
+        $locale = app()->getLocale();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
+
+        $message = __('admin.messages.sessionExpired');
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'redirect' => route('admin.auth.login'),
+            ], 401);
+        }
+
+        return redirect()->route('admin.auth.login')->with('toast', [
+            'type' => 'warning',
+            'message' => $message,
+        ]);
     }
 
     /**

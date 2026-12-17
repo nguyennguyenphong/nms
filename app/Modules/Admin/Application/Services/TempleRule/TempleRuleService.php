@@ -57,9 +57,7 @@ class TempleRuleService extends BaseService
                 updatedBy: $dto->updatedBy
             );
 
-            $created = $this->repository->create($entity);
-
-            return $created;
+            return $this->repository->create($entity);
         });
     }
 

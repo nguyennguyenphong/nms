@@ -22,13 +22,10 @@ class RetreatService extends BaseService
      */
     public function getStats(): array
     {
-        /** @var array{total: int, active: int, hidden: int, deleted: int, ongoing: int} $stats */
-        $stats = $this->rememberStats(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
             fn (): array => $this->repository->getStats()
         );
-
-        return $stats;
     }
 
     /** @return array<int, RetreatEntity> */

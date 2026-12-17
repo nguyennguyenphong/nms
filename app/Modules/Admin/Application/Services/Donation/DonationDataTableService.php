@@ -58,37 +58,23 @@ class DonationDataTableService extends AbstractDataTableService
     public function resolveFilters(Request $request): array
     {
         $baseFilters = $this->extractBaseFilters($request, 'updatedAt', 'desc');
-        $rawSearch = $baseFilters['search'];
-        $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
-        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
+        $search = $this->resolveSearch($baseFilters['search']);
+        [$dbSortColumn, $camelSortKey, $sortDir, $perPage] = $this->resolveSortAndPagination($request, $baseFilters);
 
-        $requestedSortBy = $request->query('sortBy', $baseFilters['sort_by']);
-        $requestedSortDir = $request->query('sortDir', $baseFilters['sort_dir']);
-        $requestedPerPage = $request->query('perPage', $baseFilters['per_page']);
-
-        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
-        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
-        $camelSortKey = self::DB_TO_CAMEL_SORT[$dbSortColumn] ?? 'updatedAt';
-
-        $sortDir = $requestedSortDir === 'asc' ? 'asc' : 'desc';
-        $perPage = is_numeric($requestedPerPage) && in_array((int) $requestedPerPage, self::PER_PAGE_OPTIONS, true)
-            ? (int) $requestedPerPage
-            : self::DEFAULT_PER_PAGE;
-
-        $fundId = $request->query('fundId', $request->query('fund_id'));
-        $status = $request->query('status');
-        $paymentMethod = $request->query('paymentMethod', $request->query('payment_method'));
-        $charityActivityId = $request->query('charityActivityId', $request->query('charity_activity_id'));
+        $fundId = $this->resolveOptionalIntQuery($request, 'fundId', 'fund_id');
+        $status = $this->resolveOptionalStringQuery($request, 'status');
+        $paymentMethod = $this->resolveOptionalStringQuery($request, 'paymentMethod', 'payment_method');
+        $charityActivityId = $this->resolveOptionalIntQuery($request, 'charityActivityId', 'charity_activity_id');
 
         return [
             'search' => $search,
-            'fundId' => is_numeric($fundId) ? (int) $fundId : null,
-            'status' => is_string($status) && $status !== '' ? $status : null,
-            'paymentMethod' => is_string($paymentMethod) && $paymentMethod !== '' ? $paymentMethod : null,
-            'charityActivityId' => is_numeric($charityActivityId) ? (int) $charityActivityId : null,
-            'fund_id' => is_numeric($fundId) ? (int) $fundId : null,
-            'payment_method' => is_string($paymentMethod) && $paymentMethod !== '' ? $paymentMethod : null,
-            'charity_activity_id' => is_numeric($charityActivityId) ? (int) $charityActivityId : null,
+            'fundId' => $fundId,
+            'status' => $status,
+            'paymentMethod' => $paymentMethod,
+            'charityActivityId' => $charityActivityId,
+            'fund_id' => $fundId,
+            'payment_method' => $paymentMethod,
+            'charity_activity_id' => $charityActivityId,
             'sortBy' => $camelSortKey,
             'sortDir' => $sortDir,
             'perPage' => $perPage,
@@ -97,6 +83,63 @@ class DonationDataTableService extends AbstractDataTableService
             'per_page' => $perPage,
             'page' => $baseFilters['page'],
         ];
+    }
+
+    private function resolveSearch(mixed $rawSearch): ?string
+    {
+        if (! is_string($rawSearch)) {
+            return null;
+        }
+
+        $trimmed = trim($rawSearch);
+
+        return $trimmed !== '' ? $trimmed : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $baseFilters
+     * @return array{0: string, 1: string, 2: string, 3: int}
+     */
+    private function resolveSortAndPagination(Request $request, array $baseFilters): array
+    {
+        $requestedSortBy = $request->query('sortBy', $baseFilters['sort_by']);
+        $requestedSortDir = $request->query('sortDir', $baseFilters['sort_dir']);
+
+        $rawPerPage = $request->query('perPage');
+        $requestedPerPage = is_scalar($rawPerPage) && ! is_bool($rawPerPage)
+            ? (int) $rawPerPage
+            : (int) $baseFilters['per_page'];
+
+        $hasValidSort = is_string($requestedSortBy) && isset(self::SORT_COLUMN_MAP[$requestedSortBy]);
+        $dbSortColumn = $hasValidSort ? self::SORT_COLUMN_MAP[$requestedSortBy] : 'updated_at';
+        $camelSortKey = self::DB_TO_CAMEL_SORT[$dbSortColumn] ?? 'updatedAt';
+        $sortDir = $requestedSortDir === 'asc' ? 'asc' : 'desc';
+
+        $perPage = in_array($requestedPerPage, self::PER_PAGE_OPTIONS, true)
+            ? $requestedPerPage
+            : self::DEFAULT_PER_PAGE;
+
+        return [$dbSortColumn, $camelSortKey, $sortDir, $perPage];
+    }
+
+    private function resolveOptionalIntQuery(Request $request, string $primaryKey, ?string $fallbackKey = null): ?int
+    {
+        $value = $request->query($primaryKey);
+        if ($value === null && $fallbackKey !== null) {
+            $value = $request->query($fallbackKey);
+        }
+
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    private function resolveOptionalStringQuery(Request $request, string $primaryKey, ?string $fallbackKey = null): ?string
+    {
+        $value = $request->query($primaryKey);
+        if ($value === null && $fallbackKey !== null) {
+            $value = $request->query($fallbackKey);
+        }
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**

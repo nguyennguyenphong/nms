@@ -22,7 +22,7 @@ class TempleGalleryCategoryDTO extends BaseDTO
         public readonly ?int $updatedBy = null,
         public readonly bool $removeCoverImage = false,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create',
+        public readonly string $operation = 'create',
     ) {}
 
     /**

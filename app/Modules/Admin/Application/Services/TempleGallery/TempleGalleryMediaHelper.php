@@ -185,19 +185,24 @@ class TempleGalleryMediaHelper
     }
 
     /**
-     * @param  list<string>  $photoPaths
-     * @param  list<string>  $videoPaths
+     * @param  array{
+     *     thumbnail?: ?string,
+     *     banner?: ?string,
+     *     content?: ?string,
+     *     photos?: list<string>,
+     *     videos?: list<string>
+     * }  $media
      */
     public function dispatchSync(
         int $galleryId,
-        ?string $thumbnail,
-        ?string $banner,
-        ?string $content,
-        array $photoPaths,
-        array $videoPaths,
-        ?int $actorId,
-        ?string $title,
+        array $media = [],
+        ?int $actorId = null,
+        ?string $title = null,
     ): void {
+        $thumbnail = $media['thumbnail'] ?? null;
+        $banner = $media['banner'] ?? null;
+        $content = $media['content'] ?? null;
+
         $this->mediaSyncService->dispatchSync(
             modelType: TempleGalleryModel::class,
             modelId: $galleryId,
@@ -205,8 +210,8 @@ class TempleGalleryMediaHelper
                 'thumbnail' => $thumbnail ? [$thumbnail] : [],
                 'banner' => $banner ? [$banner] : [],
                 'content_media' => $this->htmlMediaExtractor->extractPublicPaths($content),
-                'photos' => $photoPaths,
-                'videos' => $videoPaths,
+                'photos' => $media['photos'] ?? [],
+                'videos' => $media['videos'] ?? [],
             ],
             folderConfig: self::MEDIA_FOLDER_CONFIG,
             actorId: $actorId,
@@ -221,22 +226,22 @@ class TempleGalleryMediaHelper
         string $removeField,
         ?string $existingPath,
     ): ?string {
+        $resolvedPath = $existingPath;
+
         if ($request->hasFile($field)) {
             $uploaded = $request->file($field);
+
             if ($uploaded instanceof UploadedFile && $this->isSameFile($uploaded, $existingPath)) {
-                return $existingPath;
+                $resolvedPath = $existingPath;
+            } else {
+                $stored = $this->uploadService->store($uploaded, 'image', 'temple-galleries');
+                $resolvedPath = self::STORAGE_PREFIX.$stored['path'];
             }
-
-            $stored = $this->uploadService->store($uploaded, 'image', 'temple-galleries');
-
-            return self::STORAGE_PREFIX.$stored['path'];
+        } elseif (! empty($data[$removeField])) {
+            $resolvedPath = null;
         }
 
-        if (! empty($data[$removeField])) {
-            return null;
-        }
-
-        return $existingPath;
+        return $resolvedPath;
     }
 
     private function isValidStoredPath(mixed $path): bool

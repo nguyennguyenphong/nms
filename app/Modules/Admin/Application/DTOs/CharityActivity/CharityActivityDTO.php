@@ -37,7 +37,7 @@ class CharityActivityDTO extends BaseDTO
         public readonly ?array $tags = null,
         public readonly ?bool $removeThumbnail = null,
         public readonly ?bool $removeBanner = null,
-        private readonly string $operation = 'create'
+        public readonly string $operation = 'create'
     ) {}
 
     /**

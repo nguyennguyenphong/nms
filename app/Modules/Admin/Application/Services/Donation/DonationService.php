@@ -69,7 +69,6 @@ class DonationService extends BaseService
     public function create(DonationDTO $dto): DonationEntity
     {
         return $this->transaction(function () use ($dto): DonationEntity {
-            $id = ! empty($dto->id) ? $dto->id : '';
 
             $confirmedAt = $dto->confirmedAt;
             $confirmedBy = $dto->confirmedBy;

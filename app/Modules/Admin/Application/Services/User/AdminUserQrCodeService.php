@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\User;
 
 use App\Models\User;
+use App\Modules\Admin\Domain\Exceptions\QrCodeImageAllocationException;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
@@ -53,7 +54,7 @@ class AdminUserQrCodeService
 
         $image = imagecreatetruecolor($imageSize, $imageSize);
         if ($image === false) {
-            throw new \RuntimeException('Failed to allocate GD image for QR code.');
+            throw QrCodeImageAllocationException::allocationFailed();
         }
 
         $white = imagecolorallocate($image, 255, 255, 255);
@@ -77,7 +78,7 @@ class AdminUserQrCodeService
         imagedestroy($image);
 
         if (! is_string($contents) || $contents === '') {
-            throw new \RuntimeException('Failed to encode QR PNG image.');
+            throw QrCodeImageAllocationException::allocationFailed();
         }
 
         return $contents;

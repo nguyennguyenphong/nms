@@ -25,7 +25,7 @@ class DonationFundDTO extends BaseDTO
         public readonly ?int $createdBy = null,
         public readonly ?int $id = null,
         public readonly ?int $version = null,
-        private readonly string $operation = 'create'
+        public readonly string $operation = 'create'
     ) {}
 
     /**

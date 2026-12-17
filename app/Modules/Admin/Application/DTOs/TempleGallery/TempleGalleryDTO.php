@@ -37,7 +37,7 @@ class TempleGalleryDTO extends BaseDTO
         public readonly bool $removeThumbnail = false,
         public readonly bool $removeBanner = false,
         public readonly ?array $removedItemIds = null,
-        private readonly string $operation = 'create',
+        public readonly string $operation = 'create',
     ) {}
 
     /**

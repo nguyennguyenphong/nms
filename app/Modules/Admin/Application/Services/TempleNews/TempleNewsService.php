@@ -33,12 +33,10 @@ class TempleNewsService extends BaseService
     public function getStats(): array
     {
         /** @var array{total: int, active: int, hidden: int, deleted: int} $stats */
-        $stats = $this->rememberStats(
+        return $this->rememberStats(
             self::STATS_CACHE_KEY,
             fn (): array => $this->repository->getStats()
         );
-
-        return $stats;
     }
 
     /**
@@ -57,9 +55,10 @@ class TempleNewsService extends BaseService
                 ? generateSlug(new TempleNewsModel, $dto->slug)
                 : generateSlug(new TempleNewsModel, $dto->title);
 
-            $publishedAt = $dto->publishedAt
-                ? Carbon::parse($dto->publishedAt)
-                : ($dto->status === 'published' ? now() : null);
+            $publishedAt = $dto->status === 'published' ? now() : null;
+            if (! empty($dto->publishedAt)) {
+                $publishedAt = Carbon::parse($dto->publishedAt);
+            }
 
             $entity = TempleNewsEntity::create(
                 categoryId: $dto->categoryId,
@@ -142,52 +141,9 @@ class TempleNewsService extends BaseService
                 return new UpdateResult($existing, false);
             }
 
-            $thumbnail = $this->mediaHelper->resolveMediaField(
-                $existing->getThumbnail(),
-                $dto->thumbnail,
-                (bool) $dto->removeThumbnail
-            );
-            $banner = $this->mediaHelper->resolveMediaField(
-                $existing->getBanner(),
-                $dto->banner,
-                (bool) $dto->removeBanner
-            );
-
-            $publishedAt = $dto->publishedAt
-                ? Carbon::parse($dto->publishedAt)
-                : ($dto->status === 'published' && $existing->getPublishedAt() === null
-                    ? now()
-                    : $existing->getPublishedAt());
-
-            $existing->applyUpdate(
-                categoryId: $dto->categoryId,
-                title: $dto->title,
-                slug: $slug,
-                summary: $dto->summary,
-                content: $dto->content,
-                videoUrl: $dto->videoUrl,
-                authorId: $dto->authorId ?? $existing->getAuthorId(),
-                priorityLevel: $dto->priorityLevel,
-                status: $dto->status,
-                publishedAt: $publishedAt,
-                thumbnail: $thumbnail,
-                banner: $banner,
-                contentSetting: $dto->contentSetting,
-                updatedBy: $dto->updatedBy,
-                version: $dto->version ?? 1,
-            );
-
+            [$thumbnail, $banner] = $this->applyNewsUpdate($existing, $dto, $slug);
             $this->repository->update($existing);
-
-            if ($dto->contentSetting) {
-                $this->contentSettingHelper->sync(
-                    dto: $dto,
-                    contentId: $existing->getId(),
-                    slug: ($slug ?: $existing->getSlug()).'-settings',
-                    sortOrder: $sortOrder,
-                    isCreate: false,
-                );
-            }
+            $this->syncNewsContentSetting($dto, $existing, $slug, $sortOrder);
 
             $this->mediaHelper->dispatchSync(
                 modelId: $existing->getId(),
@@ -200,6 +156,71 @@ class TempleNewsService extends BaseService
 
             return new UpdateResult($this->repository->findById((int) $dto->id), true);
         });
+    }
+
+    /**
+     * @return array{0: mixed, 1: mixed}
+     */
+    private function applyNewsUpdate(TempleNewsEntity $existing, TempleNewsDTO $dto, string $slug): array
+    {
+        $thumbnail = $this->mediaHelper->resolveMediaField(
+            $existing->getThumbnail(),
+            $dto->thumbnail,
+            (bool) $dto->removeThumbnail
+        );
+        $banner = $this->mediaHelper->resolveMediaField(
+            $existing->getBanner(),
+            $dto->banner,
+            (bool) $dto->removeBanner
+        );
+
+        $publishedAt = $existing->getPublishedAt();
+        if ($dto->status === 'published' && $publishedAt === null) {
+            $publishedAt = now();
+        }
+
+        if (! empty($dto->publishedAt)) {
+            $publishedAt = Carbon::parse($dto->publishedAt);
+        }
+
+        $existing->applyUpdate(
+            categoryId: $dto->categoryId,
+            title: $dto->title,
+            slug: $slug,
+            summary: $dto->summary,
+            content: $dto->content,
+            videoUrl: $dto->videoUrl,
+            authorId: $dto->authorId ?? $existing->getAuthorId(),
+            priorityLevel: $dto->priorityLevel,
+            status: $dto->status,
+            publishedAt: $publishedAt,
+            thumbnail: $thumbnail,
+            banner: $banner,
+            contentSetting: $dto->contentSetting,
+            updatedBy: $dto->updatedBy,
+            version: $dto->version ?? 1,
+        );
+
+        return [$thumbnail, $banner];
+    }
+
+    private function syncNewsContentSetting(
+        TempleNewsDTO $dto,
+        TempleNewsEntity $existing,
+        string $slug,
+        mixed $sortOrder,
+    ): void {
+        if (! $dto->contentSetting) {
+            return;
+        }
+
+        $this->contentSettingHelper->sync(
+            dto: $dto,
+            contentId: $existing->getId(),
+            slug: ($slug ?: $existing->getSlug()).'-settings',
+            sortOrder: $sortOrder,
+            isCreate: false,
+        );
     }
 
     public function delete(int $id): bool

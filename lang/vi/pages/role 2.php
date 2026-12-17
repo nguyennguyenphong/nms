@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'roleName' => 'Tên vai trò',
+    'roleNamePlaceholder' => 'Nhập tên vai trò (ví dụ: editor, moderator)',
+    'description' => 'Mô tả',
+    'descriptionPlaceholder' => 'Nhập mô tả ngắn gọn về phạm vi của vai trò',
+    'isActive' => 'Trạng thái hoạt động',
+    'isSystem' => 'Vai trò hệ thống',
+    'systemBadge' => 'Hệ thống',
+
+    'stats' => [
+        'total' => 'Tổng vai trò',
+        'active' => 'Đang hoạt động',
+        'inactive' => 'Ngừng hoạt động',
+        'system' => 'Vai trò hệ thống',
+    ],
+
+    'messages' => [
+        'cannotDeleteSystem' => 'Không thể xóa vai trò hệ thống được bảo vệ.',
+    ],
+
+    'table' => [
+        'index' => 'STT',
+        'roleName' => 'Tên vai trò',
+        'description' => 'Mô tả',
+        'usersCount' => 'Người dùng',
+        'permissionsCount' => 'Quyền hạn',
+        'isActive' => 'Trạng thái',
+        'createdAt' => 'Ngày tạo',
+        'createdBy' => 'Người tạo',
+        'updatedAt' => 'Cập nhật lúc',
+        'updatedBy' => 'Người cập nhật',
+        'actions' => 'Thao tác',
+        'search' => 'Tìm kiếm theo tên vai trò hoặc mô tả',
+        'placeholderSearch' => 'Nhập tên vai trò hoặc mô tả',
+        'emptyTitle' => 'Chưa có vai trò nào',
+        'emptyDescription' => 'Nhấn nút Tạo mới để thêm vai trò đầu tiên.',
+    ],
+];
