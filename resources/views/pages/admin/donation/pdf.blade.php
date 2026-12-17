@@ -21,7 +21,7 @@
 
     $amountValue = (float) ($item->amount ?? 0);
     $amountDisplay = $amountValue > 0
-        ? number_format($amountValue, 0, ',', '.') . ' ' . ($item->currency ?: 'VNĐ')
+        ? app(\App\Modules\Common\Application\Services\Setting\SystemSettingService::class)->formatCurrency($amountValue, $item->currency ?: null)
         : ($item->paymentReference ?: 'Hiện vật / Phẩm vật');
 
     $toVietnameseWords = static function (int $number): string {

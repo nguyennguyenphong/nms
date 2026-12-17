@@ -1,5 +1,7 @@
 import { Group, Pagination, Text, type PaginationProps } from '@mantine/core';
 
+import { useSystemFormat } from '@/shared/utils/systemFormat';
+
 interface PaginationControlProps extends PaginationProps {
     totalItems?: number;
     itemLabel?: string;
@@ -9,14 +11,16 @@ interface PaginationControlProps extends PaginationProps {
 export default function PaginationControl({
     totalItems,
     itemLabel = 'kết quả',
-    locale = 'vi-VN',
+    locale: _locale = 'vi-VN',
     ...props
 }: PaginationControlProps) {
+    const { formatNumber } = useSystemFormat();
+
     return (
         <Group justify="space-between" gap="sm" wrap="wrap">
             {totalItems !== undefined && (
                 <Text size="sm" c="dimmed">
-                    {totalItems.toLocaleString(locale)} {itemLabel}
+                    {formatNumber(totalItems)} {itemLabel}
                 </Text>
             )}
             <Pagination size="sm" radius="md" {...props} />

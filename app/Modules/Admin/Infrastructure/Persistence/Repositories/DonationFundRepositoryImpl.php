@@ -8,6 +8,7 @@ use App\Models\Donation as DonationModel;
 use App\Models\DonationFund as DonationFundModel;
 use App\Modules\Admin\Application\Contracts\Repositories\DonationFundRepositoryInterface;
 use App\Modules\Admin\Domain\Entities\DonationFund as DonationFundEntity;
+use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Infrastructure\Persistence\Repositories\Concerns\ProvidesSoftDeleteStats;
 use Illuminate\Database\Eloquent\Builder;
@@ -200,7 +201,7 @@ class DonationFundRepositoryImpl extends BaseRepository implements DonationFundR
             ->get(['id', 'donor_name', 'amount'])
             ->map(static fn (DonationModel $donation): array => [
                 'id' => (int) $donation->id,
-                'title' => trim(($donation->donor_name ?: '#'.$donation->id).' - '.number_format((float) $donation->amount, 0, ',', '.')),
+                'title' => trim(($donation->donor_name ?: '#'.$donation->id).' - '.app(SystemSettingService::class)->formatNumber((float) $donation->amount)),
             ])
             ->values()
             ->all();

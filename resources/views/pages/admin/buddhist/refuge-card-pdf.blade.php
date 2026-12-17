@@ -6,7 +6,7 @@
     $fullName = $item->getFullName();
     $dharmaName = $item->getDharmaName() ?: '';
     $birthYear = $item->getDateOfBirth()?->format('Y') ?: '';
-    $refugeDate = $item->getRefugeDate()?->format('d/m/Y') ?: '';
+    $refugeDate = \App\Helpers\DateTimeHelper::formatNullableDate($item->getRefugeDate()) ?: '';
     $refugeMaster = $item->getRefugeMaster() ?: $abbotName;
     $addressParts = array_filter([
         $item->getAddress(),

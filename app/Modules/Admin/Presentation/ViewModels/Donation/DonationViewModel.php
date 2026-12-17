@@ -9,6 +9,7 @@ use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 
 /**
  * ViewModel representing a donation item for list displays and tables.
@@ -103,9 +104,9 @@ class DonationViewModel extends BaseViewModel
             'is_anonymous' => (bool) $this->isAnonymous,
             'amount' => $this->amount,
             'amount_formatted' => (float) ($this->amount ?? 0) > 0
-                ? number_format((float) $this->amount, 0, ',', '.').' VNĐ'
+                ? app(SystemSettingService::class)->formatCurrency((float) $this->amount, $this->currency)
                 : ($this->paymentReference ?: trans('admin.donation.inKindBadge')),
-            'currency' => $this->currency ?? 'VND',
+            'currency' => $this->currency ?? app(SystemSettingService::class)->getCurrency(),
             'payment_method' => $this->paymentMethod,
             'payment_method_label' => DonationPaymentMethod::tryFrom($this->paymentMethod)?->label()
                 ?? match ($this->paymentMethod) {

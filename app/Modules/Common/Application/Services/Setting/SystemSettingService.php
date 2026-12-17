@@ -43,6 +43,51 @@ class SystemSettingService
         return $fallback !== '' ? $fallback : 'Asia/Ho_Chi_Minh';
     }
 
+    public function getCurrency(): string
+    {
+        $configured = $this->get('currency');
+        if (is_string($configured) && trim($configured) !== '') {
+            return strtoupper(trim($configured));
+        }
+
+        return 'VND';
+    }
+
+    public function formatNumber(float|int|string $value, ?int $decimals = null): string
+    {
+        $numeric = (float) $value;
+        $currency = $this->getCurrency();
+        $isVndOrJpy = in_array($currency, ['VND', 'JPY'], true);
+        $resolvedDecimals = $decimals ?? ($isVndOrJpy ? 0 : 2);
+
+        return $currency === 'VND' || $currency === 'EUR'
+            ? number_format($numeric, $resolvedDecimals, ',', '.')
+            : number_format($numeric, $resolvedDecimals, '.', ',');
+    }
+
+    public function formatCurrency(float|int|string $amount, ?string $currency = null): string
+    {
+        $resolvedCurrency = $currency !== null && trim($currency) !== ''
+            ? strtoupper(trim($currency))
+            : $this->getCurrency();
+
+        $numeric = (float) $amount;
+        $decimals = in_array($resolvedCurrency, ['VND', 'JPY'], true) ? 0 : 2;
+        $formatted = ($resolvedCurrency === 'VND' || $resolvedCurrency === 'EUR')
+            ? number_format($numeric, $decimals, ',', '.')
+            : number_format($numeric, $decimals, '.', ',');
+
+        $symbol = match ($resolvedCurrency) {
+            'VND' => 'VNĐ',
+            'USD' => 'USD',
+            'EUR' => 'EUR',
+            'JPY' => 'JPY',
+            default => $resolvedCurrency,
+        };
+
+        return "{$formatted} {$symbol}";
+    }
+
     /**
      * Retrieve a typed setting value with request/cache memoization.
      */

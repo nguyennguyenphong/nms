@@ -8,6 +8,7 @@ use App\Modules\Admin\Domain\Entities\CharityActivity as CharityActivityEntity;
 use App\Modules\Admin\Domain\Enums\CharityActivityStatus;
 use App\Modules\Admin\Domain\Enums\CharityActivityType;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
+use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 use App\Modules\Admin\Presentation\ViewModels\ContentSetting\ContentSettingViewModel;
 
 /**
@@ -176,9 +177,11 @@ class CharityActivityViewModel extends BaseViewModel
             'type_label' => CharityActivityType::tryFrom($this->type)?->label() ?? CharityActivityType::OTHER->label(),
             'address' => $this->address,
             'target_amount' => $this->targetAmount,
-            'target_amount_formatted' => $this->targetAmount ? number_format($this->targetAmount, 0, ',', '.').' VNĐ' : 'Không giới hạn',
+            'target_amount_formatted' => $this->targetAmount
+                ? app(SystemSettingService::class)->formatCurrency($this->targetAmount)
+                : 'Không giới hạn',
             'raised_amount' => $this->raisedAmount,
-            'raised_amount_formatted' => number_format($this->raisedAmount, 0, ',', '.').' VNĐ',
+            'raised_amount_formatted' => app(SystemSettingService::class)->formatCurrency($this->raisedAmount),
             'start_date' => $this->startDate,
             'start_date_formatted' => formatDate($this->startDate),
             'end_date' => $this->endDate,
