@@ -9,6 +9,7 @@ import {
 } from '@mantine/core';
 import { IconChartDonut } from '@tabler/icons-react';
 import { useTranslation } from "@/shared/i18n";
+import { useSystemFormat } from "@/shared/utils/systemFormat";
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import AppTitle from '@/shared/ui/typography/AppTitle';
 import AppText from '@/shared/ui/typography/AppText';
@@ -20,12 +21,6 @@ interface MemberRatioCardProps {
     subscribers: number;
 }
 
-const numberFormat = new Intl.NumberFormat('vi-VN');
-
-const percentFormat = new Intl.NumberFormat('vi-VN', {
-    maximumFractionDigits: 1,
-});
-
 export default function MemberRatioCard({
     buddhists,
     monastics,
@@ -33,6 +28,7 @@ export default function MemberRatioCard({
     subscribers,
 }: MemberRatioCardProps) {
     const { t } = useTranslation();
+    const { formatNumber } = useSystemFormat();
     const segments = [
         {
             label: t("dashboard.buddhists"),
@@ -108,7 +104,7 @@ export default function MemberRatioCard({
                 </div>
 
                 <Badge color="gray" variant="light" radius="xl">
-                    {numberFormat.format(total)} {t("dashboard.members")}
+                    {formatNumber(total)} {t("dashboard.members")}
                 </Badge>
             </Group>
 
@@ -118,7 +114,7 @@ export default function MemberRatioCard({
                     size={220}
                     thickness={20}
                     paddingAngle={2}
-                    chartLabel={numberFormat.format(total)}
+                    chartLabel={formatNumber(total)}
                     withTooltip={total > 0}
                     tooltipDataSource="segment"
                     mx="auto"
@@ -159,11 +155,11 @@ export default function MemberRatioCard({
                                 </Group>
 
                                 <AppText size="sm" fw={700}>
-                                    {numberFormat.format(segment.count)}
+                                    {formatNumber(segment.count)}
                                 </AppText>
 
                                 <AppText size="xs" c="dimmed">
-                                    {percentFormat.format(percent)}%
+                                    {formatNumber(percent, { maximumFractionDigits: 1 })}%
                                 </AppText>
                             </Stack>
                         );

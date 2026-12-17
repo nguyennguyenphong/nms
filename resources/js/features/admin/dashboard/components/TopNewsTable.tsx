@@ -3,7 +3,10 @@ import { Link, usePage } from "@inertiajs/react";
 
 import type { NewsItem } from "@/features/admin/dashboard/types";
 import type { PublicSystemSettings } from "@/shared/providers/AppProviders";
-import { formatSystemDate } from "@/shared/utils/systemFormat";
+import {
+    formatSystemDate,
+    formatSystemNumber,
+} from "@/shared/utils/systemFormat";
 import DataTable, {
     type DataTableColumn,
 } from "@/shared/ui/data-display/DataTable";
@@ -16,8 +19,6 @@ import AppTitle from "@/shared/ui/typography/AppTitle";
 interface TopNewsTableProps {
     items: NewsItem[];
 }
-
-const numberFormat = new Intl.NumberFormat("vi-VN");
 
 function getStatus(status: string, t: (key: string) => string) {
     switch (status.toLowerCase()) {
@@ -92,7 +93,7 @@ function createColumns(
             render: (item) => (
                 <span className="inline-flex items-center justify-end gap-1 font-semibold tabular-nums text-blue-700">
                     <Icon name="eye" size={15} />
-                    {numberFormat.format(item.views)}
+                    {formatSystemNumber(item.views, generalSettings)}
                 </span>
             ),
         },

@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     PER_PAGE_OPTIONS,
@@ -49,7 +49,7 @@ export default function FundTable({
 }: FundTableProps) {
     const columns = useFundColumns();
     const additionalColumns = useFundAdditionalColumns(locale);
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<DonationFund> = {

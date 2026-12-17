@@ -1,5 +1,7 @@
 import { LineChart } from '@mantine/charts';
 
+import { useSystemFormat } from '@/shared/utils/systemFormat';
+
 export interface DashboardChartSeries {
     name: string;
     label: string;
@@ -13,13 +15,13 @@ interface DashboardLineChartProps {
     series: DashboardChartSeries[];
 }
 
-const countFormat = new Intl.NumberFormat('vi-VN');
-
 export default function DashboardLineChart({
     ariaLabel,
     data,
     series,
 }: DashboardLineChartProps) {
+    const { formatNumber } = useSystemFormat();
+
     return (
         <LineChart
             aria-label={ariaLabel}
@@ -30,7 +32,7 @@ export default function DashboardLineChart({
             curveType="monotone"
             withLegend
             legendProps={{ verticalAlign: 'bottom', align: 'center' }}
-            valueFormatter={(value) => countFormat.format(value)}
+            valueFormatter={(value) => formatNumber(value)}
             xAxisProps={{ minTickGap: 24 }}
             gridAxis="y"
             tickLine="none"

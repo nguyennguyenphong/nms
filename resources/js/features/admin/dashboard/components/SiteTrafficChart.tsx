@@ -5,6 +5,7 @@ import { lazy, useMemo, useState } from 'react';
 import DashboardChartCard from '@/features/admin/dashboard/components/DashboardChartCard';
 import type { ChartPeriod, SiteTrafficData } from '@/features/admin/dashboard/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import { AppText } from '@/shared/ui/typography/AppText';
 import AppTitle from '@/shared/ui/typography/AppTitle';
 
@@ -16,10 +17,9 @@ interface SiteTrafficChartProps {
     data: SiteTrafficData;
 }
 
-const countFormat = new Intl.NumberFormat('vi-VN');
-
 export default function SiteTrafficChart({ data }: SiteTrafficChartProps) {
     const { t } = useTranslation();
+    const { formatNumber } = useSystemFormat();
     const [period, setPeriod] = useState<ChartPeriod>('7d');
 
     usePoll(10000, { only: ['siteTrafficData'] });
@@ -61,7 +61,7 @@ export default function SiteTrafficChart({ data }: SiteTrafficChartProps) {
                     {t('dashboard.onlineNow')}
                 </AppText>
                 <AppTitle order={3} c="teal.7">
-                    {countFormat.format(summary.online_now)}
+                    {formatNumber(summary.online_now)}
                 </AppTitle>
             </div>
             <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
@@ -69,7 +69,7 @@ export default function SiteTrafficChart({ data }: SiteTrafficChartProps) {
                     {t('dashboard.todayVisitors')}
                 </AppText>
                 <AppTitle order={3}>
-                    {countFormat.format(summary.today_visitors)}
+                    {formatNumber(summary.today_visitors)}
                 </AppTitle>
             </div>
             <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
@@ -77,7 +77,7 @@ export default function SiteTrafficChart({ data }: SiteTrafficChartProps) {
                     {t('dashboard.todayPageviews')}
                 </AppText>
                 <AppTitle order={3}>
-                    {countFormat.format(summary.today_pageviews)}
+                    {formatNumber(summary.today_pageviews)}
                 </AppTitle>
             </div>
             <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-900">
@@ -85,7 +85,7 @@ export default function SiteTrafficChart({ data }: SiteTrafficChartProps) {
                     {t('dashboard.totalPageviews')}
                 </AppText>
                 <AppTitle order={3}>
-                    {countFormat.format(activeData.total_pageviews)}
+                    {formatNumber(activeData.total_pageviews)}
                 </AppTitle>
             </div>
         </SimpleGrid>

@@ -8,6 +8,7 @@ import type {
     SubscriberSummary,
 } from '@/features/admin/dashboard/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import { AppText } from '@/shared/ui/typography/AppText';
 
 const DashboardLineChart = lazy(
@@ -19,16 +20,12 @@ interface EmailSubscriberChartProps {
     summary: SubscriberSummary;
 }
 
-const countFormat = new Intl.NumberFormat('vi-VN');
-const averageFormat = new Intl.NumberFormat('vi-VN', {
-    maximumFractionDigits: 1,
-});
-
 export default function EmailSubscriberChart({
     chart,
     summary,
 }: EmailSubscriberChartProps) {
     const { t } = useTranslation();
+    const { formatNumber } = useSystemFormat();
     const [period, setPeriod] = useState<ChartPeriod>('7d');
     const data = chart[period];
     const averageUnit =
@@ -68,7 +65,7 @@ export default function EmailSubscriberChart({
                     {t('dashboard.subscriberNewInPeriod')}
                 </AppText>
                 <AppText fw={700} c="cyan">
-                    {countFormat.format(data.total_subscribed)}
+                    {formatNumber(data.total_subscribed)}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -76,7 +73,7 @@ export default function EmailSubscriberChart({
                     {t('dashboard.subscriberUnsubscribedInPeriod')}
                 </AppText>
                 <AppText fw={700} c="red">
-                    {countFormat.format(data.total_unsubscribed)}
+                    {formatNumber(data.total_unsubscribed)}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -84,7 +81,7 @@ export default function EmailSubscriberChart({
                     {t('dashboard.subscriberAverage')}
                 </AppText>
                 <AppText fw={700}>
-                    {averageFormat.format(data.avg)} {averageUnit}
+                    {formatNumber(data.avg, { maximumFractionDigits: 1 })} {averageUnit}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -92,7 +89,7 @@ export default function EmailSubscriberChart({
                     {t('dashboard.subscriberActiveTotal')}
                 </AppText>
                 <AppText fw={700} c="teal">
-                    {countFormat.format(summary.active)} / {countFormat.format(summary.total)}
+                    {formatNumber(summary.active)} / {formatNumber(summary.total)}
                 </AppText>
             </Stack>
         </SimpleGrid>

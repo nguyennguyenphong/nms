@@ -1,5 +1,5 @@
 import { SimpleGrid } from '@mantine/core';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import { useTranslation } from '@/shared/i18n';
 import StatCard from '@/shared/ui/data-display/StatCard';
@@ -13,14 +13,14 @@ interface SecurityLogStatsProps {
 }
 
 export default function SecurityLogStats({
-    locale,
+    locale: _locale,
     totalLogs,
     successLogs,
     failedLogs,
     suspiciousLogs,
 }: SecurityLogStatsProps) {
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
 
     return (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>

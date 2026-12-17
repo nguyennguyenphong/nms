@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     DEFAULT_SORT_BY,
@@ -39,7 +39,7 @@ interface AbbotTableProps {
 export default function AbbotTable({
     abbots,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,7 +51,7 @@ export default function AbbotTable({
     onPageChange,
 }: AbbotTableProps) {
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
 
     const perPage = filters.perPage ?? abbots.per_page ?? 10;
     const page = filters.page ?? abbots.current_page ?? 1;

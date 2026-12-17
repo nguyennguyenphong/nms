@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { Group } from '@mantine/core';
-import { useMemo } from 'react';
 
 import type { DonationFund } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
@@ -9,13 +8,11 @@ import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
 import { Icon } from '@/shared/ui/icons/Icon';
 import AppTooltip from '@/shared/ui/overlays/Tooltip';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
-export default function useFundAdditionalColumns(locale: string): DataTableColumn<DonationFund>[] {
+export default function useFundAdditionalColumns(_locale: string): DataTableColumn<DonationFund>[] {
     const { t } = useTranslation();
-    const currencyFormat = useMemo(
-        () => new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }),
-        [locale],
-    );
+    const { formatCurrency } = useSystemFormat();
 
     return [
         {
@@ -30,14 +27,14 @@ export default function useFundAdditionalColumns(locale: string): DataTableColum
             title: t('donationFund.goalAmount'),
             sortable: true,
             toggleable: true,
-            render: (fund) => (fund.goal_amount !== null ? currencyFormat.format(fund.goal_amount) : t('donationFund.unlimited')),
+            render: (fund) => (fund.goal_amount !== null ? formatCurrency(fund.goal_amount) : t('donationFund.unlimited')),
         },
         {
             accessor: 'raised_amount',
             title: t('donationFund.raisedAmount'),
             sortable: true,
             toggleable: true,
-            render: (fund) => currencyFormat.format(fund.raised_amount),
+            render: (fund) => formatCurrency(fund.raised_amount),
         },
         {
             accessor: 'start_date',

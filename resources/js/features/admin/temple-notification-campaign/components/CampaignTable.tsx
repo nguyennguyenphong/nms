@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     useCampaignAdditionalColumns,
@@ -62,7 +62,7 @@ interface CampaignTableProps {
 export default function CampaignTable({
     campaigns,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -78,7 +78,7 @@ export default function CampaignTable({
     const rowOffset = (campaigns.current_page - 1) * campaigns.per_page;
     const columns = useCampaignColumns({ rowOffset });
     const additionalColumns = useCampaignAdditionalColumns({ onEdit, onDelete });
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleNotificationCampaign> = {

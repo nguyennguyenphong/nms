@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import type { Retreat } from '@/features/admin/retreat/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
@@ -17,12 +18,12 @@ interface UseRetreatAdditionalColumnsProps {
 }
 
 export default function useRetreatAdditionalColumns({
-    locale,
+    locale: _locale,
     onEdit,
     onDelete,
 }: UseRetreatAdditionalColumnsProps): DataTableColumn<Retreat>[] {
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { formatCurrency, numberFormat } = useSystemFormat();
 
     return useMemo(
         () => [
@@ -88,7 +89,7 @@ export default function useRetreatAdditionalColumns({
                 toggleable: true,
                 render: (retreat) =>
                     Number(retreat.fee_amount) > 0
-                        ? `${numberFormat.format(retreat.fee_amount)} ₫`
+                        ? formatCurrency(retreat.fee_amount)
                         : t('retreat.free'),
             },
             {
@@ -166,6 +167,6 @@ export default function useRetreatAdditionalColumns({
                 ),
             },
         ],
-        [numberFormat, onDelete, onEdit, t],
+        [formatCurrency, numberFormat, onDelete, onEdit, t],
     );
 }

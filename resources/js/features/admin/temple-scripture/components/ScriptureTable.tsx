@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     useScriptureAdditionalColumns,
@@ -32,7 +32,7 @@ interface ScriptureTableProps {
 export default function ScriptureTable({
     scriptures,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -45,7 +45,7 @@ export default function ScriptureTable({
 }: ScriptureTableProps) {
     const columns = useScriptureColumns();
     const additionalColumns = useScriptureAdditionalColumns();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleScripture> = {

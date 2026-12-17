@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     useNewsAdditionalColumns,
@@ -34,7 +34,7 @@ interface NewsTableProps {
 export default function NewsTable({
     news,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -51,7 +51,7 @@ export default function NewsTable({
     const rowOffset = (news.current_page - 1) * news.per_page;
     const columns = useNewsColumns({ rowOffset });
     const additionalColumns = useNewsAdditionalColumns({ onEdit, onDelete });
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
 
     const sortAccessorMap: Record<string, string> = {
         updatedAt: 'updated_at',

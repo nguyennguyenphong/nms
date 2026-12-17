@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     useLogAdditionalColumns,
@@ -60,7 +60,7 @@ interface LogTableProps {
 export default function LogTable({
     logs,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -76,7 +76,7 @@ export default function LogTable({
     const rowOffset = (logs.current_page - 1) * logs.per_page;
     const columns = useLogColumns({ rowOffset });
     const additionalColumns = useLogAdditionalColumns({ onView, onDelete });
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleNotificationLog> = {

@@ -1,5 +1,9 @@
 import { router } from '@inertiajs/react';
-import { MantineProvider, createTheme } from '@mantine/core';
+import {
+    MantineProvider,
+    createTheme,
+    type MantineColorsTuple,
+} from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -30,6 +34,57 @@ interface AppProvidersProps {
 
 const DEFAULT_FONT_STACK =
     "'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+function parseHexRgb(hex: string): [number, number, number] {
+    const clean = hex.slice(1);
+    const expanded =
+        clean.length === 3
+            ? clean
+                  .split('')
+                  .map((c) => c + c)
+                  .join('')
+            : clean;
+
+    return [
+        parseInt(expanded.slice(0, 2), 16),
+        parseInt(expanded.slice(2, 4), 16),
+        parseInt(expanded.slice(4, 6), 16),
+    ];
+}
+
+function mixHex(
+    rgb: [number, number, number],
+    target: [number, number, number],
+    weight: number,
+): string {
+    const channel = (i: 0 | 1 | 2) =>
+        Math.round(rgb[i] * (1 - weight) + target[i] * weight)
+            .toString(16)
+            .padStart(2, '0');
+
+    return `#${channel(0)}${channel(1)}${channel(2)}`;
+}
+
+function buildBrandScale(hex: string): MantineColorsTuple {
+    const rgb = parseHexRgb(hex);
+    const white: [number, number, number] = [255, 255, 255];
+    const black: [number, number, number] = [0, 0, 0];
+
+    return [
+        mixHex(rgb, white, 0.9),
+        mixHex(rgb, white, 0.78),
+        mixHex(rgb, white, 0.62),
+        mixHex(rgb, white, 0.45),
+        mixHex(rgb, white, 0.28),
+        mixHex(rgb, white, 0.14),
+        hex,
+        mixHex(rgb, black, 0.12),
+        mixHex(rgb, black, 0.24),
+        mixHex(rgb, black, 0.36),
+    ];
+}
 
 export default function AppProviders({
     locale = 'vi',
@@ -85,6 +140,14 @@ export default function AppProviders({
         ? rawFontColor
         : null;
 
+    const rawPrimaryColor =
+        typeof appearance?.primary_color === 'string'
+            ? appearance.primary_color.trim()
+            : '';
+    const primaryColorHex = HEX_COLOR_RE.test(rawPrimaryColor)
+        ? rawPrimaryColor
+        : null;
+
     useEffect(() => {
         if (typeof document === 'undefined') {
             return;
@@ -105,7 +168,13 @@ export default function AppProviders({
         } else {
             document.body.style.removeProperty('color');
         }
-    }, [fontFamily, fontSizePx, fontColor]);
+
+        if (primaryColorHex) {
+            root.style.setProperty('--app-primary-color', primaryColorHex);
+        } else {
+            root.style.removeProperty('--app-primary-color');
+        }
+    }, [fontFamily, fontSizePx, fontColor, primaryColorHex]);
 
     const theme = useMemo(
         () =>
@@ -113,8 +182,15 @@ export default function AppProviders({
                 defaultRadius: 'md',
                 cursorType: 'pointer',
                 fontFamily,
+                ...(primaryColorHex
+                    ? {
+                          colors: { brand: buildBrandScale(primaryColorHex) },
+                          primaryColor: 'brand',
+                          primaryShade: 6,
+                      }
+                    : {}),
             }),
-        [fontFamily],
+        [fontFamily, primaryColorHex],
     );
 
     return (

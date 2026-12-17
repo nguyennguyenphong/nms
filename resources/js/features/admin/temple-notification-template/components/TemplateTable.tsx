@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     useTemplateAdditionalColumns,
@@ -56,7 +56,7 @@ interface TemplateTableProps {
 export default function TemplateTable({
     templates,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -72,7 +72,7 @@ export default function TemplateTable({
     const rowOffset = (templates.current_page - 1) * templates.per_page;
     const columns = useTemplateColumns({ rowOffset });
     const additionalColumns = useTemplateAdditionalColumns({ onEdit, onDelete });
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleNotificationTemplate> = {

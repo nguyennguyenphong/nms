@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import {
     PER_PAGE_OPTIONS,
@@ -38,7 +38,7 @@ interface RetreatCategoryTableProps {
 export default function RetreatCategoryTable({
     categories,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -55,7 +55,7 @@ export default function RetreatCategoryTable({
     const rowOffset = (categories.current_page - 1) * categories.per_page;
     const columns = useRetreatCategoryColumns({ rowOffset });
     const additionalColumns = useRetreatCategoryAdditionalColumns({ onEdit, onDelete });
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
 
     const sortStatus: DataTableSortStatus<RetreatCategory> = {
         columnAccessor: QUERY_TO_SORT_ACCESSOR[filters.sortBy] ?? 'updated_at',

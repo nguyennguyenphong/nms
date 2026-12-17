@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import SectionCard, {
     type SectionCardProps,
 } from '@/shared/ui/layout/SectionCard';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 export interface AppStatCardProps {
     label: string;
@@ -30,24 +31,12 @@ export interface AppStatCardProps {
     children?: ReactNode;
 }
 
-function formatValue(
-    value: number | string,
-    locale: string,
-    options?: Intl.NumberFormatOptions,
-): string {
-    if (typeof value === 'string') {
-        return value;
-    }
-
-    return new Intl.NumberFormat(locale, options).format(value);
-}
-
 export default function StatCard({
     label,
     value,
     color = 'blue',
     icon,
-    locale,
+    locale: _locale,
     numberFormatOptions,
     description,
     trend,
@@ -57,11 +46,11 @@ export default function StatCard({
     cardProps,
     children,
 }: AppStatCardProps) {
-    const formattedValue = formatValue(
-        value,
-        locale ?? 'vi-VN',
-        numberFormatOptions,
-    );
+    const { formatNumber } = useSystemFormat();
+    const formattedValue =
+        typeof value === 'string'
+            ? value
+            : formatNumber(value, numberFormatOptions);
 
     return (
         <SectionCard {...cardProps}>

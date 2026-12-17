@@ -1,5 +1,5 @@
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import { QUERY_TO_SORT_ACCESSOR } from '@/features/admin/charity-activity/constants';
 import {
@@ -33,7 +33,7 @@ interface CharityActivityTableProps {
 export default function CharityActivityTable({
     activities,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -47,7 +47,7 @@ export default function CharityActivityTable({
     const rowOffset = (activities.current_page - 1) * activities.per_page;
     const columns = useCharityActivityColumns(rowOffset);
     const additionalColumns = useCharityActivityAdditionalColumns();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<CharityActivity> = {

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
 import type { DataTableSortStatus } from 'mantine-datatable';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 import { QUERY_TO_COLUMN_ACCESSOR } from '@/features/admin/temple-event/constants';
 import type {
@@ -30,7 +30,7 @@ interface EventTableProps {
 export default function EventTable({
     events,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -43,7 +43,7 @@ export default function EventTable({
 }: EventTableProps) {
     const columns = useEventColumns();
     const additionalColumns = useEventAdditionalColumns();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const { t } = useTranslation();
 
     const sortStatus: DataTableSortStatus<TempleEvent> = {

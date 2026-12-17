@@ -4,15 +4,17 @@ import type { DonationStats as DonationStatsData } from '@/features/admin/donati
 import { useTranslation } from '@/shared/i18n';
 import StatCard from '@/shared/ui/data-display/StatCard';
 import { Icon } from '@/shared/ui/icons/Icon';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 interface DonationStatsProps {
     stats: DonationStatsData;
     locale: string;
 }
 
-export default function DonationStats({ stats, locale }: DonationStatsProps) {
+export default function DonationStats({ stats }: DonationStatsProps) {
     const { t } = useTranslation();
-    const formattedAmount = `${new Intl.NumberFormat(locale).format(stats.totalConfirmedAmount)} VND`;
+    const { formatCurrency } = useSystemFormat();
+    const formattedAmount = formatCurrency(stats.totalConfirmedAmount);
 
     return (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">

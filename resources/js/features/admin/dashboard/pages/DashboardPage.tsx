@@ -5,6 +5,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import MetricCard from '@/features/admin/dashboard/components/MetricCard';
 import type { DashboardProps } from '@/features/admin/dashboard/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import type { IconName } from '@/shared/ui/icons/types';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
@@ -28,8 +29,6 @@ const EmailSubscriberChart = lazy(
     () => import('@/features/admin/dashboard/components/EmailSubscriberChart'),
 );
 
-const numberFormat = new Intl.NumberFormat('vi-VN');
-
 interface MetricCardItem {
     key: string;
     label: string;
@@ -49,6 +48,7 @@ export default function Dashboard({
     siteTrafficData,
 }: DashboardProps) {
     const { t } = useTranslation();
+    const { numberFormat } = useSystemFormat();
 
     const metricCards = useMemo<MetricCardItem[]>(
         () => [
@@ -149,7 +149,7 @@ export default function Dashboard({
                 icon: 'article',
             },
         ],
-        [dashboard, t],
+        [dashboard, numberFormat, t],
     );
 
     return (

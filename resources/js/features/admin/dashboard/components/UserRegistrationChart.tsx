@@ -8,6 +8,7 @@ import type {
     RegistrationSummary,
 } from '@/features/admin/dashboard/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import { AppText } from '@/shared/ui/typography/AppText';
 
 const DashboardLineChart = lazy(
@@ -19,16 +20,12 @@ interface UserRegistrationChartProps {
     summary: RegistrationSummary;
 }
 
-const countFormat = new Intl.NumberFormat('vi-VN');
-const averageFormat = new Intl.NumberFormat('vi-VN', {
-    maximumFractionDigits: 1,
-});
-
 export default function UserRegistrationChart({
     chart,
     summary,
 }: UserRegistrationChartProps) {
     const { t } = useTranslation();
+    const { formatNumber } = useSystemFormat();
     const [period, setPeriod] = useState<ChartPeriod>('7d');
     const data = chart[period];
     const averageUnit =
@@ -68,7 +65,7 @@ export default function UserRegistrationChart({
                     {t('dashboard.accountNewRegistration')}
                 </AppText>
                 <AppText fw={700} c="blue">
-                    {countFormat.format(data.total_users)}
+                    {formatNumber(data.total_users)}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -76,7 +73,7 @@ export default function UserRegistrationChart({
                     {t('dashboard.accountNewBuddhists')}
                 </AppText>
                 <AppText fw={700} c="green">
-                    {countFormat.format(data.total_buddhists)}
+                    {formatNumber(data.total_buddhists)}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -84,7 +81,7 @@ export default function UserRegistrationChart({
                     {t('dashboard.accountAverageRegistration')}
                 </AppText>
                 <AppText fw={700}>
-                    {averageFormat.format(data.avg)} {averageUnit}
+                    {formatNumber(data.avg, { maximumFractionDigits: 1 })} {averageUnit}
                 </AppText>
             </Stack>
             <Stack gap={2} className="text-center">
@@ -92,7 +89,7 @@ export default function UserRegistrationChart({
                     {t('dashboard.accountActiveRate')}
                 </AppText>
                 <AppText fw={700} c="cyan">
-                    {averageFormat.format(summary.active_rate)}%
+                    {formatNumber(summary.active_rate, { maximumFractionDigits: 1 })}%
                 </AppText>
             </Stack>
         </SimpleGrid>

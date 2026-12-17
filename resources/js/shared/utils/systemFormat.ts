@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useCallback, useMemo } from 'react';
 
 import type { PublicSystemSettings } from '@/shared/providers/AppProviders';
 
@@ -30,7 +31,10 @@ function extractDateParts(
     };
 }
 
-function parseFlexibleDate(input: string | Date): Date | null {
+function parseFlexibleDate(
+    input: string | Date,
+    configuredFormat?: string,
+): Date | null {
     if (input instanceof Date) {
         return Number.isNaN(input.getTime()) ? null : input;
     }
@@ -40,18 +44,56 @@ function parseFlexibleDate(input: string | Date): Date | null {
         return null;
     }
 
-    // Handle pre-formatted d/m/Y (or d-m-Y) strings safely
-    const dmyMatch = trimmed.match(
+    // Handle YYYY/MM/DD or YYYY-MM-DD (with optional HH:mm[:ss])
+    const ymdMatch = trimmed.match(
+        /^(\d{4})[/-](\d{2})[/-](\d{2})(?:[\sT](\d{2}):(\d{2})(?::(\d{2}))?)?$/,
+    );
+    if (ymdMatch) {
+        const [, yyyy, mm, dd, hh = '00', min = '00', ss = '00'] = ymdMatch;
+        const parsed = new Date(`${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}`);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    // Handle DD/MM/YYYY, DD-MM-YYYY, or MM/DD/YYYY (with optional HH:mm[:ss])
+    const dmyOrMdyMatch = trimmed.match(
         /^(\d{2})[/-](\d{2})[/-](\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/,
     );
-    if (dmyMatch) {
-        const [, dd, mm, yyyy, hh = '00', min = '00', ss = '00'] = dmyMatch;
+    if (dmyOrMdyMatch) {
+        const [, first, second, yyyy, hh = '00', min = '00', ss = '00'] = dmyOrMdyMatch;
+        const isMdy = configuredFormat === 'm/d/Y';
+        const mm = isMdy ? first : second;
+        const dd = isMdy ? second : first;
         const parsed = new Date(`${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}`);
         return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
 
     const parsed = new Date(trimmed);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+const CURRENCY_LOCALE_MAP: Record<string, string> = {
+    VND: 'vi-VN',
+    USD: 'en-US',
+    EUR: 'de-DE',
+    JPY: 'ja-JP',
+};
+
+export function resolveSystemNumberLocale(
+    settings?: PublicSystemSettings['general'],
+    fallbackLocale?: string,
+): string {
+    const currency =
+        typeof settings?.currency === 'string' && settings.currency.trim() !== ''
+            ? settings.currency.trim().toUpperCase()
+            : '';
+
+    if (currency && CURRENCY_LOCALE_MAP[currency]) {
+        return CURRENCY_LOCALE_MAP[currency];
+    }
+
+    return fallbackLocale && fallbackLocale.trim() !== ''
+        ? fallbackLocale
+        : 'vi-VN';
 }
 
 /**
@@ -65,7 +107,11 @@ export function formatSystemDate(
         return '—';
     }
 
-    const date = parseFlexibleDate(input);
+    const format =
+        typeof settings?.date_format === 'string' && settings.date_format.trim() !== ''
+            ? settings.date_format
+            : 'd/m/Y';
+    const date = parseFlexibleDate(input, format);
     if (!date) {
         return String(input);
     }
@@ -74,10 +120,6 @@ export function formatSystemDate(
         typeof settings?.timezone === 'string' && settings.timezone.trim() !== ''
             ? settings.timezone
             : 'Asia/Ho_Chi_Minh';
-    const format =
-        typeof settings?.date_format === 'string' && settings.date_format.trim() !== ''
-            ? settings.date_format
-            : 'd/m/Y';
 
     const { day, month, year } = extractDateParts(date, timeZone);
 
@@ -98,7 +140,11 @@ export function formatSystemDateTime(
         return '—';
     }
 
-    const date = parseFlexibleDate(input);
+    const format =
+        typeof settings?.date_format === 'string' && settings.date_format.trim() !== ''
+            ? settings.date_format
+            : 'd/m/Y';
+    const date = parseFlexibleDate(input, format);
     if (!date) {
         return String(input);
     }
@@ -107,10 +153,6 @@ export function formatSystemDateTime(
         typeof settings?.timezone === 'string' && settings.timezone.trim() !== ''
             ? settings.timezone
             : 'Asia/Ho_Chi_Minh';
-    const format =
-        typeof settings?.date_format === 'string' && settings.date_format.trim() !== ''
-            ? settings.date_format
-            : 'd/m/Y';
 
     const { day, month, year, hour, minute, second } = extractDateParts(
         date,
@@ -126,11 +168,35 @@ export function formatSystemDateTime(
 }
 
 /**
+ * Format a numeric value according to the configured system settings.
+ */
+export function formatSystemNumber(
+    value: number | string | null | undefined,
+    settings?: PublicSystemSettings['general'],
+    options?: Intl.NumberFormatOptions,
+    fallbackLocale?: string,
+): string {
+    if (value === null || value === undefined || value === '') {
+        return '—';
+    }
+
+    const numeric = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(numeric)) {
+        return String(value);
+    }
+
+    const numberLocale = resolveSystemNumberLocale(settings, fallbackLocale);
+
+    return new Intl.NumberFormat(numberLocale, options).format(numeric);
+}
+
+/**
  * Format a numeric amount according to the configured system currency.
  */
 export function formatSystemCurrency(
     amount: number | string | null | undefined,
     settings?: PublicSystemSettings['general'],
+    fallbackLocale?: string,
 ): string {
     if (amount === null || amount === undefined || amount === '') {
         return '—';
@@ -143,40 +209,71 @@ export function formatSystemCurrency(
 
     const currency =
         typeof settings?.currency === 'string' && settings.currency.trim() !== ''
-            ? settings.currency
+            ? settings.currency.trim().toUpperCase()
             : 'VND';
 
-    const locale = currency === 'VND' ? 'vi-VN' : 'en-US';
+    const numberLocale = resolveSystemNumberLocale(settings, fallbackLocale);
 
     try {
-        return new Intl.NumberFormat(locale, {
+        return new Intl.NumberFormat(numberLocale, {
             style: 'currency',
             currency,
             maximumFractionDigits: currency === 'VND' || currency === 'JPY' ? 0 : 2,
         }).format(numeric);
     } catch {
-        return `${numeric.toLocaleString(locale)} ${currency}`;
+        return `${numeric.toLocaleString(numberLocale)} ${currency}`;
     }
 }
 
 /**
- * Hook returning system-configured date, datetime, and currency formatters.
+ * Hook returning system-configured date, datetime, number, and currency formatters.
  */
 export function useSystemFormat() {
     const pageProps = usePage().props as {
+        locale?: string;
         systemSettings?: PublicSystemSettings;
     };
     const general = pageProps.systemSettings?.general;
+    const locale = pageProps.locale;
+    const numberLocale = resolveSystemNumberLocale(general, locale);
+
+    const numberFormat = useMemo(
+        () => new Intl.NumberFormat(numberLocale),
+        [numberLocale],
+    );
+
+    const formatDate = useCallback(
+        (value: string | Date | null | undefined) =>
+            formatSystemDate(value, general),
+        [general],
+    );
+    const formatDateTime = useCallback(
+        (value: string | Date | null | undefined) =>
+            formatSystemDateTime(value, general),
+        [general],
+    );
+    const formatNumber = useCallback(
+        (
+            value: number | string | null | undefined,
+            options?: Intl.NumberFormatOptions,
+        ) => formatSystemNumber(value, general, options, locale),
+        [general, locale],
+    );
+    const formatCurrency = useCallback(
+        (amount: number | string | null | undefined) =>
+            formatSystemCurrency(amount, general, locale),
+        [general, locale],
+    );
 
     return {
         dateFormat: general?.date_format ?? 'd/m/Y',
         timezone: general?.timezone ?? 'Asia/Ho_Chi_Minh',
         currency: general?.currency ?? 'VND',
-        formatDate: (value: string | Date | null | undefined) =>
-            formatSystemDate(value, general),
-        formatDateTime: (value: string | Date | null | undefined) =>
-            formatSystemDateTime(value, general),
-        formatCurrency: (amount: number | string | null | undefined) =>
-            formatSystemCurrency(amount, general),
+        numberLocale,
+        numberFormat,
+        formatDate,
+        formatDateTime,
+        formatNumber,
+        formatCurrency,
     };
 }

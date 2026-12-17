@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import {
     useMonasticAdditionalColumns,
@@ -59,11 +60,11 @@ const SORT_ACCESSOR_TO_QUERY: Record<string, string> = {
 export default function MonasticTable({
     monastics,
     filters,
-    locale,
+    locale: _locale,
     indexUrl,
 }: MonasticTableProps) {
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
 
     const perPage = filters.perPage ?? monastics.per_page ?? 10;
     const page = filters.page ?? monastics.current_page ?? 1;

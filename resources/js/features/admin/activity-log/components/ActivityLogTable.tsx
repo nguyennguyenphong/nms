@@ -1,6 +1,6 @@
 import { Grid, Stack } from '@mantine/core';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
 
 import {
     DEFAULT_SORT_BY,
@@ -48,7 +48,7 @@ interface ActivityLogTableProps {
 export default function ActivityLogTable({
     logs,
     filters,
-    locale,
+    locale: _locale,
     search,
     fetching,
     hasActiveFilters,
@@ -66,7 +66,7 @@ export default function ActivityLogTable({
     onPageChange,
 }: ActivityLogTableProps) {
     const { t } = useTranslation();
-    const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+    const { numberFormat } = useSystemFormat();
     const perPage = filters.perPage ?? logs.per_page ?? 10;
     const page = filters.page ?? logs.current_page ?? 1;
 

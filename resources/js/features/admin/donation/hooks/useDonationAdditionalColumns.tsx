@@ -3,6 +3,7 @@ import { Group } from '@mantine/core';
 
 import type { Donation } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 import AppActionIcon from '@/shared/ui/actions/AppActionIcon';
 import type { DataTableColumn } from '@/shared/ui/data-display/DataTable';
 import StatusBadge from '@/shared/ui/data-display/StatusBadge';
@@ -11,10 +12,10 @@ import AppTooltip from '@/shared/ui/overlays/Tooltip';
 import AppText from '@/shared/ui/typography/AppText';
 
 export function useDonationAdditionalColumns(
-    locale: string,
+    _locale: string,
 ): DataTableColumn<Donation>[] {
     const { t } = useTranslation();
-    const numberFormat = new Intl.NumberFormat(locale);
+    const { numberFormat } = useSystemFormat();
 
     return [
         {

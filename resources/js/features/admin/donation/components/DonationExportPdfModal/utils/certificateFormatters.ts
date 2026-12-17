@@ -1,4 +1,5 @@
 import type { Donation, DonationTempleInfo } from '@/features/admin/donation/types';
+import { formatSystemNumber } from '@/shared/utils/systemFormat';
 
 export function toVietnameseWords(amount: number): string {
     const rounded = Math.round(amount);
@@ -121,7 +122,6 @@ export function buildCertificateDisplayData(
     locale: string,
     inKindLabel: string,
 ): CertificateDisplayData {
-    const numberFormat = new Intl.NumberFormat(locale);
     const templeTitleName = templeInfo?.name?.trim() || 'Chùa Long Khánh';
     const templeName = templeTitleName.toUpperCase();
     const templeAddress = templeInfo?.address?.trim() || 'Địa chỉ nơi thờ tự đang được cập nhật';
@@ -143,7 +143,7 @@ export function buildCertificateDisplayData(
 
     const isMonetary = item.amount > 0;
     const amountDisplay = isMonetary
-        ? `${numberFormat.format(item.amount)} ${item.currency || 'VNĐ'}`
+        ? `${formatSystemNumber(item.amount, undefined, undefined, locale)} ${item.currency || 'VND'}`
         : item.payment_reference || inKindLabel;
 
     const amountInWords = isMonetary
