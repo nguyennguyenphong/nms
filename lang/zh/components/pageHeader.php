@@ -195,6 +195,14 @@ return [
     'securityLogDescription' => '查看与监控登录认证、账号安全变更及访问告警事件。',
     'securityLogDetailTitle' => '安全日志详情',
     'securityLogDetailDescription' => '查看目标账号、IP 地理位置、链路追踪及安全变更详情。',
+    'settingTitle' => '系统设置',
+    'settingDescription' => '管理系统配置键名、分组、数据类型及敏感值加密策略。',
+    'settingCreateTitle' => '新增系统设置',
+    'settingCreateDescription' => '创建新的系统配置键，并设置数据类型与加密选项。',
+    'settingDetailTitle' => '系统设置详情',
+    'settingDetailDescription' => '查看和更新配置项数值、分组或加密状态。',
+    'settingDeleteTitle' => '删除系统设置',
+    'settingDeleteDescription' => '您确定要删除系统配置“:name”吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -249,5 +257,6 @@ return [
         'permissionRoles' => '角色权限',
         'activityLogs' => '操作日志',
         'securityLogs' => '安全日志',
+        'settings' => '系统设置',
     ],
 ];

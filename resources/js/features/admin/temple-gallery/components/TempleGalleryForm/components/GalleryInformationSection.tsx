@@ -131,9 +131,6 @@ export default function GalleryInformationSection({
                             value={value.event_date || null}
                             error={errors.event_date}
                             clearable
-                            datePickerProps={{
-                                valueFormat: "DD-MM-YYYY",
-                            }}
                             onChange={(nextValue) => {
                                 onChange(
                                     "event_date",

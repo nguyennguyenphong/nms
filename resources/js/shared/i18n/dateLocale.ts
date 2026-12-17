@@ -61,9 +61,39 @@ export function resolveSupportedLocale(locale?: string | null): SupportedLocale 
     return 'vi';
 }
 
-export function getDateLocaleConfig(locale?: string | null): DateLocaleConfig {
+const PHP_TO_DAYJS_DATE_FORMAT: Record<string, string> = {
+    'd/m/Y': 'DD/MM/YYYY',
+    'Y/m/d': 'YYYY/MM/DD',
+    'Y-m-d': 'YYYY-MM-DD',
+    'm/d/Y': 'MM/DD/YYYY',
+    'd-m-Y': 'DD-MM-YYYY',
+};
+
+export function phpDateFormatToDayjs(phpFormat?: string | null): string | null {
+    if (!phpFormat) {
+        return null;
+    }
+
+    return PHP_TO_DAYJS_DATE_FORMAT[phpFormat.trim()] ?? null;
+}
+
+export function getDateLocaleConfig(
+    locale?: string | null,
+    systemDateFormat?: string | null,
+): DateLocaleConfig {
     const resolved = resolveSupportedLocale(locale);
-    return DATE_LOCALE_CONFIGS[resolved];
+    const base = DATE_LOCALE_CONFIGS[resolved];
+    const dayjsFormat = phpDateFormatToDayjs(systemDateFormat);
+
+    if (!dayjsFormat) {
+        return base;
+    }
+
+    return {
+        ...base,
+        dateFormat: dayjsFormat,
+        dateTimeFormat: `${dayjsFormat} HH:mm`,
+    };
 }
 
 export function buildDatesProviderSettings(

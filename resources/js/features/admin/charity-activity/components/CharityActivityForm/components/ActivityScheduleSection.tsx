@@ -47,7 +47,6 @@ export default function ActivityScheduleSection({
                             error={errors.start_date}
                             clearable
                             datePickerProps={{
-                                valueFormat: 'DD-MM-YYYY',
                                 clearable: true,
                             }}
                         />
@@ -63,7 +62,6 @@ export default function ActivityScheduleSection({
                             error={errors.end_date}
                             clearable
                             datePickerProps={{
-                                valueFormat: 'DD-MM-YYYY',
                                 clearable: true,
                                 minDate: value.start_date ? new Date(value.start_date) : undefined,
                             }}

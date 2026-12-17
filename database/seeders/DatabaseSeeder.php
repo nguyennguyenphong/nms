@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             PermissionModelSeeder::class,
             TempleMenuSeeder::class,
             DonationFundSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

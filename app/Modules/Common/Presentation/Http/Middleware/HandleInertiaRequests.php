@@ -5,6 +5,7 @@ namespace App\Modules\Common\Presentation\Http\Middleware;
 use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
+use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
@@ -244,6 +245,7 @@ class HandleInertiaRequests extends Middleware
                 'enabled' => app(TurnstileService::class)->isEnabled(),
                 'siteKey' => app(TurnstileService::class)->siteKey(),
             ],
+            'systemSettings' => fn (): array => app(SystemSettingService::class)->getPublicSettings(),
         ];
     }
 

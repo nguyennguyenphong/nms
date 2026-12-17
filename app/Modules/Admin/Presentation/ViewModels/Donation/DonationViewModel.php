@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\ViewModels\Donation;
 
+use App\Helpers\DateTimeHelper;
 use App\Modules\Admin\Domain\Entities\Donation as DonationEntity;
 use App\Modules\Admin\Domain\Enums\DonationPaymentMethod;
 use App\Modules\Admin\Domain\Enums\DonationStatus;
@@ -67,14 +68,14 @@ class DonationViewModel extends BaseViewModel
             relatedEventId: $entity->getRelatedEventId(),
             charityActivityId: $entity->getCharityActivityId(),
             status: $entity->getStatus(),
-            confirmedAt: $entity->getConfirmedAt()?->format('d-m-Y H:i'),
+            confirmedAt: DateTimeHelper::formatNullableDateTime($entity->getConfirmedAt(), 'H:i'),
             confirmedBy: $entity->getConfirmedBy(),
             receiptIssued: $entity->getReceiptIssued(),
             receiptUrl: $entity->getReceiptUrl(),
             version: (int) ($entity->getVersion() ?? 1),
-            deletedAt: $entity->getDeletedAt()?->format('d-m-Y H:i:s'),
-            createdAt: $entity->getCreatedAt()?->format('d-m-Y H:i:s') ?? '',
-            updatedAt: $entity->getUpdatedAt()?->format('d-m-Y H:i:s') ?? '',
+            deletedAt: DateTimeHelper::formatNullableDateTime($entity->getDeletedAt()),
+            createdAt: DateTimeHelper::formatNullableDateTime($entity->getCreatedAt()) ?? '',
+            updatedAt: DateTimeHelper::formatNullableDateTime($entity->getUpdatedAt()) ?? '',
             createdBy: $entity->getCreatedBy(),
             updatedBy: $entity->getUpdatedBy(),
             createdName: $entity->getCreatedName(),

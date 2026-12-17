@@ -2,7 +2,9 @@ import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import { renderToString } from 'react-dom/server';
 
-import AppProviders from '@/shared/providers/AppProviders';
+import AppProviders, {
+    type PublicSystemSettings,
+} from '@/shared/providers/AppProviders';
 
 const pages = import.meta.glob<{ default: ResolvedComponent }>('./pages/**/*.tsx');
 
@@ -20,7 +22,13 @@ createServer((page) =>
             return (await loader()).default;
         },
         setup: ({ App, props }) => (
-            <AppProviders>
+            <AppProviders
+                initialSystemSettings={
+                    props.initialPage.props.systemSettings as
+                        | PublicSystemSettings
+                        | undefined
+                }
+            >
                 <App {...props} />
             </AppProviders>
         ),

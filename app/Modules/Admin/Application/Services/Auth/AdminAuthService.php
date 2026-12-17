@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\Auth;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
@@ -152,7 +153,7 @@ class AdminAuthService extends BaseService
         Mail::to($user->email)->send(new AdminTwoFactorOtpMail($user, $otp, [
             'expires_in' => 5,
             'ip' => request()->ip(),
-            'time' => now()->format('d/m/Y H:i:s'),
+            'time' => DateTimeHelper::formatDateTime(now()),
         ]));
     }
 

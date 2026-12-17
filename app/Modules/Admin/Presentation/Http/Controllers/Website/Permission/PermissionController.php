@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Permission;
 
 use App\Models\Model as SystemModel;
+use App\Helpers\DateTimeHelper;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;
@@ -312,8 +313,8 @@ class PermissionController extends Controller
                 ])
                 ->values()
                 ->all(),
-            'created_at' => $permission->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $permission->updated_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($permission->created_at),
+            'updated_at' => DateTimeHelper::formatNullableDateTime($permission->updated_at),
             'created_by_name' => $permission->creator?->username,
             'updated_by_name' => $permission->updater?->username,
             'urls' => [

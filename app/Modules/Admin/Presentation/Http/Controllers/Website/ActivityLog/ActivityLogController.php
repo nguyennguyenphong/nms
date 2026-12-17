@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ActivityLog;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\ActivityLog;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -196,7 +197,7 @@ class ActivityLogController extends Controller
             'duration_ms' => $log->duration_ms !== null ? (int) $log->duration_ms : null,
             'status' => $this->isSuccessStatus($log->status, $log->status_code) ? 'success' : 'failed',
             'is_security_event' => (bool) $log->is_security_event,
-            'created_at' => $log->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($log->created_at),
             'urls' => [
                 'show' => route('admin.activity-log.show', ['id' => $log->id]),
             ],

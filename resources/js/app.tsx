@@ -6,7 +6,9 @@ import {
     type ResolvedComponent,
 } from '@inertiajs/react';
 
-import AppProviders from '@/shared/providers/AppProviders';
+import AppProviders, {
+    type PublicSystemSettings,
+} from '@/shared/providers/AppProviders';
 import { reportWebVitals } from '@/shared/performance/reportWebVitals';
 
 const pages = import.meta.glob<{ default: ResolvedComponent }>('./pages/**/*.tsx');
@@ -23,9 +25,11 @@ createInertiaApp({
     },
 
     setup({ el, App, props }) {
+        const initialSystemSettings = props.initialPage.props
+            .systemSettings as PublicSystemSettings | undefined;
         const app = (
             <StrictMode>
-                <AppProviders>
+                <AppProviders initialSystemSettings={initialSystemSettings}>
                     <App {...props} />
                 </AppProviders>
             </StrictMode>

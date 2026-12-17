@@ -37,9 +37,19 @@ function DateField(props: DateFieldProps) {
         name,
     } = props;
 
-    const pageProps = usePage().props as { locale?: string };
+    const pageProps = usePage().props as {
+        locale?: string;
+        systemSettings?: {
+            general?: {
+                date_format?: string;
+            };
+        };
+    };
     const effectiveLocale = locale ?? pageProps.locale ?? 'vi';
-    const localeConfig = getDateLocaleConfig(effectiveLocale);
+    const localeConfig = getDateLocaleConfig(
+        effectiveLocale,
+        pageProps.systemSettings?.general?.date_format,
+    );
 
     const [prevDefaultValue, setPrevDefaultValue] =
         useState<DateFieldValue | undefined>(defaultValue);
@@ -110,10 +120,13 @@ function DateField(props: DateFieldProps) {
 
         case 'datetime': {
             const { dateTimePickerProps } = props;
+            const resolvedFormat = dateTimePickerProps?.timePickerProps?.withSeconds
+                ? `${localeConfig.dateFormat} HH:mm:ss`
+                : localeConfig.dateTimeFormat;
 
             return (
                 <DateTimePicker
-                    valueFormat={localeConfig.dateTimeFormat}
+                    valueFormat={resolvedFormat}
                     {...dateTimePickerProps}
                     {...commonProps}
                     name={name}

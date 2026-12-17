@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Domain\Entities;
 use App\Modules\Admin\Domain\Entities\Concerns\HasAuditMetadata;
 use App\Modules\Admin\Domain\Entities\Concerns\HasVersion;
 use App\Modules\Admin\Domain\Exceptions\BusinessException;
+use App\Helpers\DateTimeHelper;
 use App\Modules\Admin\Domain\ValueObjects\AuditMetadata;
 use Carbon\Carbon;
 
@@ -377,7 +378,7 @@ class TempleNotificationCampaign extends BaseEntity
 
     public function getScheduledAt(): ?string
     {
-        return $this->scheduledAt?->format('d-m-Y H:i:s');
+        return DateTimeHelper::formatNullableDateTime($this->scheduledAt);
     }
 
     public function getScheduledAtCarbon(): ?Carbon
@@ -397,22 +398,22 @@ class TempleNotificationCampaign extends BaseEntity
 
     public function getSentAt(): ?string
     {
-        return $this->sentAt?->format('d-m-Y H:i:s');
+        return DateTimeHelper::formatNullableDateTime($this->sentAt);
     }
 
     public function getDeletedAt(): ?string
     {
-        return $this->audit->getDeletedAt()?->format('d-m-Y H:i:s');
+        return DateTimeHelper::formatNullableDateTime($this->audit->getDeletedAt());
     }
 
     public function getCreatedAt(): ?string
     {
-        return $this->audit->getCreatedAt()?->format('d-m-Y H:i:s');
+        return DateTimeHelper::formatNullableDateTime($this->audit->getCreatedAt());
     }
 
     public function getUpdatedAt(): ?string
     {
-        return $this->audit->getUpdatedAt()?->format('d-m-Y H:i:s');
+        return DateTimeHelper::formatNullableDateTime($this->audit->getUpdatedAt());
     }
 
     public function getCreatedBy(): ?int

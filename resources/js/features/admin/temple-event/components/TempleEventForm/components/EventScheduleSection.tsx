@@ -48,7 +48,6 @@ export default function EventScheduleSection({
                             error={errors.start_date}
                             required
                             dateTimePickerProps={{
-                                valueFormat: 'DD-MM-YYYY HH:mm:ss',
                                 timePickerProps: {
                                     format: '24h',
                                     withSeconds: true,
@@ -70,7 +69,6 @@ export default function EventScheduleSection({
                             error={errors.end_date}
                             required
                             dateTimePickerProps={{
-                                valueFormat: 'DD-MM-YYYY HH:mm:ss',
                                 timePickerProps: {
                                     format: '24h',
                                     withSeconds: true,

@@ -47,4 +47,5 @@ return [
     'permissionRole' => require __DIR__.'/pages/permissionRole.php',
     'activityLog' => require __DIR__.'/pages/activityLog.php',
     'securityLog' => require __DIR__.'/pages/securityLog.php',
+    'setting' => require __DIR__.'/pages/setting.php',
 ];

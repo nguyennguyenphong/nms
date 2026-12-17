@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Application\Services\EmailSubscriber;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\CharityActivity;
 use App\Models\DharmaVoice;
 use App\Models\EmailSubscriber;
@@ -400,7 +401,7 @@ class EmailDigestService
             ->map(fn (TempleNotificationCampaign $campaign): array => [
                 'title' => $campaign->title,
                 'summary' => Str::limit(strip_tags((string) ($campaign->description ?? '')), 180),
-                'meta' => $campaign->created_at?->format('d/m/Y H:i'),
+                'meta' => DateTimeHelper::formatNullableDateTime($campaign->created_at, 'H:i'),
                 'url' => url('/'),
             ])
             ->all();
@@ -424,7 +425,7 @@ class EmailDigestService
                 'title' => $event->title,
                 'summary' => Str::limit(strip_tags((string) ($event->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([
-                    $event->start_date?->format('d/m/Y H:i'),
+                    DateTimeHelper::formatNullableDateTime($event->start_date, 'H:i'),
                     $event->location,
                 ]))),
                 'url' => Route::has('ritual-retreat.index') ? route('ritual-retreat.index') : url('/'),
@@ -440,7 +441,7 @@ class EmailDigestService
             ->map(fn (TempleRetreat $retreat): array => [
                 'title' => $retreat->retreat_name,
                 'summary' => Str::limit(strip_tags((string) ($retreat->description ?? '')), 180),
-                'meta' => $retreat->start_time?->format('d/m/Y H:i'),
+                'meta' => DateTimeHelper::formatNullableDateTime($retreat->start_time, 'H:i'),
                 'url' => Route::has('ritual-retreat.index') ? route('ritual-retreat.index') : url('/'),
             ])
             ->all();
@@ -466,7 +467,7 @@ class EmailDigestService
             ->map(fn (TempleNews $news): array => [
                 'title' => $news->title,
                 'summary' => Str::limit(strip_tags((string) ($news->summary ?: $news->content)), 180),
-                'meta' => ($news->published_at ?? $news->created_at)?->format('d/m/Y'),
+                'meta' => DateTimeHelper::formatNullableDate($news->published_at ?? $news->created_at),
                 'url' => Route::has('news.show') && $news->slug ? route('news.show', ['slug' => $news->slug]) : url('/tin-tuc'),
             ])
             ->all();
@@ -488,7 +489,7 @@ class EmailDigestService
                 'summary' => Str::limit(strip_tags((string) ($voice->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([
                     $voice->monastic_name,
-                    $voice->created_at?->format('d/m/Y'),
+                    DateTimeHelper::formatNullableDate($voice->created_at),
                 ]))),
                 'url' => Route::has('dharma-voice.index') ? route('dharma-voice.index') : url('/phap-am'),
             ])
@@ -505,7 +506,7 @@ class EmailDigestService
                 'summary' => Str::limit(strip_tags((string) ($scripture->summary ?: $scripture->content)), 180),
                 'meta' => trim(implode(' · ', array_filter([
                     $scripture->author,
-                    $scripture->created_at?->format('d/m/Y'),
+                    DateTimeHelper::formatNullableDate($scripture->created_at),
                 ]))),
                 'url' => url('/'),
             ])
@@ -532,7 +533,7 @@ class EmailDigestService
                 'title' => $activity->title,
                 'summary' => Str::limit(strip_tags((string) ($activity->description ?? '')), 180),
                 'meta' => trim(implode(' · ', array_filter([
-                    $activity->start_date?->format('d/m/Y'),
+                    DateTimeHelper::formatNullableDate($activity->start_date),
                     $activity->address,
                 ]))),
                 'url' => url('/'),

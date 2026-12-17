@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\RoleUser;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\Role;
 use App\Models\RoleUser;
 use App\Models\User;
@@ -498,12 +499,12 @@ class RoleUserController extends Controller
                 ? route('admin.role.show', ['id' => $roleUser->role_id])
                 : null,
             'is_active' => (bool) $roleUser->is_active,
-            'assigned_at' => $roleUser->assigned_at?->format('Y-m-d H:i:s'),
+            'assigned_at' => DateTimeHelper::formatNullableDateTime($roleUser->assigned_at),
             'assigned_by_name' => $roleUser->assigner?->username,
-            'revoked_at' => $roleUser->revoked_at?->format('Y-m-d H:i:s'),
+            'revoked_at' => DateTimeHelper::formatNullableDateTime($roleUser->revoked_at),
             'revoked_by_name' => $roleUser->revoker?->username,
-            'created_at' => $roleUser->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $roleUser->updated_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($roleUser->created_at),
+            'updated_at' => DateTimeHelper::formatNullableDateTime($roleUser->updated_at),
             'created_by_name' => $roleUser->creator?->username,
             'updated_by_name' => $roleUser->updater?->username,
             'urls' => [

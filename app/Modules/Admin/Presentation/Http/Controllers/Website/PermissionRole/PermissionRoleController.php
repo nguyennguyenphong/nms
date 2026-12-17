@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionRole;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Models\Role;
@@ -560,8 +561,8 @@ class PermissionRoleController extends Controller
             'permission_resource' => $permissionRole->permission?->resource,
             'permission_action' => $permissionRole->permission?->action,
             'is_active' => (bool) $permissionRole->is_active,
-            'created_at' => $permissionRole->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $permissionRole->updated_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($permissionRole->created_at),
+            'updated_at' => DateTimeHelper::formatNullableDateTime($permissionRole->updated_at),
             'created_by_name' => $permissionRole->creator?->username,
             'updated_by_name' => $permissionRole->updater?->username,
             'urls' => [

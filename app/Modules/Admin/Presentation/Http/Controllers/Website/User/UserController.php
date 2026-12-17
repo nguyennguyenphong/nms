@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Application\Services\User\AdminUserQrCodeService;
@@ -399,7 +400,7 @@ class UserController extends Controller
                 user: $user,
                 plainPassword: $plainPassword,
                 templeName: $templeInfo['name'],
-                resetAt: now()->format('d/m/Y H:i:s'),
+                resetAt: DateTimeHelper::formatDateTime(now()),
             ));
 
             return redirect()

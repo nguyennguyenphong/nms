@@ -77,7 +77,6 @@ export default function CampaignScheduleSection({
                                 }
                                 error={errors.scheduled_at}
                                 dateTimePickerProps={{
-                                    valueFormat: 'DD-MM-YYYY HH:mm',
                                     timePickerProps: {
                                         format: '24h',
                                     },

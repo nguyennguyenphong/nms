@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\SecurityLog;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\SecurityLog;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -198,7 +199,7 @@ class SecurityLogController extends Controller
             'duration_ms' => $log->duration_ms !== null ? (int) $log->duration_ms : null,
             'status' => $this->normalizeStatus($log->getRawOriginal('status'), $log->status_code),
             'severity' => $log->severity,
-            'created_at' => $log->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($log->created_at),
             'urls' => [
                 'show' => route('admin.security-log.show', ['id' => $log->id]),
             ],

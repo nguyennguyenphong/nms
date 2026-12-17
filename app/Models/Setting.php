@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Crypt;
  * @property int $id
  * @property string $key_name
  * @property string|null $value
- * @property string $type Text, boolean, json, array, integer, etc.
+ * @property string $type Text, boolean, json, array, integer, select, color, etc.
+ * @property array<int, array{value: string, label: string}>|null $options
  * @property string $group_name
  * @property string|null $description
  * @property bool $is_encrypted
@@ -50,6 +51,7 @@ class Setting extends Model
         'key_name',
         'value',
         'type',
+        'options',
         'group_name',
         'description',
         'is_encrypted',
@@ -74,6 +76,7 @@ class Setting extends Model
     protected function casts(): array
     {
         return [
+            'options' => 'array',
             'is_encrypted' => 'boolean',
             'created_by' => 'integer',
             'updated_by' => 'integer',

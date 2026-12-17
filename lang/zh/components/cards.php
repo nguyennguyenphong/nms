@@ -167,4 +167,6 @@ return [
     'securityLogChangesDescription' => '变更字段列表、更新前后的数据快照与差异对比。',
     'securityLogMetadata' => '扩展元数据与诊断信息',
     'securityLogMetadataDescription' => '附加 Metadata、查询参数及错误详情（如有）。',
+    'settingInformation' => '系统配置信息',
+    'settingInformationDescription' => '配置键名、分组、数据类型、配置值及加密选项。',
 ];

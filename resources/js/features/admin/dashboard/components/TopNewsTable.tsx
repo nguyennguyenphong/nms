@@ -1,7 +1,9 @@
 import { Badge, Stack } from "@mantine/core";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 
 import type { NewsItem } from "@/features/admin/dashboard/types";
+import type { PublicSystemSettings } from "@/shared/providers/AppProviders";
+import { formatSystemDate } from "@/shared/utils/systemFormat";
 import DataTable, {
     type DataTableColumn,
 } from "@/shared/ui/data-display/DataTable";
@@ -35,12 +37,10 @@ function getStatus(status: string, t: (key: string) => string) {
 
 function createColumns(
     t: (key: string) => string,
-    locale: string,
+    generalSettings?: PublicSystemSettings["general"],
 ): DataTableColumn<NewsItem>[] {
-    const dateFormat = new Intl.DateTimeFormat(locale);
-
     const formatDate = (value: string | null) =>
-        value ? dateFormat.format(new Date(value)) : "—";
+        formatSystemDate(value, generalSettings);
     return [
         {
             accessor: "id",
@@ -101,6 +101,9 @@ function createColumns(
 
 export default function TopNewsTable({ items }: TopNewsTableProps) {
     const { t } = useTranslation();
+    const pageProps = usePage().props as {
+        systemSettings?: PublicSystemSettings;
+    };
 
     return (
         <SectionCard padding="xs">
@@ -111,7 +114,7 @@ export default function TopNewsTable({ items }: TopNewsTableProps) {
                 </AppText>
             </Stack>
             <DataTable
-                columns={createColumns(t, "vi-VN")}
+                columns={createColumns(t, pageProps.systemSettings?.general)}
                 records={items}
                 idAccessor="id"
                 emptyTitle={t("dashboard.top10NewsEmpty")}

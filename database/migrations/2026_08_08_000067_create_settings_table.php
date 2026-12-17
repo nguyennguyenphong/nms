@@ -17,6 +17,7 @@ return new class extends Migration
                 $table->string('key_name', 255)->unique();
                 $table->longText('value')->nullable();
                 $table->string('type')->default('text');
+                $table->json('options')->nullable();
                 $table->string('group_name', 100)->comment('general, email, notification, appearance, security');
                 $table->text('description')->nullable();
                 $table->boolean('is_encrypted')->default(false);

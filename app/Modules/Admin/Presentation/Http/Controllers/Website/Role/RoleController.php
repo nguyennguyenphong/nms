@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\Role;
 
+use App\Helpers\DateTimeHelper;
 use App\Models\Role;
 use App\Models\RoleUser;
 use App\Models\User;
@@ -299,8 +300,8 @@ class RoleController extends Controller
             'is_active' => (bool) $role->is_active,
             'users_count' => (int) ($role->users_count ?? 0),
             'permissions_count' => (int) ($role->permissions_count ?? 0),
-            'created_at' => $role->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $role->updated_at?->format('Y-m-d H:i:s'),
+            'created_at' => DateTimeHelper::formatNullableDateTime($role->created_at),
+            'updated_at' => DateTimeHelper::formatNullableDateTime($role->updated_at),
             'created_by_name' => $role->creator?->username,
             'updated_by_name' => $role->updater?->username,
             'urls' => [

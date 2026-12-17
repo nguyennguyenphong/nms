@@ -195,6 +195,14 @@ return [
     'securityLogDescription' => 'Theo dõi và giám sát toàn bộ sự kiện đăng nhập, bảo mật tài khoản và cảnh báo truy cập.',
     'securityLogDetailTitle' => 'Chi tiết nhật ký bảo mật',
     'securityLogDetailDescription' => 'Xem thông tin đầy đủ về tài khoản mục tiêu, vị trí IP, truy vết và dữ liệu thay đổi.',
+    'settingTitle' => 'Cài đặt hệ thống',
+    'settingDescription' => 'Quản lý các khóa cấu hình hệ thống, phân nhóm, kiểu dữ liệu và mã hóa giá trị nhạy cảm.',
+    'settingCreateTitle' => 'Thêm cấu hình hệ thống',
+    'settingCreateDescription' => 'Tạo mới khóa cấu hình và thiết lập kiểu dữ liệu, mức độ mã hóa.',
+    'settingDetailTitle' => 'Chi tiết cấu hình hệ thống',
+    'settingDetailDescription' => 'Xem và cập nhật giá trị, phân nhóm hoặc trạng thái mã hóa của khóa cấu hình.',
+    'settingDeleteTitle' => 'Xóa cấu hình hệ thống',
+    'settingDeleteDescription' => 'Bạn có chắc chắn muốn xóa khóa cấu hình ":name"?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -250,5 +258,6 @@ return [
         'permissionRoles' => 'Quyền của vai trò',
         'activityLogs' => 'Nhật ký hoạt động',
         'securityLogs' => 'Nhật ký bảo mật',
+        'settings' => 'Cài đặt hệ thống',
     ],
 ];

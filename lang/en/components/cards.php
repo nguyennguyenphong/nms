@@ -167,4 +167,6 @@ return [
     'securityLogChangesDescription' => 'Changed fields, before/after snapshots, and field diffs.',
     'securityLogMetadata' => 'Metadata & Diagnostics',
     'securityLogMetadataDescription' => 'Extended metadata, query parameters, and error diagnostics.',
+    'settingInformation' => 'System Setting Information',
+    'settingInformationDescription' => 'Configuration key, group, data type, value, and encryption flag.',
 ];

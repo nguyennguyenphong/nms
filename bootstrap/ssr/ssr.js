@@ -42,8 +42,26 @@ function resolveSupportedLocale(locale) {
 	if (locale?.startsWith("en")) return "en";
 	return "vi";
 }
-function getDateLocaleConfig(locale) {
-	return DATE_LOCALE_CONFIGS[resolveSupportedLocale(locale)];
+var PHP_TO_DAYJS_DATE_FORMAT = {
+	"d/m/Y": "DD/MM/YYYY",
+	"Y/m/d": "YYYY/MM/DD",
+	"Y-m-d": "YYYY-MM-DD",
+	"m/d/Y": "MM/DD/YYYY",
+	"d-m-Y": "DD-MM-YYYY"
+};
+function phpDateFormatToDayjs(phpFormat) {
+	if (!phpFormat) return null;
+	return PHP_TO_DAYJS_DATE_FORMAT[phpFormat.trim()] ?? null;
+}
+function getDateLocaleConfig(locale, systemDateFormat) {
+	const base = DATE_LOCALE_CONFIGS[resolveSupportedLocale(locale)];
+	const dayjsFormat = phpDateFormatToDayjs(systemDateFormat);
+	if (!dayjsFormat) return base;
+	return {
+		...base,
+		dateFormat: dayjsFormat,
+		dateTimeFormat: `${dayjsFormat} HH:mm`
+	};
 }
 function buildDatesProviderSettings(locale) {
 	const config = getDateLocaleConfig(locale);
@@ -166,11 +184,45 @@ function InertiaLoadingProvider({ children }) {
 	});
 }
 // resources/js/shared/providers/AppProviders.tsx
-var theme = createTheme({
-	defaultRadius: "md",
-	cursorType: "pointer"
-});
-function AppProviders({ locale = "vi", children }) {
+var DEFAULT_FONT_STACK = "'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+function AppProviders({ locale = "vi", initialSystemSettings, children }) {
+	const [systemSettings, setSystemSettings] = useState(initialSystemSettings ?? {});
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const removeListener = router.on("success", (event) => {
+			const nextSettings = event.detail.page.props.systemSettings;
+			if (nextSettings) setSystemSettings(nextSettings);
+		});
+		return () => {
+			removeListener();
+		};
+	}, []);
+	const appearance = systemSettings.appearance;
+	const rawFontFamily = typeof appearance?.font_family === "string" ? appearance.font_family.trim() : "";
+	const fontFamily = rawFontFamily !== "" ? `'${rawFontFamily}', ${DEFAULT_FONT_STACK}` : DEFAULT_FONT_STACK;
+	const parsedFontSize = Number(appearance?.font_size);
+	const fontSizePx = Number.isFinite(parsedFontSize) && parsedFontSize >= 12 && parsedFontSize <= 24 ? `${parsedFontSize}px` : null;
+	const rawFontColor = typeof appearance?.font_color === "string" ? appearance.font_color.trim() : "";
+	const fontColor = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(rawFontColor) ? rawFontColor : null;
+	useEffect(() => {
+		if (typeof document === "undefined") return;
+		const root = document.documentElement;
+		root.style.setProperty("--font-sans", fontFamily);
+		document.body.style.fontFamily = fontFamily;
+		if (fontSizePx) root.style.fontSize = fontSizePx;
+		else root.style.removeProperty("font-size");
+		if (fontColor) document.body.style.color = fontColor;
+		else document.body.style.removeProperty("color");
+	}, [
+		fontFamily,
+		fontSizePx,
+		fontColor
+	]);
+	const theme = useMemo(() => createTheme({
+		defaultRadius: "md",
+		cursorType: "pointer",
+		fontFamily
+	}), [fontFamily]);
 	return /* @__PURE__ */ jsx(MantineProvider, {
 		theme,
 		children: /* @__PURE__ */ jsx(AppDateLocaleProvider, {
@@ -188,15 +240,15 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/auth/login.tsx": () => import("./assets/login-BSAZaEnU.js"),
 	"./pages/admin/auth/two-factor-challenge.tsx": () => import("./assets/two-factor-challenge-AsMpzsDM.js"),
 	"./pages/admin/auth/verify-otp.tsx": () => import("./assets/verify-otp-DIHnqjNe.js"),
-	"./pages/admin/buddhist/create.tsx": () => import("./assets/create-Cl95Iryk.js"),
+	"./pages/admin/buddhist/create.tsx": () => import("./assets/create-DG3dWhIE.js"),
 	"./pages/admin/buddhist/delete.tsx": () => import("./assets/delete-CYy5kIab.js"),
 	"./pages/admin/buddhist/index.tsx": () => import("./assets/buddhist-DfGj-XA9.js"),
-	"./pages/admin/buddhist/show.tsx": () => import("./assets/show-C2kwlyY6.js"),
-	"./pages/admin/charity-activity/create.tsx": () => import("./assets/create-oWrd_vGQ.js"),
+	"./pages/admin/buddhist/show.tsx": () => import("./assets/show-DN35MQcA.js"),
+	"./pages/admin/charity-activity/create.tsx": () => import("./assets/create-BlleRYC6.js"),
 	"./pages/admin/charity-activity/delete.tsx": () => import("./assets/delete-D9G4PCir.js"),
 	"./pages/admin/charity-activity/index.tsx": () => import("./assets/charity-activity-7NcxUBin.js"),
-	"./pages/admin/charity-activity/show.tsx": () => import("./assets/show-igLoLZmu.js"),
-	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-DD8Gum7W.js"),
+	"./pages/admin/charity-activity/show.tsx": () => import("./assets/show-GXSMsIuX.js"),
+	"./pages/admin/dashboard/index.tsx": () => import("./assets/dashboard-2-43FyCN.js"),
 	"./pages/admin/dharma-voice/create.tsx": () => import("./assets/create-BURqTBKf.js"),
 	"./pages/admin/dharma-voice/delete.tsx": () => import("./assets/delete-CDmjulKo.js"),
 	"./pages/admin/dharma-voice/index.tsx": () => import("./assets/dharma-voice-BVDVesEH.js"),
@@ -209,18 +261,18 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/donation/delete.tsx": () => import("./assets/delete-BNYFj554.js"),
 	"./pages/admin/donation/index.tsx": () => import("./assets/donation-DdO9sLb8.js"),
 	"./pages/admin/donation/show.tsx": () => import("./assets/show-Dz5VJl9x.js"),
-	"./pages/admin/donation-fund/create.tsx": () => import("./assets/create-Cle-TKj8.js"),
+	"./pages/admin/donation-fund/create.tsx": () => import("./assets/create-BDpo2ppv.js"),
 	"./pages/admin/donation-fund/delete.tsx": () => import("./assets/delete-qNyUJXmD.js"),
 	"./pages/admin/donation-fund/index.tsx": () => import("./assets/donation-fund-CKnW9nZW.js"),
-	"./pages/admin/donation-fund/show.tsx": () => import("./assets/show-DohyCQS0.js"),
+	"./pages/admin/donation-fund/show.tsx": () => import("./assets/show-BQK1jnbv.js"),
 	"./pages/admin/email-subscriber/create.tsx": () => import("./assets/create-6ES38Gw0.js"),
 	"./pages/admin/email-subscriber/delete.tsx": () => import("./assets/delete-filSeIkD.js"),
 	"./pages/admin/email-subscriber/index.tsx": () => import("./assets/email-subscriber-aO6NX3qz.js"),
 	"./pages/admin/email-subscriber/show.tsx": () => import("./assets/show-DmDhmI2v.js"),
-	"./pages/admin/monastic/create.tsx": () => import("./assets/create-DntZLKnn.js"),
+	"./pages/admin/monastic/create.tsx": () => import("./assets/create-D2famedw.js"),
 	"./pages/admin/monastic/delete.tsx": () => import("./assets/delete-BMaT8fu4.js"),
 	"./pages/admin/monastic/index.tsx": () => import("./assets/monastic-ejKpje8t.js"),
-	"./pages/admin/monastic/show.tsx": () => import("./assets/show-8m6xyTsj.js"),
+	"./pages/admin/monastic/show.tsx": () => import("./assets/show-Bhf8inEk.js"),
 	"./pages/admin/permission/create.tsx": () => import("./assets/create-C85CVE3F.js"),
 	"./pages/admin/permission/delete.tsx": () => import("./assets/delete-DTIMeVb6.js"),
 	"./pages/admin/permission/index.tsx": () => import("./assets/permission-Dkoh07Fu.js").then((n) => n.t),
@@ -229,10 +281,10 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/permission-role/delete.tsx": () => import("./assets/delete-DHaQAUgh.js"),
 	"./pages/admin/permission-role/index.tsx": () => import("./assets/permission-role-Bom6afRu.js").then((n) => n.t),
 	"./pages/admin/permission-role/show.tsx": () => import("./assets/show-YDv9tK9l.js"),
-	"./pages/admin/retreat/create.tsx": () => import("./assets/create-DAY81l_f.js"),
+	"./pages/admin/retreat/create.tsx": () => import("./assets/create-B-fLebB4.js"),
 	"./pages/admin/retreat/delete.tsx": () => import("./assets/delete-DP6puV9b.js"),
 	"./pages/admin/retreat/index.tsx": () => import("./assets/retreat-BONKegJX.js"),
-	"./pages/admin/retreat/show.tsx": () => import("./assets/show-a1BJAuyL.js"),
+	"./pages/admin/retreat/show.tsx": () => import("./assets/show-Ah5IaNbp.js"),
 	"./pages/admin/retreat-category/create.tsx": () => import("./assets/create-C8RSVcnb.js"),
 	"./pages/admin/retreat-category/delete.tsx": () => import("./assets/delete-CYvBS6gC.js"),
 	"./pages/admin/retreat-category/index.tsx": () => import("./assets/retreat-category-CX6c985n.js"),
@@ -245,41 +297,45 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/role-user/delete.tsx": () => import("./assets/delete-CijHmc6C.js"),
 	"./pages/admin/role-user/index.tsx": () => import("./assets/role-user-C2EnO4y9.js").then((n) => n.t),
 	"./pages/admin/role-user/show.tsx": () => import("./assets/show-CtrmthJy.js"),
-	"./pages/admin/security-log/index.tsx": () => import("./assets/security-log-BAPM8lQ5.js").then((n) => n.t),
-	"./pages/admin/security-log/show.tsx": () => import("./assets/show-EBxy9NXM.js"),
-	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-yIlBj3KJ.js"),
+	"./pages/admin/security-log/index.tsx": () => import("./assets/security-log-DITDLFo9.js").then((n) => n.t),
+	"./pages/admin/security-log/show.tsx": () => import("./assets/show-CRBY4R5F.js"),
+	"./pages/admin/setting/create.tsx": () => import("./assets/create-ypXaWRuW.js"),
+	"./pages/admin/setting/delete.tsx": () => import("./assets/delete-CbWulOtq.js"),
+	"./pages/admin/setting/index.tsx": () => import("./assets/setting-BtjPzgnK.js").then((n) => n.t),
+	"./pages/admin/setting/show.tsx": () => import("./assets/show-zhR23lRH.js"),
+	"./pages/admin/temple-abbot/create.tsx": () => import("./assets/create-Dr3hKmTq.js"),
 	"./pages/admin/temple-abbot/delete.tsx": () => import("./assets/delete-CT8F0Q-c.js"),
 	"./pages/admin/temple-abbot/index.tsx": () => import("./assets/temple-abbot-BAvEWNB6.js"),
-	"./pages/admin/temple-abbot/show.tsx": () => import("./assets/show-DcSSNNW1.js"),
-	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-DPZ88NGh.js"),
+	"./pages/admin/temple-abbot/show.tsx": () => import("./assets/show-ieYSD6T2.js"),
+	"./pages/admin/temple-event/create.tsx": () => import("./assets/create-BpcRsfue.js"),
 	"./pages/admin/temple-event/delete.tsx": () => import("./assets/delete-CM-RJ6aY.js"),
 	"./pages/admin/temple-event/index.tsx": () => import("./assets/temple-event--ezT7T6o.js"),
-	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-CtZIYmBG.js"),
+	"./pages/admin/temple-event/show.tsx": () => import("./assets/show-Oz-EfdoB.js"),
 	"./pages/admin/temple-event-category/create.tsx": () => import("./assets/create-BqIUZvG1.js"),
 	"./pages/admin/temple-event-category/delete.tsx": () => import("./assets/delete-_3Ck9iSr.js"),
 	"./pages/admin/temple-event-category/index.tsx": () => import("./assets/temple-event-category-BpbGEC_6.js"),
 	"./pages/admin/temple-event-category/show.tsx": () => import("./assets/show-DQuar4Lh.js"),
-	"./pages/admin/temple-gallery/create.tsx": () => import("./assets/create-DFrFaNPk.js"),
+	"./pages/admin/temple-gallery/create.tsx": () => import("./assets/create-CRAVYERJ.js"),
 	"./pages/admin/temple-gallery/delete.tsx": () => import("./assets/delete-A-wVVDpv.js"),
 	"./pages/admin/temple-gallery/index.tsx": () => import("./assets/temple-gallery-rm87hi9N.js"),
-	"./pages/admin/temple-gallery/show.tsx": () => import("./assets/show-CGbRGxs-.js"),
+	"./pages/admin/temple-gallery/show.tsx": () => import("./assets/show-DMgAZ7gp.js"),
 	"./pages/admin/temple-gallery-category/create.tsx": () => import("./assets/create-Bz0CJUFb.js"),
 	"./pages/admin/temple-gallery-category/delete.tsx": () => import("./assets/delete-C8qjxh5W.js"),
 	"./pages/admin/temple-gallery-category/index.tsx": () => import("./assets/temple-gallery-category-CKrORvwV.js"),
 	"./pages/admin/temple-gallery-category/show.tsx": () => import("./assets/show-D5rMuTiW.js"),
-	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-gRQJ2v6L.js"),
-	"./pages/admin/temple-news/create.tsx": () => import("./assets/create-C8iGb_L0.js"),
+	"./pages/admin/temple-info/index.tsx": () => import("./assets/temple-info-D8nFauHX.js"),
+	"./pages/admin/temple-news/create.tsx": () => import("./assets/create-B_utMDoR.js"),
 	"./pages/admin/temple-news/delete.tsx": () => import("./assets/delete-DfZI_a7o.js"),
 	"./pages/admin/temple-news/index.tsx": () => import("./assets/temple-news-CUdPiao-.js"),
-	"./pages/admin/temple-news/show.tsx": () => import("./assets/show-CW70DrWI.js"),
+	"./pages/admin/temple-news/show.tsx": () => import("./assets/show-BDHOXqj4.js"),
 	"./pages/admin/temple-news-category/create.tsx": () => import("./assets/create-B4JGpl5u.js"),
 	"./pages/admin/temple-news-category/delete.tsx": () => import("./assets/delete-pQsruV-C.js"),
 	"./pages/admin/temple-news-category/index.tsx": () => import("./assets/temple-news-category-BHUi7481.js"),
 	"./pages/admin/temple-news-category/show.tsx": () => import("./assets/show-Chr_Dbux.js"),
-	"./pages/admin/temple-notification-campaign/create.tsx": () => import("./assets/create-BI5aEqyF.js"),
+	"./pages/admin/temple-notification-campaign/create.tsx": () => import("./assets/create-D8ANKlwi.js"),
 	"./pages/admin/temple-notification-campaign/delete.tsx": () => import("./assets/delete-DhE7IjsK.js"),
 	"./pages/admin/temple-notification-campaign/index.tsx": () => import("./assets/temple-notification-campaign-g4fFFaM-.js"),
-	"./pages/admin/temple-notification-campaign/show.tsx": () => import("./assets/show-UoER-7Mc.js"),
+	"./pages/admin/temple-notification-campaign/show.tsx": () => import("./assets/show-BsCOuJPi.js"),
 	"./pages/admin/temple-notification-category/create.tsx": () => import("./assets/create-CIZF5YCw.js"),
 	"./pages/admin/temple-notification-category/delete.tsx": () => import("./assets/delete-B6UApXMC.js"),
 	"./pages/admin/temple-notification-category/index.tsx": () => import("./assets/temple-notification-category-4ZVv42Ms.js"),
@@ -300,10 +356,10 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-scripture-category/delete.tsx": () => import("./assets/delete-D4NHJWXs.js"),
 	"./pages/admin/temple-scripture-category/index.tsx": () => import("./assets/temple-scripture-category-3JXMx6V_.js"),
 	"./pages/admin/temple-scripture-category/show.tsx": () => import("./assets/show-DN97zT8M.js"),
-	"./pages/admin/user/create.tsx": () => import("./assets/create-rmHO97IO.js"),
+	"./pages/admin/user/create.tsx": () => import("./assets/create-BxRUd1Vu.js"),
 	"./pages/admin/user/delete.tsx": () => import("./assets/delete-Bij6S8bl.js"),
 	"./pages/admin/user/index.tsx": () => import("./assets/user-BE7RvM24.js"),
-	"./pages/admin/user/show.tsx": () => import("./assets/show-DGt9M-GZ.js"),
+	"./pages/admin/user/show.tsx": () => import("./assets/show-Bp6B2_uB.js"),
 	"./pages/errors/forbidden.tsx": () => import("./assets/forbidden-BenMf91S.js"),
 	"./pages/errors/method-not-allowed.tsx": () => import("./assets/method-not-allowed-CbdSqjYW.js"),
 	"./pages/errors/not-found.tsx": () => import("./assets/not-found-DSmQe4mB.js"),
@@ -319,7 +375,10 @@ var renderPage = (page) => createInertiaApp({
 		if (!loader) throw new Error(`Unknown Inertia page: ${name}`);
 		return (await loader()).default;
 	},
-	setup: ({ App, props }) => /* @__PURE__ */ jsx(AppProviders, { children: /* @__PURE__ */ jsx(App, { ...props }) })
+	setup: ({ App, props }) => /* @__PURE__ */ jsx(AppProviders, {
+		initialSystemSettings: props.initialPage.props.systemSettings,
+		children: /* @__PURE__ */ jsx(App, { ...props })
+	})
 });
 createServer(renderPage);
 export { renderPage as default, getDateLocaleConfig as n, InertiaLoadingButtonContext as t };

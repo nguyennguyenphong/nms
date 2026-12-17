@@ -167,4 +167,6 @@ return [
     'securityLogChangesDescription' => 'Các trường thay đổi, dữ liệu trước và sau khi cập nhật.',
     'securityLogMetadata' => 'Metadata & Thông tin lỗi',
     'securityLogMetadataDescription' => 'Dữ liệu mở rộng, tham số truy vấn và chi tiết lỗi (nếu có).',
+    'settingInformation' => 'Thông tin cấu hình hệ thống',
+    'settingInformationDescription' => 'Khóa cấu hình, phân nhóm, kiểu dữ liệu, giá trị và tùy chọn mã hóa.',
 ];

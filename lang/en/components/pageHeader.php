@@ -195,6 +195,14 @@ return [
     'securityLogDescription' => 'Monitor authentication events, account security changes, and access alerts.',
     'securityLogDetailTitle' => 'Security Log Details',
     'securityLogDetailDescription' => 'Inspect target account, IP location, distributed tracing, and security diffs.',
+    'settingTitle' => 'System Settings',
+    'settingDescription' => 'Manage system configuration keys, groups, typed values, and encrypted secrets.',
+    'settingCreateTitle' => 'Create System Setting',
+    'settingCreateDescription' => 'Define a new configuration key, data type, and encryption policy.',
+    'settingDetailTitle' => 'System Setting Details',
+    'settingDetailDescription' => 'View and update configuration value, group, or encryption settings.',
+    'settingDeleteTitle' => 'Delete System Setting',
+    'settingDeleteDescription' => 'Are you sure you want to delete the setting ":name"?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -251,5 +259,6 @@ return [
         'permissionRoles' => 'Role Permissions',
         'activityLogs' => 'Activity Logs',
         'securityLogs' => 'Security Logs',
+        'settings' => 'System Settings',
     ],
 ];

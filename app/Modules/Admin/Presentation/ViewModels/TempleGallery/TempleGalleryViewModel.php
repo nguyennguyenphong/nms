@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\ViewModels\TempleGallery;
 
+use App\Helpers\DateTimeHelper;
 use App\Modules\Admin\Domain\Entities\TempleGallery as TempleGalleryEntity;
 use App\Modules\Admin\Domain\Enums\PublicationStatus;
 use App\Modules\Admin\Presentation\ViewModels\BaseViewModel;
@@ -63,7 +64,7 @@ class TempleGalleryViewModel extends BaseViewModel
             thumbnail: $entity->getThumbnail(),
             banner: $entity->getBanner(),
             event_date: $entity->getEventDate()?->format('Y-m-d'),
-            event_date_formatted: $entity->getEventDate()?->format('d/m/Y'),
+            event_date_formatted: DateTimeHelper::formatNullableDate($entity->getEventDate()),
             location: $entity->getLocation(),
             photographer: $entity->getPhotographer(),
             status: $entity->getStatus(),
