@@ -1,4 +1,3 @@
-
 import js from '@eslint/js';
 import babelParser from '@babel/eslint-parser';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -17,6 +16,7 @@ export default [
             'bootstrap/ssr/**',
             'vendor/**',
             'dist/**',
+            '.github/modernize/.runtime/**',
         ],
     },
 

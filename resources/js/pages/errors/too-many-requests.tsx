@@ -21,8 +21,16 @@ export default function TooManyRequestsPage({
     const [retrying, setRetrying] = useState(false);
 
     useEffect(() => {
-        setRemainingSeconds(Math.max(0, Number.isFinite(retryAfter) ? retryAfter : 60));
-    }, [retryAfter]);
+        if (remainingSeconds <= 0) {
+            return;
+        }
+
+        const interval = window.setInterval(() => {
+            setRemainingSeconds((current) => Math.max(0, current - 1));
+        }, 1000);
+
+        return () => window.clearInterval(interval);
+    }, [remainingSeconds]);
 
     const isCountingDown = remainingSeconds > 0;
 
