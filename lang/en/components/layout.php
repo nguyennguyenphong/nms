@@ -116,7 +116,7 @@ return [
         'securityLogs' => 'Security Logs',
         'settingsTitle' => 'System Settings',
         'generalSettings' => 'General Settings',
-        'legalAndPolicies' => 'Legal & Policies',
+        'staticPages' => 'Static Pages',
         'exportTemplates' => 'Export Templates',
         'menuConfiguration' => 'Menu Configuration',
     ],

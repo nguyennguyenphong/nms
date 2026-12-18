@@ -169,4 +169,10 @@ return [
     'securityLogMetadataDescription' => 'Dữ liệu mở rộng, tham số truy vấn và chi tiết lỗi (nếu có).',
     'settingInformation' => 'Thông tin cấu hình hệ thống',
     'settingInformationDescription' => 'Khóa cấu hình, phân nhóm, kiểu dữ liệu, giá trị và tùy chọn mã hóa.',
+    'pagesInformation' => 'Thông tin trang tĩnh',
+    'pagesInformationDescription' => 'Tiêu đề, đường dẫn định danh (slug), phiên bản và nội dung chi tiết.',
+    'pagesConfiguration' => 'Cấu hình hiển thị & Phân loại',
+    'pagesConfigurationDescription' => 'Thiết lập trạng thái hiển thị công khai và phân loại trang hệ thống.',
+    'pagesSeo' => 'Cấu hình SEO trang tĩnh',
+    'pagesSeoDescription' => 'Tối ưu tiêu đề và mô tả hiển thị trên công cụ tìm kiếm.',
 ];

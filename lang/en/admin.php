@@ -48,4 +48,5 @@ return [
     'activityLog' => require __DIR__.'/pages/activityLog.php',
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
+    'pages' => require __DIR__.'/pages/pages.php',
 ];

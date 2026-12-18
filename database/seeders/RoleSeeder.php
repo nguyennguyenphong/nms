@@ -58,8 +58,6 @@ class RoleSeeder extends Seeder
 
         DB::transaction(function () use ($roles, $adminId) {
             foreach ($roles as $roleData) {
-                $roleInstance = new Role;
-
                 Role::firstOrCreate(
                     ['role_name' => $roleData['role_name']],
                     array_merge($roleData, [

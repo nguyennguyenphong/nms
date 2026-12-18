@@ -9,24 +9,34 @@ use Illuminate\Support\Facades\Schema;
 class ModelSeeder extends Seeder
 {
     /**
-     * Complete list of application core models to seed.
-     * Key: The short slug/display name (matches table names logically).
-     * Value: The singular/studly name used to generate the full PSR-4 class path.
+     * Complete list of application tables and corresponding model names to seed.
+     * Key: Exact database table name.
+     * Value: StudlyCase model name used to generate the PSR-4 path.
      */
     private array $models = [
-        // --- SYSTEM & USERS ---
-        'users' => 'User',
+        // --- RBAC & SYSTEM CORE ---
+        'models' => 'Model',
         'role' => 'Role',
         'permissions' => 'Permission',
-        'buddhists' => 'Buddhist',
-        'comments' => 'Comment',
+        'permission_role' => 'PermissionRole',
+        'permission_models' => 'PermissionModel',
+        'users' => 'User',
+        'role_user' => 'RoleUser',
+        'password_reset_tokens' => 'PasswordResetToken',
+        'personal_access_tokens' => 'PersonalAccessToken',
+        'user_sessions' => 'UserSession',
         'settings' => 'Setting',
+        'pages' => 'Page',
         'content_settings' => 'ContentSetting',
+        'export_templates' => 'ExportTemplate',
         'activity_logs' => 'ActivityLog',
         'security_logs' => 'SecurityLog',
         'email_subscribers' => 'EmailSubscriber',
+        'daily_visit_stats' => 'DailyVisitStat',
 
-        // --- TEMPLE CORE & HISTORY ---
+        // --- TEMPLE CORE, MONASTICS & BUDDHISTS ---
+        'buddhists' => 'Buddhist',
+        'monastics' => 'Monastic',
         'temple_info' => 'TempleInfo',
         'temple_abbots' => 'TempleAbbot',
         'temple_history_timelines' => 'TempleHistoryTimeline',
@@ -34,30 +44,50 @@ class ModelSeeder extends Seeder
         'temple_heroes' => 'TempleHero',
         'temple_rules' => 'TempleRule',
         'temple_menus' => 'TempleMenu',
+        'temple_refuge_registrations' => 'TempleRefugeRegistration',
+        'temple_buddhist_groups' => 'TempleBuddhistGroup',
+        'temple_buddhist_group_members' => 'TempleBuddhistGroupMember',
+        'memorial_tablets' => 'MemorialTablet',
+        'prayer_requests' => 'PrayerRequest',
 
-        // --- CONTENT & MEDIA ---
-        'temple_news' => 'TempleNews',
+        // --- VOLUNTEERS ---
+        'volunteer_teams' => 'VolunteerTeam',
+        'volunteer_team_members' => 'VolunteerTeamMember',
+        'volunteer_assignments' => 'VolunteerAssignment',
+
+        // --- CONTENT, EVENTS, RETREATS & MEDIA ---
         'temple_news_categories' => 'TempleNewsCategory',
-        'temple_events' => 'TempleEvent',
+        'temple_news' => 'TempleNews',
         'temple_event_categories' => 'TempleEventCategory',
-        'temple_tags' => 'TempleTag',
-        'temple_media' => 'TempleMedia',
-        'temple_media_folders' => 'TempleMediaFolder',
-        'temple_galleries' => 'TempleGallery',
-        'temple_gallery_categories' => 'TempleGalleryCategory',
-
-        // --- COURSES & SCRIPTURES ---
-        'retreats' => 'TempleRetreat',
+        'temple_events' => 'TempleEvent',
+        'event_registrations' => 'EventRegistration',
+        'temple_web_announcements' => 'TempleWebAnnouncement',
         'retreat_categories' => 'TempleRetreatCategory',
-        'temple_scriptures' => 'TempleScripture',
+        'retreats' => 'TempleRetreat',
         'temple_scripture_categories' => 'TempleScriptureCategory',
-        'temple_dharma_voices' => 'DharmaVoice',
+        'temple_scriptures' => 'TempleScripture',
         'temple_dharma_voice_categories' => 'DharmaVoiceCategory',
+        'temple_dharma_voices' => 'DharmaVoice',
+        'buddhism_post_categories' => 'BuddhismPostCategory',
+        'buddhism_posts' => 'BuddhismPost',
+        'temple_tags' => 'TempleTag',
+        'taggables' => 'Taggable',
+        'comments' => 'Comment',
+        'likes' => 'Like',
+        'bookmarks' => 'Bookmark',
+        'content_revisions' => 'ContentRevision',
+        'faqs' => 'Faq',
+        'media_folders' => 'TempleMediaFolder',
+        'temple_media' => 'TempleMedia',
+        'model_has_media' => 'TempleModelHasMedia',
+        'temple_gallery_categories' => 'TempleGalleryCategory',
+        'temple_galleries' => 'TempleGallery',
+        'temple_gallery_items' => 'TempleGalleryItem',
 
         // --- NOTIFICATIONS ---
-        'temple_notification_campaigns' => 'TempleNotificationCampaign',
         'temple_notification_categories' => 'TempleNotificationCategory',
         'temple_notification_templates' => 'TempleNotificationTemplate',
+        'temple_notification_campaigns' => 'TempleNotificationCampaign',
         'temple_notification_logs' => 'TempleNotificationLog',
 
         // --- CHARITY & DONATIONS ---
@@ -67,10 +97,7 @@ class ModelSeeder extends Seeder
         'donations' => 'Donation',
         'temple_disbursements' => 'TempleDisbursement',
 
-        // --- SYSTEM & INFRASTRUCTURE ---
-        'password_reset_tokens' => 'PasswordResetToken',
-        'personal_access_tokens' => 'PersonalAccessToken',
-        'user_sessions' => 'UserSession',
+        // --- INFRASTRUCTURE (CACHE & QUEUE) ---
         'cache' => 'Cache',
         'cache_locks' => 'CacheLock',
         'jobs' => 'Job',
@@ -87,23 +114,18 @@ class ModelSeeder extends Seeder
             DB::table('models')->truncate();
         });
 
-        // 2. Resolve the actor user ID (falls back to 1 if user table is not seeded yet)
+        // Resolve the actor user ID (falls back to 1 if user table is not seeded yet)
         $adminUser = DB::table('users')->first();
         $adminId = $adminUser ? $adminUser->id : 1;
 
         $modelRecords = [];
         $now = now();
 
-        // 3. Compile datasets from the definition array
-        foreach ($this->models as $slug => $className) {
-
-            // Format matching your migration comment standard: "/App/Models/Users"
-            $fullModelNamespace = "/App/Models/{$className}";
-
+        foreach ($this->models as $tableName => $className) {
             $modelRecords[] = [
-                'model_name' => $fullModelNamespace, // e.g., "/App/Models/User"
-                'table_name' => $slug,              // e.g., "users"
-                'display_name' => $slug,              // e.g., "users"
+                'model_name' => "/App/Models/{$className}",
+                'table_name' => $tableName,
+                'display_name' => $tableName,
                 'is_active' => true,
                 'created_by' => $adminId,
                 'updated_by' => $adminId,
@@ -112,15 +134,9 @@ class ModelSeeder extends Seeder
             ];
         }
 
-        // 4. Batch processing: chunk inputs to stay well below SQL parameter limits
+        // Batch processing: chunk inputs to stay well below SQL parameter limits
         foreach (array_chunk($modelRecords, 50) as $chunk) {
             DB::table('models')->insert($chunk);
         }
-
-        // 5. Console output logging
-        $this->command->info('--------------------------------------------------');
-        $this->command->info(' [SUCCESS] Database "models" reseeded successfully!');
-        $this->command->line(' Total Model classes registered: '.count($modelRecords));
-        $this->command->info('--------------------------------------------------');
     }
 }

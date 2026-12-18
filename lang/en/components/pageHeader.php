@@ -203,9 +203,18 @@ return [
     'settingDetailDescription' => 'View and update configuration value, group, or encryption settings.',
     'settingDeleteTitle' => 'Delete System Setting',
     'settingDeleteDescription' => 'Are you sure you want to delete the setting ":name"?',
+    'pagesTitle' => 'Static Pages',
+    'pagesDescription' => 'Manage static website pages such as terms of use, privacy policy, and fixed informational pages.',
+    'pagesCreateTitle' => 'Create Static Page',
+    'pagesCreateDescription' => 'Add a new static page for the website.',
+    'pagesDetailTitle' => 'Static Page Details',
+    'pagesDetailDescription' => 'Update page content, version, visibility status, and SEO metadata.',
+    'pagesDeleteTitle' => 'Delete Static Page',
+    'pagesDeleteDescription' => 'Are you sure you want to delete the static page ":name"?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
+        'pages' => 'Static Pages',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',
         'dharmaVoiceCategories' => 'Dharma Voice Categories',

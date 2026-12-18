@@ -203,9 +203,18 @@ return [
     'settingDetailDescription' => '查看和更新配置项数值、分组或加密状态。',
     'settingDeleteTitle' => '删除系统设置',
     'settingDeleteDescription' => '您确定要删除系统配置“:name”吗？',
+    'pagesTitle' => '静态页面',
+    'pagesDescription' => '管理网站静态页面，如使用条款、隐私政策及其他固定信息页面。',
+    'pagesCreateTitle' => '新增静态页面',
+    'pagesCreateDescription' => '创建新的网站静态页面。',
+    'pagesDetailTitle' => '静态页面详情',
+    'pagesDetailDescription' => '更新页面正文内容、版本号、启用状态及 SEO 元数据。',
+    'pagesDeleteTitle' => '删除静态页面',
+    'pagesDeleteDescription' => '您确定要删除静态页面“:name”吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
+        'pages' => '静态页面',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',
         'dharmaVoiceCategories' => '法音分类',

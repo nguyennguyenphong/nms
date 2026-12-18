@@ -1406,7 +1406,7 @@ class TempleMenuSeeder extends Seeder
         DB::table('temple_menus')->insert([
             'title' => $titleJson('Bảo mật & Quyền riêng tư'),
             'slug' => 'privacy-policy-and-terms',
-            'link' => 'admin.policy-term.index',
+            'link' => 'admin.pages.index',
             'icon' => 'bi bi-shield-check',
             'parent_id' => $systemId,
             'display_order' => 4,

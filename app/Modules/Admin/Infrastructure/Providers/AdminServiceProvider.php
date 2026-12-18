@@ -22,7 +22,7 @@ use App\Modules\Admin\Infrastructure\Providers\MemorialTablet\MemorialTabletServ
 use App\Modules\Admin\Infrastructure\Providers\Model\ModelServiceProvider;
 use App\Modules\Admin\Infrastructure\Providers\ModelHasMedia\ModelHasMediaServiceProvider;
 use App\Modules\Admin\Infrastructure\Providers\Monastic\MonasticServiceProvider;
-use App\Modules\Admin\Infrastructure\Providers\Page\PageServiceProvider;
+use App\Modules\Admin\Infrastructure\Providers\Pages\PageServiceProvider;
 use App\Modules\Admin\Infrastructure\Providers\PasswordResetToken\PasswordResetTokenServiceProvider;
 use App\Modules\Admin\Infrastructure\Providers\Permission\PermissionServiceProvider;
 use App\Modules\Admin\Infrastructure\Providers\PermissionModel\PermissionModelServiceProvider;

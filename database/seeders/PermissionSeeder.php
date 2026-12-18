@@ -14,21 +14,26 @@ class PermissionSeeder extends Seeder
      * Value: English display name for administration description.
      */
     private array $tables = [
-        // --- CORE SYSTEM & USER MANAGEMENT ---
+        // --- CORE SYSTEM & RBAC ---
+        'models' => 'Model Registry',
         'users' => 'User Account',
         'roles' => 'Role Management',
         'permissions' => 'Permission Management',
         'role_users' => 'User Role Assignment',
         'permission_roles' => 'Role Permission Assignment',
-        'buddhists' => 'Buddhist Member',
-        'comments' => 'Comment Management',
+        'permission_models' => 'Model Permission Assignment',
         'settings' => 'System Setting',
+        'pages' => 'Static Page',
         'content_settings' => 'Content Configuration',
+        'export_templates' => 'Export Template',
         'email_subscribers' => 'Email Subscriber',
         'activity_logs' => 'Activity Log',
         'security_logs' => 'Security Log',
+        'daily_visit_stats' => 'Daily Visit Statistic',
 
-        // --- TEMPLE INFORMATION & HISTORY ---
+        // --- TEMPLE CORE, MONASTICS & BUDDHISTS ---
+        'buddhists' => 'Buddhist Member',
+        'monastics' => 'Monastic Directory',
         'temple_info' => 'General Temple Info',
         'temple_abbots' => 'Abbot & Monks Biography',
         'temple_history_timelines' => 'Historical Timeline',
@@ -36,19 +41,42 @@ class PermissionSeeder extends Seeder
         'temple_heroes' => 'Historical Figure',
         'temple_rules' => 'Temple Rule & Regulation',
         'temple_menus' => 'Navigation Menu Config',
+        'temple_refuge_registrations' => 'Refuge Registration',
+        'temple_buddhist_groups' => 'Buddhist Group',
+        'temple_buddhist_group_members' => 'Buddhist Group Member',
+        'memorial_tablets' => 'Memorial Tablet',
+        'prayer_requests' => 'Prayer Request',
 
-        // --- NEWS, ARTICLES & EVENTS ---
+        // --- VOLUNTEERS ---
+        'volunteer_teams' => 'Volunteer Team',
+        'volunteer_team_members' => 'Volunteer Team Member',
+        'volunteer_assignments' => 'Volunteer Assignment',
+
+        // --- NEWS, ARTICLES, EVENTS & INTERACTIONS ---
         'temple_news' => 'News Article',
         'temple_news_categories' => 'News Category',
         'temple_events' => 'Event & Ceremony',
         'temple_event_categories' => 'Event Category',
+        'event_registrations' => 'Event Registration',
+        'temple_web_announcements' => 'Web Announcement',
+        'buddhism_post_categories' => 'Buddhism Post Category',
+        'buddhism_posts' => 'Buddhism Post',
         'temple_tags' => 'Metadata Tag',
+        'taggables' => 'Content Tag Assignment',
+        'comments' => 'Comment Management',
+        'likes' => 'Like Reaction',
+        'bookmarks' => 'Bookmark Collection',
+        'content_revisions' => 'Content Revision',
+        'faqs' => 'FAQ Management',
 
         // --- GALLERY & MULTIMEDIA ---
         'temple_galleries' => 'Photo Gallery',
+        'temple_gallery_items' => 'Photo Gallery Item',
         'temple_gallery_categories' => 'Gallery Category',
         'temple_media' => 'Media Asset Storage',
-        'temple_media_folders' => 'Media Directory',
+        'media_folders' => 'Media Directory',
+        'temple_media_folders' => 'Legacy Media Directory',
+        'model_has_media' => 'Model Media Attachment',
 
         // --- RETREATS & SCRIPTURES ---
         'retreats' => 'Monastic Retreat Course',
@@ -63,6 +91,13 @@ class PermissionSeeder extends Seeder
         'temple_notification_categories' => 'Notification Category',
         'temple_notification_templates' => 'Notification Template',
         'temple_notification_logs' => 'Notification Delivery Log',
+
+        // --- CHARITY & DONATIONS ---
+        'donation_funds' => 'Donation Fund',
+        'donation_periods' => 'Donation Period',
+        'charity_activities' => 'Charity Activity',
+        'donations' => 'Donation Record',
+        'temple_disbursements' => 'Temple Disbursement',
 
         // --- SYSTEM & INFRASTRUCTURE ---
         'password_reset_tokens' => 'Password Reset Token',
@@ -94,14 +129,14 @@ class PermissionSeeder extends Seeder
             DB::table('permissions')->truncate();
         });
 
-        // 2. Resolve the actor user ID (defaults to the first user found in the DB)
+        // Resolve the actor user ID (defaults to the first user found in the DB)
         $adminUser = DB::table('users')->first();
         $adminId = $adminUser ? $adminUser->id : 1;
 
         $permissions = [];
         $now = now();
 
-        // 3. Loop through resources and actions to compile the final dataset
+        // Loop through resources and actions to compile the final dataset
         foreach ($this->tables as $resource => $displayName) {
             foreach ($this->actions as $action => $actionName) {
                 $permissionName = "{$resource}.{$action}";
@@ -120,17 +155,16 @@ class PermissionSeeder extends Seeder
             }
         }
 
-        // 4. Batch processing: chunk the dataset into sets of 50 to optimize database insert execution
+        // Batch processing: chunk the dataset into sets of 50 to optimize database insert execution
         foreach (array_chunk($permissions, 50) as $chunk) {
             DB::table('permissions')->insert($chunk);
         }
 
-        // 5. Output operation metrics to the terminal command line
         $totalCreated = count($permissions);
-        $this->command->info('--------------------------------------------------');
-        $this->command->info(' [SUCCESS] Database permissions reseeded successfully!');
-        $this->command->line(' Total Resources (Modules) registered: '.count($this->tables));
-        $this->command->line(" Total Permissions compiled (4 actions each): {$totalCreated}");
-        $this->command->info('--------------------------------------------------');
+        $this->command?->info('--------------------------------------------------');
+        $this->command?->info(' [SUCCESS] Database permissions reseeded successfully!');
+        $this->command?->line(' Total Resources (Modules) registered: '.count($this->tables));
+        $this->command?->line(" Total Permissions compiled (4 actions each): {$totalCreated}");
+        $this->command?->info('--------------------------------------------------');
     }
 }

@@ -96,6 +96,7 @@ import {
     IconUpload,
     IconDownload,
     IconX,
+    IconTag,
 } from '@tabler/icons-react';
 
 export const iconMap = {
@@ -196,4 +197,5 @@ export const iconMap = {
     upload: IconUpload,
     download: IconDownload,
     x: IconX,
+    tag: IconTag,
 } as const;

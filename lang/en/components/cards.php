@@ -169,4 +169,10 @@ return [
     'securityLogMetadataDescription' => 'Extended metadata, query parameters, and error diagnostics.',
     'settingInformation' => 'System Setting Information',
     'settingInformationDescription' => 'Configuration key, group, data type, value, and encryption flag.',
+    'pagesInformation' => 'Static Page Information',
+    'pagesInformationDescription' => 'Title, canonical slug, version, and full page content.',
+    'pagesConfiguration' => 'Visibility & Classification',
+    'pagesConfigurationDescription' => 'Configure public visibility status and system page classification.',
+    'pagesSeo' => 'Static Page SEO',
+    'pagesSeoDescription' => 'Customize meta title and description for search engines.',
 ];
