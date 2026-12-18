@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import NotificationCategoryTable from '@/features/admin/temple-notification-category/components/NotificationCategoryTable';
-import TempleNotificationCategoryStats from '@/features/admin/temple-notification-category/components/TempleNotificationCategoryStats';
+import { AppStack } from '@/shared/ui';
 import useTempleNotificationCategory from '@/features/admin/temple-notification-category/hooks/useTempleNotificationCategory';
 import type {
     NotificationCategory,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-notification-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface NotificationCategoryIndexProps {
     filters: NotificationCategoryFilters;
     urls: NotificationCategoryUrls & { create: string };
 }
+
+const TempleNotificationCategoryStats = lazy(
+    () => import('@/features/admin/temple-notification-category/components/TempleNotificationCategoryStats'),
+);
+
+const NotificationCategoryTable = lazy(
+    () => import('@/features/admin/temple-notification-category/components/NotificationCategoryTable'),
+);
 
 export default function NotificationCategoryIndex({
     categories,
@@ -46,7 +53,7 @@ export default function NotificationCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.notificationsCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationCategoryTitle')}
                     description={t('pageHeader.templeNotificationCategoryDescription')}
@@ -65,15 +72,18 @@ export default function NotificationCategoryIndex({
                     }
                 />
 
-                <TempleNotificationCategoryStats
+                <LazySection height={104}>
+                    <TempleNotificationCategoryStats
                     locale={locale}
                     totalCategories={totalCategories}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <NotificationCategoryTable
                         categories={categories}
                         filters={filters}
@@ -90,8 +100,9 @@ export default function NotificationCategoryIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,21 +1,25 @@
-import { Stack } from '@mantine/core';
-
-import FundForm from '@/features/admin/donation-fund/components/FundForm/FundForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { DonationFundUrls } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationFundCreateProps {
     urls: DonationFundUrls & { store: string };
 }
 
+const FundForm = lazy(
+    () => import('@/features/admin/donation-fund/components/FundForm/FundForm'),
+);
+
 export default function DonationFundCreate({ urls }: DonationFundCreateProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('layout.sidebar.donationFundsCreate')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationFundCreateTitle')}
                     description={t('pageHeader.donationFundCreateDescription')}
@@ -26,8 +30,10 @@ export default function DonationFundCreate({ urls }: DonationFundCreateProps) {
                     ]}
                 />
 
-                <FundForm indexUrl={urls.index} actionUrl={urls.store} />
-            </Stack>
+                <LazySection height={360}>
+                    <FundForm indexUrl={urls.index} actionUrl={urls.store} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

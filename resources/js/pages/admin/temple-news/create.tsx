@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleNewsForm from '@/features/admin/temple-news/components/TempleNewsForm/TempleNewsForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     SelectOption,
     TempleNewsCategoryOption,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/temple-news/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleNewsCreateProps {
@@ -16,6 +16,10 @@ interface TempleNewsCreateProps {
     newsPriorities: SelectOption[];
     urls: TempleNewsUrls & { store: string };
 }
+
+const TempleNewsForm = lazy(
+    () => import('@/features/admin/temple-news/components/TempleNewsForm/TempleNewsForm'),
+);
 
 export default function TempleNewsCreate({
     categories,
@@ -27,7 +31,7 @@ export default function TempleNewsCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.newsCreate')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNewsCreateTitle')}
                     description={t('pageHeader.templeNewsCreateDescription')}
@@ -37,14 +41,16 @@ export default function TempleNewsCreate({
                         { label: t('pageHeader.breadcrumbs.createTempleNews') },
                     ]}
                 />
-                <TempleNewsForm
+                <LazySection height={360}>
+                    <TempleNewsForm
                     categories={categories}
                     newsStatuses={newsStatuses}
                     newsPriorities={newsPriorities}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

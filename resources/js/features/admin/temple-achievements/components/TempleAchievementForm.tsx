@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -8,7 +8,7 @@ import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { TempleAchievementItem } from '../types';
+import type { TempleAchievementItem } from '@/features/admin/temple-achievements/types';
 
 interface TempleAchievementFormProps {
     item?: TempleAchievementItem;
@@ -47,85 +47,85 @@ export default function TempleAchievementForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Tên thành tựu"
                             value={String(data.achievement_name ?? '')}
                             error={errors.achievement_name}
                             onChange={(event) => setData('achievement_name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã định danh (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Đường dẫn ảnh"
                             value={String(data.achievement_image ?? '')}
                             error={errors.achievement_image}
                             onChange={(event) => setData('achievement_image', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Icon"
                             value={String(data.achievement_icon ?? '')}
                             error={errors.achievement_icon}
                             onChange={(event) => setData('achievement_icon', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Màu icon"
                             value={String(data.achievement_icon_color ?? '')}
                             error={errors.achievement_icon_color}
                             onChange={(event) => setData('achievement_icon_color', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
                             label="Thứ tự hiển thị"
                             value={Number(data.display_order ?? 0)}
                             error={errors.display_order}
                             onChange={(value) => setData('display_order', Number(value || 0))}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Kích hoạt"
                             checked={Boolean(data.is_active)}
                             error={errors.is_active}
                             onChange={(event) => setData('is_active', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

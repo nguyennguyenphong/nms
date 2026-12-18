@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import { IconArrowRight } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ export default function LoginPage() {
             description={t("layout.auth.loginDescription")}
         >
             <form onSubmit={submit}>
-                <Stack gap="md">
+                <AppStack>
                     <TextField
                         label={t("input.labels.email")}
                         type="email"
@@ -59,7 +59,7 @@ export default function LoginPage() {
                         onChange={(event) => form.setData('password', event.currentTarget.value)}
                     />
 
-                    <Group justify="space-between" align="center">
+                    <AppGroup justify="space-between" align="center">
                         <CheckboxField
                             label={t("input.labels.rememberMe")}
                             checked={form.data.remember}
@@ -71,7 +71,7 @@ export default function LoginPage() {
                         >
                             {t("input.labels.forgotPassword")}
                         </Link>
-                    </Group>
+                    </AppGroup>
 
                     <TurnstileField
                         error={form.errors.cf_turnstile_response}
@@ -87,7 +87,7 @@ export default function LoginPage() {
                     >
                         {t("actions.login")}
                     </AppButton>
-                </Stack>
+                </AppStack>
             </form>
         </AuthPageLayout>
     );

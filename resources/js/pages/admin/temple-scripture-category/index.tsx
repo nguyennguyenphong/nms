@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import {
     TempleScriptureCategoryStats,
     TempleScriptureCategoryTable,
@@ -48,7 +47,7 @@ export default function TempleScriptureCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.scripturesCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeScriptureCategoryTitle')}
                     description={t('pageHeader.templeScriptureCategoryDescription')}
@@ -93,7 +92,7 @@ export default function TempleScriptureCategoryIndex({
                         onDelete={index.navigateToDelete}
                     />
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

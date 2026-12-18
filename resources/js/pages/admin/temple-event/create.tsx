@@ -1,5 +1,5 @@
-import { Stack } from '@mantine/core';
-
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     EventStatusOption,
     EventTypeOption,
@@ -9,8 +9,8 @@ import type {
     TempleTagOption,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
-import TempleEventForm from '@/features/admin/temple-event/components/TempleEventForm/TempleEventForm';
 import { useTranslation } from "@/shared/i18n";
 
 interface TempleEventCreateProps {
@@ -22,6 +22,10 @@ interface TempleEventCreateProps {
     contactRequired?: boolean;
     urls: TempleEventUrls & { store: string };
 }
+
+const TempleEventForm = lazy(
+    () => import('@/features/admin/temple-event/components/TempleEventForm/TempleEventForm'),
+);
 
 export default function TempleEventCreate({
     categories,
@@ -36,7 +40,7 @@ export default function TempleEventCreate({
 
     return (
         <AdminLayout title={t("layout.sidebar.eventsCreate")}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t("pageHeader.templeEventCreateTitle")}
                     description={t("pageHeader.templeEventCreateDescription")}
@@ -46,7 +50,8 @@ export default function TempleEventCreate({
                         { label: t("pageHeader.breadcrumbs.createTempleEvent") },
                     ]}
                 />
-                <TempleEventForm
+                <LazySection height={360}>
+                    <TempleEventForm
                     categories={categories}
                     eventTypes={eventTypes}
                     eventStatuses={eventStatuses}
@@ -56,7 +61,8 @@ export default function TempleEventCreate({
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

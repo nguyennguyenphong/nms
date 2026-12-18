@@ -1,6 +1,6 @@
 import { Grid, Paper, Text } from '@mantine/core';
 
-import type { TempleHeroIndexProps } from '../types';
+import type { TempleHeroIndexProps } from '@/features/admin/temple-heroes/types';
 
 interface TempleHeroStatsProps {
     stats: TempleHeroIndexProps['stats'];

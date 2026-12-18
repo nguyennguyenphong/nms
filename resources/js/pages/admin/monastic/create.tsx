@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import MonasticForm from '@/features/admin/monastic/components/MonasticForm/MonasticForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { MonasticUrls, SelectOption } from '@/features/admin/monastic/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface MonasticCreateProps {
@@ -11,6 +11,10 @@ interface MonasticCreateProps {
     genders: SelectOption[];
     urls: MonasticUrls & { store: string };
 }
+
+const MonasticForm = lazy(
+    () => import('@/features/admin/monastic/components/MonasticForm/MonasticForm'),
+);
 
 export default function MonasticCreate({
     users,
@@ -21,7 +25,7 @@ export default function MonasticCreate({
 
     return (
         <AdminLayout title={t('pageHeader.monasticCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.monasticCreateTitle')}
                     description={t('pageHeader.monasticCreateDescription')}
@@ -32,7 +36,8 @@ export default function MonasticCreate({
                     ]}
                 />
 
-                <MonasticForm
+                <LazySection height={360}>
+                    <MonasticForm
                     item={null}
                     users={users}
                     genders={genders}
@@ -40,7 +45,8 @@ export default function MonasticCreate({
                     actionUrl={urls.store}
                     searchUsersUrl={urls.searchUsers}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

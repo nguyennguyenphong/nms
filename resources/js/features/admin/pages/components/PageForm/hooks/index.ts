@@ -1,1 +1,1 @@
-export { usePagesForm } from './usePagesForm';
+export { usePagesForm } from '@/features/admin/pages/components/PageForm/hooks/usePagesForm';

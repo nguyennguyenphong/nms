@@ -1,5 +1,4 @@
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import { DharmaVoiceForm } from '@/features/admin/dharma-voice/components';
 import type {
     DharmaVoice,
@@ -36,7 +35,7 @@ export default function DharmaVoiceShow({
                 name: item.title,
             })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.dharmaVoiceTitle', {
                         name: item.title,
@@ -61,7 +60,7 @@ export default function DharmaVoiceShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import CampaignTable from '@/features/admin/temple-notification-campaign/components/CampaignTable';
-import TempleNotificationCampaignStats from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignStats';
+import { AppStack } from '@/shared/ui';
 import { useTempleNotificationCampaign } from '@/features/admin/temple-notification-campaign/hooks';
 import type {
     CampaignFilters,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-notification-campaign/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -27,6 +26,14 @@ interface TempleNotificationCampaignIndexProps {
     filters: CampaignFilters;
     urls: CampaignUrls & { create: string };
 }
+
+const TempleNotificationCampaignStats = lazy(
+    () => import('@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignStats'),
+);
+
+const CampaignTable = lazy(
+    () => import('@/features/admin/temple-notification-campaign/components/CampaignTable'),
+);
 
 export default function TempleNotificationCampaignIndex({
     campaigns,
@@ -61,7 +68,7 @@ export default function TempleNotificationCampaignIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.notificationsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationCampaignTitle')}
                     description={t('pageHeader.templeNotificationCampaignDescription')}
@@ -79,15 +86,18 @@ export default function TempleNotificationCampaignIndex({
                     }
                 />
 
-                <TempleNotificationCampaignStats
+                <LazySection height={104}>
+                    <TempleNotificationCampaignStats
                     totalCampaigns={totalCampaigns}
                     totalDraft={totalDraft}
                     totalScheduled={totalScheduled}
                     totalCompleted={totalCompleted}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <CampaignTable
                         campaigns={campaigns}
                         filters={filters}
@@ -104,8 +114,9 @@ export default function TempleNotificationCampaignIndex({
                         onEdit={navigateToDetail}
                         onDelete={navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

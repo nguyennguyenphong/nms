@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleNotificationCampaignForm from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/TempleNotificationCampaignForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     CampaignCategoryOption,
     CampaignTemplateOption,
@@ -10,6 +9,7 @@ import type {
 } from '@/features/admin/temple-notification-campaign/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleNotificationCampaignShowProps {
@@ -24,6 +24,10 @@ interface TempleNotificationCampaignShowProps {
     subscriptionFrequencies: SelectOption[];
     urls: CampaignUrls & { update: string; deleteConfirmation: string };
 }
+
+const TempleNotificationCampaignForm = lazy(
+    () => import('@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/TempleNotificationCampaignForm'),
+);
 
 export default function TempleNotificationCampaignShow({
     item,
@@ -43,7 +47,7 @@ export default function TempleNotificationCampaignShow({
         <AdminLayout
             title={t('layout.sidebar.showNotificationCampaignTitle', { name: item.title })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationCampaignTitle')}
                     description={t('pageHeader.templeNotificationCampaignDescription')}
@@ -57,7 +61,8 @@ export default function TempleNotificationCampaignShow({
                     ]}
                 />
 
-                <TempleNotificationCampaignForm
+                <LazySection height={360}>
+                    <TempleNotificationCampaignForm
                     item={item}
                     categories={categories}
                     templates={templates}
@@ -71,7 +76,8 @@ export default function TempleNotificationCampaignShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

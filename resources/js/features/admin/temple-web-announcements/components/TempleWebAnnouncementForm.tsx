@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -9,7 +9,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { TempleWebAnnouncementItem, SelectOption } from '../types';
+import type { TempleWebAnnouncementItem, SelectOption } from '@/features/admin/temple-web-announcements/types';
 
 interface TempleWebAnnouncementFormProps {
     item?: TempleWebAnnouncementItem;
@@ -53,26 +53,26 @@ export default function TempleWebAnnouncementForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Tiêu đề"
                             value={String(data.title ?? '')}
                             error={errors.title}
                             onChange={(event) => setData('title', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã định danh (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -83,8 +83,8 @@ export default function TempleWebAnnouncementForm({
                             error={errors.priority}
                             onChange={(value) => setData('priority', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -95,24 +95,24 @@ export default function TempleWebAnnouncementForm({
                             error={errors.status}
                             onChange={(value) => setData('status', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Bắt đầu hiển thị"
                             value={String(data.publish_start ?? '')}
                             error={errors.publish_start}
                             onChange={(event) => setData('publish_start', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Kết thúc hiển thị"
                             value={String(data.publish_end ?? '')}
                             error={errors.publish_end}
                             onChange={(event) => setData('publish_end', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField
                             autosize
                             minRows={3}
@@ -121,8 +121,8 @@ export default function TempleWebAnnouncementForm({
                             error={errors.summary}
                             onChange={(event) => setData('summary', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField required
                             autosize
                             minRows={3}
@@ -131,35 +131,35 @@ export default function TempleWebAnnouncementForm({
                             error={errors.content}
                             onChange={(event) => setData('content', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Ghim thông báo"
                             checked={Boolean(data.is_pinned)}
                             error={errors.is_pinned}
                             onChange={(event) => setData('is_pinned', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

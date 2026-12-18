@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { PermissionItem } from '@/features/admin/permission/types';
@@ -32,7 +32,7 @@ export default function PermissionDelete({ item, urls }: PermissionDeleteProps) 
 
     return (
         <AdminLayout title={t('pageHeader.permissionDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.permissionDeleteTitle')}
                     description={t('pageHeader.permissionDeleteDescription', {
@@ -76,7 +76,7 @@ export default function PermissionDelete({ item, urls }: PermissionDeleteProps) 
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

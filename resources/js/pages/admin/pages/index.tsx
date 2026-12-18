@@ -2,15 +2,19 @@ import { router, usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import PagesStats from '@/features/admin/pages/components/PagesStats';
 import { usePages } from '@/features/admin/pages/hooks';
 import type { PageIndexPageProps } from '@/features/admin/pages/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const PagesStats = lazy(
+    () => import('@/features/admin/pages/components/PagesStats'),
+);
 
 const PagesTable = lazy(
     () => import('@/features/admin/pages/components/PagesTable'),
@@ -65,12 +69,14 @@ export default function PagesIndex({
                     }
                 />
 
-                <PagesStats
+                <LazySection height={104}>
+                    <PagesStats
                     totalPages={totalPages}
                     activePages={activePages}
                     systemPages={systemPages}
                     customPages={customPages}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

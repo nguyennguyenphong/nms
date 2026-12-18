@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import RoleMenuPermissionStats from '@/features/admin/role-menu-permissions/components/RoleMenuPermissionStats';
 import type { RoleMenuPermissionIndexProps } from '@/features/admin/role-menu-permissions/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const RoleMenuPermissionStats = lazy(
+    () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionStats'),
+);
 
 const RoleMenuPermissionTable = lazy(
     () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionTable'),
@@ -58,7 +62,9 @@ export default function RoleMenuPermissionIndex({
                     }
                 />
 
-                <RoleMenuPermissionStats stats={stats} />
+                <LazySection height={104}>
+                    <RoleMenuPermissionStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

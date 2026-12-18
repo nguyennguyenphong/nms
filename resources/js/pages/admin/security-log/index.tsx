@@ -2,15 +2,19 @@ import { usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import SecurityLogStats from '@/features/admin/security-log/components/SecurityLogStats';
 import { useSecurityLog } from '@/features/admin/security-log/hooks';
 import type { SecurityLogIndexPageProps } from '@/features/admin/security-log/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const SecurityLogStats = lazy(
+    () => import('@/features/admin/security-log/components/SecurityLogStats'),
+);
 
 const SecurityLogTable = lazy(
     () => import('@/features/admin/security-log/components/SecurityLogTable'),
@@ -69,13 +73,15 @@ export default function SecurityLogIndex({
                     {t('securityLog.readOnlyNotice')}
                 </FeedbackAlert>
 
-                <SecurityLogStats
+                <LazySection height={104}>
+                    <SecurityLogStats
                     locale={locale}
                     totalLogs={totalLogs}
                     successLogs={successLogs}
                     failedLogs={failedLogs}
                     suspiciousLogs={suspiciousLogs}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import MonasticForm from '@/features/admin/monastic/components/MonasticForm/MonasticForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     MonasticItem,
     MonasticUrls,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/monastic/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface MonasticShowProps {
@@ -16,6 +16,10 @@ interface MonasticShowProps {
     genders: SelectOption[];
     urls: MonasticUrls & { update: string; deleteConfirmation: string };
 }
+
+const MonasticForm = lazy(
+    () => import('@/features/admin/monastic/components/MonasticForm/MonasticForm'),
+);
 
 export default function MonasticShow({
     item,
@@ -27,7 +31,7 @@ export default function MonasticShow({
 
     return (
         <AdminLayout title={item.dharma_name}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.monasticDetailTitle')}
                     description={t('pageHeader.monasticDetailDescription')}
@@ -38,7 +42,8 @@ export default function MonasticShow({
                     ]}
                 />
 
-                <MonasticForm
+                <LazySection height={360}>
+                    <MonasticForm
                     item={item}
                     users={users}
                     genders={genders}
@@ -47,7 +52,8 @@ export default function MonasticShow({
                     deleteUrl={urls.deleteConfirmation}
                     searchUsersUrl={urls.searchUsers}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

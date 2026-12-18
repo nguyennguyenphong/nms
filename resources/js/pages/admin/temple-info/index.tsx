@@ -1,10 +1,14 @@
-import { Stack } from '@mantine/core';
-
-import TempleInfoForm from '@/features/admin/temple-info/components/TempleInfoForm/TempleInfoForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { TempleInfoPageProps } from '@/features/admin/temple-info/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleInfoForm = lazy(
+    () => import('@/features/admin/temple-info/components/TempleInfoForm/TempleInfoForm'),
+);
 
 export default function TempleInfoIndex({ item, urls }: TempleInfoPageProps) {
     const { t } = useTranslation();
@@ -12,7 +16,7 @@ export default function TempleInfoIndex({ item, urls }: TempleInfoPageProps) {
 
     return (
         <AdminLayout title={t('layout.sidebar.templeInformation')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeInfoTitle')}
                     description={t('pageHeader.templeInfoDescription')}
@@ -22,8 +26,10 @@ export default function TempleInfoIndex({ item, urls }: TempleInfoPageProps) {
                     ]}
                 />
 
-                <TempleInfoForm item={item} actionUrl={actionUrl} />
-            </Stack>
+                <LazySection height={360}>
+                    <TempleInfoForm item={item} actionUrl={actionUrl} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

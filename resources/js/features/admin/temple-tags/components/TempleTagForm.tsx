@@ -1,12 +1,12 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { TempleTagItem } from '../types';
+import type { TempleTagItem } from '@/features/admin/temple-tags/types';
 
 interface TempleTagFormProps {
     item?: TempleTagItem;
@@ -40,45 +40,45 @@ export default function TempleTagForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Tên thẻ"
                             value={String(data.name ?? '')}
                             error={errors.name}
                             onChange={(event) => setData('name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã định danh (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

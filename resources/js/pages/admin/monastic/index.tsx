@@ -1,15 +1,22 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import MonasticStats from '@/features/admin/monastic/components/MonasticStats';
-import MonasticTable from '@/features/admin/monastic/components/MonasticTable';
+import { AppStack } from '@/shared/ui';
 import type { MonasticIndexPageProps } from '@/features/admin/monastic/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const MonasticStats = lazy(
+    () => import('@/features/admin/monastic/components/MonasticStats'),
+);
+
+const MonasticTable = lazy(
+    () => import('@/features/admin/monastic/components/MonasticTable'),
+);
 
 export default function MonasticIndex({
     monastics,
@@ -25,7 +32,7 @@ export default function MonasticIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.monastics')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.monasticTitle')}
                     description={t('pageHeader.monasticDescription')}
@@ -45,23 +52,27 @@ export default function MonasticIndex({
                     }
                 />
 
-                <MonasticStats
+                <LazySection height={104}>
+                    <MonasticStats
                     locale={locale}
                     totalRecords={totalRecords}
                     totalCurrent={totalCurrent}
                     totalHidden={totalHidden}
                     totalDeletedData={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <MonasticTable
                         monastics={monastics}
                         filters={filters}
                         locale={locale}
                         indexUrl={urls.index}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

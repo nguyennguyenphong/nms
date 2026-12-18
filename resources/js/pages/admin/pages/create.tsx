@@ -1,8 +1,8 @@
-import { Stack } from '@mantine/core';
-
-import PageForm from '@/features/admin/pages/components/PageForm/PageForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface PageCreateProps {
@@ -12,12 +12,16 @@ interface PageCreateProps {
     };
 }
 
+const PageForm = lazy(
+    () => import('@/features/admin/pages/components/PageForm/PageForm'),
+);
+
 export default function PageCreate({ urls }: PageCreateProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('pageHeader.pagesCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.pagesCreateTitle')}
                     description={t('pageHeader.pagesCreateDescription')}
@@ -31,11 +35,13 @@ export default function PageCreate({ urls }: PageCreateProps) {
                     ]}
                 />
 
-                <PageForm
+                <LazySection height={360}>
+                    <PageForm
                     actionUrl={urls.store}
                     cancelUrl={urls.index}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

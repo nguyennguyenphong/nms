@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import CharityActivityForm from '@/features/admin/charity-activity/components/CharityActivityForm/CharityActivityForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     CharityActivity,
     CharityActivityTagOption,
@@ -9,6 +8,7 @@ import type {
 } from '@/features/admin/charity-activity/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface CharityActivityShowProps {
@@ -19,6 +19,10 @@ interface CharityActivityShowProps {
     availableTags?: CharityActivityTagOption[];
     urls: CharityActivityUrls & { update: string; deleteConfirmation: string };
 }
+
+const CharityActivityForm = lazy(
+    () => import('@/features/admin/charity-activity/components/CharityActivityForm/CharityActivityForm'),
+);
 
 export default function CharityActivityShow({
     item,
@@ -32,7 +36,7 @@ export default function CharityActivityShow({
 
     return (
         <AdminLayout title={t('layout.sidebar.showCharityActivityTitle', { name: item.title })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.charityActivityTitle', { name: item.title })}
                     description={t('pageHeader.charityActivityDescription')}
@@ -43,7 +47,8 @@ export default function CharityActivityShow({
                     ]}
                 />
 
-                <CharityActivityForm
+                <LazySection height={360}>
+                    <CharityActivityForm
                     item={item}
                     funds={funds}
                     activityTypes={activityTypes}
@@ -53,7 +58,8 @@ export default function CharityActivityShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

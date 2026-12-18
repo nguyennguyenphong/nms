@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
-import { Group } from '@mantine/core';
+import AppGroup from '@/shared/ui/layout/AppGroup';
 import type { DataTableSortStatus } from 'mantine-datatable';
-import { useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
 import { useTranslation } from '@/shared/i18n';
@@ -45,6 +45,7 @@ interface AdminResourceTableProps<T extends BaseResourceRecord> {
     defaultSortDir?: 'asc' | 'desc';
     emptyTitle: string;
     emptyDescription: string;
+    hideDefaultActions?: boolean;
     searchLabel: string;
     searchPlaceholder: string;
     search: string;
@@ -58,7 +59,7 @@ interface AdminResourceTableProps<T extends BaseResourceRecord> {
     onPageChange: (page: number) => void;
 }
 
-export default function AdminResourceTable<T extends BaseResourceRecord>({
+function AdminResourceTableComponent<T extends BaseResourceRecord>({
     storeColumnsKey,
     items,
     filters,
@@ -68,6 +69,7 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
     accessorToQuery,
     defaultSortBy = 'updatedAt',
     defaultSortDir = 'desc',
+    hideDefaultActions = false,
     emptyTitle,
     emptyDescription,
     searchLabel,
@@ -91,7 +93,7 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
         () => [
             {
                 accessor: 'index',
-                title: '#',
+                title: t('table.index'),
                 width: 64,
                 textAlign: 'center',
                 render: (_record, index) => (page - 1) * perPage + index + 1,
@@ -122,47 +124,54 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
                 width: 170,
                 render: (record) => record.updated_at || '—',
             },
-            {
-                accessor: 'actions',
-                title: t('table.actions'),
-                width: 110,
-                textAlign: 'center',
-                toggleable: false,
-                render: (record) => (
-                    <Group gap="xs" justify="center" wrap="nowrap">
-                        {record.urls.show ? (
-                            <AppTooltip label={t('actions.view')}>
-                                <AppActionIcon
-                                    variant="light"
-                                    color="blue"
-                                    aria-label={t('actions.view')}
-                                    onClick={() => router.visit(record.urls.show!)}
-                                >
-                                    <Icon name="eye" size={16} />
-                                </AppActionIcon>
-                            </AppTooltip>
-                        ) : null}
-                        {record.urls.deleteConfirmation ? (
-                            <AppTooltip label={t('actions.delete')}>
-                                <AppActionIcon
-                                    variant="light"
-                                    color="red"
-                                    aria-label={t('actions.delete')}
-                                    onClick={() =>
-                                        router.visit(
-                                            record.urls.deleteConfirmation!,
-                                        )
-                                    }
-                                >
-                                    <Icon name="trash" size={16} />
-                                </AppActionIcon>
-                            </AppTooltip>
-                        ) : null}
-                    </Group>
-                ),
-            },
+            ...(hideDefaultActions
+                ? []
+                : [
+                      {
+                          accessor: 'actions',
+                          title: t('table.actions'),
+                          width: 110,
+                          textAlign: 'center' as const,
+                          toggleable: false,
+                          render: (record: T) => (
+                              <AppGroup gap="xs" justify="center" wrap="nowrap">
+                                  {record.urls.show ? (
+                                      <AppTooltip label={t('actions.view')}>
+                                          <AppActionIcon
+                                              variant="light"
+                                              color="blue"
+                                              aria-label={t('actions.view')}
+                                              onClick={() =>
+                                                  router.visit(record.urls.show!)
+                                              }
+                                          >
+                                              <Icon name="eye" size={16} />
+                                          </AppActionIcon>
+                                      </AppTooltip>
+                                  ) : null}
+                                  {record.urls.deleteConfirmation ? (
+                                      <AppTooltip label={t('actions.delete')}>
+                                          <AppActionIcon
+                                              variant="light"
+                                              color="red"
+                                              aria-label={t('actions.delete')}
+                                              onClick={() =>
+                                                  router.visit(
+                                                      record.urls
+                                                          .deleteConfirmation!,
+                                                  )
+                                              }
+                                          >
+                                              <Icon name="trash" size={16} />
+                                          </AppActionIcon>
+                                      </AppTooltip>
+                                  ) : null}
+                              </AppGroup>
+                          ),
+                      },
+                  ]),
         ],
-        [extraAdditionalColumns, t],
+        [extraAdditionalColumns, hideDefaultActions, t],
     );
 
     const sortStatus: DataTableSortStatus<T> = {
@@ -170,6 +179,30 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
             queryToAccessor[filters.sortBy ?? defaultSortBy] ?? 'updated_at',
         direction: filters.sortDir ?? defaultSortDir,
     };
+
+    const handleSortStatusChange = useCallback(
+        (nextStatus: DataTableSortStatus<T>) => {
+            const mapped =
+                accessorToQuery[String(nextStatus.columnAccessor)] ??
+                defaultSortBy;
+            onSortChange(mapped, nextStatus.direction);
+        },
+        [accessorToQuery, defaultSortBy, onSortChange],
+    );
+
+    const paginationText = useCallback(
+        ({
+            from,
+            to,
+            totalRecords,
+        }: {
+            from: number;
+            to: number;
+            totalRecords: number;
+        }) =>
+            `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+        [numberFormat],
+    );
 
     return (
         <DataTable<T>
@@ -198,12 +231,7 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
                 columns: additionalColumns,
             }}
             sortStatus={sortStatus}
-            onSortStatusChange={(nextStatus) => {
-                const mapped =
-                    accessorToQuery[String(nextStatus.columnAccessor)] ??
-                    defaultSortBy;
-                onSortChange(mapped, nextStatus.direction);
-            }}
+            onSortStatusChange={handleSortStatusChange}
             pagination={{
                 page: items.current_page,
                 onPageChange,
@@ -211,9 +239,14 @@ export default function AdminResourceTable<T extends BaseResourceRecord>({
                 recordsPerPage: items.per_page,
                 onRecordsPerPageChange,
                 recordsPerPageOptions: [10, 25, 50, 100],
-                paginationText: ({ from, to, totalRecords }) =>
-                    `${numberFormat.format(from)}–${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+                paginationText,
             }}
         />
     );
 }
+
+const AdminResourceTable = memo(
+    AdminResourceTableComponent,
+) as typeof AdminResourceTableComponent;
+
+export default AdminResourceTable;

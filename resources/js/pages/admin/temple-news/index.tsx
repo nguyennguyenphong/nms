@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import NewsTable from '@/features/admin/temple-news/components/NewsTable';
-import TempleNewsStats from '@/features/admin/temple-news/components/TempleNewsStats';
+import { AppStack } from '@/shared/ui';
 import useTempleNews from '@/features/admin/temple-news/hooks/useTempleNews';
 import type {
     PaginatedData,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-news/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface TempleNewsIndexProps {
     filters: TempleNewsFilters;
     urls: TempleNewsUrls & { create: string };
 }
+
+const TempleNewsStats = lazy(
+    () => import('@/features/admin/temple-news/components/TempleNewsStats'),
+);
+
+const NewsTable = lazy(
+    () => import('@/features/admin/temple-news/components/NewsTable'),
+);
 
 export default function TempleNewsIndex({
     news,
@@ -47,7 +54,7 @@ export default function TempleNewsIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.newsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNewsTitle')}
                     description={t('pageHeader.templeNewsDescription')}
@@ -66,15 +73,18 @@ export default function TempleNewsIndex({
                     }
                 />
 
-                <TempleNewsStats
+                <LazySection height={104}>
+                    <TempleNewsStats
                     locale={locale}
                     totalNews={totalNews}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <NewsTable
                         news={news}
                         filters={filters}
@@ -91,8 +101,9 @@ export default function TempleNewsIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

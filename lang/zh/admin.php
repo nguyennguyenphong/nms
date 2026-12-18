@@ -12,6 +12,7 @@ return [
     'overlay' => require __DIR__.'/components/overlay.php',
     'pageHeader' => require __DIR__.'/components/pageHeader.php',
     'stats' => require __DIR__.'/components/stats.php',
+    'table' => require __DIR__.'/components/table.php',
     'validation' => require __DIR__.'/components/validation.php',
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
@@ -49,6 +50,7 @@ return [
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
     'pages' => require __DIR__.'/pages/pages.php',
+    'templeMenus' => require __DIR__.'/pages/templeMenus.php',
     'userSessions' => [
         'suspiciousRevoked' => '当前会话存在异常或已被注销，请重新登录。',
         'revokedSuccess' => '已标记为可疑会话并强制用户退出登录。',

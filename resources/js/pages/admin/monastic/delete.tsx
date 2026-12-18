@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import type { MonasticItem, MonasticUrls } from '@/features/admin/monastic/types';
@@ -27,7 +27,7 @@ export default function MonasticDelete({ item, urls }: MonasticDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.monasticDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.monasticDeleteTitle')}
                     description={t('pageHeader.monasticDeleteDescription', {
@@ -46,14 +46,14 @@ export default function MonasticDelete({ item, urls }: MonasticDeleteProps) {
                     description={item.full_name || item.rank_title || undefined}
                 >
                     <form onSubmit={handleDelete}>
-                        <Stack gap="md">
+                        <AppStack>
                             <AppText size="sm" c="dimmed">
                                 {t('pageHeader.monasticDeleteDescription', {
                                     name: item.dharma_name,
                                 })}
                             </AppText>
 
-                            <Group justify="flex-end" gap="sm">
+                            <AppGroup justify="flex-end" gap="sm">
                                 <AppButton
                                     variant="default"
                                     onClick={() => router.visit(urls.index)}
@@ -68,11 +68,11 @@ export default function MonasticDelete({ item, urls }: MonasticDeleteProps) {
                                 >
                                     {t('actions.delete')}
                                 </AppButton>
-                            </Group>
-                        </Stack>
+                            </AppGroup>
+                        </AppStack>
                     </form>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

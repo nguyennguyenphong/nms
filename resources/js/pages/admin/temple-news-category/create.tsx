@@ -1,14 +1,18 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-news-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { NewsCategoryUrls } from '@/features/admin/temple-news-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface NewsCategoryCreateProps {
     urls: NewsCategoryUrls & { store: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-news-category/components/CategoryForm'),
+);
 
 export default function NewsCategoryCreate({
     urls,
@@ -17,7 +21,7 @@ export default function NewsCategoryCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.createNewsCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNewsCategoryCreateTitle')}
                     description={t('pageHeader.templeNewsCategoryCreateDescription')}
@@ -27,11 +31,13 @@ export default function NewsCategoryCreate({
                         { label: t('pageHeader.breadcrumbs.createNewsCategory') },
                     ]}
                 />
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

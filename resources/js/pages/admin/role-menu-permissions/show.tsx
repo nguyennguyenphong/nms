@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import RoleMenuPermissionForm from '@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm';
 import type { RoleMenuPermissionShowProps } from '@/features/admin/role-menu-permissions/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const RoleMenuPermissionForm = lazy(
+    () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm'),
+);
 
 export default function RoleMenuPermissionShow({ item, roleOptions, menuOptions, urls }: RoleMenuPermissionShowProps) {
     return (
         <AdminLayout title={`Chi tiết - Phân quyền Menu theo Vai trò`}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.menu_title ?? 'Phân quyền Menu theo Vai trò')}
                     description="Cấu hình hiển thị từng mục menu theo vai trò người dùng."
@@ -19,7 +24,8 @@ export default function RoleMenuPermissionShow({ item, roleOptions, menuOptions,
                     ]}
                 />
 
-                <RoleMenuPermissionForm
+                <LazySection height={360}>
+                    <RoleMenuPermissionForm
                     item={item}
                     roleOptions={roleOptions}
                     menuOptions={menuOptions}
@@ -28,7 +34,8 @@ export default function RoleMenuPermissionShow({ item, roleOptions, menuOptions,
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

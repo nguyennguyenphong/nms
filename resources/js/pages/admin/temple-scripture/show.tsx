@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import ScriptureForm from '@/features/admin/temple-scripture/components/ScriptureForm/ScriptureForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     ScriptureCategoryOption,
     TempleScripture,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleScriptureShowProps {
@@ -15,6 +15,10 @@ interface TempleScriptureShowProps {
     categories: ScriptureCategoryOption[];
     urls: TempleScriptureUrls & { update: string; deleteConfirmation: string };
 }
+
+const ScriptureForm = lazy(
+    () => import('@/features/admin/temple-scripture/components/ScriptureForm/ScriptureForm'),
+);
 
 export default function TempleScriptureShow({
     item,
@@ -25,7 +29,7 @@ export default function TempleScriptureShow({
 
     return (
         <AdminLayout title={item.title}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={item.title}
                     description={t('templeScripture.detailDescription')}
@@ -36,14 +40,16 @@ export default function TempleScriptureShow({
                     ]}
                 />
 
-                <ScriptureForm
+                <LazySection height={360}>
+                    <ScriptureForm
                     item={item}
                     categories={categories}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,3 +1,3 @@
-export { default as useCharityActivity } from './useCharityActivity';
-export { default as useCharityActivityColumns } from './useCharityActivityColumns';
-export { default as useCharityActivityAdditionalColumns } from './useCharityActivityAdditionalColumns';
+export { default as useCharityActivity } from '@/features/admin/charity-activity/hooks/useCharityActivity';
+export { default as useCharityActivityColumns } from '@/features/admin/charity-activity/hooks/useCharityActivityColumns';
+export { default as useCharityActivityAdditionalColumns } from '@/features/admin/charity-activity/hooks/useCharityActivityAdditionalColumns';

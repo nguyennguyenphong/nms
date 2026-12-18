@@ -1,4 +1,4 @@
-export { default as useCategoryForm } from './useCategoryForm';
-export { default as useRetreatCategory } from './useRetreatCategory';
-export { default as useRetreatCategoryAdditionalColumns } from './useRetreatCategoryAdditionalColumns';
-export { default as useRetreatCategoryColumns } from './useRetreatCategoryColumns';
+export { default as useCategoryForm } from '@/features/admin/retreat-category/hooks/useCategoryForm';
+export { default as useRetreatCategory } from '@/features/admin/retreat-category/hooks/useRetreatCategory';
+export { default as useRetreatCategoryAdditionalColumns } from '@/features/admin/retreat-category/hooks/useRetreatCategoryAdditionalColumns';
+export { default as useRetreatCategoryColumns } from '@/features/admin/retreat-category/hooks/useRetreatCategoryColumns';

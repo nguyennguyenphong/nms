@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
@@ -33,7 +33,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
             description={t("layout.auth.verifyOtpDescription").replace(':email', email)}
         >
             <form onSubmit={submit}>
-                <Stack gap="md">
+                <AppStack>
                     <TextField
                         label={t("input.labels.otp")}
                         placeholder={t("input.placeholders.otp")}
@@ -48,7 +48,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                         onChange={(event) => form.setData('otp', event.currentTarget.value.replace(/\D/g, '').slice(0, 6))}
                     />
 
-                    <Group justify="space-between" gap="sm">
+                    <AppGroup justify="space-between" gap="sm">
                         <Link
                             className="flex items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
                             href={admin.routes.authForgotPassword}
@@ -65,7 +65,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                         >
                             {t("actions.resendOtp")}
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     <AppButton
                         type="submit"
@@ -75,7 +75,7 @@ export default function VerifyOtpPage({ email }: VerifyOtpPageProps) {
                     >
                         {t("actions.confirmOtp")}
                     </AppButton>
-                </Stack>
+                </AppStack>
             </form>
         </AuthPageLayout>
     );

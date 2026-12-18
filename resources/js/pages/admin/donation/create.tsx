@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import DonationForm from '@/features/admin/donation/components/DonationForm/DonationForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     BuddhistSelectOption,
     DonationFundOption,
@@ -9,6 +8,7 @@ import type {
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationCreateProps {
@@ -20,6 +20,10 @@ interface DonationCreateProps {
     paymentMethods: SelectOption[];
     urls: DonationUrls & { store: string };
 }
+
+const DonationForm = lazy(
+    () => import('@/features/admin/donation/components/DonationForm/DonationForm'),
+);
 
 export default function DonationCreate({
     funds,
@@ -34,7 +38,7 @@ export default function DonationCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.donationsCreate')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationCreateTitle')}
                     description={t('pageHeader.donationCreateDescription')}
@@ -45,7 +49,8 @@ export default function DonationCreate({
                     ]}
                 />
 
-                <DonationForm
+                <LazySection height={360}>
+                    <DonationForm
                     funds={funds}
                     buddhists={buddhists}
                     events={events}
@@ -55,7 +60,8 @@ export default function DonationCreate({
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

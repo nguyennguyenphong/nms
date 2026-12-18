@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import AppStack from '@/shared/ui/layout/AppStack';
 import { useState } from 'react';
 
 import { useTranslation } from '@/shared/i18n';
@@ -40,7 +40,7 @@ export default function AdminResourceDeletePage({
 
     return (
         <AdminLayout title={pageTitle}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={pageTitle}
                     description={itemLabel}
@@ -77,7 +77,7 @@ export default function AdminResourceDeletePage({
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleGalleryForm from '@/features/admin/temple-gallery/components/TempleGalleryForm/TempleGalleryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     PublicationStatusOption,
     TempleGallery,
@@ -9,6 +8,7 @@ import type {
 } from '@/features/admin/temple-gallery/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleGalleryShowProps {
@@ -21,6 +21,10 @@ interface TempleGalleryShowProps {
     };
 }
 
+const TempleGalleryForm = lazy(
+    () => import('@/features/admin/temple-gallery/components/TempleGalleryForm/TempleGalleryForm'),
+);
+
 export default function TempleGalleryShow({
     item,
     categories,
@@ -31,7 +35,7 @@ export default function TempleGalleryShow({
 
     return (
         <AdminLayout title={item.title}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={item.title}
                     description={t('pageHeader.templeGalleryDescription')}
@@ -42,7 +46,8 @@ export default function TempleGalleryShow({
                     ]}
                 />
 
-                <TempleGalleryForm
+                <LazySection height={360}>
+                    <TempleGalleryForm
                     item={item}
                     categories={categories}
                     publicationStatuses={publicationStatuses}
@@ -50,7 +55,8 @@ export default function TempleGalleryShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

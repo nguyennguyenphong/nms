@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -10,7 +10,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { FaqItem, SelectOption } from '../types';
+import type { FaqItem, SelectOption } from '@/features/admin/faqs/types';
 
 interface FaqFormProps {
     item?: FaqItem;
@@ -49,10 +49,10 @@ export default function FaqForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -63,24 +63,24 @@ export default function FaqForm({
                             error={errors.category}
                             onChange={(value) => setData('category', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã định danh (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Câu hỏi"
                             value={String(data.question ?? '')}
                             error={errors.question}
                             onChange={(event) => setData('question', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField required
                             autosize
                             minRows={3}
@@ -89,43 +89,43 @@ export default function FaqForm({
                             error={errors.answer}
                             onChange={(event) => setData('answer', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <NumberField
                             label="Thứ tự hiển thị"
                             value={Number(data.display_order ?? 0)}
                             error={errors.display_order}
                             onChange={(value) => setData('display_order', Number(value || 0))}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Kích hoạt"
                             checked={Boolean(data.is_active)}
                             error={errors.is_active}
                             onChange={(event) => setData('is_active', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

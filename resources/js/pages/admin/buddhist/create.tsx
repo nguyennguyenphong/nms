@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import BuddhistForm from '@/features/admin/buddhist/components/BuddhistForm/BuddhistForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { BuddhistUrls, SelectOption } from '@/features/admin/buddhist/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface BuddhistCreateProps {
@@ -11,6 +11,10 @@ interface BuddhistCreateProps {
     genders: SelectOption[];
     urls: BuddhistUrls & { store: string };
 }
+
+const BuddhistForm = lazy(
+    () => import('@/features/admin/buddhist/components/BuddhistForm/BuddhistForm'),
+);
 
 export default function BuddhistCreate({
     users,
@@ -21,7 +25,7 @@ export default function BuddhistCreate({
 
     return (
         <AdminLayout title={t('pageHeader.buddhistCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.buddhistCreateTitle')}
                     description={t('pageHeader.buddhistCreateDescription')}
@@ -32,14 +36,16 @@ export default function BuddhistCreate({
                     ]}
                 />
 
-                <BuddhistForm
+                <LazySection height={360}>
+                    <BuddhistForm
                     users={users}
                     genders={genders}
                     actionUrl={urls.store}
                     cancelUrl={urls.index}
                     searchUsersUrl={urls.searchUsers}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,16 +1,23 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import EmailSubscriberStats from '@/features/admin/email-subscriber/components/EmailSubscriberStats';
-import EmailSubscriberTable from '@/features/admin/email-subscriber/components/EmailSubscriberTable';
+import { AppStack } from '@/shared/ui';
 import { useEmailSubscriber } from '@/features/admin/email-subscriber/hooks';
 import type { EmailSubscriberIndexPageProps } from '@/features/admin/email-subscriber/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const EmailSubscriberStats = lazy(
+    () => import('@/features/admin/email-subscriber/components/EmailSubscriberStats'),
+);
+
+const EmailSubscriberTable = lazy(
+    () => import('@/features/admin/email-subscriber/components/EmailSubscriberTable'),
+);
 
 export default function EmailSubscriberIndex({
     subscribers,
@@ -42,7 +49,7 @@ export default function EmailSubscriberIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.emailSubscribers')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.emailSubscriberTitle')}
                     description={t('pageHeader.emailSubscriberDescription')}
@@ -62,15 +69,18 @@ export default function EmailSubscriberIndex({
                     }
                 />
 
-                <EmailSubscriberStats
+                <LazySection height={104}>
+                    <EmailSubscriberStats
                     locale={locale}
                     totalRecords={totalRecords}
                     totalActive={totalActive}
                     totalPending={totalPending}
                     totalUnsubscribed={totalUnsubscribed}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <EmailSubscriberTable
                         subscribers={subscribers}
                         filters={filters}
@@ -85,8 +95,9 @@ export default function EmailSubscriberIndex({
                         onRecordsPerPageChange={changeRecordsPerPage}
                         onPageChange={(nextPage) => visitIndex({ page: nextPage })}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import CommentForm from '@/features/admin/comments/components/CommentForm';
 import type { CommentCreateProps } from '@/features/admin/comments/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const CommentForm = lazy(
+    () => import('@/features/admin/comments/components/CommentForm'),
+);
 
 export default function CommentCreate({ userOptions, urls }: CommentCreateProps) {
     return (
         <AdminLayout title="Thêm mới - Quản lý bình luận">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title="Thêm mới Quản lý bình luận"
                     description="Kiểm duyệt, ghim và lọc bình luận spam."
@@ -19,13 +24,15 @@ export default function CommentCreate({ userOptions, urls }: CommentCreateProps)
                     ]}
                 />
 
-                <CommentForm
+                <LazySection height={360}>
+                    <CommentForm
                     userOptions={userOptions}
                     actionUrl={urls.store}
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

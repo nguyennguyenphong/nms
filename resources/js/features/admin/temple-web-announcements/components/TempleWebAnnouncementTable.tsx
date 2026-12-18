@@ -1,14 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { ActionIcon, Badge, Group } from '@mantine/core';
+import { Badge } from '@mantine/core';
 import type { DataTableColumn } from 'mantine-datatable';
 
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-import { Icon } from '@/shared/ui/icons/Icon';
 
-import type { TempleWebAnnouncementItem } from '../types';
+import type { TempleWebAnnouncementItem } from '@/features/admin/temple-web-announcements/types';
 
 const QUERY_TO_ACCESSOR: Record<string, string> = {
     updatedAt: 'updated_at',
@@ -103,42 +102,6 @@ export default function TempleWebAnnouncementTable({
             title: 'Lượt xem',
             sortable: true,
             render: (record) => String(record.view_count ?? '-'),
-        },
-        {
-            accessor: 'updated_at',
-            title: 'Cập nhật lúc',
-            sortable: true,
-            render: (record) => String(record.updated_at ?? '-'),
-        },
-        {
-            accessor: 'actions',
-            title: 'Thao tác',
-            textAlign: 'center',
-            width: 110,
-            render: (record) => (
-                <Group gap={6} justify="center" wrap="nowrap">
-                    <ActionIcon
-                        variant="subtle"
-                        color="blue"
-                        component={Link}
-                        href={record.urls.show}
-                        aria-label="Xem chi tiết"
-                    >
-                        <Icon name="eye" size={16} />
-                    </ActionIcon>
-                    {record.urls.deleteConfirmation && (
-                        <ActionIcon
-                            variant="subtle"
-                            color="red"
-                            component={Link}
-                            href={record.urls.deleteConfirmation}
-                            aria-label="Xóa"
-                        >
-                            <Icon name="trash" size={16} />
-                        </ActionIcon>
-                    )}
-                </Group>
-            ),
         },
     ];
 

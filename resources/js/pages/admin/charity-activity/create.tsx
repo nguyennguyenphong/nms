@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import CharityActivityForm from '@/features/admin/charity-activity/components/CharityActivityForm/CharityActivityForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     CharityActivityTagOption,
     CharityActivityUrls,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/charity-activity/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface CharityActivityCreateProps {
@@ -17,6 +17,10 @@ interface CharityActivityCreateProps {
     availableTags?: CharityActivityTagOption[];
     urls: CharityActivityUrls & { store: string };
 }
+
+const CharityActivityForm = lazy(
+    () => import('@/features/admin/charity-activity/components/CharityActivityForm/CharityActivityForm'),
+);
 
 export default function CharityActivityCreate({
     funds,
@@ -29,7 +33,7 @@ export default function CharityActivityCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.charityActivitiesCreate')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.charityActivityCreateTitle')}
                     description={t('pageHeader.charityActivityCreateDescription')}
@@ -40,7 +44,8 @@ export default function CharityActivityCreate({
                     ]}
                 />
 
-                <CharityActivityForm
+                <LazySection height={360}>
+                    <CharityActivityForm
                     funds={funds}
                     activityTypes={activityTypes}
                     activityStatuses={activityStatuses}
@@ -48,7 +53,8 @@ export default function CharityActivityCreate({
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

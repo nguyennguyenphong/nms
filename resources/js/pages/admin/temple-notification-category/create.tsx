@@ -1,18 +1,22 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-notification-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     NotificationCategory,
     NotificationCategoryUrls,
 } from '@/features/admin/temple-notification-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface NotificationCategoryCreateProps {
     parentCategories: NotificationCategory[];
     urls: NotificationCategoryUrls & { store: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-notification-category/components/CategoryForm'),
+);
 
 export default function NotificationCategoryCreate({
     parentCategories,
@@ -22,7 +26,7 @@ export default function NotificationCategoryCreate({
 
     return (
         <AdminLayout title={t('pageHeader.templeNotificationCategoryCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationCategoryCreateTitle')}
                     description={t('pageHeader.templeNotificationCategoryCreateDescription')}
@@ -36,12 +40,14 @@ export default function NotificationCategoryCreate({
                     ]}
                 />
 
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     parentCategories={parentCategories}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

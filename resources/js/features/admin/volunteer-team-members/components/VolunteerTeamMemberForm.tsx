@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -8,7 +8,7 @@ import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { VolunteerTeamMemberItem, SelectOption } from '../types';
+import type { VolunteerTeamMemberItem, SelectOption } from '@/features/admin/volunteer-team-members/types';
 
 interface VolunteerTeamMemberFormProps {
     item?: VolunteerTeamMemberItem;
@@ -48,10 +48,10 @@ export default function VolunteerTeamMemberForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -62,8 +62,8 @@ export default function VolunteerTeamMemberForm({
                             error={errors.team_id}
                             onChange={(value) => setData('team_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -74,51 +74,51 @@ export default function VolunteerTeamMemberForm({
                             error={errors.buddhist_id}
                             onChange={(value) => setData('buddhist_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Ngày tham gia (YYYY-MM-DD)"
                             value={String(data.joined_at ?? '')}
                             error={errors.joined_at}
                             onChange={(event) => setData('joined_at', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Ngày rời đội (YYYY-MM-DD)"
                             value={String(data.left_at ?? '')}
                             error={errors.left_at}
                             onChange={(event) => setData('left_at', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Đang tham gia"
                             checked={Boolean(data.is_active)}
                             error={errors.is_active}
                             onChange={(event) => setData('is_active', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

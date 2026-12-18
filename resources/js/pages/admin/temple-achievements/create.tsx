@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import TempleAchievementForm from '@/features/admin/temple-achievements/components/TempleAchievementForm';
 import type { TempleAchievementCreateProps } from '@/features/admin/temple-achievements/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleAchievementForm = lazy(
+    () => import('@/features/admin/temple-achievements/components/TempleAchievementForm'),
+);
 
 export default function TempleAchievementCreate({ urls }: TempleAchievementCreateProps) {
     return (
         <AdminLayout title="Thêm mới - Thành tựu chùa">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title="Thêm mới Thành tựu chùa"
                     description="Quản lý các thành tựu và cột mốc phát triển."
@@ -19,13 +24,15 @@ export default function TempleAchievementCreate({ urls }: TempleAchievementCreat
                     ]}
                 />
 
-                <TempleAchievementForm
+                <LazySection height={360}>
+                    <TempleAchievementForm
                     
                     actionUrl={urls.store}
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import VolunteerTeamForm from '@/features/admin/volunteer-teams/components/VolunteerTeamForm';
 import type { VolunteerTeamShowProps } from '@/features/admin/volunteer-teams/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const VolunteerTeamForm = lazy(
+    () => import('@/features/admin/volunteer-teams/components/VolunteerTeamForm'),
+);
 
 export default function VolunteerTeamShow({ item, leaderOptions, urls }: VolunteerTeamShowProps) {
     return (
         <AdminLayout title={`Chi tiết - Đội tình nguyện`}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.team_name ?? 'Đội tình nguyện')}
                     description="Quản lý các đội, ban công quả tình nguyện."
@@ -19,7 +24,8 @@ export default function VolunteerTeamShow({ item, leaderOptions, urls }: Volunte
                     ]}
                 />
 
-                <VolunteerTeamForm
+                <LazySection height={360}>
+                    <VolunteerTeamForm
                     item={item}
                     leaderOptions={leaderOptions}
                     actionUrl={urls.update}
@@ -27,7 +33,8 @@ export default function VolunteerTeamShow({ item, leaderOptions, urls }: Volunte
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

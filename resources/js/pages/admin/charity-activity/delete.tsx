@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type {
@@ -34,7 +34,7 @@ export default function CharityActivityDelete({
 
     return (
         <AdminLayout title={t('pageHeader.deleteCharityActivityTitle', { name: item.title })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.deleteCharityActivityTitle', { name: item.title })}
                     description={t('pageHeader.deleteCharityActivityDescription', { name: item.title })}
@@ -66,7 +66,7 @@ export default function CharityActivityDelete({
                         onClick: () => setConfirmOpened(true),
                     }}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

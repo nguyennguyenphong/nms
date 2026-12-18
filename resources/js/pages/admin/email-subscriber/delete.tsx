@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import type {
@@ -33,7 +33,7 @@ export default function EmailSubscriberDelete({
 
     return (
         <AdminLayout title={t('pageHeader.emailSubscriberDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.emailSubscriberDeleteTitle')}
                     description={t('pageHeader.emailSubscriberDeleteDescription', {
@@ -55,14 +55,14 @@ export default function EmailSubscriberDelete({
                     description={item.name || undefined}
                 >
                     <form onSubmit={handleDelete}>
-                        <Stack gap="md">
+                        <AppStack>
                             <AppText size="sm" c="dimmed">
                                 {t('pageHeader.emailSubscriberDeleteDescription', {
                                     name: item.email,
                                 })}
                             </AppText>
 
-                            <Group justify="flex-end" gap="sm">
+                            <AppGroup justify="flex-end" gap="sm">
                                 <AppButton
                                     variant="default"
                                     onClick={() => router.visit(urls.index)}
@@ -77,11 +77,11 @@ export default function EmailSubscriberDelete({
                                 >
                                     {t('actions.delete')}
                                 </AppButton>
-                            </Group>
-                        </Stack>
+                            </AppGroup>
+                        </AppStack>
                     </form>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

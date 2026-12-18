@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import RetreatForm from '@/features/admin/retreat/components/RetreatForm/RetreatForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     Retreat,
     RetreatUrls,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/retreat/types';
 import type { RetreatCategory } from '@/features/admin/retreat-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import { useTranslation } from '@/shared/i18n';
 
@@ -17,6 +17,10 @@ interface RetreatShowProps {
     retreatStatuses: SelectOption[];
     urls: RetreatUrls & { update: string; deleteConfirmation: string };
 }
+
+const RetreatForm = lazy(
+    () => import('@/features/admin/retreat/components/RetreatForm/RetreatForm'),
+);
 
 export default function RetreatShow({
     item,
@@ -28,7 +32,7 @@ export default function RetreatShow({
 
     return (
         <AdminLayout title={t('layout.sidebar.showRetreatTitle', { name: item.retreat_name })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.retreatTitle')}
                     description={t('pageHeader.retreatDescription')}
@@ -39,7 +43,8 @@ export default function RetreatShow({
                     ]}
                 />
 
-                <RetreatForm
+                <LazySection height={360}>
+                    <RetreatForm
                     item={item}
                     categories={categories}
                     retreatStatuses={retreatStatuses}
@@ -47,7 +52,8 @@ export default function RetreatShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

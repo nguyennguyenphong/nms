@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
@@ -40,7 +40,7 @@ export default function TwoFactorChallengePage({
             description={t('user.twoFactorDescription', { email })}
         >
             <form onSubmit={submit}>
-                <Stack gap="md">
+                <AppStack>
                     <TextField
                         label={t('user.twoFactorOtpLabel')}
                         placeholder={t('user.twoFactorOtpPlaceholder')}
@@ -60,7 +60,7 @@ export default function TwoFactorChallengePage({
                         }
                     />
 
-                    <Group justify="space-between" gap="sm">
+                    <AppGroup justify="space-between" gap="sm">
                         <Link
                             className="flex items-center gap-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
                             href={urls.login}
@@ -77,7 +77,7 @@ export default function TwoFactorChallengePage({
                         >
                             {t('user.twoFactorResend')}
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     <AppButton
                         type="submit"
@@ -87,7 +87,7 @@ export default function TwoFactorChallengePage({
                     >
                         {t('user.twoFactorVerify')}
                     </AppButton>
-                </Stack>
+                </AppStack>
             </form>
         </AuthPageLayout>
     );

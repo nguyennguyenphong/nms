@@ -2,14 +2,19 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleMenuStats from '@/features/admin/temple-menus/components/TempleMenuStats';
+import { useTempleMenu } from '@/features/admin/temple-menus/hooks';
 import type { TempleMenuIndexProps } from '@/features/admin/temple-menus/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleMenuStats = lazy(
+    () => import('@/features/admin/temple-menus/components/TempleMenuStats'),
+);
 
 const TempleMenuTable = lazy(
     () => import('@/features/admin/temple-menus/components/TempleMenuTable'),
@@ -21,6 +26,8 @@ export default function TempleMenuIndex({
     stats,
     urls,
 }: TempleMenuIndexProps) {
+    const { t } = useTranslation();
+
     const {
         search,
         setSearch,
@@ -31,20 +38,20 @@ export default function TempleMenuIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useTempleMenu({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Menu hệ thống">
+        <AdminLayout title={t('pageHeader.templeMenusTitle')}>
             <Stack gap="md">
                 <PageHeader
-                    title="Menu hệ thống"
-                    description="Quản lý cấu trúc menu quản trị và menu website."
+                    title={t('pageHeader.templeMenusTitle')}
+                    description={t('pageHeader.templeMenusDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Menu hệ thống' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.templeMenus') },
                     ]}
                     actions={
                         urls.create ? (
@@ -52,13 +59,15 @@ export default function TempleMenuIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
                 />
 
-                <TempleMenuStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleMenuStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

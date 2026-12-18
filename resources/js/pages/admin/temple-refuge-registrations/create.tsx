@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import TempleRefugeRegistrationForm from '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm';
 import type { TempleRefugeRegistrationCreateProps } from '@/features/admin/temple-refuge-registrations/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleRefugeRegistrationForm = lazy(
+    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm'),
+);
 
 export default function TempleRefugeRegistrationCreate({ buddhistOptions, genderOptions, statusOptions, urls }: TempleRefugeRegistrationCreateProps) {
     return (
         <AdminLayout title="Thêm mới - Đăng ký Quy Y Tam Bảo">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title="Thêm mới Đăng ký Quy Y Tam Bảo"
                     description="Quản lý hồ sơ đăng ký quy y và cấp pháp danh."
@@ -19,7 +24,8 @@ export default function TempleRefugeRegistrationCreate({ buddhistOptions, gender
                     ]}
                 />
 
-                <TempleRefugeRegistrationForm
+                <LazySection height={360}>
+                    <TempleRefugeRegistrationForm
                     buddhistOptions={buddhistOptions}
                     genderOptions={genderOptions}
                     statusOptions={statusOptions}
@@ -27,7 +33,8 @@ export default function TempleRefugeRegistrationCreate({ buddhistOptions, gender
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

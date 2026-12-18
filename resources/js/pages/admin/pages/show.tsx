@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import PageForm from '@/features/admin/pages/components/PageForm/PageForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { PageItem } from '@/features/admin/pages/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface PageShowProps {
@@ -15,12 +15,16 @@ interface PageShowProps {
     };
 }
 
+const PageForm = lazy(
+    () => import('@/features/admin/pages/components/PageForm/PageForm'),
+);
+
 export default function PageShow({ item, urls }: PageShowProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('pageHeader.pagesDetailTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.pagesDetailTitle')}
                     description={t('pageHeader.pagesDetailDescription')}
@@ -34,13 +38,15 @@ export default function PageShow({ item, urls }: PageShowProps) {
                     ]}
                 />
 
-                <PageForm
+                <LazySection height={360}>
+                    <PageForm
                     item={item}
                     actionUrl={urls.update}
                     cancelUrl={urls.index}
                     deleteConfirmationUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

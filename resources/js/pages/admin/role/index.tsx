@@ -2,15 +2,19 @@ import { router, usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import RoleStats from '@/features/admin/role/components/RoleStats';
 import { useRole } from '@/features/admin/role/hooks';
 import type { RoleIndexPageProps } from '@/features/admin/role/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const RoleStats = lazy(
+    () => import('@/features/admin/role/components/RoleStats'),
+);
 
 const RoleTable = lazy(() => import('@/features/admin/role/components/RoleTable'));
 
@@ -63,13 +67,15 @@ export default function RoleIndex({
                     }
                 />
 
-                <RoleStats
+                <LazySection height={104}>
+                    <RoleStats
                     locale={locale}
                     totalRoles={totalRoles}
                     activeRoles={activeRoles}
                     inactiveRoles={inactiveRoles}
                     systemRoles={systemRoles}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

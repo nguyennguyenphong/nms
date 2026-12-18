@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import UserForm from '@/features/admin/user/components/UserForm/UserForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { UserItem, UserUrls } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface UserShowProps {
@@ -11,12 +11,16 @@ interface UserShowProps {
     urls: UserUrls & { update: string };
 }
 
+const UserForm = lazy(
+    () => import('@/features/admin/user/components/UserForm/UserForm'),
+);
+
 export default function UserShow({ item, urls }: UserShowProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('pageHeader.userDetailTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.userDetailTitle')}
                     description={t('pageHeader.userDetailDescription')}
@@ -30,7 +34,8 @@ export default function UserShow({ item, urls }: UserShowProps) {
                     ]}
                 />
 
-                <UserForm
+                <LazySection height={360}>
+                    <UserForm
                     item={item}
                     actionUrl={urls.update}
                     cancelUrl={urls.index}
@@ -38,7 +43,8 @@ export default function UserShow({ item, urls }: UserShowProps) {
                     resetPasswordUrl={urls.resetPassword}
                     deleteConfirmationUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,3 +1,3 @@
-export { usePermission } from './usePermission';
-export { usePermissionAdditionalColumns } from './usePermissionAdditionalColumns';
-export { usePermissionColumns } from './usePermissionColumns';
+export { usePermission } from '@/features/admin/permission/hooks/usePermission';
+export { usePermissionAdditionalColumns } from '@/features/admin/permission/hooks/usePermissionAdditionalColumns';
+export { usePermissionColumns } from '@/features/admin/permission/hooks/usePermissionColumns';

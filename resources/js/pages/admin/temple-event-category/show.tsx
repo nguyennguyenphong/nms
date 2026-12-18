@@ -1,11 +1,11 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-event-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     EventCategory,
     EventCategoryUrls,
 } from '@/features/admin/temple-event-category/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 import { useTranslation } from "@/shared/i18n";
 
@@ -13,6 +13,10 @@ interface EventCategoryShowProps {
     item: EventCategory;
     urls: EventCategoryUrls & { update: string; deleteConfirmation: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-event-category/components/CategoryForm'),
+);
 
 export default function EventCategoryShow({
     item,
@@ -22,7 +26,7 @@ export default function EventCategoryShow({
 
     return (
         <AdminLayout title={t("layout.sidebar.showEventCategoryTitle", { name: item.event_category_name })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t("pageHeader.templeEventCategoryTitle", { name: item.event_category_name })}
                     description={t("pageHeader.templeEventCategoryDescription")}
@@ -32,13 +36,15 @@ export default function EventCategoryShow({
                         { label: item.event_category_name },
                     ]}
                 />
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     item={item}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

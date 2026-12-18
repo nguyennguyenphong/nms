@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import LogTable from '@/features/admin/temple-notification-log/components/LogTable';
-import TempleNotificationLogStats from '@/features/admin/temple-notification-log/components/TempleNotificationLogStats';
+import { AppStack } from '@/shared/ui';
 import { useTempleNotificationLog } from '@/features/admin/temple-notification-log/hooks';
 import type {
     LogFilters,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-notification-log/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
@@ -24,6 +23,14 @@ interface TempleNotificationLogIndexProps {
     filters: LogFilters;
     urls: LogUrls;
 }
+
+const TempleNotificationLogStats = lazy(
+    () => import('@/features/admin/temple-notification-log/components/TempleNotificationLogStats'),
+);
+
+const LogTable = lazy(
+    () => import('@/features/admin/temple-notification-log/components/LogTable'),
+);
 
 export default function TempleNotificationLogIndex({
     logs,
@@ -57,7 +64,7 @@ export default function TempleNotificationLogIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.notificationsLogs')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationLogTitle')}
                     description={t('pageHeader.templeNotificationLogDescription')}
@@ -67,14 +74,17 @@ export default function TempleNotificationLogIndex({
                     ]}
                 />
 
-                <TempleNotificationLogStats
+                <LazySection height={104}>
+                    <TempleNotificationLogStats
                     totalLogs={totalLogs}
                     totalSent={totalSent}
                     totalDelivered={totalDelivered}
                     totalFailed={totalFailed}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <LogTable
                         logs={logs}
                         filters={filters}
@@ -91,8 +101,9 @@ export default function TempleNotificationLogIndex({
                         onView={navigateToDetail}
                         onDelete={navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

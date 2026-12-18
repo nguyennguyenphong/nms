@@ -2,15 +2,19 @@ import { router, usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import PermissionStats from '@/features/admin/permission/components/PermissionStats';
 import { usePermission } from '@/features/admin/permission/hooks';
 import type { PermissionIndexPageProps } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const PermissionStats = lazy(
+    () => import('@/features/admin/permission/components/PermissionStats'),
+);
 
 const PermissionTable = lazy(
     () => import('@/features/admin/permission/components/PermissionTable'),
@@ -64,12 +68,14 @@ export default function PermissionIndex({
                     }
                 />
 
-                <PermissionStats
+                <LazySection height={104}>
+                    <PermissionStats
                     locale={locale}
                     totalPermissions={totalPermissions}
                     activePermissions={activePermissions}
                     inactivePermissions={inactivePermissions}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
                     <Suspense fallback={<Skeleton height={320} animate />}>

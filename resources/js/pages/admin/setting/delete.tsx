@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { SettingItem } from '@/features/admin/setting/types';
@@ -32,7 +32,7 @@ export default function SettingDelete({ item, urls }: SettingDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.settingDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.settingDeleteTitle')}
                     description={t('pageHeader.settingDeleteDescription', {
@@ -76,7 +76,7 @@ export default function SettingDelete({ item, urls }: SettingDeleteProps) {
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

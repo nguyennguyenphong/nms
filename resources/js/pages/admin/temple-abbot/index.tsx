@@ -1,16 +1,23 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import AbbotStats from '@/features/admin/temple-abbot/components/AbbotStats';
-import AbbotTable from '@/features/admin/temple-abbot/components/AbbotTable';
+import { AppStack } from '@/shared/ui';
 import { useTempleAbbot } from '@/features/admin/temple-abbot/hooks';
 import type { TempleAbbotIndexPageProps } from '@/features/admin/temple-abbot/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const AbbotStats = lazy(
+    () => import('@/features/admin/temple-abbot/components/AbbotStats'),
+);
+
+const AbbotTable = lazy(
+    () => import('@/features/admin/temple-abbot/components/AbbotTable'),
+);
 
 export default function TempleAbbotIndex({
     abbots,
@@ -42,7 +49,7 @@ export default function TempleAbbotIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.abbotsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeAbbotTitle')}
                     description={t('pageHeader.templeAbbotDescription')}
@@ -62,15 +69,18 @@ export default function TempleAbbotIndex({
                     }
                 />
 
-                <AbbotStats
+                <LazySection height={104}>
+                    <AbbotStats
                     locale={locale}
                     totalRecords={totalRecords}
                     totalCurrent={totalCurrent}
                     totalHidden={totalHidden}
                     totalDeletedData={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <AbbotTable
                         abbots={abbots}
                         filters={filters}
@@ -85,8 +95,9 @@ export default function TempleAbbotIndex({
                         onRecordsPerPageChange={changeRecordsPerPage}
                         onPageChange={(nextPage) => visitIndex({ page: nextPage })}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

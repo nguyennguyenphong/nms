@@ -1,16 +1,23 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import BuddhistStats from '@/features/admin/buddhist/components/BuddhistStats';
-import BuddhistTable from '@/features/admin/buddhist/components/BuddhistTable';
+import { AppStack } from '@/shared/ui';
 import { useBuddhist } from '@/features/admin/buddhist/hooks';
 import type { BuddhistIndexPageProps } from '@/features/admin/buddhist/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const BuddhistStats = lazy(
+    () => import('@/features/admin/buddhist/components/BuddhistStats'),
+);
+
+const BuddhistTable = lazy(
+    () => import('@/features/admin/buddhist/components/BuddhistTable'),
+);
 
 export default function BuddhistIndex({
     buddhists,
@@ -42,7 +49,7 @@ export default function BuddhistIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.buddhists')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.buddhistTitle')}
                     description={t('pageHeader.buddhistDescription')}
@@ -62,15 +69,18 @@ export default function BuddhistIndex({
                     }
                 />
 
-                <BuddhistStats
+                <LazySection height={104}>
+                    <BuddhistStats
                     locale={locale}
                     totalRecords={totalRecords}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <BuddhistTable
                         buddhists={buddhists}
                         filters={filters}
@@ -85,8 +95,9 @@ export default function BuddhistIndex({
                         onRecordsPerPageChange={changeRecordsPerPage}
                         onPageChange={(nextPage) => visitIndex({ page: nextPage })}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { DharmaVoice, DharmaVoiceUrls } from '@/features/admin/dharma-voice/types';
@@ -35,7 +35,7 @@ export default function DharmaVoiceDelete({
                 name: item.title,
             })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.dharmaVoiceDeleteTitle', {
                         name: item.title,
@@ -79,7 +79,7 @@ export default function DharmaVoiceDelete({
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
             <ConfirmDialog
                 opened={confirmOpened}
                 title={t('overlay.modal.deleteTitle')}

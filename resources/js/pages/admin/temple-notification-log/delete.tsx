@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type {
@@ -37,7 +37,7 @@ export default function TempleNotificationLogDelete({
         <AdminLayout
             title={t('layout.sidebar.deleteNotificationLogTitle', { name: displayName })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationLogDeleteTitle')}
                     description={t('pageHeader.templeNotificationLogDeleteDescription', {
@@ -76,7 +76,7 @@ export default function TempleNotificationLogDelete({
                         onClick: () => setConfirmOpened(true),
                     }}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import CharityActivityStats from '@/features/admin/charity-activity/components/CharityActivityStats';
-import CharityActivityTable from '@/features/admin/charity-activity/components/CharityActivityTable';
+import { AppStack } from '@/shared/ui';
 import { useCharityActivity } from '@/features/admin/charity-activity/hooks';
 import type {
     CharityActivity,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/charity-activity/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface CharityActivityIndexProps {
     filters: CharityActivityFilters;
     urls: CharityActivityUrls & { create: string };
 }
+
+const CharityActivityStats = lazy(
+    () => import('@/features/admin/charity-activity/components/CharityActivityStats'),
+);
+
+const CharityActivityTable = lazy(
+    () => import('@/features/admin/charity-activity/components/CharityActivityTable'),
+);
 
 export default function CharityActivityIndex({
     activities,
@@ -57,7 +64,7 @@ export default function CharityActivityIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.charityActivitiesList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.charityActivityTitle')}
                     description={t('pageHeader.charityActivityDescription')}
@@ -75,14 +82,17 @@ export default function CharityActivityIndex({
                     }
                 />
 
-                <CharityActivityStats
+                <LazySection height={104}>
+                    <CharityActivityStats
                     totalActivities={totalActivities}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <CharityActivityTable
                         activities={activities}
                         filters={filters}
@@ -97,8 +107,9 @@ export default function CharityActivityIndex({
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

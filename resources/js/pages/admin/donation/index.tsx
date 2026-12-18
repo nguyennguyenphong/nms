@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
-
-import DonationStats from '@/features/admin/donation/components/DonationStats';
-import DonationTable from '@/features/admin/donation/components/DonationTable';
+import { AppGroup, AppStack } from '@/shared/ui';
 import { useDonation } from '@/features/admin/donation/hooks';
 import type {
     Donation,
@@ -13,6 +11,7 @@ import type {
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -24,6 +23,14 @@ interface DonationIndexProps {
     filters: DonationFilters;
     urls: DonationUrls & { create: string; editTemplate?: string };
 }
+
+const DonationStats = lazy(
+    () => import('@/features/admin/donation/components/DonationStats'),
+);
+
+const DonationTable = lazy(
+    () => import('@/features/admin/donation/components/DonationTable'),
+);
 
 export default function DonationIndex({
     donations,
@@ -52,7 +59,7 @@ export default function DonationIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.donationsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationTitle')}
                     description={t('pageHeader.donationDescription')}
@@ -61,20 +68,23 @@ export default function DonationIndex({
                         { label: t('pageHeader.breadcrumbs.donations') },
                     ]}
                     actions={
-                        <Group gap="xs">
+                        <AppGroup gap="xs">
                             <AppButton
                                 onClick={() => router.visit(urls.create)}
                                 leftSection={<Icon name="plus" size={17} />}
                             >
                                 {t('actions.create')}
                             </AppButton>
-                        </Group>
+                        </AppGroup>
                     }
                 />
 
-                <DonationStats stats={stats} locale={locale} />
+                <LazySection height={104}>
+                    <DonationStats stats={stats} locale={locale} />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <DonationTable
                         donations={donations}
                         filters={filters}
@@ -89,8 +99,9 @@ export default function DonationIndex({
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

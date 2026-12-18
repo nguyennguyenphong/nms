@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -9,7 +9,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { ExportTemplateItem, SelectOption } from '../types';
+import type { ExportTemplateItem, SelectOption } from '@/features/admin/export-templates/types';
 
 interface ExportTemplateFormProps {
     item?: ExportTemplateItem;
@@ -55,26 +55,26 @@ export default function ExportTemplateForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Tên mẫu"
                             value={String(data.name ?? '')}
                             error={errors.name}
                             onChange={(event) => setData('name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã định danh (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -85,8 +85,8 @@ export default function ExportTemplateForm({
                             error={errors.type}
                             onChange={(value) => setData('type', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -97,8 +97,8 @@ export default function ExportTemplateForm({
                             error={errors.orientation}
                             onChange={(value) => setData('orientation', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -109,8 +109,8 @@ export default function ExportTemplateForm({
                             error={errors.paper_size}
                             onChange={(value) => setData('paper_size', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField
                             autosize
                             minRows={3}
@@ -119,8 +119,8 @@ export default function ExportTemplateForm({
                             error={errors.description}
                             onChange={(event) => setData('description', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField
                             autosize
                             minRows={3}
@@ -129,8 +129,8 @@ export default function ExportTemplateForm({
                             error={errors.html_content}
                             onChange={(event) => setData('html_content', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField
                             autosize
                             minRows={3}
@@ -139,35 +139,35 @@ export default function ExportTemplateForm({
                             error={errors.css_content}
                             onChange={(event) => setData('css_content', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Kích hoạt"
                             checked={Boolean(data.is_active)}
                             error={errors.is_active}
                             onChange={(event) => setData('is_active', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

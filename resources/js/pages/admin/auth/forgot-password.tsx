@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 import { useState } from 'react';
 
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
             description={t("layout.auth.forgotPasswordDescription")}
         >
             <form onSubmit={submit}>
-                <Stack gap="md">
+                <AppStack>
                     <TextField
                         label={t("input.labels.email")}
                         type="email"
@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
                     >
                         {t("actions.sendOtp")}
                     </AppButton>
-                </Stack>
+                </AppStack>
             </form>
         </AuthPageLayout>
     );

@@ -1,3 +1,3 @@
-export { default as DonationAssociationSection } from './DonationAssociationSection';
-export { default as DonationDonorSection } from './DonationDonorSection';
-export { default as DonationTransactionSection } from './DonationTransactionSection';
+export { default as DonationAssociationSection } from '@/features/admin/donation/components/DonationForm/components/DonationAssociationSection';
+export { default as DonationDonorSection } from '@/features/admin/donation/components/DonationForm/components/DonationDonorSection';
+export { default as DonationTransactionSection } from '@/features/admin/donation/components/DonationForm/components/DonationTransactionSection';

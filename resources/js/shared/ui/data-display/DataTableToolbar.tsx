@@ -134,9 +134,9 @@ export default function DataTableToolbar({
                                     <Stack gap="xs" py={2}>
                                         {columnsToggle
                                             .filter((column) => column.toggleable)
-                                            .map((column) => (
+                                            .map((column, colIndex) => (
                                                 <Checkbox
-                                                    key={column.accessor}
+                                                    key={`${column.accessor}-${colIndex}`}
                                                     label={
                                                         columnVisibility.labels?.[
                                                             column.accessor

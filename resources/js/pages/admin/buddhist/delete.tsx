@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import type { BuddhistItem, BuddhistUrls } from '@/features/admin/buddhist/types';
@@ -27,7 +27,7 @@ export default function BuddhistDelete({ item, urls }: BuddhistDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.buddhistDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.buddhistDeleteTitle')}
                     description={t('pageHeader.buddhistDeleteDescription', {
@@ -46,14 +46,14 @@ export default function BuddhistDelete({ item, urls }: BuddhistDeleteProps) {
                     description={item.dharma_name || undefined}
                 >
                     <form onSubmit={handleDelete}>
-                        <Stack gap="md">
+                        <AppStack>
                             <AppText size="sm" c="dimmed">
                                 {t('pageHeader.buddhistDeleteDescription', {
                                     name: item.full_name,
                                 })}
                             </AppText>
 
-                            <Group justify="flex-end" gap="sm">
+                            <AppGroup justify="flex-end" gap="sm">
                                 <AppButton
                                     variant="default"
                                     onClick={() => router.visit(urls.index)}
@@ -68,11 +68,11 @@ export default function BuddhistDelete({ item, urls }: BuddhistDeleteProps) {
                                 >
                                     {t('actions.delete')}
                                 </AppButton>
-                            </Group>
-                        </Stack>
+                            </AppGroup>
+                        </AppStack>
                     </form>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

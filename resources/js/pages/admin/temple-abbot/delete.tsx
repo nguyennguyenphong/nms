@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Group, Stack } from '@mantine/core';
+import { AppGroup, AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import type { TempleAbbotItem, TempleAbbotUrls } from '@/features/admin/temple-abbot/types';
@@ -27,7 +27,7 @@ export default function TempleAbbotDelete({ item, urls }: TempleAbbotDeleteProps
 
     return (
         <AdminLayout title={t('pageHeader.templeAbbotDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeAbbotDeleteTitle')}
                     description={t('pageHeader.templeAbbotDeleteDescription', {
@@ -46,14 +46,14 @@ export default function TempleAbbotDelete({ item, urls }: TempleAbbotDeleteProps
                     description={item.full_name || item.tenure || undefined}
                 >
                     <form onSubmit={handleDelete}>
-                        <Stack gap="md">
+                        <AppStack>
                             <AppText size="sm" c="dimmed">
                                 {t('pageHeader.templeAbbotDeleteDescription', {
                                     name: item.dharma_name,
                                 })}
                             </AppText>
 
-                            <Group justify="flex-end" gap="sm">
+                            <AppGroup justify="flex-end" gap="sm">
                                 <AppButton
                                     variant="default"
                                     onClick={() => router.visit(urls.index)}
@@ -68,11 +68,11 @@ export default function TempleAbbotDelete({ item, urls }: TempleAbbotDeleteProps
                                 >
                                     {t('actions.delete')}
                                 </AppButton>
-                            </Group>
-                        </Stack>
+                            </AppGroup>
+                        </AppStack>
                     </form>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

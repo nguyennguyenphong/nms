@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { RoleUserItem } from '@/features/admin/role-user/types';
@@ -33,7 +33,7 @@ export default function RoleUserDelete({ item, urls }: RoleUserDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.roleUserDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.roleUserDeleteTitle')}
                     description={t('pageHeader.roleUserDeleteDescription', {
@@ -77,7 +77,7 @@ export default function RoleUserDelete({ item, urls }: RoleUserDeleteProps) {
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

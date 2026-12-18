@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import GalleryTable from '@/features/admin/temple-gallery/components/GalleryTable';
-import TempleGalleryStats from '@/features/admin/temple-gallery/components/TempleGalleryStats';
+import { AppStack } from '@/shared/ui';
 import useTempleGallery from '@/features/admin/temple-gallery/hooks/useTempleGallery';
 import type {
     PaginatedData,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-gallery/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface TempleGalleryIndexProps {
     filters: TempleGalleryFilters;
     urls: TempleGalleryUrls & { create: string };
 }
+
+const TempleGalleryStats = lazy(
+    () => import('@/features/admin/temple-gallery/components/TempleGalleryStats'),
+);
+
+const GalleryTable = lazy(
+    () => import('@/features/admin/temple-gallery/components/GalleryTable'),
+);
 
 export default function TempleGalleryIndex({
     galleries,
@@ -46,7 +53,7 @@ export default function TempleGalleryIndex({
 
     return (
         <AdminLayout title={t('pageHeader.templeGalleryTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryTitle')}
                     description={t('pageHeader.templeGalleryDescription')}
@@ -65,14 +72,17 @@ export default function TempleGalleryIndex({
                     }
                 />
 
-                <TempleGalleryStats
+                <LazySection height={104}>
+                    <TempleGalleryStats
                     totalGalleries={totalGalleries}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <GalleryTable
                         galleries={galleries}
                         filters={filters}
@@ -89,8 +99,9 @@ export default function TempleGalleryIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,2 +1,2 @@
-export { useMonasticAdditionalColumns } from './useMonasticAdditionalColumns';
-export { useMonasticColumns } from './useMonasticColumns';
+export { useMonasticAdditionalColumns } from '@/features/admin/monastic/hooks/useMonasticAdditionalColumns';
+export { useMonasticColumns } from '@/features/admin/monastic/hooks/useMonasticColumns';

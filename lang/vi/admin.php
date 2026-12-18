@@ -12,6 +12,7 @@ return [
     'overlay' => require __DIR__.'/components/overlay.php',
     'pageHeader' => require __DIR__.'/components/pageHeader.php',
     'stats' => require __DIR__.'/components/stats.php',
+    'table' => require __DIR__.'/components/table.php',
     'validation' => require __DIR__.'/components/validation.php',
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
@@ -49,6 +50,7 @@ return [
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
     'pages' => require __DIR__.'/pages/pages.php',
+    'templeMenus' => require __DIR__.'/pages/templeMenus.php',
     'userSessions' => [
         'suspiciousRevoked' => 'Phiên đăng nhập có dấu hiệu bất thường hoặc đã bị thu hồi. Vui lòng đăng nhập lại.',
         'revokedSuccess' => 'Đã đánh dấu phiên đáng ngờ và buộc đăng xuất người dùng.',

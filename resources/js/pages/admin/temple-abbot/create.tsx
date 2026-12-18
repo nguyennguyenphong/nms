@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import AbbotForm from '@/features/admin/temple-abbot/components/AbbotForm/AbbotForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { SelectOption, TempleAbbotUrls } from '@/features/admin/temple-abbot/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleAbbotCreateProps {
@@ -11,12 +11,16 @@ interface TempleAbbotCreateProps {
     urls: TempleAbbotUrls & { store: string };
 }
 
+const AbbotForm = lazy(
+    () => import('@/features/admin/temple-abbot/components/AbbotForm/AbbotForm'),
+);
+
 export default function TempleAbbotCreate({ monastics, urls }: TempleAbbotCreateProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('pageHeader.templeAbbotCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeAbbotCreateTitle')}
                     description={t('pageHeader.templeAbbotCreateDescription')}
@@ -27,14 +31,16 @@ export default function TempleAbbotCreate({ monastics, urls }: TempleAbbotCreate
                     ]}
                 />
 
-                <AbbotForm
+                <LazySection height={360}>
+                    <AbbotForm
                     item={null}
                     monastics={monastics}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                     searchMonasticsUrl={urls.searchMonastics}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

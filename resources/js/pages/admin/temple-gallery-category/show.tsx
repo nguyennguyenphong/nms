@@ -1,12 +1,12 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-gallery-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     GalleryCategory,
     GalleryCategoryUrls,
 } from '@/features/admin/temple-gallery-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface GalleryCategoryShowProps {
@@ -14,6 +14,10 @@ interface GalleryCategoryShowProps {
     parentCategories: GalleryCategory[];
     urls: GalleryCategoryUrls & { update: string; deleteConfirmation: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-gallery-category/components/CategoryForm'),
+);
 
 export default function GalleryCategoryShow({
     item,
@@ -28,7 +32,7 @@ export default function GalleryCategoryShow({
                 name: item.gallery_category_name,
             })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryCategoryTitle', {
                         name: item.gallery_category_name,
@@ -43,14 +47,16 @@ export default function GalleryCategoryShow({
                         { label: item.gallery_category_name },
                     ]}
                 />
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     item={item}
                     parentCategories={parentCategories}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

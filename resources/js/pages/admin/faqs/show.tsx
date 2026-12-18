@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import FaqForm from '@/features/admin/faqs/components/FaqForm';
 import type { FaqShowProps } from '@/features/admin/faqs/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const FaqForm = lazy(
+    () => import('@/features/admin/faqs/components/FaqForm'),
+);
 
 export default function FaqShow({ item, categoryOptions, urls }: FaqShowProps) {
     return (
         <AdminLayout title={`Chi tiết - Câu hỏi thường gặp (FAQ)`}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.question ?? 'Câu hỏi thường gặp (FAQ)')}
                     description="Quản lý các câu hỏi và giải đáp thắc mắc."
@@ -19,7 +24,8 @@ export default function FaqShow({ item, categoryOptions, urls }: FaqShowProps) {
                     ]}
                 />
 
-                <FaqForm
+                <LazySection height={360}>
+                    <FaqForm
                     item={item}
                     categoryOptions={categoryOptions}
                     actionUrl={urls.update}
@@ -27,7 +33,8 @@ export default function FaqShow({ item, categoryOptions, urls }: FaqShowProps) {
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

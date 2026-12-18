@@ -12,6 +12,10 @@ import {
 import type { SecurityLogDetail } from '@/features/admin/security-log/types';
 import { useTranslation } from '@/shared/i18n';
 import AppActions from '@/shared/ui/actions/AppActions';
+import {
+    InfoField,
+    JsonBlock,
+} from '@/shared/ui/data-display/AuditDetailBlocks';
 import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -19,41 +23,6 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 interface SecurityLogDetailViewProps {
     item: SecurityLogDetail;
     backUrl: string;
-}
-
-function InfoField({ label, value }: { label: string; value: React.ReactNode }) {
-    return (
-        <div>
-            <Text size="xs" c="dimmed">
-                {label}
-            </Text>
-            <Text size="sm" fw={500} style={{ wordBreak: 'break-word' }}>
-                {value ?? '—'}
-            </Text>
-        </div>
-    );
-}
-
-function JsonBlock({ label, data }: { label: string; data: unknown }) {
-    if (
-        data === null ||
-        data === undefined ||
-        (Array.isArray(data) && data.length === 0) ||
-        (typeof data === 'object' && Object.keys(data as object).length === 0)
-    ) {
-        return null;
-    }
-
-    return (
-        <div>
-            <Text size="xs" c="dimmed" mb={4}>
-                {label}
-            </Text>
-            <Code block style={{ maxHeight: 320, overflow: 'auto' }}>
-                {JSON.stringify(data, null, 2)}
-            </Code>
-        </div>
-    );
 }
 
 const STATUS_COLORS: Record<SecurityLogDetail['status'], string> = {

@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type {
@@ -32,7 +32,7 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.deleteRetreatTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.deleteRetreatTitle')}
                     description={t('pageHeader.deleteRetreatDescription')}
@@ -44,7 +44,7 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
                 />
 
                 <SectionCard>
-                    <Stack gap="sm">
+                    <AppStack gap="sm">
                         <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
@@ -55,7 +55,7 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
                         <AppText size="sm" c="dimmed">
                             {t('retreat.retreatName')}: <strong>{item.retreat_name}</strong>
                         </AppText>
-                    </Stack>
+                    </AppStack>
                 </SectionCard>
 
                 <AppActions
@@ -70,7 +70,7 @@ export default function RetreatDelete({ item, urls }: RetreatDeleteProps) {
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

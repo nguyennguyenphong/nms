@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import SecurityLogDetailView from '@/features/admin/security-log/components/SecurityLogDetailView';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { SecurityLogDetail } from '@/features/admin/security-log/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface SecurityLogShowProps {
@@ -13,13 +13,17 @@ interface SecurityLogShowProps {
     };
 }
 
+const SecurityLogDetailView = lazy(
+    () => import('@/features/admin/security-log/components/SecurityLogDetailView'),
+);
+
 export default function SecurityLogShow({ item, urls }: SecurityLogShowProps) {
     const { t } = useTranslation();
     const label = `#${item.id} - ${item.event_type}`;
 
     return (
         <AdminLayout title={label}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.securityLogDetailTitle')}
                     description={t('pageHeader.securityLogDetailDescription')}
@@ -33,8 +37,10 @@ export default function SecurityLogShow({ item, urls }: SecurityLogShowProps) {
                     ]}
                 />
 
-                <SecurityLogDetailView item={item} backUrl={urls.list} />
-            </Stack>
+                <LazySection height={360}>
+                    <SecurityLogDetailView item={item} backUrl={urls.list} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

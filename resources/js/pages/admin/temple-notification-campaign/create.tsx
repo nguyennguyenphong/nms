@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleNotificationCampaignForm from '@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/TempleNotificationCampaignForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     CampaignCategoryOption,
     CampaignTemplateOption,
@@ -9,6 +8,7 @@ import type {
 } from '@/features/admin/temple-notification-campaign/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleNotificationCampaignCreateProps {
@@ -22,6 +22,10 @@ interface TempleNotificationCampaignCreateProps {
     subscriptionFrequencies: SelectOption[];
     urls: CampaignUrls & { store: string };
 }
+
+const TempleNotificationCampaignForm = lazy(
+    () => import('@/features/admin/temple-notification-campaign/components/TempleNotificationCampaignForm/TempleNotificationCampaignForm'),
+);
 
 export default function TempleNotificationCampaignCreate({
     categories,
@@ -38,7 +42,7 @@ export default function TempleNotificationCampaignCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.notificationsCreate')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationCampaignCreateTitle')}
                     description={t('pageHeader.templeNotificationCampaignCreateDescription')}
@@ -52,7 +56,8 @@ export default function TempleNotificationCampaignCreate({
                     ]}
                 />
 
-                <TempleNotificationCampaignForm
+                <LazySection height={360}>
+                    <TempleNotificationCampaignForm
                     categories={categories}
                     templates={templates}
                     statuses={statuses}
@@ -64,7 +69,8 @@ export default function TempleNotificationCampaignCreate({
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

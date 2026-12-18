@@ -1,25 +1,44 @@
-import { Stack } from '@mantine/core';
-
-import TempleMenuForm from '@/features/admin/temple-menus/components/TempleMenuForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { TempleMenuShowProps } from '@/features/admin/temple-menus/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
-export default function TempleMenuShow({ item, guardOptions, visibilityOptions, typeOptions, targetOptions, parentOptions, urls }: TempleMenuShowProps) {
+const TempleMenuForm = lazy(
+    () => import('@/features/admin/temple-menus/components/TempleMenuForm/TempleMenuForm'),
+);
+
+export default function TempleMenuShow({
+    item,
+    guardOptions,
+    visibilityOptions,
+    typeOptions,
+    targetOptions,
+    parentOptions,
+    urls,
+}: TempleMenuShowProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title={`Chi tiết - Menu hệ thống`}>
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeMenusDetailTitle')}>
+            <AppStack>
                 <PageHeader
-                    title={String(item.title ?? 'Menu hệ thống')}
-                    description="Quản lý cấu trúc menu quản trị và menu website."
+                    title={String(item.title ?? t('pageHeader.templeMenusDetailTitle'))}
+                    description={t('pageHeader.templeMenusDetailDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Menu hệ thống', href: urls.index },
-                        { label: String(item.title ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.templeMenus'),
+                            href: urls.index,
+                        },
+                        { label: String(item.title ?? `#${item.id}`) },
                     ]}
                 />
 
-                <TempleMenuForm
+                <LazySection height={360}>
+                    <TempleMenuForm
                     item={item}
                     guardOptions={guardOptions}
                     visibilityOptions={visibilityOptions}
@@ -31,7 +50,8 @@ export default function TempleMenuShow({ item, guardOptions, visibilityOptions, 
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

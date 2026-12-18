@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { UserItem, UserUrls } from '@/features/admin/user/types';
@@ -28,7 +28,7 @@ export default function UserDelete({ item, urls }: UserDeleteProps) {
 
     return (
         <AdminLayout title={t('pageHeader.userDeleteTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.userDeleteTitle')}
                     description={t('pageHeader.userDeleteDescription', {
@@ -69,7 +69,7 @@ export default function UserDelete({ item, urls }: UserDeleteProps) {
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

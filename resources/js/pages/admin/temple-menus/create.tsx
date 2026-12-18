@@ -1,25 +1,43 @@
-import { Stack } from '@mantine/core';
-
-import TempleMenuForm from '@/features/admin/temple-menus/components/TempleMenuForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { TempleMenuCreateProps } from '@/features/admin/temple-menus/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
-export default function TempleMenuCreate({ guardOptions, visibilityOptions, typeOptions, targetOptions, parentOptions, urls }: TempleMenuCreateProps) {
+const TempleMenuForm = lazy(
+    () => import('@/features/admin/temple-menus/components/TempleMenuForm/TempleMenuForm'),
+);
+
+export default function TempleMenuCreate({
+    guardOptions,
+    visibilityOptions,
+    typeOptions,
+    targetOptions,
+    parentOptions,
+    urls,
+}: TempleMenuCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Menu hệ thống">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeMenusCreateTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Thêm mới Menu hệ thống"
-                    description="Quản lý cấu trúc menu quản trị và menu website."
+                    title={t('pageHeader.templeMenusCreateTitle')}
+                    description={t('pageHeader.templeMenusCreateDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Menu hệ thống', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.templeMenus'),
+                            href: urls.index,
+                        },
+                        { label: t('actions.create') },
                     ]}
                 />
 
-                <TempleMenuForm
+                <LazySection height={360}>
+                    <TempleMenuForm
                     guardOptions={guardOptions}
                     visibilityOptions={visibilityOptions}
                     typeOptions={typeOptions}
@@ -29,7 +47,8 @@ export default function TempleMenuCreate({ guardOptions, visibilityOptions, type
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

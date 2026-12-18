@@ -10,7 +10,7 @@ import AdminResourceTable, {
 import { Icon } from '@/shared/ui/icons/Icon';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
 
-import type { UserSessionItem } from '../types';
+import type { UserSessionItem } from '@/features/admin/user-sessions/types';
 
 const QUERY_TO_ACCESSOR: Record<string, string> = {
     lastActivityAt: 'last_activity_at',
@@ -196,6 +196,7 @@ export default function UserSessionTable({
                 queryToAccessor={QUERY_TO_ACCESSOR}
                 accessorToQuery={ACCESSOR_TO_QUERY}
                 defaultSortBy="lastActivityAt"
+                hideDefaultActions
                 emptyTitle="Chưa có phiên đăng nhập"
                 emptyDescription="Không tìm thấy phiên đăng nhập nào phù hợp."
                 searchLabel="Tìm kiếm"

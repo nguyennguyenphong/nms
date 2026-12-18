@@ -1,12 +1,12 @@
-import { Stack } from '@mantine/core';
-
-import FundForm from '@/features/admin/donation-fund/components/FundForm/FundForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     DonationFund,
     DonationFundUrls,
 } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationFundShowProps {
@@ -14,12 +14,16 @@ interface DonationFundShowProps {
     urls: DonationFundUrls & { update: string; deleteConfirmation: string };
 }
 
+const FundForm = lazy(
+    () => import('@/features/admin/donation-fund/components/FundForm/FundForm'),
+);
+
 export default function DonationFundShow({ item, urls }: DonationFundShowProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('layout.sidebar.showDonationFundTitle', { name: item.fund_name })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationFundTitle', { name: item.fund_name })}
                     description={t('pageHeader.donationFundDescription')}
@@ -30,13 +34,15 @@ export default function DonationFundShow({ item, urls }: DonationFundShowProps) 
                     ]}
                 />
 
-                <FundForm
+                <LazySection height={360}>
+                    <FundForm
                     item={item}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

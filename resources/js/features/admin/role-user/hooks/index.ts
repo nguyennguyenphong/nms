@@ -1,3 +1,3 @@
-export { useRoleUser } from './useRoleUser';
-export { useRoleUserAdditionalColumns } from './useRoleUserAdditionalColumns';
-export { useRoleUserColumns } from './useRoleUserColumns';
+export { useRoleUser } from '@/features/admin/role-user/hooks/useRoleUser';
+export { useRoleUserAdditionalColumns } from '@/features/admin/role-user/hooks/useRoleUserAdditionalColumns';
+export { useRoleUserColumns } from '@/features/admin/role-user/hooks/useRoleUserColumns';

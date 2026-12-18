@@ -1,16 +1,23 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import UserStats from '@/features/admin/user/components/UserStats';
-import UserTable from '@/features/admin/user/components/UserTable';
+import { AppStack } from '@/shared/ui';
 import { useUser } from '@/features/admin/user/hooks';
 import type { UserIndexPageProps } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const UserStats = lazy(
+    () => import('@/features/admin/user/components/UserStats'),
+);
+
+const UserTable = lazy(
+    () => import('@/features/admin/user/components/UserTable'),
+);
 
 export default function UserIndex({
     users,
@@ -41,7 +48,7 @@ export default function UserIndex({
 
     return (
         <AdminLayout title={t('pageHeader.userTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.userTitle')}
                     description={t('pageHeader.userDescription')}
@@ -61,15 +68,18 @@ export default function UserIndex({
                     }
                 />
 
-                <UserStats
+                <LazySection height={104}>
+                    <UserStats
                     locale={locale}
                     totalUsers={totalUsers}
                     totalActive={totalActive}
                     totalInactive={totalInactive}
                     totalLocked={totalLocked}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <UserTable
                         users={users}
                         filters={filters}
@@ -84,8 +94,9 @@ export default function UserIndex({
                         onRecordsPerPageChange={handleRecordsPerPageChange}
                         onPageChange={handlePageChange}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleNotificationTemplateForm from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/TempleNotificationTemplateForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     SelectOption,
     TemplateUrls,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/temple-notification-template/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleNotificationTemplateShowProps {
@@ -16,6 +16,10 @@ interface TempleNotificationTemplateShowProps {
     usedChannels: string[];
     urls: TemplateUrls & { update: string; deleteConfirmation: string };
 }
+
+const TempleNotificationTemplateForm = lazy(
+    () => import('@/features/admin/temple-notification-template/components/TempleNotificationTemplateForm/TempleNotificationTemplateForm'),
+);
 
 export default function TempleNotificationTemplateShow({
     item,
@@ -29,7 +33,7 @@ export default function TempleNotificationTemplateShow({
         <AdminLayout
             title={t('layout.sidebar.showNotificationTemplateTitle', { name: item.name })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationTemplateTitle')}
                     description={t('pageHeader.templeNotificationTemplateDescription')}
@@ -43,7 +47,8 @@ export default function TempleNotificationTemplateShow({
                     ]}
                 />
 
-                <TempleNotificationTemplateForm
+                <LazySection height={360}>
+                    <TempleNotificationTemplateForm
                     item={item}
                     channels={channels}
                     usedChannels={usedChannels}
@@ -51,7 +56,8 @@ export default function TempleNotificationTemplateShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

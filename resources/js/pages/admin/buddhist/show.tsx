@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import BuddhistForm from '@/features/admin/buddhist/components/BuddhistForm/BuddhistForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     BuddhistItem,
     BuddhistPdfAssets,
@@ -10,6 +9,7 @@ import type {
 } from '@/features/admin/buddhist/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface BuddhistShowProps {
@@ -20,6 +20,10 @@ interface BuddhistShowProps {
     genders: SelectOption[];
     urls: BuddhistUrls & { update: string };
 }
+
+const BuddhistForm = lazy(
+    () => import('@/features/admin/buddhist/components/BuddhistForm/BuddhistForm'),
+);
 
 export default function BuddhistShow({
     item,
@@ -33,7 +37,7 @@ export default function BuddhistShow({
 
     return (
         <AdminLayout title={t('pageHeader.buddhistDetailTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.buddhistDetailTitle')}
                     description={t('pageHeader.buddhistDetailDescription')}
@@ -44,7 +48,8 @@ export default function BuddhistShow({
                     ]}
                 />
 
-                <BuddhistForm
+                <LazySection height={360}>
+                    <BuddhistForm
                     item={item}
                     templeInfo={templeInfo}
                     pdfAssets={pdfAssets}
@@ -56,7 +61,8 @@ export default function BuddhistShow({
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     searchUsersUrl={urls.searchUsers}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

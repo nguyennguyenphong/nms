@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import TempleTagForm from '@/features/admin/temple-tags/components/TempleTagForm';
 import type { TempleTagShowProps } from '@/features/admin/temple-tags/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleTagForm = lazy(
+    () => import('@/features/admin/temple-tags/components/TempleTagForm'),
+);
 
 export default function TempleTagShow({ item, urls }: TempleTagShowProps) {
     return (
         <AdminLayout title={`Chi tiết - Thẻ nội dung (Tags)`}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.name ?? 'Thẻ nội dung (Tags)')}
                     description="Quản lý các thẻ phân loại bài viết và sự kiện."
@@ -19,7 +24,8 @@ export default function TempleTagShow({ item, urls }: TempleTagShowProps) {
                     ]}
                 />
 
-                <TempleTagForm
+                <LazySection height={360}>
+                    <TempleTagForm
                     item={item}
                     
                     actionUrl={urls.update}
@@ -27,7 +33,8 @@ export default function TempleTagShow({ item, urls }: TempleTagShowProps) {
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import ScriptureTable from '@/features/admin/temple-scripture/components/ScriptureTable';
-import TempleScriptureStats from '@/features/admin/temple-scripture/components/TempleScriptureStats';
+import { AppStack } from '@/shared/ui';
 import { useTempleScripture } from '@/features/admin/temple-scripture/hooks';
 import type {
     PaginatedData,
@@ -13,6 +11,7 @@ import type {
 } from '@/features/admin/temple-scripture/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -24,6 +23,14 @@ interface TempleScriptureIndexProps {
     filters: TempleScriptureFilters;
     urls: TempleScriptureUrls & { create: string };
 }
+
+const TempleScriptureStats = lazy(
+    () => import('@/features/admin/temple-scripture/components/TempleScriptureStats'),
+);
+
+const ScriptureTable = lazy(
+    () => import('@/features/admin/temple-scripture/components/ScriptureTable'),
+);
 
 export default function TempleScriptureIndex({
     scriptures,
@@ -52,7 +59,7 @@ export default function TempleScriptureIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.scripturesList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('templeScripture.pageTitle')}
                     description={t('templeScripture.pageDescription')}
@@ -70,9 +77,12 @@ export default function TempleScriptureIndex({
                     }
                 />
 
-                <TempleScriptureStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleScriptureStats stats={stats} />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <ScriptureTable
                         scriptures={scriptures}
                         filters={filters}
@@ -87,8 +97,9 @@ export default function TempleScriptureIndex({
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

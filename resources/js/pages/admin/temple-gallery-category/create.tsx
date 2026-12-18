@@ -1,18 +1,22 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-gallery-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     GalleryCategory,
     GalleryCategoryUrls,
 } from '@/features/admin/temple-gallery-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface GalleryCategoryCreateProps {
     parentCategories: GalleryCategory[];
     urls: GalleryCategoryUrls & { store: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-gallery-category/components/CategoryForm'),
+);
 
 export default function GalleryCategoryCreate({
     parentCategories,
@@ -22,7 +26,7 @@ export default function GalleryCategoryCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.createGalleryCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryCategoryCreateTitle')}
                     description={t('pageHeader.templeGalleryCategoryCreateDescription')}
@@ -35,12 +39,14 @@ export default function GalleryCategoryCreate({
                         { label: t('pageHeader.breadcrumbs.createGalleryCategory') },
                     ]}
                 />
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     parentCategories={parentCategories}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

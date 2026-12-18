@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import EmailSubscriberForm from '@/features/admin/email-subscriber/components/EmailSubscriberForm/EmailSubscriberForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     EmailSubscriberItem,
     EmailSubscriberUrls,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/email-subscriber/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface EmailSubscriberShowProps {
@@ -19,6 +19,10 @@ interface EmailSubscriberShowProps {
     statuses: SelectOption[];
     urls: EmailSubscriberUrls & { update: string };
 }
+
+const EmailSubscriberForm = lazy(
+    () => import('@/features/admin/email-subscriber/components/EmailSubscriberForm/EmailSubscriberForm'),
+);
 
 export default function EmailSubscriberShow({
     item,
@@ -33,7 +37,7 @@ export default function EmailSubscriberShow({
 
     return (
         <AdminLayout title={t('pageHeader.emailSubscriberDetailTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.emailSubscriberDetailTitle')}
                     description={t('pageHeader.emailSubscriberDetailDescription')}
@@ -47,7 +51,8 @@ export default function EmailSubscriberShow({
                     ]}
                 />
 
-                <EmailSubscriberForm
+                <LazySection height={360}>
+                    <EmailSubscriberForm
                     item={item}
                     users={users}
                     buddhists={buddhists}
@@ -62,7 +67,8 @@ export default function EmailSubscriberShow({
                     searchUsersUrl={urls.searchUsers}
                     searchBuddhistsUrl={urls.searchBuddhists}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

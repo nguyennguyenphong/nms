@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import EventCategoryTable from '@/features/admin/temple-event-category/components/EventCategoryTable';
-import TempleEventCategoryStats from '@/features/admin/temple-event-category/components/TempleEventCategoryStats';
+import { AppStack } from '@/shared/ui';
 import useTempleEventCategory from '@/features/admin/temple-event-category/hooks/useTempleEventCategory';
 import type {
     EventCategory,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-event-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface EventCategoryIndexProps {
     filters: EventCategoryFilters;
     urls: EventCategoryUrls & { create: string };
 }
+
+const TempleEventCategoryStats = lazy(
+    () => import('@/features/admin/temple-event-category/components/TempleEventCategoryStats'),
+);
+
+const EventCategoryTable = lazy(
+    () => import('@/features/admin/temple-event-category/components/EventCategoryTable'),
+);
 
 export default function EventCategoryIndex({
     categories,
@@ -46,7 +53,7 @@ export default function EventCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.eventCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeEventCategoryTitle')}
                     description={t('pageHeader.templeEventCategoryDescription')}
@@ -65,15 +72,18 @@ export default function EventCategoryIndex({
                     }
                 />
 
-                <TempleEventCategoryStats
+                <LazySection height={104}>
+                    <TempleEventCategoryStats
                     locale={locale}
                     totalCategories={totalCategories}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <EventCategoryTable
                         categories={categories}
                         filters={filters}
@@ -90,8 +100,9 @@ export default function EventCategoryIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import {
     DharmaVoiceCategoryStats,
     DharmaVoiceCategoryTable,
@@ -48,7 +47,7 @@ export default function DharmaVoiceCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.dharmaVoicesCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.dharmaVoiceCategoryTitle')}
                     description={t('pageHeader.dharmaVoiceCategoryDescription')}
@@ -93,7 +92,7 @@ export default function DharmaVoiceCategoryIndex({
                         onDelete={index.navigateToDelete}
                     />
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

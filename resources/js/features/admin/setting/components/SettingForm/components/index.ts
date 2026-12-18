@@ -1,1 +1,1 @@
-export { default as SettingInformationSection } from './SettingInformationSection';
+export { default as SettingInformationSection } from '@/features/admin/setting/components/SettingForm/components/SettingInformationSection';

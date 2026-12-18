@@ -1,5 +1,4 @@
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import { CategoryForm } from '@/features/admin/temple-scripture-category/components';
 import type {
     ParentCategoryOption,
@@ -29,7 +28,7 @@ export default function TempleScriptureCategoryShow({
                 name: item.scripture_category_name,
             })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeScriptureCategoryTitle', {
                         name: item.scripture_category_name,
@@ -51,7 +50,7 @@ export default function TempleScriptureCategoryShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

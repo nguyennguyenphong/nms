@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleWebAnnouncementStats from '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementStats';
 import type { TempleWebAnnouncementIndexProps } from '@/features/admin/temple-web-announcements/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleWebAnnouncementStats = lazy(
+    () => import('@/features/admin/temple-web-announcements/components/TempleWebAnnouncementStats'),
+);
 
 const TempleWebAnnouncementTable = lazy(
     () => import('@/features/admin/temple-web-announcements/components/TempleWebAnnouncementTable'),
@@ -58,7 +62,9 @@ export default function TempleWebAnnouncementIndex({
                     }
                 />
 
-                <TempleWebAnnouncementStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleWebAnnouncementStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

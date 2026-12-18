@@ -1,1 +1,1 @@
-export { default } from './DonationForm';
+export { default } from '@/features/admin/donation/components/DonationForm/DonationForm';

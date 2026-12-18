@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import EventTable from '@/features/admin/temple-event/components/EventTable';
-import TempleEventStats from '@/features/admin/temple-event/components/TempleEventStats';
+import { AppStack } from '@/shared/ui';
 import useTempleEvent from '@/features/admin/temple-event/hooks/useTempleEvent';
 import type {
     PaginatedData,
@@ -11,6 +9,7 @@ import type {
     TempleEventUrls,
 } from '@/features/admin/temple-event/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface TempleEventIndexProps {
     filters: TempleEventFilters;
     urls: TempleEventUrls & { create: string };
 }
+
+const TempleEventStats = lazy(
+    () => import('@/features/admin/temple-event/components/TempleEventStats'),
+);
+
+const EventTable = lazy(
+    () => import('@/features/admin/temple-event/components/EventTable'),
+);
 
 export default function TempleEventIndex({
     events,
@@ -57,7 +64,7 @@ export default function TempleEventIndex({
 
     return (
         <AdminLayout title={t("layout.sidebar.eventsList")}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t("pageHeader.templeEventTitle")}
                     description={t("pageHeader.templeEventDescription")}
@@ -75,14 +82,17 @@ export default function TempleEventIndex({
                     }
                 />
 
-                <TempleEventStats
+                <LazySection height={104}>
+                    <TempleEventStats
                     totalEvents={totalEvents}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <EventTable
                         events={events}
                         filters={filters}
@@ -97,8 +107,9 @@ export default function TempleEventIndex({
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

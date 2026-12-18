@@ -1,21 +1,25 @@
-import { Stack } from '@mantine/core';
-
-import UserForm from '@/features/admin/user/components/UserForm/UserForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { UserUrls } from '@/features/admin/user/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface UserCreateProps {
     urls: UserUrls & { store: string };
 }
 
+const UserForm = lazy(
+    () => import('@/features/admin/user/components/UserForm/UserForm'),
+);
+
 export default function UserCreate({ urls }: UserCreateProps) {
     const { t } = useTranslation();
 
     return (
         <AdminLayout title={t('pageHeader.userCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.userCreateTitle')}
                     description={t('pageHeader.userCreateDescription')}
@@ -29,8 +33,10 @@ export default function UserCreate({ urls }: UserCreateProps) {
                     ]}
                 />
 
-                <UserForm actionUrl={urls.store} cancelUrl={urls.index} />
-            </Stack>
+                <LazySection height={360}>
+                    <UserForm actionUrl={urls.store} cancelUrl={urls.index} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

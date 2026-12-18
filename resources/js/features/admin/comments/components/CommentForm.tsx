@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -10,7 +10,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { CommentItem, SelectOption } from '../types';
+import type { CommentItem, SelectOption } from '@/features/admin/comments/types';
 
 interface CommentFormProps {
     item?: CommentItem;
@@ -51,26 +51,26 @@ export default function CommentForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Loại đối tượng"
                             value={String(data.commentable_type ?? '')}
                             error={errors.commentable_type}
                             onChange={(event) => setData('commentable_type', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <NumberField required
                             label="ID đối tượng"
                             value={Number(data.commentable_id ?? 0)}
                             error={errors.commentable_id}
                             onChange={(value) => setData('commentable_id', Number(value || 0))}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             searchable
                             clearable
@@ -81,8 +81,8 @@ export default function CommentForm({
                             error={errors.user_id}
                             onChange={(value) => setData('user_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField required
                             autosize
                             minRows={3}
@@ -91,59 +91,59 @@ export default function CommentForm({
                             error={errors.content}
                             onChange={(event) => setData('content', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Lý do spam"
                             value={String(data.spam_reason ?? '')}
                             error={errors.spam_reason}
                             onChange={(event) => setData('spam_reason', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Duyệt hiển thị"
                             checked={Boolean(data.is_approved)}
                             error={errors.is_approved}
                             onChange={(event) => setData('is_approved', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Ghim bình luận"
                             checked={Boolean(data.is_pinned)}
                             error={errors.is_pinned}
                             onChange={(event) => setData('is_pinned', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Đánh dấu spam"
                             checked={Boolean(data.is_spam)}
                             error={errors.is_spam}
                             onChange={(event) => setData('is_spam', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

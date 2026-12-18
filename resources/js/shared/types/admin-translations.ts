@@ -819,8 +819,17 @@ export interface AdminTranslations {
         permissionRoleDetailDescription: string;
         permissionRoleDeleteTitle: string;
         permissionRoleDeleteDescription: string;
+        templeMenusTitle: string;
+        templeMenusDescription: string;
+        templeMenusCreateTitle: string;
+        templeMenusCreateDescription: string;
+        templeMenusDetailTitle: string;
+        templeMenusDetailDescription: string;
+        templeMenusDeleteTitle: string;
+        templeMenusDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
+            templeMenus: string;
             eventCategories: string;
             createEventCategory: string;
             dharmaVoiceCategories: string;
@@ -2711,5 +2720,50 @@ export interface AdminTranslations {
             emptyTitle: string;
             emptyDescription: string;
         };
+    };
+    table: {
+        index: string;
+        createdAt: string;
+        updatedAt: string;
+        actions: string;
+    };
+    templeMenus: {
+        index: string;
+        title: string;
+        titleVi: string;
+        titleEn: string;
+        titleZh: string;
+        slug: string;
+        link: string;
+        icon: string;
+        guardName: string;
+        visibility: string;
+        type: string;
+        target: string;
+        parentId: string;
+        parentTitle: string;
+        displayOrder: string;
+        isActive: string;
+        status: string;
+        active: string;
+        inactive: string;
+        updatedAt: string;
+        actions: string;
+        viewDetail: string;
+        delete: string;
+        totalMenus: string;
+        activeCount: string;
+        inactiveCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        informationSectionTitle: string;
+        hierarchySectionTitle: string;
+        guardPlaceholder: string;
+        visibilityPlaceholder: string;
+        typePlaceholder: string;
+        targetPlaceholder: string;
+        parentPlaceholder: string;
     };
 }

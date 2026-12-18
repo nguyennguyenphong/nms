@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleRefugeRegistrationStats from '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationStats';
 import type { TempleRefugeRegistrationIndexProps } from '@/features/admin/temple-refuge-registrations/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleRefugeRegistrationStats = lazy(
+    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationStats'),
+);
 
 const TempleRefugeRegistrationTable = lazy(
     () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationTable'),
@@ -58,7 +62,9 @@ export default function TempleRefugeRegistrationIndex({
                     }
                 />
 
-                <TempleRefugeRegistrationStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleRefugeRegistrationStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

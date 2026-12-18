@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import DonationFundStats from '@/features/admin/donation-fund/components/DonationFundStats';
-import FundTable from '@/features/admin/donation-fund/components/FundTable';
+import { AppStack } from '@/shared/ui';
 import { useDonationFund } from '@/features/admin/donation-fund/hooks';
 import type {
     DonationFund,
@@ -13,6 +11,7 @@ import type {
 } from '@/features/admin/donation-fund/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -24,6 +23,14 @@ interface DonationFundIndexProps {
     filters: DonationFundFilters;
     urls: DonationFundUrls & { create: string };
 }
+
+const DonationFundStats = lazy(
+    () => import('@/features/admin/donation-fund/components/DonationFundStats'),
+);
+
+const FundTable = lazy(
+    () => import('@/features/admin/donation-fund/components/FundTable'),
+);
 
 export default function DonationFundIndex({
     funds,
@@ -52,7 +59,7 @@ export default function DonationFundIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.donationFundsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationFundTitle')}
                     description={t('pageHeader.donationFundDescription')}
@@ -70,9 +77,12 @@ export default function DonationFundIndex({
                     }
                 />
 
-                <DonationFundStats stats={stats} />
+                <LazySection height={104}>
+                    <DonationFundStats stats={stats} />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <FundTable
                         funds={funds}
                         filters={filters}
@@ -87,8 +97,9 @@ export default function DonationFundIndex({
                         onPageChange={(page) => visitIndex({ page })}
                         onRecordsPerPageChange={changeRecordsPerPage}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

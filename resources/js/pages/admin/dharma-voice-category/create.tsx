@@ -1,5 +1,4 @@
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import { CategoryForm } from '@/features/admin/dharma-voice-category/components';
 import type { DharmaVoiceCategoryUrls } from '@/features/admin/dharma-voice-category/types';
 import { useTranslation } from '@/shared/i18n';
@@ -17,7 +16,7 @@ export default function DharmaVoiceCategoryCreate({
 
     return (
         <AdminLayout title={t('layout.sidebar.createDharmaVoiceCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.dharmaVoiceCategoryCreateTitle')}
                     description={t('pageHeader.dharmaVoiceCategoryCreateDescription')}
@@ -34,7 +33,7 @@ export default function DharmaVoiceCategoryCreate({
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

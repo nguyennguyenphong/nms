@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleHeroStats from '@/features/admin/temple-heroes/components/TempleHeroStats';
 import type { TempleHeroIndexProps } from '@/features/admin/temple-heroes/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleHeroStats = lazy(
+    () => import('@/features/admin/temple-heroes/components/TempleHeroStats'),
+);
 
 const TempleHeroTable = lazy(
     () => import('@/features/admin/temple-heroes/components/TempleHeroTable'),
@@ -58,7 +62,9 @@ export default function TempleHeroIndex({
                     }
                 />
 
-                <TempleHeroStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleHeroStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

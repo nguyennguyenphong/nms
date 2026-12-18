@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { TempleNews, TempleNewsUrls } from '@/features/admin/temple-news/types';
@@ -29,7 +29,7 @@ export default function TempleNewsDelete({ item, urls }: TempleNewsDeleteProps) 
 
     return (
         <AdminLayout title={item.title}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.deleteNewsTitle')}
                     description={t('pageHeader.deleteNewsDescription', { name: item.title })}
@@ -41,7 +41,7 @@ export default function TempleNewsDelete({ item, urls }: TempleNewsDeleteProps) 
                 />
 
                 <SectionCard>
-                    <Stack gap="sm">
+                    <AppStack gap="sm">
                         <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
@@ -57,7 +57,7 @@ export default function TempleNewsDelete({ item, urls }: TempleNewsDeleteProps) 
                                 {t('templeNews.newsCategory')}: {item.category_name}
                             </AppText>
                         )}
-                    </Stack>
+                    </AppStack>
                 </SectionCard>
 
                 <AppActions
@@ -72,7 +72,7 @@ export default function TempleNewsDelete({ item, urls }: TempleNewsDeleteProps) 
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

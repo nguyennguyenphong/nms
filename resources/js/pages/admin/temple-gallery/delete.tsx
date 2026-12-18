@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import { useState } from 'react';
 
 import type {
@@ -39,7 +39,7 @@ export default function TempleGalleryDelete({
         <AdminLayout
             title={t('pageHeader.templeGalleryDeleteTitle', { name: item.title })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryDeleteTitle', { name: item.title })}
                     description={t('pageHeader.templeGalleryDeleteDescription', { name: item.title })}
@@ -51,7 +51,7 @@ export default function TempleGalleryDelete({
                 />
 
                 <SectionCard>
-                    <Stack gap="md">
+                    <AppStack>
                         <FeedbackAlert
                             color="red"
                             icon={<Icon name="alertTriangle" size={18} />}
@@ -72,7 +72,7 @@ export default function TempleGalleryDelete({
                                 {t('templeGallery.galleryDeleteEmpty', { name: item.title })}
                             </AppText>
                         )}
-                    </Stack>
+                    </AppStack>
                 </SectionCard>
 
                 <AppActions
@@ -87,7 +87,7 @@ export default function TempleGalleryDelete({
                     }}
                     scrollTopLabel={t('actions.scrollToTop')}
                 />
-            </Stack>
+            </AppStack>
 
             <ConfirmDialog
                 opened={confirmOpened}

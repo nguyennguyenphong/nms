@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import VolunteerAssignmentStats from '@/features/admin/volunteer-assignments/components/VolunteerAssignmentStats';
 import type { VolunteerAssignmentIndexProps } from '@/features/admin/volunteer-assignments/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const VolunteerAssignmentStats = lazy(
+    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentStats'),
+);
 
 const VolunteerAssignmentTable = lazy(
     () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentTable'),
@@ -58,7 +62,9 @@ export default function VolunteerAssignmentIndex({
                     }
                 />
 
-                <VolunteerAssignmentStats stats={stats} />
+                <LazySection height={104}>
+                    <VolunteerAssignmentStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

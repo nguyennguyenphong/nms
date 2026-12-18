@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
+import { AppStack } from '@/shared/ui';
 import type { SyntheticEvent } from 'react';
 
 import AuthPageLayout from '@/features/admin/auth/components/AuthPageLayout';
@@ -29,7 +29,7 @@ export default function ConfirmPasswordPage() {
             description={t("layout.auth.confirmPasswordDescription")}
         >
             <form onSubmit={submit}>
-                <Stack gap="md">
+                <AppStack>
                     <div className="grid gap-4">
                         <PasswordField
                             label={t("input.labels.confirmPasswordNewPasswordAgain")}
@@ -70,7 +70,7 @@ export default function ConfirmPasswordPage() {
                     >
                         {t("actions.save")}
                     </AppButton>
-                </Stack>
+                </AppStack>
             </form>
         </AuthPageLayout>
     );

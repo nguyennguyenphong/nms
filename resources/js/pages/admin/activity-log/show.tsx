@@ -1,9 +1,9 @@
-import { Stack } from '@mantine/core';
-
-import ActivityLogDetailView from '@/features/admin/activity-log/components/ActivityLogDetailView';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { ActivityLogDetail } from '@/features/admin/activity-log/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface ActivityLogShowProps {
@@ -13,13 +13,17 @@ interface ActivityLogShowProps {
     };
 }
 
+const ActivityLogDetailView = lazy(
+    () => import('@/features/admin/activity-log/components/ActivityLogDetailView'),
+);
+
 export default function ActivityLogShow({ item, urls }: ActivityLogShowProps) {
     const { t } = useTranslation();
     const label = `#${item.id} - ${item.module}.${item.action}`;
 
     return (
         <AdminLayout title={label}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.activityLogDetailTitle')}
                     description={t('pageHeader.activityLogDetailDescription')}
@@ -33,8 +37,10 @@ export default function ActivityLogShow({ item, urls }: ActivityLogShowProps) {
                     ]}
                 />
 
-                <ActivityLogDetailView item={item} backUrl={urls.index} />
-            </Stack>
+                <LazySection height={360}>
+                    <ActivityLogDetailView item={item} backUrl={urls.index} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

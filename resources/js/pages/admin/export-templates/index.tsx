@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import ExportTemplateStats from '@/features/admin/export-templates/components/ExportTemplateStats';
 import type { ExportTemplateIndexProps } from '@/features/admin/export-templates/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const ExportTemplateStats = lazy(
+    () => import('@/features/admin/export-templates/components/ExportTemplateStats'),
+);
 
 const ExportTemplateTable = lazy(
     () => import('@/features/admin/export-templates/components/ExportTemplateTable'),
@@ -58,7 +62,9 @@ export default function ExportTemplateIndex({
                     }
                 />
 
-                <ExportTemplateStats stats={stats} />
+                <LazySection height={104}>
+                    <ExportTemplateStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

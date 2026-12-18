@@ -1,4 +1,4 @@
-export { default as MonasticInformationSection } from './MonasticInformationSection';
-export { default as MonasticLineageSection } from './MonasticLineageSection';
-export { default as MonasticMediaBioSection } from './MonasticMediaBioSection';
-export { default as MonasticSettingsSection } from './MonasticSettingsSection';
+export { default as MonasticInformationSection } from '@/features/admin/monastic/components/MonasticForm/components/MonasticInformationSection';
+export { default as MonasticLineageSection } from '@/features/admin/monastic/components/MonasticForm/components/MonasticLineageSection';
+export { default as MonasticMediaBioSection } from '@/features/admin/monastic/components/MonasticForm/components/MonasticMediaBioSection';
+export { default as MonasticSettingsSection } from '@/features/admin/monastic/components/MonasticForm/components/MonasticSettingsSection';

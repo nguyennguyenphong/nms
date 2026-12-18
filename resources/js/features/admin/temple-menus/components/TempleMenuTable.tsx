@@ -1,33 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { ActionIcon, Badge, Group } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    ACCESSOR_TO_QUERY,
+    QUERY_TO_ACCESSOR,
+} from '@/features/admin/temple-menus/constants';
+import {
+    useTempleMenuAdditionalColumns,
+    useTempleMenuColumns,
+} from '@/features/admin/temple-menus/hooks';
+import type { TempleMenuItem } from '@/features/admin/temple-menus/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-import { Icon } from '@/shared/ui/icons/Icon';
-
-import type { TempleMenuItem } from '../types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    title: 'title',
-    slug: 'slug',
-    guard_name: 'guard_name',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    title: 'title',
-    slug: 'slug',
-    guard_name: 'guard_name',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
 
 interface TempleMenuTableProps {
     items: ResourcePaginatedData<TempleMenuItem>;
@@ -56,108 +40,25 @@ export default function TempleMenuTable({
     onRecordsPerPageChange,
     onPageChange,
 }: TempleMenuTableProps) {
-    const columns: DataTableColumn<TempleMenuItem>[] = [
-        {
-            accessor: 'title',
-            title: 'Tiêu đề',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.title ?? record.title ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'slug',
-            title: 'Mã định danh',
-            sortable: true,
-            render: (record) => String(record.slug ?? '-'),
-        },
-        {
-            accessor: 'guard_name',
-            title: 'Guard',
-            sortable: true,
-            render: (record) => (
-                <Badge variant="light">
-                    {String(record.guard_name ?? '-')}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'parent_title',
-            title: 'Menu cha',
-            sortable: false,
-            render: (record) => String(record.parent_title ?? '-'),
-        },
-        {
-            accessor: 'display_order',
-            title: 'Thứ tự',
-            sortable: true,
-            render: (record) => String(record.display_order ?? '-'),
-        },
-        {
-            accessor: 'is_active',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_active ? 'green' : 'gray'} variant="light">
-                    {record.is_active ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-        {
-            accessor: 'updated_at',
-            title: 'Cập nhật lúc',
-            sortable: true,
-            render: (record) => String(record.updated_at ?? '-'),
-        },
-        {
-            accessor: 'actions',
-            title: 'Thao tác',
-            textAlign: 'center',
-            width: 110,
-            render: (record) => (
-                <Group gap={6} justify="center" wrap="nowrap">
-                    <ActionIcon
-                        variant="subtle"
-                        color="blue"
-                        component={Link}
-                        href={record.urls.show}
-                        aria-label="Xem chi tiết"
-                    >
-                        <Icon name="eye" size={16} />
-                    </ActionIcon>
-                    {record.urls.deleteConfirmation && (
-                        <ActionIcon
-                            variant="subtle"
-                            color="red"
-                            component={Link}
-                            href={record.urls.deleteConfirmation}
-                            aria-label="Xóa"
-                        >
-                            <Icon name="trash" size={16} />
-                        </ActionIcon>
-                    )}
-                </Group>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const columns = useTempleMenuColumns();
+    const extraAdditionalColumns = useTempleMenuAdditionalColumns();
 
     return (
         <AdminResourceTable<TempleMenuItem>
-            storeColumnsKey="temple-menus-table"
+            storeColumnsKey="temple-menus-table-v3"
             items={items}
             filters={filters}
             columns={columns}
+            extraAdditionalColumns={extraAdditionalColumns}
             queryToAccessor={QUERY_TO_ACCESSOR}
             accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo tiêu đề, slug, đường dẫn..."
+            defaultSortBy="displayOrder"
+            defaultSortDir="asc"
+            emptyTitle={t('templeMenus.emptyTitle')}
+            emptyDescription={t('templeMenus.emptyDescription')}
+            searchLabel={t('templeMenus.searchLabel')}
+            searchPlaceholder={t('templeMenus.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}

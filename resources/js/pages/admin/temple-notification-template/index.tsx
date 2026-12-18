@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import TemplateTable from '@/features/admin/temple-notification-template/components/TemplateTable';
-import TempleNotificationTemplateStats from '@/features/admin/temple-notification-template/components/TempleNotificationTemplateStats';
+import { AppStack } from '@/shared/ui';
 import { useTempleNotificationTemplate } from '@/features/admin/temple-notification-template/hooks';
 import type {
     PaginatedData,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-notification-template/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface TempleNotificationTemplateIndexProps {
     filters: TemplateFilters;
     urls: TemplateUrls & { create: string };
 }
+
+const TempleNotificationTemplateStats = lazy(
+    () => import('@/features/admin/temple-notification-template/components/TempleNotificationTemplateStats'),
+);
+
+const TemplateTable = lazy(
+    () => import('@/features/admin/temple-notification-template/components/TemplateTable'),
+);
 
 export default function TempleNotificationTemplateIndex({
     templates,
@@ -59,7 +66,7 @@ export default function TempleNotificationTemplateIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.notificationsTemplates')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNotificationTemplateTitle')}
                     description={t('pageHeader.templeNotificationTemplateDescription')}
@@ -77,14 +84,17 @@ export default function TempleNotificationTemplateIndex({
                     }
                 />
 
-                <TempleNotificationTemplateStats
+                <LazySection height={104}>
+                    <TempleNotificationTemplateStats
                     totalTemplates={totalTemplates}
                     totalActive={totalActive}
                     totalInactive={totalInactive}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <TemplateTable
                         templates={templates}
                         filters={filters}
@@ -101,8 +111,9 @@ export default function TempleNotificationTemplateIndex({
                         onEdit={navigateToDetail}
                         onDelete={navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

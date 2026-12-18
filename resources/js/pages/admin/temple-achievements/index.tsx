@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleAchievementStats from '@/features/admin/temple-achievements/components/TempleAchievementStats';
 import type { TempleAchievementIndexProps } from '@/features/admin/temple-achievements/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleAchievementStats = lazy(
+    () => import('@/features/admin/temple-achievements/components/TempleAchievementStats'),
+);
 
 const TempleAchievementTable = lazy(
     () => import('@/features/admin/temple-achievements/components/TempleAchievementTable'),
@@ -58,7 +62,9 @@ export default function TempleAchievementIndex({
                     }
                 />
 
-                <TempleAchievementStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleAchievementStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

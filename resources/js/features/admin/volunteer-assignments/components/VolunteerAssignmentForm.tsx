@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -8,7 +8,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { VolunteerAssignmentItem, SelectOption } from '../types';
+import type { VolunteerAssignmentItem, SelectOption } from '@/features/admin/volunteer-assignments/types';
 
 interface VolunteerAssignmentFormProps {
     item?: VolunteerAssignmentItem;
@@ -55,18 +55,18 @@ export default function VolunteerAssignmentForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã phân công (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             searchable
                             clearable
@@ -77,8 +77,8 @@ export default function VolunteerAssignmentForm({
                             error={errors.team_id}
                             onChange={(value) => setData('team_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             searchable
                             clearable
@@ -89,8 +89,8 @@ export default function VolunteerAssignmentForm({
                             error={errors.event_id}
                             onChange={(value) => setData('event_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -101,8 +101,8 @@ export default function VolunteerAssignmentForm({
                             error={errors.buddhist_id}
                             onChange={(value) => setData('buddhist_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -113,24 +113,24 @@ export default function VolunteerAssignmentForm({
                             error={errors.status}
                             onChange={(value) => setData('status', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Bắt đầu ca (YYYY-MM-DD HH:mm)"
                             value={String(data.shift_start ?? '')}
                             error={errors.shift_start}
                             onChange={(event) => setData('shift_start', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Kết thúc ca (YYYY-MM-DD HH:mm)"
                             value={String(data.shift_end ?? '')}
                             error={errors.shift_end}
                             onChange={(event) => setData('shift_end', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField required
                             autosize
                             minRows={3}
@@ -139,27 +139,27 @@ export default function VolunteerAssignmentForm({
                             error={errors.task_description}
                             onChange={(event) => setData('task_description', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

@@ -1,18 +1,22 @@
-import { Stack } from '@mantine/core';
-
-import CategoryForm from '@/features/admin/temple-news-category/components/CategoryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     NewsCategory,
     NewsCategoryUrls,
 } from '@/features/admin/temple-news-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface NewsCategoryShowProps {
     item: NewsCategory;
     urls: NewsCategoryUrls & { update: string; deleteConfirmation: string };
 }
+
+const CategoryForm = lazy(
+    () => import('@/features/admin/temple-news-category/components/CategoryForm'),
+);
 
 export default function NewsCategoryShow({
     item,
@@ -22,7 +26,7 @@ export default function NewsCategoryShow({
 
     return (
         <AdminLayout title={t('layout.sidebar.showNewsCategoryTitle', { name: item.news_category_name })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNewsCategoryTitle', { name: item.news_category_name })}
                     description={t('pageHeader.templeNewsCategoryDescription')}
@@ -32,13 +36,15 @@ export default function NewsCategoryShow({
                         { label: item.news_category_name },
                     ]}
                 />
-                <CategoryForm
+                <LazySection height={360}>
+                    <CategoryForm
                     item={item}
                     indexUrl={urls.index}
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

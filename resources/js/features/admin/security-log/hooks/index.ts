@@ -1,3 +1,3 @@
-export { useSecurityLog } from './useSecurityLog';
-export { useSecurityLogAdditionalColumns } from './useSecurityLogAdditionalColumns';
-export { useSecurityLogColumns } from './useSecurityLogColumns';
+export { useSecurityLog } from '@/features/admin/security-log/hooks/useSecurityLog';
+export { useSecurityLogAdditionalColumns } from '@/features/admin/security-log/hooks/useSecurityLogAdditionalColumns';
+export { useSecurityLogColumns } from '@/features/admin/security-log/hooks/useSecurityLogColumns';

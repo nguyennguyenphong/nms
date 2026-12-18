@@ -1,10 +1,14 @@
-import { Stack } from '@mantine/core';
-
-import TempleRuleForm from '@/features/admin/temple-rule/components/TempleRuleForm/TempleRuleForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type { TempleRulePageProps } from '@/features/admin/temple-rule/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleRuleForm = lazy(
+    () => import('@/features/admin/temple-rule/components/TempleRuleForm/TempleRuleForm'),
+);
 
 export default function TempleRuleIndex({ item, urls }: TempleRulePageProps) {
     const { t } = useTranslation();
@@ -12,7 +16,7 @@ export default function TempleRuleIndex({ item, urls }: TempleRulePageProps) {
 
     return (
         <AdminLayout title={t('layout.sidebar.templeRules')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeRuleTitle')}
                     description={t('pageHeader.templeRuleDescription')}
@@ -22,8 +26,10 @@ export default function TempleRuleIndex({ item, urls }: TempleRulePageProps) {
                     ]}
                 />
 
-                <TempleRuleForm item={item} actionUrl={actionUrl} />
-            </Stack>
+                <LazySection height={360}>
+                    <TempleRuleForm item={item} actionUrl={actionUrl} />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

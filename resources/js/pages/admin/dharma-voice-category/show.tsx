@@ -1,5 +1,4 @@
-import { Stack } from '@mantine/core';
-
+import { AppStack } from '@/shared/ui';
 import { CategoryForm } from '@/features/admin/dharma-voice-category/components';
 import type {
     DharmaVoiceCategory,
@@ -26,7 +25,7 @@ export default function DharmaVoiceCategoryShow({
                 name: item.dharma_category_name,
             })}
         >
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.dharmaVoiceCategoryTitle', {
                         name: item.dharma_category_name,
@@ -47,7 +46,7 @@ export default function DharmaVoiceCategoryShow({
                     actionUrl={urls.update}
                     deleteUrl={urls.deleteConfirmation}
                 />
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

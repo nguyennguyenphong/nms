@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import RetreatStats from '@/features/admin/retreat/components/RetreatStats';
-import RetreatTable from '@/features/admin/retreat/components/RetreatTable';
+import { AppStack } from '@/shared/ui';
 import useRetreat from '@/features/admin/retreat/hooks/useRetreat';
 import type {
     PaginatedData,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/retreat/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -27,6 +26,14 @@ interface RetreatIndexProps {
     filters: RetreatFilters;
     urls: RetreatUrls & { create: string };
 }
+
+const RetreatStats = lazy(
+    () => import('@/features/admin/retreat/components/RetreatStats'),
+);
+
+const RetreatTable = lazy(
+    () => import('@/features/admin/retreat/components/RetreatTable'),
+);
 
 export default function RetreatIndex({
     retreats,
@@ -48,7 +55,7 @@ export default function RetreatIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.retreatsList')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.retreatTitle')}
                     description={t('pageHeader.retreatDescription')}
@@ -67,7 +74,8 @@ export default function RetreatIndex({
                     }
                 />
 
-                <RetreatStats
+                <LazySection height={104}>
+                    <RetreatStats
                     locale={locale}
                     totalRetreats={totalRetreats}
                     totalActive={totalActive}
@@ -75,8 +83,10 @@ export default function RetreatIndex({
                     totalHidden={totalHidden}
                     totalDeleted={totalDeleted}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <RetreatTable
                         retreats={retreats}
                         filters={filters}
@@ -93,8 +103,9 @@ export default function RetreatIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

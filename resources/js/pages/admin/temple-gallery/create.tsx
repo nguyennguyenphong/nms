@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import TempleGalleryForm from '@/features/admin/temple-gallery/components/TempleGalleryForm/TempleGalleryForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     PublicationStatusOption,
     TempleGalleryCategoryOption,
@@ -8,6 +7,7 @@ import type {
 } from '@/features/admin/temple-gallery/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface TempleGalleryCreateProps {
@@ -15,6 +15,10 @@ interface TempleGalleryCreateProps {
     publicationStatuses: PublicationStatusOption[];
     urls: TempleGalleryUrls & { store: string };
 }
+
+const TempleGalleryForm = lazy(
+    () => import('@/features/admin/temple-gallery/components/TempleGalleryForm/TempleGalleryForm'),
+);
 
 export default function TempleGalleryCreate({
     categories,
@@ -25,7 +29,7 @@ export default function TempleGalleryCreate({
 
     return (
         <AdminLayout title={t('pageHeader.templeGalleryCreateTitle')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryCreateTitle')}
                     description={t('pageHeader.templeGalleryCreateDescription')}
@@ -36,13 +40,15 @@ export default function TempleGalleryCreate({
                     ]}
                 />
 
-                <TempleGalleryForm
+                <LazySection height={360}>
+                    <TempleGalleryForm
                     categories={categories}
                     publicationStatuses={publicationStatuses}
                     indexUrl={urls.index}
                     actionUrl={urls.store}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

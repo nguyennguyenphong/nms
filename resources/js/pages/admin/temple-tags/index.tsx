@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import TempleTagStats from '@/features/admin/temple-tags/components/TempleTagStats';
 import type { TempleTagIndexProps } from '@/features/admin/temple-tags/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleTagStats = lazy(
+    () => import('@/features/admin/temple-tags/components/TempleTagStats'),
+);
 
 const TempleTagTable = lazy(
     () => import('@/features/admin/temple-tags/components/TempleTagTable'),
@@ -58,7 +62,9 @@ export default function TempleTagIndex({
                     }
                 />
 
-                <TempleTagStats stats={stats} />
+                <LazySection height={104}>
+                    <TempleTagStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

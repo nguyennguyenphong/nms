@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import NewsCategoryTable from '@/features/admin/temple-news-category/components/NewsCategoryTable';
-import TempleNewsCategoryStats from '@/features/admin/temple-news-category/components/TempleNewsCategoryStats';
+import { AppStack } from '@/shared/ui';
 import useTempleNewsCategory from '@/features/admin/temple-news-category/hooks/useTempleNewsCategory';
 import type {
     NewsCategory,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-news-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface NewsCategoryIndexProps {
     filters: NewsCategoryFilters;
     urls: NewsCategoryUrls & { create: string };
 }
+
+const TempleNewsCategoryStats = lazy(
+    () => import('@/features/admin/temple-news-category/components/TempleNewsCategoryStats'),
+);
+
+const NewsCategoryTable = lazy(
+    () => import('@/features/admin/temple-news-category/components/NewsCategoryTable'),
+);
 
 export default function NewsCategoryIndex({
     categories,
@@ -46,7 +53,7 @@ export default function NewsCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.newsCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeNewsCategoryTitle')}
                     description={t('pageHeader.templeNewsCategoryDescription')}
@@ -65,15 +72,18 @@ export default function NewsCategoryIndex({
                     }
                 />
 
-                <TempleNewsCategoryStats
+                <LazySection height={104}>
+                    <TempleNewsCategoryStats
                     locale={locale}
                     totalCategories={totalCategories}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <NewsCategoryTable
                         categories={categories}
                         filters={filters}
@@ -90,8 +100,9 @@ export default function NewsCategoryIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

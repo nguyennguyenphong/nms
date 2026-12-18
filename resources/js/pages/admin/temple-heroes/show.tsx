@@ -1,9 +1,13 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
 
-import TempleHeroForm from '@/features/admin/temple-heroes/components/TempleHeroForm';
 import type { TempleHeroShowProps } from '@/features/admin/temple-heroes/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import { AppStack, LazySection } from '@/shared/ui';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleHeroForm = lazy(
+    () => import('@/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm'),
+);
 
 export default function TempleHeroShow({
     item,
@@ -14,28 +18,30 @@ export default function TempleHeroShow({
 }: TempleHeroShowProps) {
     return (
         <AdminLayout title="Chi tiết - Banner Hero">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.title ?? 'Banner Hero')}
                     description="Cấu hình linh động Hero Section trên website."
                     breadcrumbs={[
                         { label: 'Bảng điều khiển' },
                         { label: 'Banner Hero', href: urls.index },
-                        { label: String(item.title ?? '#' + item.id) },
+                        { label: String(item.title ?? `#${item.id}`) },
                     ]}
                 />
 
-                <TempleHeroForm
-                    item={item}
-                    menuOptions={menuOptions}
-                    heroModeOptions={heroModeOptions}
-                    sourceTypeOptions={sourceTypeOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
-            </Stack>
+                <LazySection height={420}>
+                    <TempleHeroForm
+                        item={item}
+                        menuOptions={menuOptions}
+                        heroModeOptions={heroModeOptions}
+                        sourceTypeOptions={sourceTypeOptions}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

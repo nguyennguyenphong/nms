@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import CommentStats from '@/features/admin/comments/components/CommentStats';
 import type { CommentIndexProps } from '@/features/admin/comments/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const CommentStats = lazy(
+    () => import('@/features/admin/comments/components/CommentStats'),
+);
 
 const CommentTable = lazy(
     () => import('@/features/admin/comments/components/CommentTable'),
@@ -58,7 +62,9 @@ export default function CommentIndex({
                     }
                 />
 
-                <CommentStats stats={stats} />
+                <LazySection height={104}>
+                    <CommentStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

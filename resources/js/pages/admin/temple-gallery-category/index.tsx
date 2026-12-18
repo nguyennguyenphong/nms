@@ -1,8 +1,6 @@
+import { lazy } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Stack } from '@mantine/core';
-
-import GalleryCategoryTable from '@/features/admin/temple-gallery-category/components/GalleryCategoryTable';
-import TempleGalleryCategoryStats from '@/features/admin/temple-gallery-category/components/TempleGalleryCategoryStats';
+import { AppStack } from '@/shared/ui';
 import useTempleGalleryCategory from '@/features/admin/temple-gallery-category/hooks/useTempleGalleryCategory';
 import type {
     GalleryCategory,
@@ -12,6 +10,7 @@ import type {
 } from '@/features/admin/temple-gallery-category/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
@@ -26,6 +25,14 @@ interface GalleryCategoryIndexProps {
     filters: GalleryCategoryFilters;
     urls: GalleryCategoryUrls & { create: string };
 }
+
+const TempleGalleryCategoryStats = lazy(
+    () => import('@/features/admin/temple-gallery-category/components/TempleGalleryCategoryStats'),
+);
+
+const GalleryCategoryTable = lazy(
+    () => import('@/features/admin/temple-gallery-category/components/GalleryCategoryTable'),
+);
 
 export default function GalleryCategoryIndex({
     categories,
@@ -46,7 +53,7 @@ export default function GalleryCategoryIndex({
 
     return (
         <AdminLayout title={t('layout.sidebar.galleryCategories')}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.templeGalleryCategoryTitle')}
                     description={t('pageHeader.templeGalleryCategoryDescription')}
@@ -65,15 +72,18 @@ export default function GalleryCategoryIndex({
                     }
                 />
 
-                <TempleGalleryCategoryStats
+                <LazySection height={104}>
+                    <TempleGalleryCategoryStats
                     locale={locale}
                     totalCategories={totalCategories}
                     totalActive={totalActive}
                     totalHidden={totalHidden}
                     totalDeleted={totalDeletedData}
                 />
+                </LazySection>
 
                 <SectionCard padding="md">
+                    <LazySection height={360}>
                     <GalleryCategoryTable
                         categories={categories}
                         filters={filters}
@@ -90,8 +100,9 @@ export default function GalleryCategoryIndex({
                         onEdit={index.navigateToDetail}
                         onDelete={index.navigateToDelete}
                     />
+                </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

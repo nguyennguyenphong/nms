@@ -2,14 +2,18 @@ import { router } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
-import VolunteerTeamMemberStats from '@/features/admin/volunteer-team-members/components/VolunteerTeamMemberStats';
 import type { VolunteerTeamMemberIndexProps } from '@/features/admin/volunteer-team-members/types';
 import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const VolunteerTeamMemberStats = lazy(
+    () => import('@/features/admin/volunteer-team-members/components/VolunteerTeamMemberStats'),
+);
 
 const VolunteerTeamMemberTable = lazy(
     () => import('@/features/admin/volunteer-team-members/components/VolunteerTeamMemberTable'),
@@ -58,7 +62,9 @@ export default function VolunteerTeamMemberIndex({
                     }
                 />
 
-                <VolunteerTeamMemberStats stats={stats} />
+                <LazySection height={104}>
+                    <VolunteerTeamMemberStats stats={stats} />
+                </LazySection>
 
                 <SectionCard>
                     <Suspense fallback={<Skeleton height={320} radius="md" />}>

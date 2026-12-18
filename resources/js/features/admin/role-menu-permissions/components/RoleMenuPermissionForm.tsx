@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -7,7 +7,7 @@ import SelectField from '@/shared/ui/forms/SelectField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { RoleMenuPermissionItem, SelectOption } from '../types';
+import type { RoleMenuPermissionItem, SelectOption } from '@/features/admin/role-menu-permissions/types';
 
 interface RoleMenuPermissionFormProps {
     item?: RoleMenuPermissionItem;
@@ -46,10 +46,10 @@ export default function RoleMenuPermissionForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -60,8 +60,8 @@ export default function RoleMenuPermissionForm({
                             error={errors.role_id}
                             onChange={(value) => setData('role_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -72,43 +72,43 @@ export default function RoleMenuPermissionForm({
                             error={errors.menu_id}
                             onChange={(value) => setData('menu_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Cho phép xem"
                             checked={Boolean(data.can_view)}
                             error={errors.can_view}
                             onChange={(event) => setData('can_view', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SwitchField
                             label="Kích hoạt"
                             checked={Boolean(data.is_active)}
                             error={errors.is_active}
                             onChange={(event) => setData('is_active', event.currentTarget.checked)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }

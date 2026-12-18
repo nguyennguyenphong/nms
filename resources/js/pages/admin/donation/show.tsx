@@ -1,6 +1,5 @@
-import { Stack } from '@mantine/core';
-
-import DonationForm from '@/features/admin/donation/components/DonationForm/DonationForm';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 import type {
     BuddhistSelectOption,
     Donation,
@@ -12,6 +11,7 @@ import type {
 } from '@/features/admin/donation/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 interface DonationShowProps {
@@ -31,6 +31,10 @@ interface DonationShowProps {
     };
 }
 
+const DonationForm = lazy(
+    () => import('@/features/admin/donation/components/DonationForm/DonationForm'),
+);
+
 export default function DonationShow({
     item,
     templeInfo,
@@ -47,7 +51,7 @@ export default function DonationShow({
 
     return (
         <AdminLayout title={t('layout.sidebar.showDonationTitle', { name: item.donor_name })}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={t('pageHeader.donationTitle', { name: item.donor_name })}
                     description={t('pageHeader.donationDescription')}
@@ -58,7 +62,8 @@ export default function DonationShow({
                     ]}
                 />
 
-                <DonationForm
+                <LazySection height={360}>
+                    <DonationForm
                     item={item}
                     templeInfo={templeInfo}
                     pdfAssets={pdfAssets}
@@ -73,7 +78,8 @@ export default function DonationShow({
                     deleteUrl={urls.deleteConfirmation}
                     exportPdfUrl={urls.exportPdf}
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

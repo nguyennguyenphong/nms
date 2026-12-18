@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import VolunteerAssignmentForm from '@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm';
 import type { VolunteerAssignmentCreateProps } from '@/features/admin/volunteer-assignments/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const VolunteerAssignmentForm = lazy(
+    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm'),
+);
 
 export default function VolunteerAssignmentCreate({ teamOptions, eventOptions, buddhistOptions, statusOptions, urls }: VolunteerAssignmentCreateProps) {
     return (
         <AdminLayout title="Thêm mới - Phân công tình nguyện">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title="Thêm mới Phân công tình nguyện"
                     description="Phân công lịch trực và nhiệm vụ cho tình nguyện viên."
@@ -19,7 +24,8 @@ export default function VolunteerAssignmentCreate({ teamOptions, eventOptions, b
                     ]}
                 />
 
-                <VolunteerAssignmentForm
+                <LazySection height={360}>
+                    <VolunteerAssignmentForm
                     teamOptions={teamOptions}
                     eventOptions={eventOptions}
                     buddhistOptions={buddhistOptions}
@@ -28,7 +34,8 @@ export default function VolunteerAssignmentCreate({ teamOptions, eventOptions, b
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

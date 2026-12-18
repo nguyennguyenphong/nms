@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import ExportTemplateForm from '@/features/admin/export-templates/components/ExportTemplateForm';
 import type { ExportTemplateCreateProps } from '@/features/admin/export-templates/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const ExportTemplateForm = lazy(
+    () => import('@/features/admin/export-templates/components/ExportTemplateForm'),
+);
 
 export default function ExportTemplateCreate({ typeOptions, orientationOptions, paperSizeOptions, urls }: ExportTemplateCreateProps) {
     return (
         <AdminLayout title="Thêm mới - Mẫu xuất dữ liệu">
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title="Thêm mới Mẫu xuất dữ liệu"
                     description="Quản lý các mẫu xuất file PDF, Excel và Word."
@@ -19,7 +24,8 @@ export default function ExportTemplateCreate({ typeOptions, orientationOptions, 
                     ]}
                 />
 
-                <ExportTemplateForm
+                <LazySection height={360}>
+                    <ExportTemplateForm
                     typeOptions={typeOptions}
                     orientationOptions={orientationOptions}
                     paperSizeOptions={paperSizeOptions}
@@ -27,7 +33,8 @@ export default function ExportTemplateCreate({ typeOptions, orientationOptions, 
                     cancelUrl={urls.index}
                     method="post"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

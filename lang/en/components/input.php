@@ -96,6 +96,9 @@ return [
         'sortOrder' => 'Sort Order',
         'thumbnailNews' => 'News Thumbnail',
         'bannerNews' => 'News Banner',
+        'templeGalleryCategoryName' => 'Gallery Category Name',
+        'parentGalleryCategory' => 'Parent Gallery Category',
+        'coverImage' => 'Cover Image',
     ],
     'placeholders' => [
         'email' => 'Enter email address',
@@ -108,6 +111,8 @@ return [
         'templeNewsCategoryName' => 'Enter news category name',
         'templeNewsTitle' => 'Enter news title',
         'templeNotificationCategoryName' => 'Enter notification category name',
+        'templeGalleryCategoryName' => 'Enter gallery category name',
+        'parentGalleryCategory' => 'Select parent gallery category',
         'parentNotificationCategory' => 'Select parent category (max 3 levels)',
         'retreatCategoryName' => 'Enter retreat category name',
         'dharmaVoiceTitle' => 'Enter dharma voice title',

@@ -1,14 +1,19 @@
-import { Stack } from '@mantine/core';
+import { lazy } from 'react';
+import { AppStack } from '@/shared/ui';
 
-import VolunteerAssignmentForm from '@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm';
 import type { VolunteerAssignmentShowProps } from '@/features/admin/volunteer-assignments/types';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
+import LazySection from '@/shared/ui/feedback/LazySection';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const VolunteerAssignmentForm = lazy(
+    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm'),
+);
 
 export default function VolunteerAssignmentShow({ item, teamOptions, eventOptions, buddhistOptions, statusOptions, urls }: VolunteerAssignmentShowProps) {
     return (
         <AdminLayout title={`Chi tiết - Phân công tình nguyện`}>
-            <Stack gap="md">
+            <AppStack>
                 <PageHeader
                     title={String(item.task_description ?? 'Phân công tình nguyện')}
                     description="Phân công lịch trực và nhiệm vụ cho tình nguyện viên."
@@ -19,7 +24,8 @@ export default function VolunteerAssignmentShow({ item, teamOptions, eventOption
                     ]}
                 />
 
-                <VolunteerAssignmentForm
+                <LazySection height={360}>
+                    <VolunteerAssignmentForm
                     item={item}
                     teamOptions={teamOptions}
                     eventOptions={eventOptions}
@@ -30,7 +36,8 @@ export default function VolunteerAssignmentShow({ item, teamOptions, eventOption
                     deleteConfirmationUrl={urls.deleteConfirmation}
                     method="put"
                 />
-            </Stack>
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

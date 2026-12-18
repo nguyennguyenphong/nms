@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { Grid, Group, Stack } from '@mantine/core';
+import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
 import type { FormEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
@@ -8,7 +8,7 @@ import TextField from '@/shared/ui/forms/TextField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
-import type { TempleRefugeRegistrationItem, SelectOption } from '../types';
+import type { TempleRefugeRegistrationItem, SelectOption } from '@/features/admin/temple-refuge-registrations/types';
 
 interface TempleRefugeRegistrationFormProps {
     item?: TempleRefugeRegistrationItem;
@@ -60,18 +60,18 @@ export default function TempleRefugeRegistrationForm({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack gap="md">
+            <AppStack gap="md">
                 <SectionCard title="Thông tin chi tiết">
-                    <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    <AppGrid>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Mã hồ sơ (Slug)"
                             value={String(data.slug ?? '')}
                             error={errors.slug}
                             onChange={(event) => setData('slug', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             searchable
                             clearable
@@ -82,16 +82,16 @@ export default function TempleRefugeRegistrationForm({
                             error={errors.buddhist_id}
                             onChange={(value) => setData('buddhist_id', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField required
                             label="Họ và tên"
                             value={String(data.full_name ?? '')}
                             error={errors.full_name}
                             onChange={(event) => setData('full_name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField
                             searchable
                             clearable
@@ -102,80 +102,80 @@ export default function TempleRefugeRegistrationForm({
                             error={errors.gender}
                             onChange={(value) => setData('gender', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Ngày sinh (YYYY-MM-DD)"
                             value={String(data.date_of_birth ?? '')}
                             error={errors.date_of_birth}
                             onChange={(event) => setData('date_of_birth', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Số điện thoại"
                             value={String(data.phone ?? '')}
                             error={errors.phone}
                             onChange={(event) => setData('phone', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Email"
                             value={String(data.email ?? '')}
                             error={errors.email}
                             onChange={(event) => setData('email', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Địa chỉ"
                             value={String(data.address ?? '')}
                             error={errors.address}
                             onChange={(event) => setData('address', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Pháp danh mong muốn"
                             value={String(data.desired_dharma_name ?? '')}
                             error={errors.desired_dharma_name}
                             onChange={(event) => setData('desired_dharma_name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Pháp danh chính thức"
                             value={String(data.assigned_dharma_name ?? '')}
                             error={errors.assigned_dharma_name}
                             onChange={(event) => setData('assigned_dharma_name', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Thầy truyền giới"
                             value={String(data.refuge_master ?? '')}
                             error={errors.refuge_master}
                             onChange={(event) => setData('refuge_master', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Số chứng nhận"
                             value={String(data.certificate_number ?? '')}
                             error={errors.certificate_number}
                             onChange={(event) => setData('certificate_number', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <TextField
                             label="Ngày làm lễ (YYYY-MM-DD)"
                             value={String(data.ceremony_date ?? '')}
                             error={errors.ceremony_date}
                             onChange={(event) => setData('ceremony_date', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={{ base: 12, md: 6 }}>
                         <SelectField required
                             searchable
                             clearable
@@ -186,8 +186,8 @@ export default function TempleRefugeRegistrationForm({
                             error={errors.status}
                             onChange={(value) => setData('status', value ?? '')}
                         />
-                    </Grid.Col>
-                    <Grid.Col span={12}>
+                    </AppGrid.Col>
+                    <AppGrid.Col span={12}>
                         <TextareaField
                             autosize
                             minRows={3}
@@ -196,27 +196,27 @@ export default function TempleRefugeRegistrationForm({
                             error={errors.note}
                             onChange={(event) => setData('note', event.currentTarget.value)}
                         />
-                    </Grid.Col>
-                    </Grid>
+                    </AppGrid.Col>
+                    </AppGrid>
                 </SectionCard>
 
-                <Group justify="space-between">
-                    <Group>
+                <AppGroup justify="space-between">
+                    <AppGroup>
                         <AppButton type="submit" loading={processing}>
                             {item ? 'Cập nhật' : 'Tạo mới'}
                         </AppButton>
                         <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
                             Quay lại
                         </AppButton>
-                    </Group>
+                    </AppGroup>
 
                     {deleteConfirmationUrl && (
                         <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
                             Xóa bản ghi
                         </AppButton>
                     )}
-                </Group>
-            </Stack>
+                </AppGroup>
+            </AppStack>
         </form>
     );
 }
