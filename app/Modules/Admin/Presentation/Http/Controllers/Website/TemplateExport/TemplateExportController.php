@@ -62,7 +62,7 @@ class TemplateExportController extends Controller
         $data = $request->validated();
         $this->createUseCase->execute($data);
 
-        return redirect()->route('admin.template-export.list')->with('toast', [
+        return redirect()->route('admin.export-templates.index')->with('toast', [
             'type' => 'success',
             'message' => 'Tạo mẫu xuất bản thành công!',
         ]);
@@ -80,7 +80,7 @@ class TemplateExportController extends Controller
                 'models' => $models,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.template-export.list')->with('toast', [
+            return redirect()->route('admin.export-templates.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
             ]);
@@ -105,7 +105,7 @@ class TemplateExportController extends Controller
                 'message' => 'Cập nhật mẫu xuất bản thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.template-export.list')->with('toast', [
+            return redirect()->route('admin.export-templates.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
             ]);
@@ -122,7 +122,7 @@ class TemplateExportController extends Controller
                 'exportTemplate' => $viewModel,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.template-export.list')->with('toast', [
+            return redirect()->route('admin.export-templates.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
             ]);
@@ -134,12 +134,12 @@ class TemplateExportController extends Controller
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()->route('admin.template-export.list')->with('toast', [
+            return redirect()->route('admin.export-templates.index')->with('toast', [
                 'type' => 'success',
                 'message' => 'Xóa mẫu xuất bản thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.template-export.list')->with('toast', [
+            return redirect()->route('admin.export-templates.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy mẫu xuất bản hoặc mẫu đã bị xóa.',
             ]);

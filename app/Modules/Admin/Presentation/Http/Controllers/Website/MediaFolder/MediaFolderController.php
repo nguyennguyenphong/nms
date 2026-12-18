@@ -70,7 +70,7 @@ class MediaFolderController extends Controller
         $data = $request->validated();
         $this->createUseCase->execute($data);
 
-        return redirect()->route('admin.media-folder.list')->with('toast', [
+        return redirect()->route('admin.media-folder.index')->with('toast', [
             'type' => 'success',
             'message' => 'Tạo thành công!',
         ]);
@@ -90,7 +90,7 @@ class MediaFolderController extends Controller
                 'folders' => $foldersViewModels,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.media-folder.list')->with('toast', [
+            return redirect()->route('admin.media-folder.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
             ]);
@@ -108,7 +108,7 @@ class MediaFolderController extends Controller
                 'message' => 'Cập nhật thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.media-folder.list')->with('toast', [
+            return redirect()->route('admin.media-folder.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
             ]);
@@ -125,7 +125,7 @@ class MediaFolderController extends Controller
                 'item' => $viewModel,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.media-folder.list')->with('toast', [
+            return redirect()->route('admin.media-folder.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
             ]);
@@ -137,12 +137,12 @@ class MediaFolderController extends Controller
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()->route('admin.media-folder.list')->with('toast', [
+            return redirect()->route('admin.media-folder.index')->with('toast', [
                 'type' => 'success',
                 'message' => 'Xóa thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.media-folder.list')->with('toast', [
+            return redirect()->route('admin.media-folder.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy thư mục hoặc thư mục đã bị xóa.',
             ]);

@@ -49,4 +49,8 @@ return [
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
     'pages' => require __DIR__.'/pages/pages.php',
+    'userSessions' => [
+        'suspiciousRevoked' => 'Phiên đăng nhập có dấu hiệu bất thường hoặc đã bị thu hồi. Vui lòng đăng nhập lại.',
+        'revokedSuccess' => 'Đã đánh dấu phiên đáng ngờ và buộc đăng xuất người dùng.',
+    ],
 ];

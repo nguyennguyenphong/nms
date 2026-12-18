@@ -79,7 +79,7 @@ class PermissionController extends Controller
             'inactivePermissions' => (int) ($counts?->inactive ?? 0),
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'urls' => [
-                'list' => route('admin.permission.list'),
+                'list' => route('admin.permission.index'),
                 'create' => route('admin.permission.create'),
             ],
         ]);
@@ -94,7 +94,7 @@ class PermissionController extends Controller
             'actions' => $options['actions'],
             'existingActionsByResource' => $options['existingActionsByResource'],
             'urls' => [
-                'list' => route('admin.permission.list'),
+                'list' => route('admin.permission.index'),
                 'store' => route('admin.permission.store'),
             ],
         ]);
@@ -168,7 +168,7 @@ class PermissionController extends Controller
             'actions' => $options['actions'],
             'existingActionsByResource' => $options['existingActionsByResource'],
             'urls' => [
-                'list' => route('admin.permission.list'),
+                'list' => route('admin.permission.index'),
                 'update' => route('admin.permission.update', ['id' => $id]),
                 'deleteConfirmation' => route('admin.permission.confirmDelete', ['id' => $id]),
             ],
@@ -189,7 +189,7 @@ class PermissionController extends Controller
         return Inertia::render('admin/permission/delete', [
             'item' => $this->formatPermission($permission),
             'urls' => [
-                'list' => route('admin.permission.list'),
+                'list' => route('admin.permission.index'),
                 'show' => route('admin.permission.show', ['id' => $id]),
                 'delete' => route('admin.permission.delete', ['id' => $id]),
             ],
@@ -281,7 +281,7 @@ class PermissionController extends Controller
             });
 
             return redirect()
-                ->route('admin.permission.list')
+                ->route('admin.permission.index')
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.deleted'),
@@ -427,7 +427,7 @@ class PermissionController extends Controller
     private function redirectIndexWithError(string $message): RedirectResponse
     {
         return redirect()
-            ->route('admin.permission.list')
+            ->route('admin.permission.index')
             ->with([
                 'type' => 'error',
                 'message' => $message,

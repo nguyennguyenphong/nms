@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\Permission\Permissio
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('permissions')->as('permission.')->group(function () {
-    Route::get('', [PermissionController::class, 'index'])->middleware('permission:permissions.read')->name('list');
+    Route::get('', [PermissionController::class, 'index'])->middleware('permission:permissions.read')->name('index');
     Route::get('/create', [PermissionController::class, 'create'])->middleware('permission:permissions.create')->name('create');
     Route::post('', [PermissionController::class, 'store'])->middleware('permission:permissions.create')->name('store');
     Route::get('/{id}', [PermissionController::class, 'show'])->whereNumber('id')->middleware('permission:permissions.read')->name('show');

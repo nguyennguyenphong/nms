@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('users')->as('user.')->group(function () {
-    Route::get('', [UserController::class, 'index'])->middleware('permission:users.read')->name('list');
+    Route::get('', [UserController::class, 'index'])->middleware('permission:users.read')->name('index');
     Route::get('/create', [UserController::class, 'create'])->middleware('permission:users.create')->name('create');
     Route::post('', [UserController::class, 'store'])->middleware('permission:users.create')->name('store');
     Route::get('/{id}', [UserController::class, 'show'])->whereNumber('id')->middleware('permission:users.read')->name('show');

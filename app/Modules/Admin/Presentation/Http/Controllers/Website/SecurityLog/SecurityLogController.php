@@ -142,7 +142,7 @@ class SecurityLogController extends Controller
             'statusOptions' => $this->resolveStatusOptions(),
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'urls' => [
-                'list' => route('admin.security-log.list'),
+                'list' => route('admin.security-log.index'),
             ],
         ]);
     }
@@ -156,7 +156,7 @@ class SecurityLogController extends Controller
 
         if ($log === null) {
             return redirect()
-                ->route('admin.security-log.list')
+                ->route('admin.security-log.index')
                 ->with([
                     'type' => 'error',
                     'message' => trans('admin.messages.notFound'),
@@ -166,7 +166,7 @@ class SecurityLogController extends Controller
         return Inertia::render('admin/security-log/show', [
             'item' => $this->formatDetailItem($log),
             'urls' => [
-                'list' => route('admin.security-log.list'),
+                'list' => route('admin.security-log.index'),
             ],
         ]);
     }

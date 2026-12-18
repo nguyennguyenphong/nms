@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('security-log')->as('security-log.')->group(function () {
     Route::get('', [SecurityLogController::class, 'index'])
         ->middleware('permission:security_logs.read')
-        ->name('list');
+        ->name('index');
     Route::get('/{id}', [SecurityLogController::class, 'show'])
         ->whereNumber('id')
         ->middleware('permission:security_logs.read')

@@ -312,7 +312,7 @@ class CharityActivityController extends Controller
                 return $template
                     ? redirect()->route('admin.template-export.show', $template->id)
                     : redirect()
-                        ->route('admin.template-export.list', ['model_id' => $model->id])
+                        ->route('admin.export-templates.index', ['model_id' => $model->id])
                         ->with([
                             'type' => 'info',
                             'message' => trans('admin.messages.selectExportTemplate'),
@@ -320,7 +320,7 @@ class CharityActivityController extends Controller
             }
         }
 
-        return redirect()->route('admin.template-export.list');
+        return redirect()->route('admin.export-templates.index');
     }
 
     /**

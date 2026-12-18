@@ -20,6 +20,8 @@ return new class extends Migration
                 $table->longText('payload');
                 $table->integer('last_activity');
                 $table->string('device')->default('other');
+                $table->boolean('is_suspicious')->default(false);
+                $table->string('suspicious_reason', 255)->nullable();
                 $table->timestamp('expires_at')->nullable()->default(null);
                 $table->timestamp('revoked_at')->nullable()->default(null);
                 $table->timestamp('created_at')->useCurrent();

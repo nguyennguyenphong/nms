@@ -14,29 +14,56 @@ interface AdminSidebarProps {
 }
 
 const navigationIcons: Record<AdminNavigationIcon, string> = {
+    abbot: 'abbot',
     activity: 'activity',
+    announcement: 'announcement',
+    award: 'award',
     bell: 'bell',
     book: 'book',
     building: 'building',
     calendar: 'calendarEvent',
+    calendarEvent: 'calendarEvent',
     cash: 'cash',
+    certificate: 'certificate',
     check: 'check',
+    clipboardList: 'clipboardList',
+    clock: 'clock',
     dashboard: 'dashboard',
+    database: 'database',
     download: 'download',
     file: 'fileText',
     fileCheck: 'fileCheck',
+    fileSpreadsheet: 'fileSpreadsheet',
     folder: 'folder',
     heart: 'heart',
+    help: 'help',
+    history: 'history',
+    key: 'key',
+    layout: 'layout',
     list: 'list',
+    lock: 'lock',
+    lockCheck: 'lockCheck',
     mail: 'mail',
-    media: 'photo',
+    media: 'media',
     menu: 'menu2',
+    menu2: 'menu2',
+    messageDots: 'messageDots',
     news: 'news',
-    plus: 'activity',
-    retreat: 'pray',
+    photo: 'photo',
+    plus: 'plus',
+    pray: 'pray',
+    retreat: 'retreat',
     settings: 'settings',
     shield: 'shield',
+    shieldCheck: 'shieldCheck',
+    sparkles: 'sparkles',
+    tag: 'tag',
+    user: 'user',
+    userCheck: 'userCheck',
+    userShield: 'userShield',
     users: 'users',
+    usersGroup: 'usersGroup',
+    volume: 'volume',
 };
 
 function NavigationIcon({
@@ -46,7 +73,8 @@ function NavigationIcon({
     name: AdminNavigationIcon;
     size?: number;
 }) {
-    return <Icon name={navigationIcons[name] as never} size={size} />;
+    const resolvedName = navigationIcons[name] ?? name ?? 'list';
+    return <Icon name={resolvedName as never} size={size} />;
 }
 
 const navLinkStyles = {
@@ -78,8 +106,8 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                 type="auto"
             >
                 <Stack gap="md" py="xs">
-                    {admin.navigation.map((group) => (
-                        <Stack key={group.label} gap={4}>
+                    {admin.navigation.map((group, groupIndex) => (
+                        <Stack key={`${groupIndex}-${group.label}`} gap={4}>
                             <AppText
                                 size="xs"
                                 fw={700}
@@ -92,11 +120,11 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                 {group.label}
                             </AppText>
 
-                            {group.items.map((item) => {
+                            {group.items.map((item, itemIndex) => {
                                 if ('children' in item) {
                                     return (
                                         <NavLink
-                                            key={item.label}
+                                            key={`${groupIndex}-${itemIndex}-${item.label}`}
                                             label={item.label}
                                             leftSection={<NavigationIcon name={item.icon} size={18} />}
                                             active={isNavigationItemActive(item)}
@@ -104,10 +132,10 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
                                             childrenOffset={24}
                                             styles={navLinkStyles}
                                         >
-                                            {item.children.map((child) => {
+                                            {item.children.map((child, childIndex) => {
                                                 return (
                                                     <NavLink
-                                                        key={child.label}
+                                                        key={`${groupIndex}-${itemIndex}-${childIndex}-${child.label}`}
                                                         label={child.label}
                                                         leftSection={<NavigationIcon name={child.icon} size={16} />}
                                                         active={child.active}
@@ -124,7 +152,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
 
                                 return (
                                     <NavLink
-                                        key={item.label}
+                                        key={`${groupIndex}-${itemIndex}-${item.label}`}
                                         label={item.label}
                                         leftSection={<NavigationIcon name={item.icon} size={18} />}
                                         active={item.active}

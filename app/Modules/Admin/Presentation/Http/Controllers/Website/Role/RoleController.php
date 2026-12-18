@@ -80,7 +80,7 @@ class RoleController extends Controller
             'systemRoles' => (int) ($counts?->system_count ?? 0),
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'urls' => [
-                'list' => route('admin.role.list'),
+                'list' => route('admin.role.index'),
                 'create' => route('admin.role.create'),
             ],
         ]);
@@ -90,7 +90,7 @@ class RoleController extends Controller
     {
         return Inertia::render('admin/role/create', [
             'urls' => [
-                'list' => route('admin.role.list'),
+                'list' => route('admin.role.index'),
                 'store' => route('admin.role.store'),
             ],
         ]);
@@ -160,7 +160,7 @@ class RoleController extends Controller
         return Inertia::render('admin/role/show', [
             'item' => $this->formatRole($role),
             'urls' => [
-                'list' => route('admin.role.list'),
+                'list' => route('admin.role.index'),
                 'update' => route('admin.role.update', ['id' => $id]),
                 'deleteConfirmation' => $role->is_system
                     ? null
@@ -188,7 +188,7 @@ class RoleController extends Controller
         return Inertia::render('admin/role/delete', [
             'item' => $this->formatRole($role),
             'urls' => [
-                'list' => route('admin.role.list'),
+                'list' => route('admin.role.index'),
                 'show' => route('admin.role.show', ['id' => $id]),
                 'delete' => route('admin.role.delete', ['id' => $id]),
             ],
@@ -275,7 +275,7 @@ class RoleController extends Controller
             });
 
             return redirect()
-                ->route('admin.role.list')
+                ->route('admin.role.index')
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.deleted'),
@@ -349,7 +349,7 @@ class RoleController extends Controller
     private function redirectIndexWithError(string $message): RedirectResponse
     {
         return redirect()
-            ->route('admin.role.list')
+            ->route('admin.role.index')
             ->with([
                 'type' => 'error',
                 'message' => $message,

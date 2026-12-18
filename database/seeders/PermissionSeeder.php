@@ -21,6 +21,7 @@ class PermissionSeeder extends Seeder
         'permissions' => 'Permission Management',
         'role_users' => 'User Role Assignment',
         'permission_roles' => 'Role Permission Assignment',
+        'role_menu_permissions' => 'Role Menu Permission',
         'permission_models' => 'Model Permission Assignment',
         'settings' => 'System Setting',
         'pages' => 'Static Page',

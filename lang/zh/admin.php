@@ -49,4 +49,8 @@ return [
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
     'pages' => require __DIR__.'/pages/pages.php',
+    'userSessions' => [
+        'suspiciousRevoked' => '当前会话存在异常或已被注销，请重新登录。',
+        'revokedSuccess' => '已标记为可疑会话并强制用户退出登录。',
+    ],
 ];

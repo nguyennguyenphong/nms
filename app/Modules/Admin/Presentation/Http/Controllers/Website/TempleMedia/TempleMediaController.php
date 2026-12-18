@@ -95,7 +95,7 @@ class TempleMediaController extends Controller
         }
         $this->createUseCase->execute($data);
 
-        return redirect()->route('admin.temple-media.list')->with('toast', [
+        return redirect()->route('admin.temple-media.index')->with('toast', [
             'type' => 'success',
             'message' => 'Tạo thành công!',
         ]);
@@ -115,7 +115,7 @@ class TempleMediaController extends Controller
                 'folders' => $foldersViewModels,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.temple-media.list')->with('toast', [
+            return redirect()->route('admin.temple-media.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
             ]);
@@ -142,7 +142,7 @@ class TempleMediaController extends Controller
                 'message' => 'Cập nhật thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.temple-media.list')->with('toast', [
+            return redirect()->route('admin.temple-media.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
             ]);
@@ -159,7 +159,7 @@ class TempleMediaController extends Controller
                 'item' => $viewModel,
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.temple-media.list')->with('toast', [
+            return redirect()->route('admin.temple-media.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
             ]);
@@ -171,12 +171,12 @@ class TempleMediaController extends Controller
         try {
             $this->deleteUseCase->execute($id);
 
-            return redirect()->route('admin.temple-media.list')->with('toast', [
+            return redirect()->route('admin.temple-media.index')->with('toast', [
                 'type' => 'success',
                 'message' => 'Xóa thành công!',
             ]);
         } catch (NotFoundException $exception) {
-            return redirect()->route('admin.temple-media.list')->with('toast', [
+            return redirect()->route('admin.temple-media.index')->with('toast', [
                 'type' => 'error',
                 'message' => 'Không tìm thấy tập tin hoặc tập tin đã bị xóa.',
             ]);

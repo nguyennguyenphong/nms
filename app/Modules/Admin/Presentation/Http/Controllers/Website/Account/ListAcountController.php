@@ -14,6 +14,6 @@ class ListAcountController extends Controller
 {
     public function index(): View
     {
-        return view('pages.admin.account.list');
+        return view('pages.admin.account.index');
     }
 }

@@ -107,7 +107,7 @@ class RoleUserController extends Controller
             'revokedAssignments' => (int) ($counts?->revoked ?? 0),
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'urls' => [
-                'list' => route('admin.role-user.list'),
+                'list' => route('admin.role-user.index'),
                 'create' => route('admin.role-user.create'),
             ],
         ]);
@@ -135,7 +135,7 @@ class RoleUserController extends Controller
             'users' => $this->queryUserOptions(),
             'roles' => $this->getRoleOptions(),
             'urls' => [
-                'list' => route('admin.role-user.list'),
+                'list' => route('admin.role-user.index'),
                 'store' => route('admin.role-user.store'),
                 'searchUsers' => route('admin.role-user.users.search'),
             ],
@@ -230,7 +230,7 @@ class RoleUserController extends Controller
             'users' => $this->queryUserOptions(selectedUserId: $roleUser->user_id),
             'roles' => $this->getRoleOptions($roleUser->role_id),
             'urls' => [
-                'list' => route('admin.role-user.list'),
+                'list' => route('admin.role-user.index'),
                 'update' => route('admin.role-user.update', ['id' => $id]),
                 'deleteConfirmation' => route('admin.role-user.confirmDelete', ['id' => $id]),
                 'searchUsers' => route('admin.role-user.users.search'),
@@ -267,7 +267,7 @@ class RoleUserController extends Controller
         return Inertia::render('admin/role-user/delete', [
             'item' => $this->formatRoleUser($roleUser),
             'urls' => [
-                'list' => route('admin.role-user.list'),
+                'list' => route('admin.role-user.index'),
                 'show' => route('admin.role-user.show', ['id' => $id]),
                 'delete' => route('admin.role-user.delete', ['id' => $id]),
             ],
@@ -377,7 +377,7 @@ class RoleUserController extends Controller
             });
 
             return redirect()
-                ->route('admin.role-user.list')
+                ->route('admin.role-user.index')
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.deleted'),
@@ -569,7 +569,7 @@ class RoleUserController extends Controller
     private function redirectIndexWithError(string $message): RedirectResponse
     {
         return redirect()
-            ->route('admin.role-user.list')
+            ->route('admin.role-user.index')
             ->with([
                 'type' => 'error',
                 'message' => $message,

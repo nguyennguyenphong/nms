@@ -19,6 +19,7 @@ class ModelSeeder extends Seeder
         'role' => 'Role',
         'permissions' => 'Permission',
         'permission_role' => 'PermissionRole',
+        'role_menu_permissions' => 'RoleMenuPermission',
         'permission_models' => 'PermissionModel',
         'users' => 'User',
         'role_user' => 'RoleUser',

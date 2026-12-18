@@ -46,19 +46,37 @@ class TempleHero extends Model
      */
     protected $table = 'temple_heroes';
 
+    public const HERO_MODES = [
+        'image_text',
+        'color_text',
+        'marquee_text',
+        'marquee_image',
+        'marquee_mixed',
+        'carousel',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
     protected $fillable = [
+        'slug',
         'menu_id',
         'display_type',
+        'hero_mode',
         'title',
         'description',
         'background_image',
         'background_color',
         'text_color',
+        'cta_text',
+        'cta_link',
+        'overlay_opacity',
+        'marquee_speed',
+        'autoplay_interval',
+        'display_order',
+        'items',
         'source_type',
         'source_limit',
         'is_active',
@@ -85,6 +103,11 @@ class TempleHero extends Model
         return [
             'menu_id' => 'integer',
             'display_type' => 'integer',
+            'overlay_opacity' => 'integer',
+            'marquee_speed' => 'integer',
+            'autoplay_interval' => 'integer',
+            'display_order' => 'integer',
+            'items' => 'array',
             'source_limit' => 'integer',
             'is_active' => 'boolean',
             'created_by' => 'integer',

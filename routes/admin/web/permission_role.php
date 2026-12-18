@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\PermissionRole\Permi
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('permission-roles')->as('permission-role.')->group(function () {
-    Route::get('', [PermissionRoleController::class, 'index'])->middleware('permission:permission_roles.read')->name('list');
+    Route::get('', [PermissionRoleController::class, 'index'])->middleware('permission:permission_roles.read')->name('index');
     Route::get('/permissions/search', [PermissionRoleController::class, 'searchPermissions'])->middleware('permission:permission_roles.read')->name('permissions.search');
     Route::get('/create', [PermissionRoleController::class, 'create'])->middleware('permission:permission_roles.create')->name('create');
     Route::post('', [PermissionRoleController::class, 'store'])->middleware('permission:permission_roles.create')->name('store');

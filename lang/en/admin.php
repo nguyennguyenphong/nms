@@ -49,4 +49,8 @@ return [
     'securityLog' => require __DIR__.'/pages/securityLog.php',
     'setting' => require __DIR__.'/pages/setting.php',
     'pages' => require __DIR__.'/pages/pages.php',
+    'userSessions' => [
+        'suspiciousRevoked' => 'Your session was flagged as suspicious or revoked. Please sign in again.',
+        'revokedSuccess' => 'Session flagged as suspicious and user forced to log out.',
+    ],
 ];

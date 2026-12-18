@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\MediaFolder\MediaFol
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('media-folder')->as('media-folder.')->group(function () {
-    Route::get('', [MediaFolderController::class, 'index'])->name('list');
+    Route::get('', [MediaFolderController::class, 'index'])->name('index');
     Route::get('/create', [MediaFolderController::class, 'create'])->name('create');
     Route::post('', [MediaFolderController::class, 'store'])->name('store');
     Route::get('/edit/{id}', [MediaFolderController::class, 'show'])->name('show');

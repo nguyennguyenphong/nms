@@ -48,7 +48,7 @@ test('user index, create, detail, and delete confirmation render Inertia pages w
         'remember_token' => 'SUPER_SECRET_TOKEN',
     ]);
 
-    $this->get(route('admin.user.list'))
+    $this->get(route('admin.user.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/user/index')
@@ -126,13 +126,13 @@ test('search filters case-insensitively without matching record ID', function ()
         'phone' => '0987654399',
     ]);
 
-    $this->get(route('admin.user.list', ['search' => (string) $target->id]))
+    $this->get(route('admin.user.index', ['search' => (string) $target->id]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('users.data', 0)
         );
 
-    $this->get(route('admin.user.list', ['search' => 'UNIQUE_SEARCH']))
+    $this->get(route('admin.user.index', ['search' => 'UNIQUE_SEARCH']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('users.data', 1)
@@ -200,7 +200,7 @@ test('update handles unchanged payload, optional password update, lock/unlock, s
 
     // Soft delete target user
     $this->delete(route('admin.user.delete', ['id' => $target->id]))
-        ->assertRedirect(route('admin.user.list'))
+        ->assertRedirect(route('admin.user.index'))
         ->assertSessionHas('type', 'success');
 
     $this->assertSoftDeleted('users', ['id' => $target->id]);
@@ -383,7 +383,7 @@ test('locked or deactivated authenticated admin is automatically logged out and 
         'locked_until' => now()->addDay(),
     ])->save();
 
-    $this->get(route('admin.user.list'))
+    $this->get(route('admin.user.index'))
         ->assertRedirect(route('admin.auth.login'))
         ->assertSessionHas('type', 'error');
 

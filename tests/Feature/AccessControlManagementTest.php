@@ -31,7 +31,7 @@ beforeEach(function () {
 test('role module supports Inertia CRUD, system role protection, and soft delete', function () {
     $systemRole = $this->superadminRole;
 
-    $this->get(route('admin.role.list'))
+    $this->get(route('admin.role.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/role/index')
@@ -78,7 +78,7 @@ test('role module supports Inertia CRUD, system role protection, and soft delete
     ])->assertSessionHas('type', 'error');
 
     $this->get(route('admin.role.confirmDelete', ['id' => $systemRole->id]))
-        ->assertRedirect(route('admin.role.list'))
+        ->assertRedirect(route('admin.role.index'))
         ->assertSessionHas('type', 'error');
     $this->delete(route('admin.role.delete', ['id' => $systemRole->id]))
         ->assertSessionHas('type', 'error');
@@ -89,14 +89,14 @@ test('role module supports Inertia CRUD, system role protection, and soft delete
         ->assertInertia(fn (Assert $page) => $page->component('admin/role/delete'));
 
     $this->delete(route('admin.role.delete', ['id' => $role->id]))
-        ->assertRedirect(route('admin.role.list'))
+        ->assertRedirect(route('admin.role.index'))
         ->assertSessionHas('type', 'success');
 
     $this->assertSoftDeleted('role', ['id' => $role->id]);
 });
 
 test('permission module supports Inertia CRUD, unique resource-action validation, and soft delete restore', function () {
-    $this->get(route('admin.permission.list'))
+    $this->get(route('admin.permission.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/permission/index')
@@ -153,7 +153,7 @@ test('permission module supports Inertia CRUD, unique resource-action validation
         ->assertInertia(fn (Assert $page) => $page->component('admin/permission/delete'));
 
     $this->delete(route('admin.permission.delete', ['id' => $permission->id]))
-        ->assertRedirect(route('admin.permission.list'))
+        ->assertRedirect(route('admin.permission.index'))
         ->assertSessionHas('type', 'success');
 
     $this->assertSoftDeleted('permissions', ['id' => $permission->id]);
@@ -171,7 +171,7 @@ test('role-user module manages assignments, revocation timestamps, and prevents 
     $member = User::factory()->create(['username' => 'member_one', 'is_active' => true]);
     $role = Role::query()->create(['role_name' => 'moderator', 'is_active' => true]);
 
-    $this->get(route('admin.role-user.list'))
+    $this->get(route('admin.role-user.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/index'));
 
@@ -217,7 +217,7 @@ test('role-user module manages assignments, revocation timestamps, and prevents 
         ->assertInertia(fn (Assert $page) => $page->component('admin/role-user/delete'));
 
     $this->delete(route('admin.role-user.delete', ['id' => $assignment->id]))
-        ->assertRedirect(route('admin.role-user.list'));
+        ->assertRedirect(route('admin.role-user.index'));
 
     $this->assertSoftDeleted('role_user', ['id' => $assignment->id]);
 
@@ -248,7 +248,7 @@ test('permission-role module manages role permissions, prevents duplicates, and 
         'is_active' => true,
     ]);
 
-    $this->get(route('admin.permission-role.list'))
+    $this->get(route('admin.permission-role.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/index'));
 
@@ -283,7 +283,7 @@ test('permission-role module manages role permissions, prevents duplicates, and 
         ->assertInertia(fn (Assert $page) => $page->component('admin/permission-role/delete'));
 
     $this->delete(route('admin.permission-role.delete', ['id' => $assignment->id]))
-        ->assertRedirect(route('admin.permission-role.list'));
+        ->assertRedirect(route('admin.permission-role.index'));
 
     $this->assertSoftDeleted('permission_role', ['id' => $assignment->id]);
 
@@ -325,7 +325,7 @@ test('revoking or deactivating role, permission, role-user, or permission-role i
 
     // Operator can read roles, but cannot create roles (403)
     $this->actingAs($operator, 'admin');
-    $this->get(route('admin.role.list'))->assertOk();
+    $this->get(route('admin.role.index'))->assertOk();
     $this->post(route('admin.role.store'), [
         'role_name' => 'forbidden_role',
         'is_active' => true,
@@ -333,33 +333,33 @@ test('revoking or deactivating role, permission, role-user, or permission-role i
 
     // 1. Deactivating PermissionRole immediately blocks operator (403)
     $permRole->update(['is_active' => false]);
-    $this->get(route('admin.role.list'))->assertForbidden();
+    $this->get(route('admin.role.index'))->assertForbidden();
 
     // Re-enable PermissionRole -> operator can read again
     $permRole->update(['is_active' => true]);
-    $this->get(route('admin.role.list'))->assertOk();
+    $this->get(route('admin.role.index'))->assertOk();
 
     // 2. Deactivating Permission immediately blocks operator (403)
     $readPerm->update(['is_active' => false]);
-    $this->get(route('admin.role.list'))->assertForbidden();
+    $this->get(route('admin.role.index'))->assertForbidden();
 
     // Re-enable Permission -> operator can read again
     $readPerm->update(['is_active' => true]);
-    $this->get(route('admin.role.list'))->assertOk();
+    $this->get(route('admin.role.index'))->assertOk();
 
     // 3. Deactivating Role (while user has no other active role) logs user out to login
     $role->update(['is_active' => false]);
-    $this->get(route('admin.role.list'))->assertRedirect(route('admin.auth.login'));
+    $this->get(route('admin.role.index'))->assertRedirect(route('admin.auth.login'));
     expect(auth('admin')->check())->toBeFalse();
 
     // Re-enable Role and re-authenticate
     $role->update(['is_active' => true]);
     $this->actingAs($operator, 'admin');
-    $this->get(route('admin.role.list'))->assertOk();
+    $this->get(route('admin.role.index'))->assertOk();
 
     // 4. Revoking RoleUser logs user out to login immediately
     $roleUser->update(['is_active' => false, 'revoked_at' => now()]);
-    $this->get(route('admin.role.list'))->assertRedirect(route('admin.auth.login'));
+    $this->get(route('admin.role.index'))->assertRedirect(route('admin.auth.login'));
     expect(auth('admin')->check())->toBeFalse();
 });
 
@@ -388,13 +388,13 @@ test('superadmin obeys permission_role when permissions are configured', functio
         'is_active' => true,
     ]);
 
-    $this->get(route('admin.user.list'))->assertOk();
+    $this->get(route('admin.user.index'))->assertOk();
     $this->get(route('admin.user.create'))->assertOk();
 
     // Deactivating users.read and users.create on superadmin blocks access immediately (403)
     $readAssignment->update(['is_active' => false]);
     $createAssignment->update(['is_active' => false]);
 
-    $this->get(route('admin.user.list'))->assertForbidden();
+    $this->get(route('admin.user.index'))->assertForbidden();
     $this->get(route('admin.user.create'))->assertForbidden();
 });

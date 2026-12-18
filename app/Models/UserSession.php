@@ -74,6 +74,8 @@ class UserSession extends Model
         'last_activity',
         'last_activity_at',
         'device',
+        'is_suspicious',
+        'suspicious_reason',
         'expires_at',
         'revoked_at',
         'created_at',
@@ -89,6 +91,7 @@ class UserSession extends Model
         return [
             'user_id' => 'integer',
             'last_activity' => 'integer',
+            'is_suspicious' => 'boolean',
             'expires_at' => 'datetime',
             'revoked_at' => 'datetime',
             'created_at' => 'datetime',

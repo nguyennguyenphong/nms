@@ -110,7 +110,7 @@ class UserController extends Controller
                 'page' => $filters['page'],
             ],
             'urls' => [
-                'index' => route('admin.user.list'),
+                'index' => route('admin.user.index'),
                 'create' => route('admin.user.create'),
             ],
         ]);
@@ -120,7 +120,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/user/create', [
             'urls' => [
-                'index' => route('admin.user.list'),
+                'index' => route('admin.user.index'),
                 'store' => route('admin.user.store'),
             ],
         ]);
@@ -177,7 +177,7 @@ class UserController extends Controller
             return Inertia::render('admin/user/show', [
                 'item' => $viewModel->toArray(),
                 'urls' => [
-                    'index' => route('admin.user.list'),
+                    'index' => route('admin.user.index'),
                     'update' => route('admin.user.update', ['id' => $id]),
                     'lock' => route('admin.user.lock', ['id' => $id]),
                     'resetPassword' => route('admin.user.resetPassword', ['id' => $id]),
@@ -269,7 +269,7 @@ class UserController extends Controller
             return Inertia::render('admin/user/delete', [
                 'item' => UserViewModel::fromEntity($entity)->toArray(),
                 'urls' => [
-                    'index' => route('admin.user.list'),
+                    'index' => route('admin.user.index'),
                     'detail' => route('admin.user.show', ['id' => $id]),
                     'delete' => route('admin.user.delete', ['id' => $id]),
                 ],
@@ -293,7 +293,7 @@ class UserController extends Controller
             $this->deleteUseCase->execute($id);
 
             return redirect()
-                ->route('admin.user.list')
+                ->route('admin.user.index')
                 ->with([
                     'type' => 'success',
                     'message' => trans('admin.messages.deleted'),
@@ -454,7 +454,7 @@ class UserController extends Controller
     private function redirectIndexWithError(string $message): RedirectResponse
     {
         return redirect()
-            ->route('admin.user.list')
+            ->route('admin.user.index')
             ->with([
                 'type' => 'error',
                 'message' => $message,

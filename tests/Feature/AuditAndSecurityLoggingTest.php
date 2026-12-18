@@ -202,7 +202,7 @@ test('security log UI is strictly read-only, enforces permission, and renders In
 
     $expectedTotal = SecurityLog::query()->count();
 
-    $this->get(route('admin.security-log.list'))
+    $this->get(route('admin.security-log.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/security-log/index')

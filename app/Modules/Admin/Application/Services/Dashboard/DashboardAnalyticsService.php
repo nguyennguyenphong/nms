@@ -231,7 +231,7 @@ class DashboardAnalyticsService
             return [
                 'badge_label' => 'Bình luận',
                 'title' => 'Độc giả gửi bình luận: "'.Str::limit((string) $comment->content, 45).'"',
-                'link' => route('admin.comment.list'),
+                'link' => route('admin.comments.index'),
                 'user_name' => $userName !== '' ? $userName : 'Phật tử độc giả',
                 'time' => $comment->created_at ?: now(),
             ];

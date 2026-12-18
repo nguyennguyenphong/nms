@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\TempleHistoryTimelin
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('temple-history-timeline')->as('temple-history-timeline.')->group(function () {
-    Route::get('', [TempleHistoryTimelineController::class, 'index'])->name('list');
+    Route::get('', [TempleHistoryTimelineController::class, 'index'])->name('index');
     Route::post('', [TempleHistoryTimelineController::class, 'store'])->name('store');
     Route::get('/edit/{id}', [TempleHistoryTimelineController::class, 'show'])->name('show');
     Route::put('/update/{id}', [TempleHistoryTimelineController::class, 'update'])->name('update');

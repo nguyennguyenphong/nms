@@ -2,20 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\TempleMenu;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class TempleMenuSeeder extends Seeder
 {
-    protected TempleMenu $menuModel;
-
-    public function __construct()
-    {
-        $this->menuModel = new TempleMenu;
-    }
-
     /**
      * Run the database seeds.
      */
@@ -29,1439 +21,303 @@ class TempleMenuSeeder extends Seeder
         $adminId = $adminUser ? $adminUser->id : 1;
         $now = now();
 
-        // Helper to encode multilingual title JSON
-        $titleJson = function ($title) {
-            return json_encode(['vi' => $title], JSON_UNESCAPED_UNICODE);
-        };
-
-        // 1. Dashboard (Root)
-        $dashboardId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tổng quan'),
-            'slug' => 'dashboard',
-            'link' => 'admin.dashboard.index',
-            'icon' => 'bi bi-speedometer2',
-            'parent_id' => null,
-            'display_order' => 1,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2. Content Management (Root)
-        $contentId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Quản lý nội dung'),
-            'slug' => 'content-management',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-file-earmark-text',
-            'parent_id' => null,
-            'display_order' => 2,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.1 General Info (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Giới thiệu chung'),
-            'slug' => 'general-info',
-            'link' => 'admin.temple-info.index',
-            'icon' => 'bi bi-info-circle',
-            'parent_id' => $contentId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.2 Rules (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Nội quy hoạt động'),
-            'slug' => 'rules',
-            'link' => 'admin.rules.index',
-            'icon' => 'bi bi-clipboard-check',
-            'parent_id' => $contentId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.3 Abbot Biography (Child)
-        $biographyId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tiểu sử trụ trì'),
-            'slug' => 'abbot-biography',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-person-badge',
-            'parent_id' => $contentId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.3.1 Biography List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách tiểu sử'),
-            'slug' => 'biography-list',
-            'link' => 'admin.temple-abbot.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $biographyId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.3.2 Create Biography (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo tiểu sử mới'),
-            'slug' => 'biography-create',
-            'link' => 'admin.temple-abbot.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $biographyId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.4 Scriptures (Child)
-        $scriptureId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Kinh sách'),
-            'slug' => 'scriptures',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-book',
-            'parent_id' => $contentId,
-            'display_order' => 4,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.4.1 Scripture Categories (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh mục kinh sách'),
-            'slug' => 'scripture-category-list',
-            'link' => 'admin.temple-scripture-category.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $scriptureId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.4.2 Create Scripture Category (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo danh mục kinh sách'),
-            'slug' => 'scripture-category-create',
-            'link' => 'admin.temple-scripture-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $scriptureId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.4.3 Scriptures List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách kinh sách'),
-            'slug' => 'scripture-list',
-            'link' => 'admin.temple-scripture.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $scriptureId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 2.4.4 Create Scripture (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Thêm kinh sách mới'),
-            'slug' => 'scripture-create',
-            'link' => 'admin.temple-scripture.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $scriptureId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3. Đạo sự (Root)
-        $spiritualId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Đạo sự'),
-            'slug' => 'spiritual-affairs',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-calendar4-event',
-            'parent_id' => null,
-            'display_order' => 5,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.1 Sự kiện và Lễ hội (Child)
-        $eventsId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Sự kiện và Lễ hội'),
-            'slug' => 'events-festivals',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-calendar-event',
-            'parent_id' => $spiritualId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.1.1 Event Categories (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh mục sự kiện'),
-            'slug' => 'event-category-list',
-            'link' => 'admin.temple-event-category.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $eventsId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.1.2 Create Event Category (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo danh mục sự kiện'),
-            'slug' => 'event-category-create',
-            'link' => 'admin.temple-event-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $eventsId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.1.3 Events List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách sự kiện'),
-            'slug' => 'event-list',
-            'link' => 'admin.temple-event.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $eventsId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.1.4 Create Event (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo sự kiện mới'),
-            'slug' => 'event-create',
-            'link' => 'admin.temple-event.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $eventsId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.2 Retreats (Child)
-        $retreatsId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Khóa tu'),
-            'slug' => 'retreats',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-mortarboard',
-            'parent_id' => $spiritualId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.2.1 Retreat Categories (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh mục khóa tu'),
-            'slug' => 'retreat-categories-list',
-            'link' => 'admin.retreat-category.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $retreatsId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo danh mục khóa tu'),
-            'slug' => 'retreat-categories-create',
-            'link' => 'admin.retreat-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $retreatsId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.2.2 Retreats List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách khóa tu'),
-            'slug' => 'retreat-list',
-            'link' => 'admin.retreat.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $retreatsId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo khóa tu'),
-            'slug' => 'retreat-create',
-            'link' => 'admin.retreat.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $retreatsId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.3 Dharma voice (Child)
-        $dharmaVoiceId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Pháp âm'),
-            'slug' => 'dharma-voice',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-journal-richtext',
-            'parent_id' => $spiritualId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.3 Dharma voice (Child)
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Danh mục pháp âm'),
-            'slug' => 'dharma-voice-categories',
-            'link' => 'admin.dharma-voice-category.list',
-            'icon' => 'bi bi-folder',
-            'parent_id' => $dharmaVoiceId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.3 Dharma voice (Child)
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tạo danh mục pháp âm'),
-            'slug' => 'dharma-voice-category-create',
-            'link' => 'admin.dharma-voice-category.create',
-            'icon' => 'bi bi-folder-plus',
-            'parent_id' => $dharmaVoiceId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.3 Dharma voice (Child)
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Danh sách pháp âm'),
-            'slug' => 'dharma-voice-create',
-            'link' => 'admin.dharma-voice.create',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $dharmaVoiceId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 3.3 Dharma voice (Child)
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tạo pháp âm'),
-            'slug' => 'dharma-voice-create',
-            'link' => 'admin.dharma-voice.create',
-            'icon' => 'bi bi-folder-plus',
-            'parent_id' => $dharmaVoiceId,
-            'display_order' => 4,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4. Hoạt động (Root)
-        $activitiesId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Hoạt động'),
-            'slug' => 'activities',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-heart',
-            'parent_id' => null,
-            'display_order' => 4,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1 Thiện nguyện và Cúng dường (Child)
-        $charityId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Thiện nguyện và Cúng dường'),
-            'slug' => 'charity-donations',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-heart',
-            'parent_id' => $activitiesId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1.1 Donation Funds (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Quỹ thiện nguyện'),
-            'slug' => 'donation-funds',
-            'link' => 'admin.donation-fund.index',
-            'icon' => 'bi bi-cash',
-            'parent_id' => $charityId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1.2 Donation Funds Create (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo quỹ thiện nguyện'),
-            'slug' => 'donation-funds-create',
-            'link' => 'admin.donation-fund.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $charityId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1.3 Donations List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách công đức'),
-            'slug' => 'donation-list',
-            'link' => 'admin.donation.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $charityId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1.4 Donations List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Ghi nhận công đức'),
-            'slug' => 'donation-create',
-            'link' => 'admin.donation.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $charityId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách hoạt động thiện nguyện'),
-            'slug' => 'charity-activity-list',
-            'link' => 'admin.charity-activity.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $charityId,
-            'display_order' => 5,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 4.1.5  (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo hoạt động thiện nguyện'),
-            'slug' => 'charity-activity-create',
-            'link' => 'admin.charity-activity.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $charityId,
-            'display_order' => 6,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5. Truyền thông (Root)
-        $mediaId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Truyền thông'),
-            'slug' => 'media',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-newspaper',
-            'parent_id' => null,
-            'display_order' => 6,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.1 News (Child)
-        $newsId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tin tức'),
-            'slug' => 'news',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-newspaper',
-            'parent_id' => $mediaId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.1.1 News Categories (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh mục tin tức'),
-            'slug' => 'news-categories',
-            'link' => 'admin.temple-news-category.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $newsId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo danh mục tin tức'),
-            'slug' => 'news-categories-create',
-            'link' => 'admin.temple-news-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $newsId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.1.2 News List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách tin tức'),
-            'slug' => 'news-list',
-            'link' => 'admin.temple-news.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $newsId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo tin tức'),
-            'slug' => 'news-create',
-            'link' => 'admin.temple-news.create',
-            'icon' => 'bi bi-folder-plus',
-            'parent_id' => $newsId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.2 Media Library (Child)
-        $mediaLibId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Thư viện Media'),
-            'slug' => 'media-library',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-images',
-            'parent_id' => $mediaId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.2.1 Media Folders (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Thư mục Media'),
-            'slug' => 'media-folders',
-            'link' => 'admin.media-folder.list',
-            'icon' => 'bi bi-folder',
-            'parent_id' => $mediaLibId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Thư mục Media'),
-            'slug' => 'media-folders-create',
-            'link' => 'admin.media-folder.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $mediaLibId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.2.2 Media List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách ảnh thư viện'),
-            'slug' => 'media-list',
-            'link' => 'admin.temple-media.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $mediaLibId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo ảnh theo thư mục media'),
-            'slug' => 'media-create',
-            'link' => 'admin.temple-media.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $mediaLibId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.2 Media Library (Child)
-        $buddhismPostsCategoryId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Bài vết Phật giáo'),
-            'slug' => 'buddhism-post',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-peace',
-            'parent_id' => $mediaId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Danh sách danh mục bài vết'),
-            'slug' => 'buddhism-post-category-list',
-            'link' => 'admin.buddhism-post-category.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $buddhismPostsCategoryId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tạo danh mục bài vết'),
-            'slug' => 'buddhism-post-category-create',
-            'link' => 'admin.buddhism-post-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $buddhismPostsCategoryId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Danh sách bài vết'),
-            'slug' => 'buddhism-posts-list',
-            'link' => 'admin.buddhism-post.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $buddhismPostsCategoryId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Tạo bài vết'),
-            'slug' => 'buddhism-posts-create',
-            'link' => 'admin.buddhism-post.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $buddhismPostsCategoryId,
-            'display_order' => 4,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.3 Notifications (Child)
-        $notiId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Thông báo'),
-            'slug' => 'notifications',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-bell',
-            'parent_id' => null,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.3.1 Notification Categories (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh mục thông báo'),
-            'slug' => 'notification-categories-list',
-            'link' => 'admin.temple-notification-category.index',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $notiId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo danh mục thông báo'),
-            'slug' => 'notification-categories-create',
-            'link' => 'admin.temple-notification-category.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $notiId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.3.2 Notification Campaigns (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách thông báo'),
-            'slug' => 'notification-campaigns',
-            'link' => 'admin.temple-notification-campaign.index',
-            'icon' => 'bi bi-send',
-            'parent_id' => $notiId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 5.3.4 Notification Campaigns (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Tạo thông báo'),
-            'slug' => 'notification-campaigns-create',
-            'link' => 'admin.temple-notification-campaign.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $notiId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6. Hệ thống (Root)
-        $systemId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Hệ thống'),
-            'slug' => 'system',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-gear-wide-connected',
-            'parent_id' => null,
-            'display_order' => 7,
-            'depth' => 0,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1 Accounts Management (Child)
-        $accId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Quản lý tài khoản'),
-            'slug' => 'accounts-management',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-people',
-            'parent_id' => $systemId,
-            'display_order' => 1,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.1 Accounts List (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Danh sách tài khoản'),
-            'slug' => 'accounts-list',
-            'link' => 'admin.user.list',
-            'icon' => 'bi bi-list-columns-reverse',
-            'parent_id' => $accId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.2 Add Account (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Thêm tài khoản'),
-            'slug' => 'account-create',
-            'link' => 'admin.user.create',
-            'icon' => 'bi bi-plus-lg',
-            'parent_id' => $accId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.3 Roles & Permissions (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Quyền và Vai trò'),
-            'slug' => 'roles-permissions',
-            'link' => 'admin.user.gant',
-            'icon' => 'bi bi-shield-check',
-            'parent_id' => $accId,
-            'display_order' => 3,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.4 Buddhist (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Quản lý phật tử'),
-            'slug' => 'management-buddhist',
-            'link' => 'admin.buddhist.index',
-            'icon' => 'bi bi-person-circle',
-            'parent_id' => $accId,
-            'display_order' => 4,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.5 Monastic (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Quản lý tăng/ni'),
-            'slug' => 'management-monastic',
-            'link' => 'admin.monastic.index',
-            'icon' => 'bi bi-person-bounding-box',
-            'parent_id' => $accId,
-            'display_order' => 5,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.1.6 Email Subscriber (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Quản lý email đăng ký nhận tin'),
-            'slug' => 'management-email-subscriber',
-            'link' => 'admin.email-subscriber.index',
-            'icon' => 'bi bi-envelope-at',
-            'parent_id' => $accId,
-            'display_order' => 6,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.2 Audit Logs (Child)
-        $auditId = DB::table('temple_menus')->insertGetId([
-            'title' => $titleJson('Giám sát hệ thống'),
-            'slug' => 'system-monitoring',
-            'link' => 'javascript:void(0);',
-            'icon' => 'bi bi-shield-lock',
-            'parent_id' => $systemId,
-            'display_order' => 2,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.2.1 Activity Logs (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Giám sát dữ liệu'),
-            'slug' => 'activity-logs',
-            'link' => 'admin.activity-log.index',
-            'icon' => 'bi bi-database',
-            'parent_id' => $auditId,
-            'display_order' => 1,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.2.2 Security Logs (Grandchild)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Giám sát người dùng'),
-            'slug' => 'security-logs',
-            'link' => 'admin.security-log.list',
-            'icon' => 'bi bi-shield-exclamation',
-            'parent_id' => $auditId,
-            'display_order' => 2,
-            'depth' => 2,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.4 General Settings (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Cài đặt chung'),
-            'slug' => 'general-settings',
-            'link' => 'admin.setting.index',
-            'icon' => 'bi bi-sliders',
-            'parent_id' => $systemId,
-            'display_order' => 3,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.4 Privacy Policy and Terms (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Bảo mật & Quyền riêng tư'),
-            'slug' => 'privacy-policy-and-terms',
-            'link' => 'admin.pages.index',
-            'icon' => 'bi bi-shield-check',
-            'parent_id' => $systemId,
-            'display_order' => 4,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.5 General Settings (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Template xuất dữ liệu'),
-            'slug' => 'template-export-settings',
-            'link' => 'admin.template-export.list',
-            'icon' => 'bi bi-filetype-html',
-            'parent_id' => $systemId,
-            'display_order' => 5,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        // 6.6 Menu Configuration (Child)
-        DB::table('temple_menus')->insert([
-            'title' => $titleJson('Cấu hình menu'),
-            'slug' => 'menu-config',
-            'link' => 'admin.temple-menu.list',
-            'icon' => 'bi bi-menu-button-wide',
-            'parent_id' => $systemId,
-            'display_order' => 6,
-            'depth' => 1,
-            'guard_name' => 'admin',
-            'visibility' => 'auth_only',
-            'type' => 'custom',
-            'is_active' => true,
-            'is_system' => true,
-            'created_by' => $adminId,
-            'updated_by' => $adminId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        $this->command->info('Temple menus reseeded successfully to match navbar structure 100%!');
+        $groups = $this->menuTree();
+
+        foreach ($groups as $groupOrder => $group) {
+            $groupId = $this->insertMenu($group, null, 0, $groupOrder + 1, $adminId, $now);
+
+            foreach ($group['items'] ?? [] as $itemOrder => $item) {
+                $itemId = $this->insertMenu($item, $groupId, 1, $itemOrder + 1, $adminId, $now);
+
+                foreach ($item['children'] ?? [] as $childOrder => $child) {
+                    $this->insertMenu($child, $itemId, 2, $childOrder + 1, $adminId, $now);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     */
+    private function insertMenu(
+        array $node,
+        ?int $parentId,
+        int $depth,
+        int $order,
+        int $adminId,
+        mixed $now,
+    ): int {
+        return DB::table('temple_menus')->insertGetId([
+            'title' => json_encode($node['title'], JSON_UNESCAPED_UNICODE),
+            'slug' => $node['slug'],
+            'link' => $node['link'] ?? null,
+            'icon' => $node['icon'] ?? 'list',
+            'parent_id' => $parentId,
+            'display_order' => $order,
+            'depth' => $depth,
+            'guard_name' => 'admin',
+            'visibility' => 'auth_only',
+            'type' => 'custom',
+            'is_active' => true,
+            'is_system' => true,
+            'created_by' => $adminId,
+            'updated_by' => $adminId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function menuTree(): array
+    {
+        return [
+            [
+                'slug' => 'group-workspace',
+                'title' => ['vi' => 'Không gian làm việc', 'en' => 'Workspace', 'zh' => '工作区'],
+                'icon' => 'dashboard',
+                'items' => [
+                    [
+                        'slug' => 'admin-dashboard',
+                        'title' => ['vi' => 'Tổng quan', 'en' => 'Overview', 'zh' => '概览'],
+                        'link' => 'admin.dashboard.index',
+                        'icon' => 'dashboard',
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'group-dharma-education',
+                'title' => ['vi' => 'Pháp vụ & Giáo dục', 'en' => 'Dharma & Education', 'zh' => '法务与教育'],
+                'icon' => 'book',
+                'items' => [
+                    [
+                        'slug' => 'events-group',
+                        'title' => ['vi' => 'Sự kiện', 'en' => 'Events', 'zh' => '活动'],
+                        'icon' => 'calendar',
+                        'children' => [
+                            ['slug' => 'events-list', 'title' => ['vi' => 'Danh sách sự kiện', 'en' => 'Events List', 'zh' => '活动列表'], 'link' => 'admin.temple-event.index', 'icon' => 'list'],
+                            ['slug' => 'events-create', 'title' => ['vi' => 'Thêm sự kiện', 'en' => 'Create Event', 'zh' => '创建活动'], 'link' => 'admin.temple-event.create', 'icon' => 'plus'],
+                            ['slug' => 'event-categories', 'title' => ['vi' => 'Danh mục sự kiện', 'en' => 'Event Categories', 'zh' => '活动分类'], 'link' => 'admin.temple-event-category.index', 'icon' => 'folder'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'retreats-group',
+                        'title' => ['vi' => 'Khóa tu & Nghi lễ', 'en' => 'Retreats & Rituals', 'zh' => '禅修与法会'],
+                        'icon' => 'retreat',
+                        'children' => [
+                            ['slug' => 'retreats-list', 'title' => ['vi' => 'Danh sách khóa tu', 'en' => 'Retreats List', 'zh' => '禅修列表'], 'link' => 'admin.retreat.index', 'icon' => 'list'],
+                            ['slug' => 'retreats-create', 'title' => ['vi' => 'Thêm khóa tu', 'en' => 'Create Retreat', 'zh' => '创建禅修'], 'link' => 'admin.retreat.create', 'icon' => 'plus'],
+                            ['slug' => 'retreat-categories', 'title' => ['vi' => 'Danh mục khóa tu', 'en' => 'Retreat Categories', 'zh' => '禅修分类'], 'link' => 'admin.retreat-category.index', 'icon' => 'folder'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'dharma-voices-group',
+                        'title' => ['vi' => 'Pháp âm', 'en' => 'Dharma Voices', 'zh' => '法音'],
+                        'icon' => 'volume',
+                        'children' => [
+                            ['slug' => 'dharma-voices-list', 'title' => ['vi' => 'Danh sách pháp âm', 'en' => 'Dharma Voices List', 'zh' => '法音列表'], 'link' => 'admin.dharma-voice.index', 'icon' => 'list'],
+                            ['slug' => 'dharma-voices-create', 'title' => ['vi' => 'Thêm pháp âm', 'en' => 'Create Dharma Voice', 'zh' => '新增法音'], 'link' => 'admin.dharma-voice.create', 'icon' => 'plus'],
+                            ['slug' => 'dharma-voice-categories', 'title' => ['vi' => 'Danh mục pháp âm', 'en' => 'Dharma Voice Categories', 'zh' => '法音分类'], 'link' => 'admin.dharma-voice-category.index', 'icon' => 'folder'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'scriptures-group',
+                        'title' => ['vi' => 'Kinh điển', 'en' => 'Scriptures', 'zh' => '经典'],
+                        'icon' => 'book',
+                        'children' => [
+                            ['slug' => 'scriptures-list', 'title' => ['vi' => 'Danh sách kinh điển', 'en' => 'Scriptures List', 'zh' => '经典列表'], 'link' => 'admin.temple-scripture.index', 'icon' => 'list'],
+                            ['slug' => 'scriptures-create', 'title' => ['vi' => 'Thêm kinh điển', 'en' => 'Create Scripture', 'zh' => '新增经典'], 'link' => 'admin.temple-scripture.create', 'icon' => 'plus'],
+                            ['slug' => 'scripture-categories', 'title' => ['vi' => 'Danh mục kinh điển', 'en' => 'Scripture Categories', 'zh' => '经典分类'], 'link' => 'admin.temple-scripture-category.index', 'icon' => 'folder'],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'group-merit-charity',
+                'title' => ['vi' => 'Công đức & Từ thiện', 'en' => 'Merit & Charity', 'zh' => '功德与慈善'],
+                'icon' => 'heart',
+                'items' => [
+                    [
+                        'slug' => 'donations-group',
+                        'title' => ['vi' => 'Công đức', 'en' => 'Donations', 'zh' => '功德捐赠'],
+                        'icon' => 'heart',
+                        'children' => [
+                            ['slug' => 'donations-list', 'title' => ['vi' => 'Danh sách công đức', 'en' => 'Donations List', 'zh' => '功德列表'], 'link' => 'admin.donation.index', 'icon' => 'list'],
+                            ['slug' => 'donations-create', 'title' => ['vi' => 'Thêm công đức', 'en' => 'Create Donation', 'zh' => '新增功德'], 'link' => 'admin.donation.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'donation-funds-group',
+                        'title' => ['vi' => 'Quỹ công đức', 'en' => 'Donation Funds', 'zh' => '功德基金'],
+                        'icon' => 'cash',
+                        'children' => [
+                            ['slug' => 'donation-funds-list', 'title' => ['vi' => 'Danh sách quỹ', 'en' => 'Funds List', 'zh' => '基金列表'], 'link' => 'admin.donation-fund.index', 'icon' => 'folder'],
+                            ['slug' => 'donation-funds-create', 'title' => ['vi' => 'Thêm quỹ công đức', 'en' => 'Create Fund', 'zh' => '新增基金'], 'link' => 'admin.donation-fund.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'charity-activities-group',
+                        'title' => ['vi' => 'Hoạt động từ thiện', 'en' => 'Charity Activities', 'zh' => '慈善活动'],
+                        'icon' => 'sparkles',
+                        'children' => [
+                            ['slug' => 'charity-activities-list', 'title' => ['vi' => 'Danh sách hoạt động', 'en' => 'Activities List', 'zh' => '活动列表'], 'link' => 'admin.charity-activity.index', 'icon' => 'list'],
+                            ['slug' => 'charity-activities-create', 'title' => ['vi' => 'Thêm hoạt động', 'en' => 'Create Activity', 'zh' => '新增活动'], 'link' => 'admin.charity-activity.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'group-media-news',
+                'title' => ['vi' => 'Truyền thông & Tin tức', 'en' => 'Media & News', 'zh' => '媒体与新闻'],
+                'icon' => 'news',
+                'items' => [
+                    [
+                        'slug' => 'news-group',
+                        'title' => ['vi' => 'Tin tức & Nội dung', 'en' => 'News & Content', 'zh' => '新闻与内容'],
+                        'icon' => 'news',
+                        'children' => [
+                            ['slug' => 'news-list', 'title' => ['vi' => 'Danh sách tin tức', 'en' => 'News List', 'zh' => '新闻列表'], 'link' => 'admin.temple-news.index', 'icon' => 'list'],
+                            ['slug' => 'news-create', 'title' => ['vi' => 'Thêm tin tức', 'en' => 'Create News', 'zh' => '发布新闻'], 'link' => 'admin.temple-news.create', 'icon' => 'plus'],
+                            ['slug' => 'news-categories', 'title' => ['vi' => 'Danh mục tin tức', 'en' => 'News Categories', 'zh' => '新闻分类'], 'link' => 'admin.temple-news-category.index', 'icon' => 'folder'],
+                            ['slug' => 'temple-tags', 'title' => ['vi' => 'Thẻ nội dung (Tags)', 'en' => 'Content Tags', 'zh' => '内容标签'], 'link' => 'admin.temple-tags.index', 'icon' => 'tag'],
+                            ['slug' => 'comments', 'title' => ['vi' => 'Bình luận', 'en' => 'Comments', 'zh' => '评论管理'], 'link' => 'admin.comments.index', 'icon' => 'messageDots'],
+                        ],
+                    ],
+                    ['slug' => 'web-announcements', 'title' => ['vi' => 'Thông báo Website', 'en' => 'Web Announcements', 'zh' => '网站公告'], 'link' => 'admin.temple-web-announcements.index', 'icon' => 'announcement'],
+                    ['slug' => 'temple-heroes', 'title' => ['vi' => 'Banner Hero', 'en' => 'Hero Banners', 'zh' => '横幅管理'], 'link' => 'admin.temple-heroes.index', 'icon' => 'layout'],
+                    ['slug' => 'faqs', 'title' => ['vi' => 'Câu hỏi thường gặp (FAQ)', 'en' => 'FAQs', 'zh' => '常见问题'], 'link' => 'admin.faqs.index', 'icon' => 'help'],
+                    [
+                        'slug' => 'gallery-group',
+                        'title' => ['vi' => 'Thư viện ảnh', 'en' => 'Media Gallery', 'zh' => '图库媒体'],
+                        'icon' => 'media',
+                        'children' => [
+                            ['slug' => 'gallery-categories', 'title' => ['vi' => 'Danh mục thư viện', 'en' => 'Gallery Categories', 'zh' => '图库分类'], 'link' => 'admin.temple-gallery-category.index', 'icon' => 'folder'],
+                            ['slug' => 'gallery-list', 'title' => ['vi' => 'Danh sách hình ảnh', 'en' => 'Gallery List', 'zh' => '图片列表'], 'link' => 'admin.temple-gallery.index', 'icon' => 'photo'],
+                            ['slug' => 'gallery-create', 'title' => ['vi' => 'Thêm hình ảnh', 'en' => 'Add Gallery', 'zh' => '添加图片'], 'link' => 'admin.temple-gallery.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'notifications-group',
+                        'title' => ['vi' => 'Thông báo & Chiến dịch', 'en' => 'Notifications', 'zh' => '通知中心'],
+                        'icon' => 'bell',
+                        'children' => [
+                            ['slug' => 'notifications-list', 'title' => ['vi' => 'Chiến dịch thông báo', 'en' => 'Campaigns', 'zh' => '通知活动'], 'link' => 'admin.temple-notification-campaign.index', 'icon' => 'list'],
+                            ['slug' => 'notifications-create', 'title' => ['vi' => 'Tạo chiến dịch', 'en' => 'Create Campaign', 'zh' => '创建通知'], 'link' => 'admin.temple-notification-campaign.create', 'icon' => 'plus'],
+                            ['slug' => 'notifications-categories', 'title' => ['vi' => 'Danh mục thông báo', 'en' => 'Notification Categories', 'zh' => '通知分类'], 'link' => 'admin.temple-notification-category.index', 'icon' => 'folder'],
+                            ['slug' => 'notifications-templates', 'title' => ['vi' => 'Mẫu thông báo', 'en' => 'Notification Templates', 'zh' => '通知模板'], 'link' => 'admin.temple-notification-template.index', 'icon' => 'file'],
+                            ['slug' => 'notifications-logs', 'title' => ['vi' => 'Nhật ký gửi', 'en' => 'Notification Logs', 'zh' => '发送日志'], 'link' => 'admin.temple-notification-log.index', 'icon' => 'history'],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'slug' => 'group-temple-community',
+                'title' => ['vi' => 'Chùa & Cộng đồng', 'en' => 'Temple & Community', 'zh' => '寺院与社区'],
+                'icon' => 'building',
+                'items' => [
+                    ['slug' => 'temple-info', 'title' => ['vi' => 'Thông tin chùa', 'en' => 'Temple Information', 'zh' => '寺院信息'], 'link' => 'admin.temple-info.index', 'icon' => 'building'],
+                    ['slug' => 'temple-achievements', 'title' => ['vi' => 'Thành tựu chùa', 'en' => 'Temple Achievements', 'zh' => '寺院成就'], 'link' => 'admin.temple-achievements.index', 'icon' => 'award'],
+                    ['slug' => 'monastics', 'title' => ['vi' => 'Tăng / Ni', 'en' => 'Monastics', 'zh' => '僧尼管理'], 'link' => 'admin.monastic.index', 'icon' => 'userCheck'],
+                    [
+                        'slug' => 'abbots-group',
+                        'title' => ['vi' => 'Trụ trì qua các thời kỳ', 'en' => 'Abbots', 'zh' => '历代住持'],
+                        'icon' => 'abbot',
+                        'children' => [
+                            ['slug' => 'abbots-list', 'title' => ['vi' => 'Danh sách trụ trì', 'en' => 'Abbots List', 'zh' => '住持列表'], 'link' => 'admin.temple-abbot.index', 'icon' => 'list'],
+                            ['slug' => 'abbots-create', 'title' => ['vi' => 'Thêm trụ trì', 'en' => 'Add Abbot', 'zh' => '新增住持'], 'link' => 'admin.temple-abbot.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    ['slug' => 'temple-rules', 'title' => ['vi' => 'Nội quy chùa', 'en' => 'Temple Rules', 'zh' => '寺院规约'], 'link' => 'admin.rules.index', 'icon' => 'check'],
+                    ['slug' => 'buddhists', 'title' => ['vi' => 'Phật tử', 'en' => 'Buddhists', 'zh' => '佛弟子'], 'link' => 'admin.buddhist.index', 'icon' => 'users'],
+                    ['slug' => 'refuge-registrations', 'title' => ['vi' => 'Đăng ký Quy Y', 'en' => 'Refuge Registrations', 'zh' => '皈依登记'], 'link' => 'admin.temple-refuge-registrations.index', 'icon' => 'certificate'],
+                    [
+                        'slug' => 'volunteers-group',
+                        'title' => ['vi' => 'Tình nguyện viên', 'en' => 'Volunteers', 'zh' => '义工团队'],
+                        'icon' => 'usersGroup',
+                        'children' => [
+                            ['slug' => 'volunteer-teams', 'title' => ['vi' => 'Đội tình nguyện', 'en' => 'Volunteer Teams', 'zh' => '义工团队'], 'link' => 'admin.volunteer-teams.index', 'icon' => 'users'],
+                            ['slug' => 'volunteer-team-members', 'title' => ['vi' => 'Thành viên đội', 'en' => 'Team Members', 'zh' => '团队成员'], 'link' => 'admin.volunteer-team-members.index', 'icon' => 'userCheck'],
+                            ['slug' => 'volunteer-assignments', 'title' => ['vi' => 'Phân công nhiệm vụ', 'en' => 'Assignments', 'zh' => '任务分配'], 'link' => 'admin.volunteer-assignments.index', 'icon' => 'clipboardList'],
+                        ],
+                    ],
+                    ['slug' => 'email-subscribers', 'title' => ['vi' => 'Email đăng ký nhận tin', 'en' => 'Email Subscribers', 'zh' => '邮件订阅'], 'link' => 'admin.email-subscriber.index', 'icon' => 'mail'],
+                ],
+            ],
+            [
+                'slug' => 'group-system-management',
+                'title' => ['vi' => 'Quản trị hệ thống', 'en' => 'System Administration', 'zh' => '系统管理'],
+                'icon' => 'settings',
+                'items' => [
+                    [
+                        'slug' => 'users-group',
+                        'title' => ['vi' => 'Tài khoản quản trị', 'en' => 'Users', 'zh' => '用户管理'],
+                        'icon' => 'users',
+                        'children' => [
+                            ['slug' => 'users-list', 'title' => ['vi' => 'Danh sách tài khoản', 'en' => 'Users List', 'zh' => '用户列表'], 'link' => 'admin.user.index', 'icon' => 'list'],
+                            ['slug' => 'users-create', 'title' => ['vi' => 'Thêm tài khoản', 'en' => 'Create User', 'zh' => '创建用户'], 'link' => 'admin.user.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'roles-group',
+                        'title' => ['vi' => 'Vai trò', 'en' => 'Roles', 'zh' => '角色管理'],
+                        'icon' => 'userShield',
+                        'children' => [
+                            ['slug' => 'roles-list', 'title' => ['vi' => 'Danh sách vai trò', 'en' => 'Roles List', 'zh' => '角色列表'], 'link' => 'admin.role.index', 'icon' => 'list'],
+                            ['slug' => 'roles-create', 'title' => ['vi' => 'Thêm vai trò', 'en' => 'Create Role', 'zh' => '创建角色'], 'link' => 'admin.role.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'permissions-group',
+                        'title' => ['vi' => 'Quyền hạn', 'en' => 'Permissions', 'zh' => '权限管理'],
+                        'icon' => 'key',
+                        'children' => [
+                            ['slug' => 'permissions-list', 'title' => ['vi' => 'Danh sách quyền hạn', 'en' => 'Permissions List', 'zh' => '权限列表'], 'link' => 'admin.permission.index', 'icon' => 'list'],
+                            ['slug' => 'permissions-create', 'title' => ['vi' => 'Thêm quyền hạn', 'en' => 'Create Permission', 'zh' => '创建权限'], 'link' => 'admin.permission.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'role-users-group',
+                        'title' => ['vi' => 'Gán vai trò người dùng', 'en' => 'Role Users', 'zh' => '用户角色'],
+                        'icon' => 'userCheck',
+                        'children' => [
+                            ['slug' => 'role-users-list', 'title' => ['vi' => 'Danh sách gán vai trò', 'en' => 'Role Users List', 'zh' => '分配列表'], 'link' => 'admin.role-user.index', 'icon' => 'list'],
+                            ['slug' => 'role-users-create', 'title' => ['vi' => 'Gán vai trò mới', 'en' => 'Assign Role', 'zh' => '分配角色'], 'link' => 'admin.role-user.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'permission-roles-group',
+                        'title' => ['vi' => 'Gán quyền vai trò', 'en' => 'Permission Roles', 'zh' => '角色权限'],
+                        'icon' => 'lockCheck',
+                        'children' => [
+                            ['slug' => 'permission-roles-list', 'title' => ['vi' => 'Danh sách phân quyền', 'en' => 'Permission Roles List', 'zh' => '权限分配'], 'link' => 'admin.permission-role.index', 'icon' => 'list'],
+                            ['slug' => 'permission-roles-create', 'title' => ['vi' => 'Gán quyền mới', 'en' => 'Assign Permission', 'zh' => '分配权限'], 'link' => 'admin.permission-role.create', 'icon' => 'plus'],
+                        ],
+                    ],
+                    ['slug' => 'role-menu-permissions', 'title' => ['vi' => 'Phân quyền Menu', 'en' => 'Menu Permissions', 'zh' => '菜单权限'], 'link' => 'admin.role-menu-permissions.index', 'icon' => 'shieldCheck'],
+                    ['slug' => 'user-sessions', 'title' => ['vi' => 'Quản lý phiên', 'en' => 'User Sessions', 'zh' => '会话管理'], 'link' => 'admin.user-sessions.index', 'icon' => 'clock'],
+                    [
+                        'slug' => 'logs-group',
+                        'title' => ['vi' => 'Nhật ký hệ thống', 'en' => 'System Logs', 'zh' => '系统日志'],
+                        'icon' => 'activity',
+                        'children' => [
+                            ['slug' => 'activity-logs', 'title' => ['vi' => 'Nhật ký hoạt động', 'en' => 'Activity Logs', 'zh' => '操作日志'], 'link' => 'admin.activity-log.index', 'icon' => 'database'],
+                            ['slug' => 'security-logs', 'title' => ['vi' => 'Nhật ký bảo mật', 'en' => 'Security Logs', 'zh' => '安全日志'], 'link' => 'admin.security-log.index', 'icon' => 'shield'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'settings-group',
+                        'title' => ['vi' => 'Cấu hình & Mẫu', 'en' => 'Settings & Templates', 'zh' => '设置与模板'],
+                        'icon' => 'settings',
+                        'children' => [
+                            ['slug' => 'general-settings', 'title' => ['vi' => 'Cài đặt hệ thống', 'en' => 'System Settings', 'zh' => '系统设置'], 'link' => 'admin.setting.index', 'icon' => 'settings'],
+                            ['slug' => 'static-pages', 'title' => ['vi' => 'Trang tĩnh & Điều khoản', 'en' => 'Static Pages', 'zh' => '静态页面'], 'link' => 'admin.pages.index', 'icon' => 'fileCheck'],
+                            ['slug' => 'export-templates', 'title' => ['vi' => 'Mẫu xuất dữ liệu', 'en' => 'Export Templates', 'zh' => '导出模板'], 'link' => 'admin.export-templates.index', 'icon' => 'fileSpreadsheet'],
+                            ['slug' => 'temple-menus', 'title' => ['vi' => 'Cấu hình Menu', 'en' => 'Menu Configuration', 'zh' => '菜单配置'], 'link' => 'admin.temple-menus.index', 'icon' => 'menu'],
+                        ],
+                    ],
+                ],
+            ],
+        ];
     }
 }

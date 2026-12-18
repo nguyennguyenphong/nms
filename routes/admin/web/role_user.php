@@ -4,7 +4,7 @@ use App\Modules\Admin\Presentation\Http\Controllers\Website\RoleUser\RoleUserCon
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('role-users')->as('role-user.')->group(function () {
-    Route::get('', [RoleUserController::class, 'index'])->middleware('permission:role_users.read')->name('list');
+    Route::get('', [RoleUserController::class, 'index'])->middleware('permission:role_users.read')->name('index');
     Route::get('/users/search', [RoleUserController::class, 'searchUsers'])->middleware('permission:role_users.read')->name('users.search');
     Route::get('/create', [RoleUserController::class, 'create'])->middleware('permission:role_users.create')->name('create');
     Route::post('', [RoleUserController::class, 'store'])->middleware('permission:role_users.create')->name('store');

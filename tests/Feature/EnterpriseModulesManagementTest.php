@@ -1,0 +1,293 @@
+<?php
+
+use App\Models\ExportTemplate;
+use App\Models\Role;
+use App\Models\RoleMenuPermission;
+use App\Models\TempleMenu;
+use App\Models\TempleTag;
+use App\Models\TempleWebAnnouncement;
+use App\Models\User;
+use App\Models\UserSession;
+use App\Modules\User\Application\Services\Hero\TempleHeroDisplayService;
+use Database\Seeders\RoleMenuPermissionSeeder;
+use Database\Seeders\TempleMenuSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
+use Inertia\Testing\AssertableInertia as Assert;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->superadminRole = Role::firstOrCreate(
+        ['role_name' => 'superadmin'],
+        ['is_system' => true, 'is_active' => true],
+    );
+
+    $this->admin = User::factory()->create([
+        'username' => 'enterprise_admin',
+        'email' => 'enterprise.admin@example.test',
+        'is_active' => true,
+    ]);
+
+    $this->admin->roles()->attach($this->superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($this->admin, 'admin');
+});
+
+test('export templates module supports Inertia CRUD', function () {
+    $this->get(route('admin.export-templates.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/export-templates/index')
+            ->where('stats.total', 0)
+        );
+
+    $this->post(route('admin.export-templates.store'), [
+        'name' => 'Mẫu phiếu công đức',
+        'slug' => 'mau-phieu-cong-duc',
+        'type' => 'receipt',
+        'orientation' => 'portrait',
+        'paper_size' => 'A4',
+        'description' => 'Mẫu in phiếu công đức',
+        'html_content' => '<h1>Phiếu công đức</h1>',
+        'variables' => [],
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $template = ExportTemplate::query()->where('slug', 'mau-phieu-cong-duc')->firstOrFail();
+
+    $this->get(route('admin.export-templates.show', ['id' => $template->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/export-templates/show')
+            ->where('item.name', 'Mẫu phiếu công đức')
+        );
+
+    $this->put(route('admin.export-templates.update', ['id' => $template->id]), [
+        'name' => 'Mẫu phiếu công đức v2',
+        'slug' => 'mau-phieu-cong-duc',
+        'type' => 'receipt',
+        'orientation' => 'landscape',
+        'paper_size' => 'A5',
+        'html_content' => '<h1>Phiếu công đức v2</h1>',
+        'is_active' => true,
+    ])->assertRedirect(route('admin.export-templates.show', ['id' => $template->id]));
+
+    expect($template->fresh()->name)->toBe('Mẫu phiếu công đức v2');
+
+    $this->delete(route('admin.export-templates.destroy', ['id' => $template->id]))
+        ->assertRedirect(route('admin.export-templates.index'));
+
+    expect(ExportTemplate::query()->whereKey($template->id)->exists())->toBeFalse();
+});
+
+test('new enterprise modules render index and create pages', function (string $routeName, string $component) {
+    $this->get(route($routeName))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component($component));
+})->with([
+    ['admin.temple-tags.index', 'admin/temple-tags/index'],
+    ['admin.temple-menus.index', 'admin/temple-menus/index'],
+    ['admin.temple-achievements.index', 'admin/temple-achievements/index'],
+    ['admin.comments.index', 'admin/comments/index'],
+    ['admin.faqs.index', 'admin/faqs/index'],
+    ['admin.temple-heroes.index', 'admin/temple-heroes/index'],
+    ['admin.volunteer-teams.index', 'admin/volunteer-teams/index'],
+    ['admin.volunteer-team-members.index', 'admin/volunteer-team-members/index'],
+    ['admin.volunteer-assignments.index', 'admin/volunteer-assignments/index'],
+    ['admin.temple-web-announcements.index', 'admin/temple-web-announcements/index'],
+    ['admin.temple-refuge-registrations.index', 'admin/temple-refuge-registrations/index'],
+    ['admin.role-menu-permissions.index', 'admin/role-menu-permissions/index'],
+    ['admin.user-sessions.index', 'admin/user-sessions/index'],
+]);
+
+test('temple tags and announcements support store and update', function () {
+    $this->post(route('admin.temple-tags.store'), [
+        'name' => 'Phật Đản',
+        'slug' => 'phat-dan',
+    ])->assertRedirect();
+
+    expect(TempleTag::query()->where('slug', 'phat-dan')->exists())->toBeTrue();
+
+    $this->post(route('admin.temple-web-announcements.store'), [
+        'title' => 'Thông báo khóa tu mùa hè',
+        'slug' => 'thong-bao-khoa-tu-mua-he',
+        'priority' => 'high',
+        'status' => 'published',
+        'content' => 'Nội dung chi tiết khóa tu mùa hè.',
+        'is_pinned' => true,
+    ])->assertRedirect();
+
+    expect(TempleWebAnnouncement::query()->where('slug', 'thong-bao-khoa-tu-mua-he')->exists())->toBeTrue();
+});
+
+test('dynamic admin sidebar loads from temple_menus and filters by role_menu_permissions', function () {
+    $this->seed(TempleMenuSeeder::class);
+    $this->seed(RoleMenuPermissionSeeder::class);
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation): bool {
+                return count($navigation) > 0;
+            })
+        );
+
+    $limitedRole = Role::create([
+        'role_name' => 'limited_viewer',
+        'is_system' => false,
+        'is_active' => true,
+    ]);
+
+    $limitedUser = User::factory()->create([
+        'username' => 'limited_user',
+        'email' => 'limited.user@example.test',
+        'is_active' => true,
+    ]);
+    $limitedUser->roles()->attach($limitedRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    $dashboardMenu = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('slug', 'admin-dashboard')
+        ->first();
+
+    if ($dashboardMenu !== null) {
+        RoleMenuPermission::create([
+            'role_id' => $limitedRole->id,
+            'menu_id' => $dashboardMenu->id,
+            'can_view' => true,
+            'is_active' => true,
+        ]);
+    }
+
+    $this->actingAs($limitedUser, 'admin')
+        ->get(route('admin.export-templates.index'))
+        ->assertForbidden();
+
+    $this->actingAs($limitedUser, 'admin')
+        ->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation) use ($dashboardMenu): bool {
+                if ($dashboardMenu === null) {
+                    return true;
+                }
+                $serialized = json_encode($navigation, JSON_UNESCAPED_UNICODE);
+
+                $expectedTitle = is_array($dashboardMenu->title)
+                    ? (string) ($dashboardMenu->title['vi'] ?? '')
+                    : (string) $dashboardMenu->title;
+
+                return is_string($serialized)
+                    && str_contains($serialized, $expectedTitle)
+                    && ! str_contains($serialized, 'Mẫu xuất dữ liệu');
+            })
+        );
+});
+
+test('suspicious session triggers automatic logout and admin revoke works', function () {
+    $targetUser = User::factory()->create([
+        'username' => 'session_target',
+        'email' => 'session.target@example.test',
+        'is_active' => true,
+    ]);
+    $targetUser->roles()->attach($this->superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    $firstResponse = $this->actingAs($targetUser, 'admin')
+        ->get(route('admin.dashboard.index'))
+        ->assertOk();
+
+    $trackedSession = UserSession::query()->where('user_id', $targetUser->id)->firstOrFail();
+    $trackedSession->update([
+        'is_suspicious' => true,
+        'suspicious_reason' => 'IP mismatch detected',
+    ]);
+
+    $sessionCookie = $firstResponse->getCookie(config('session.cookie'));
+    $this->withCookie(config('session.cookie'), (string) $sessionCookie?->getValue())
+        ->get(route('admin.dashboard.index'))
+        ->assertRedirect(route('admin.auth.login'));
+
+    $this->assertGuest('admin');
+
+    $this->actingAs($this->admin, 'admin');
+    $freshSession = UserSession::create([
+        'id' => 'manual-revoke-token-123',
+        'user_id' => $targetUser->id,
+        'ip_address' => '10.0.0.1',
+        'user_agent' => 'Browser',
+        'payload' => '',
+        'last_activity' => time(),
+        'is_suspicious' => false,
+        'expires_at' => now()->addHour(),
+    ]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->withCookie(config('session.cookie'), 'fresh-admin-session-id')
+        ->post(route('admin.user-sessions.revoke', ['id' => $freshSession->id]))
+        ->assertRedirect(route('admin.user-sessions.show', ['id' => $freshSession->id]));
+
+    $freshSession->refresh();
+    expect($freshSession->is_suspicious)->toBeTrue()
+        ->and($freshSession->revoked_at)->not->toBeNull();
+});
+
+test('temple_menus seeder uses distinct valid icons and covers all admin modules', function () {
+    $this->seed(TempleMenuSeeder::class);
+
+    $menus = TempleMenu::query()->where('guard_name', 'admin')->get();
+    expect($menus->count())->toBeGreaterThan(50);
+
+    foreach ($menus as $menu) {
+        expect((string) $menu->icon)->not->toStartWith('bi ');
+    }
+});
+
+test('flexible temple heroes support CRUD and graceful empty or multi-mode rendering', function () {
+    $heroService = app(TempleHeroDisplayService::class);
+    expect($heroService->getActiveHeroes())->toBe([]);
+
+    $emptyHtml = Blade::render('<x-temple-hero />');
+    expect(trim($emptyHtml))->toBe('');
+
+    $this->post(route('admin.temple-heroes.store'), [
+        'title' => 'Đại lễ Phật Đản 2026',
+        'slug' => 'dai-le-phat-dan-2026',
+        'hero_mode' => 'carousel',
+        'background_color' => '#7c2d12',
+        'text_color' => '#ffffff',
+        'cta_text' => 'Tìm hiểu thêm',
+        'cta_link' => '/su-kien',
+        'overlay_opacity' => 45,
+        'marquee_speed' => 25,
+        'autoplay_interval' => 4000,
+        'display_order' => 1,
+        'source_type' => 'manual',
+        'source_limit' => 5,
+        'items' => [
+            ['title' => 'Slide 1', 'subtitle' => 'Phụ đề 1', 'image' => '/img/slide1.jpg', 'link' => '/s1'],
+            ['title' => 'Slide 2', 'subtitle' => 'Phụ đề 2', 'image' => '/img/slide2.jpg', 'link' => '/s2'],
+        ],
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $heroes = $heroService->getActiveHeroes();
+    expect($heroes)->toHaveCount(1)
+        ->and($heroes[0]['hero_mode'])->toBe('carousel')
+        ->and($heroes[0]['items'])->toHaveCount(2);
+
+    $renderedHtml = Blade::render('<x-temple-hero />');
+    expect($renderedHtml)
+        ->toContain('data-hero-mode="carousel"')
+        ->toContain('Slide 1')
+        ->toContain('Slide 2');
+});

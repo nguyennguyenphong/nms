@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('retreat')->as('retreat.')->group(function () {
     Route::get('', [RetreatController::class, 'index'])->name('index');
-    Route::get('list', [RetreatController::class, 'index'])->name('list'); // alias for backward-compatibility
     Route::get('create', [RetreatController::class, 'create'])->name('create');
     Route::post('', [RetreatController::class, 'store'])->name('store');
     Route::post('store', [RetreatController::class, 'store']);
