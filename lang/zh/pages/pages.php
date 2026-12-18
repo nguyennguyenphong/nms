@@ -23,6 +23,13 @@ return [
         'custom' => '自定义',
     ],
 
+    'stats' => [
+        'total' => '页面总数',
+        'active' => '已启用页面',
+        'system' => '系统页面',
+        'custom' => '自定义页面',
+    ],
+
     'filters' => [
         'allStatuses' => '全部状态',
         'allTypes' => '全部分类',

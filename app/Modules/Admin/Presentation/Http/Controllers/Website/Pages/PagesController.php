@@ -8,6 +8,7 @@ use App\Helpers\DateTimeHelper;
 use App\Models\Page;
 use App\Modules\Admin\Presentation\Http\Requests\Pages\PageRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,32 +40,8 @@ class PagesController extends Controller
     {
         $filters = $this->resolveFilters($request);
 
-        $query = Page::query()
-            ->with(['creator:id,username', 'updater:id,username']);
-
-        if ($filters['search'] !== null) {
-            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
-            $likePattern = '%'.mb_strtolower($escaped).'%';
-            $query->where(static function ($subQuery) use ($likePattern): void {
-                $subQuery->whereRaw('LOWER(title) like ?', [$likePattern])
-                    ->orWhereRaw('LOWER(slug) like ?', [$likePattern])
-                    ->orWhereRaw('LOWER(COALESCE(version, \'\')) like ?', [$likePattern])
-                    ->orWhereRaw('LOWER(COALESCE(meta_title, \'\')) like ?', [$likePattern]);
-            });
-        }
-
-        if ($filters['status'] === 'active') {
-            $query->where('is_active', true);
-        } elseif ($filters['status'] === 'inactive') {
-            $query->where('is_active', false);
-        }
-
-        if ($filters['systemType'] === 'system') {
-            $query->where('is_system', true);
-        } elseif ($filters['systemType'] === 'custom') {
-            $query->where('is_system', false);
-        }
-
+        $query = Page::query()->with(['creator:id,username', 'updater:id,username']);
+        $this->applyIndexFilters($query, $filters);
         $query->orderBy($filters['sort_by'], $filters['sort_dir']);
 
         $pages = $query->paginate($filters['per_page'])
@@ -130,14 +107,7 @@ class PagesController extends Controller
                     $model->created_by = $adminId;
                 }
 
-                $model->title = $data['title'];
-                $model->slug = $data['slug'];
-                $model->version = $data['version'] ?? null;
-                $model->content = $data['content'];
-                $model->meta_title = $data['meta_title'] ?? null;
-                $model->meta_description = $data['meta_description'] ?? null;
-                $model->is_active = (bool) $data['is_active'];
-                $model->is_system = (bool) $data['is_system'];
+                $this->fillPageAttributes($model, $data);
                 $model->updated_by = $adminId;
                 $model->save();
 
@@ -146,12 +116,7 @@ class PagesController extends Controller
 
             $this->clearPageCache($page->slug);
 
-            return redirect()
-                ->route('admin.pages.show', ['id' => $page->id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.created'),
-                ]);
+            return $this->redirectShowWithFlash($page->id, 'success', trans('admin.messages.created'));
         } catch (\Throwable $exception) {
             Log::error('Failed to create static page', ['exception' => $exception]);
 
@@ -189,14 +154,12 @@ class PagesController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($page === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        $guardResponse = $this->guardDeletePreconditions($page);
+        if ($guardResponse !== null) {
+            return $guardResponse;
         }
 
-        if ((bool) $page->is_system) {
-            return $this->redirectIndexWithError(trans('admin.pages.cannotDeleteSystem'));
-        }
-
+        /** @var Page $page */
         return Inertia::render('admin/pages/delete', [
             'item' => $this->formatPage($page),
             'urls' => [
@@ -211,63 +174,30 @@ class PagesController extends Controller
     {
         try {
             $page = Page::query()->whereKey($id)->first();
-            if ($page === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-            }
-
             $data = $request->validated();
 
-            $trashedConflict = Page::withTrashed()
-                ->where('slug', $data['slug'])
-                ->where('id', '!=', $page->id)
-                ->whereNotNull('deleted_at')
-                ->exists();
-
-            if ($trashedConflict) {
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->withErrors([
-                        'slug' => trans('admin.validation.unique'),
-                    ]);
+            $guardResponse = $this->guardUpdatePreconditions($page, $data['slug']);
+            if ($guardResponse !== null) {
+                return $guardResponse;
             }
 
+            /** @var Page $page */
             $previousSlug = $page->slug;
+            $this->fillPageAttributes($page, $data);
 
-            $page->title = $data['title'];
-            if (! (bool) $page->is_system) {
-                $page->slug = $data['slug'];
-                $page->is_system = (bool) $data['is_system'];
-            }
-            $page->version = $data['version'] ?? null;
-            $page->content = $data['content'];
-            $page->meta_title = $data['meta_title'] ?? null;
-            $page->meta_description = $data['meta_description'] ?? null;
-            $page->is_active = (bool) $data['is_active'];
+            $response = $this->redirectShowWithFlash($id, 'info', trans('admin.messages.noChanges'));
+            if ($page->isDirty()) {
+                DB::transaction(function () use ($page): void {
+                    $page->updated_by = Auth::guard('admin')->id();
+                    $page->save();
+                });
 
-            if (! $page->isDirty()) {
-                return redirect()
-                    ->route('admin.pages.show', ['id' => $id])
-                    ->with([
-                        'type' => 'info',
-                        'message' => trans('admin.messages.noChanges'),
-                    ]);
+                $this->clearPageCache($previousSlug);
+                $this->clearPageCache($page->slug);
+                $response = $this->redirectShowWithFlash($id, 'success', trans('admin.messages.updated'));
             }
 
-            DB::transaction(function () use ($page): void {
-                $page->updated_by = Auth::guard('admin')->id();
-                $page->save();
-            });
-
-            $this->clearPageCache($previousSlug);
-            $this->clearPageCache($page->slug);
-
-            return redirect()
-                ->route('admin.pages.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.updated'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to update static page', ['id' => $id, 'exception' => $exception]);
 
@@ -279,16 +209,13 @@ class PagesController extends Controller
     {
         try {
             $page = Page::query()->whereKey($id)->first();
-            if ($page === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            $guardResponse = $this->guardDeletePreconditions($page);
+            if ($guardResponse !== null) {
+                return $guardResponse;
             }
 
-            if ((bool) $page->is_system) {
-                return $this->redirectIndexWithError(trans('admin.pages.cannotDeleteSystem'));
-            }
-
+            /** @var Page $page */
             $slug = $page->slug;
-
             DB::transaction(function () use ($page): void {
                 $page->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
                 $page->delete();
@@ -307,6 +234,88 @@ class PagesController extends Controller
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  Builder<Page>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyIndexFilters(Builder $query, array $filters): void
+    {
+        if ($filters['search'] !== null) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $filters['search']);
+            $likePattern = '%'.mb_strtolower($escaped).'%';
+            $query->where(static function (Builder $subQuery) use ($likePattern): void {
+                $subQuery->whereRaw('LOWER(title) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(slug) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(COALESCE(version, \'\')) like ?', [$likePattern])
+                    ->orWhereRaw('LOWER(COALESCE(meta_title, \'\')) like ?', [$likePattern]);
+            });
+        }
+
+        if ($filters['status'] === 'active') {
+            $query->where('is_active', true);
+        } elseif ($filters['status'] === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        if ($filters['systemType'] === 'system') {
+            $query->where('is_system', true);
+        } elseif ($filters['systemType'] === 'custom') {
+            $query->where('is_system', false);
+        }
+    }
+
+    private function guardUpdatePreconditions(?Page $page, string $slug): ?RedirectResponse
+    {
+        if ($page === null) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        }
+
+        $trashedConflict = Page::withTrashed()
+            ->where('slug', $slug)
+            ->where('id', '!=', $page->id)
+            ->whereNotNull('deleted_at')
+            ->exists();
+
+        if ($trashedConflict) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['slug' => trans('admin.validation.unique')]);
+        }
+
+        return null;
+    }
+
+    private function guardDeletePreconditions(?Page $page): ?RedirectResponse
+    {
+        if ($page === null) {
+            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        }
+
+        if ((bool) $page->is_system) {
+            return $this->redirectIndexWithError(trans('admin.pages.cannotDeleteSystem'));
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function fillPageAttributes(Page $page, array $data): void
+    {
+        $page->title = $data['title'];
+        if (! (bool) $page->is_system) {
+            $page->slug = $data['slug'];
+            $page->is_system = (bool) $data['is_system'];
+        }
+        $page->version = $data['version'] ?? null;
+        $page->content = $data['content'];
+        $page->meta_title = $data['meta_title'] ?? null;
+        $page->meta_description = $data['meta_description'] ?? null;
+        $page->is_active = (bool) $data['is_active'];
     }
 
     /**
@@ -361,19 +370,14 @@ class PagesController extends Controller
     {
         $rawSearch = $request->query('search');
         $trimmedSearch = is_string($rawSearch) ? trim($rawSearch) : '';
-        $search = $trimmedSearch !== '' ? $trimmedSearch : null;
 
         $rawStatus = $request->query('status');
-        $status = in_array($rawStatus, ['active', 'inactive'], true) ? $rawStatus : null;
-
         $rawSystemType = $request->query('systemType');
-        $systemType = in_array($rawSystemType, ['system', 'custom'], true) ? $rawSystemType : null;
 
         $requestedSortBy = $request->query('sortBy', $request->query('sort_by', 'updatedAt'));
         $sortByKey = is_string($requestedSortBy) && array_key_exists($requestedSortBy, self::SORT_COLUMN_MAP)
             ? $requestedSortBy
             : 'updatedAt';
-        $sortColumn = self::SORT_COLUMN_MAP[$sortByKey];
 
         $requestedSortDir = strtolower((string) $request->query('sortDir', $request->query('sort_dir', 'desc')));
         $sortDir = in_array($requestedSortDir, ['asc', 'desc'], true) ? $requestedSortDir : 'desc';
@@ -382,17 +386,27 @@ class PagesController extends Controller
         $perPage = in_array($requestedPerPage, self::PER_PAGE_OPTIONS, true) ? $requestedPerPage : self::PER_PAGE_OPTIONS[0];
 
         return [
-            'search' => $search,
-            'status' => $status,
-            'systemType' => $systemType,
+            'search' => $trimmedSearch !== '' ? $trimmedSearch : null,
+            'status' => in_array($rawStatus, ['active', 'inactive'], true) ? $rawStatus : null,
+            'systemType' => in_array($rawSystemType, ['system', 'custom'], true) ? $rawSystemType : null,
             'sortBy' => $sortByKey,
             'sortDir' => $sortDir,
             'perPage' => $perPage,
-            'sort_by' => $sortColumn,
+            'sort_by' => self::SORT_COLUMN_MAP[$sortByKey],
             'sort_dir' => $sortDir,
             'per_page' => $perPage,
             'page' => max(1, (int) $request->query('page', 1)),
         ];
+    }
+
+    private function redirectShowWithFlash(int $id, string $type, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('admin.pages.show', ['id' => $id])
+            ->with([
+                'type' => $type,
+                'message' => $message,
+            ]);
     }
 
     private function redirectIndexWithError(string $message): RedirectResponse

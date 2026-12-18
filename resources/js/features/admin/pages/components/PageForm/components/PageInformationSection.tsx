@@ -8,7 +8,6 @@ import type {
 import type { PageItem } from '@/features/admin/pages/types';
 import { useTranslation } from '@/shared/i18n';
 import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
-import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextField from '@/shared/ui/forms/TextField';
 import TinyMCEEditor from '@/shared/ui/forms/TinyMCEEditor';
 import { Icon } from '@/shared/ui/icons/Icon';
@@ -60,7 +59,7 @@ export default function PageInformationSection({
                     </Grid.Col>
                 ) : null}
 
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                <Grid.Col span={{ base: 12, md: 5 }}>
                     <TextField
                         required
                         autoFocus={!item}
@@ -78,7 +77,7 @@ export default function PageInformationSection({
                     />
                 </Grid.Col>
 
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                <Grid.Col span={{ base: 12, md: 5 }}>
                     <TextField
                         required
                         disabled={isSystemPage}
@@ -98,7 +97,7 @@ export default function PageInformationSection({
                     />
                 </Grid.Col>
 
-                <Grid.Col span={{ base: 12, md: 4 }}>
+                <Grid.Col span={{ base: 12, md: 2 }}>
                     <TextField
                         label={t('pages.version')}
                         placeholder={t('pages.versionPlaceholder')}
@@ -106,29 +105,6 @@ export default function PageInformationSection({
                         error={errors.version}
                         onChange={(event) =>
                             onChange('version', event.currentTarget.value)
-                        }
-                    />
-                </Grid.Col>
-
-                <Grid.Col span={{ base: 12, md: 4 }}>
-                    <SwitchField
-                        label={t('pages.isActive')}
-                        checked={value.is_active}
-                        error={errors.is_active}
-                        onChange={(event) =>
-                            onChange('is_active', event.currentTarget.checked)
-                        }
-                    />
-                </Grid.Col>
-
-                <Grid.Col span={{ base: 12, md: 4 }}>
-                    <SwitchField
-                        label={t('pages.isSystem')}
-                        disabled={isSystemPage}
-                        checked={value.is_system}
-                        error={errors.is_system}
-                        onChange={(event) =>
-                            onChange('is_system', event.currentTarget.checked)
                         }
                     />
                 </Grid.Col>

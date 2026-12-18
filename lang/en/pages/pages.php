@@ -23,6 +23,13 @@ return [
         'custom' => 'Custom',
     ],
 
+    'stats' => [
+        'total' => 'Total Pages',
+        'active' => 'Active Pages',
+        'system' => 'System Pages',
+        'custom' => 'Custom Pages',
+    ],
+
     'filters' => [
         'allStatuses' => 'All statuses',
         'allTypes' => 'All types',

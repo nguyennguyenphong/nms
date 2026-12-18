@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { Stack } from '@mantine/core';
 
 import {
+    PageConfigurationSection,
     PageInformationSection,
     PageSeoSection,
 } from '@/features/admin/pages/components/PageForm/components';
@@ -23,6 +24,13 @@ export default function PageForm({
         <form onSubmit={submit}>
             <Stack gap="md">
                 <PageInformationSection
+                    item={item}
+                    value={form.data}
+                    errors={form.errors}
+                    onChange={form.setData}
+                />
+
+                <PageConfigurationSection
                     item={item}
                     value={form.data}
                     errors={form.errors}

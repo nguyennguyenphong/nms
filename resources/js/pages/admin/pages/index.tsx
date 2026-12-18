@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { Skeleton, Stack } from '@mantine/core';
 import { lazy, Suspense } from 'react';
 
+import PagesStats from '@/features/admin/pages/components/PagesStats';
 import { usePages } from '@/features/admin/pages/hooks';
 import type { PageIndexPageProps } from '@/features/admin/pages/types';
 import { useTranslation } from '@/shared/i18n';
@@ -12,12 +13,15 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const PagesTable = lazy(
-    () =>
-        import('@/features/admin/pages/components/PagesTable'),
+    () => import('@/features/admin/pages/components/PagesTable'),
 );
 
-export default function PageIndex({
+export default function PagesIndex({
     pages,
+    totalPages,
+    activePages,
+    systemPages,
+    customPages,
     filters,
     urls,
 }: PageIndexPageProps) {
@@ -52,13 +56,20 @@ export default function PageIndex({
                     actions={
                         urls.create ? (
                             <AppButton
-                                leftSection={<Icon name="plus" size={16} />}
+                                leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create)}
                             >
                                 {t('actions.create')}
                             </AppButton>
                         ) : undefined
                     }
+                />
+
+                <PagesStats
+                    totalPages={totalPages}
+                    activePages={activePages}
+                    systemPages={systemPages}
+                    customPages={customPages}
                 />
 
                 <SectionCard padding="md">

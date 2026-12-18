@@ -432,43 +432,49 @@
     "/build/assets/monastic-Ci0yaMTB.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/PageForm.tsx": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
+  ],
+  "resources/js/features/admin/pages/components/PageForm/components/PageConfigurationSection.tsx": [
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/components/PageInformationSection.tsx": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/components/PageSeoSection.tsx": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/components/index.ts": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/hooks/index.ts": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/hooks/usePagesForm.ts": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
   ],
   "resources/js/features/admin/pages/components/PageForm/utils/getPageFormData.ts": [
-    "/build/assets/PageForm-Cbl8L0Q3.js"
+    "/build/assets/PageForm-CfP3_Sda.js"
+  ],
+  "resources/js/features/admin/pages/components/PagesStats.tsx": [
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/pages/components/PagesTable.tsx": [
-    "/build/assets/PagesTable-Clbw7QJ6.js"
+    "/build/assets/PagesTable-R5dWYp-y.js"
   ],
   "resources/js/features/admin/pages/constants.ts": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/pages/hooks/index.ts": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/pages/hooks/usePages.ts": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/pages/hooks/usePagesAdditionalColumns.tsx": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/pages/hooks/usePagesColumns.tsx": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/features/admin/permission-role/components/PermissionRoleForm/PermissionRoleForm.tsx": [
     "/build/assets/PermissionRoleForm-BLu5qYGX.js"
@@ -1479,16 +1485,16 @@
     "/build/assets/show-CdWSn2WE.js"
   ],
   "resources/js/pages/admin/pages/create.tsx": [
-    "/build/assets/create-CsVEQWDq.js"
+    "/build/assets/create-DaT1d5aA.js"
   ],
   "resources/js/pages/admin/pages/delete.tsx": [
     "/build/assets/delete-qsJFmTn6.js"
   ],
   "resources/js/pages/admin/pages/index.tsx": [
-    "/build/assets/pages-DAsLzDLk.js"
+    "/build/assets/pages-gayORZNT.js"
   ],
   "resources/js/pages/admin/pages/show.tsx": [
-    "/build/assets/show-DHjjuPc0.js"
+    "/build/assets/show-3BTaxjjE.js"
   ],
   "resources/js/pages/admin/permission-role/create.tsx": [
     "/build/assets/create-8lsxGVEU.js"

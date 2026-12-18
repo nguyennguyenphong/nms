@@ -23,6 +23,13 @@ return [
         'custom' => 'Tùy chỉnh',
     ],
 
+    'stats' => [
+        'total' => 'Tổng số trang',
+        'active' => 'Đang hiển thị',
+        'system' => 'Trang hệ thống',
+        'custom' => 'Trang tùy chỉnh',
+    ],
+
     'filters' => [
         'allStatuses' => 'Tất cả trạng thái',
         'allTypes' => 'Tất cả phân loại',
