@@ -203,9 +203,18 @@ return [
     'settingDetailDescription' => 'Xem và cập nhật giá trị, phân nhóm hoặc trạng thái mã hóa của khóa cấu hình.',
     'settingDeleteTitle' => 'Xóa cấu hình hệ thống',
     'settingDeleteDescription' => 'Bạn có chắc chắn muốn xóa khóa cấu hình ":name"?',
+    'pagesTitle' => 'Trang tĩnh',
+    'pagesDescription' => 'Quản lý các trang tĩnh trên website như điều khoản sử dụng, chính sách bảo mật và các trang thông tin cố định.',
+    'pagesCreateTitle' => 'Tạo trang tĩnh',
+    'pagesCreateDescription' => 'Thêm mới trang tĩnh hiển thị trên website.',
+    'pagesDetailTitle' => 'Chi tiết trang tĩnh',
+    'pagesDetailDescription' => 'Cập nhật nội dung, phiên bản, trạng thái hiển thị và cấu hình SEO của trang tĩnh.',
+    'pagesDeleteTitle' => 'Xóa trang tĩnh',
+    'pagesDeleteDescription' => 'Bạn có chắc chắn muốn xóa trang tĩnh ":name"?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
+        'pages' => 'Trang tĩnh',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',
         'dharmaVoiceCategories' => 'Danh mục pháp âm',

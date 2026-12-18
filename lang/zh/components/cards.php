@@ -169,4 +169,8 @@ return [
     'securityLogMetadataDescription' => '附加 Metadata、查询参数及错误详情（如有）。',
     'settingInformation' => '系统配置信息',
     'settingInformationDescription' => '配置键名、分组、数据类型、配置值及加密选项。',
+    'pagesInformation' => '静态页面信息',
+    'pagesInformationDescription' => '标题、路径标识 (Slug)、版本号、启用状态及正文内容。',
+    'pagesSeo' => '静态页面 SEO 配置',
+    'pagesSeoDescription' => '优化搜索引擎显示的 Meta 标题和描述。',
 ];

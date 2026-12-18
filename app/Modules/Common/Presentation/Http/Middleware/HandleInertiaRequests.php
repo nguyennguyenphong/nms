@@ -249,10 +249,10 @@ class HandleInertiaRequests extends Middleware
                 ], ['admin.activity-log.*', 'admin.security-log.*']),
                 $navigationMenu('settingsTitle', 'settings', [
                     $navigationLink('generalSettings', 'admin.setting.index', 'settings', ['admin.setting.*']),
-                    $navigationLink('legalAndPolicies', 'admin.policy-term.index', 'fileCheck', ['admin.policy-term.*']),
+                    $navigationLink('staticPages', 'admin.pages.index', 'fileCheck', ['admin.pages.*']),
                     $navigationLink('exportTemplates', 'admin.template-export.list', 'download', ['admin.template-export.*']),
                     $navigationLink('menuConfiguration', 'admin.temple-menu.list', 'menu', ['admin.temple-menu.*']),
-                ], ['admin.setting.*', 'admin.policy-term.*', 'admin.template-export.*', 'admin.temple-menu.*']),
+                ], ['admin.setting.*', 'admin.pages.*', 'admin.template-export.*', 'admin.temple-menu.*']),
             ]),
         ];
     }

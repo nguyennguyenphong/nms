@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             TempleMenuSeeder::class,
             DonationFundSeeder::class,
             SettingSeeder::class,
+            PageSeeder::class,
         ]);
     }
 }

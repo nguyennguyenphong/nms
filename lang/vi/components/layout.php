@@ -116,7 +116,7 @@ return [
         'securityLogs' => 'Nhật ký bảo mật',
         'settingsTitle' => 'Cài đặt hệ thống',
         'generalSettings' => 'Cài đặt chung',
-        'legalAndPolicies' => 'Pháp lý & Chính sách',
+        'staticPages' => 'Trang tĩnh',
         'exportTemplates' => 'Mẫu xuất dữ liệu',
         'menuConfiguration' => 'Cấu hình menu',
     ],

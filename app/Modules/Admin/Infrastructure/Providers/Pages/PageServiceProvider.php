@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Admin\Infrastructure\Providers\Page;
+namespace App\Modules\Admin\Infrastructure\Providers\Pages;
 
 use App\Models\Page;
 use App\Modules\Admin\Application\Contracts\Repositories\PageRepositoryInterface;
