@@ -30,8 +30,8 @@ export default function PageSeoSection({
             <Grid>
                 <Grid.Col span={12}>
                     <TextField
-                        label={t('seo.metaTitle')}
-                        placeholder={t('seo.metaTitlePlaceholder')}
+                        label={t('input.labels.metaTitle')}
+                        placeholder={t('input.placeholders.metaTitle')}
                         value={value.meta_title}
                         error={errors.meta_title}
                         onChange={(event) =>
@@ -41,8 +41,8 @@ export default function PageSeoSection({
                 </Grid.Col>
                 <Grid.Col span={12}>
                     <TextareaField
-                        label={t('seo.metaDescription')}
-                        placeholder={t('seo.metaDescriptionPlaceholder')}
+                        label={t('input.labels.metaDescription')}
+                        placeholder={t('input.placeholders.metaDescription')}
                         value={value.meta_description}
                         error={errors.meta_description}
                         rows={3}
