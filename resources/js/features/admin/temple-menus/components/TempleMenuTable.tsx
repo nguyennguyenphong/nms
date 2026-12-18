@@ -46,15 +46,13 @@ export default function TempleMenuTable({
 
     return (
         <AdminResourceTable<TempleMenuItem>
-            storeColumnsKey="temple-menus-table-v5"
+            storeColumnsKey="temple-menus-table-v6"
             items={items}
             filters={filters}
             columns={columns}
             extraAdditionalColumns={extraAdditionalColumns}
             queryToAccessor={QUERY_TO_ACCESSOR}
             accessorToQuery={ACCESSOR_TO_QUERY}
-            defaultSortBy="displayOrder"
-            defaultSortDir="asc"
             emptyTitle={t('templeMenus.emptyTitle')}
             emptyDescription={t('templeMenus.emptyDescription')}
             searchLabel={t('templeMenus.searchLabel')}

@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
-import { Box, Text } from '@mantine/core';
-import { useEffect, useRef } from 'react';
+import { Box, Skeleton, Text } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
 
 interface TurnstileRenderOptions {
     sitekey: string;
@@ -45,6 +45,10 @@ function loadTurnstileScript(): Promise<TurnstileApi | null> {
         );
 
         if (existingScript) {
+            if (window.turnstile) {
+                resolve(window.turnstile);
+                return;
+            }
             existingScript.addEventListener('load', () => resolve(window.turnstile ?? null), {
                 once: true,
             });
@@ -85,6 +89,7 @@ export default function TurnstileField({
     const containerRef = useRef<HTMLDivElement | null>(null);
     const widgetIdRef = useRef<string | null>(null);
     const onTokenChangeRef = useRef(onTokenChange);
+    const [ready, setReady] = useState(() => typeof window !== 'undefined' && Boolean(window.turnstile));
 
     useEffect(() => {
         onTokenChangeRef.current = onTokenChange;
@@ -118,6 +123,7 @@ export default function TurnstileField({
                 'expired-callback': () => onTokenChangeRef.current(''),
                 'error-callback': () => onTokenChangeRef.current(''),
             });
+            setReady(true);
         });
 
         return () => {
@@ -144,7 +150,10 @@ export default function TurnstileField({
 
     return (
         <Box>
-            <div ref={containerRef} />
+            <Box pos="relative" mih={65}>
+                {!ready && <Skeleton height={65} radius="md" />}
+                <div ref={containerRef} />
+            </Box>
             {error && (
                 <Text c="red" size="xs" mt={4}>
                     {error}

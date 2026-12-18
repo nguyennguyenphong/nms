@@ -1,4 +1,3 @@
-import { Link } from '@inertiajs/react';
 import type { DataTableColumn } from 'mantine-datatable';
 import { useMemo } from 'react';
 
@@ -15,18 +14,7 @@ export function useTempleMenuColumns(): DataTableColumn<TempleMenuItem>[] {
                 accessor: 'title',
                 title: t('templeMenus.title'),
                 sortable: true,
-                render: (record) => (
-                    <Link
-                        href={record.urls.show}
-                        style={{
-                            fontWeight: 600,
-                            color: 'var(--mantine-color-blue-6)',
-                            textDecoration: 'none',
-                        }}
-                    >
-                        {String(record.title ?? `#${record.id}`)}
-                    </Link>
-                ),
+                render: (record) => record.title,
             },
             {
                 accessor: 'is_active',

@@ -32,7 +32,7 @@ class TempleAchievementsController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'displayOrder', 'asc');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = TempleAchievement::query()->with(['creator:id,username', 'updater:id,username']);
         $this->applyLikeSearch($query, $filters['search'], ['achievement_name', 'slug']);
         $query->orderBy($filters['sort_by'], $filters['sort_dir']);

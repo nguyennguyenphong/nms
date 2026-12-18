@@ -33,7 +33,7 @@ class VolunteerAssignmentsController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'shiftStart');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = VolunteerAssignment::query()->with(['team:id,team_name', 'event:id,title', 'buddhist:id,full_name']);
         $this->applyLikeSearch($query, $filters['search'], ['task_description', 'status', 'slug']);
         $query->orderBy($filters['sort_by'], $filters['sort_dir']);

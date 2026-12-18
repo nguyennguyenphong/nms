@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => '#',
+    'index' => 'Index',
     'createdAt' => 'Created At',
     'updatedAt' => 'Updated At',
     'actions' => 'Actions',

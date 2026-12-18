@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'index' => '#',
+    'index' => 'Index',
     'title' => 'Default Title',
     'titleVi' => 'Title (Vietnamese)',
     'titleEn' => 'Title (English)',

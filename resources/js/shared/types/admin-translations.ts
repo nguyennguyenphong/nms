@@ -26,6 +26,7 @@ export interface AdminTranslations {
         update: string;
         yes: string;
         no: string;
+        view: string;
     };
     cards: {
         totalNews: string;
@@ -178,6 +179,30 @@ export interface AdminTranslations {
         roleUserInformationDescription: string;
         permissionRoleInformation: string;
         permissionRoleInformationDescription: string;
+        activityLogOverview: string;
+        activityLogOverviewDescription: string;
+        activityLogContext: string;
+        activityLogContextDescription: string;
+        activityLogChanges: string;
+        activityLogChangesDescription: string;
+        activityLogMetadata: string;
+        activityLogMetadataDescription: string;
+        securityLogOverview: string;
+        securityLogOverviewDescription: string;
+        securityLogContext: string;
+        securityLogContextDescription: string;
+        securityLogChanges: string;
+        securityLogChangesDescription: string;
+        securityLogMetadata: string;
+        securityLogMetadataDescription: string;
+        settingInformation: string;
+        settingInformationDescription: string;
+        pagesInformation: string;
+        pagesInformationDescription: string;
+        pagesConfiguration: string;
+        pagesConfigurationDescription: string;
+        pagesSeo: string;
+        pagesSeoDescription: string;
     };
     errors: {
         "401": {
@@ -336,6 +361,8 @@ export interface AdminTranslations {
             templeNewsCategoryName: string;
             templeNewsTitle: string;
             templeNotificationCategoryName: string;
+            templeGalleryCategoryName: string;
+            parentGalleryCategory: string;
             parentNotificationCategory: string;
             retreatCategoryName: string;
             dharmaVoiceTitle: string;
@@ -389,8 +416,6 @@ export interface AdminTranslations {
             priorityLevel: string;
             publishedAt: string;
             sortOrder: string;
-            templeGalleryCategoryName: string;
-            parentGalleryCategory: string;
         };
         helptexts: {
             active: string;
@@ -527,7 +552,20 @@ export interface AdminTranslations {
             securityLogs: string;
             settingsTitle: string;
             generalSettings: string;
-            legalAndPolicies: string;
+            staticPages: string;
+            templeTags: string;
+            comments: string;
+            webAnnouncements: string;
+            templeHeroes: string;
+            faqs: string;
+            templeAchievements: string;
+            refugeRegistrations: string;
+            volunteersTitle: string;
+            volunteerTeams: string;
+            volunteerTeamMembers: string;
+            volunteerAssignments: string;
+            roleMenuPermissions: string;
+            userSessions: string;
             exportTemplates: string;
             menuConfiguration: string;
         };
@@ -819,6 +857,23 @@ export interface AdminTranslations {
         permissionRoleDetailDescription: string;
         permissionRoleDeleteTitle: string;
         permissionRoleDeleteDescription: string;
+        activityLogTitle: string;
+        activityLogDescription: string;
+        activityLogDetailTitle: string;
+        activityLogDetailDescription: string;
+        securityLogTitle: string;
+        securityLogDescription: string;
+        securityLogDetailTitle: string;
+        securityLogDetailDescription: string;
+        settingTitle: string;
+        settingDescription: string;
+        settingCreateTitle: string;
+        settingCreateDescription: string;
+        settingDetailTitle: string;
+        settingDetailDescription: string;
+        settingDeleteTitle: string;
+        settingDeleteDescription: string;
+        pagesTitle: string;
         templeMenusTitle: string;
         templeMenusDescription: string;
         templeMenusCreateTitle: string;
@@ -827,8 +882,16 @@ export interface AdminTranslations {
         templeMenusDetailDescription: string;
         templeMenusDeleteTitle: string;
         templeMenusDeleteDescription: string;
+        pagesDescription: string;
+        pagesCreateTitle: string;
+        pagesCreateDescription: string;
+        pagesDetailTitle: string;
+        pagesDetailDescription: string;
+        pagesDeleteTitle: string;
+        pagesDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
+            pages: string;
             templeMenus: string;
             eventCategories: string;
             createEventCategory: string;
@@ -881,6 +944,9 @@ export interface AdminTranslations {
             permissions: string;
             roleUsers: string;
             permissionRoles: string;
+            activityLogs: string;
+            securityLogs: string;
+            settings: string;
         };
     };
     stats: {
@@ -937,6 +1003,12 @@ export interface AdminTranslations {
         book_release: string;
         announcement: string;
         other: string;
+    };
+    table: {
+        index: string;
+        createdAt: string;
+        updatedAt: string;
+        actions: string;
     };
     validation: {
         emailNotFound: string;
@@ -2571,6 +2643,7 @@ export interface AdminTranslations {
         messages: {
             cannotDeleteSystem: string;
             cannotModifySystem: string;
+            cannotDeleteAssigned: string;
         };
         table: {
             index: string;
@@ -2692,6 +2765,7 @@ export interface AdminTranslations {
         permission: string;
         permissionPlaceholder: string;
         isActive: string;
+        alreadyAssigned: string;
         revokeHintTitle: string;
         revokeHint: string;
         stats: {
@@ -2701,9 +2775,11 @@ export interface AdminTranslations {
         };
         validation: {
             uniqueAssignment: string;
+            uniqueResourceAction: string;
         };
         messages: {
             onlySuperadminCanManageSuperadmin: string;
+            cannotRevokeOwnManagementPermission: string;
         };
         table: {
             index: string;
@@ -2721,11 +2797,311 @@ export interface AdminTranslations {
             emptyDescription: string;
         };
     };
-    table: {
-        index: string;
-        createdAt: string;
-        updatedAt: string;
-        actions: string;
+    activityLog: {
+        readOnlyNoticeTitle: string;
+        readOnlyNotice: string;
+        stats: {
+            total: string;
+            success: string;
+            failed: string;
+            securityEvents: string;
+        };
+        statuses: {
+            success: string;
+            failed: string;
+        };
+        filters: {
+            allActions: string;
+            allSeverities: string;
+            allStatuses: string;
+        };
+        fields: {
+            id: string;
+            createdAt: string;
+            actor: string;
+            role: string;
+            module: string;
+            subsystem: string;
+            action: string;
+            severity: string;
+            status: string;
+            tableName: string;
+            modelType: string;
+            modelName: string;
+            recordId: string;
+            targetSummary: string;
+            description: string;
+            ipAddress: string;
+            ipCountry: string;
+            clientType: string;
+            method: string;
+            url: string;
+            statusCode: string;
+            durationMs: string;
+            requestId: string;
+            traceId: string;
+            spanId: string;
+            sessionId: string;
+            deviceId: string;
+            userAgent: string;
+            isSecurityEvent: string;
+            changedFields: string;
+            oldValues: string;
+            newValues: string;
+            diffData: string;
+            queryParams: string;
+            metadata: string;
+            errorMessage: string;
+            stackTrace: string;
+            reason: string;
+            yes: string;
+            no: string;
+            systemActor: string;
+        };
+        table: {
+            index: string;
+            createdAt: string;
+            actor: string;
+            action: string;
+            target: string;
+            severity: string;
+            status: string;
+            targetSummary: string;
+            description: string;
+            ipAddress: string;
+            method: string;
+            statusCode: string;
+            durationMs: string;
+            clientType: string;
+            requestId: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    securityLog: {
+        readOnlyNoticeTitle: string;
+        readOnlyNotice: string;
+        stats: {
+            total: string;
+            success: string;
+            failed: string;
+            suspicious: string;
+        };
+        statuses: {
+            success: string;
+            failed: string;
+            suspicious: string;
+        };
+        filters: {
+            allEventTypes: string;
+            allSeverities: string;
+            allStatuses: string;
+        };
+        fields: {
+            id: string;
+            createdAt: string;
+            actor: string;
+            targetAccount: string;
+            role: string;
+            module: string;
+            subsystem: string;
+            eventType: string;
+            action: string;
+            severity: string;
+            status: string;
+            tableName: string;
+            recordId: string;
+            targetSummary: string;
+            description: string;
+            ipAddress: string;
+            ipCountry: string;
+            location: string;
+            clientType: string;
+            method: string;
+            url: string;
+            statusCode: string;
+            durationMs: string;
+            requestId: string;
+            traceId: string;
+            spanId: string;
+            sessionId: string;
+            deviceId: string;
+            userAgent: string;
+            changedFields: string;
+            oldData: string;
+            newData: string;
+            diffData: string;
+            queryParams: string;
+            metadata: string;
+            errorMessage: string;
+            stackTrace: string;
+            reason: string;
+            systemActor: string;
+        };
+        table: {
+            index: string;
+            createdAt: string;
+            actor: string;
+            eventType: string;
+            target: string;
+            severity: string;
+            status: string;
+            ipAddress: string;
+            location: string;
+            description: string;
+            method: string;
+            statusCode: string;
+            durationMs: string;
+            requestId: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    setting: {
+        keyName: string;
+        keyNamePlaceholder: string;
+        groupName: string;
+        groupNamePlaceholder: string;
+        type: string;
+        typePlaceholder: string;
+        value: string;
+        valuePlaceholder: string;
+        encryptedValuePlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        isEncrypted: string;
+        encryptedBadge: string;
+        maskedValue: string;
+        secretNoticeTitle: string;
+        secretNotice: string;
+        groups: {
+            general: string;
+            email: string;
+            notification: string;
+            appearance: string;
+            security: string;
+        };
+        types: {
+            text: string;
+            textarea: string;
+            integer: string;
+            float: string;
+            boolean: string;
+            json: string;
+            select: string;
+            color: string;
+        };
+        selectValuePlaceholder: string;
+        optionsTitle: string;
+        optionsDescription: string;
+        optionLabel: string;
+        optionLabelPlaceholder: string;
+        optionValue: string;
+        optionValuePlaceholder: string;
+        addOption: string;
+        removeOption: string;
+        stats: {
+            total: string;
+            encrypted: string;
+            plain: string;
+            groups: string;
+        };
+        filters: {
+            allGroups: string;
+            allTypes: string;
+        };
+        validation: {
+            keyFormat: string;
+            invalidInteger: string;
+            invalidFloat: string;
+            invalidBoolean: string;
+            invalidJson: string;
+            invalidColor: string;
+            invalidSelectOption: string;
+            selectCannotBeEncrypted: string;
+            optionsRequired: string;
+            optionValueRequired: string;
+            optionLabelRequired: string;
+            invalidGroup: string;
+            invalidType: string;
+        };
+        table: {
+            index: string;
+            keyName: string;
+            groupName: string;
+            type: string;
+            value: string;
+            isEncrypted: string;
+            description: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
+    };
+    pages: {
+        title: string;
+        titlePlaceholder: string;
+        slug: string;
+        slugPlaceholder: string;
+        slugSystemLocked: string;
+        version: string;
+        versionPlaceholder: string;
+        content: string;
+        contentPlaceholder: string;
+        isActive: string;
+        isSystem: string;
+        systemNoticeTitle: string;
+        systemNotice: string;
+        cannotDeleteSystem: string;
+        badges: {
+            active: string;
+            inactive: string;
+            system: string;
+            custom: string;
+        };
+        stats: {
+            total: string;
+            active: string;
+            system: string;
+            custom: string;
+        };
+        filters: {
+            allStatuses: string;
+            allTypes: string;
+        };
+        validation: {
+            slugFormat: string;
+        };
+        table: {
+            index: string;
+            title: string;
+            slug: string;
+            version: string;
+            isActive: string;
+            isSystem: string;
+            metaTitle: string;
+            createdAt: string;
+            createdBy: string;
+            updatedAt: string;
+            updatedBy: string;
+            actions: string;
+            search: string;
+            placeholderSearch: string;
+            emptyTitle: string;
+            emptyDescription: string;
+        };
     };
     templeMenus: {
         index: string;
@@ -2747,6 +3123,7 @@ export interface AdminTranslations {
         status: string;
         active: string;
         inactive: string;
+        createdAt: string;
         updatedAt: string;
         actions: string;
         viewDetail: string;
@@ -2766,5 +3143,9 @@ export interface AdminTranslations {
         targetPlaceholder: string;
         parentPlaceholder: string;
         iconPlaceholder: string;
+    };
+    userSessions: {
+        suspiciousRevoked: string;
+        revokedSuccess: string;
     };
 }

@@ -37,7 +37,7 @@ class TempleMenusController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'displayOrder', 'asc');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = TempleMenu::query()->with(['parent:id,title', 'creator:id,username', 'updater:id,username']);
         $this->applyLikeSearch($query, $filters['search'], ['title', 'slug', 'link', 'guard_name']);
         $query->orderBy($filters['sort_by'], $filters['sort_dir'])->orderBy('id');

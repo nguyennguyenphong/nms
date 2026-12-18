@@ -12,7 +12,5 @@ export function useTempleMenu({ indexUrl, filters }: UseTempleMenuOptions) {
     return useResourceFilters({
         indexUrl,
         filters,
-        defaultSortBy: 'displayOrder',
-        defaultSortDir: 'asc',
     });
 }

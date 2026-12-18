@@ -24,6 +24,7 @@ export default function MenuInformationSection({
             <AppGrid>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
+                        autoFocus
                         required
                         label={t('templeMenus.title')}
                         value={data.title}
@@ -33,6 +34,7 @@ export default function MenuInformationSection({
                 </AppGrid.Col>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
+                        required
                         label={t('templeMenus.titleVi')}
                         value={data.title_vi}
                         error={errors.title_vi}
@@ -41,6 +43,7 @@ export default function MenuInformationSection({
                 </AppGrid.Col>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
+                        required
                         label={t('templeMenus.titleEn')}
                         value={data.title_en}
                         error={errors.title_en}
@@ -49,6 +52,7 @@ export default function MenuInformationSection({
                 </AppGrid.Col>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
+                        required
                         label={t('templeMenus.titleZh')}
                         value={data.title_zh}
                         error={errors.title_zh}

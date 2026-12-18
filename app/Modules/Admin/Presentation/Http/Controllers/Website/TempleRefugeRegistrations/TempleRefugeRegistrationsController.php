@@ -31,7 +31,7 @@ class TempleRefugeRegistrationsController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'ceremonyDate');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = TempleRefugeRegistration::query()->with(['buddhist:id,full_name']);
         $this->applyLikeSearch($query, $filters['search'], ['full_name', 'phone', 'email', 'assigned_dharma_name', 'certificate_number', 'status']);
         $query->orderBy($filters['sort_by'], $filters['sort_dir']);

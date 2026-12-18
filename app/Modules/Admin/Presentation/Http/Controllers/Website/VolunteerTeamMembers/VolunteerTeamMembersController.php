@@ -32,7 +32,7 @@ class VolunteerTeamMembersController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'joinedAt');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = VolunteerTeamMember::query()->with(['team:id,team_name', 'buddhist:id,full_name,dharma_name']);
         if ($filters['search'] !== null) {
             $pattern = '%'.mb_strtolower($filters['search']).'%';

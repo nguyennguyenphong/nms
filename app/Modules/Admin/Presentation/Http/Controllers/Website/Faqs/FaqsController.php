@@ -31,7 +31,7 @@ class FaqsController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP, 'displayOrder', 'asc');
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
         $query = Faq::query()->with(['creator:id,username', 'updater:id,username']);
         $this->applyLikeSearch($query, $filters['search'], ['question', 'answer', 'category', 'slug']);
         $query->orderBy($filters['sort_by'], $filters['sort_dir']);

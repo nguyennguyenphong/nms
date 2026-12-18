@@ -9,6 +9,12 @@
 
     <link rel="icon" href="{{ asset('assets/images/favicon/favicon.ico') }}">
 
+    @if (config('services.cloudflare.turnstile.enabled') && filled(config('services.cloudflare.turnstile.site_key')))
+        <link rel="dns-prefetch" href="https://challenges.cloudflare.com">
+        <link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async></script>
+    @endif
+
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 
