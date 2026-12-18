@@ -46,7 +46,7 @@ export default function TempleMenuTable({
 
     return (
         <AdminResourceTable<TempleMenuItem>
-            storeColumnsKey="temple-menus-table-v3"
+            storeColumnsKey="temple-menus-table-v5"
             items={items}
             filters={filters}
             columns={columns}

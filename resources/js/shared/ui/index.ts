@@ -10,6 +10,7 @@ export { default as FeedbackAlert } from '@/shared/ui/feedback/FeedbackAlert';
 export { default as LazySection } from '@/shared/ui/feedback/LazySection';
 export { default as CheckboxField } from '@/shared/ui/forms/CheckboxField';
 export { default as FileInputField } from '@/shared/ui/forms/FileInputField';
+export { default as IconSelectField } from '@/shared/ui/forms/IconSelectField';
 export { default as NumberField } from '@/shared/ui/forms/NumberField';
 export { default as RadioGroupField } from '@/shared/ui/forms/RadioGroupField';
 export { default as SearchField } from '@/shared/ui/forms/SearchField';

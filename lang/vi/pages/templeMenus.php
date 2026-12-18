@@ -39,4 +39,5 @@ return [
     'typePlaceholder' => 'Chọn loại menu',
     'targetPlaceholder' => 'Chọn target',
     'parentPlaceholder' => 'Chọn menu cha (để trống nếu là cấp gốc)',
+    'iconPlaceholder' => 'Chọn biểu tượng hiển thị',
 ];

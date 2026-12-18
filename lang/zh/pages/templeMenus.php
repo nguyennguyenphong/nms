@@ -39,4 +39,5 @@ return [
     'typePlaceholder' => '选择菜单类型',
     'targetPlaceholder' => '选择打开方式',
     'parentPlaceholder' => '选择上级菜单（留空为顶级）',
+    'iconPlaceholder' => '选择显示图标',
 ];

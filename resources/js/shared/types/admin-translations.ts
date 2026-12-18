@@ -2765,5 +2765,6 @@ export interface AdminTranslations {
         typePlaceholder: string;
         targetPlaceholder: string;
         parentPlaceholder: string;
+        iconPlaceholder: string;
     };
 }

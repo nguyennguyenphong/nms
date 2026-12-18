@@ -1,8 +1,5 @@
-import { Grid } from '@mantine/core';
-
 import { useTranslation } from '@/shared/i18n';
-import TextField from '@/shared/ui/forms/TextField';
-import SectionCard from '@/shared/ui/layout/SectionCard';
+import { AppGrid, IconSelectField, SectionCard, TextField } from '@/shared/ui';
 
 import type { TempleMenuFormValues } from '@/features/admin/temple-menus/components/TempleMenuForm/types';
 
@@ -24,8 +21,8 @@ export default function MenuInformationSection({
 
     return (
         <SectionCard title={t('templeMenus.informationSectionTitle')}>
-            <Grid>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+            <AppGrid>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         required
                         label={t('templeMenus.title')}
@@ -33,32 +30,32 @@ export default function MenuInformationSection({
                         error={errors.title}
                         onChange={(e) => onChange('title', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         label={t('templeMenus.titleVi')}
                         value={data.title_vi}
                         error={errors.title_vi}
                         onChange={(e) => onChange('title_vi', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         label={t('templeMenus.titleEn')}
                         value={data.title_en}
                         error={errors.title_en}
                         onChange={(e) => onChange('title_en', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         label={t('templeMenus.titleZh')}
                         value={data.title_zh}
                         error={errors.title_zh}
                         onChange={(e) => onChange('title_zh', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         required
                         label={t('templeMenus.slug')}
@@ -66,24 +63,25 @@ export default function MenuInformationSection({
                         error={errors.slug}
                         onChange={(e) => onChange('slug', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         label={t('templeMenus.link')}
                         value={data.link}
                         error={errors.link}
                         onChange={(e) => onChange('link', e.currentTarget.value)}
                     />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 6 }}>
-                    <TextField
+                </AppGrid.Col>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
+                    <IconSelectField
                         label={t('templeMenus.icon')}
+                        placeholder={t('templeMenus.iconPlaceholder')}
                         value={data.icon}
                         error={errors.icon}
-                        onChange={(e) => onChange('icon', e.currentTarget.value)}
+                        onChange={(value) => onChange('icon', value ?? '')}
                     />
-                </Grid.Col>
-            </Grid>
+                </AppGrid.Col>
+            </AppGrid>
         </SectionCard>
     );
 }

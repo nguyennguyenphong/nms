@@ -39,4 +39,5 @@ return [
     'typePlaceholder' => 'Select menu type',
     'targetPlaceholder' => 'Select target',
     'parentPlaceholder' => 'Select parent menu (leave empty for root)',
+    'iconPlaceholder' => 'Select an icon',
 ];
