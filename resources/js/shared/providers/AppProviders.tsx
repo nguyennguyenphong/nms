@@ -104,9 +104,14 @@ export default function AppProviders({
             const nextSettings = event.detail.page.props.systemSettings as
                 | PublicSystemSettings
                 | undefined;
-            if (nextSettings) {
-                setSystemSettings(nextSettings);
+            if (!nextSettings) {
+                return;
             }
+            setSystemSettings((prev) =>
+                JSON.stringify(prev) === JSON.stringify(nextSettings)
+                    ? prev
+                    : nextSettings,
+            );
         });
 
         return () => {

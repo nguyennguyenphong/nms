@@ -21,7 +21,7 @@ export function useTempleMenuAdditionalColumns(): DataTableColumn<TempleMenuItem
             {
                 accessor: 'guard_name',
                 title: t('templeMenus.guardName'),
-                sortable: true,
+                sortable: false,
                 toggleable: true,
                 defaultToggle: false,
                 render: (record) => (
@@ -33,6 +33,7 @@ export function useTempleMenuAdditionalColumns(): DataTableColumn<TempleMenuItem
             {
                 accessor: 'parent_title',
                 title: t('templeMenus.parentTitle'),
+                sortable: false,
                 toggleable: true,
                 defaultToggle: false,
                 render: (record) => String(record.parent_title ?? '-'),
@@ -40,6 +41,7 @@ export function useTempleMenuAdditionalColumns(): DataTableColumn<TempleMenuItem
             {
                 accessor: 'link',
                 title: t('templeMenus.link'),
+                sortable: false,
                 toggleable: true,
                 defaultToggle: false,
                 render: (record) => String(record.link ?? '-'),

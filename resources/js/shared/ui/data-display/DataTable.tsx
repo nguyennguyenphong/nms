@@ -1,5 +1,5 @@
 import { Stack } from '@mantine/core';
-import type { Key, ReactNode } from 'react';
+import { type Key, type ReactNode, useMemo } from 'react';
 import {
     DataTable as MantineDataTable,
     useDataTableColumns,
@@ -89,18 +89,26 @@ export default function DataTable<Row>({
     ...sortProps
 }: DataTableProps<Row>) {
     const resolvedStoreKey = storeColumnsKey ?? 'admin-datatable-columns';
-    const rawColumns = columnVisibility?.columns
-        ? [...columns, ...columnVisibility.columns]
-        : columns;
-    const tableColumns = rawColumns.map((column) => ({
-        ...column,
-        resizable: column.resizable ?? column.accessor !== 'actions',
-    }));
-    const columnLabels = Object.fromEntries(
-        tableColumns.map((column) => [
-            String(column.accessor),
-            column.title ?? String(column.accessor),
-        ]),
+    const visibilityColumns = columnVisibility?.columns;
+    const tableColumns = useMemo(() => {
+        const rawColumns = visibilityColumns
+            ? [...columns, ...visibilityColumns]
+            : columns;
+
+        return rawColumns.map((column) => ({
+            ...column,
+            resizable: column.resizable ?? column.accessor !== 'actions',
+        }));
+    }, [visibilityColumns, columns]);
+    const columnLabels = useMemo(
+        () =>
+            Object.fromEntries(
+                tableColumns.map((column) => [
+                    String(column.accessor),
+                    column.title ?? String(column.accessor),
+                ]),
+            ),
+        [tableColumns],
     );
     const {
         effectiveColumns,

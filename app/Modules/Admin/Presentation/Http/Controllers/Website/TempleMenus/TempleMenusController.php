@@ -21,12 +21,14 @@ class TempleMenusController extends Controller
     use HandlesResourceCrud;
 
     private const SORT_MAP = [
+        'title' => 'title',
+        'slug' => 'slug',
         'displayOrder' => 'display_order',
         'display_order' => 'display_order',
-        'guardName' => 'guard_name',
-        'guard_name' => 'guard_name',
-        'isActive' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
         'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
     ];
 
     public function __construct(

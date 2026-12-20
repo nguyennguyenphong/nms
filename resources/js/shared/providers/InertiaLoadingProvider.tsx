@@ -14,26 +14,26 @@ interface InertiaLoadingProviderProps {
     children: ReactNode;
 }
 
+const SHOW_DELAY_MS = 180;
+
 export default function InertiaLoadingProvider({
     children,
 }: InertiaLoadingProviderProps) {
-    const [loading, setLoading] = useState(
-        () => typeof document !== 'undefined' && document.readyState !== 'complete',
-    );
+    const [loading, setLoading] = useState(false);
     const [activeButtonId, setActiveButtonId] = useState<string | null>(null);
     const pendingButtonId = useRef<string | null>(null);
 
     useEffect(() => {
         document.getElementById('initial-page-loader')?.remove();
 
-        let initialDocumentLoaded = document.readyState === 'complete';
         let activeVisits = 0;
+        const trackedVisits = new WeakSet<object>();
+        let showTimer: ReturnType<typeof setTimeout> | null = null;
 
-        const handleDocumentLoad = () => {
-            initialDocumentLoaded = true;
-
-            if (activeVisits === 0) {
-                setLoading(false);
+        const clearShowTimer = () => {
+            if (showTimer !== null) {
+                clearTimeout(showTimer);
+                showTimer = null;
             }
         };
 
@@ -42,9 +42,27 @@ export default function InertiaLoadingProvider({
                 return null;
             }
 
-            return target
-                .closest<HTMLElement>('[data-inertia-button-id]')
-                ?.dataset.inertiaButtonId ?? null;
+            return (
+                target.closest<HTMLElement>('[data-inertia-button-id]')?.dataset
+                    .inertiaButtonId ?? null
+            );
+        };
+
+        const isBackgroundVisit = (visit: {
+            async?: boolean;
+            prefetch?: boolean;
+            showProgress?: boolean;
+            only?: string[];
+        }): boolean => {
+            if (visit.async || visit.prefetch || visit.showProgress === false) {
+                return true;
+            }
+
+            return (
+                Array.isArray(visit.only) &&
+                visit.only.length > 0 &&
+                pendingButtonId.current === null
+            );
         };
 
         const handleClick = (event: MouseEvent) => {
@@ -55,58 +73,64 @@ export default function InertiaLoadingProvider({
             pendingButtonId.current = getButtonId(event.submitter);
         };
 
-        const removeStartListener = router.on('start', () => {
+        const removeStartListener = router.on('start', (event) => {
+            const visit = event.detail.visit;
+            if (isBackgroundVisit(visit)) {
+                pendingButtonId.current = null;
+                return;
+            }
+
+            trackedVisits.add(visit);
             activeVisits += 1;
-            setLoading(true);
             setActiveButtonId(pendingButtonId.current);
             pendingButtonId.current = null;
-        });
-        const removeFinishListener = router.on('finish', () => {
-            activeVisits = Math.max(0, activeVisits - 1);
 
-            if (initialDocumentLoaded && activeVisits === 0) {
-                setLoading(false);
+            clearShowTimer();
+            showTimer = setTimeout(() => {
+                if (activeVisits > 0) {
+                    setLoading(true);
+                }
+            }, SHOW_DELAY_MS);
+        });
+
+        const removeFinishListener = router.on('finish', (event) => {
+            const visit = event.detail.visit;
+            if (trackedVisits.delete(visit)) {
+                activeVisits = Math.max(0, activeVisits - 1);
             }
 
-            setActiveButtonId(null);
+            if (activeVisits === 0) {
+                clearShowTimer();
+                setLoading(false);
+                setActiveButtonId(null);
+            }
         });
-
-        const handleBeforeUnload = () => {
-            setLoading(true);
-        };
 
         const handlePageShow = () => {
-            if (activeVisits === 0) {
-                setLoading(false);
-            }
+            activeVisits = 0;
+            clearShowTimer();
+            setLoading(false);
+            setActiveButtonId(null);
         };
 
         document.addEventListener('click', handleClick, true);
         document.addEventListener('submit', handleSubmit, true);
-        window.addEventListener('beforeunload', handleBeforeUnload);
         window.addEventListener('pageshow', handlePageShow);
 
-        if (!initialDocumentLoaded) {
-            window.addEventListener('load', handleDocumentLoad, { once: true });
-        }
-
         return () => {
+            clearShowTimer();
             removeStartListener();
             removeFinishListener();
             document.removeEventListener('click', handleClick, true);
             document.removeEventListener('submit', handleSubmit, true);
-            window.removeEventListener('beforeunload', handleBeforeUnload);
             window.removeEventListener('pageshow', handlePageShow);
-            window.removeEventListener('load', handleDocumentLoad);
         };
     }, []);
 
     return (
         <InertiaLoadingButtonContext.Provider value={activeButtonId}>
             {children}
-            {loading && (
-                <LoadingOverlay />
-            )}
+            {loading && <LoadingOverlay />}
         </InertiaLoadingButtonContext.Provider>
     );
 }

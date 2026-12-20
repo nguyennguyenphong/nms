@@ -19,7 +19,7 @@ export function useTempleMenuColumns(): DataTableColumn<TempleMenuItem>[] {
             {
                 accessor: 'is_active',
                 title: t('templeMenus.status'),
-                sortable: true,
+                sortable: false,
                 width: 130,
                 render: (record) => (
                     <StatusBadge

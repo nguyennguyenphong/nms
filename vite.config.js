@@ -24,9 +24,27 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    optimizeDeps: {
+        include: [
+            'react',
+            'react-dom',
+            '@inertiajs/react',
+            '@mantine/core',
+            '@mantine/hooks',
+            '@mantine/dates',
+            '@mantine/charts',
+            '@mantine/dropzone',
+            '@mantine/notifications',
+            'mantine-datatable',
+            '@tabler/icons-react',
+            'recharts',
+            'clsx',
+            'dayjs',
+        ],
+    },
     server: {
         watch: {
-            ignored: ['**/storage/framework/views/**'],
+            ignored: ['**/storage/**'],
         },
     },
     build: {
