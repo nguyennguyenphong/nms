@@ -375,3 +375,110 @@ test('temple menus enforce hierarchy integrity, XSS link protection, and system 
         ->assertRedirect(route('admin.temple-menus.index'));
     expect(TempleMenu::query()->whereKey($parent->id)->exists())->toBeFalse();
 });
+
+test('role menu permissions enforce superadmin protection, admin guard validation, and CRUD', function () {
+    $adminMenu = TempleMenu::create([
+        'title' => ['vi' => 'Menu Test Admin', 'en' => 'Admin Test Menu'],
+        'slug' => 'menu-test-admin-rmp',
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'depth' => 0,
+        'is_active' => true,
+        'is_system' => false,
+    ]);
+
+    $webMenu = TempleMenu::create([
+        'title' => ['vi' => 'Menu Test Web', 'en' => 'Web Test Menu'],
+        'slug' => 'menu-test-web-rmp',
+        'guard_name' => 'web',
+        'visibility' => 'all',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'depth' => 0,
+        'is_active' => true,
+        'is_system' => false,
+    ]);
+
+    $editorRole = Role::create([
+        'role_name' => 'editor_rmp_test',
+        'is_system' => false,
+        'is_active' => true,
+    ]);
+
+    // Reject non-admin guard menu assignment
+    $this->post(route('admin.role-menu-permissions.store'), [
+        'role_id' => $editorRole->id,
+        'menu_id' => $webMenu->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasErrors('menu_id');
+
+    // Create valid admin menu permission
+    $this->post(route('admin.role-menu-permissions.store'), [
+        'role_id' => $editorRole->id,
+        'menu_id' => $adminMenu->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $record = RoleMenuPermission::query()
+        ->where('role_id', $editorRole->id)
+        ->where('menu_id', $adminMenu->id)
+        ->firstOrFail();
+
+    // Superadmin can create a superadmin menu permission
+    $this->post(route('admin.role-menu-permissions.store'), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $adminMenu->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $superRecord = RoleMenuPermission::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('menu_id', $adminMenu->id)
+        ->firstOrFail();
+
+    // Non-superadmin with role_menu_permissions.* cannot modify or create superadmin records
+    $perms = [];
+    foreach (['read', 'create', 'update', 'delete'] as $action) {
+        $p = \App\Models\Permission::firstOrCreate(
+            ['permission_name' => "role_menu_permissions.{$action}"],
+            ['resource' => 'role_menu_permissions', 'action' => $action, 'is_active' => true],
+        );
+        $perms[] = $p->id;
+    }
+    $editorRole->permissions()->syncWithoutDetaching(
+        array_fill_keys($perms, ['is_active' => true])
+    );
+
+    $editorUser = User::factory()->create(['username' => 'editor_rmp_user', 'is_active' => true]);
+    $editorUser->roles()->attach($editorRole->id, ['assigned_at' => now(), 'is_active' => true]);
+
+    $this->actingAs($editorUser, 'admin')
+        ->post(route('admin.role-menu-permissions.store'), [
+            'role_id' => $this->superadminRole->id,
+            'menu_id' => $adminMenu->id,
+            'can_view' => false,
+            'is_active' => false,
+        ])->assertSessionHasErrors('role_id');
+
+    $deleteRes = $this->actingAs($editorUser, 'admin')
+        ->delete(route('admin.role-menu-permissions.destroy', ['id' => $superRecord->id]));
+    expect(in_array($deleteRes->status(), [302, 403], true))->toBeTrue();
+    expect(RoleMenuPermission::query()->whereKey($superRecord->id)->exists())->toBeTrue();
+
+    $this->superadminRole->permissions()->syncWithoutDetaching(
+        array_fill_keys($perms, ['is_active' => true])
+    );
+
+    // Superadmin can delete editor record cleanly
+    $this->actingAs($this->admin, 'admin')
+        ->delete(route('admin.role-menu-permissions.destroy', ['id' => $record->id]))
+        ->assertRedirect(route('admin.role-menu-permissions.index'));
+    expect(RoleMenuPermission::query()->whereKey($record->id)->exists())->toBeFalse();
+});

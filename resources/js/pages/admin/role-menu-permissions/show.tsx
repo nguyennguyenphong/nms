@@ -1,39 +1,56 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { RoleMenuPermissionShowProps } from '@/features/admin/role-menu-permissions/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const RoleMenuPermissionForm = lazy(
-    () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm'),
+    () =>
+        import(
+            '@/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/RoleMenuPermissionForm'
+        ),
 );
 
-export default function RoleMenuPermissionShow({ item, roleOptions, menuOptions, urls }: RoleMenuPermissionShowProps) {
+export default function RoleMenuPermissionShow({
+    item,
+    roleOptions,
+    menuOptions,
+    urls,
+}: RoleMenuPermissionShowProps) {
+    const { t } = useTranslation();
+    const label = `${item.role_name ?? item.role_id} — ${item.menu_title ?? item.menu_id}`;
+
     return (
-        <AdminLayout title={`Chi tiết - Phân quyền Menu theo Vai trò`}>
+        <AdminLayout title={t('pageHeader.roleMenuPermissionsDetailTitle')}>
             <AppStack>
                 <PageHeader
-                    title={String(item.menu_title ?? 'Phân quyền Menu theo Vai trò')}
-                    description="Cấu hình hiển thị từng mục menu theo vai trò người dùng."
+                    title={label}
+                    description={t(
+                        'pageHeader.roleMenuPermissionsDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Phân quyền Menu theo Vai trò', href: urls.index },
-                        { label: String(item.menu_title ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.roleMenuPermissions',
+                            ),
+                            href: urls.index,
+                        },
+                        { label },
                     ]}
                 />
 
-                <LazySection height={360}>
+                <LazySection height={280}>
                     <RoleMenuPermissionForm
-                    item={item}
-                    roleOptions={roleOptions}
-                    menuOptions={menuOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={item}
+                        roleOptions={roleOptions}
+                        menuOptions={menuOptions}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

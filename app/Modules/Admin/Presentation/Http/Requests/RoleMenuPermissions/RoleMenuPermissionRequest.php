@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\RoleMenuPermissions;
 
+use App\Models\Role;
+use App\Models\TempleMenu;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class RoleMenuPermissionRequest extends BaseFormRequest
 {
@@ -39,11 +43,29 @@ class RoleMenuPermissionRequest extends BaseFormRequest
                 'integer',
                 Rule::exists('temple_menus', 'id')->whereNull('deleted_at'),
                 Rule::unique('role_menu_permissions', 'menu_id')
-                    ->where(fn ($q) => $q->where('role_id', $roleId)->whereNull('deleted_at'))
+                    ->where(static fn ($q) => $q->where('role_id', $roleId)->whereNull('deleted_at'))
                     ->ignore($id),
             ],
             'can_view' => ['required', 'boolean'],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $roleName = Role::query()->whereKey((int) $this->input('role_id'))->value('role_name');
+            $actor = Auth::guard('admin')->user();
+            $isSuperadmin = $actor !== null && $actor->hasRole('superadmin');
+
+            if ($roleName === 'superadmin' && ! $isSuperadmin) {
+                $validator->errors()->add('role_id', trans('admin.roleMenuPermissions.superadminProtected'));
+            }
+
+            $guard = TempleMenu::query()->whereKey((int) $this->input('menu_id'))->value('guard_name');
+            if ($guard !== null && $guard !== 'admin') {
+                $validator->errors()->add('menu_id', trans('admin.roleMenuPermissions.adminGuardOnly'));
+            }
+        });
     }
 }

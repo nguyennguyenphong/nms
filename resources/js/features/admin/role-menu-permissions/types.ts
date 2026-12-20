@@ -10,12 +10,17 @@ export interface SelectOption {
 }
 
 export interface RoleMenuPermissionItem extends BaseResourceRecord {
+    role_id: string;
+    role_name: string | null;
+    role_url: string | null;
+    menu_id: string;
+    menu_title: string | null;
+    menu_url: string | null;
+    guard_name: string | null;
     can_view: boolean;
     is_active: boolean;
-    menu_id: string | number | boolean | null;
-    menu_title: string | number | boolean | null;
-    role_id: string | number | boolean | null;
-    role_name: string | number | boolean | null;
+    created_by_name: string | null;
+    updated_by_name: string | null;
     urls: {
         show: string;
         deleteConfirmation?: string | null;

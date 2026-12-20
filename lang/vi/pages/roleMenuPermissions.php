@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'role' => 'Vai trò',
+    'menu' => 'Menu hệ thống',
+    'guardName' => 'Guard',
+    'canView' => 'Cho phép xem',
+    'status' => 'Trạng thái',
+    'isActive' => 'Kích hoạt',
+    'yes' => 'Có',
+    'no' => 'Không',
+    'active' => 'Hoạt động',
+    'inactive' => 'Tạm ẩn',
+    'createdBy' => 'Người tạo',
+    'updatedBy' => 'Người cập nhật',
+    'totalPermissions' => 'Tổng phân quyền',
+    'activeCount' => 'Đang áp dụng',
+    'inactiveCount' => 'Tạm tắt / Ẩn',
+    'emptyTitle' => 'Chưa có phân quyền menu nào',
+    'emptyDescription' => 'Hiện tại không có bản ghi phân quyền menu nào phù hợp.',
+    'searchLabel' => 'Tìm kiếm theo tên vai trò hoặc tên menu',
+    'searchPlaceholder' => 'Nhập tên vai trò hoặc tên menu để tìm kiếm',
+    'sectionTitle' => 'Thông tin phân quyền menu',
+    'rolePlaceholder' => 'Chọn vai trò',
+    'menuPlaceholder' => 'Chọn menu hệ thống',
+    'superadminProtected' => 'Chỉ tài khoản superadmin mới được phép thao tác phân quyền menu của superadmin.',
+    'adminGuardOnly' => 'Chỉ cho phép phân quyền các menu thuộc guard admin.',
+];

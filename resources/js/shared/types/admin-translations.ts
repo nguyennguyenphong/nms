@@ -882,6 +882,14 @@ export interface AdminTranslations {
         templeMenusDetailDescription: string;
         templeMenusDeleteTitle: string;
         templeMenusDeleteDescription: string;
+        roleMenuPermissionsTitle: string;
+        roleMenuPermissionsDescription: string;
+        roleMenuPermissionsCreateTitle: string;
+        roleMenuPermissionsCreateDescription: string;
+        roleMenuPermissionsDetailTitle: string;
+        roleMenuPermissionsDetailDescription: string;
+        roleMenuPermissionsDeleteTitle: string;
+        roleMenuPermissionsDeleteDescription: string;
         pagesDescription: string;
         pagesCreateTitle: string;
         pagesCreateDescription: string;
@@ -893,6 +901,7 @@ export interface AdminTranslations {
             dashboard: string;
             pages: string;
             templeMenus: string;
+            roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
             dharmaVoiceCategories: string;
@@ -3151,5 +3160,31 @@ export interface AdminTranslations {
     userSessions: {
         suspiciousRevoked: string;
         revokedSuccess: string;
+    };
+    roleMenuPermissions: {
+        role: string;
+        menu: string;
+        guardName: string;
+        canView: string;
+        status: string;
+        isActive: string;
+        yes: string;
+        no: string;
+        active: string;
+        inactive: string;
+        createdBy: string;
+        updatedBy: string;
+        totalPermissions: string;
+        activeCount: string;
+        inactiveCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        sectionTitle: string;
+        rolePlaceholder: string;
+        menuPlaceholder: string;
+        superadminProtected: string;
+        adminGuardOnly: string;
     };
 }

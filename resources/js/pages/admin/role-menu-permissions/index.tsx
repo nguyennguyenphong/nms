@@ -1,22 +1,30 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useRoleMenuPermission } from '@/features/admin/role-menu-permissions/hooks';
 import type { RoleMenuPermissionIndexProps } from '@/features/admin/role-menu-permissions/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const RoleMenuPermissionStats = lazy(
-    () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionStats'),
+    () =>
+        import(
+            '@/features/admin/role-menu-permissions/components/RoleMenuPermissionStats'
+        ),
 );
-
 const RoleMenuPermissionTable = lazy(
-    () => import('@/features/admin/role-menu-permissions/components/RoleMenuPermissionTable'),
+    () =>
+        import(
+            '@/features/admin/role-menu-permissions/components/RoleMenuPermissionTable'
+        ),
 );
 
 export default function RoleMenuPermissionIndex({
@@ -25,6 +33,8 @@ export default function RoleMenuPermissionIndex({
     stats,
     urls,
 }: RoleMenuPermissionIndexProps) {
+    const { t } = useTranslation();
+
     const {
         search,
         setSearch,
@@ -35,20 +45,24 @@ export default function RoleMenuPermissionIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useRoleMenuPermission({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Phân quyền Menu theo Vai trò">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.roleMenuPermissionsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Phân quyền Menu theo Vai trò"
-                    description="Cấu hình hiển thị từng mục menu theo vai trò người dùng."
+                    title={t('pageHeader.roleMenuPermissionsTitle')}
+                    description={t('pageHeader.roleMenuPermissionsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Phân quyền Menu theo Vai trò' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.roleMenuPermissions',
+                            ),
+                        },
                     ]}
                     actions={
                         urls.create ? (
@@ -56,7 +70,7 @@ export default function RoleMenuPermissionIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
@@ -67,7 +81,7 @@ export default function RoleMenuPermissionIndex({
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <RoleMenuPermissionTable
                             items={items}
                             filters={filters}
@@ -81,9 +95,9 @@ export default function RoleMenuPermissionIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

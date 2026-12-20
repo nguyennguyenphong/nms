@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'role' => '角色',
+    'menu' => '系统菜单',
+    'guardName' => 'Guard',
+    'canView' => '允许查看',
+    'status' => '状态',
+    'isActive' => '启用',
+    'yes' => '是',
+    'no' => '否',
+    'active' => '启用',
+    'inactive' => '停用',
+    'createdBy' => '创建人',
+    'updatedBy' => '更新人',
+    'totalPermissions' => '权限总数',
+    'activeCount' => '生效中',
+    'inactiveCount' => '已停用 / 隐藏',
+    'emptyTitle' => '暂无菜单权限',
+    'emptyDescription' => '当前没有符合条件的角色菜单权限记录。',
+    'searchLabel' => '按角色名称或菜单标题搜索',
+    'searchPlaceholder' => '输入角色名称或菜单标题进行搜索',
+    'sectionTitle' => '菜单权限详情',
+    'rolePlaceholder' => '选择角色',
+    'menuPlaceholder' => '选择系统菜单',
+    'superadminProtected' => '仅 superadmin 账号可操作 superadmin 角色的菜单权限。',
+    'adminGuardOnly' => '仅允许分配属于 admin Guard 的菜单。',
+];

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'role' => 'Role',
+    'menu' => 'System Menu',
+    'guardName' => 'Guard',
+    'canView' => 'Can View',
+    'status' => 'Status',
+    'isActive' => 'Active',
+    'yes' => 'Yes',
+    'no' => 'No',
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'createdBy' => 'Created By',
+    'updatedBy' => 'Updated By',
+    'totalPermissions' => 'Total Permissions',
+    'activeCount' => 'Active Rules',
+    'inactiveCount' => 'Inactive / Hidden',
+    'emptyTitle' => 'No menu permissions found',
+    'emptyDescription' => 'There are currently no matching role menu permission records.',
+    'searchLabel' => 'Search by role name or menu title',
+    'searchPlaceholder' => 'Enter role name or menu title to search',
+    'sectionTitle' => 'Menu Permission Details',
+    'rolePlaceholder' => 'Select a role',
+    'menuPlaceholder' => 'Select a system menu',
+    'superadminProtected' => 'Only a superadmin may modify menu permissions for the superadmin role.',
+    'adminGuardOnly' => 'Only menus belonging to the admin guard can be assigned.',
+];
