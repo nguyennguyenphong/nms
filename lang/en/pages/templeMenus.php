@@ -40,4 +40,8 @@ return [
     'targetPlaceholder' => 'Select target',
     'parentPlaceholder' => 'Select parent menu (leave empty for root)',
     'iconPlaceholder' => 'Select an icon',
+    'cannotDeleteSystem' => 'System menu items cannot be deleted.',
+    'cannotDeleteHasChildren' => 'Cannot delete a menu that still has child items. Please remove or reassign child items first.',
+    'guardMismatchParent' => 'Parent menu must belong to the same guard.',
+    'unsafeLink' => 'The link contains an unsafe or disallowed URI scheme.',
 ];

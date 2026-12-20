@@ -40,4 +40,8 @@ return [
     'targetPlaceholder' => 'Chọn target',
     'parentPlaceholder' => 'Chọn menu cha (để trống nếu là cấp gốc)',
     'iconPlaceholder' => 'Chọn biểu tượng hiển thị',
+    'cannotDeleteSystem' => 'Không thể xóa menu hệ thống.',
+    'cannotDeleteHasChildren' => 'Không thể xóa menu đang có menu con. Vui lòng xóa hoặc di chuyển menu con trước.',
+    'guardMismatchParent' => 'Menu cha phải thuộc cùng guard với menu hiện tại.',
+    'unsafeLink' => 'Đường dẫn không hợp lệ hoặc không an toàn.',
 ];

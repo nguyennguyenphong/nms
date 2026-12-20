@@ -3143,6 +3143,10 @@ export interface AdminTranslations {
         targetPlaceholder: string;
         parentPlaceholder: string;
         iconPlaceholder: string;
+        cannotDeleteSystem: string;
+        cannotDeleteHasChildren: string;
+        guardMismatchParent: string;
+        unsafeLink: string;
     };
     userSessions: {
         suspiciousRevoked: string;

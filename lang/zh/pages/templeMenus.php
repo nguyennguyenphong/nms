@@ -40,4 +40,8 @@ return [
     'targetPlaceholder' => '选择打开方式',
     'parentPlaceholder' => '选择上级菜单（留空为顶级）',
     'iconPlaceholder' => '选择显示图标',
+    'cannotDeleteSystem' => '系统菜单项不可删除。',
+    'cannotDeleteHasChildren' => '无法删除仍包含子菜单的菜单，请先删除或移动子菜单。',
+    'guardMismatchParent' => '上级菜单必须属于相同的 Guard。',
+    'unsafeLink' => '链接包含不安全或不允许的协议。',
 ];

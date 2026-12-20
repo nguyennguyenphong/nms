@@ -291,3 +291,87 @@ test('flexible temple heroes support CRUD and graceful empty or multi-mode rende
         ->toContain('Slide 1')
         ->toContain('Slide 2');
 });
+
+test('temple menus enforce hierarchy integrity, XSS link protection, and system delete guards', function () {
+    $this->post(route('admin.temple-menus.store'), [
+        'title' => 'Menu Cha',
+        'slug' => 'menu-cha-test',
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $parent = TempleMenu::query()->where('slug', 'menu-cha-test')->firstOrFail();
+    expect($parent->title)->toBeArray()
+        ->and($parent->title['vi'])->toBe('Menu Cha');
+
+    // Reject unsafe javascript: link
+    $this->post(route('admin.temple-menus.store'), [
+        'title_vi' => 'Menu XSS',
+        'slug' => 'menu-xss',
+        'link' => 'javascript:alert(1)',
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 2,
+        'is_active' => true,
+    ])->assertSessionHasErrors('link');
+
+    // Reject cross-guard parent
+    $this->post(route('admin.temple-menus.store'), [
+        'title_vi' => 'Menu Web Sai Guard',
+        'slug' => 'menu-web-sai-guard',
+        'parent_id' => $parent->id,
+        'guard_name' => 'web',
+        'visibility' => 'all',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 2,
+        'is_active' => true,
+    ])->assertSessionHasErrors('parent_id');
+
+    // Create valid child
+    $this->post(route('admin.temple-menus.store'), [
+        'title_vi' => 'Menu Con',
+        'slug' => 'menu-con-test',
+        'parent_id' => $parent->id,
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $child = TempleMenu::query()->where('slug', 'menu-con-test')->firstOrFail();
+    expect($child->depth)->toBe(1);
+
+    // Reject circular parent (parent -> child -> parent)
+    $this->put(route('admin.temple-menus.update', ['id' => $parent->id]), [
+        'title_vi' => 'Menu Cha',
+        'slug' => 'menu-cha-test',
+        'parent_id' => $child->id,
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'is_active' => true,
+    ])->assertSessionHasErrors('parent_id');
+
+    // Block deleting parent while child exists
+    $this->delete(route('admin.temple-menus.destroy', ['id' => $parent->id]))
+        ->assertRedirect(route('admin.temple-menus.index'));
+    expect(TempleMenu::query()->whereKey($parent->id)->exists())->toBeTrue();
+
+    // Delete child then parent succeeds
+    $this->delete(route('admin.temple-menus.destroy', ['id' => $child->id]))
+        ->assertRedirect(route('admin.temple-menus.index'));
+    $this->delete(route('admin.temple-menus.destroy', ['id' => $parent->id]))
+        ->assertRedirect(route('admin.temple-menus.index'));
+    expect(TempleMenu::query()->whereKey($parent->id)->exists())->toBeFalse();
+});
