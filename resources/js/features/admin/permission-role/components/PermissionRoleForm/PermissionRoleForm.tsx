@@ -24,6 +24,7 @@ export default function PermissionRoleForm({
             <Stack gap="md">
                 <PermissionRoleInformationSection
                     permissionRoleId={item?.id}
+                    isProtectedLockout={Boolean(item?.is_protected_lockout)}
                     roles={roles}
                     permissions={permissions}
                     searchPermissionsUrl={searchPermissionsUrl}

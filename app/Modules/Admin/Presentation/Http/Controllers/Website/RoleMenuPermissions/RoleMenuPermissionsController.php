@@ -80,14 +80,15 @@ class RoleMenuPermissionsController extends Controller
         }
 
         $isSuperadmin = $this->service->isSuperadmin($actor);
+        $formattedItem = $this->service->formatRecord($record, $isSuperadmin, $actor);
 
         return Inertia::render('admin/role-menu-permissions/show', [
-            'item' => $this->service->formatRecord($record, $isSuperadmin),
+            'item' => $formattedItem,
             ...$this->service->formOptions($actor),
             'urls' => [
                 'index' => route('admin.role-menu-permissions.index'),
                 'update' => route('admin.role-menu-permissions.update', ['id' => $id]),
-                'deleteConfirmation' => route('admin.role-menu-permissions.confirmDelete', ['id' => $id]),
+                'deleteConfirmation' => $formattedItem['urls']['deleteConfirmation'],
             ],
         ]);
     }
@@ -96,14 +97,14 @@ class RoleMenuPermissionsController extends Controller
     {
         $actor = $this->currentAdmin();
         $record = $this->service->findById($id);
-        $error = $this->service->resolveAccessError($record, $actor);
+        $error = $this->service->resolveDeleteError($record, $actor);
 
         if ($error !== null || $record === null) {
             return $this->redirectIndexWithFlash('admin.role-menu-permissions.index', 'error', $error ?? trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/role-menu-permissions/delete', [
-            'item' => $this->service->formatRecord($record, $this->service->isSuperadmin($actor)),
+            'item' => $this->service->formatRecord($record, $this->service->isSuperadmin($actor), $actor),
             'urls' => [
                 'index' => route('admin.role-menu-permissions.index'),
                 'show' => route('admin.role-menu-permissions.show', ['id' => $id]),
@@ -116,7 +117,7 @@ class RoleMenuPermissionsController extends Controller
     {
         try {
             $record = $this->service->findById($id);
-            $error = $this->service->resolveAccessError($record, $this->currentAdmin());
+            $error = $this->service->resolveDeleteError($record, $this->currentAdmin());
 
             if ($error !== null || $record === null) {
                 $response = $this->redirectIndexWithFlash('admin.role-menu-permissions.index', 'error', $error ?? trans('admin.messages.notFound'));
@@ -139,7 +140,7 @@ class RoleMenuPermissionsController extends Controller
     {
         try {
             $record = $this->service->findById($id);
-            $error = $this->service->resolveAccessError($record, $this->currentAdmin());
+            $error = $this->service->resolveDeleteError($record, $this->currentAdmin());
 
             if ($error !== null || $record === null) {
                 $response = $this->redirectIndexWithFlash('admin.role-menu-permissions.index', 'error', $error ?? trans('admin.messages.notFound'));

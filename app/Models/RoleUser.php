@@ -175,7 +175,7 @@ class RoleUser extends Pivot
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', 1)
+        return $query->where('is_active', true)
             ->whereNull('revoked_at');
     }
 
@@ -184,7 +184,9 @@ class RoleUser extends Pivot
      */
     public function scopeRevoked(Builder $query): Builder
     {
-        return $query->where('status', 0)
-            ->orWhereNotNull('revoked_at');
+        return $query->where(static function (Builder $sub): void {
+            $sub->where('is_active', false)
+                ->orWhereNotNull('revoked_at');
+        });
     }
 }

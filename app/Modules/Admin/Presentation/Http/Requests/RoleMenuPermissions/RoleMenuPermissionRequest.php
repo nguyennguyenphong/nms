@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\RoleMenuPermissions;
 use App\Models\Role;
 use App\Models\TempleMenu;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -62,9 +63,21 @@ class RoleMenuPermissionRequest extends BaseFormRequest
                 $validator->errors()->add('role_id', trans('admin.roleMenuPermissions.superadminProtected'));
             }
 
-            $guard = TempleMenu::query()->whereKey((int) $this->input('menu_id'))->value('guard_name');
-            if ($guard !== null && $guard !== 'admin') {
+            $menu = TempleMenu::query()
+                ->whereKey((int) $this->input('menu_id'))
+                ->first(['id', 'slug', 'link', 'guard_name']);
+
+            if ($menu !== null && $menu->guard_name !== 'admin') {
                 $validator->errors()->add('menu_id', trans('admin.roleMenuPermissions.adminGuardOnly'));
+            }
+
+            if (AdminMenuService::isProtectedLockoutMenu($menu)) {
+                if (! $this->boolean('can_view')) {
+                    $validator->errors()->add('can_view', trans('admin.roleMenuPermissions.cannotDisableProtectedMenu'));
+                }
+                if (! $this->boolean('is_active')) {
+                    $validator->errors()->add('is_active', trans('admin.roleMenuPermissions.cannotDisableProtectedMenu'));
+                }
             }
         });
     }

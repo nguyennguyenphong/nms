@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ExportTemplate;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\RoleMenuPermission;
 use App\Models\TempleMenu;
@@ -446,7 +447,7 @@ test('role menu permissions enforce superadmin protection, admin guard validatio
     // Non-superadmin with role_menu_permissions.* cannot modify or create superadmin records
     $perms = [];
     foreach (['read', 'create', 'update', 'delete'] as $action) {
-        $p = \App\Models\Permission::firstOrCreate(
+        $p = Permission::firstOrCreate(
             ['permission_name' => "role_menu_permissions.{$action}"],
             ['resource' => 'role_menu_permissions', 'action' => $action, 'is_active' => true],
         );
@@ -538,4 +539,172 @@ test('disabling can_view or is_active on role_menu_permissions hides menu and re
     ])->assertSessionHasNoErrors()->assertRedirect();
 
     $this->get(route('admin.export-templates.index'))->assertOk();
+});
+
+test('disabling parent group menu cascades hiding and 403 blocking to all child and grandchild menus', function () {
+    $this->seed(TempleMenuSeeder::class);
+    $this->seed(RoleMenuPermissionSeeder::class);
+
+    $dharmaGroup = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('slug', 'group-dharma-education')
+        ->firstOrFail();
+
+    $eventsGroup = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('slug', 'events-group')
+        ->firstOrFail();
+
+    $dharmaPermission = RoleMenuPermission::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('menu_id', $dharmaGroup->id)
+        ->firstOrFail();
+
+    // Initially child and grandchild routes under Pháp vụ & Giáo dục are accessible
+    $this->get(route('admin.temple-event.index'))->assertOk();
+    $this->get(route('admin.retreat.index'))->assertOk();
+
+    // Turn off can_view on parent group Pháp vụ & Giáo dục -> hides all children and blocks with 403
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $dharmaPermission->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $dharmaGroup->id,
+        'can_view' => false,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.temple-event.index'))->assertForbidden();
+    $this->get(route('admin.temple-event.create'))->assertForbidden();
+    $this->get(route('admin.temple-event-category.index'))->assertForbidden();
+    $this->get(route('admin.retreat.index'))->assertForbidden();
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation): bool {
+                $serialized = (string) json_encode($navigation, JSON_UNESCAPED_UNICODE);
+
+                return ! str_contains($serialized, 'Pháp vụ & Giáo dục')
+                    && ! str_contains($serialized, 'Danh sách sự kiện')
+                    && ! str_contains($serialized, 'Khóa tu & Nghi lễ');
+            })
+        );
+
+    // Turn can_view = true, is_active = false on parent group -> still cascades 403
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $dharmaPermission->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $dharmaGroup->id,
+        'can_view' => true,
+        'is_active' => false,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.temple-event.index'))->assertForbidden();
+    $this->get(route('admin.retreat.index'))->assertForbidden();
+
+    // Re-enable parent group, then deactivate intermediate subgroup Sự kiện in temple_menus
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $dharmaPermission->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $dharmaGroup->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->put(route('admin.temple-menus.update', ['id' => $eventsGroup->id]), [
+        'title_vi' => 'Sự kiện',
+        'slug' => $eventsGroup->slug,
+        'parent_id' => $eventsGroup->parent_id,
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => $eventsGroup->display_order,
+        'is_active' => false,
+        'is_system' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.temple-event.index'))->assertForbidden();
+    $this->get(route('admin.retreat.index'))->assertOk();
+});
+
+test('role-menu-permissions menu is protected against disabling view, deactivation, and self-lockout', function () {
+    $this->seed(TempleMenuSeeder::class);
+    $this->seed(RoleMenuPermissionSeeder::class);
+
+    $protectedMenu = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('slug', 'role-menu-permissions')
+        ->firstOrFail();
+
+    $systemGroup = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('slug', 'group-system-management')
+        ->firstOrFail();
+
+    $protectedRmp = RoleMenuPermission::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('menu_id', $protectedMenu->id)
+        ->firstOrFail();
+
+    // Cannot set can_view = false on Phân quyền Menu
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $protectedRmp->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $protectedMenu->id,
+        'can_view' => false,
+        'is_active' => true,
+    ])->assertSessionHasErrors('can_view');
+
+    // Cannot set is_active = false on Phân quyền Menu
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $protectedRmp->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $protectedMenu->id,
+        'can_view' => true,
+        'is_active' => false,
+    ])->assertSessionHasErrors('is_active');
+
+    // Cannot delete own/superadmin Phân quyền Menu assignment
+    $this->delete(route('admin.role-menu-permissions.destroy', ['id' => $protectedRmp->id]))
+        ->assertRedirect(route('admin.role-menu-permissions.index'));
+    expect(RoleMenuPermission::query()->whereKey($protectedRmp->id)->exists())->toBeTrue();
+
+    // Cannot deactivate Phân quyền Menu or its parent group Quản trị hệ thống in temple_menus
+    $this->put(route('admin.temple-menus.update', ['id' => $protectedMenu->id]), [
+        'title_vi' => 'Phân quyền Menu',
+        'slug' => $protectedMenu->slug,
+        'link' => $protectedMenu->link,
+        'parent_id' => $protectedMenu->parent_id,
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => $protectedMenu->display_order,
+        'is_active' => false,
+        'is_system' => true,
+    ])->assertSessionHasErrors('is_active');
+
+    $this->put(route('admin.temple-menus.update', ['id' => $systemGroup->id]), [
+        'title_vi' => 'Quản trị hệ thống',
+        'slug' => $systemGroup->slug,
+        'guard_name' => 'admin',
+        'visibility' => 'auth_only',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => $systemGroup->display_order,
+        'is_active' => false,
+        'is_system' => true,
+    ])->assertSessionHasErrors('is_active');
+
+    // Even if parent group Quản trị hệ thống is disabled in role_menu_permissions, Phân quyền Menu stays accessible
+    $systemGroupRmp = RoleMenuPermission::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('menu_id', $systemGroup->id)
+        ->firstOrFail();
+
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $systemGroupRmp->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $systemGroup->id,
+        'can_view' => false,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.export-templates.index'))->assertForbidden();
+    $this->get(route('admin.role-menu-permissions.index'))->assertOk();
 });

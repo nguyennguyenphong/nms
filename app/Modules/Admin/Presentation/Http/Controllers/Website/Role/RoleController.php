@@ -106,13 +106,14 @@ class RoleController extends Controller
 
             $role = DB::transaction(function () use ($data, $isSuperadmin, $adminId): Role {
                 $trashed = Role::withTrashed()
-                    ->where('role_name', $data['role_name'])
+                    ->whereRaw('LOWER(role_name) = ?', [mb_strtolower((string) $data['role_name'])])
                     ->whereNotNull('deleted_at')
                     ->first();
 
                 if ($trashed !== null) {
                     $trashed->restore();
                     $trashed->forceFill([
+                        'role_name' => $data['role_name'],
                         'description' => $data['description'] ?? null,
                         'is_system' => $isSuperadmin && (bool) ($data['is_system'] ?? false),
                         'is_active' => (bool) $data['is_active'],
@@ -177,12 +178,9 @@ class RoleController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($role === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        }
-
-        if ($role->is_system) {
-            return $this->redirectIndexWithError(trans('admin.role.messages.cannotDeleteSystem'));
+        $guardError = $this->resolveDeleteGuardError($role);
+        if ($guardError !== null || $role === null) {
+            return $this->redirectIndexWithError($guardError ?? trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/role/delete', [
@@ -199,43 +197,18 @@ class RoleController extends Controller
     {
         try {
             $role = Role::query()->whereKey($id)->first();
-            if ($role === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-            }
-
             $data = $request->validated();
+            $guardError = $this->resolveUpdateGuardError($role, $data);
 
-            if ($role->is_system && (! (bool) $data['is_active'] || $data['role_name'] !== $role->role_name)) {
-                return $this->redirectBackWithError(trans('admin.role.messages.cannotModifySystem'));
+            if ($role === null) {
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                $response = $this->performRoleUpdate($role, $data);
             }
 
-            $role->fill([
-                'role_name' => $data['role_name'],
-                'description' => $data['description'] ?? null,
-                'is_system' => $role->is_system ? true : (bool) ($data['is_system'] ?? false),
-                'is_active' => (bool) $data['is_active'],
-            ]);
-
-            if (! $role->isDirty()) {
-                return redirect()
-                    ->route('admin.role.show', ['id' => $id])
-                    ->with([
-                        'type' => 'info',
-                        'message' => trans('admin.messages.noChanges'),
-                    ]);
-            }
-
-            DB::transaction(function () use ($role): void {
-                $role->updated_by = Auth::guard('admin')->id();
-                $role->save();
-            });
-
-            return redirect()
-                ->route('admin.role.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.updated'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to update role', ['id' => $id, 'exception' => $exception]);
 
@@ -247,44 +220,115 @@ class RoleController extends Controller
     {
         try {
             $role = Role::query()->whereKey($id)->first();
+            $guardError = $this->resolveDeleteGuardError($role, true);
+
             if ($role === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                DB::transaction(function () use ($role): void {
+                    $role->forceFill([
+                        'is_active' => false,
+                        'updated_by' => Auth::guard('admin')->id(),
+                    ])->save();
+                    $role->delete();
+                });
+
+                $response = redirect()
+                    ->route('admin.role.index')
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.deleted')]);
             }
 
-            if ($role->is_system) {
-                return $this->redirectBackWithError(trans('admin.role.messages.cannotDeleteSystem'));
-            }
-
-            $hasActiveUsers = RoleUser::query()
-                ->where('role_id', $role->id)
-                ->where('is_active', true)
-                ->whereNull('revoked_at')
-                ->whereNull('deleted_at')
-                ->exists();
-
-            if ($hasActiveUsers) {
-                return $this->redirectBackWithError(trans('admin.role.messages.cannotDeleteAssigned'));
-            }
-
-            DB::transaction(function () use ($role): void {
-                $role->forceFill([
-                    'is_active' => false,
-                    'updated_by' => Auth::guard('admin')->id(),
-                ])->save();
-                $role->delete();
-            });
-
-            return redirect()
-                ->route('admin.role.index')
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.deleted'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to delete role', ['id' => $id, 'exception' => $exception]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function performRoleUpdate(Role $role, array $data): RedirectResponse
+    {
+        $actor = Auth::guard('admin')->user();
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
+        $role->fill([
+            'role_name' => $data['role_name'],
+            'description' => $data['description'] ?? null,
+            'is_system' => $role->is_system ? true : ($isSuperadmin && (bool) ($data['is_system'] ?? false)),
+            'is_active' => (bool) $data['is_active'],
+        ]);
+
+        $changed = $role->isDirty();
+        if ($changed) {
+            DB::transaction(function () use ($role): void {
+                $role->updated_by = Auth::guard('admin')->id();
+                $role->save();
+            });
+        }
+
+        return redirect()
+            ->route('admin.role.show', ['id' => $role->id])
+            ->with([
+                'type' => $changed ? 'success' : 'info',
+                'message' => $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveUpdateGuardError(?Role $role, array $data): ?string
+    {
+        $error = null;
+        $actor = Auth::guard('admin')->user();
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
+        if ($role === null) {
+            $error = trans('admin.messages.notFound');
+        } elseif ($role->role_name === 'superadmin' && ! $isSuperadmin) {
+            $error = trans('admin.role.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($role->is_system && (! (bool) $data['is_active'] || $data['role_name'] !== $role->role_name)) {
+            $error = trans('admin.role.messages.cannotModifySystem');
+        } elseif (! (bool) $data['is_active'] && $this->isActorsSoleActiveRole($role, $actor)) {
+            $error = trans('admin.role.messages.cannotDeactivateOwnRole');
+        }
+
+        return $error;
+    }
+
+    private function resolveDeleteGuardError(?Role $role, bool $checkActiveUsers = false): ?string
+    {
+        $error = null;
+        $actor = Auth::guard('admin')->user();
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
+        if ($role === null) {
+            $error = trans('admin.messages.notFound');
+        } elseif ($role->role_name === 'superadmin' && ! $isSuperadmin) {
+            $error = trans('admin.role.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($role->is_system) {
+            $error = trans('admin.role.messages.cannotDeleteSystem');
+        } elseif ($checkActiveUsers && RoleUser::query()->where('role_id', $role->id)->where('is_active', true)->whereNull('revoked_at')->exists()) {
+            $error = trans('admin.role.messages.cannotDeleteAssigned');
+        }
+
+        return $error;
+    }
+
+    private function isActorsSoleActiveRole(Role $role, mixed $actor): bool
+    {
+        if (! $actor instanceof User) {
+            return false;
+        }
+
+        $activeRoleIds = $actor->roles()->pluck('role.id')->map(static fn ($id): int => (int) $id)->all();
+
+        return in_array((int) $role->id, $activeRoleIds, true) && count($activeRoleIds) <= 1;
     }
 
     /**

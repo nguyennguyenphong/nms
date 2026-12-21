@@ -16,6 +16,7 @@ export default function RoleMenuPermissionShow({
     item,
     roleOptions,
     menuOptions,
+    protectedMenuIds = [],
     urls,
 }: RoleMenuPermissionShowProps) {
     const { t } = useTranslation();
@@ -46,6 +47,7 @@ export default function RoleMenuPermissionShow({
                         item={item}
                         roleOptions={roleOptions}
                         menuOptions={menuOptions}
+                        protectedMenuIds={protectedMenuIds}
                         actionUrl={urls.update}
                         cancelUrl={urls.index}
                         deleteConfirmationUrl={urls.deleteConfirmation}

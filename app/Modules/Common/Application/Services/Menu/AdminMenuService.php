@@ -7,6 +7,7 @@ namespace App\Modules\Common\Application\Services\Menu;
 use App\Models\RoleMenuPermission;
 use App\Models\TempleMenu;
 use App\Models\User;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\Schema;
 
 class AdminMenuService
 {
-    public const CACHE_KEY = 'admin:menus:all:v1';
+    public const CACHE_KEY = 'admin:menus:all:v2';
+
+    private const LEGACY_CACHE_KEY = 'admin:menus:all:v1';
 
     private const ICON_FALLBACK = 'list';
 
@@ -63,9 +66,17 @@ class AdminMenuService
         }
     }
 
+    public static function isProtectedLockoutMenu(?TempleMenu $menu): bool
+    {
+        return $menu !== null
+            && $menu->guard_name === 'admin'
+            && ($menu->slug === 'role-menu-permissions' || $menu->link === 'admin.role-menu-permissions.index');
+    }
+
     public function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::LEGACY_CACHE_KEY);
     }
 
     /**
@@ -78,7 +89,6 @@ class AdminMenuService
             now()->addHours(6),
             static fn (): Collection => TempleMenu::query()
                 ->where('guard_name', 'admin')
-                ->where('is_active', true)
                 ->orderBy('depth')
                 ->orderBy('display_order')
                 ->orderBy('id')
@@ -134,7 +144,9 @@ class AdminMenuService
 
         if ($user !== null) {
             if (! Schema::hasTable('role_menu_permissions')) {
-                $result = array_fill_keys($menus->pluck('id')->all(), true);
+                $blocked = $this->collectBlockedMenuIds($menus, []);
+                $all = array_fill_keys($menus->pluck('id')->map(static fn ($id): int => (int) $id)->all(), true);
+                $result = array_diff_key($all, $blocked);
             } else {
                 $result = $this->resolveRoleMenuMap($user, $menus);
             }
@@ -152,31 +164,103 @@ class AdminMenuService
         $roleIds = $user->roles()->pluck('role.id')->all();
         $result = [];
 
-        if ($roleIds !== [] && $user->hasRole('superadmin')) {
-            $deniedIds = RoleMenuPermission::query()
-                ->whereIn('role_id', $roleIds)
-                ->where(static function ($q): void {
-                    $q->where('is_active', false)->orWhere('can_view', false);
-                })
-                ->pluck('menu_id')
-                ->all();
+        if ($roleIds !== []) {
+            [$grantedMap, $explicitlyDeniedIds] = $this->partitionRolePermissions($roleIds);
+            $blocked = $this->collectBlockedMenuIds($menus, $explicitlyDeniedIds);
+            $baseAllowed = $user->hasRole('superadmin')
+                ? array_fill_keys($menus->pluck('id')->map(static fn ($id): int => (int) $id)->all(), true)
+                : $grantedMap;
 
-            $result = array_fill_keys($menus->pluck('id')->all(), true);
-            foreach ($deniedIds as $deniedId) {
-                unset($result[$deniedId]);
-            }
-        } elseif ($roleIds !== []) {
-            $permittedIds = RoleMenuPermission::query()
-                ->whereIn('role_id', $roleIds)
-                ->where('is_active', true)
-                ->where('can_view', true)
-                ->pluck('menu_id')
-                ->all();
-
-            $result = array_fill_keys($permittedIds, true);
+            $result = $this->filterByRoutePermissions($user, $menus, array_diff_key($baseAllowed, $blocked));
         }
 
         return $result;
+    }
+
+    /**
+     * Interconnect menu visibility with RBAC route permissions so menus whose target
+     * route permission is revoked/inactive are automatically hidden from the sidebar.
+     *
+     * @param  Collection<int, TempleMenu>  $menus
+     * @param  array<int, bool>  $menuAllowedIds
+     * @return array<int, bool>
+     */
+    private function filterByRoutePermissions(User $user, Collection $menus, array $menuAllowedIds): array
+    {
+        $authService = app(AdminAuthorizationService::class);
+        foreach ($menus as $menu) {
+            $id = (int) $menu->id;
+            $link = trim((string) $menu->link);
+            if (isset($menuAllowedIds[$id]) && $link !== '' && Route::has($link) && ! $authService->canAccessRoute($user, $link, 'GET')) {
+                unset($menuAllowedIds[$id]);
+            }
+        }
+
+        return $menuAllowedIds;
+    }
+
+    /**
+     * @param  array<int, mixed>  $roleIds
+     * @return array{0: array<int, bool>, 1: list<int>}
+     */
+    private function partitionRolePermissions(array $roleIds): array
+    {
+        $rows = RoleMenuPermission::query()
+            ->whereIn('role_id', $roleIds)
+            ->get(['menu_id', 'is_active', 'can_view']);
+
+        $grantedMap = [];
+        $seenMap = [];
+        foreach ($rows as $row) {
+            $menuId = (int) $row->menu_id;
+            $seenMap[$menuId] = true;
+            if ((bool) $row->is_active && (bool) $row->can_view) {
+                $grantedMap[$menuId] = true;
+            }
+        }
+
+        return [$grantedMap, array_keys(array_diff_key($seenMap, $grantedMap))];
+    }
+
+    /**
+     * Cascade inactive or explicitly denied parent menus down to all descendants,
+     * while protecting the core menu-permissions entry against accidental self-lockout.
+     *
+     * @param  Collection<int, TempleMenu>  $menus
+     * @param  list<int>  $explicitlyDeniedIds
+     * @return array<int, bool>
+     */
+    private function collectBlockedMenuIds(Collection $menus, array $explicitlyDeniedIds): array
+    {
+        $byId = $menus->keyBy('id');
+        $byParent = $menus->whereNotNull('parent_id')->groupBy('parent_id');
+        $blocked = [];
+
+        foreach ($explicitlyDeniedIds as $deniedId) {
+            if (! self::isProtectedLockoutMenu($byId->get($deniedId))) {
+                $blocked[$deniedId] = true;
+            }
+        }
+
+        foreach ($menus as $menu) {
+            if (! $menu->is_active && ! self::isProtectedLockoutMenu($menu)) {
+                $blocked[(int) $menu->id] = true;
+            }
+        }
+
+        $queue = array_keys($blocked);
+        while ($queue !== []) {
+            $currentId = array_shift($queue);
+            foreach ($byParent->get($currentId, collect()) as $child) {
+                $childId = (int) $child->id;
+                if (! isset($blocked[$childId]) && ! self::isProtectedLockoutMenu($child)) {
+                    $blocked[$childId] = true;
+                    $queue[] = $childId;
+                }
+            }
+        }
+
+        return $blocked;
     }
 
     /**

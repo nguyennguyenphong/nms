@@ -16,6 +16,7 @@ import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface PermissionRoleInformationSectionProps {
     permissionRoleId?: number;
+    isProtectedLockout?: boolean;
     roles: SelectOption[];
     permissions: SelectOption[];
     searchPermissionsUrl?: string;
@@ -26,6 +27,7 @@ interface PermissionRoleInformationSectionProps {
 
 export default function PermissionRoleInformationSection({
     permissionRoleId,
+    isProtectedLockout = false,
     roles,
     permissions,
     searchPermissionsUrl,
@@ -140,6 +142,7 @@ export default function PermissionRoleInformationSection({
                 <Grid.Col span={{ base: 12, md: 4 }}>
                     <SelectField
                         required
+                        disabled={isProtectedLockout}
                         label={t('permissionRole.role')}
                         placeholder={t('permissionRole.rolePlaceholder')}
                         data={roles}
@@ -153,7 +156,8 @@ export default function PermissionRoleInformationSection({
                     <AppCombobox
                         required
                         searchable
-                        clearable
+                        clearable={!isProtectedLockout}
+                        disabled={isProtectedLockout}
                         label={t('permissionRole.permission')}
                         placeholder={t('permissionRole.permissionPlaceholder')}
                         data={permissionOptions}
@@ -171,13 +175,27 @@ export default function PermissionRoleInformationSection({
                 <Grid.Col span={12}>
                     <SwitchField
                         label={t('permissionRole.isActive')}
-                        checked={value.is_active}
+                        checked={isProtectedLockout ? true : value.is_active}
+                        disabled={isProtectedLockout}
                         error={errors.is_active}
-                        onChange={(event) =>
-                            onChange('is_active', event.currentTarget.checked)
-                        }
+                        onChange={(event) => {
+                            if (!isProtectedLockout) {
+                                onChange('is_active', event.currentTarget.checked);
+                            }
+                        }}
                     />
                 </Grid.Col>
+
+                {isProtectedLockout ? (
+                    <Grid.Col span={12}>
+                        <FeedbackAlert
+                            color="yellow"
+                            icon={<Icon name="shieldCheck" size={18} />}
+                        >
+                            {t('permissionRole.messages.protectedPermissionNotice')}
+                        </FeedbackAlert>
+                    </Grid.Col>
+                ) : null}
 
                 <Grid.Col span={12}>
                     <FeedbackAlert

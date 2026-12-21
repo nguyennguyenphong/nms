@@ -657,16 +657,19 @@
     "/build/assets/RetreatTable-Cw2qfl-i.js"
   ],
   "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/RoleMenuPermissionForm.tsx": [
-    "/build/assets/RoleMenuPermissionForm-B--UXsyF.js"
+    "/build/assets/RoleMenuPermissionForm-Bc8r1J-v.js"
   ],
   "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/components/RoleMenuPermissionSection.tsx": [
-    "/build/assets/RoleMenuPermissionForm-B--UXsyF.js"
+    "/build/assets/RoleMenuPermissionSection-Bo4YkjgE.js"
+  ],
+  "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/components/RoleMenuPermissionStatusSection.tsx": [
+    "/build/assets/RoleMenuPermissionStatusSection-BnuUpfI-.js"
   ],
   "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/hooks/useRoleMenuPermissionForm.ts": [
-    "/build/assets/RoleMenuPermissionForm-B--UXsyF.js"
+    "/build/assets/RoleMenuPermissionForm-Bc8r1J-v.js"
   ],
   "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionForm/utils/getRoleMenuPermissionFormData.ts": [
-    "/build/assets/RoleMenuPermissionForm-B--UXsyF.js"
+    "/build/assets/RoleMenuPermissionForm-Bc8r1J-v.js"
   ],
   "resources/js/features/admin/role-menu-permissions/components/RoleMenuPermissionStats.tsx": [
     "/build/assets/RoleMenuPermissionStats-RyZHmugt.js"
@@ -1110,25 +1113,25 @@
     "/build/assets/TempleInfoForm-CpxJrwB9.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/TempleMenuForm.tsx": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/components/MenuHierarchySection.tsx": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/components/MenuInformationSection.tsx": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/components/index.ts": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/hooks/index.ts": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/hooks/useTempleMenuForm.ts": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuForm/utils/getTempleMenuFormData.ts": [
-    "/build/assets/TempleMenuForm-BEv5NMKx.js"
+    "/build/assets/TempleMenuForm-Cz_RfnBf.js"
   ],
   "resources/js/features/admin/temple-menus/components/TempleMenuStats.tsx": [
     "/build/assets/TempleMenuStats-BZma4eT3.js"
@@ -1776,7 +1779,7 @@
     "/build/assets/show-CElRwYR7.js"
   ],
   "resources/js/pages/admin/role-menu-permissions/create.tsx": [
-    "/build/assets/create-CGls5Wnj.js"
+    "/build/assets/create-BMWXD46c.js"
   ],
   "resources/js/pages/admin/role-menu-permissions/delete.tsx": [
     "/build/assets/delete-DtGgR63Y.js"
@@ -1785,7 +1788,7 @@
     "/build/assets/role-menu-permissions-Dhrp-FMo.js"
   ],
   "resources/js/pages/admin/role-menu-permissions/show.tsx": [
-    "/build/assets/show-D7jsj19g.js"
+    "/build/assets/show-auZ6moje.js"
   ],
   "resources/js/pages/admin/role-user/create.tsx": [
     "/build/assets/create-CpYMXA0x.js"
@@ -1917,7 +1920,7 @@
     "/build/assets/temple-info-CDInQq09.js"
   ],
   "resources/js/pages/admin/temple-menus/create.tsx": [
-    "/build/assets/create-r33T5BdQ.js"
+    "/build/assets/create-CqOzvyLr.js"
   ],
   "resources/js/pages/admin/temple-menus/delete.tsx": [
     "/build/assets/delete-W7UUvZUs.js"
@@ -1926,7 +1929,7 @@
     "/build/assets/temple-menus-CIKJo9Ir.js"
   ],
   "resources/js/pages/admin/temple-menus/show.tsx": [
-    "/build/assets/show-KYwQGr6F.js"
+    "/build/assets/show-GYY5wOXF.js"
   ],
   "resources/js/pages/admin/temple-news-category/create.tsx": [
     "/build/assets/create-CkLTWTuX.js"

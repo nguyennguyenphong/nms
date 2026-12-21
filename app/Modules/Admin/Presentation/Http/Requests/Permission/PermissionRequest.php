@@ -7,7 +7,9 @@ namespace App\Modules\Admin\Presentation\Http\Requests\Permission;
 use App\Models\Model as SystemModel;
 use App\Models\Permission;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class PermissionRequest extends BaseFormRequest
 {
@@ -70,6 +72,40 @@ class PermissionRequest extends BaseFormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $id = $this->route('id');
+            $resource = (string) $this->input('resource', '');
+            $action = (string) $this->input('action', '');
+            $aliases = AdminAuthorizationService::expandResourceAliases($resource);
+
+            if ($resource !== '' && $action !== '') {
+                $aliasConflict = Permission::query()
+                    ->whereIn('resource', $aliases)
+                    ->where('action', $action)
+                    ->when($id !== null, static fn ($q) => $q->where('id', '!=', (int) $id))
+                    ->exists();
+
+                if ($aliasConflict && ! $validator->errors()->has('action')) {
+                    $validator->errors()->add('action', trans('admin.permission.validation.resourceActionUnique'));
+                }
+            }
+
+            $existing = $id !== null ? Permission::query()->whereKey((int) $id)->first() : null;
+            if ($existing !== null && AdminAuthorizationService::isCoreGovernancePermission($existing->resource, $existing->action)) {
+                if (! $this->boolean('is_active')) {
+                    $validator->errors()->add('is_active', trans('admin.permission.messages.cannotDisableCorePermission'));
+                }
+
+                $sameResource = in_array($resource, AdminAuthorizationService::expandResourceAliases($existing->resource), true);
+                if (! $sameResource || $action !== $existing->action) {
+                    $validator->errors()->add('resource', trans('admin.permission.messages.cannotDisableCorePermission'));
+                }
+            }
+        });
     }
 
     /**

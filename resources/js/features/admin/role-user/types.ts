@@ -26,6 +26,7 @@ export interface RoleUserItem {
     role_name: string | null;
     role_show_url: string | null;
     is_active: boolean;
+    is_protected_lockout?: boolean;
     assigned_at: string | null;
     assigned_by_name: string | null;
     revoked_at: string | null;
@@ -36,7 +37,7 @@ export interface RoleUserItem {
     updated_by_name: string | null;
     urls: {
         show: string;
-        deleteConfirmation: string;
+        deleteConfirmation?: string | null;
     };
 }
 

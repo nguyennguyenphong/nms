@@ -14,6 +14,7 @@ export interface RoleMenuPermissionFormProps {
     item?: RoleMenuPermissionItem;
     roleOptions: SelectOption[];
     menuOptions: SelectOption[];
+    protectedMenuIds?: string[];
     actionUrl: string;
     cancelUrl: string;
     deleteConfirmationUrl?: string | null;

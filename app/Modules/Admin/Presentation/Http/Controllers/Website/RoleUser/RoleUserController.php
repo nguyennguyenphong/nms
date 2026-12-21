@@ -151,51 +151,49 @@ class RoleUserController extends Controller
             $isActive = (bool) $data['is_active'];
 
             if (! $this->canManageRoleAssignment($roleId)) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin'));
-            }
+                $response = $this->redirectBackWithError(trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin'));
+            } else {
+                $adminId = Auth::guard('admin')->id();
+                $roleUser = DB::transaction(function () use ($userId, $roleId, $isActive, $adminId): RoleUser {
+                    $trashed = RoleUser::withTrashed()
+                        ->where('user_id', $userId)
+                        ->where('role_id', $roleId)
+                        ->whereNotNull('deleted_at')
+                        ->first();
 
-            $adminId = Auth::guard('admin')->id();
+                    if ($trashed !== null) {
+                        $trashed->restore();
+                        $trashed->forceFill([
+                            'is_active' => $isActive,
+                            'assigned_at' => now(),
+                            'assigned_by' => $adminId,
+                            'revoked_at' => $isActive ? null : now(),
+                            'revoked_by' => $isActive ? null : $adminId,
+                            'updated_by' => $adminId,
+                        ])->save();
 
-            $roleUser = DB::transaction(function () use ($userId, $roleId, $isActive, $adminId): RoleUser {
-                $trashed = RoleUser::withTrashed()
-                    ->where('user_id', $userId)
-                    ->where('role_id', $roleId)
-                    ->whereNotNull('deleted_at')
-                    ->first();
+                        return $trashed;
+                    }
 
-                if ($trashed !== null) {
-                    $trashed->restore();
-                    $trashed->forceFill([
+                    return RoleUser::query()->create([
+                        'user_id' => $userId,
+                        'role_id' => $roleId,
                         'is_active' => $isActive,
                         'assigned_at' => now(),
                         'assigned_by' => $adminId,
                         'revoked_at' => $isActive ? null : now(),
                         'revoked_by' => $isActive ? null : $adminId,
+                        'created_by' => $adminId,
                         'updated_by' => $adminId,
-                    ])->save();
+                    ]);
+                });
 
-                    return $trashed;
-                }
+                $response = redirect()
+                    ->route('admin.role-user.show', ['id' => $roleUser->id])
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.created')]);
+            }
 
-                return RoleUser::query()->create([
-                    'user_id' => $userId,
-                    'role_id' => $roleId,
-                    'is_active' => $isActive,
-                    'assigned_at' => now(),
-                    'assigned_by' => $adminId,
-                    'revoked_at' => $isActive ? null : now(),
-                    'revoked_by' => $isActive ? null : $adminId,
-                    'created_by' => $adminId,
-                    'updated_by' => $adminId,
-                ]);
-            });
-
-            return redirect()
-                ->route('admin.role-user.show', ['id' => $roleUser->id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.created'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to create role user assignment', ['exception' => $exception]);
 
@@ -217,22 +215,24 @@ class RoleUserController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($roleUser === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        if ($roleUser === null || ! $this->canManageRoleAssignment((int) $roleUser->role_id)) {
+            $errorMsg = $roleUser === null
+                ? trans('admin.messages.notFound')
+                : trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin');
+
+            return $this->redirectIndexWithError($errorMsg);
         }
 
-        if ($this->isLastActiveSuperadminAssignment($roleUser)) {
-            return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
-        }
+        $formatted = $this->formatRoleUser($roleUser);
 
         return Inertia::render('admin/role-user/show', [
-            'item' => $this->formatRoleUser($roleUser),
+            'item' => $formatted,
             'users' => $this->queryUserOptions(selectedUserId: $roleUser->user_id),
             'roles' => $this->getRoleOptions($roleUser->role_id),
             'urls' => [
                 'list' => route('admin.role-user.index'),
                 'update' => route('admin.role-user.update', ['id' => $id]),
-                'deleteConfirmation' => route('admin.role-user.confirmDelete', ['id' => $id]),
+                'deleteConfirmation' => $formatted['urls']['deleteConfirmation'],
                 'searchUsers' => route('admin.role-user.users.search'),
             ],
         ]);
@@ -252,16 +252,11 @@ class RoleUserController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($roleUser === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        }
-
-        if ($this->isLastActiveSuperadminAssignment($roleUser)) {
-            return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
-        }
-
-        if (! $this->canManageRoleAssignment((int) $roleUser->role_id)) {
-            return $this->redirectBackWithError(trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin'));
+        $guardError = $this->resolveDeleteGuardError($roleUser);
+        if ($guardError !== null || $roleUser === null) {
+            return $roleUser === null
+                ? $this->redirectIndexWithError(trans('admin.messages.notFound'))
+                : $this->redirectBackWithError($guardError);
         }
 
         return Inertia::render('admin/role-user/delete', [
@@ -278,70 +273,18 @@ class RoleUserController extends Controller
     {
         try {
             $roleUser = RoleUser::query()->whereKey($id)->first();
-            if ($roleUser === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-            }
-
-            if ($this->isLastActiveSuperadminAssignment($roleUser)) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
-            }
-
             $data = $request->validated();
-            $nextUserId = (int) $data['user_id'];
-            $nextRoleId = (int) $data['role_id'];
-            $nextActive = (bool) $data['is_active'];
-            $wasActive = (bool) $roleUser->is_active;
+            $guardError = $this->resolveUpdateGuardError($roleUser, $data);
 
-            if (! $this->canManageRoleAssignment((int) $roleUser->role_id, $nextRoleId)) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin'));
+            if ($roleUser === null) {
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                $response = $this->performRoleUserUpdate($roleUser, $data);
             }
 
-            if (
-                $this->isLastActiveSuperadminAssignment($roleUser)
-                && ($nextUserId !== (int) $roleUser->user_id
-                    || $nextRoleId !== (int) $roleUser->role_id
-                    || ! $nextActive)
-            ) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
-            }
-
-            $roleUser->fill([
-                'user_id' => $nextUserId,
-                'role_id' => $nextRoleId,
-                'is_active' => $nextActive,
-            ]);
-
-            if (! $roleUser->isDirty()) {
-                return redirect()
-                    ->route('admin.role-user.show', ['id' => $id])
-                    ->with([
-                        'type' => 'info',
-                        'message' => trans('admin.messages.noChanges'),
-                    ]);
-            }
-
-            DB::transaction(function () use ($roleUser, $wasActive, $nextActive): void {
-                $adminId = Auth::guard('admin')->id();
-                if ($wasActive && ! $nextActive) {
-                    $roleUser->revoked_at = now();
-                    $roleUser->revoked_by = $adminId;
-                } elseif (! $wasActive && $nextActive) {
-                    $roleUser->revoked_at = null;
-                    $roleUser->revoked_by = null;
-                    $roleUser->assigned_at = now();
-                    $roleUser->assigned_by = $adminId;
-                }
-
-                $roleUser->updated_by = $adminId;
-                $roleUser->save();
-            });
-
-            return redirect()
-                ->route('admin.role-user.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.updated'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to update role user assignment', ['id' => $id, 'exception' => $exception]);
 
@@ -353,40 +296,119 @@ class RoleUserController extends Controller
     {
         try {
             $roleUser = RoleUser::query()->whereKey($id)->first();
+            $guardError = $this->resolveDeleteGuardError($roleUser);
+
             if ($roleUser === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                DB::transaction(function () use ($roleUser): void {
+                    $adminId = Auth::guard('admin')->id();
+                    $roleUser->forceFill([
+                        'is_active' => false,
+                        'revoked_at' => $roleUser->revoked_at ?? now(),
+                        'revoked_by' => $roleUser->revoked_by ?? $adminId,
+                        'updated_by' => $adminId,
+                    ])->save();
+                    $roleUser->delete();
+                });
+
+                $response = redirect()
+                    ->route('admin.role-user.index')
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.deleted')]);
             }
 
-            if (! $this->canManageRoleAssignment((int) $roleUser->role_id)) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin'));
-            }
-
-            if ($this->isLastActiveSuperadminAssignment($roleUser)) {
-                return $this->redirectBackWithError(trans('admin.roleUser.messages.cannotRevokeLastSuperadmin'));
-            }
-
-            DB::transaction(function () use ($roleUser): void {
-                $adminId = Auth::guard('admin')->id();
-                $roleUser->forceFill([
-                    'is_active' => false,
-                    'revoked_at' => $roleUser->revoked_at ?? now(),
-                    'revoked_by' => $roleUser->revoked_by ?? $adminId,
-                    'updated_by' => $adminId,
-                ])->save();
-                $roleUser->delete();
-            });
-
-            return redirect()
-                ->route('admin.role-user.index')
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.deleted'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to delete role user assignment', ['id' => $id, 'exception' => $exception]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function performRoleUserUpdate(RoleUser $roleUser, array $data): RedirectResponse
+    {
+        $wasActive = (bool) $roleUser->is_active;
+        $nextActive = (bool) $data['is_active'];
+
+        $roleUser->fill([
+            'user_id' => (int) $data['user_id'],
+            'role_id' => (int) $data['role_id'],
+            'is_active' => $nextActive,
+        ]);
+
+        $changed = $roleUser->isDirty();
+        if ($changed) {
+            DB::transaction(function () use ($roleUser, $wasActive, $nextActive): void {
+                $adminId = Auth::guard('admin')->id();
+                if ($wasActive && ! $nextActive) {
+                    $roleUser->revoked_at = now();
+                    $roleUser->revoked_by = $adminId;
+                } elseif (! $wasActive && $nextActive) {
+                    $roleUser->revoked_at = null;
+                    $roleUser->revoked_by = null;
+                    $roleUser->assigned_at = now();
+                    $roleUser->assigned_by = $adminId;
+                }
+                $roleUser->updated_by = $adminId;
+                $roleUser->save();
+            });
+        }
+
+        return redirect()
+            ->route('admin.role-user.show', ['id' => $roleUser->id])
+            ->with([
+                'type' => $changed ? 'success' : 'info',
+                'message' => $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveUpdateGuardError(?RoleUser $roleUser, array $data): ?string
+    {
+        $error = null;
+        if ($roleUser === null) {
+            return trans('admin.messages.notFound');
+        }
+
+        $nextUserId = (int) $data['user_id'];
+        $nextRoleId = (int) $data['role_id'];
+        $nextActive = (bool) $data['is_active'];
+        $isRevokingOrMoving = $nextUserId !== (int) $roleUser->user_id
+            || $nextRoleId !== (int) $roleUser->role_id
+            || ! $nextActive;
+
+        if (! $this->canManageRoleAssignment((int) $roleUser->role_id, $nextRoleId)) {
+            $error = trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($isRevokingOrMoving && $this->isLastActiveSuperadminAssignment($roleUser)) {
+            $error = trans('admin.roleUser.messages.cannotRevokeLastSuperadmin');
+        } elseif ($isRevokingOrMoving && $this->isActorsSoleActiveRoleAssignment($roleUser)) {
+            $error = trans('admin.roleUser.messages.cannotRevokeOwnActiveRole');
+        }
+
+        return $error;
+    }
+
+    private function resolveDeleteGuardError(?RoleUser $roleUser): ?string
+    {
+        $error = null;
+        if ($roleUser === null) {
+            $error = trans('admin.messages.notFound');
+        } elseif (! $this->canManageRoleAssignment((int) $roleUser->role_id)) {
+            $error = trans('admin.roleUser.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($this->isLastActiveSuperadminAssignment($roleUser)) {
+            $error = trans('admin.roleUser.messages.cannotRevokeLastSuperadmin');
+        } elseif ($this->isActorsSoleActiveRoleAssignment($roleUser)) {
+            $error = trans('admin.roleUser.messages.cannotRevokeOwnActiveRole');
+        }
+
+        return $error;
     }
 
     /**
@@ -468,16 +490,10 @@ class RoleUserController extends Controller
     private function canManageRoleAssignment(int ...$roleIds): bool
     {
         $actor = Auth::guard('admin')->user();
-        if ($actor instanceof User && $actor->hasRole('superadmin')) {
-            return true;
-        }
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+        $superadminRoleId = $isSuperadmin ? null : Role::query()->where('role_name', 'superadmin')->value('id');
 
-        $superadminRoleId = Role::query()->where('role_name', 'superadmin')->value('id');
-        if ($superadminRoleId === null) {
-            return true;
-        }
-
-        return ! in_array((int) $superadminRoleId, $roleIds, true);
+        return $isSuperadmin || $superadminRoleId === null || ! in_array((int) $superadminRoleId, $roleIds, true);
     }
 
     /**
@@ -485,6 +501,10 @@ class RoleUserController extends Controller
      */
     private function formatRoleUser(RoleUser $roleUser): array
     {
+        $isProtected = $this->isLastActiveSuperadminAssignment($roleUser)
+            || $this->isActorsSoleActiveRoleAssignment($roleUser);
+        $canDelete = ! $isProtected && $this->canManageRoleAssignment((int) $roleUser->role_id);
+
         return [
             'id' => $roleUser->id,
             'user_id' => $roleUser->user_id,
@@ -499,6 +519,7 @@ class RoleUserController extends Controller
                 ? route('admin.role.show', ['id' => $roleUser->role_id])
                 : null,
             'is_active' => (bool) $roleUser->is_active,
+            'is_protected_lockout' => $isProtected,
             'assigned_at' => DateTimeHelper::formatNullableDateTime($roleUser->assigned_at),
             'assigned_by_name' => $roleUser->assigner?->username,
             'revoked_at' => DateTimeHelper::formatNullableDateTime($roleUser->revoked_at),
@@ -509,7 +530,7 @@ class RoleUserController extends Controller
             'updated_by_name' => $roleUser->updater?->username,
             'urls' => [
                 'show' => route('admin.role-user.show', ['id' => $roleUser->id]),
-                'deleteConfirmation' => route('admin.role-user.confirmDelete', ['id' => $roleUser->id]),
+                'deleteConfirmation' => $canDelete ? route('admin.role-user.confirmDelete', ['id' => $roleUser->id]) : null,
             ],
         ];
     }
@@ -549,11 +570,10 @@ class RoleUserController extends Controller
 
     private function isLastActiveSuperadminAssignment(RoleUser $roleUser): bool
     {
-        if (! $roleUser->is_active) {
-            return false;
-        }
+        $superadminRole = $roleUser->is_active
+            ? Role::query()->where('role_name', 'superadmin')->first()
+            : null;
 
-        $superadminRole = Role::query()->where('role_name', 'superadmin')->first();
         if ($superadminRole === null || (int) $roleUser->role_id !== (int) $superadminRole->id) {
             return false;
         }
@@ -563,6 +583,22 @@ class RoleUserController extends Controller
             ->where('is_active', true)
             ->where('id', '!=', $roleUser->id)
             ->whereHas('user', static fn ($query) => $query->where('is_active', true))
+            ->exists();
+    }
+
+    private function isActorsSoleActiveRoleAssignment(RoleUser $roleUser): bool
+    {
+        $actor = Auth::guard('admin')->user();
+        if (! $actor instanceof User || ! $roleUser->is_active || (int) $roleUser->user_id !== (int) $actor->id) {
+            return false;
+        }
+
+        return ! RoleUser::query()
+            ->where('user_id', $actor->id)
+            ->where('is_active', true)
+            ->whereNull('revoked_at')
+            ->where('id', '!=', $roleUser->id)
+            ->whereHas('role', static fn ($q) => $q->where('is_active', true))
             ->exists();
     }
 

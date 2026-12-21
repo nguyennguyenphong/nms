@@ -33,6 +33,9 @@ return [
 
     'messages' => [
         'cannotDeleteAssigned' => '无法删除已分配给角色的权限。请先从角色中移除该权限。',
+        'cannotDisableCorePermission' => '核心权限治理项不允许停用或更改资源/操作，以防止系统自锁。',
+        'cannotDeleteCorePermission' => '系统核心权限治理项不可删除。',
+        'coreProtectedNotice' => '该项属于核心权限治理配置，其资源、操作与启用状态已锁定保护以防止管理权限自锁。',
     ],
 
     'table' => [

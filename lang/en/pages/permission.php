@@ -34,6 +34,9 @@ return [
 
     'messages' => [
         'cannotDeleteAssigned' => 'Cannot delete a permission that is currently assigned to roles. Please revoke it from roles first.',
+        'cannotDisableCorePermission' => 'Core RBAC governance permissions cannot be deactivated or have their resource/action altered to prevent system lockout.',
+        'cannotDeleteCorePermission' => 'Core RBAC governance permissions cannot be deleted.',
+        'coreProtectedNotice' => 'This is a core authorization governance permission; its resource, action, and active status are locked to prevent administrative lockout.',
     ],
 
     'table' => [

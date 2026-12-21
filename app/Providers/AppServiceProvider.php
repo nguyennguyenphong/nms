@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Modules\Admin\Infrastructure\Listeners\AuditableModelSubscriber;
+use App\Modules\Admin\Infrastructure\Listeners\RbacStateSubscriber;
 use App\Modules\Admin\Infrastructure\Listeners\SecurityEventSubscriber;
 use App\Modules\Admin\Infrastructure\Providers\AdminServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -44,9 +45,10 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo formatDate($expression); ?>";
         });
 
-        // Automatically record enterprise ActivityLog & SecurityLog events
+        // Automatically record enterprise ActivityLog & SecurityLog events and sync RBAC caches/sessions
         Event::subscribe(SecurityEventSubscriber::class);
         Event::subscribe(AuditableModelSubscriber::class);
+        Event::subscribe(RbacStateSubscriber::class);
 
         // Auto-generate empty slugs globally for all Eloquent models
         Event::listen('eloquent.saving: *', function ($event, $payload) {

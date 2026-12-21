@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\Role;
 
+use App\Models\Role;
+use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class RoleRequest extends BaseFormRequest
 {
@@ -42,6 +46,34 @@ class RoleRequest extends BaseFormRequest
             'is_system' => ['nullable', 'boolean'],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $roleName = trim((string) $this->input('role_name', ''));
+            if ($roleName === '') {
+                return;
+            }
+
+            $id = $this->route('id');
+            $lower = mb_strtolower($roleName);
+
+            $caseCollision = Role::query()
+                ->whereRaw('LOWER(role_name) = ?', [$lower])
+                ->when($id !== null, static fn ($q) => $q->where('id', '!=', (int) $id))
+                ->exists();
+
+            if ($caseCollision && ! $validator->errors()->has('role_name')) {
+                $validator->errors()->add('role_name', trans('admin.validation.unique'));
+            }
+
+            $actor = Auth::guard('admin')->user();
+            $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+            if ($lower === 'superadmin' && ! $isSuperadmin) {
+                $validator->errors()->add('role_name', trans('admin.role.messages.onlySuperadminCanManageSuperadmin'));
+            }
+        });
     }
 
     /**

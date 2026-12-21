@@ -23,7 +23,8 @@ return [
 
     'messages' => [
         'onlySuperadminCanManageSuperadmin' => 'Only a superadmin account can assign, modify, or revoke permissions for the superadmin role.',
-        'cannotRevokeOwnManagementPermission' => 'Cannot deactivate or remove the last permission-management access that your own account currently relies on.',
+        'cannotRevokeOwnManagementPermission' => 'Cannot deactivate or remove a core RBAC governance permission required by superadmin or your own active account.',
+        'protectedPermissionNotice' => 'This assignment protects core RBAC governance access and cannot be deactivated or deleted to prevent self-lockout.',
     ],
 
     'table' => [

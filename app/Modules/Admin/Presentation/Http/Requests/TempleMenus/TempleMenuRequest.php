@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\TempleMenus;
 use App\Models\TempleMenu;
 use App\Modules\Admin\Application\Services\TempleMenu\TempleMenuService;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -109,6 +110,21 @@ class TempleMenuRequest extends BaseFormRequest
                     $validator->errors()->add('parent_id', trans('admin.templeMenus.guardMismatchParent'));
                 }
             }
+
+            $id = $this->route('id');
+            if ($id !== null && ! $this->boolean('is_active') && $this->protectsLockoutMenu((int) $id)) {
+                $validator->errors()->add('is_active', trans('admin.templeMenus.cannotDisableProtectedMenu'));
+            }
         });
+    }
+
+    private function protectsLockoutMenu(int $menuId): bool
+    {
+        $ids = [$menuId, ...app(TempleMenuService::class)->getDescendantIds($menuId)];
+
+        return TempleMenu::query()
+            ->whereIn('id', $ids)
+            ->get(['id', 'slug', 'link', 'guard_name'])
+            ->contains(static fn (TempleMenu $menu): bool => AdminMenuService::isProtectedLockoutMenu($menu));
     }
 }

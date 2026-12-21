@@ -27,13 +27,14 @@ export interface PermissionRoleItem {
     permission_resource: string | null;
     permission_action: string | null;
     is_active: boolean;
+    is_protected_lockout?: boolean;
     created_at: string | null;
     updated_at: string | null;
     created_by_name: string | null;
     updated_by_name: string | null;
     urls: {
         show: string;
-        deleteConfirmation: string;
+        deleteConfirmation?: string | null;
     };
 }
 

@@ -20,7 +20,10 @@ export default function MenuInformationSection({
     const { t } = useTranslation();
 
     return (
-        <SectionCard title={t('templeMenus.informationSectionTitle')}>
+        <SectionCard
+            title={t('templeMenus.informationSectionTitle')}
+            description={t('templeMenus.informationSectionDescription')}
+        >
             <AppGrid>
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField

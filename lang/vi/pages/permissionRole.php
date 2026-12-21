@@ -23,7 +23,8 @@ return [
 
     'messages' => [
         'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền gán, chỉnh sửa hoặc thu hồi phân quyền của vai trò superadmin.',
-        'cannotRevokeOwnManagementPermission' => 'Không thể tắt hoặc xóa quyền quản lý phân quyền cuối cùng mà chính tài khoản của bạn đang sử dụng.',
+        'cannotRevokeOwnManagementPermission' => 'Không thể tắt hoặc xóa quyền quản trị phân quyền cốt lõi của superadmin hoặc quyền duy nhất mà tài khoản của bạn đang sử dụng.',
+        'protectedPermissionNotice' => 'Bản ghi này bảo vệ quyền quản trị phân quyền cốt lõi nên không thể tắt hoạt động hoặc xóa để tránh tự khóa quyền.',
     ],
 
     'table' => [

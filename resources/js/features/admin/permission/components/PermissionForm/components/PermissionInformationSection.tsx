@@ -6,16 +6,19 @@ import type {
 } from '@/features/admin/permission/components/PermissionForm/types';
 import type { SelectOption } from '@/features/admin/permission/types';
 import { useTranslation } from '@/shared/i18n';
+import FeedbackAlert from '@/shared/ui/feedback/FeedbackAlert';
 import SelectField from '@/shared/ui/forms/SelectField';
 import SwitchField from '@/shared/ui/forms/SwitchField';
 import TextareaField from '@/shared/ui/forms/TextareaField';
 import TextField from '@/shared/ui/forms/TextField';
+import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard from '@/shared/ui/layout/SectionCard';
 
 interface PermissionInformationSectionProps {
     resources: SelectOption[];
     actions: SelectOption[];
     existingActionsByResource: Record<string, string[]>;
+    isCoreProtected?: boolean;
     value: PermissionFormData;
     errors: Partial<Record<keyof PermissionFormData, string>>;
     onChange: PermissionFormChange;
@@ -25,6 +28,7 @@ export default function PermissionInformationSection({
     resources,
     actions,
     existingActionsByResource,
+    isCoreProtected = false,
     value,
     errors,
     onChange,
@@ -68,11 +72,14 @@ export default function PermissionInformationSection({
                 <Grid.Col span={{ base: 12, md: 6 }}>
                     <SwitchField
                         label={t('permission.isActive')}
-                        checked={value.is_active}
+                        checked={isCoreProtected ? true : value.is_active}
+                        disabled={isCoreProtected}
                         error={errors.is_active}
-                        onChange={(event) =>
-                            onChange('is_active', event.currentTarget.checked)
-                        }
+                        onChange={(event) => {
+                            if (!isCoreProtected) {
+                                onChange('is_active', event.currentTarget.checked);
+                            }
+                        }}
                     />
                 </Grid.Col>
 
@@ -80,6 +87,7 @@ export default function PermissionInformationSection({
                     <SelectField
                         required
                         searchable
+                        disabled={isCoreProtected}
                         label={t('permission.resource')}
                         placeholder={t('permission.resourcePlaceholder')}
                         data={resources}
@@ -106,6 +114,7 @@ export default function PermissionInformationSection({
                     <SelectField
                         required
                         searchable
+                        disabled={isCoreProtected}
                         label={t('permission.action')}
                         placeholder={t('permission.actionPlaceholder')}
                         data={actionOptions}
@@ -129,6 +138,16 @@ export default function PermissionInformationSection({
                         }
                     />
                 </Grid.Col>
+                {isCoreProtected ? (
+                    <Grid.Col span={12}>
+                        <FeedbackAlert
+                            color="yellow"
+                            icon={<Icon name="shieldCheck" size={18} />}
+                        >
+                            {t('permission.messages.coreProtectedNotice')}
+                        </FeedbackAlert>
+                    </Grid.Col>
+                ) : null}
             </Grid>
         </SectionCard>
     );

@@ -10,6 +10,7 @@ use App\Models\PermissionRole;
 use App\Models\Role;
 use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\PermissionRole\PermissionRoleRequest;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -153,43 +154,41 @@ class PermissionRoleController extends Controller
             $isActive = (bool) $data['is_active'];
 
             if (! $this->canManageRoleAssignment($roleId)) {
-                return $this->redirectBackWithError(trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin'));
+                $response = $this->redirectBackWithError(trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin'));
+            } else {
+                $adminId = Auth::guard('admin')->id();
+                $permissionRole = DB::transaction(function () use ($roleId, $permissionId, $isActive, $adminId): PermissionRole {
+                    $trashed = PermissionRole::withTrashed()
+                        ->where('role_id', $roleId)
+                        ->where('permission_id', $permissionId)
+                        ->whereNotNull('deleted_at')
+                        ->first();
+
+                    if ($trashed !== null) {
+                        $trashed->restore();
+                        $trashed->forceFill([
+                            'is_active' => $isActive,
+                            'updated_by' => $adminId,
+                        ])->save();
+
+                        return $trashed;
+                    }
+
+                    return PermissionRole::query()->create([
+                        'role_id' => $roleId,
+                        'permission_id' => $permissionId,
+                        'is_active' => $isActive,
+                        'created_by' => $adminId,
+                        'updated_by' => $adminId,
+                    ]);
+                });
+
+                $response = redirect()
+                    ->route('admin.permission-role.show', ['id' => $permissionRole->id])
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.created')]);
             }
 
-            $adminId = Auth::guard('admin')->id();
-
-            $permissionRole = DB::transaction(function () use ($roleId, $permissionId, $isActive, $adminId): PermissionRole {
-                $trashed = PermissionRole::withTrashed()
-                    ->where('role_id', $roleId)
-                    ->where('permission_id', $permissionId)
-                    ->whereNotNull('deleted_at')
-                    ->first();
-
-                if ($trashed !== null) {
-                    $trashed->restore();
-                    $trashed->forceFill([
-                        'is_active' => $isActive,
-                        'updated_by' => $adminId,
-                    ])->save();
-
-                    return $trashed;
-                }
-
-                return PermissionRole::query()->create([
-                    'role_id' => $roleId,
-                    'permission_id' => $permissionId,
-                    'is_active' => $isActive,
-                    'created_by' => $adminId,
-                    'updated_by' => $adminId,
-                ]);
-            });
-
-            return redirect()
-                ->route('admin.permission-role.show', ['id' => $permissionRole->id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.created'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to create permission role assignment', ['exception' => $exception]);
 
@@ -213,8 +212,10 @@ class PermissionRoleController extends Controller
             return $this->redirectIndexWithError(trans('admin.messages.notFound'));
         }
 
+        $formatted = $this->formatPermissionRole($permissionRole);
+
         return Inertia::render('admin/permission-role/show', [
-            'item' => $this->formatPermissionRole($permissionRole),
+            'item' => $formatted,
             'roles' => $this->getRoleOptions($permissionRole->role_id),
             'permissions' => $this->queryPermissionOptions(
                 selectedPermissionId: $permissionRole->permission_id,
@@ -224,7 +225,7 @@ class PermissionRoleController extends Controller
             'urls' => [
                 'list' => route('admin.permission-role.index'),
                 'update' => route('admin.permission-role.update', ['id' => $id]),
-                'deleteConfirmation' => route('admin.permission-role.confirmDelete', ['id' => $id]),
+                'deleteConfirmation' => $formatted['urls']['deleteConfirmation'],
                 'searchPermissions' => route('admin.permission-role.permissions.search'),
             ],
         ]);
@@ -242,16 +243,11 @@ class PermissionRoleController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($permissionRole === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-        }
-
-        if (! $this->canManageRoleAssignment((int) $permissionRole->role_id)) {
-            return $this->redirectBackWithError(trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin'));
-        }
-
-        if ($this->wouldLockOutActorManagementPermission($permissionRole, false, (int) $permissionRole->role_id, (int) $permissionRole->permission_id)) {
-            return $this->redirectBackWithError(trans('admin.permissionRole.messages.cannotRevokeOwnManagementPermission'));
+        $guardError = $this->resolveDeleteGuardError($permissionRole);
+        if ($guardError !== null || $permissionRole === null) {
+            return $permissionRole === null
+                ? $this->redirectIndexWithError(trans('admin.messages.notFound'))
+                : $this->redirectBackWithError($guardError);
         }
 
         return Inertia::render('admin/permission-role/delete', [
@@ -267,66 +263,27 @@ class PermissionRoleController extends Controller
     public function update(PermissionRoleRequest $request, int $id): RedirectResponse
     {
         try {
-            $permissionRole = PermissionRole::query()->with('permission:id,resource,action')->whereKey($id)->first();
-            if ($permissionRole === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-            }
-
+            $permissionRole = PermissionRole::query()
+                ->with(['role:id,role_name', 'permission:id,resource,action'])
+                ->whereKey($id)
+                ->first();
             $data = $request->validated();
-            $nextRoleId = (int) $data['role_id'];
-            $nextPermissionId = (int) $data['permission_id'];
-            $nextActive = (bool) $data['is_active'];
+            $guardError = $this->resolveUpdateGuardError($permissionRole, $data);
 
-            if (! $this->canManageRoleAssignment((int) $permissionRole->role_id, $nextRoleId)) {
-                return $this->redirectBackWithError(trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin'));
-            }
-
-            if ($this->wouldLockOutActorManagementPermission($permissionRole, $nextActive, $nextRoleId, $nextPermissionId)) {
-                return $this->redirectBackWithError(trans('admin.permissionRole.messages.cannotRevokeOwnManagementPermission'));
-            }
-
-            $trashedConflict = PermissionRole::withTrashed()
-                ->where('role_id', $nextRoleId)
-                ->where('permission_id', $nextPermissionId)
-                ->where('id', '!=', $permissionRole->id)
-                ->whereNotNull('deleted_at')
-                ->exists();
-
-            if ($trashedConflict) {
-                return redirect()
+            if ($permissionRole === null) {
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } elseif ($this->hasTrashedAssignmentConflict($permissionRole, $data)) {
+                $response = redirect()
                     ->back()
                     ->withInput()
-                    ->withErrors([
-                        'permission_id' => trans('admin.permissionRole.validation.uniqueAssignment'),
-                    ]);
+                    ->withErrors(['permission_id' => trans('admin.permissionRole.validation.uniqueAssignment')]);
+            } else {
+                $response = $this->performPermissionRoleUpdate($permissionRole, $data);
             }
 
-            $permissionRole->fill([
-                'role_id' => $nextRoleId,
-                'permission_id' => $nextPermissionId,
-                'is_active' => $nextActive,
-            ]);
-
-            if (! $permissionRole->isDirty()) {
-                return redirect()
-                    ->route('admin.permission-role.show', ['id' => $id])
-                    ->with([
-                        'type' => 'info',
-                        'message' => trans('admin.messages.noChanges'),
-                    ]);
-            }
-
-            DB::transaction(function () use ($permissionRole): void {
-                $permissionRole->updated_by = Auth::guard('admin')->id();
-                $permissionRole->save();
-            });
-
-            return redirect()
-                ->route('admin.permission-role.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.updated'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to update permission role assignment', ['id' => $id, 'exception' => $exception]);
 
@@ -337,38 +294,113 @@ class PermissionRoleController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $permissionRole = PermissionRole::query()->with('permission:id,resource,action')->whereKey($id)->first();
+            $permissionRole = PermissionRole::query()
+                ->with(['role:id,role_name', 'permission:id,resource,action'])
+                ->whereKey($id)
+                ->first();
+            $guardError = $this->resolveDeleteGuardError($permissionRole);
+
             if ($permissionRole === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                DB::transaction(function () use ($permissionRole): void {
+                    $permissionRole->forceFill([
+                        'is_active' => false,
+                        'updated_by' => Auth::guard('admin')->id(),
+                    ])->save();
+                    $permissionRole->delete();
+                });
+
+                $response = redirect()
+                    ->route('admin.permission-role.index')
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.deleted')]);
             }
 
-            if (! $this->canManageRoleAssignment((int) $permissionRole->role_id)) {
-                return $this->redirectBackWithError(trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin'));
-            }
-
-            if ($this->wouldLockOutActorManagementPermission($permissionRole, false, (int) $permissionRole->role_id, (int) $permissionRole->permission_id)) {
-                return $this->redirectBackWithError(trans('admin.permissionRole.messages.cannotRevokeOwnManagementPermission'));
-            }
-
-            DB::transaction(function () use ($permissionRole): void {
-                $permissionRole->forceFill([
-                    'is_active' => false,
-                    'updated_by' => Auth::guard('admin')->id(),
-                ])->save();
-                $permissionRole->delete();
-            });
-
-            return redirect()
-                ->route('admin.permission-role.index')
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.deleted'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to delete permission role assignment', ['id' => $id, 'exception' => $exception]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function hasTrashedAssignmentConflict(PermissionRole $permissionRole, array $data): bool
+    {
+        return PermissionRole::withTrashed()
+            ->where('role_id', (int) $data['role_id'])
+            ->where('permission_id', (int) $data['permission_id'])
+            ->where('id', '!=', $permissionRole->id)
+            ->whereNotNull('deleted_at')
+            ->exists();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function performPermissionRoleUpdate(PermissionRole $permissionRole, array $data): RedirectResponse
+    {
+        $permissionRole->fill([
+            'role_id' => (int) $data['role_id'],
+            'permission_id' => (int) $data['permission_id'],
+            'is_active' => (bool) $data['is_active'],
+        ]);
+
+        $changed = $permissionRole->isDirty();
+        if ($changed) {
+            DB::transaction(function () use ($permissionRole): void {
+                $permissionRole->updated_by = Auth::guard('admin')->id();
+                $permissionRole->save();
+            });
+        }
+
+        return redirect()
+            ->route('admin.permission-role.show', ['id' => $permissionRole->id])
+            ->with([
+                'type' => $changed ? 'success' : 'info',
+                'message' => $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolveUpdateGuardError(?PermissionRole $permissionRole, array $data): ?string
+    {
+        $error = null;
+        if ($permissionRole === null) {
+            return trans('admin.messages.notFound');
+        }
+
+        $nextRoleId = (int) $data['role_id'];
+        $nextPermissionId = (int) $data['permission_id'];
+        $nextActive = (bool) $data['is_active'];
+
+        if (! $this->canManageRoleAssignment((int) $permissionRole->role_id, $nextRoleId)) {
+            $error = trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($this->wouldLockOutActorManagementPermission($permissionRole, $nextActive, $nextRoleId, $nextPermissionId)) {
+            $error = trans('admin.permissionRole.messages.cannotRevokeOwnManagementPermission');
+        }
+
+        return $error;
+    }
+
+    private function resolveDeleteGuardError(?PermissionRole $permissionRole): ?string
+    {
+        $error = null;
+        if ($permissionRole === null) {
+            $error = trans('admin.messages.notFound');
+        } elseif (! $this->canManageRoleAssignment((int) $permissionRole->role_id)) {
+            $error = trans('admin.permissionRole.messages.onlySuperadminCanManageSuperadmin');
+        } elseif ($this->wouldLockOutActorManagementPermission($permissionRole, false, (int) $permissionRole->role_id, (int) $permissionRole->permission_id)) {
+            $error = trans('admin.permissionRole.messages.cannotRevokeOwnManagementPermission');
+        }
+
+        return $error;
     }
 
     /**
@@ -455,8 +487,9 @@ class PermissionRoleController extends Controller
             foreach ($existingAssignments as $assignment) {
                 $assignedPermissionIds[(int) $assignment->permission_id] = true;
                 if ($assignment->permission !== null) {
-                    $key = "{$assignment->permission->resource}.{$assignment->permission->action}";
-                    $assignedResourceActions[$key] = true;
+                    foreach (AdminAuthorizationService::expandResourceAliases($assignment->permission->resource) as $alias) {
+                        $assignedResourceActions["{$alias}.{$assignment->permission->action}"] = true;
+                    }
                 }
             }
         }
@@ -484,16 +517,10 @@ class PermissionRoleController extends Controller
     private function canManageRoleAssignment(int ...$roleIds): bool
     {
         $actor = Auth::guard('admin')->user();
-        if ($actor instanceof User && $actor->hasRole('superadmin')) {
-            return true;
-        }
+        $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+        $superadminRoleId = $isSuperadmin ? null : Role::query()->where('role_name', 'superadmin')->value('id');
 
-        $superadminRoleId = Role::query()->where('role_name', 'superadmin')->value('id');
-        if ($superadminRoleId === null) {
-            return true;
-        }
-
-        return ! in_array((int) $superadminRoleId, $roleIds, true);
+        return $isSuperadmin || $superadminRoleId === null || ! in_array((int) $superadminRoleId, $roleIds, true);
     }
 
     private function wouldLockOutActorManagementPermission(
@@ -502,39 +529,36 @@ class PermissionRoleController extends Controller
         int $nextRoleId,
         int $nextPermissionId,
     ): bool {
-        $actor = Auth::guard('admin')->user();
-        if (! $actor instanceof User) {
-            return false;
-        }
-
-        $stillSameActiveAssignment = $nextActive
+        $stillSameActive = $nextActive
             && $nextRoleId === (int) $permissionRole->role_id
             && $nextPermissionId === (int) $permissionRole->permission_id;
 
-        if ($stillSameActiveAssignment) {
-            return false;
-        }
-
         $permission = $permissionRole->permission;
-        if (
-            $permission === null
-            || $permission->resource !== 'permission_roles'
-            || ! in_array($permission->action, ['read', 'update', 'delete'], true)
-        ) {
+        $isCorePerm = ! $stillSameActive
+            && $permission !== null
+            && AdminAuthorizationService::isCoreGovernancePermission($permission->resource, $permission->action);
+
+        if (! $isCorePerm) {
             return false;
         }
 
-        $actorRoleIds = $actor->roles()->pluck('role.id')->map(static fn ($id): int => (int) $id)->all();
-        if (! in_array((int) $permissionRole->role_id, $actorRoleIds, true)) {
-            return false;
-        }
+        $aliases = AdminAuthorizationService::expandResourceAliases($permission->resource);
+        $isSuperadminRole = ($permissionRole->role?->role_name ?? Role::query()->whereKey($permissionRole->role_id)->value('role_name')) === 'superadmin';
+        $actor = Auth::guard('admin')->user();
+        $actorRoleIds = $actor instanceof User
+            ? $actor->roles()->pluck('role.id')->map(static fn ($id): int => (int) $id)->all()
+            : [];
 
-        return ! PermissionRole::query()
-            ->whereIn('role_id', $actorRoleIds)
+        $checkRoleIds = $isSuperadminRole
+            ? [(int) $permissionRole->role_id]
+            : (in_array((int) $permissionRole->role_id, $actorRoleIds, true) ? $actorRoleIds : []);
+
+        return $checkRoleIds !== [] && ! PermissionRole::query()
+            ->whereIn('role_id', $checkRoleIds)
             ->where('id', '!=', $permissionRole->id)
             ->where('is_active', true)
-            ->whereHas('permission', static function ($query) use ($permission): void {
-                $query->where('resource', $permission->resource)
+            ->whereHas('permission', static function ($query) use ($aliases, $permission): void {
+                $query->whereIn('resource', $aliases)
                     ->where('action', $permission->action)
                     ->where('is_active', true);
             })
@@ -546,6 +570,14 @@ class PermissionRoleController extends Controller
      */
     private function formatPermissionRole(PermissionRole $permissionRole): array
     {
+        $isProtected = $this->wouldLockOutActorManagementPermission(
+            $permissionRole,
+            false,
+            (int) $permissionRole->role_id,
+            (int) $permissionRole->permission_id,
+        );
+        $canDelete = ! $isProtected && $this->canManageRoleAssignment((int) $permissionRole->role_id);
+
         return [
             'id' => $permissionRole->id,
             'role_id' => $permissionRole->role_id,
@@ -561,13 +593,14 @@ class PermissionRoleController extends Controller
             'permission_resource' => $permissionRole->permission?->resource,
             'permission_action' => $permissionRole->permission?->action,
             'is_active' => (bool) $permissionRole->is_active,
+            'is_protected_lockout' => $isProtected,
             'created_at' => DateTimeHelper::formatNullableDateTime($permissionRole->created_at),
             'updated_at' => DateTimeHelper::formatNullableDateTime($permissionRole->updated_at),
             'created_by_name' => $permissionRole->creator?->username,
             'updated_by_name' => $permissionRole->updater?->username,
             'urls' => [
                 'show' => route('admin.permission-role.show', ['id' => $permissionRole->id]),
-                'deleteConfirmation' => route('admin.permission-role.confirmDelete', ['id' => $permissionRole->id]),
+                'deleteConfirmation' => $canDelete ? route('admin.permission-role.confirmDelete', ['id' => $permissionRole->id]) : null,
             ],
         ];
     }

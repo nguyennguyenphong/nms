@@ -15,6 +15,7 @@ const RoleMenuPermissionForm = lazy(
 export default function RoleMenuPermissionCreate({
     roleOptions,
     menuOptions,
+    protectedMenuIds = [],
     urls,
 }: RoleMenuPermissionCreateProps) {
     const { t } = useTranslation();
@@ -43,6 +44,7 @@ export default function RoleMenuPermissionCreate({
                     <RoleMenuPermissionForm
                         roleOptions={roleOptions}
                         menuOptions={menuOptions}
+                        protectedMenuIds={protectedMenuIds}
                         actionUrl={urls.store}
                         cancelUrl={urls.index}
                         method="post"

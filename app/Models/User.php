@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use App\Modules\User\Domain\Contracts\QrCodeable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -164,89 +165,100 @@ class User extends Authenticatable implements QrCodeable
      |=======================================================*/
 
     /**
-     * Check if the user has a specific role.
+     * Check if the user has a specific active role (always queried fresh against active pivot & active role).
      */
-    public function hasRole(string $role): bool
+    public function hasRole(string|int $role): bool
     {
-        return $this->roles->contains('id', $role) || $this->roles->contains('role_name', $role);
-    }
-
-    /**
-     * Check if the user has any of the given roles.
-     */
-    public function hasAnyRole(array $roles): bool
-    {
-        return $this->roles->pluck('id')
-            ->merge($this->roles->pluck('role_name'))
-            ->intersect($roles)
-            ->isNotEmpty();
-    }
-
-    /**
-     * Check if the user has a specific permission.
-     */
-    public function canDo(string $permission): bool
-    {
-        $parts = explode('.', $permission, 2);
-        if (count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '') {
-            [$resource, $action] = $parts;
-
-            $hasExplicitPermission = $this->roles()
-                ->whereHas('permissions', function ($query) use ($resource, $action) {
-                    $query->where('permissions.resource', $resource)
-                        ->where('permissions.action', $action)
-                        ->where('permissions.is_active', true);
-                })
-                ->exists();
-
-            if ($hasExplicitPermission) {
-                return true;
-            }
-
-            if ($this->hasRole('superadmin')) {
-                $superadminHasConfiguredPermissions = PermissionRole::withTrashed()
-                    ->whereHas('role', static fn ($query) => $query->where('role_name', 'superadmin'))
-                    ->exists();
-
-                $permissionExists = Permission::withTrashed()
-                    ->where('resource', $resource)
-                    ->where('action', $action)
-                    ->exists();
-
-                if (! $superadminHasConfiguredPermissions && ! $permissionExists) {
-                    return true;
-                }
-            }
-
+        if (! $this->is_active || $this->deleted_at !== null || $this->isLocked()) {
             return false;
         }
 
-        $hasExplicitByName = $this->roles()
-            ->whereHas('permissions', function ($query) use ($permission) {
-                $query->where('permissions.permission_name', $permission)
+        $query = $this->roles();
+
+        return is_int($role) || ctype_digit((string) $role)
+            ? $query->where(static fn ($q) => $q->where('role.id', (int) $role)->orWhere('role.role_name', (string) $role))->exists()
+            : $query->where('role.role_name', (string) $role)->exists();
+    }
+
+    /**
+     * Check if the user has any of the given active roles.
+     *
+     * @param  array<int, string|int>  $roles
+     */
+    public function hasAnyRole(array $roles): bool
+    {
+        if ($roles === [] || ! $this->is_active || $this->deleted_at !== null || $this->isLocked()) {
+            return false;
+        }
+
+        $ids = array_values(array_map('intval', array_filter($roles, static fn ($r): bool => is_int($r) || ctype_digit((string) $r))));
+        $names = array_values(array_map('strval', $roles));
+
+        return $this->roles()
+            ->where(static function ($q) use ($ids, $names): void {
+                $q->whereIn('role.role_name', $names);
+                if ($ids !== []) {
+                    $q->orWhereIn('role.id', $ids);
+                }
+            })
+            ->exists();
+    }
+
+    /**
+     * Check if the user has a specific permission across active roles, active permissions, and active model registry.
+     */
+    public function canDo(string $permission): bool
+    {
+        if (! $this->is_active || $this->deleted_at !== null || $this->isLocked()) {
+            return false;
+        }
+
+        $parts = explode('.', $permission, 2);
+        $isResourceAction = count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '';
+
+        return $isResourceAction
+            ? $this->canDoResourceAction($parts[0], $parts[1])
+            : $this->canDoNamedPermission($permission);
+    }
+
+    private function canDoResourceAction(string $resource, string $action): bool
+    {
+        $authService = app(AdminAuthorizationService::class);
+        if (! $authService->isResourceActiveInModelRegistry($resource)) {
+            return false;
+        }
+
+        $aliases = AdminAuthorizationService::expandResourceAliases($resource);
+        $hasExplicit = $this->roles()
+            ->whereHas('permissions', static function ($query) use ($aliases, $action): void {
+                $query->whereIn('permissions.resource', $aliases)
+                    ->where('permissions.action', $action)
                     ->where('permissions.is_active', true);
             })
             ->exists();
 
-        if ($hasExplicitByName) {
-            return true;
-        }
+        return $hasExplicit || (
+            $this->hasRole('superadmin')
+            && ! Permission::withTrashed()
+                ->whereIn('resource', $aliases)
+                ->where('action', $action)
+                ->exists()
+        );
+    }
 
-        if ($this->hasRole('superadmin')) {
-            $superadminHasConfiguredPermissions = PermissionRole::withTrashed()
-                ->whereHas('role', static fn ($query) => $query->where('role_name', 'superadmin'))
-                ->exists();
+    private function canDoNamedPermission(string $permissionName): bool
+    {
+        $hasExplicit = $this->roles()
+            ->whereHas('permissions', static function ($query) use ($permissionName): void {
+                $query->where('permissions.permission_name', $permissionName)
+                    ->where('permissions.is_active', true);
+            })
+            ->exists();
 
-            $permissionExists = Permission::withTrashed()
-                ->where('permission_name', $permission)
-                ->exists();
-
-            if (! $superadminHasConfiguredPermissions && ! $permissionExists) {
-                return true;
-            }
-        }
-
-        return false;
+        return $hasExplicit || (
+            $this->hasRole('superadmin')
+            && ! Permission::withTrashed()->where('permission_name', $permissionName)->exists()
+        );
     }
 
     /* =======================================================

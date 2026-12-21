@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Modules\Admin\Application\Services\BaseService;
 use App\Modules\Admin\Infrastructure\Jobs\Auth\SendAdminOtpEmailJob;
 use App\Modules\Admin\Infrastructure\Mail\AdminTwoFactorOtpMail;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -74,8 +75,8 @@ class AdminAuthService extends BaseService
             ]);
         }
 
-        // Check role
-        if (! $user->hasAnyRole(['admin', 'superadmin'])) {
+        // Check active administrative role / permission / menu eligibility
+        if (! app(AdminAuthorizationService::class)->canAuthenticateAdmin($user)) {
             throw ValidationException::withMessages([
                 'email' => __('admin.validation.accessDenied'),
             ]);
@@ -109,7 +110,7 @@ class AdminAuthService extends BaseService
         }
 
         $user = User::query()->whereKey((int) $userId)->first();
-        if (! $user || ! $user->is_active || ($user->locked_until && $user->locked_until->isFuture())) {
+        if (! $user || ! app(AdminAuthorizationService::class)->canAuthenticateAdmin($user)) {
             session()->forget(['admin_2fa_pending_user_id', 'admin_2fa_remember', 'admin_2fa_email']);
             Cache::forget($cacheKey);
             throw ValidationException::withMessages([
@@ -197,7 +198,7 @@ class AdminAuthService extends BaseService
 
         $user = User::query()->where('email', $email)->first();
 
-        if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
+        if (! $user || ! app(AdminAuthorizationService::class)->canAuthenticateAdmin($user)) {
             return;
         }
 
@@ -297,7 +298,7 @@ class AdminAuthService extends BaseService
 
         $user = User::where('email', $email)->first();
 
-        if (! $user || ! $user->hasAnyRole(['admin', 'superadmin'])) {
+        if (! $user || ! app(AdminAuthorizationService::class)->canAuthenticateAdmin($user)) {
             throw ValidationException::withMessages([
                 'password' => __('admin.validation.accountInactive'),
             ]);

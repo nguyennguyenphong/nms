@@ -29,6 +29,8 @@ return [
     'messages' => [
         'cannotRevokeLastSuperadmin' => 'Cannot modify, revoke, or delete the last active superadmin assignment in the system.',
         'onlySuperadminCanManageSuperadmin' => 'Only a superadmin account can assign, modify, or revoke the superadmin role.',
+        'cannotRevokeOwnActiveRole' => 'Cannot revoke or delete the only active administrative role currently assigned to your own account.',
+        'protectedAssignmentNotice' => 'This role assignment protects minimum administrative access and cannot be deactivated or deleted.',
     ],
 
     'table' => [

@@ -3,6 +3,7 @@
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Account\PermissionSystemController;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsureAdminAccountActive;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsureRoleMenuAccess;
+use App\Modules\Admin\Presentation\Http\Middleware\EnsureRoutePermission;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(config('admin.prefix', 'admin'))
@@ -11,7 +12,13 @@ Route::prefix(config('admin.prefix', 'admin'))
     ->group(function () {
         require __DIR__.'/web/auth.php';
 
-        Route::middleware(['auth:admin', EnsureAdminAccountActive::class, EnsureRoleMenuAccess::class, 'throttle:60,1'])->group(function () {
+        Route::middleware([
+            'auth:admin',
+            EnsureAdminAccountActive::class,
+            EnsureRoleMenuAccess::class,
+            EnsureRoutePermission::class,
+            'throttle:60,1',
+        ])->group(function () {
             $routeFiles = glob(__DIR__.'/web/*.php');
             foreach ($routeFiles as $filePath) {
                 if (basename($filePath) !== 'auth.php') {

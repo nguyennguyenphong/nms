@@ -72,6 +72,8 @@ return [
         'cannotDeleteSelf' => 'You cannot delete the currently signed-in account.',
         'cannotLockSelf' => 'You cannot lock or deactivate the currently signed-in account.',
         'cannotResetOwnPassword' => 'You cannot reset your own password from this screen.',
+        'onlySuperadminCanManageSuperadmin' => 'Only a superadmin account can modify, lock, reset password, or delete a superadmin user.',
+        'cannotDeleteLastSuperadmin' => 'Cannot delete the last active superadmin account in the system.',
         'lockUpdated' => 'Account lock status updated successfully.',
         'passwordResetSent' => 'A new password has been generated and sent to :email.',
         'passwordResetFailed' => 'Password was reset, but sending the email failed. Please check your mail configuration.',

@@ -72,6 +72,8 @@ return [
         'cannotDeleteSelf' => 'Không thể xóa tài khoản đang đăng nhập.',
         'cannotLockSelf' => 'Không thể khóa hoặc vô hiệu hóa tài khoản đang đăng nhập.',
         'cannotResetOwnPassword' => 'Không thể đặt lại mật khẩu cho chính tài khoản đang đăng nhập tại đây.',
+        'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền chỉnh sửa, khóa, đặt lại mật khẩu hoặc xóa tài khoản superadmin.',
+        'cannotDeleteLastSuperadmin' => 'Không thể xóa tài khoản superadmin đang hoạt động cuối cùng của hệ thống.',
         'lockUpdated' => 'Cập nhật trạng thái khóa tài khoản thành công.',
         'passwordResetSent' => 'Đã tạo mật khẩu mới và gửi đến email :email thành công.',
         'passwordResetFailed' => 'Đặt lại mật khẩu thành công nhưng gửi email thất bại. Vui lòng kiểm tra cấu hình SMTP.',

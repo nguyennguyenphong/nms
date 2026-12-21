@@ -20,7 +20,7 @@ interface RoleUserShowProps {
     urls: {
         list: string;
         update: string;
-        deleteConfirmation: string;
+        deleteConfirmation?: string | null;
         searchUsers?: string;
     };
 }

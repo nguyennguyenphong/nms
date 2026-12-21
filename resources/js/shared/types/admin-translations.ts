@@ -2610,6 +2610,8 @@ export interface AdminTranslations {
             cannotDeleteSelf: string;
             cannotLockSelf: string;
             cannotResetOwnPassword: string;
+            onlySuperadminCanManageSuperadmin: string;
+            cannotDeleteLastSuperadmin: string;
             lockUpdated: string;
             passwordResetSent: string;
             passwordResetFailed: string;
@@ -2653,6 +2655,8 @@ export interface AdminTranslations {
             cannotDeleteSystem: string;
             cannotModifySystem: string;
             cannotDeleteAssigned: string;
+            onlySuperadminCanManageSuperadmin: string;
+            cannotDeactivateOwnRole: string;
         };
         table: {
             index: string;
@@ -2702,6 +2706,9 @@ export interface AdminTranslations {
         };
         messages: {
             cannotDeleteAssigned: string;
+            cannotDisableCorePermission: string;
+            cannotDeleteCorePermission: string;
+            coreProtectedNotice: string;
         };
         table: {
             index: string;
@@ -2747,6 +2754,8 @@ export interface AdminTranslations {
         messages: {
             cannotRevokeLastSuperadmin: string;
             onlySuperadminCanManageSuperadmin: string;
+            cannotRevokeOwnActiveRole: string;
+            protectedAssignmentNotice: string;
         };
         table: {
             index: string;
@@ -2789,6 +2798,7 @@ export interface AdminTranslations {
         messages: {
             onlySuperadminCanManageSuperadmin: string;
             cannotRevokeOwnManagementPermission: string;
+            protectedPermissionNotice: string;
         };
         table: {
             index: string;
@@ -3145,15 +3155,19 @@ export interface AdminTranslations {
         searchLabel: string;
         searchPlaceholder: string;
         informationSectionTitle: string;
+        informationSectionDescription: string;
         hierarchySectionTitle: string;
+        hierarchySectionDescription: string;
         guardPlaceholder: string;
         visibilityPlaceholder: string;
         typePlaceholder: string;
         targetPlaceholder: string;
         parentPlaceholder: string;
         iconPlaceholder: string;
+        isActiveHelpText: string;
         cannotDeleteSystem: string;
         cannotDeleteHasChildren: string;
+        cannotDisableProtectedMenu: string;
         guardMismatchParent: string;
         unsafeLink: string;
     };
@@ -3182,9 +3196,22 @@ export interface AdminTranslations {
         searchLabel: string;
         searchPlaceholder: string;
         sectionTitle: string;
+        sectionDescription: string;
+        statusSectionTitle: string;
+        statusSectionDescription: string;
         rolePlaceholder: string;
+        roleHelpText: string;
         menuPlaceholder: string;
+        menuHelpText: string;
+        canViewHelpText: string;
+        isActiveHelpText: string;
+        hierarchyNoticeTitle: string;
+        hierarchyNoticeDescription: string;
+        protectedMenuNoticeTitle: string;
+        protectedMenuNoticeDescription: string;
         superadminProtected: string;
         adminGuardOnly: string;
+        cannotDisableProtectedMenu: string;
+        cannotDeleteProtectedMenu: string;
     };
 }

@@ -28,6 +28,7 @@ export interface PermissionItem {
     action: string;
     description: string | null;
     is_active: boolean;
+    is_core_protected?: boolean;
     roles: PermissionRoleSummary[];
     created_at: string | null;
     updated_at: string | null;
@@ -35,7 +36,7 @@ export interface PermissionItem {
     updated_by_name: string | null;
     urls: {
         show: string;
-        deleteConfirmation: string;
+        deleteConfirmation?: string | null;
     };
 }
 

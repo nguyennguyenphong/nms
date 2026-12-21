@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\User;
 
 use App\Helpers\DateTimeHelper;
+use App\Models\Role;
+use App\Models\RoleUser;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\EmailSubscriber\EmailDigestService;
 use App\Modules\Admin\Application\Services\User\AdminUserQrCodeService;
@@ -20,6 +22,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Infrastructure\Mail\UserPasswordResetByAdminMail;
 use App\Modules\Admin\Presentation\Http\Requests\User\UserRequest;
 use App\Modules\Admin\Presentation\ViewModels\User\UserViewModel;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use App\Modules\Common\Infrastructure\Support\MediaStorage;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -130,32 +133,28 @@ class UserController extends Controller
     {
         try {
             $data = $request->validated();
-
             if ($request->hasFile('user_avatar')) {
                 $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
             }
 
             $created = $this->createUseCase->execute($data);
-
             $userModel = User::query()->whereKey($created->getId())->first();
             if ($userModel !== null) {
                 $qrPath = $this->qrCodeService->generateForUser($userModel);
                 $userModel->forceFill(['image_qr' => $qrPath])->save();
             }
 
-            return redirect()
+            $response = redirect()
                 ->route('admin.user.show', ['id' => $created->getId()])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.created'),
-                ]);
+                ->with(['type' => 'success', 'message' => trans('admin.messages.created')]);
         } catch (BusinessException $exception) {
-            return $this->redirectBackWithError($exception->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (\Throwable $exception) {
             $this->logError('Failed to store user', $exception);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function show(int $id): Response|RedirectResponse
@@ -174,7 +173,7 @@ class UserController extends Controller
                     ->all()
                 : [];
 
-            return Inertia::render('admin/user/show', [
+            $response = Inertia::render('admin/user/show', [
                 'item' => $viewModel->toArray(),
                 'urls' => [
                     'index' => route('admin.user.index'),
@@ -185,128 +184,102 @@ class UserController extends Controller
                 ],
             ]);
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $exception) {
             $this->logError('Failed to load user detail', $exception, ['id' => $id]);
-
-            return $this->redirectIndexWithError(trans('admin.messages.error'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function update(UserRequest $request, int $id): RedirectResponse
     {
         try {
             $existingUser = User::query()->whereKey($id)->first();
-            $data = $request->validated();
-
-            if ($request->hasFile('user_avatar')) {
-                $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
-            }
-
-            $result = $this->updateUseCase->execute($id, $data);
-            $dirty = $result->isDirty;
-
-            $usernameChanged = $existingUser !== null && $existingUser->username !== $data['username'];
-            if ($usernameChanged || empty($existingUser?->image_qr)) {
-                $updatedUser = User::query()->whereKey($id)->first();
-                if ($updatedUser !== null) {
-                    if (! empty($updatedUser->image_qr)) {
-                        MediaStorage::deletePublicUrl($updatedUser->image_qr);
-                    }
-                    $newQrPath = $this->qrCodeService->generateForUser($updatedUser);
-                    $updatedUser->forceFill(['image_qr' => $newQrPath])->save();
-                    $dirty = true;
+            if ($this->cannotManageSuperadminAccount($existingUser)) {
+                $response = $this->redirectBackWithError(trans('admin.user.messages.onlySuperadminCanManageSuperadmin'));
+            } else {
+                $data = $request->validated();
+                if ($request->hasFile('user_avatar')) {
+                    $data['user_avatar'] = MediaStorage::store($request->file('user_avatar'), '');
                 }
-            }
 
-            if ((int) Auth::guard('admin')->id() === $id) {
-                $currentUser = User::query()->whereKey($id)->first();
-                $isLockedNow = $currentUser?->locked_until !== null && $currentUser->locked_until->isFuture();
-                if ($currentUser === null || ! $currentUser->is_active || $isLockedNow) {
-                    $message = $isLockedNow
-                        ? __('admin.validation.accountLocked', [
-                            'minutes' => max(1, (int) ceil(now()->diffInMinutes($currentUser->locked_until, false))),
-                        ])
-                        : __('admin.validation.accountInactive');
+                $result = $this->updateUseCase->execute($id, $data);
+                $dirty = $this->syncUserQrIfNeeded($existingUser, $id, (string) $data['username']) || $result->isDirty;
+                $selfLogoutRedirect = $this->resolveSelfLogoutRedirect($request, $id);
 
-                    Auth::guard('admin')->logout();
-                    $locale = app()->getLocale();
-                    $request->session()->invalidate();
-                    $request->session()->regenerateToken();
-                    $request->session()->put('locale', $locale);
-
-                    return redirect()->route('admin.auth.login')->with([
-                        'type' => 'error',
-                        'message' => $message,
+                $response = $selfLogoutRedirect ?? redirect()
+                    ->route('admin.user.show', ['id' => $id])
+                    ->with([
+                        'type' => $dirty ? 'success' : 'info',
+                        'message' => $dirty ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
                     ]);
-                }
             }
-
-            return redirect()
-                ->route('admin.user.show', ['id' => $id])
-                ->with([
-                    'type' => $dirty ? 'success' : 'info',
-                    'message' => $dirty
-                        ? trans('admin.messages.updated')
-                        : trans('admin.messages.noChanges'),
-                ]);
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (BusinessException $exception) {
-            return $this->redirectBackWithError($exception->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (\Throwable $exception) {
             $this->logError('Failed to update user', $exception, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
         try {
-            $entity = $this->getDetailUseCase->execute($id);
-
-            return Inertia::render('admin/user/delete', [
-                'item' => UserViewModel::fromEntity($entity)->toArray(),
-                'urls' => [
-                    'index' => route('admin.user.index'),
-                    'detail' => route('admin.user.show', ['id' => $id]),
-                    'delete' => route('admin.user.delete', ['id' => $id]),
-                ],
-            ]);
+            $targetUser = User::query()->whereKey($id)->first();
+            $deleteError = $this->resolveUserDeleteGuardError($targetUser, $id);
+            if ($deleteError !== null) {
+                $response = $this->redirectIndexWithError($deleteError);
+            } else {
+                $entity = $this->getDetailUseCase->execute($id);
+                $response = Inertia::render('admin/user/delete', [
+                    'item' => UserViewModel::fromEntity($entity)->toArray(),
+                    'urls' => [
+                        'index' => route('admin.user.index'),
+                        'detail' => route('admin.user.show', ['id' => $id]),
+                        'delete' => route('admin.user.delete', ['id' => $id]),
+                    ],
+                ]);
+            }
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (\Throwable $exception) {
             $this->logError('Failed to load user delete confirmation', $exception, ['id' => $id]);
-
-            return $this->redirectIndexWithError(trans('admin.messages.error'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function destroy(int $id): RedirectResponse
     {
         try {
-            if ((int) Auth::guard('admin')->id() === $id) {
-                return $this->redirectBackWithError(trans('admin.user.messages.cannotDeleteSelf'));
+            $targetUser = User::query()->whereKey($id)->first();
+            $deleteError = $this->resolveUserDeleteGuardError($targetUser, $id);
+            if ($deleteError !== null) {
+                $response = $this->redirectBackWithError($deleteError);
+            } else {
+                $this->deleteUseCase->execute($id);
+                app(AdminAuthorizationService::class)->forceRevokeAllUserSessions($id);
+                $response = redirect()
+                    ->route('admin.user.index')
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.deleted')]);
             }
-
-            $this->deleteUseCase->execute($id);
-
-            return redirect()
-                ->route('admin.user.index')
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.deleted'),
-                ]);
         } catch (NotFoundException) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
         } catch (BusinessException $exception) {
-            return $this->redirectBackWithError($exception->getMessage());
+            $response = $this->redirectBackWithError($exception->getMessage());
         } catch (\Throwable $exception) {
             $this->logError('Failed to delete user', $exception, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function lockUser(Request $request, int $id): RedirectResponse
@@ -327,40 +300,18 @@ class UserController extends Controller
         try {
             $user = User::query()->whereKey($id)->first();
             if ($user === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($this->cannotManageSuperadminAccount($user)) {
+                $response = $this->redirectBackWithError(trans('admin.user.messages.onlySuperadminCanManageSuperadmin'));
+            } else {
+                $response = $this->applyLockState($request, $user);
             }
-
-            $lockedUntil = $request->input('locked_until');
-            $parsedLockedUntil = ! empty($lockedUntil) ? Carbon::parse((string) $lockedUntil) : null;
-            $isActive = $request->boolean('is_active');
-
-            $updateData = [
-                'is_active' => $isActive,
-                'locked_until' => $parsedLockedUntil,
-                'updated_by' => Auth::guard('admin')->id(),
-            ];
-
-            if ($isActive && ($parsedLockedUntil === null || $parsedLockedUntil->isPast())) {
-                $updateData['login_attempts'] = 0;
-            }
-
-            if (! $isActive || ($parsedLockedUntil !== null && $parsedLockedUntil->isFuture())) {
-                $updateData['remember_token'] = null;
-            }
-
-            $user->forceFill($updateData)->save();
-
-            return redirect()
-                ->back()
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.user.messages.lockUpdated'),
-                ]);
         } catch (\Throwable $exception) {
             $this->logError('Failed to update user lock status', $exception, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.messages.error'));
+            $response = $this->redirectBackWithError(trans('admin.messages.error'));
         }
+
+        return $response;
     }
 
     public function resetPassword(Request $request, int $id, EmailDigestService $digestService): RedirectResponse
@@ -382,38 +333,169 @@ class UserController extends Controller
         try {
             $user = User::query()->whereKey($id)->first();
             if ($user === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($this->cannotManageSuperadminAccount($user)) {
+                $response = $this->redirectBackWithError(trans('admin.user.messages.onlySuperadminCanManageSuperadmin'));
+            } else {
+                $plainPassword = (string) $validated['password'];
+                $templeInfo = $digestService->resolveTempleInfo();
+                $user->forceFill([
+                    'password' => $plainPassword,
+                    'remember_token' => null,
+                    'login_attempts' => 0,
+                    'locked_until' => null,
+                    'updated_by' => Auth::guard('admin')->id(),
+                ])->save();
+
+                app(AdminAuthorizationService::class)->forceRevokeAllUserSessions($id);
+
+                Mail::to($user->email)->queue(new UserPasswordResetByAdminMail(
+                    user: $user,
+                    plainPassword: $plainPassword,
+                    templeName: $templeInfo['name'],
+                    resetAt: DateTimeHelper::formatDateTime(now()),
+                ));
+
+                $response = redirect()
+                    ->route('admin.user.show', ['id' => $id])
+                    ->with(['type' => 'success', 'message' => trans('admin.user.messages.passwordResetSent', ['email' => $user->email])]);
             }
-
-            $plainPassword = (string) $validated['password'];
-            $templeInfo = $digestService->resolveTempleInfo();
-
-            $user->forceFill([
-                'password' => $plainPassword,
-                'remember_token' => null,
-                'login_attempts' => 0,
-                'locked_until' => null,
-                'updated_by' => Auth::guard('admin')->id(),
-            ])->save();
-
-            Mail::to($user->email)->queue(new UserPasswordResetByAdminMail(
-                user: $user,
-                plainPassword: $plainPassword,
-                templeName: $templeInfo['name'],
-                resetAt: DateTimeHelper::formatDateTime(now()),
-            ));
-
-            return redirect()
-                ->route('admin.user.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.user.messages.passwordResetSent', ['email' => $user->email]),
-                ]);
         } catch (\Throwable $exception) {
             $this->logError('Failed to reset user password', $exception, ['id' => $id]);
-
-            return $this->redirectBackWithError(trans('admin.user.messages.passwordResetFailed'));
+            $response = $this->redirectBackWithError(trans('admin.user.messages.passwordResetFailed'));
         }
+
+        return $response;
+    }
+
+    private function syncUserQrIfNeeded(?User $existingUser, int $id, string $nextUsername): bool
+    {
+        $needsQr = ($existingUser !== null && $existingUser->username !== $nextUsername)
+            || empty($existingUser?->image_qr);
+        $updated = false;
+
+        if ($needsQr) {
+            $updatedUser = User::query()->whereKey($id)->first();
+            if ($updatedUser !== null) {
+                if (! empty($updatedUser->image_qr)) {
+                    MediaStorage::deletePublicUrl($updatedUser->image_qr);
+                }
+                $newQrPath = $this->qrCodeService->generateForUser($updatedUser);
+                $updatedUser->forceFill(['image_qr' => $newQrPath])->save();
+                $updated = true;
+            }
+        }
+
+        return $updated;
+    }
+
+    private function resolveSelfLogoutRedirect(Request $request, int $id): ?RedirectResponse
+    {
+        $currentUser = (int) Auth::guard('admin')->id() === $id
+            ? User::query()->whereKey($id)->first()
+            : null;
+
+        if ((int) Auth::guard('admin')->id() !== $id) {
+            return null;
+        }
+
+        $isLockedNow = $currentUser?->locked_until !== null && $currentUser->locked_until->isFuture();
+        $shouldLogout = $currentUser === null || ! $currentUser->is_active || $isLockedNow;
+        $redirect = null;
+
+        if ($shouldLogout) {
+            $message = $isLockedNow
+                ? __('admin.validation.accountLocked', [
+                    'minutes' => max(1, (int) ceil(now()->diffInMinutes($currentUser->locked_until, false))),
+                ])
+                : __('admin.validation.accountInactive');
+
+            Auth::guard('admin')->logout();
+            $locale = app()->getLocale();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            $request->session()->put('locale', $locale);
+            $redirect = redirect()->route('admin.auth.login')->with(['type' => 'error', 'message' => $message]);
+        }
+
+        return $redirect;
+    }
+
+    private function applyLockState(Request $request, User $user): RedirectResponse
+    {
+        $lockedUntil = $request->input('locked_until');
+        $parsedLockedUntil = ! empty($lockedUntil) ? Carbon::parse((string) $lockedUntil) : null;
+        $isActive = $request->boolean('is_active');
+        $shouldRevoke = ! $isActive || ($parsedLockedUntil !== null && $parsedLockedUntil->isFuture());
+
+        $updateData = [
+            'is_active' => $isActive,
+            'locked_until' => $parsedLockedUntil,
+            'updated_by' => Auth::guard('admin')->id(),
+        ];
+
+        if (! $shouldRevoke) {
+            $updateData['login_attempts'] = 0;
+        } else {
+            $updateData['remember_token'] = null;
+        }
+
+        $user->forceFill($updateData)->save();
+        if ($shouldRevoke) {
+            app(AdminAuthorizationService::class)->forceRevokeAllUserSessions((int) $user->id);
+        }
+
+        return redirect()
+            ->back()
+            ->with(['type' => 'success', 'message' => trans('admin.user.messages.lockUpdated')]);
+    }
+
+    private function cannotManageSuperadminAccount(?User $targetUser): bool
+    {
+        if ($targetUser === null) {
+            return false;
+        }
+
+        $actor = Auth::guard('admin')->user();
+        $isActorSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
+
+        return ! $isActorSuperadmin && RoleUser::query()
+            ->where('user_id', $targetUser->id)
+            ->where('is_active', true)
+            ->whereNull('revoked_at')
+            ->whereHas('role', static fn ($q) => $q->where('role_name', 'superadmin'))
+            ->exists();
+    }
+
+    private function resolveUserDeleteGuardError(?User $targetUser, int $id): ?string
+    {
+        $error = null;
+        if ((int) Auth::guard('admin')->id() === $id) {
+            $error = trans('admin.user.messages.cannotDeleteSelf');
+        } elseif ($this->cannotManageSuperadminAccount($targetUser)) {
+            $error = trans('admin.user.messages.onlySuperadminCanManageSuperadmin');
+        } else {
+            $superadminRole = $targetUser !== null ? Role::query()->where('role_name', 'superadmin')->first() : null;
+            $isTargetSuperadmin = $superadminRole !== null && RoleUser::query()
+                ->where('user_id', $id)
+                ->where('role_id', $superadminRole->id)
+                ->where('is_active', true)
+                ->whereNull('revoked_at')
+                ->exists();
+
+            if ($isTargetSuperadmin && ! RoleUser::query()
+                ->where('role_id', $superadminRole->id)
+                ->where('user_id', '!=', $id)
+                ->where('is_active', true)
+                ->whereNull('revoked_at')
+                ->whereHas('user', static fn ($q) => $q->where('is_active', true))
+                ->exists()
+            ) {
+                $error = trans('admin.user.messages.cannotDeleteLastSuperadmin');
+            }
+        }
+
+        return $error;
     }
 
     /**

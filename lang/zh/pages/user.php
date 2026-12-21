@@ -72,6 +72,8 @@ return [
         'cannotDeleteSelf' => '无法删除当前登录的账号。',
         'cannotLockSelf' => '无法锁定或停用当前登录的账号。',
         'cannotResetOwnPassword' => '无法在此处重置当前登录账号的密码。',
+        'onlySuperadminCanManageSuperadmin' => '仅超级管理员（superadmin）账号可修改、锁定、重置密码或删除 superadmin 账号。',
+        'cannotDeleteLastSuperadmin' => '无法删除系统中最后一个生效的 superadmin 账号。',
         'lockUpdated' => '账号锁定状态更新成功。',
         'passwordResetSent' => '已生成新密码并发送至邮箱 :email。',
         'passwordResetFailed' => '密码已重置，但邮件发送失败，请检查邮件配置。',

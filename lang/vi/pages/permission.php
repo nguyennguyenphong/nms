@@ -34,6 +34,9 @@ return [
 
     'messages' => [
         'cannotDeleteAssigned' => 'Không thể xóa quyền hạn đang được gán cho vai trò. Vui lòng gỡ quyền khỏi vai trò trước.',
+        'cannotDisableCorePermission' => 'Quyền quản trị phân quyền cốt lõi không được phép ngừng kích hoạt hoặc thay đổi tài nguyên/hành động để tránh khóa hệ thống.',
+        'cannotDeleteCorePermission' => 'Không thể xóa quyền quản trị phân quyền cốt lõi của hệ thống.',
+        'coreProtectedNotice' => 'Đây là quyền quản trị phân quyền cốt lõi nên tài nguyên, hành động và trạng thái hoạt động luôn được khóa bảo vệ chống tự khóa quyền.',
     ],
 
     'table' => [

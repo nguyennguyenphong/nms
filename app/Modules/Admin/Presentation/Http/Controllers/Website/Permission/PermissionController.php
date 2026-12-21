@@ -9,6 +9,7 @@ use App\Models\Model as SystemModel;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Modules\Admin\Presentation\Http\Requests\Permission\PermissionRequest;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,16 +162,17 @@ class PermissionController extends Controller
         }
 
         $options = $this->resolveFormOptions($permission);
+        $formatted = $this->formatPermission($permission);
 
         return Inertia::render('admin/permission/show', [
-            'item' => $this->formatPermission($permission),
+            'item' => $formatted,
             'resources' => $options['resources'],
             'actions' => $options['actions'],
             'existingActionsByResource' => $options['existingActionsByResource'],
             'urls' => [
                 'list' => route('admin.permission.index'),
                 'update' => route('admin.permission.update', ['id' => $id]),
-                'deleteConfirmation' => route('admin.permission.confirmDelete', ['id' => $id]),
+                'deleteConfirmation' => $formatted['urls']['deleteConfirmation'],
             ],
         ]);
     }
@@ -182,8 +184,9 @@ class PermissionController extends Controller
             ->whereKey($id)
             ->first();
 
-        if ($permission === null) {
-            return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+        $guardError = $this->resolveDeleteGuardError($permission, false);
+        if ($guardError !== null || $permission === null) {
+            return $this->redirectIndexWithError($guardError ?? trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/permission/delete', [
@@ -200,56 +203,20 @@ class PermissionController extends Controller
     {
         try {
             $permission = Permission::query()->whereKey($id)->first();
-            if ($permission === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
-            }
-
             $data = $request->validated();
 
-            $trashedConflict = Permission::withTrashed()
-                ->where('resource', $data['resource'])
-                ->where('action', $data['action'])
-                ->where('id', '!=', $permission->id)
-                ->whereNotNull('deleted_at')
-                ->exists();
-
-            if ($trashedConflict) {
-                return redirect()
+            if ($permission === null) {
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($this->hasTrashedResourceActionConflict($permission, $data)) {
+                $response = redirect()
                     ->back()
                     ->withInput()
-                    ->withErrors([
-                        'action' => trans('admin.permission.validation.resourceActionUnique'),
-                    ]);
+                    ->withErrors(['action' => trans('admin.permission.validation.resourceActionUnique')]);
+            } else {
+                $response = $this->performPermissionUpdate($permission, $data);
             }
 
-            $permission->fill([
-                'permission_name' => $data['permission_name'],
-                'resource' => $data['resource'],
-                'action' => $data['action'],
-                'description' => $data['description'] ?? null,
-                'is_active' => (bool) $data['is_active'],
-            ]);
-
-            if (! $permission->isDirty()) {
-                return redirect()
-                    ->route('admin.permission.show', ['id' => $id])
-                    ->with([
-                        'type' => 'info',
-                        'message' => trans('admin.messages.noChanges'),
-                    ]);
-            }
-
-            DB::transaction(function () use ($permission): void {
-                $permission->updated_by = Auth::guard('admin')->id();
-                $permission->save();
-            });
-
-            return redirect()
-                ->route('admin.permission.show', ['id' => $id])
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.updated'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to update permission', ['id' => $id, 'exception' => $exception]);
 
@@ -261,31 +228,24 @@ class PermissionController extends Controller
     {
         try {
             $permission = Permission::query()->whereKey($id)->first();
+            $guardError = $this->resolveDeleteGuardError($permission, true);
+
             if ($permission === null) {
-                return $this->redirectIndexWithError(trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithError(trans('admin.messages.notFound'));
+            } elseif ($guardError !== null) {
+                $response = $this->redirectBackWithError($guardError);
+            } else {
+                DB::transaction(function () use ($permission): void {
+                    $permission->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
+                    $permission->delete();
+                });
+
+                $response = redirect()
+                    ->route('admin.permission.index')
+                    ->with(['type' => 'success', 'message' => trans('admin.messages.deleted')]);
             }
 
-            $hasAssignedRoles = PermissionRole::query()
-                ->where('permission_id', $permission->id)
-                ->where('is_active', true)
-                ->whereNull('deleted_at')
-                ->exists();
-
-            if ($hasAssignedRoles) {
-                return $this->redirectBackWithError(trans('admin.permission.messages.cannotDeleteAssigned'));
-            }
-
-            DB::transaction(function () use ($permission): void {
-                $permission->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-                $permission->delete();
-            });
-
-            return redirect()
-                ->route('admin.permission.index')
-                ->with([
-                    'type' => 'success',
-                    'message' => trans('admin.messages.deleted'),
-                ]);
+            return $response;
         } catch (\Throwable $exception) {
             Log::error('Failed to delete permission', ['id' => $id, 'exception' => $exception]);
 
@@ -294,10 +254,70 @@ class PermissionController extends Controller
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     */
+    private function hasTrashedResourceActionConflict(Permission $permission, array $data): bool
+    {
+        $aliases = AdminAuthorizationService::expandResourceAliases((string) $data['resource']);
+
+        return Permission::withTrashed()
+            ->whereIn('resource', $aliases)
+            ->where('action', $data['action'])
+            ->where('id', '!=', $permission->id)
+            ->whereNotNull('deleted_at')
+            ->exists();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function performPermissionUpdate(Permission $permission, array $data): RedirectResponse
+    {
+        $permission->fill([
+            'permission_name' => $data['permission_name'],
+            'resource' => $data['resource'],
+            'action' => $data['action'],
+            'description' => $data['description'] ?? null,
+            'is_active' => (bool) $data['is_active'],
+        ]);
+
+        $changed = $permission->isDirty();
+        if ($changed) {
+            DB::transaction(function () use ($permission): void {
+                $permission->updated_by = Auth::guard('admin')->id();
+                $permission->save();
+            });
+        }
+
+        return redirect()
+            ->route('admin.permission.show', ['id' => $permission->id])
+            ->with([
+                'type' => $changed ? 'success' : 'info',
+                'message' => $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges'),
+            ]);
+    }
+
+    private function resolveDeleteGuardError(?Permission $permission, bool $checkAssignedRoles): ?string
+    {
+        $error = null;
+        if ($permission === null) {
+            $error = trans('admin.messages.notFound');
+        } elseif (AdminAuthorizationService::isCoreGovernancePermission($permission->resource, $permission->action)) {
+            $error = trans('admin.permission.messages.cannotDeleteCorePermission');
+        } elseif ($checkAssignedRoles && PermissionRole::query()->where('permission_id', $permission->id)->where('is_active', true)->exists()) {
+            $error = trans('admin.permission.messages.cannotDeleteAssigned');
+        }
+
+        return $error;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function formatPermission(Permission $permission): array
     {
+        $isCoreProtected = AdminAuthorizationService::isCoreGovernancePermission($permission->resource, $permission->action);
+
         return [
             'id' => $permission->id,
             'permission_name' => $permission->permission_name,
@@ -305,6 +325,7 @@ class PermissionController extends Controller
             'action' => $permission->action,
             'description' => $permission->description,
             'is_active' => (bool) $permission->is_active,
+            'is_core_protected' => $isCoreProtected,
             'roles' => $permission->roles
                 ->map(static fn ($role): array => [
                     'id' => (int) $role->id,
@@ -319,7 +340,7 @@ class PermissionController extends Controller
             'updated_by_name' => $permission->updater?->username,
             'urls' => [
                 'show' => route('admin.permission.show', ['id' => $permission->id]),
-                'deleteConfirmation' => route('admin.permission.confirmDelete', ['id' => $permission->id]),
+                'deleteConfirmation' => $isCoreProtected ? null : route('admin.permission.confirmDelete', ['id' => $permission->id]),
             ],
         ];
     }
@@ -405,17 +426,19 @@ class PermissionController extends Controller
             ]);
         }
 
-        $existingActionsByResource = Permission::query()
+        $rawRows = Permission::query()
             ->when($permission !== null, static fn ($query) => $query->where('id', '!=', $permission->id))
-            ->get(['resource', 'action'])
-            ->groupBy('resource')
-            ->map(static fn ($rows): array => $rows
-                ->pluck('action')
-                ->map(static fn ($action): string => (string) $action)
-                ->unique()
-                ->values()
-                ->all())
-            ->all();
+            ->get(['resource', 'action']);
+
+        $existingActionsByResource = [];
+        foreach ($rawRows as $row) {
+            foreach (AdminAuthorizationService::expandResourceAliases((string) $row->resource) as $alias) {
+                $existingActionsByResource[$alias] ??= [];
+                if (! in_array((string) $row->action, $existingActionsByResource[$alias], true)) {
+                    $existingActionsByResource[$alias][] = (string) $row->action;
+                }
+            }
+        }
 
         return [
             'resources' => $resources,

@@ -20,6 +20,8 @@ return [
         'cannotDeleteSystem' => 'Không thể xóa vai trò hệ thống được bảo vệ.',
         'cannotModifySystem' => 'Không thể đổi tên hoặc ngừng kích hoạt vai trò hệ thống được bảo vệ.',
         'cannotDeleteAssigned' => 'Không thể xóa vai trò đang được gán cho người dùng. Vui lòng thu hồi vai trò khỏi người dùng trước.',
+        'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền chỉnh sửa vai trò superadmin.',
+        'cannotDeactivateOwnRole' => 'Không thể ngừng kích hoạt vai trò duy nhất mà tài khoản của bạn đang sử dụng để tránh tự khóa quyền.',
     ],
 
     'table' => [

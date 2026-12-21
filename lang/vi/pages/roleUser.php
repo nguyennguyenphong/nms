@@ -29,6 +29,8 @@ return [
     'messages' => [
         'cannotRevokeLastSuperadmin' => 'Không thể sửa, thu hồi hoặc xóa phân quyền superadmin đang hoạt động cuối cùng của hệ thống.',
         'onlySuperadminCanManageSuperadmin' => 'Chỉ tài khoản superadmin mới có quyền gán, chỉnh sửa hoặc thu hồi vai trò superadmin.',
+        'cannotRevokeOwnActiveRole' => 'Không thể tự thu hồi hoặc xóa vai trò quản trị duy nhất mà tài khoản của bạn đang sử dụng.',
+        'protectedAssignmentNotice' => 'Bản ghi gán vai trò này đang bảo vệ quyền quản trị tối thiểu của hệ thống/tài khoản hiện tại nên không thể tắt hiệu lực hoặc xóa.',
     ],
 
     'table' => [

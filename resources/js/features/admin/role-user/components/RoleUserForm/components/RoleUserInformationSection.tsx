@@ -41,6 +41,7 @@ export default function RoleUserInformationSection({
     const hasSearchedRef = useRef(false);
 
     const userOptions = remoteUsers ?? users;
+    const isProtectedLockout = Boolean(item?.is_protected_lockout);
 
     useEffect(() => {
         if (!searchUsersUrl) {
@@ -122,7 +123,8 @@ export default function RoleUserInformationSection({
                     <AppCombobox
                         required
                         searchable
-                        clearable
+                        clearable={!isProtectedLockout}
+                        disabled={isProtectedLockout}
                         label={t('roleUser.user')}
                         placeholder={t('roleUser.userPlaceholder')}
                         data={userOptions}
@@ -139,6 +141,7 @@ export default function RoleUserInformationSection({
                     <SelectField
                         required
                         searchable
+                        disabled={isProtectedLockout}
                         label={t('roleUser.role')}
                         placeholder={t('roleUser.rolePlaceholder')}
                         data={roles}
@@ -151,13 +154,27 @@ export default function RoleUserInformationSection({
                 <Grid.Col span={12}>
                     <SwitchField
                         label={t('roleUser.isActive')}
-                        checked={value.is_active}
+                        checked={isProtectedLockout ? true : value.is_active}
+                        disabled={isProtectedLockout}
                         error={errors.is_active}
-                        onChange={(event) =>
-                            onChange('is_active', event.currentTarget.checked)
-                        }
+                        onChange={(event) => {
+                            if (!isProtectedLockout) {
+                                onChange('is_active', event.currentTarget.checked);
+                            }
+                        }}
                     />
                 </Grid.Col>
+
+                {isProtectedLockout ? (
+                    <Grid.Col span={12}>
+                        <FeedbackAlert
+                            color="yellow"
+                            icon={<Icon name="shieldCheck" size={18} />}
+                        >
+                            {t('roleUser.messages.protectedAssignmentNotice')}
+                        </FeedbackAlert>
+                    </Grid.Col>
+                ) : null}
 
                 <Grid.Col span={12}>
                     <FeedbackAlert

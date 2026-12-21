@@ -1,11 +1,21 @@
 <?php
 
+use App\Models\Model as SystemModel;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Models\Role;
+use App\Models\RoleMenuPermission;
 use App\Models\RoleUser;
+use App\Models\TempleMenu;
 use App\Models\User;
+use App\Models\UserSession;
+use Database\Seeders\ModelSeeder;
+use Database\Seeders\PermissionRoleSeeder;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleMenuPermissionSeeder;
+use Database\Seeders\TempleMenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -397,4 +407,219 @@ test('superadmin obeys permission_role when permissions are configured', functio
 
     $this->get(route('admin.user.index'))->assertForbidden();
     $this->get(route('admin.user.create'))->assertForbidden();
+});
+
+test('permissions, model registry, routes, and sidebar menus are interconnected end-to-end', function () {
+    $this->seed([
+        ModelSeeder::class,
+        PermissionSeeder::class,
+        PermissionRoleSeeder::class,
+        TempleMenuSeeder::class,
+        RoleMenuPermissionSeeder::class,
+    ]);
+
+    // 1. Turning off temple_events.create in permission_role blocks temple-event create/store (global EnsureRoutePermission)
+    $eventCreatePerm = Permission::query()->where('resource', 'temple_events')->where('action', 'create')->firstOrFail();
+    $eventCreatePr = PermissionRole::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('permission_id', $eventCreatePerm->id)
+        ->firstOrFail();
+
+    $this->get(route('admin.temple-event.index'))->assertOk();
+    $this->get(route('admin.temple-event.create'))->assertOk();
+
+    $eventCreatePr->update(['is_active' => false]);
+    $this->get(route('admin.temple-event.index'))->assertOk();
+    $this->get(route('admin.temple-event.create'))->assertForbidden();
+    $this->post(route('admin.temple-event.store'), [])->assertForbidden();
+
+    // 2. Turning off users.create hides "Thêm tài khoản" from sidebar navigation while keeping "Danh sách tài khoản"
+    $userCreatePerm = Permission::query()->where('resource', 'users')->where('action', 'create')->firstOrFail();
+    PermissionRole::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('permission_id', $userCreatePerm->id)
+        ->update(['is_active' => false]);
+    app(\App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService::class)->clearCaches();
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation): bool {
+                $serialized = (string) json_encode($navigation, JSON_UNESCAPED_UNICODE);
+
+                return str_contains($serialized, 'Danh sách tài khoản')
+                    && ! str_contains($serialized, 'Thêm tài khoản');
+            })
+        );
+
+    // 3. Deactivating temple_events in models registry immediately blocks access and hides menu
+    $templeEventsModel = SystemModel::query()->where('table_name', 'temple_events')->firstOrFail();
+    $templeEventsModel->update(['is_active' => false]);
+
+    $this->get(route('admin.temple-event.index'))->assertForbidden();
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation): bool {
+                $serialized = (string) json_encode($navigation, JSON_UNESCAPED_UNICODE);
+
+                return ! str_contains($serialized, 'Danh sách sự kiện');
+            })
+        );
+
+    // Re-activating temple_events in models registry restores access immediately
+    $templeEventsModel->update(['is_active' => true]);
+    $this->get(route('admin.temple-event.index'))->assertOk();
+});
+
+test('core governance permissions, custom admin roles login, superadmin privilege guards, and session revocation work cohesively', function () {
+    $this->seed([
+        ModelSeeder::class,
+        PermissionSeeder::class,
+        PermissionRoleSeeder::class,
+        TempleMenuSeeder::class,
+        RoleMenuPermissionSeeder::class,
+    ]);
+
+    // 1. Last active superadmin role-user detail page CAN be viewed, with deleteConfirmation hidden
+    $lastSuperAssignment = RoleUser::query()
+        ->where('user_id', $this->admin->id)
+        ->where('role_id', $this->superadminRole->id)
+        ->firstOrFail();
+
+    $this->get(route('admin.role-user.show', ['id' => $lastSuperAssignment->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('item.is_protected_lockout', true)
+            ->where('urls.deleteConfirmation', null)
+        );
+
+    // 2. Core governance permissions cannot be deactivated or deleted in permissions or on superadmin
+    $corePerm = Permission::query()->where('resource', 'permissions')->where('action', 'read')->firstOrFail();
+    $this->put(route('admin.permission.update', ['id' => $corePerm->id]), [
+        'permission_name' => $corePerm->permission_name,
+        'resource' => $corePerm->resource,
+        'action' => $corePerm->action,
+        'description' => 'Attempt disable core perm',
+        'is_active' => false,
+    ])->assertSessionHasErrors('is_active');
+
+    $this->delete(route('admin.permission.delete', ['id' => $corePerm->id]))
+        ->assertSessionHas('type', 'error');
+    expect(Permission::query()->whereKey($corePerm->id)->exists())->toBeTrue();
+
+    $corePermRole = PermissionRole::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('permission_id', $corePerm->id)
+        ->firstOrFail();
+
+    $this->put(route('admin.permission-role.update', ['id' => $corePermRole->id]), [
+        'role_id' => $this->superadminRole->id,
+        'permission_id' => $corePerm->id,
+        'is_active' => false,
+    ])->assertSessionHas('type', 'error');
+
+    // 3. Case-insensitive role name collision ('SuperAdmin') is rejected
+    $this->post(route('admin.role.store'), [
+        'role_name' => 'SuperAdmin',
+        'is_active' => true,
+    ])->assertSessionHasErrors('role_name');
+
+    // 4. Custom role (e.g. monk) granted permissions & menus CAN log in, while public buddhist role with 0 grants CANNOT
+    $monkRole = Role::query()->create(['role_name' => 'monk', 'is_active' => true]);
+    $faqsRead = Permission::query()->where('resource', 'faqs')->where('action', 'read')->firstOrFail();
+    $usersManagePerms = Permission::query()->where('resource', 'users')->pluck('id')->all();
+    $rolesManagePerms = Permission::query()->where('resource', 'roles')->pluck('id')->all();
+
+    PermissionRole::query()->create(['role_id' => $monkRole->id, 'permission_id' => $faqsRead->id, 'is_active' => true]);
+    foreach ([...$usersManagePerms, ...$rolesManagePerms] as $pid) {
+        PermissionRole::query()->create(['role_id' => $monkRole->id, 'permission_id' => (int) $pid, 'is_active' => true]);
+    }
+    foreach (TempleMenu::query()->whereIn('slug', ['group-workspace', 'admin-dashboard', 'group-system-management', 'users-group', 'users-list', 'roles-group', 'roles-list'])->get() as $m) {
+        RoleMenuPermission::query()->create([
+            'role_id' => $monkRole->id,
+            'menu_id' => $m->id,
+            'can_view' => true,
+            'is_active' => true,
+        ]);
+    }
+
+    $monkUser = User::factory()->create([
+        'username' => 'monk_editor',
+        'email' => 'monk.editor@example.test',
+        'password' => Hash::make('MonkPass123!'),
+        'is_active' => true,
+    ]);
+    $monkRoleUser = RoleUser::query()->create([
+        'user_id' => $monkUser->id,
+        'role_id' => $monkRole->id,
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    $buddhistRole = Role::query()->create(['role_name' => 'buddhist', 'is_active' => true]);
+    $publicUser = User::factory()->create([
+        'username' => 'public_buddhist',
+        'email' => 'public.buddhist@example.test',
+        'password' => Hash::make('Buddhist123!'),
+        'is_active' => true,
+    ]);
+    RoleUser::query()->create([
+        'user_id' => $publicUser->id,
+        'role_id' => $buddhistRole->id,
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    auth('admin')->logout();
+
+    // Public buddhist without admin grants cannot log in
+    $this->post(route('admin.auth.login.post'), [
+        'email' => $publicUser->email,
+        'password' => 'Buddhist123!',
+    ])->assertSessionHasErrors('email');
+    expect(auth('admin')->check())->toBeFalse();
+
+    // Custom monk role WITH admin grants CAN log in
+    $this->post(route('admin.auth.login.post'), [
+        'email' => $monkUser->email,
+        'password' => 'MonkPass123!',
+    ])->assertRedirect(route('admin.dashboard.index'));
+    expect(auth('admin')->id())->toBe($monkUser->id);
+
+    // 5. Lower-privileged monk admin CANNOT lock, reset password, delete superadmin, or deactivate their own sole role
+    $this->post(route('admin.user.lock', ['id' => $this->admin->id]), [
+        'is_active' => false,
+        'locked_until' => null,
+    ])->assertSessionHas('type', 'error');
+    expect($this->admin->fresh()->is_active)->toBeTrue();
+
+    $this->delete(route('admin.user.delete', ['id' => $this->admin->id]))
+        ->assertSessionHas('type', 'error');
+    expect(User::query()->whereKey($this->admin->id)->exists())->toBeTrue();
+
+    $this->put(route('admin.role.update', ['id' => $monkRole->id]), [
+        'role_name' => 'monk',
+        'description' => 'Try self deactivate role',
+        'is_active' => false,
+    ])->assertSessionHas('type', 'error');
+    expect($monkRole->fresh()->is_active)->toBeTrue();
+
+    // 6. When superadmin revokes monkUser's role, monkUser's open user_sessions are automatically revoked
+    UserSession::withoutEvents(static function () use ($monkUser): void {
+        UserSession::query()->updateOrCreate(
+            ['id' => 'monk-active-session-id'],
+            [
+                'user_id' => $monkUser->id,
+                'ip_address' => '127.0.0.1',
+                'payload' => '',
+                'last_activity' => time(),
+                'is_suspicious' => false,
+                'revoked_at' => null,
+            ]
+        );
+    });
+
+    $monkRoleUser->update(['is_active' => false, 'revoked_at' => now()]);
+    expect(UserSession::query()->find('monk-active-session-id')?->revoked_at)->not->toBeNull();
 });

@@ -7,6 +7,8 @@ import type {
 export interface SelectOption {
     value: string;
     label: string;
+    description?: string;
+    disabled?: boolean;
 }
 
 export interface RoleMenuPermissionItem extends BaseResourceRecord {
@@ -19,6 +21,7 @@ export interface RoleMenuPermissionItem extends BaseResourceRecord {
     guard_name: string | null;
     can_view: boolean;
     is_active: boolean;
+    is_protected_menu?: boolean;
     created_by_name: string | null;
     updated_by_name: string | null;
     urls: {
@@ -44,6 +47,7 @@ export interface RoleMenuPermissionIndexProps {
 export interface RoleMenuPermissionCreateProps {
     roleOptions: SelectOption[];
     menuOptions: SelectOption[];
+    protectedMenuIds?: string[];
     urls: {
         index: string;
         store: string;
@@ -54,6 +58,7 @@ export interface RoleMenuPermissionShowProps {
     item: RoleMenuPermissionItem;
     roleOptions: SelectOption[];
     menuOptions: SelectOption[];
+    protectedMenuIds?: string[];
     urls: {
         index: string;
         update: string;

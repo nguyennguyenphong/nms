@@ -26,6 +26,7 @@ export default function PermissionForm({
                     resources={resources}
                     actions={actions}
                     existingActionsByResource={existingActionsByResource}
+                    isCoreProtected={Boolean(item?.is_core_protected)}
                     value={form.data}
                     errors={form.errors}
                     onChange={form.setData}

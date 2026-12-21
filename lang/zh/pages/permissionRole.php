@@ -23,7 +23,8 @@ return [
 
     'messages' => [
         'onlySuperadminCanManageSuperadmin' => '只有超级管理员（superadmin）账号才能分配、修改或撤销超级管理员角色的权限。',
-        'cannotRevokeOwnManagementPermission' => '无法停用或删除您当前账号正在依赖的最后一项权限管理访问权限。',
+        'cannotRevokeOwnManagementPermission' => '无法停用或删除 superadmin 或您当前账号所依赖的核心权限治理项。',
+        'protectedPermissionNotice' => '该授权用于保护核心权限治理访问，不可停用或删除以防止权限自锁。',
     ],
 
     'table' => [

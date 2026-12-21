@@ -66,16 +66,20 @@ export function usePermissionRoleAdditionalColumns(): DataTableColumn<Permission
                                 <Icon name="eye" size={16} />
                             </AppActionIcon>
                         </AppTooltip>
-                        <AppTooltip label={t('actions.delete')}>
-                            <AppActionIcon
-                                variant="light"
-                                color="red"
-                                aria-label={t('actions.delete')}
-                                onClick={() => router.visit(record.urls.deleteConfirmation)}
-                            >
-                                <Icon name="trash" size={16} />
-                            </AppActionIcon>
-                        </AppTooltip>
+                        {record.urls.deleteConfirmation ? (
+                            <AppTooltip label={t('actions.delete')}>
+                                <AppActionIcon
+                                    variant="light"
+                                    color="red"
+                                    aria-label={t('actions.delete')}
+                                    onClick={() =>
+                                        router.visit(record.urls.deleteConfirmation!)
+                                    }
+                                >
+                                    <Icon name="trash" size={16} />
+                                </AppActionIcon>
+                            </AppTooltip>
+                        ) : null}
                     </Group>
                 ),
             },

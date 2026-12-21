@@ -29,6 +29,8 @@ return [
     'messages' => [
         'cannotRevokeLastSuperadmin' => '无法修改、撤销或删除系统中最后一个生效的超级管理员（superadmin）角色分配。',
         'onlySuperadminCanManageSuperadmin' => '只有超级管理员（superadmin）账号才能分配、修改或撤销超级管理员角色。',
+        'cannotRevokeOwnActiveRole' => '无法撤销或删除您当前账号唯一生效的管理角色。',
+        'protectedAssignmentNotice' => '该角色分配用于保障系统或当前账号的最低管理权限，不可停用或删除。',
     ],
 
     'table' => [

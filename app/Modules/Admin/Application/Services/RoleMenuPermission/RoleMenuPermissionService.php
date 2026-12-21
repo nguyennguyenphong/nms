@@ -44,7 +44,7 @@ class RoleMenuPermissionService
         $query = RoleMenuPermission::query()
             ->with([
                 'role:id,role_name,is_active',
-                'menu:id,title,link,guard_name,is_active',
+                'menu:id,title,slug,link,guard_name,is_active',
                 'creator:id,username',
                 'updater:id,username',
             ])
@@ -56,7 +56,7 @@ class RoleMenuPermissionService
         $query->orderBy($filters['sort_by'], $filters['sort_dir'])->orderBy('id');
 
         return $query->paginate($filters['per_page'])
-            ->through(fn (RoleMenuPermission $item): array => $this->formatRecord($item, $isSuperadmin));
+            ->through(fn (RoleMenuPermission $item): array => $this->formatRecord($item, $isSuperadmin, $actor));
     }
 
     /**
@@ -87,7 +87,7 @@ class RoleMenuPermissionService
         return RoleMenuPermission::query()
             ->with([
                 'role:id,role_name,is_active',
-                'menu:id,title,link,guard_name,is_active',
+                'menu:id,title,slug,link,guard_name,is_active',
                 'creator:id,username',
                 'updater:id,username',
             ])
@@ -166,8 +166,22 @@ class RoleMenuPermissionService
         return $error;
     }
 
+    public function resolveDeleteError(?RoleMenuPermission $record, ?User $actor): ?string
+    {
+        $error = $this->resolveAccessError($record, $actor);
+        if ($error === null && $record !== null && $this->cannotDeleteRecord($record, $actor)) {
+            $error = trans('admin.roleMenuPermissions.cannotDeleteProtectedMenu');
+        }
+
+        return $error;
+    }
+
     /**
-     * @return array<string, list<array{value: string, label: string}>>
+     * @return array{
+     *     roleOptions: list<array{value: string, label: string}>,
+     *     menuOptions: list<array{value: string, label: string, description: string}>,
+     *     protectedMenuIds: list<string>
+     * }
      */
     public function formOptions(?User $actor): array
     {
@@ -182,31 +196,50 @@ class RoleMenuPermissionService
             ->values()
             ->all();
 
-        $menus = TempleMenu::query()
+        $menuRows = TempleMenu::query()
             ->where('guard_name', 'admin')
+            ->orderBy('depth')
             ->orderBy('display_order')
             ->orderBy('id')
-            ->get(['id', 'title', 'slug'])
-            ->map(fn (object $m): array => [
-                'value' => (string) $m->id,
-                'label' => $this->extractMenuTitle($m->title).' ('.$m->slug.')',
-            ])
-            ->values()
-            ->all();
+            ->get(['id', 'parent_id', 'title', 'slug', 'link', 'guard_name', 'depth']);
+
+        $byId = $menuRows->keyBy('id');
+        $protectedMenuIds = [];
+        $menus = [];
+
+        foreach ($menuRows as $menu) {
+            if (AdminMenuService::isProtectedLockoutMenu($menu)) {
+                $protectedMenuIds[] = (string) $menu->id;
+            }
+            $parent = $menu->parent_id !== null ? $byId->get($menu->parent_id) : null;
+            $parentPrefix = $parent instanceof TempleMenu ? $this->extractMenuTitle($parent->title).' / ' : '';
+
+            $menus[] = [
+                'value' => (string) $menu->id,
+                'label' => $parentPrefix.$this->extractMenuTitle($menu->title).' ('.$menu->slug.')',
+                'description' => (string) ($menu->link ?: $menu->slug),
+            ];
+        }
 
         return [
             'roleOptions' => $roles,
             'menuOptions' => $menus,
+            'protectedMenuIds' => $protectedMenuIds,
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function formatRecord(RoleMenuPermission $record, bool $canManageSuperadmin = true): array
-    {
-        $protected = $this->isProtectedSuperadminRecord($record);
-        $canDelete = ! $protected || $canManageSuperadmin;
+    public function formatRecord(
+        RoleMenuPermission $record,
+        bool $canManageSuperadmin = true,
+        ?User $actor = null,
+    ): array {
+        $protectedSuperadmin = $this->isProtectedSuperadminRecord($record);
+        $isProtectedMenu = AdminMenuService::isProtectedLockoutMenu($record->menu);
+        $canDelete = (! $protectedSuperadmin || $canManageSuperadmin)
+            && ! $this->cannotDeleteRecord($record, $actor);
 
         return [
             'id' => (int) $record->id,
@@ -219,6 +252,7 @@ class RoleMenuPermissionService
             'guard_name' => $record->menu?->guard_name,
             'can_view' => (bool) $record->can_view,
             'is_active' => (bool) $record->is_active,
+            'is_protected_menu' => $isProtectedMenu,
             'created_at' => DateTimeHelper::formatNullableDateTime($record->created_at),
             'updated_at' => DateTimeHelper::formatNullableDateTime($record->updated_at),
             'created_by_name' => $record->creator?->username,
@@ -238,6 +272,21 @@ class RoleMenuPermissionService
     private function isProtectedSuperadminRecord(RoleMenuPermission $record): bool
     {
         return $record->role?->role_name === 'superadmin';
+    }
+
+    private function cannotDeleteRecord(RoleMenuPermission $record, ?User $actor): bool
+    {
+        $isLockoutMenu = AdminMenuService::isProtectedLockoutMenu($record->menu);
+        if (! $isLockoutMenu) {
+            return false;
+        }
+
+        $actorRoleIds = $actor !== null
+            ? array_map('intval', $actor->roles()->pluck('role.id')->all())
+            : [];
+
+        return $this->isProtectedSuperadminRecord($record)
+            || in_array((int) $record->role_id, $actorRoleIds, true);
     }
 
     /**

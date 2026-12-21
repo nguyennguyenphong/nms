@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\PermissionRole;
 use App\Models\Permission;
 use App\Models\PermissionRole;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use Closure;
 use Illuminate\Validation\Rule;
 
@@ -65,11 +66,12 @@ class PermissionRoleRequest extends BaseFormRequest
                         return;
                     }
 
+                    $aliases = AdminAuthorizationService::expandResourceAliases($targetPermission->resource);
                     $hasSameResourceAction = PermissionRole::query()
                         ->where('role_id', (int) $roleId)
                         ->when($id !== null, static fn ($query) => $query->where('id', '!=', (int) $id))
-                        ->whereHas('permission', static function ($query) use ($targetPermission): void {
-                            $query->where('resource', $targetPermission->resource)
+                        ->whereHas('permission', static function ($query) use ($aliases, $targetPermission): void {
+                            $query->whereIn('resource', $aliases)
                                 ->where('action', $targetPermission->action);
                         })
                         ->exists();
