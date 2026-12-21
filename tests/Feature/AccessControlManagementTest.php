@@ -9,6 +9,7 @@ use App\Models\RoleUser;
 use App\Models\TempleMenu;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
 use Database\Seeders\ModelSeeder;
 use Database\Seeders\PermissionRoleSeeder;
 use Database\Seeders\PermissionSeeder;
@@ -439,7 +440,7 @@ test('permissions, model registry, routes, and sidebar menus are interconnected 
         ->where('role_id', $this->superadminRole->id)
         ->where('permission_id', $userCreatePerm->id)
         ->update(['is_active' => false]);
-    app(\App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService::class)->clearCaches();
+    app(AdminAuthorizationService::class)->clearCaches();
 
     $this->get(route('admin.dashboard.index'))
         ->assertOk()
