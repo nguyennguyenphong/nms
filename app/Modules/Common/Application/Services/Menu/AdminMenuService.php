@@ -86,31 +86,97 @@ class AdminMenuService
         );
     }
 
+    public function canAccessRoute(?User $user, ?string $routeName): bool
+    {
+        $allowed = true;
+
+        try {
+            if ($user !== null && $routeName !== null && $routeName !== '' && Schema::hasTable('temple_menus') && Schema::hasTable('role_menu_permissions')) {
+                $menus = $this->getCachedAdminMenus();
+                $matched = $this->findMenuForRoute($menus, $routeName);
+                if ($matched !== null) {
+                    $allowedIds = $this->resolveAllowedMenuIds($user, $menus);
+                    $allowed = isset($allowedIds[$matched->id]);
+                }
+            }
+        } catch (\Throwable) {
+            $allowed = true;
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * @param  Collection<int, TempleMenu>  $menus
+     */
+    private function findMenuForRoute(Collection $menus, string $routeName): ?TempleMenu
+    {
+        $exact = $menus->first(static fn (TempleMenu $m): bool => $m->link === $routeName);
+        if ($exact instanceof TempleMenu) {
+            return $exact;
+        }
+
+        $parts = explode('.', $routeName);
+        $indexRoute = count($parts) >= 3 ? "{$parts[0]}.{$parts[1]}.index" : '';
+
+        return $indexRoute !== ''
+            ? $menus->first(static fn (TempleMenu $m): bool => $m->link === $indexRoute)
+            : null;
+    }
+
     /**
      * @param  Collection<int, TempleMenu>  $menus
      * @return array<int, bool>
      */
     private function resolveAllowedMenuIds(?User $user, Collection $menus): array
     {
-        if ($user === null) {
-            return [];
+        $result = [];
+
+        if ($user !== null) {
+            if (! Schema::hasTable('role_menu_permissions')) {
+                $result = array_fill_keys($menus->pluck('id')->all(), true);
+            } else {
+                $result = $this->resolveRoleMenuMap($user, $menus);
+            }
         }
 
-        if ($user->hasRole('superadmin') || ! Schema::hasTable('role_menu_permissions')) {
-            return array_fill_keys($menus->pluck('id')->all(), true);
-        }
+        return $result;
+    }
 
+    /**
+     * @param  Collection<int, TempleMenu>  $menus
+     * @return array<int, bool>
+     */
+    private function resolveRoleMenuMap(User $user, Collection $menus): array
+    {
         $roleIds = $user->roles()->pluck('role.id')->all();
-        $permittedIds = $roleIds !== []
-            ? RoleMenuPermission::query()
+        $result = [];
+
+        if ($roleIds !== [] && $user->hasRole('superadmin')) {
+            $deniedIds = RoleMenuPermission::query()
+                ->whereIn('role_id', $roleIds)
+                ->where(static function ($q): void {
+                    $q->where('is_active', false)->orWhere('can_view', false);
+                })
+                ->pluck('menu_id')
+                ->all();
+
+            $result = array_fill_keys($menus->pluck('id')->all(), true);
+            foreach ($deniedIds as $deniedId) {
+                unset($result[$deniedId]);
+            }
+        } elseif ($roleIds !== []) {
+            $permittedIds = RoleMenuPermission::query()
                 ->whereIn('role_id', $roleIds)
                 ->where('is_active', true)
                 ->where('can_view', true)
                 ->pluck('menu_id')
-                ->all()
-            : [];
+                ->all();
 
-        return array_fill_keys($permittedIds, true);
+            $result = array_fill_keys($permittedIds, true);
+        }
+
+        return $result;
     }
 
     /**
@@ -204,16 +270,11 @@ class AdminMenuService
 
     private function resolveLocalizedTitle(mixed $rawTitle, string $locale): string
     {
-        if (is_array($rawTitle)) {
-            return (string) ($rawTitle[$locale] ?? $rawTitle['vi'] ?? reset($rawTitle) ?: '');
-        }
+        $source = is_array($rawTitle) ? $rawTitle : json_decode((string) $rawTitle, true);
 
-        $decoded = json_decode((string) $rawTitle, true);
-        if (is_array($decoded)) {
-            return (string) ($decoded[$locale] ?? $decoded['vi'] ?? reset($decoded) ?: '');
-        }
-
-        return (string) $rawTitle;
+        return is_array($source)
+            ? (string) ($source[$locale] ?? $source['vi'] ?? reset($source) ?: '')
+            : (string) $rawTitle;
     }
 
     private function normalizeIcon(?string $icon): string

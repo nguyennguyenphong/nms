@@ -482,3 +482,60 @@ test('role menu permissions enforce superadmin protection, admin guard validatio
         ->assertRedirect(route('admin.role-menu-permissions.index'));
     expect(RoleMenuPermission::query()->whereKey($record->id)->exists())->toBeFalse();
 });
+
+test('disabling can_view or is_active on role_menu_permissions hides menu and returns 403 immediately', function () {
+    $this->seed(TempleMenuSeeder::class);
+
+    $exportMenu = TempleMenu::query()
+        ->where('guard_name', 'admin')
+        ->where('link', 'admin.export-templates.index')
+        ->firstOrFail();
+
+    // Initially superadmin can access export-templates
+    $this->get(route('admin.export-templates.index'))->assertOk();
+
+    // Disable can_view for superadmin on export-templates menu
+    $this->post(route('admin.role-menu-permissions.store'), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $exportMenu->id,
+        'can_view' => false,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $rmp = RoleMenuPermission::query()
+        ->where('role_id', $this->superadminRole->id)
+        ->where('menu_id', $exportMenu->id)
+        ->firstOrFail();
+
+    // Immediately hidden from sidebar AND direct access returns 403
+    $this->get(route('admin.export-templates.index'))->assertForbidden();
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('admin.navigation', function ($navigation): bool {
+                $serialized = json_encode($navigation, JSON_UNESCAPED_UNICODE);
+
+                return is_string($serialized) && ! str_contains($serialized, 'Mẫu xuất dữ liệu');
+            })
+        );
+
+    // Re-enable can_view = true, is_active = false -> still blocked with 403
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $rmp->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $exportMenu->id,
+        'can_view' => true,
+        'is_active' => false,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.export-templates.index'))->assertForbidden();
+
+    // Re-enable both -> immediately accessible again
+    $this->put(route('admin.role-menu-permissions.update', ['id' => $rmp->id]), [
+        'role_id' => $this->superadminRole->id,
+        'menu_id' => $exportMenu->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $this->get(route('admin.export-templates.index'))->assertOk();
+});
