@@ -312,15 +312,22 @@ class AdminMenuService
         Request $request,
         string $locale,
         array $visited = [],
+        array $siblingLinks = [],
     ): ?array {
         $menuId = (int) $menu->id;
         $subMenus = isset($visited[$menuId]) ? collect() : $byParent->get($menuId, collect());
 
         if ($subMenus->isNotEmpty()) {
             $nextVisited = $visited + [$menuId => true];
+            $siblingLinks = $subMenus
+                ->pluck('link')
+                ->filter(static fn (mixed $value): bool => is_string($value) && trim($value) !== '')
+                ->map(static fn (string $value): string => trim($value))
+                ->values()
+                ->all();
             $visibleChildren = [];
             foreach ($subMenus as $sub) {
-                $childNode = $this->buildItemNode($sub, $byParent, $allowedIds, $request, $locale, $nextVisited);
+                $childNode = $this->buildItemNode($sub, $byParent, $allowedIds, $request, $locale, $nextVisited, $siblingLinks);
                 if ($childNode !== null) {
                     $visibleChildren[] = $childNode;
                 }
@@ -335,19 +342,22 @@ class AdminMenuService
         }
 
         return (isset($allowedIds[$menuId]) && filled($menu->link))
-            ? $this->buildLeafLink($menu, $request, $locale)
+            ? $this->buildLeafLink($menu, $request, $locale, $siblingLinks)
             : null;
     }
 
     /**
+     * @param  array<int, string>  $siblingLinks
      * @return array<string, mixed>
      */
-    private function buildLeafLink(TempleMenu $menu, Request $request, string $locale): array
+    private function buildLeafLink(TempleMenu $menu, Request $request, string $locale, array $siblingLinks = []): array
     {
-        $link = (string) $menu->link;
+        $link = trim((string) $menu->link);
         $isRoute = Route::has($link);
         $href = $isRoute ? route($link) : url($link);
-        $active = $isRoute ? $request->routeIs($link) : $request->is(ltrim($link, '/').'*');
+        $active = $isRoute
+            ? $this->isRouteActive($link, $request, $siblingLinks)
+            : $request->is(ltrim($link, '/').'*');
 
         return [
             'label' => $this->resolveLocalizedTitle($menu->title, $locale),
@@ -356,6 +366,22 @@ class AdminMenuService
             'active' => $active,
             'inertia' => $isRoute,
         ];
+    }
+
+    /**
+     * @param  array<int, string>  $siblingLinks
+     */
+    private function isRouteActive(string $link, Request $request, array $siblingLinks): bool
+    {
+        $active = $request->routeIs($link);
+
+        if (! $active && str_ends_with($link, '.index')) {
+            $prefix = substr($link, 0, -5);
+            $currentRoute = (string) ($request->route()?->getName() ?? '');
+            $active = $request->routeIs($prefix.'*') && ! in_array($currentRoute, $siblingLinks, true);
+        }
+
+        return $active;
     }
 
     private function resolveLocalizedTitle(mixed $rawTitle, string $locale): string

@@ -1,6 +1,7 @@
 
 import { router, usePage } from '@inertiajs/react';
 import { NavLink, ScrollArea, Stack } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
 
 import type {
     AdminNavigationIcon,
@@ -90,20 +91,66 @@ function isNavigationItemActive(item: AdminNavigationItem): boolean {
     );
 }
 
-export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
-    const { admin } = usePage().props;
+const SIDEBAR_SCROLL_STORAGE_KEY = 'admin_sidebar_scroll_top';
 
-    const handleNavigate = (url: string) => {
+export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
+    const { props, url } = usePage();
+    const { admin } = props;
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const [openedGroups, setOpenedGroups] = useState<Record<string, boolean>>({});
+
+    useEffect(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) {
+            return;
+        }
+
+        const saved = sessionStorage.getItem(SIDEBAR_SCROLL_STORAGE_KEY);
+        if (saved !== null) {
+            const parsed = Number(saved);
+            if (!Number.isNaN(parsed)) {
+                viewport.scrollTop = parsed;
+            }
+        }
+
+        const rafId = requestAnimationFrame(() => {
+            const activeItem = viewport.querySelector<HTMLElement>(
+                '[data-active="true"]',
+            );
+            if (!activeItem) {
+                return;
+            }
+            const itemRect = activeItem.getBoundingClientRect();
+            const viewRect = viewport.getBoundingClientRect();
+            if (itemRect.top < viewRect.top || itemRect.bottom > viewRect.bottom) {
+                activeItem.scrollIntoView({ block: 'nearest' });
+            }
+        });
+
+        return () => cancelAnimationFrame(rafId);
+    }, [url]);
+
+    const handleNavigate = (urlToVisit: string) => {
+        if (viewportRef.current) {
+            sessionStorage.setItem(
+                SIDEBAR_SCROLL_STORAGE_KEY,
+                String(viewportRef.current.scrollTop),
+            );
+        }
         onNavigate();
-        router.visit(url);
+        router.visit(urlToVisit);
     };
 
     return (
         <Stack h="100%">
             <ScrollArea
+                viewportRef={viewportRef}
                 className="min-h-0 flex-1"
                 offsetScrollbars
                 type="auto"
+                onScrollPositionChange={({ y }) => {
+                    sessionStorage.setItem(SIDEBAR_SCROLL_STORAGE_KEY, String(y));
+                }}
             >
                 <Stack gap="md" py="xs">
                     {admin.navigation.map((group, groupIndex) => (
@@ -122,13 +169,25 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
 
                             {group.items.map((item, itemIndex) => {
                                 if ('children' in item) {
+                                    const groupKey = `${groupIndex}-${itemIndex}-${item.label}`;
+                                    const hasActiveChild = isNavigationItemActive(item);
+                                    const isOpened = hasActiveChild
+                                        ? (openedGroups[groupKey] ?? true)
+                                        : (openedGroups[groupKey] ?? false);
+
                                     return (
                                         <NavLink
-                                            key={`${groupIndex}-${itemIndex}-${item.label}`}
+                                            key={groupKey}
                                             label={item.label}
                                             leftSection={<NavigationIcon name={item.icon} size={18} />}
-                                            active={isNavigationItemActive(item)}
-                                            defaultOpened={item.active}
+                                            active={hasActiveChild}
+                                            opened={isOpened}
+                                            onChange={(nextOpened) =>
+                                                setOpenedGroups((prev) => ({
+                                                    ...prev,
+                                                    [groupKey]: nextOpened,
+                                                }))
+                                            }
                                             childrenOffset={24}
                                             styles={navLinkStyles}
                                         >
