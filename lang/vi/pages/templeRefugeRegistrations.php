@@ -54,6 +54,7 @@ return [
     'slugFormat' => 'Mã định danh chỉ được chứa chữ thường (a-z), chữ số (0-9) và dấu gạch ngang (-).',
     'phoneFormat' => 'Số điện thoại không đúng định dạng hợp lệ.',
     'dobBeforeToday' => 'Ngày sinh phải nhỏ hơn ngày hiện tại.',
+    'ceremonyDateNotInPast' => 'Ngày làm lễ Quy Y không được chọn ngày trong quá khứ.',
     'duplicateRegistration' => 'Số điện thoại này đã có hồ sơ đăng ký cho ngày làm lễ Quy Y đã chọn.',
     'periodBannerTitle' => 'Cổng đăng ký Quy Y cho người dùng',
     'periodOpenBadge' => 'Đang mở đăng ký',

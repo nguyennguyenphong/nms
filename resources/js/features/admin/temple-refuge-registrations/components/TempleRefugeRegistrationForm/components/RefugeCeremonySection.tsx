@@ -27,7 +27,7 @@ export default function RefugeCeremonySection({
             title={t('templeRefugeRegistrations.ceremonySectionTitle')}
             description={t('templeRefugeRegistrations.ceremonySectionDescription')}
         >
-            <AppGrid>
+            <AppGrid align="flex-end">
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <SelectField
                         searchable
@@ -55,6 +55,7 @@ export default function RefugeCeremonySection({
                         placeholder={t('templeRefugeRegistrations.ceremonyDatePlaceholder')}
                         value={data.ceremony_date || null}
                         error={errors.ceremony_date}
+                        datePickerProps={{ minDate: new Date() }}
                         onChange={(value) =>
                             onChange(
                                 'ceremony_date',

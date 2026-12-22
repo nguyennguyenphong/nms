@@ -843,7 +843,7 @@ test('temple refuge period controls public user registration portal and capacity
     // Admin creates and opens a refuge registration period (max 1 participant)
     $this->post(route('admin.temple-refuge-registrations.periods.store'), [
         'title' => 'Lễ Quy Y Mùa Xuân 2026',
-        'ceremony_date' => '2026-06-15',
+        'ceremony_date' => now()->addDays(15)->format('Y-m-d'),
         'max_participants' => 1,
         'location' => 'Chánh điện',
         'is_open' => true,
@@ -890,4 +890,20 @@ test('temple refuge period controls public user registration portal and capacity
     ])->assertRedirect();
 
     expect($period->fresh()->is_open)->toBeFalse();
+
+    // Admin refuge periods CRUD & business guards
+    $this->get(route('admin.temple-refuge-periods.index'))->assertOk();
+    $this->get(route('admin.temple-refuge-registrations.create'))->assertOk();
+
+    // Reject past ceremony_date
+    $this->post(route('admin.temple-refuge-periods.store'), [
+        'title' => 'Đợt Quá Khứ',
+        'ceremony_date' => now()->subDay()->format('Y-m-d'),
+        'is_open' => false,
+        'is_active' => true,
+    ])->assertSessionHasErrors('ceremony_date');
+
+    // Cannot delete period that has active registrations
+    $this->delete(route('admin.temple-refuge-periods.destroy', ['id' => $period->id]))
+        ->assertSessionHas('type', 'error');
 });

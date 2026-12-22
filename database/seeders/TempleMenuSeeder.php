@@ -230,6 +230,7 @@ class TempleMenuSeeder extends Seeder
                     ],
                     ['slug' => 'temple-rules', 'title' => ['vi' => 'Nội quy chùa', 'en' => 'Temple Rules', 'zh' => '寺院规约'], 'link' => 'admin.rules.index', 'icon' => 'check'],
                     ['slug' => 'buddhists', 'title' => ['vi' => 'Phật tử', 'en' => 'Buddhists', 'zh' => '佛弟子'], 'link' => 'admin.buddhist.index', 'icon' => 'users'],
+                    ['slug' => 'refuge-periods', 'title' => ['vi' => 'Đợt Quy Y', 'en' => 'Refuge Periods', 'zh' => '皈依期次'], 'link' => 'admin.temple-refuge-periods.index', 'icon' => 'calendar'],
                     ['slug' => 'refuge-registrations', 'title' => ['vi' => 'Đăng ký Quy Y', 'en' => 'Refuge Registrations', 'zh' => '皈依登记'], 'link' => 'admin.temple-refuge-registrations.index', 'icon' => 'certificate'],
                     [
                         'slug' => 'volunteers-group',

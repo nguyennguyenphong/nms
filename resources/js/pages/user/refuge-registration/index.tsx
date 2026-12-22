@@ -184,6 +184,7 @@ export default function PublicRefugeRegistrationIndex({
                                                     )}
                                                     value={form.data.date_of_birth || null}
                                                     error={form.errors.date_of_birth}
+                                                    datePickerProps={{ maxDate: new Date() }}
                                                     onChange={(value) =>
                                                         form.setData(
                                                             'date_of_birth',

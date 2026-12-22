@@ -43,6 +43,7 @@ class PermissionSeeder extends Seeder
         'temple_rules' => 'Temple Rule & Regulation',
         'temple_menus' => 'Navigation Menu Config',
         'temple_refuge_registrations' => 'Refuge Registration',
+        'temple_refuge_periods' => 'Refuge Period',
         'temple_buddhist_groups' => 'Buddhist Group',
         'temple_buddhist_group_members' => 'Buddhist Group Member',
         'memorial_tablets' => 'Memorial Tablet',

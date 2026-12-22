@@ -83,6 +83,7 @@ class TempleRefugePeriod extends Model
 
         return $query->where('is_active', true)
             ->where('is_open', true)
+            ->whereDate('ceremony_date', '>=', $now->toDateString())
             ->where(static function (Builder $nested) use ($now): void {
                 $nested->whereNull('registration_start_at')
                     ->orWhere('registration_start_at', '<=', $now);

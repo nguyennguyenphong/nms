@@ -54,6 +54,7 @@ return [
     'slugFormat' => 'Slug may only contain lowercase letters (a-z), numbers (0-9), and hyphens (-).',
     'phoneFormat' => 'Please enter a valid phone number.',
     'dobBeforeToday' => 'Date of birth must be in the past.',
+    'ceremonyDateNotInPast' => 'Ceremony date cannot be in the past.',
     'duplicateRegistration' => 'This phone number already has an active registration for the selected ceremony date.',
     'periodBannerTitle' => 'Public User Refuge Registration Portal',
     'periodOpenBadge' => 'Registration Open',

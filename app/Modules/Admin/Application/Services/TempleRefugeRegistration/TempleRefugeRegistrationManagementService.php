@@ -76,12 +76,17 @@ class TempleRefugeRegistrationManagementService
     {
         return [
             'buddhistOptions' => Buddhist::query()
+                ->with('user:id,phone')
                 ->orderBy('full_name')
                 ->limit(500)
-                ->get(['id', 'full_name', 'phone'])
+                ->get(['id', 'user_id', 'full_name', 'dharma_name'])
                 ->map(static fn (Buddhist $b): array => [
                     'value' => (string) $b->id,
-                    'label' => trim($b->full_name.($b->phone ? ' ('.$b->phone.')' : '')),
+                    'label' => trim(
+                        $b->full_name
+                        .($b->dharma_name ? ' — '.$b->dharma_name : '')
+                        .($b->user?->phone ? ' ('.$b->user->phone.')' : '')
+                    ),
                 ])
                 ->all(),
             'periodOptions' => $this->periodService->getPeriodOptions(),

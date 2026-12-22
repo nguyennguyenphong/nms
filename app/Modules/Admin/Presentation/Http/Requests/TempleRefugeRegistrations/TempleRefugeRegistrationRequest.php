@@ -74,7 +74,7 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
             'assigned_dharma_name' => ['nullable', 'string', 'max:100'],
             'refuge_master' => ['nullable', 'string', 'max:255'],
             'certificate_number' => ['nullable', 'string', 'max:50'],
-            'ceremony_date' => ['required', 'date'],
+            'ceremony_date' => ['required', 'date', 'after_or_equal:today'],
             'status' => ['required', 'string', Rule::in(self::VALID_STATUSES)],
             'note' => ['nullable', 'string', 'max:2000'],
         ];
@@ -132,6 +132,7 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
             'address.max' => trans('admin.validation.max1000', ['max' => 1000]),
             'ceremony_date.required' => trans('admin.validation.required'),
             'ceremony_date.date' => trans('admin.validation.date'),
+            'ceremony_date.after_or_equal' => trans('admin.templeRefugeRegistrations.ceremonyDateNotInPast'),
             'status.required' => trans('admin.validation.required'),
             'status.in' => trans('admin.validation.in'),
             'note.max' => trans('admin.validation.max2000', ['max' => 2000]),

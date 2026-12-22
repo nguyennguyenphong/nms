@@ -109,6 +109,7 @@ class AdminAuthorizationService
         'temple-notification-category' => 'temple_notification_categories',
         'temple-notification-log' => 'temple_notification_logs',
         'temple-notification-template' => 'temple_notification_templates',
+        'temple-refuge-periods' => 'temple_refuge_periods',
         'temple-refuge-registrations' => 'temple_refuge_registrations',
         'temple-scripture' => 'temple_scriptures',
         'temple-scripture-category' => 'temple_scripture_categories',

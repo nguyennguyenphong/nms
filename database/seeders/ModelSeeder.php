@@ -46,6 +46,7 @@ class ModelSeeder extends Seeder
         'temple_rules' => 'TempleRule',
         'temple_menus' => 'TempleMenu',
         'temple_refuge_registrations' => 'TempleRefugeRegistration',
+        'temple_refuge_periods' => 'TempleRefugePeriod',
         'temple_buddhist_groups' => 'TempleBuddhistGroup',
         'temple_buddhist_group_members' => 'TempleBuddhistGroupMember',
         'memorial_tablets' => 'MemorialTablet',

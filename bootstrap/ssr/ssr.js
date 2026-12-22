@@ -447,10 +447,14 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/temple-notification-template/delete.tsx": () => import("./assets/delete-C8W59ScO.js"),
 	"./pages/admin/temple-notification-template/index.tsx": () => import("./assets/temple-notification-template-4ERpYl3p.js").then((n) => n.t),
 	"./pages/admin/temple-notification-template/show.tsx": () => import("./assets/show-BgzCW6oE.js"),
-	"./pages/admin/temple-refuge-registrations/create.tsx": () => import("./assets/create-CYOmGl6T.js"),
+	"./pages/admin/temple-refuge-periods/create.tsx": () => import("./assets/create-CQK60FH2.js"),
+	"./pages/admin/temple-refuge-periods/delete.tsx": () => import("./assets/delete-DvRk9sgW.js"),
+	"./pages/admin/temple-refuge-periods/index.tsx": () => import("./assets/temple-refuge-periods-CNVxLVP_.js").then((n) => n.t),
+	"./pages/admin/temple-refuge-periods/show.tsx": () => import("./assets/show-C01HD3R_.js"),
+	"./pages/admin/temple-refuge-registrations/create.tsx": () => import("./assets/create-Dks1hXVT.js"),
 	"./pages/admin/temple-refuge-registrations/delete.tsx": () => import("./assets/delete-DXNNlKMJ.js"),
-	"./pages/admin/temple-refuge-registrations/index.tsx": () => import("./assets/temple-refuge-registrations-TOQ15VLD.js").then((n) => n.t),
-	"./pages/admin/temple-refuge-registrations/show.tsx": () => import("./assets/show-a7OMzAZD.js"),
+	"./pages/admin/temple-refuge-registrations/index.tsx": () => import("./assets/temple-refuge-registrations-BZriVRq3.js").then((n) => n.t),
+	"./pages/admin/temple-refuge-registrations/show.tsx": () => import("./assets/show-C07A9doI.js"),
 	"./pages/admin/temple-rule/index.tsx": () => import("./assets/temple-rule-CpqC3MQq.js"),
 	"./pages/admin/temple-scripture/create.tsx": () => import("./assets/create-BnFr92zI.js"),
 	"./pages/admin/temple-scripture/delete.tsx": () => import("./assets/delete-DJx3Bwun.js"),
@@ -492,7 +496,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/errors/server-error.tsx": () => import("./assets/server-error-kpIKPO8T.js"),
 	"./pages/errors/too-many-requests.tsx": () => import("./assets/too-many-requests-Di9xlfYi.js"),
 	"./pages/errors/unauthorized.tsx": () => import("./assets/unauthorized-DnsEFbJM.js"),
-	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-CeLPuBSb.js")
+	"./pages/user/refuge-registration/index.tsx": () => import("./assets/refuge-registration-Byx-C27V.js")
 });
 var renderPage = (page) => createInertiaApp({
 	page,

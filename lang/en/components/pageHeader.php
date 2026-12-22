@@ -259,6 +259,14 @@ return [
     'templeRefugeRegistrationsDetailDescription' => 'Review and update refuge applicant details, Dharma name, and certificate number.',
     'templeRefugeRegistrationsDeleteTitle' => 'Delete Refuge Registration',
     'templeRefugeRegistrationsDeleteDescription' => 'Are you sure you want to delete this refuge registration?',
+    'templeRefugePeriodsTitle' => 'Refuge Periods',
+    'templeRefugePeriodsDescription' => 'Configure Three Jewels refuge ceremony periods, capacity limits, and public registration access.',
+    'templeRefugePeriodsCreateTitle' => 'Create Refuge Period',
+    'templeRefugePeriodsCreateDescription' => 'Schedule a new refuge ceremony period and configure public registration.',
+    'templeRefugePeriodsDetailTitle' => 'Refuge Period Details',
+    'templeRefugePeriodsDetailDescription' => 'View and update refuge period schedule, capacity, and portal status.',
+    'templeRefugePeriodsDeleteTitle' => 'Delete Refuge Period',
+    'templeRefugePeriodsDeleteDescription' => 'Are you sure you want to delete this refuge period?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -268,6 +276,7 @@ return [
         'templeAchievements' => 'Temple Achievements',
         'exportTemplates' => 'Export Templates',
         'templeRefugeRegistrations' => 'Refuge Registrations',
+        'templeRefugePeriods' => 'Refuge Periods',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

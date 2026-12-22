@@ -7,11 +7,70 @@ namespace App\Modules\Admin\Application\Services\TempleRefugeRegistration;
 use App\Helpers\DateTimeHelper;
 use App\Models\TempleRefugePeriod;
 use App\Models\TempleRefugeRegistration;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class TempleRefugePeriodService
 {
+    public const SORT_MAP = [
+        'title' => 'title',
+        'slug' => 'slug',
+        'ceremonyDate' => 'ceremony_date',
+        'ceremony_date' => 'ceremony_date',
+        'isOpen' => 'is_open',
+        'is_open' => 'is_open',
+        'isActive' => 'is_active',
+        'is_active' => 'is_active',
+        'createdAt' => 'created_at',
+        'created_at' => 'created_at',
+        'updatedAt' => 'updated_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    /**
+     * @param  array{search: ?string, sort_by: string, sort_dir: string, per_page: int}  $filters
+     */
+    public function paginate(array $filters): LengthAwarePaginator
+    {
+        $query = TempleRefugePeriod::query()
+            ->with(['creator:id,username', 'updater:id,username'])
+            ->withCount(['registrations as active_registrations_count' => static function (Builder $nested): void {
+                $nested->where('status', '!=', 'cancelled');
+            }]);
+
+        $this->applySearch($query, $filters['search']);
+        $query->orderBy($filters['sort_by'], $filters['sort_dir'])->orderBy('id');
+
+        return $query->paginate($filters['per_page'])
+            ->through(fn (TempleRefugePeriod $period): array => $this->formatPeriod($period));
+    }
+
+    /**
+     * @return array{total: int, open: int, active: int}
+     */
+    public function getStats(): array
+    {
+        $counts = TempleRefugePeriod::query()
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_open = true AND is_active = true THEN 1 ELSE 0 END) as open_count, SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active_count')
+            ->first();
+
+        return [
+            'total' => (int) ($counts?->total ?? 0),
+            'open' => (int) ($counts?->open_count ?? 0),
+            'active' => (int) ($counts?->active_count ?? 0),
+        ];
+    }
+
+    public function findById(int $id): ?TempleRefugePeriod
+    {
+        return TempleRefugePeriod::query()
+            ->with(['creator:id,username', 'updater:id,username'])
+            ->whereKey($id)
+            ->first();
+    }
+
     public function getCurrentOpenPeriod(): ?TempleRefugePeriod
     {
         if (! Schema::hasTable('temple_refuge_periods')) {
@@ -25,8 +84,7 @@ class TempleRefugePeriodService
             ->first();
 
         if ($period !== null && $period->max_participants !== null) {
-            $activeCount = $this->countActiveRegistrations($period);
-            if ($activeCount >= (int) $period->max_participants) {
+            if ($this->countActiveRegistrations($period) >= (int) $period->max_participants) {
                 return null;
             }
         }
@@ -65,7 +123,7 @@ class TempleRefugePeriodService
         return TempleRefugePeriod::query()
             ->where('is_active', true)
             ->orderByDesc('ceremony_date')
-            ->get(['id', 'title', 'ceremony_date', 'is_open'])
+            ->get(['id', 'title', 'ceremony_date'])
             ->map(static fn (TempleRefugePeriod $period): array => [
                 'value' => (string) $period->id,
                 'label' => $period->title.' ('.DateTimeHelper::formatNullableDate($period->ceremony_date).')',
@@ -84,11 +142,15 @@ class TempleRefugePeriodService
                 ? TempleRefugePeriod::query()->whereKey($periodId)->firstOrFail()
                 : new TempleRefugePeriod(['created_by' => $adminId]);
 
-            if (! empty($data['is_open'])) {
+            if (! empty($data['is_open']) && ! empty($data['is_active'])) {
                 TempleRefugePeriod::query()
                     ->when($periodId !== null, static fn ($q) => $q->where('id', '!=', $periodId))
                     ->where('is_open', true)
                     ->update(['is_open' => false, 'updated_by' => $adminId]);
+            }
+
+            if (empty($data['is_active'])) {
+                $data['is_open'] = false;
             }
 
             $period->fill($data);
@@ -119,6 +181,20 @@ class TempleRefugePeriodService
         });
     }
 
+    public function deletePeriod(TempleRefugePeriod $period, ?int $adminId): bool
+    {
+        if ($this->countActiveRegistrations($period) > 0) {
+            return false;
+        }
+
+        DB::transaction(static function () use ($period, $adminId): void {
+            $period->forceFill(['is_open' => false, 'updated_by' => $adminId])->save();
+            $period->delete();
+        });
+
+        return true;
+    }
+
     public function countActiveRegistrations(TempleRefugePeriod $period): int
     {
         return TempleRefugeRegistration::query()
@@ -132,7 +208,9 @@ class TempleRefugePeriodService
      */
     public function formatPeriod(TempleRefugePeriod $period): array
     {
-        $registeredCount = $this->countActiveRegistrations($period);
+        $registeredCount = isset($period->active_registrations_count)
+            ? (int) $period->active_registrations_count
+            : $this->countActiveRegistrations($period);
         $maxParticipants = $period->max_participants !== null ? (int) $period->max_participants : null;
 
         return [
@@ -151,6 +229,30 @@ class TempleRefugePeriodService
             'description' => $period->description,
             'is_open' => (bool) $period->is_open,
             'is_active' => (bool) $period->is_active,
+            'created_at' => DateTimeHelper::formatNullableDateTime($period->created_at),
+            'updated_at' => DateTimeHelper::formatNullableDateTime($period->updated_at),
+            'created_by_name' => $period->creator?->username,
+            'updated_by_name' => $period->updater?->username,
+            'urls' => [
+                'show' => route('admin.temple-refuge-periods.show', ['id' => $period->id]),
+                'deleteConfirmation' => route('admin.temple-refuge-periods.confirmDelete', ['id' => $period->id]),
+            ],
         ];
+    }
+
+    private function applySearch(Builder $query, ?string $search): void
+    {
+        $keyword = trim((string) $search);
+        if ($keyword === '') {
+            return;
+        }
+
+        $like = '%'.addcslashes(mb_strtolower($keyword), '\\%_').'%';
+        $query->where(static function (Builder $nested) use ($like): void {
+            $nested->whereRaw('LOWER(title) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(slug) LIKE ?', [$like])
+                ->orWhereRaw("LOWER(COALESCE(location, '')) LIKE ?", [$like])
+                ->orWhereRaw("LOWER(COALESCE(refuge_master, '')) LIKE ?", [$like]);
+        });
     }
 }

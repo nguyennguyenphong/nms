@@ -259,6 +259,14 @@ return [
     'templeRefugeRegistrationsDetailDescription' => '查看与审核皈依申请人资料、赐予法名及皈依证号。',
     'templeRefugeRegistrationsDeleteTitle' => '删除皈依报名',
     'templeRefugeRegistrationsDeleteDescription' => '确定要删除此皈依报名记录吗？',
+    'templeRefugePeriodsTitle' => '皈依期次管理',
+    'templeRefugePeriodsDescription' => '配置三皈依法会期次、名额限制及用户在线报名入口开关。',
+    'templeRefugePeriodsCreateTitle' => '新增皈依期次',
+    'templeRefugePeriodsCreateDescription' => '创建新的三皈依法会期次并配置在线报名。',
+    'templeRefugePeriodsDetailTitle' => '皈依期次详情',
+    'templeRefugePeriodsDetailDescription' => '查看并更新皈依法会期次安排、名额与入口状态。',
+    'templeRefugePeriodsDeleteTitle' => '删除皈依期次',
+    'templeRefugePeriodsDeleteDescription' => '确定要删除此皈依期次吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -268,6 +276,7 @@ return [
         'templeAchievements' => '寺院成就',
         'exportTemplates' => '导出模板',
         'templeRefugeRegistrations' => '皈依报名',
+        'templeRefugePeriods' => '皈依期次',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

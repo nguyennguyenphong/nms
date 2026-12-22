@@ -568,6 +568,7 @@ export interface AdminTranslations {
             userSessions: string;
             exportTemplates: string;
             templeRefugeRegistrations: string;
+            templeRefugePeriods: string;
             menuConfiguration: string;
         };
         auth: {
@@ -930,6 +931,14 @@ export interface AdminTranslations {
         templeRefugeRegistrationsDetailDescription: string;
         templeRefugeRegistrationsDeleteTitle: string;
         templeRefugeRegistrationsDeleteDescription: string;
+        templeRefugePeriodsTitle: string;
+        templeRefugePeriodsDescription: string;
+        templeRefugePeriodsCreateTitle: string;
+        templeRefugePeriodsCreateDescription: string;
+        templeRefugePeriodsDetailTitle: string;
+        templeRefugePeriodsDetailDescription: string;
+        templeRefugePeriodsDeleteTitle: string;
+        templeRefugePeriodsDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
@@ -938,6 +947,7 @@ export interface AdminTranslations {
             templeAchievements: string;
             exportTemplates: string;
             templeRefugeRegistrations: string;
+            templeRefugePeriods: string;
             roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
@@ -3444,6 +3454,7 @@ export interface AdminTranslations {
         slugFormat: string;
         phoneFormat: string;
         dobBeforeToday: string;
+        ceremonyDateNotInPast: string;
         duplicateRegistration: string;
         periodBannerTitle: string;
         periodOpenBadge: string;
@@ -3491,5 +3502,56 @@ export interface AdminTranslations {
             completed: string;
             cancelled: string;
         };
+    };
+    templeRefugePeriods: {
+        title: string;
+        titlePlaceholder: string;
+        titleHelpText: string;
+        slug: string;
+        slugPlaceholder: string;
+        slugHelpText: string;
+        ceremonyDate: string;
+        ceremonyDatePlaceholder: string;
+        ceremonyDateHelpText: string;
+        registrationStartAt: string;
+        registrationStartAtPlaceholder: string;
+        registrationEndAt: string;
+        registrationEndAtPlaceholder: string;
+        maxParticipants: string;
+        maxParticipantsPlaceholder: string;
+        registeredCount: string;
+        remainingSlots: string;
+        unlimited: string;
+        refugeMaster: string;
+        refugeMasterPlaceholder: string;
+        location: string;
+        locationPlaceholder: string;
+        description: string;
+        descriptionPlaceholder: string;
+        isOpen: string;
+        isOpenHelpText: string;
+        isActive: string;
+        isActiveHelpText: string;
+        portalStatus: string;
+        status: string;
+        open: string;
+        closed: string;
+        active: string;
+        inactive: string;
+        totalPeriods: string;
+        openCount: string;
+        activeCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        informationSectionTitle: string;
+        informationSectionDescription: string;
+        scheduleSectionTitle: string;
+        scheduleSectionDescription: string;
+        statusSectionTitle: string;
+        statusSectionDescription: string;
+        maxBelowRegistered: string;
+        cannotDeleteWithRegistrations: string;
     };
 }

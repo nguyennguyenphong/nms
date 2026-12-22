@@ -35,7 +35,7 @@ export default function RefugeApplicantSection({
             title={t('templeRefugeRegistrations.applicantSectionTitle')}
             description={t('templeRefugeRegistrations.applicantSectionDescription')}
         >
-            <AppGrid>
+            <AppGrid align="flex-end">
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <TextField
                         required
@@ -66,7 +66,7 @@ export default function RefugeApplicantSection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <SelectField
                         required
                         label={t('templeRefugeRegistrations.gender')}
@@ -78,33 +78,20 @@ export default function RefugeApplicantSection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
+                <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <DateField
                         required
                         label={t('templeRefugeRegistrations.dateOfBirth')}
                         placeholder={t('templeRefugeRegistrations.dateOfBirthPlaceholder')}
                         value={data.date_of_birth || null}
                         error={errors.date_of_birth}
+                        datePickerProps={{ maxDate: new Date() }}
                         onChange={(value) =>
                             onChange(
                                 'date_of_birth',
                                 typeof value === 'string' ? value : '',
                             )
                         }
-                    />
-                </AppGrid.Col>
-
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
-                    <SelectField
-                        searchable
-                        clearable
-                        label={t('templeRefugeRegistrations.buddhist')}
-                        placeholder={t('templeRefugeRegistrations.buddhistPlaceholder')}
-                        description={t('templeRefugeRegistrations.buddhistHelpText')}
-                        data={buddhistOptions}
-                        value={data.buddhist_id || null}
-                        error={errors.buddhist_id}
-                        onChange={(value) => onChange('buddhist_id', value ?? '')}
                     />
                 </AppGrid.Col>
 
@@ -133,6 +120,20 @@ export default function RefugeApplicantSection({
                         onChange={(event) =>
                             onChange('email', event.currentTarget.value)
                         }
+                    />
+                </AppGrid.Col>
+
+                <AppGrid.Col span={12}>
+                    <SelectField
+                        searchable
+                        clearable
+                        label={t('templeRefugeRegistrations.buddhist')}
+                        placeholder={t('templeRefugeRegistrations.buddhistPlaceholder')}
+                        description={t('templeRefugeRegistrations.buddhistHelpText')}
+                        data={buddhistOptions}
+                        value={data.buddhist_id || null}
+                        error={errors.buddhist_id}
+                        onChange={(value) => onChange('buddhist_id', value ?? '')}
                     />
                 </AppGrid.Col>
 

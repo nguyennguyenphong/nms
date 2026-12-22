@@ -76,6 +76,9 @@ export interface TempleRefugeRegistrationIndexProps {
         index: string;
         create?: string | null;
         savePeriod: string;
+        periodIndex: string;
+        periodCreate: string;
+        periodShow?: string | null;
     };
 }
 

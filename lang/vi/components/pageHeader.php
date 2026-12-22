@@ -259,6 +259,14 @@ return [
     'templeRefugeRegistrationsDetailDescription' => 'Xem, xét duyệt hồ sơ Quy Y, cấp pháp danh và số Điệp Quy Y.',
     'templeRefugeRegistrationsDeleteTitle' => 'Xóa hồ sơ Quy Y Tam Bảo',
     'templeRefugeRegistrationsDeleteDescription' => 'Bạn có chắc chắn muốn xóa hồ sơ đăng ký Quy Y này?',
+    'templeRefugePeriodsTitle' => 'Đợt mở đăng ký Quy Y',
+    'templeRefugePeriodsDescription' => 'Cấu hình các đợt lễ Quy Y Tam Bảo, giới hạn số lượng và mở cổng đăng ký cho người dùng.',
+    'templeRefugePeriodsCreateTitle' => 'Tạo đợt Quy Y mới',
+    'templeRefugePeriodsCreateDescription' => 'Thiết lập lịch lễ Quy Y, số lượng tiếp nhận và mở đăng ký trực tuyến.',
+    'templeRefugePeriodsDetailTitle' => 'Chi tiết đợt Quy Y',
+    'templeRefugePeriodsDetailDescription' => 'Xem và cập nhật thông tin đợt lễ Quy Y và trạng thái mở cổng.',
+    'templeRefugePeriodsDeleteTitle' => 'Xóa đợt Quy Y',
+    'templeRefugePeriodsDeleteDescription' => 'Bạn có chắc chắn muốn xóa đợt Quy Y này?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -268,6 +276,7 @@ return [
         'templeAchievements' => 'Thành tựu tự viện',
         'exportTemplates' => 'Mẫu xuất dữ liệu',
         'templeRefugeRegistrations' => 'Đăng ký Quy Y',
+        'templeRefugePeriods' => 'Đợt Quy Y',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

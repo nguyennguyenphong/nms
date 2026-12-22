@@ -54,6 +54,7 @@ return [
     'slugFormat' => '标识符仅允许包含小写字母 (a-z)、数字 (0-9) 和连字符 (-)。',
     'phoneFormat' => '请输入有效的联系电话格式。',
     'dobBeforeToday' => '出生日期必须早于今天。',
+    'ceremonyDateNotInPast' => '皈依法会日期不能选择过去的日期。',
     'duplicateRegistration' => '该手机号在所选皈依法会日期已有有效报名记录。',
     'periodBannerTitle' => '用户在线皈依报名入口',
     'periodOpenBadge' => '报名开放中',

@@ -93,6 +93,9 @@ export default function TempleRefugeRegistrationIndex({
                         activePeriod={activePeriod}
                         publicRegisterUrl={publicRegisterUrl}
                         savePeriodUrl={urls.savePeriod}
+                        periodIndexUrl={urls.periodIndex}
+                        periodCreateUrl={urls.periodCreate}
+                        periodShowUrl={urls.periodShow}
                     />
                 </LazySection>
 

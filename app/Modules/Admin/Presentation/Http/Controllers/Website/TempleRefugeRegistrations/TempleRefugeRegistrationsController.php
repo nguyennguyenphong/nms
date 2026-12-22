@@ -30,6 +30,7 @@ class TempleRefugeRegistrationsController extends Controller
     public function index(Request $request): Response
     {
         $filters = $this->resolveBaseFilters($request, TempleRefugeRegistrationManagementService::SORT_MAP);
+        $activePeriod = $this->periodService->getCurrentPeriodForAdmin();
 
         return Inertia::render('admin/temple-refuge-registrations/index', [
             'items' => $this->service->paginate($filters),
@@ -40,12 +41,17 @@ class TempleRefugeRegistrationsController extends Controller
                 'perPage' => $filters['perPage'],
             ],
             'stats' => $this->service->getStats(),
-            'activePeriod' => $this->periodService->getCurrentPeriodForAdmin(),
+            'activePeriod' => $activePeriod,
             'publicRegisterUrl' => route('refuge-registration.index'),
             'urls' => [
                 'index' => route('admin.temple-refuge-registrations.index'),
                 'create' => route('admin.temple-refuge-registrations.create'),
                 'savePeriod' => route('admin.temple-refuge-registrations.periods.store'),
+                'periodIndex' => route('admin.temple-refuge-periods.index'),
+                'periodCreate' => route('admin.temple-refuge-periods.create'),
+                'periodShow' => $activePeriod !== null
+                    ? route('admin.temple-refuge-periods.show', ['id' => $activePeriod['id']])
+                    : null,
             ],
         ]);
     }
