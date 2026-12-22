@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Presentation\Http\Requests\RoleMenuPermissions;
 
 use App\Models\Role;
+use App\Models\RoleMenuPermission;
 use App\Models\TempleMenu;
 use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
@@ -80,6 +81,40 @@ class RoleMenuPermissionRequest extends BaseFormRequest
                     $validator->errors()->add('is_active', trans('admin.roleMenuPermissions.cannotDisableProtectedMenu'));
                 }
             }
+
+            $id = $this->route('id');
+            if ($id !== null) {
+                $trashedConflict = RoleMenuPermission::withTrashed()
+                    ->where('role_id', (int) $this->input('role_id'))
+                    ->where('menu_id', (int) $this->input('menu_id'))
+                    ->where('id', '!=', (int) $id)
+                    ->whereNotNull('deleted_at')
+                    ->exists();
+
+                if ($trashedConflict) {
+                    $validator->errors()->add('menu_id', trans('admin.validation.unique'));
+                }
+            }
         });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'role_id.required' => trans('admin.validation.required'),
+            'role_id.integer' => trans('admin.validation.integer'),
+            'role_id.exists' => trans('admin.validation.exists'),
+            'menu_id.required' => trans('admin.validation.required'),
+            'menu_id.integer' => trans('admin.validation.integer'),
+            'menu_id.exists' => trans('admin.validation.exists'),
+            'menu_id.unique' => trans('admin.validation.unique'),
+            'can_view.required' => trans('admin.validation.required'),
+            'can_view.boolean' => trans('admin.validation.boolean'),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+        ];
     }
 }

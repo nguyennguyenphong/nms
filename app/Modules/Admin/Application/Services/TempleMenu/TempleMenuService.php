@@ -251,20 +251,10 @@ class TempleMenuService
 
     private function extractTitle(mixed $raw, string $locale): string
     {
-        if (is_array($raw)) {
-            return (string) ($raw[$locale] ?? $raw['vi'] ?? reset($raw) ?: '');
-        }
-        $decoded = json_decode((string) $raw, true);
+        $source = is_array($raw) ? $raw : json_decode((string) $raw, true);
 
-        if (! is_array($decoded)) {
-            return (string) $raw;
-        }
-
-        $value = $decoded[$locale]
-            ?? $decoded['vi']
-            ?? reset($decoded)
-            ?: '';
-
-        return (string) $value;
+        return is_array($source)
+            ? (string) ($source[$locale] ?? $source['vi'] ?? reset($source) ?: '')
+            : (string) $raw;
     }
 }

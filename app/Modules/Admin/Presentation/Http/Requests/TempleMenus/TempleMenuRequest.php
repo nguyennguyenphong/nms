@@ -115,6 +115,13 @@ class TempleMenuRequest extends BaseFormRequest
             if ($id !== null && ! $this->boolean('is_active') && $this->protectsLockoutMenu((int) $id)) {
                 $validator->errors()->add('is_active', trans('admin.templeMenus.cannotDisableProtectedMenu'));
             }
+
+            if ($id !== null && $parentId !== null && $this->protectsLockoutMenu((int) $id)) {
+                $parentActive = (bool) TempleMenu::query()->whereKey($parentId)->value('is_active');
+                if (! $parentActive) {
+                    $validator->errors()->add('parent_id', trans('admin.templeMenus.cannotDisableProtectedMenu'));
+                }
+            }
         });
     }
 

@@ -302,6 +302,7 @@ class AdminMenuService
     /**
      * @param  Collection<int, Collection<int, TempleMenu>>  $byParent
      * @param  array<int, bool>  $allowedIds
+     * @param  array<int, bool>  $visited
      * @return array<string, mixed>|null
      */
     private function buildItemNode(
@@ -310,13 +311,18 @@ class AdminMenuService
         array $allowedIds,
         Request $request,
         string $locale,
+        array $visited = [],
     ): ?array {
-        $subMenus = $byParent->get($menu->id, collect());
+        $menuId = (int) $menu->id;
+        $subMenus = isset($visited[$menuId]) ? collect() : $byParent->get($menuId, collect());
+
         if ($subMenus->isNotEmpty()) {
+            $nextVisited = $visited + [$menuId => true];
             $visibleChildren = [];
             foreach ($subMenus as $sub) {
-                if (isset($allowedIds[$sub->id]) && filled($sub->link)) {
-                    $visibleChildren[] = $this->buildLeafLink($sub, $request, $locale);
+                $childNode = $this->buildItemNode($sub, $byParent, $allowedIds, $request, $locale, $nextVisited);
+                if ($childNode !== null) {
+                    $visibleChildren[] = $childNode;
                 }
             }
 
@@ -328,7 +334,7 @@ class AdminMenuService
             ];
         }
 
-        return (isset($allowedIds[$menu->id]) && filled($menu->link))
+        return (isset($allowedIds[$menuId]) && filled($menu->link))
             ? $this->buildLeafLink($menu, $request, $locale)
             : null;
     }

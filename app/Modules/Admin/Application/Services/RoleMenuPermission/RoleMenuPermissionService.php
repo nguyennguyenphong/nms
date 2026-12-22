@@ -41,6 +41,7 @@ class RoleMenuPermissionService
     public function paginate(array $filters, ?User $actor): LengthAwarePaginator
     {
         $isSuperadmin = $this->isSuperadmin($actor);
+        $actorRoleIds = $this->resolveActorRoleIds($actor);
         $query = RoleMenuPermission::query()
             ->with([
                 'role:id,role_name,is_active',
@@ -56,7 +57,7 @@ class RoleMenuPermissionService
         $query->orderBy($filters['sort_by'], $filters['sort_dir'])->orderBy('id');
 
         return $query->paginate($filters['per_page'])
-            ->through(fn (RoleMenuPermission $item): array => $this->formatRecord($item, $isSuperadmin, $actor));
+            ->through(fn (RoleMenuPermission $item): array => $this->formatRecord($item, $isSuperadmin, $actor, $actorRoleIds));
     }
 
     /**
@@ -229,17 +230,19 @@ class RoleMenuPermissionService
     }
 
     /**
+     * @param  list<int>|null  $actorRoleIds
      * @return array<string, mixed>
      */
     public function formatRecord(
         RoleMenuPermission $record,
         bool $canManageSuperadmin = true,
         ?User $actor = null,
+        ?array $actorRoleIds = null,
     ): array {
         $protectedSuperadmin = $this->isProtectedSuperadminRecord($record);
         $isProtectedMenu = AdminMenuService::isProtectedLockoutMenu($record->menu);
         $canDelete = (! $protectedSuperadmin || $canManageSuperadmin)
-            && ! $this->cannotDeleteRecord($record, $actor);
+            && ! $this->cannotDeleteRecord($record, $actor, $actorRoleIds);
 
         return [
             'id' => (int) $record->id,
@@ -274,19 +277,29 @@ class RoleMenuPermissionService
         return $record->role?->role_name === 'superadmin';
     }
 
-    private function cannotDeleteRecord(RoleMenuPermission $record, ?User $actor): bool
+    /**
+     * @param  list<int>|null  $actorRoleIds
+     */
+    private function cannotDeleteRecord(RoleMenuPermission $record, ?User $actor, ?array $actorRoleIds = null): bool
     {
-        $isLockoutMenu = AdminMenuService::isProtectedLockoutMenu($record->menu);
-        if (! $isLockoutMenu) {
+        if (! AdminMenuService::isProtectedLockoutMenu($record->menu)) {
             return false;
         }
 
-        $actorRoleIds = $actor !== null
-            ? array_map('intval', $actor->roles()->pluck('role.id')->all())
-            : [];
+        $resolvedRoleIds = $actorRoleIds ?? $this->resolveActorRoleIds($actor);
 
         return $this->isProtectedSuperadminRecord($record)
-            || in_array((int) $record->role_id, $actorRoleIds, true);
+            || in_array((int) $record->role_id, $resolvedRoleIds, true);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function resolveActorRoleIds(?User $actor): array
+    {
+        return $actor !== null
+            ? array_map('intval', $actor->roles()->pluck('role.id')->all())
+            : [];
     }
 
     /**
