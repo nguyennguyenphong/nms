@@ -897,10 +897,19 @@ export interface AdminTranslations {
         pagesDetailDescription: string;
         pagesDeleteTitle: string;
         pagesDeleteDescription: string;
+        templeTagsTitle: string;
+        templeTagsDescription: string;
+        templeTagsCreateTitle: string;
+        templeTagsCreateDescription: string;
+        templeTagsDetailTitle: string;
+        templeTagsDetailDescription: string;
+        templeTagsDeleteTitle: string;
+        templeTagsDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
             templeMenus: string;
+            templeTags: string;
             roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
@@ -3174,6 +3183,33 @@ export interface AdminTranslations {
     userSessions: {
         suspiciousRevoked: string;
         revokedSuccess: string;
+    };
+    templeTags: {
+        name: string;
+        namePlaceholder: string;
+        nameHelpText: string;
+        slug: string;
+        slugPlaceholder: string;
+        slugHelpText: string;
+        usageCount: string;
+        createdBy: string;
+        updatedBy: string;
+        createdAt: string;
+        updatedAt: string;
+        actions: string;
+        totalTags: string;
+        inUseCount: string;
+        unusedCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        sectionTitle: string;
+        sectionDescription: string;
+        slugFormat: string;
+        cannotDeleteInUse: string;
+        inUseNoticeTitle: string;
+        inUseNoticeDescription: string;
     };
     roleMenuPermissions: {
         role: string;

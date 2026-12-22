@@ -1,15 +1,12 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useTempleTag } from '@/features/admin/temple-tags/hooks';
 import type { TempleTagIndexProps } from '@/features/admin/temple-tags/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import { AppButton, AppStack, LazySection, PageHeader, SectionCard } from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const TempleTagStats = lazy(
     () => import('@/features/admin/temple-tags/components/TempleTagStats'),
@@ -25,6 +22,7 @@ export default function TempleTagIndex({
     stats,
     urls,
 }: TempleTagIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
         setSearch,
@@ -35,20 +33,20 @@ export default function TempleTagIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useTempleTag({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Thẻ nội dung (Tags)">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeTagsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Thẻ nội dung (Tags)"
-                    description="Quản lý các thẻ phân loại bài viết và sự kiện."
+                    title={t('pageHeader.templeTagsTitle')}
+                    description={t('pageHeader.templeTagsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thẻ nội dung (Tags)' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.templeTags') },
                     ]}
                     actions={
                         urls.create ? (
@@ -56,7 +54,7 @@ export default function TempleTagIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
@@ -67,7 +65,7 @@ export default function TempleTagIndex({
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <TempleTagTable
                             items={items}
                             filters={filters}
@@ -81,9 +79,9 @@ export default function TempleTagIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

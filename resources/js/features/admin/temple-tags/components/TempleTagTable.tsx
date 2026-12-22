@@ -1,25 +1,17 @@
-import { Link } from '@inertiajs/react';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    ACCESSOR_TO_QUERY,
+    QUERY_TO_ACCESSOR,
+} from '@/features/admin/temple-tags/constants';
+import {
+    useTempleTagAdditionalColumns,
+    useTempleTagColumns,
+} from '@/features/admin/temple-tags/hooks';
+import type { TempleTagItem } from '@/features/admin/temple-tags/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { TempleTagItem } from '@/features/admin/temple-tags/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    name: 'name',
-    slug: 'slug',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    name: 'name',
-    slug: 'slug',
-};
 
 interface TempleTagTableProps {
     items: ResourcePaginatedData<TempleTagItem>;
@@ -48,46 +40,23 @@ export default function TempleTagTable({
     onRecordsPerPageChange,
     onPageChange,
 }: TempleTagTableProps) {
-    const columns: DataTableColumn<TempleTagItem>[] = [
-        {
-            accessor: 'name',
-            title: 'Tên thẻ',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.name ?? record.name ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'slug',
-            title: 'Mã định danh',
-            sortable: true,
-            render: (record) => String(record.slug ?? '-'),
-        },
-        {
-            accessor: 'created_by_name',
-            title: 'Người tạo',
-            sortable: false,
-            render: (record) => String(record.created_by_name ?? '-'),
-        },
-    ];
+    const { t } = useTranslation();
+    const baseColumns = useTempleTagColumns();
+    const additionalColumns = useTempleTagAdditionalColumns();
 
     return (
         <AdminResourceTable<TempleTagItem>
             storeColumnsKey="temple-tags-table"
             items={items}
             filters={filters}
-            columns={columns}
+            columns={baseColumns}
+            extraAdditionalColumns={additionalColumns}
             queryToAccessor={QUERY_TO_ACCESSOR}
             accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo tên thẻ hoặc mã định danh..."
+            emptyTitle={t('templeTags.emptyTitle')}
+            emptyDescription={t('templeTags.emptyDescription')}
+            searchLabel={t('templeTags.searchLabel')}
+            searchPlaceholder={t('templeTags.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}

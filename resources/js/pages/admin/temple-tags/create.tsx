@@ -1,36 +1,42 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleTagCreateProps } from '@/features/admin/temple-tags/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleTagForm = lazy(
-    () => import('@/features/admin/temple-tags/components/TempleTagForm'),
+    () =>
+        import(
+            '@/features/admin/temple-tags/components/TempleTagForm/TempleTagForm'
+        ),
 );
 
 export default function TempleTagCreate({ urls }: TempleTagCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Thẻ nội dung (Tags)">
+        <AdminLayout title={t('pageHeader.templeTagsCreateTitle')}>
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Thẻ nội dung (Tags)"
-                    description="Quản lý các thẻ phân loại bài viết và sự kiện."
+                    title={t('pageHeader.templeTagsCreateTitle')}
+                    description={t('pageHeader.templeTagsCreateDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thẻ nội dung (Tags)', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.templeTags'),
+                            href: urls.index,
+                        },
+                        { label: t('actions.create') },
                     ]}
                 />
 
-                <LazySection height={360}>
+                <LazySection height={260}>
                     <TempleTagForm
-                    
-                    actionUrl={urls.store}
-                    cancelUrl={urls.index}
-                    method="post"
-                />
+                        actionUrl={urls.store}
+                        cancelUrl={urls.index}
+                        method="post"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

@@ -4,15 +4,12 @@ import type {
     ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
 
-export interface SelectOption {
-    value: string;
-    label: string;
-}
-
 export interface TempleTagItem extends BaseResourceRecord {
-    created_by_name: string | number | boolean | null;
-    name: string | number | boolean | null;
-    slug: string | number | boolean | null;
+    name: string;
+    slug: string;
+    usage_count: number;
+    created_by_name: string | null;
+    updated_by_name: string | null;
     urls: {
         show: string;
         deleteConfirmation?: string | null;
@@ -24,6 +21,8 @@ export interface TempleTagIndexProps {
     filters: BaseResourceFilters;
     stats: {
         total: number;
+        inUse: number;
+        unused: number;
     };
     urls: {
         index: string;
@@ -32,7 +31,6 @@ export interface TempleTagIndexProps {
 }
 
 export interface TempleTagCreateProps {
-
     urls: {
         index: string;
         store: string;
@@ -41,7 +39,6 @@ export interface TempleTagCreateProps {
 
 export interface TempleTagShowProps {
     item: TempleTagItem;
-
     urls: {
         index: string;
         update: string;

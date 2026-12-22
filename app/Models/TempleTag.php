@@ -6,6 +6,7 @@ use Database\Factories\TempleTagFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -113,5 +114,15 @@ class TempleTag extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    /**
+     * Get all taggable pivot links for this tag.
+     *
+     * @return HasMany<Taggable, TempleTag>
+     */
+    public function taggables(): HasMany
+    {
+        return $this->hasMany(Taggable::class, 'tag_id', 'id');
     }
 }

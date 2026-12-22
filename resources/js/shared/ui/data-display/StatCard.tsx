@@ -8,8 +8,9 @@ import {
     type MantineColor,
     type ThemeIconProps,
 } from '@mantine/core';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
+import { Icon } from '@/shared/ui/icons/Icon';
 import SectionCard, {
     type SectionCardProps,
 } from '@/shared/ui/layout/SectionCard';
@@ -90,7 +91,14 @@ export default function StatCard({
                         color={color}
                         flex="none"
                     >
-                        {icon}
+                        {typeof icon === 'string' ? (
+                            <Icon
+                                name={icon as ComponentProps<typeof Icon>['name']}
+                                size={20}
+                            />
+                        ) : (
+                            icon
+                        )}
                     </ThemeIcon>
                 )}
             </Group>
