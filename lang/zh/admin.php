@@ -52,6 +52,7 @@ return [
     'pages' => require __DIR__.'/pages/pages.php',
     'templeMenus' => require __DIR__.'/pages/templeMenus.php',
     'templeTags' => require __DIR__.'/pages/templeTags.php',
+    'templeAchievements' => require __DIR__.'/pages/templeAchievements.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
     'userSessions' => [
         'suspiciousRevoked' => '当前会话存在异常或已被注销，请重新登录。',

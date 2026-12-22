@@ -1,30 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    ACCESSOR_TO_QUERY,
+    QUERY_TO_ACCESSOR,
+} from '@/features/admin/temple-achievements/constants';
+import {
+    useTempleAchievementAdditionalColumns,
+    useTempleAchievementColumns,
+} from '@/features/admin/temple-achievements/hooks';
+import type { TempleAchievementItem } from '@/features/admin/temple-achievements/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { TempleAchievementItem } from '@/features/admin/temple-achievements/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    achievement_name: 'achievement_name',
-    slug: 'slug',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    achievement_name: 'achievement_name',
-    slug: 'slug',
-    display_order: 'display_order',
-    is_active: 'is_active',
-};
 
 interface TempleAchievementTableProps {
     items: ResourcePaginatedData<TempleAchievementItem>;
@@ -53,62 +40,23 @@ export default function TempleAchievementTable({
     onRecordsPerPageChange,
     onPageChange,
 }: TempleAchievementTableProps) {
-    const columns: DataTableColumn<TempleAchievementItem>[] = [
-        {
-            accessor: 'achievement_name',
-            title: 'Tên thành tựu',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.achievement_name ?? record.achievement_name ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'slug',
-            title: 'Mã định danh',
-            sortable: true,
-            render: (record) => String(record.slug ?? '-'),
-        },
-        {
-            accessor: 'achievement_icon',
-            title: 'Biểu tượng',
-            sortable: false,
-            render: (record) => String(record.achievement_icon ?? '-'),
-        },
-        {
-            accessor: 'display_order',
-            title: 'Thứ tự',
-            sortable: true,
-            render: (record) => String(record.display_order ?? '-'),
-        },
-        {
-            accessor: 'is_active',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_active ? 'green' : 'gray'} variant="light">
-                    {record.is_active ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const baseColumns = useTempleAchievementColumns();
+    const additionalColumns = useTempleAchievementAdditionalColumns();
 
     return (
         <AdminResourceTable<TempleAchievementItem>
             storeColumnsKey="temple-achievements-table"
             items={items}
             filters={filters}
-            columns={columns}
+            columns={baseColumns}
+            extraAdditionalColumns={additionalColumns}
             queryToAccessor={QUERY_TO_ACCESSOR}
             accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo tên thành tựu hoặc mã định danh..."
+            emptyTitle={t('templeAchievements.emptyTitle')}
+            emptyDescription={t('templeAchievements.emptyDescription')}
+            searchLabel={t('templeAchievements.searchLabel')}
+            searchPlaceholder={t('templeAchievements.searchPlaceholder')}
             search={search}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}

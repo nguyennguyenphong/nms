@@ -1,36 +1,48 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleAchievementCreateProps } from '@/features/admin/temple-achievements/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleAchievementForm = lazy(
-    () => import('@/features/admin/temple-achievements/components/TempleAchievementForm'),
+    () =>
+        import(
+            '@/features/admin/temple-achievements/components/TempleAchievementForm/TempleAchievementForm'
+        ),
 );
 
-export default function TempleAchievementCreate({ urls }: TempleAchievementCreateProps) {
+export default function TempleAchievementCreate({
+    urls,
+}: TempleAchievementCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Thành tựu chùa">
+        <AdminLayout title={t('pageHeader.templeAchievementsCreateTitle')}>
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Thành tựu chùa"
-                    description="Quản lý các thành tựu và cột mốc phát triển."
+                    title={t('pageHeader.templeAchievementsCreateTitle')}
+                    description={t(
+                        'pageHeader.templeAchievementsCreateDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thành tựu chùa', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeAchievements',
+                            ),
+                            href: urls.index,
+                        },
+                        { label: t('actions.create') },
                     ]}
                 />
 
-                <LazySection height={360}>
+                <LazySection height={320}>
                     <TempleAchievementForm
-                    
-                    actionUrl={urls.store}
-                    cancelUrl={urls.index}
-                    method="post"
-                />
+                        actionUrl={urls.store}
+                        cancelUrl={urls.index}
+                        method="post"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

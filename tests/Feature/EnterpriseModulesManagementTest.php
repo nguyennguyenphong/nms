@@ -4,6 +4,7 @@ use App\Models\ExportTemplate;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\RoleMenuPermission;
+use App\Models\TempleAchievement;
 use App\Models\TempleMenu;
 use App\Models\TempleTag;
 use App\Models\TempleWebAnnouncement;
@@ -13,7 +14,9 @@ use App\Modules\User\Application\Services\Hero\TempleHeroDisplayService;
 use Database\Seeders\RoleMenuPermissionSeeder;
 use Database\Seeders\TempleMenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -707,4 +710,56 @@ test('role-menu-permissions menu is protected against disabling view, deactivati
 
     $this->get(route('admin.export-templates.index'))->assertForbidden();
     $this->get(route('admin.role-menu-permissions.index'))->assertOk();
+});
+
+test('temple achievements support create, image upload, update, and soft delete', function () {
+    Storage::fake('public');
+
+    $this->post(route('admin.temple-achievements.store'), [
+        'achievement_name' => 'Huân chương Lao động hạng Nhất',
+        'slug' => '',
+        'achievement_image' => null,
+        'remove_image' => false,
+        'achievement_icon' => 'award',
+        'achievement_icon_color' => '#228be6',
+        'display_order' => 1,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $record = TempleAchievement::query()
+        ->where('slug', 'huan-chuong-lao-dong-hang-nhat')
+        ->firstOrFail();
+
+    expect($record->achievement_name)->toBe('Huân chương Lao động hạng Nhất')
+        ->and($record->achievement_image)->toBeNull();
+
+    $imageFile = UploadedFile::fake()->image('badge.png', 200, 200);
+
+    $this->put(route('admin.temple-achievements.update', ['id' => $record->id]), [
+        'achievement_name' => 'Huân chương Lao động hạng Nhất',
+        'slug' => $record->slug,
+        'achievement_image' => $imageFile,
+        'remove_image' => false,
+        'achievement_icon' => 'award',
+        'achievement_icon_color' => '#0ca678',
+        'display_order' => 2,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $record->refresh();
+    expect($record->achievement_image)->toStartWith('storage/')
+        ->and($record->achievement_icon_color)->toBe('#0ca678');
+
+    $this->put(route('admin.temple-achievements.update', ['id' => $record->id]), [
+        'achievement_name' => 'Huân chương Lao động hạng Nhất',
+        'slug' => $record->slug,
+        'achievement_image' => null,
+        'remove_image' => true,
+        'achievement_icon' => 'award',
+        'achievement_icon_color' => '#0ca678',
+        'display_order' => 2,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($record->fresh()->achievement_image)->toBeNull();
 });

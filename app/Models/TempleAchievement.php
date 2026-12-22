@@ -48,6 +48,7 @@ class TempleAchievement extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'slug',
         'achievement_name',
         'achievement_image',
         'achievement_icon',
@@ -119,5 +120,31 @@ class TempleAchievement extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Model boot lifecycle hooks for automated attributes.
+     */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (Model $model): void {
+            /** @var TempleAchievement $model */
+            if (empty($model->slug) && ! empty($model->achievement_name)) {
+                $model->slug = generateSlug($model, $model->achievement_name);
+            } elseif (! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
+            }
+        });
+
+        static::updating(function (Model $model): void {
+            /** @var TempleAchievement $model */
+            if ($model->isDirty('slug') && ! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
+            } elseif ($model->isDirty('achievement_name') && (empty($model->slug) || ! $model->isDirty('slug'))) {
+                $model->slug = generateSlug($model, $model->achievement_name);
+            }
+        });
     }
 }

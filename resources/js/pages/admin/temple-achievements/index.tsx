@@ -1,22 +1,31 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useTempleAchievement } from '@/features/admin/temple-achievements/hooks';
 import type { TempleAchievementIndexProps } from '@/features/admin/temple-achievements/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const TempleAchievementStats = lazy(
-    () => import('@/features/admin/temple-achievements/components/TempleAchievementStats'),
+    () =>
+        import(
+            '@/features/admin/temple-achievements/components/TempleAchievementStats'
+        ),
 );
 
 const TempleAchievementTable = lazy(
-    () => import('@/features/admin/temple-achievements/components/TempleAchievementTable'),
+    () =>
+        import(
+            '@/features/admin/temple-achievements/components/TempleAchievementTable'
+        ),
 );
 
 export default function TempleAchievementIndex({
@@ -25,6 +34,7 @@ export default function TempleAchievementIndex({
     stats,
     urls,
 }: TempleAchievementIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
         setSearch,
@@ -35,20 +45,20 @@ export default function TempleAchievementIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useTempleAchievement({
         indexUrl: urls.index,
         filters,
     });
 
     return (
-        <AdminLayout title="Thành tựu chùa">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeAchievementsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Thành tựu chùa"
-                    description="Quản lý các thành tựu và cột mốc phát triển."
+                    title={t('pageHeader.templeAchievementsTitle')}
+                    description={t('pageHeader.templeAchievementsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thành tựu chùa' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.templeAchievements') },
                     ]}
                     actions={
                         urls.create ? (
@@ -56,7 +66,7 @@ export default function TempleAchievementIndex({
                                 leftSection={<Icon name="plus" size={17} />}
                                 onClick={() => router.visit(urls.create!)}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
@@ -67,7 +77,7 @@ export default function TempleAchievementIndex({
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <TempleAchievementTable
                             items={items}
                             filters={filters}
@@ -81,9 +91,9 @@ export default function TempleAchievementIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }
