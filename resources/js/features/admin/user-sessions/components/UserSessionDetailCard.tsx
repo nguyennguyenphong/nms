@@ -7,13 +7,13 @@ import {
     AppBadge,
     AppButton,
     AppGrid,
-    AppGroup,
     AppStack,
     ConfirmDialog,
     SectionCard,
     StatusBadge,
     TextField,
 } from '@/shared/ui';
+import AppActions from '@/shared/ui/actions/AppActions';
 import { Icon } from '@/shared/ui/icons/Icon';
 import { AppText } from '@/shared/ui/typography/AppText';
 
@@ -83,7 +83,7 @@ export default function UserSessionDetailCard({
     >[0];
 
     return (
-        <AppStack gap="md">
+        <AppStack gap="md" className="pb-20">
             <SectionCard
                 title={t('userSessions.detailSectionTitle')}
                 description={t('userSessions.detailSectionDescription')}
@@ -202,67 +202,63 @@ export default function UserSessionDetailCard({
                 </AppGrid>
             </SectionCard>
 
-            <SectionCard
-                title={t('userSessions.actionSectionTitle')}
-                description={t('userSessions.actionSectionDescription')}
-            >
-                <AppStack gap="md">
-                    {item.is_active && (
-                        <TextField
-                            label={t('userSessions.revokeReasonLabel')}
-                            placeholder={t(
-                                'userSessions.revokeReasonPlaceholder',
-                            )}
-                            value={reason}
-                            maxLength={255}
-                            onChange={(event) =>
-                                setReason(event.currentTarget.value)
-                            }
-                        />
-                    )}
+            {item.is_active && (
+                <SectionCard
+                    title={t('userSessions.actionSectionTitle')}
+                    description={t('userSessions.actionSectionDescription')}
+                >
+                    <TextField
+                        label={t('userSessions.revokeReasonLabel')}
+                        placeholder={t('userSessions.revokeReasonPlaceholder')}
+                        value={reason}
+                        maxLength={255}
+                        onChange={(event) =>
+                            setReason(event.currentTarget.value)
+                        }
+                    />
+                </SectionCard>
+            )}
 
-                    <AppGroup justify="space-between" wrap="wrap">
-                        <AppButton
-                            variant="default"
-                            leftSection={<Icon name="arrowLeft" size={16} />}
-                            onClick={() => router.visit(urls.index)}
-                        >
-                            {t('actions.backToList')}
-                        </AppButton>
-
-                        <AppGroup gap="xs" wrap="wrap">
-                            {item.is_active && urls.revoke && (
-                                <AppButton
-                                    color="orange"
-                                    leftSection={<Icon name="shield" size={16} />}
-                                    onClick={() => setConfirmMode('revoke')}
-                                >
-                                    {t('userSessions.revokeButton')}
-                                </AppButton>
-                            )}
-                            {urls.revokeAll && (
-                                <AppButton
-                                    color="red"
-                                    variant="light"
-                                    leftSection={<Icon name="logout" size={16} />}
-                                    onClick={() => setConfirmMode('revokeAll')}
-                                >
-                                    {t('userSessions.revokeAllButton')}
-                                </AppButton>
-                            )}
-                            {urls.delete && (
-                                <AppButton
-                                    color="red"
-                                    leftSection={<Icon name="trash" size={16} />}
-                                    onClick={() => setConfirmMode('delete')}
-                                >
-                                    {t('userSessions.deleteButton')}
-                                </AppButton>
-                            )}
-                        </AppGroup>
-                    </AppGroup>
-                </AppStack>
-            </SectionCard>
+            <AppActions
+                back={{ href: urls.index, label: t('actions.backToList') }}
+                save={false}
+                delete={
+                    urls.delete
+                        ? {
+                              show: true,
+                              label: t('userSessions.deleteButton'),
+                              loading: loading && confirmMode === 'delete',
+                              onClick: () => setConfirmMode('delete'),
+                          }
+                        : false
+                }
+                extraRightActions={
+                    <>
+                        {item.is_active && urls.revoke && (
+                            <AppButton
+                                color="orange"
+                                leftSection={<Icon name="shield" size={16} />}
+                                loading={loading && confirmMode === 'revoke'}
+                                onClick={() => setConfirmMode('revoke')}
+                            >
+                                {t('userSessions.revokeButton')}
+                            </AppButton>
+                        )}
+                        {urls.revokeAll && (
+                            <AppButton
+                                color="red"
+                                variant="light"
+                                leftSection={<Icon name="logout" size={16} />}
+                                loading={loading && confirmMode === 'revokeAll'}
+                                onClick={() => setConfirmMode('revokeAll')}
+                            >
+                                {t('userSessions.revokeAllButton')}
+                            </AppButton>
+                        )}
+                    </>
+                }
+                scrollTopLabel={t('actions.scrollToTop')}
+            />
 
             <ConfirmDialog
                 opened={confirmMode !== null}

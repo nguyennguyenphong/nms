@@ -477,7 +477,7 @@ var pages = /* #__PURE__ */ Object.assign({
 	"./pages/admin/user/index.tsx": () => import("./assets/user-DHwYEPg-.js").then((n) => n.t),
 	"./pages/admin/user/show.tsx": () => import("./assets/show-tWwYhOmW.js"),
 	"./pages/admin/user-sessions/index.tsx": () => import("./assets/user-sessions-DNR1i2_k.js").then((n) => n.t),
-	"./pages/admin/user-sessions/show.tsx": () => import("./assets/show-BsjnVHbx.js"),
+	"./pages/admin/user-sessions/show.tsx": () => import("./assets/show-D7drhbsp.js"),
 	"./pages/admin/volunteer-assignments/create.tsx": () => import("./assets/create-4YeHKNRC.js"),
 	"./pages/admin/volunteer-assignments/delete.tsx": () => import("./assets/delete-CDFX0Em3.js"),
 	"./pages/admin/volunteer-assignments/index.tsx": () => import("./assets/volunteer-assignments-DxbKSNx4.js"),
