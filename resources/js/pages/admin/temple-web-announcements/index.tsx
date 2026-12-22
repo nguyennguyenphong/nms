@@ -5,7 +5,13 @@ import { useTempleWebAnnouncement } from '@/features/admin/temple-web-announceme
 import type { TempleWebAnnouncementIndexProps } from '@/features/admin/temple-web-announcements/types';
 import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import { AppButton, AppStack, LazySection, PageHeader } from '@/shared/ui';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
 
 const TempleWebAnnouncementStats = lazy(
@@ -25,9 +31,6 @@ export default function TempleWebAnnouncementsIndex({
     items,
     filters,
     stats,
-    statusOptions,
-    audienceTypeOptions,
-    announcementTypeOptions,
     urls,
 }: TempleWebAnnouncementIndexProps) {
     const { t } = useTranslation();
@@ -36,7 +39,6 @@ export default function TempleWebAnnouncementsIndex({
         fetching,
         hasActiveFilters,
         setSearch,
-        setFilterValue,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
@@ -53,6 +55,7 @@ export default function TempleWebAnnouncementsIndex({
                         'pageHeader.templeWebAnnouncementsDescription',
                     )}
                     breadcrumbs={[
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
                         {
                             label: t(
                                 'pageHeader.breadcrumbs.templeWebAnnouncements',
@@ -73,25 +76,23 @@ export default function TempleWebAnnouncementsIndex({
                     <TempleWebAnnouncementStats stats={stats} />
                 </LazySection>
 
-                <LazySection height={360}>
-                    <TempleWebAnnouncementTable
-                        items={items}
-                        filters={filters}
-                        search={search}
-                        fetching={fetching}
-                        hasActiveFilters={hasActiveFilters}
-                        statusOptions={statusOptions}
-                        audienceTypeOptions={audienceTypeOptions}
-                        announcementTypeOptions={announcementTypeOptions}
-                        onFilterChange={setFilterValue}
-                        onSearchChange={setSearch}
-                        onSearchSubmit={handleSearchSubmit}
-                        onResetFilters={handleResetFilters}
-                        onSortChange={handleSortChange}
-                        onRecordsPerPageChange={handleRecordsPerPageChange}
-                        onPageChange={handlePageChange}
-                    />
-                </LazySection>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
+                        <TempleWebAnnouncementTable
+                            items={items}
+                            filters={filters}
+                            search={search}
+                            fetching={fetching}
+                            hasActiveFilters={hasActiveFilters}
+                            onSearchChange={setSearch}
+                            onSearchSubmit={handleSearchSubmit}
+                            onResetFilters={handleResetFilters}
+                            onSortChange={handleSortChange}
+                            onRecordsPerPageChange={handleRecordsPerPageChange}
+                            onPageChange={handlePageChange}
+                        />
+                    </LazySection>
+                </SectionCard>
             </AppStack>
         </AdminLayout>
     );

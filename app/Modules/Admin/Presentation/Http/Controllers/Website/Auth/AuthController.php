@@ -9,6 +9,7 @@ use App\Modules\Admin\Presentation\Http\Requests\Auth\ConfirmPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\LoginRequest;
 use App\Modules\Admin\Presentation\Http\Requests\Auth\VerifyOtpRequest;
+use App\Modules\Common\Infrastructure\Support\Http\SafeRedirectResolver;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,12 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse|Response
     {
-        if ($request->has('timeout')) {
+        $redirectTo = SafeRedirectResolver::sanitizeRedirectTarget(
+            $request,
+            $request->query('redirect')
+        );
+
+        if ($request->has('timeout') || $request->query('reason') === 'timeout') {
             if (auth()->guard('admin')->check()) {
                 $this->authService->logout();
             }
@@ -36,22 +42,37 @@ class AuthController extends Controller
             session()->flash('message', __('admin.messages.sessionExpired'));
         }
 
-        if (auth()->guard('admin')->check()) {
-            return redirect()->route('admin.dashboard.index');
+        if ($redirectTo !== null) {
+            session()->put('url.intended', $redirectTo);
         }
 
-        return Inertia::render('admin/auth/login');
+        if (auth()->guard('admin')->check()) {
+            return redirect()->to($redirectTo ?? route('admin.dashboard.index'));
+        }
+
+        return Inertia::render('admin/auth/login', [
+            'redirectTo' => $redirectTo,
+        ]);
     }
 
     public function loginPost(LoginRequest $request): RedirectResponse
     {
         try {
-            $redirectUrl = $this->authService->login(
+            $defaultRedirect = $this->authService->login(
                 $request->only('email', 'password'),
                 $request->boolean('remember')
             );
 
-            return redirect()->intended($redirectUrl)->with([
+            $safeRedirect = SafeRedirectResolver::sanitizeRedirectTarget(
+                $request,
+                $request->input('redirect')
+            );
+
+            if ($safeRedirect !== null) {
+                session()->put('url.intended', $safeRedirect);
+            }
+
+            return redirect()->intended($safeRedirect ?? $defaultRedirect)->with([
                 'type' => 'success',
                 'message' => __('admin.messages.success'),
             ]);

@@ -13,7 +13,7 @@ export default function TempleWebAnnouncementStats({
     const { t } = useTranslation();
 
     return (
-        <AppSimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
+        <AppSimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
             <StatCard
                 label={t('templeWebAnnouncements.total')}
                 value={stats.total ?? 0}
@@ -30,13 +30,13 @@ export default function TempleWebAnnouncementStats({
                 label={t('templeWebAnnouncements.pinned')}
                 value={stats.pinned ?? 0}
                 icon={<Icon name="announcement" size={20} />}
-                color="orange"
+                color="gray"
             />
             <StatCard
                 label={t('templeWebAnnouncements.dispatched')}
                 value={stats.dispatched ?? 0}
                 icon={<Icon name="send" size={20} />}
-                color="violet"
+                color="teal"
             />
         </AppSimpleGrid>
     );

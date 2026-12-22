@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 class TempleWebAnnouncementManagementService
 {
     public function __construct(
-        private readonly UserAnnouncementService $userAnnouncementService
+        private readonly UserAnnouncementService $userAnnouncementService,
+        private readonly TempleWebAnnouncementMediaHelper $mediaHelper,
     ) {}
 
     /**
@@ -89,10 +90,10 @@ class TempleWebAnnouncementManagementService
             'roleOptions' => Role::query()
                 ->where('is_active', true)
                 ->orderBy('role_name')
-                ->get(['id', 'role_name', 'display_name'])
+                ->get(['id', 'role_name', 'description'])
                 ->map(static fn (Role $role): array => [
                     'value' => (string) $role->id,
-                    'label' => $role->display_name ?: $role->role_name,
+                    'label' => $role->description ? "{$role->role_name} ({$role->description})" : $role->role_name,
                 ])
                 ->all(),
             'userOptions' => User::query()
@@ -145,6 +146,15 @@ class TempleWebAnnouncementManagementService
             return $model;
         });
 
+        $this->mediaHelper->dispatchSync(
+            modelId: $record->id,
+            thumbnail: null,
+            banner: null,
+            content: (string) $record->content,
+            actorId: $adminId,
+            title: (string) $record->title,
+        );
+
         if ($record->status === 'published' && $record->auto_dispatch) {
             $this->userAnnouncementService->dispatchToEligibleUsers($record);
         }
@@ -171,6 +181,15 @@ class TempleWebAnnouncementManagementService
             $record->save();
         });
 
+        $this->mediaHelper->dispatchSync(
+            modelId: $record->id,
+            thumbnail: null,
+            banner: null,
+            content: (string) $record->content,
+            actorId: $adminId,
+            title: (string) $record->title,
+        );
+
         if ($shouldDispatch) {
             $this->userAnnouncementService->dispatchToEligibleUsers($record);
         }
@@ -184,6 +203,15 @@ class TempleWebAnnouncementManagementService
             $record->forceFill(['updated_by' => $adminId])->save();
             $record->delete();
         });
+
+        $this->mediaHelper->dispatchSync(
+            modelId: $record->id,
+            thumbnail: null,
+            banner: null,
+            content: '',
+            actorId: $adminId,
+            title: (string) $record->title,
+        );
     }
 
     public function dispatchNow(TempleWebAnnouncement $record): int

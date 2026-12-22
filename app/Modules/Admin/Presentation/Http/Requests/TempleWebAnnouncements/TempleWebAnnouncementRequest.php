@@ -46,6 +46,8 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             'payload' => $this->normalizeJsonPayload($this->input('payload')),
             'priority' => mb_strtolower(trim((string) $this->input('priority', 'normal'))),
             'status' => mb_strtolower(trim((string) $this->input('status', 'draft'))),
+            'is_pinned' => $this->boolean('is_pinned'),
+            'auto_dispatch' => $this->has('auto_dispatch') ? $this->boolean('auto_dispatch') : true,
             'publish_start' => $this->filled('publish_start') ? (string) $this->input('publish_start') : null,
             'publish_end' => $this->filled('publish_end') ? (string) $this->input('publish_end') : null,
         ]);
@@ -74,7 +76,7 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             'display_channel' => ['required', 'string', Rule::in(self::VALID_CHANNELS)],
             'audience_type' => ['required', 'string', Rule::in(self::VALID_AUDIENCES)],
             'target_role_ids' => ['nullable', 'array', 'required_if:audience_type,roles'],
-            'target_role_ids.*' => ['integer', 'exists:roles,id'],
+            'target_role_ids.*' => ['integer', 'exists:role,id'],
             'target_user_ids' => ['nullable', 'array', 'required_if:audience_type,users'],
             'target_user_ids.*' => ['integer', 'exists:users,id'],
             'action_url' => ['nullable', 'string', 'max:500'],

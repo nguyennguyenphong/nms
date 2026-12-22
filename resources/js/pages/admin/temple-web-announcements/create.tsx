@@ -8,7 +8,7 @@ import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 const TempleWebAnnouncementForm = lazy(
     () =>
         import(
-            '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm'
+            '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm/TempleWebAnnouncementForm'
         ),
 );
 

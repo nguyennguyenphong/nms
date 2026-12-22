@@ -1,3 +1,5 @@
+import type { DataTableSortStatus } from 'mantine-datatable';
+
 import {
     ANNOUNCEMENT_ACCESSOR_TO_QUERY,
     ANNOUNCEMENT_QUERY_TO_ACCESSOR,
@@ -6,30 +8,19 @@ import {
     useTempleWebAnnouncementAdditionalColumns,
     useTempleWebAnnouncementColumns,
 } from '@/features/admin/temple-web-announcements/hooks';
-import type {
-    SelectOption,
-    TempleWebAnnouncementFilters,
-    TempleWebAnnouncementItem,
-} from '@/features/admin/temple-web-announcements/types';
+import type { TempleWebAnnouncementItem } from '@/features/admin/temple-web-announcements/types';
+import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
 import { useTranslation } from '@/shared/i18n';
-import { AppGrid, AppStack, SelectField } from '@/shared/ui';
-import AdminResourceTable, {
-    type ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
+import DataTable from '@/shared/ui/data-display/DataTable';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 interface TempleWebAnnouncementTableProps {
     items: ResourcePaginatedData<TempleWebAnnouncementItem>;
-    filters: TempleWebAnnouncementFilters;
+    filters: BaseResourceFilters;
     search: string;
     fetching: boolean;
     hasActiveFilters: boolean;
-    statusOptions: SelectOption[];
-    audienceTypeOptions: SelectOption[];
-    announcementTypeOptions: SelectOption[];
-    onFilterChange: (
-        key: 'status' | 'audienceType' | 'announcementType',
-        value: string,
-    ) => void;
     onSearchChange: (value: string) => void;
     onSearchSubmit: () => void;
     onResetFilters: () => void;
@@ -44,10 +35,6 @@ export default function TempleWebAnnouncementTable({
     search,
     fetching,
     hasActiveFilters,
-    statusOptions,
-    audienceTypeOptions,
-    announcementTypeOptions,
-    onFilterChange,
     onSearchChange,
     onSearchSubmit,
     onResetFilters,
@@ -56,73 +43,66 @@ export default function TempleWebAnnouncementTable({
     onPageChange,
 }: TempleWebAnnouncementTableProps) {
     const { t } = useTranslation();
-    const columns = useTempleWebAnnouncementColumns();
+    const { numberFormat } = useSystemFormat();
+    const columns = useTempleWebAnnouncementColumns(
+        items.current_page,
+        items.per_page,
+    );
     const additionalColumns = useTempleWebAnnouncementAdditionalColumns();
 
-    return (
-        <AppStack gap="md">
-            <AppGrid>
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
-                    <SelectField
-                        clearable
-                        placeholder={t('templeWebAnnouncements.filterStatus')}
-                        data={statusOptions}
-                        value={filters.status || null}
-                        onChange={(value) =>
-                            onFilterChange('status', value ?? '')
-                        }
-                    />
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
-                    <SelectField
-                        clearable
-                        placeholder={t(
-                            'templeWebAnnouncements.filterAudience',
-                        )}
-                        data={audienceTypeOptions}
-                        value={filters.audienceType || null}
-                        onChange={(value) =>
-                            onFilterChange('audienceType', value ?? '')
-                        }
-                    />
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, md: 4 }}>
-                    <SelectField
-                        clearable
-                        placeholder={t('templeWebAnnouncements.filterType')}
-                        data={announcementTypeOptions}
-                        value={filters.announcementType || null}
-                        onChange={(value) =>
-                            onFilterChange('announcementType', value ?? '')
-                        }
-                    />
-                </AppGrid.Col>
-            </AppGrid>
+    const sortStatus: DataTableSortStatus<TempleWebAnnouncementItem> = {
+        columnAccessor:
+            ANNOUNCEMENT_QUERY_TO_ACCESSOR[filters.sortBy ?? 'updatedAt'] ??
+            'updated_at',
+        direction: filters.sortDir ?? 'desc',
+    };
 
-            <AdminResourceTable<TempleWebAnnouncementItem>
-                storeColumnsKey="admin-temple-web-announcements-table"
-                items={items}
-                filters={filters}
-                search={search}
-                fetching={fetching}
-                hasActiveFilters={hasActiveFilters}
-                columns={columns}
-                extraAdditionalColumns={additionalColumns}
-                queryToAccessor={ANNOUNCEMENT_QUERY_TO_ACCESSOR}
-                accessorToQuery={ANNOUNCEMENT_ACCESSOR_TO_QUERY}
-                searchLabel={t('templeWebAnnouncements.searchLabel')}
-                searchPlaceholder={t(
-                    'templeWebAnnouncements.searchPlaceholder',
-                )}
-                emptyTitle={t('templeWebAnnouncements.emptyTitle')}
-                emptyDescription={t('templeWebAnnouncements.emptyDescription')}
-                onSearchChange={onSearchChange}
-                onSearchSubmit={onSearchSubmit}
-                onResetFilters={onResetFilters}
-                onSortChange={onSortChange}
-                onRecordsPerPageChange={onRecordsPerPageChange}
-                onPageChange={onPageChange}
-            />
-        </AppStack>
+    return (
+        <DataTable
+            columns={columns}
+            records={items.data}
+            idAccessor="id"
+            storeColumnsKey="admin-temple-web-announcements-columns-v8"
+            minWidth={720}
+            fetching={fetching}
+            emptyTitle={t('templeWebAnnouncements.emptyTitle')}
+            emptyDescription={t('templeWebAnnouncements.emptyDescription')}
+            search={{
+                value: search,
+                label: t('templeWebAnnouncements.searchLabel'),
+                placeholder: t('templeWebAnnouncements.searchPlaceholder'),
+                buttonLabel: t('actions.search'),
+                onChange: onSearchChange,
+                onSearch: onSearchSubmit,
+            }}
+            hasActiveFilters={hasActiveFilters}
+            clearFiltersLabel={t('actions.resetFilters')}
+            onClearFilters={onResetFilters}
+            columnVisibility={{
+                label: t('actions.columnVisibility'),
+                resetLabel: t('actions.resetColumns'),
+                columns: additionalColumns,
+            }}
+            sortStatus={sortStatus}
+            onSortStatusChange={(status) => {
+                const rawSortBy = status.sortKey ?? status.columnAccessor;
+                if (typeof rawSortBy === 'string') {
+                    const mapped =
+                        ANNOUNCEMENT_ACCESSOR_TO_QUERY[rawSortBy] ?? rawSortBy;
+                    onSortChange(mapped, status.direction);
+                }
+            }}
+            pagination={{
+                page: items.current_page,
+                onPageChange,
+                totalRecords: items.total,
+                recordsPerPage: items.per_page,
+                onRecordsPerPageChange,
+                recordsPerPageOptions: [10, 25, 50, 100],
+                recordsPerPageLabel: t('templeEvent.perPage'),
+                paginationText: ({ from, to, totalRecords }) =>
+                    `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+            }}
+        />
     );
 }

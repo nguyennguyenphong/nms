@@ -3,6 +3,7 @@
 namespace App\Modules\Common\Presentation\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\Common\Infrastructure\Support\Http\SafeRedirectResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,8 @@ class SessionInactivityTimeoutMiddleware
 
     private function handleExpiredSession(Request $request): Response
     {
+        $loginUrl = SafeRedirectResolver::buildLoginRedirectUrl($request, 'admin.auth.login', 'timeout');
+
         Auth::guard('admin')->logout();
         Auth::guard('web')->logout();
 
@@ -50,14 +53,14 @@ class SessionInactivityTimeoutMiddleware
 
         $message = __('admin.messages.sessionExpired');
 
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json([
                 'message' => $message,
-                'redirect' => route('admin.auth.login'),
+                'redirect' => $loginUrl,
             ], 401);
         }
 
-        return redirect()->route('admin.auth.login')->with('toast', [
+        return redirect()->to($loginUrl)->with([
             'type' => 'warning',
             'message' => $message,
         ]);

@@ -12,14 +12,24 @@ import CheckboxField from '@/shared/ui/forms/CheckboxField';
 import { useTranslation } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/icons/Icon';
 
-export default function LoginPage() {
+interface LoginPageProps {
+    redirectTo?: string | null;
+}
+
+export default function LoginPage({ redirectTo }: LoginPageProps) {
     const { t } = useTranslation();
     const { admin } = usePage().props;
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+    const resolvedRedirect =
+        redirectTo ??
+        (typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('redirect') ?? ''
+            : '');
     const form = useForm({
         email: '',
         password: '',
         remember: false,
+        redirect: resolvedRedirect,
         cf_turnstile_response: '',
     });
 

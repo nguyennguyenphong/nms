@@ -225,7 +225,10 @@ test('suspicious session triggers automatic logout and admin revoke works', func
     $sessionCookie = $firstResponse->getCookie(config('session.cookie'));
     $this->withCookie(config('session.cookie'), (string) $sessionCookie?->getValue())
         ->get(route('admin.dashboard.index'))
-        ->assertRedirect(route('admin.auth.login'));
+        ->assertRedirect(route('admin.auth.login', [
+            'redirect' => parse_url(route('admin.dashboard.index'), PHP_URL_PATH),
+            'reason' => 'session_revoked',
+        ]));
 
     $this->assertGuest('admin');
 
@@ -959,7 +962,10 @@ test('expired session triggers automatic logout and revoke all sessions for user
     $sessionCookie = $firstResponse->getCookie(config('session.cookie'));
     $this->withCookie(config('session.cookie'), (string) $sessionCookie?->getValue())
         ->get(route('admin.user-sessions.index'))
-        ->assertRedirect(route('admin.auth.login'));
+        ->assertRedirect(route('admin.auth.login', [
+            'redirect' => parse_url(route('admin.user-sessions.index'), PHP_URL_PATH),
+            'reason' => 'session_revoked',
+        ]));
 
     $this->assertGuest('admin');
 

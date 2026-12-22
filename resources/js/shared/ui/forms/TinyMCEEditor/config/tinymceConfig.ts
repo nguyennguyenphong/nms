@@ -37,6 +37,9 @@ export const TINYMCE_TOOLBARS: Record<TinyMCEToolbarMode, string> = {
         'undo redo restoredraft | blocks fontfamily fontsize lineheight | bold italic underline strikethrough subscript superscript | forecolor backcolor removeformat | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media uploadpdf table accordion blockquote hr nonbreaking pagebreak | codesample emoticons charmap insertdatetime anchor | ltr rtl | searchreplace visualblocks visualchars preview code fullscreen help',
 };
 
+const DEFAULT_FONT_STACK =
+    "'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+
 export function getTinyMceInitConfig(options: {
     target: HTMLElement;
     placeholder?: string;
@@ -47,7 +50,20 @@ export function getTinyMceInitConfig(options: {
     readOnly: boolean;
     isDark: boolean;
     useGplLicense?: boolean;
+    fontFamily?: string;
+    fontSize?: string;
+    fontColor?: string | null;
 }) {
+    const resolvedFontFamily =
+        options.fontFamily && options.fontFamily.trim() !== ''
+            ? options.fontFamily.trim()
+            : DEFAULT_FONT_STACK;
+    const resolvedFontSize = options.fontSize ?? '14px';
+    const colorRule =
+        !options.isDark && options.fontColor
+            ? ` color: ${options.fontColor};`
+            : '';
+
     return {
         target: options.target,
         ...(options.useGplLicense !== false ? { license_key: 'gpl' } : {}),
@@ -76,12 +92,12 @@ export function getTinyMceInitConfig(options: {
         quickbars_selection_toolbar:
             'bold italic | quicklink h2 h3 blockquote quickimage quicktable',
         quickbars_insert_toolbar: 'quickimage quicktable hr pagebreak',
+        font_family_formats: `System Default=${resolvedFontFamily}; Instrument Sans="Instrument Sans",sans-serif; Arial=arial,helvetica,sans-serif; Georgia=georgia,palatino,serif; Times New Roman="times new roman",times,serif; Courier New="courier new",courier,monospace`,
         font_size_formats: '12px 14px 15px 16px 18px 20px 24px 28px 32px 36px',
         branding: false,
         promotion: false,
         convert_urls: false,
         relative_urls: false,
-        content_style:
-            'body { font-family: Arial, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.6; } img { max-width: 100%; height: auto; }',
+        content_style: `body { font-family: ${resolvedFontFamily}; font-size: ${resolvedFontSize}; line-height: 1.6;${colorRule} } img { max-width: 100%; height: auto; }`,
     };
 }

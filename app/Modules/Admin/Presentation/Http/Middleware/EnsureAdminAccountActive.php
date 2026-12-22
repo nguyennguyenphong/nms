@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Middleware;
 use App\Models\RoleUser;
 use App\Models\User;
 use App\Modules\Admin\Application\Services\UserSession\UserSessionGuardService;
+use App\Modules\Common\Infrastructure\Support\Http\SafeRedirectResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,8 @@ class EnsureAdminAccountActive
             return $next($request);
         }
 
+        $loginUrl = SafeRedirectResolver::buildLoginRedirectUrl($request, 'admin.auth.login', 'session_revoked');
+
         Auth::guard('admin')->logout();
 
         $locale = app()->getLocale();
@@ -40,11 +43,11 @@ class EnsureAdminAccountActive
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json([
                 'message' => $failureMessage,
-                'redirect' => route('admin.auth.login'),
+                'redirect' => $loginUrl,
             ], 401);
         }
 
-        return redirect()->route('admin.auth.login')->with([
+        return redirect()->to($loginUrl)->with([
             'type' => 'error',
             'message' => $failureMessage,
         ]);

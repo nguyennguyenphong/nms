@@ -27,6 +27,7 @@ interface TinyMCEInstance {
     getContent: () => string;
     setContent: (html: string) => void;
     insertContent: (html: string) => void;
+    getDoc?: () => Document | null;
     on: (event: string, callback: () => void) => void;
     remove: () => void;
     mode?: { set: (mode: 'design' | 'readonly') => void };
@@ -75,10 +76,45 @@ export default function TinyMCEEditor({
     className,
 }: TinyMCEEditorProps) {
     const { t } = useTranslation();
-    const { mediaConfig: sharedMediaConfig } = usePage().props;
+    const { mediaConfig: sharedMediaConfig, systemSettings } = usePage().props;
     const { colorScheme } = useMantineColorScheme();
     const isDark = colorScheme === 'dark';
     const textareaId = useId();
+
+    const appearance = (systemSettings as {
+        appearance?: {
+            font_family?: string;
+            font_size?: string | number;
+            font_color?: string;
+        };
+    } | undefined)?.appearance;
+    const rawFontFamily =
+        typeof appearance?.font_family === 'string'
+            ? appearance.font_family.trim()
+            : '';
+    const defaultStack =
+        "'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+    const systemFontFamily =
+        rawFontFamily !== ''
+            ? `'${rawFontFamily}', ${defaultStack}`
+            : defaultStack;
+    const parsedFontSize = Number(appearance?.font_size);
+    const systemFontSize =
+        Number.isFinite(parsedFontSize) &&
+        parsedFontSize >= 12 &&
+        parsedFontSize <= 24
+            ? `${Math.round(parsedFontSize * 0.875 * 100) / 100}px`
+            : '14px';
+    const rawFontColor =
+        typeof appearance?.font_color === 'string'
+            ? appearance.font_color.trim()
+            : '';
+    const systemFontColor =
+        /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
+            rawFontColor,
+        )
+            ? rawFontColor
+            : null;
 
     const hostRef = useRef<HTMLTextAreaElement | null>(null);
     const editorRef = useRef<TinyMCEInstance | null>(null);
@@ -171,6 +207,9 @@ export default function TinyMCEEditor({
                 readOnly: readOnlyRef.current,
                 isDark,
                 useGplLicense: isGplSource,
+                fontFamily: systemFontFamily,
+                fontSize: systemFontSize,
+                fontColor: systemFontColor,
             }),
             images_upload_handler: (blobInfo: {
                 blob: () => Blob;
@@ -234,6 +273,22 @@ export default function TinyMCEEditor({
                     if (disposed) {
                         return;
                     }
+                    const editorDoc = editor.getDoc?.();
+                    if (editorDoc?.head && typeof document !== 'undefined') {
+                        document
+                            .querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]')
+                            .forEach((link) => {
+                                if (
+                                    link.href.includes('fonts') ||
+                                    link.href.includes('font')
+                                ) {
+                                    const cloned = editorDoc.createElement('link');
+                                    cloned.rel = 'stylesheet';
+                                    cloned.href = link.href;
+                                    editorDoc.head.appendChild(cloned);
+                                }
+                            });
+                    }
                     if (latestValueRef.current) {
                         editor.setContent(latestValueRef.current);
                     }
@@ -278,6 +333,9 @@ export default function TinyMCEEditor({
         placeholder,
         uploadUrl,
         uploadContext,
+        systemFontFamily,
+        systemFontSize,
+        systemFontColor,
     ]);
 
     useEffect(() => {

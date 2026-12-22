@@ -5,6 +5,7 @@ use App\Modules\Admin\Domain\Exceptions\NotFoundException;
 use App\Modules\Admin\Presentation\Http\Middleware\AdminMiddleware;
 use App\Modules\Admin\Presentation\Http\Middleware\EnsurePermission;
 use App\Modules\Common\Infrastructure\Support\Http\ErrorResponseRenderer;
+use App\Modules\Common\Infrastructure\Support\Http\SafeRedirectResolver;
 use App\Modules\Common\Presentation\Http\Middleware\AuditRequestContextMiddleware;
 use App\Modules\Common\Presentation\Http\Middleware\HandleInertiaRequests;
 use App\Modules\Common\Presentation\Http\Middleware\SessionInactivityTimeoutMiddleware;
@@ -68,7 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
             guests: function ($request) {
                 $adminPrefix = config('admin.prefix', 'admin');
                 if ($request->is($adminPrefix.'*') || $request->is('admin*') || $request->routeIs('admin.*')) {
-                    return route('admin.auth.login');
+                    return SafeRedirectResolver::buildLoginRedirectUrl($request, 'admin.auth.login');
                 }
 
                 return route('accounts.login');
@@ -83,8 +84,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 401);
             }
 
-            if ($request->is('admin*') || $request->routeIs('admin.*')) {
-                return redirect()->guest(route('admin.auth.login'));
+            $adminPrefix = config('admin.prefix', 'admin');
+            if ($request->is($adminPrefix.'*') || $request->is('admin*') || $request->routeIs('admin.*')) {
+                return redirect()->guest(SafeRedirectResolver::buildLoginRedirectUrl($request, 'admin.auth.login'));
             }
 
             abort(403, 'Unauthorized action.');

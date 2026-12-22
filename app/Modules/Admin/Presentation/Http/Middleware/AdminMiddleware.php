@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Presentation\Http\Middleware;
 
 use App\Models\User;
 use App\Modules\Common\Application\Services\Authorization\AdminAuthorizationService;
+use App\Modules\Common\Infrastructure\Support\Http\SafeRedirectResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,13 +47,16 @@ class AdminMiddleware
 
     private function forceLogoutWithToast(Request $request, string $type, string $message): Response
     {
+        $reason = $type === 'warning' ? 'timeout' : 'account_restricted';
+        $loginUrl = SafeRedirectResolver::buildLoginRedirectUrl($request, 'admin.auth.login', $reason);
+
         Auth::guard('admin')->logout();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         session()->forget('admin_last_activity_time');
 
-        return redirect()->route('admin.auth.login')->with('toast', [
+        return redirect()->to($loginUrl)->with([
             'type' => $type,
             'message' => $message,
         ]);

@@ -252,7 +252,7 @@ class UserAnnouncementService
             $roleIds = array_values(array_filter(array_map('intval', (array) ($announcement->target_role_ids ?? []))));
 
             return $query->whereHas('roles', static function (Builder $q) use ($roleIds): void {
-                $q->whereIn('roles.id', $roleIds !== [] ? $roleIds : [0])
+                $q->whereIn('role.id', $roleIds !== [] ? $roleIds : [0])
                     ->where('role_user.is_active', true);
             });
         }
