@@ -1640,11 +1640,29 @@
   "resources/js/features/admin/temple-web-announcements/components/TempleWebAnnouncementTable.tsx": [
     "/build/assets/TempleWebAnnouncementTable-BszJmQFR.js"
   ],
+  "resources/js/features/admin/user-sessions/components/UserSessionDetailCard.tsx": [
+    "/build/assets/UserSessionDetailCard-DPi8rQcc.js"
+  ],
   "resources/js/features/admin/user-sessions/components/UserSessionStats.tsx": [
-    "/build/assets/UserSessionStats-9w-YGDnE.js"
+    "/build/assets/UserSessionStats-TIBG14Qy.js"
   ],
   "resources/js/features/admin/user-sessions/components/UserSessionTable.tsx": [
-    "/build/assets/UserSessionTable-DFDDvlc2.js"
+    "/build/assets/UserSessionTable-CwpPJnTg.js"
+  ],
+  "resources/js/features/admin/user-sessions/constants.ts": [
+    "/build/assets/UserSessionTable-CwpPJnTg.js"
+  ],
+  "resources/js/features/admin/user-sessions/hooks/index.ts": [
+    "/build/assets/user-sessions-DNR1i2_k.js"
+  ],
+  "resources/js/features/admin/user-sessions/hooks/useUserSession.ts": [
+    "/build/assets/user-sessions-DNR1i2_k.js"
+  ],
+  "resources/js/features/admin/user-sessions/hooks/useUserSessionAdditionalColumns.tsx": [
+    "/build/assets/user-sessions-DNR1i2_k.js"
+  ],
+  "resources/js/features/admin/user-sessions/hooks/useUserSessionColumns.tsx": [
+    "/build/assets/user-sessions-DNR1i2_k.js"
   ],
   "resources/js/features/admin/user/components/UserForm/UserForm.tsx": [
     "/build/assets/UserForm-BVRMLD9X.js"
@@ -2241,10 +2259,10 @@
     "/build/assets/show-DfRD8LYH.js"
   ],
   "resources/js/pages/admin/user-sessions/index.tsx": [
-    "/build/assets/user-sessions-n3G354dZ.js"
+    "/build/assets/user-sessions-DNR1i2_k.js"
   ],
   "resources/js/pages/admin/user-sessions/show.tsx": [
-    "/build/assets/show-5pXaGNEg.js"
+    "/build/assets/show-BsjnVHbx.js"
   ],
   "resources/js/pages/admin/user/create.tsx": [
     "/build/assets/create-BiXvQ57P.js"

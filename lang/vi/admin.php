@@ -56,9 +56,6 @@ return [
     'exportTemplates' => require __DIR__.'/pages/exportTemplates.php',
     'templeRefugeRegistrations' => require __DIR__.'/pages/templeRefugeRegistrations.php',
     'templeRefugePeriods' => require __DIR__.'/pages/templeRefugePeriods.php',
+    'userSessions' => require __DIR__.'/pages/userSessions.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
-    'userSessions' => [
-        'suspiciousRevoked' => 'Phiên đăng nhập có dấu hiệu bất thường hoặc đã bị thu hồi. Vui lòng đăng nhập lại.',
-        'revokedSuccess' => 'Đã đánh dấu phiên đáng ngờ và buộc đăng xuất người dùng.',
-    ],
 ];

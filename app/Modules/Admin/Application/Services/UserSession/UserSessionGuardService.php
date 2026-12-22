@@ -8,12 +8,13 @@ use App\Models\SecurityLog;
 use App\Models\User;
 use App\Models\UserSession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class UserSessionGuardService
 {
     /**
-     * Validate and record the current admin session; return false if suspicious or revoked.
+     * Validate and record the current admin session; return false if expired, suspicious, or revoked.
      */
     public function validateAndTrack(Request $request, User $user): bool
     {
@@ -26,15 +27,10 @@ class UserSessionGuardService
                 $currentIp = $request->ip();
                 $currentUa = (string) $request->userAgent();
 
-                if ($existing !== null && ($existing->revoked_at !== null || (bool) $existing->is_suspicious)) {
+                if ($existing !== null && $this->isRevokedOrExpired($existing)) {
                     $isValid = false;
                 } elseif ($existing !== null && $this->isHijackSuspected($existing, $currentIp, $currentUa)) {
-                    $existing->forceFill([
-                        'is_suspicious' => true,
-                        'suspicious_reason' => 'IP or User-Agent mismatch detected',
-                        'revoked_at' => now(),
-                    ])->save();
-                    $this->logSuspiciousSession($user, $sessionId, $currentIp, $currentUa);
+                    $this->markSuspiciousAndRevoke($existing, $user, $sessionId, $currentIp, $currentUa);
                     $isValid = false;
                 } else {
                     $this->upsertSession($sessionId, $user, $currentIp, $currentUa);
@@ -45,6 +41,35 @@ class UserSessionGuardService
         } catch (\Throwable) {
             return true;
         }
+    }
+
+    private function isRevokedOrExpired(UserSession $existing): bool
+    {
+        if ($existing->revoked_at !== null || (bool) $existing->is_suspicious) {
+            return true;
+        }
+
+        return $existing->expires_at !== null && $existing->expires_at->isPast();
+    }
+
+    private function markSuspiciousAndRevoke(
+        UserSession $existing,
+        User $user,
+        string $sessionId,
+        ?string $ip,
+        string $userAgent,
+    ): void {
+        $existing->forceFill([
+            'is_suspicious' => true,
+            'suspicious_reason' => 'IP or User-Agent mismatch detected',
+            'revoked_at' => now(),
+        ])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('id', $sessionId)->delete();
+        }
+
+        $this->logSuspiciousSession($user, $sessionId, $ip, $userAgent);
     }
 
     private function isHijackSuspected(UserSession $existing, ?string $currentIp, string $currentUa): bool

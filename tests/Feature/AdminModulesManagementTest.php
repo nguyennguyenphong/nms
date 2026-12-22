@@ -936,3 +936,59 @@ test('temple refuge period controls public user registration portal and capacity
         ->and($buddhist->refuge_master)->toBe('HT. Thích Minh Đức')
         ->and($buddhist->refuge_certificate_number)->toBe('QY-2026-099');
 });
+
+test('expired session triggers automatic logout and revoke all sessions for user works', function () {
+    $expiredUser = User::factory()->create([
+        'username' => 'expired_session_user',
+        'email' => 'expired.session@example.test',
+        'is_active' => true,
+    ]);
+    $expiredUser->roles()->attach($this->superadminRole->id, [
+        'assigned_at' => now(),
+        'is_active' => true,
+    ]);
+
+    $firstResponse = $this->actingAs($expiredUser, 'admin')
+        ->get(route('admin.user-sessions.index'))
+        ->assertOk();
+
+    UserSession::query()->where('user_id', $expiredUser->id)->update([
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $sessionCookie = $firstResponse->getCookie(config('session.cookie'));
+    $this->withCookie(config('session.cookie'), (string) $sessionCookie?->getValue())
+        ->get(route('admin.user-sessions.index'))
+        ->assertRedirect(route('admin.auth.login'));
+
+    $this->assertGuest('admin');
+
+    $targetUser = User::factory()->create();
+    UserSession::query()->create([
+        'id' => 'sess-user-a-1',
+        'user_id' => $targetUser->id,
+        'ip_address' => '10.0.0.1',
+        'payload' => '',
+        'last_activity' => time(),
+        'device' => 'desktop',
+        'is_suspicious' => false,
+    ]);
+    UserSession::query()->create([
+        'id' => 'sess-user-a-2',
+        'user_id' => $targetUser->id,
+        'ip_address' => '10.0.0.2',
+        'payload' => '',
+        'last_activity' => time(),
+        'device' => 'mobile',
+        'is_suspicious' => false,
+    ]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->withCookie(config('session.cookie'), 'fresh-admin-session-for-revoke-all')
+        ->post(route('admin.user-sessions.revokeAllForUser', ['userId' => $targetUser->id]), [
+            'reason' => 'Account compromise suspected',
+        ])
+        ->assertRedirect(route('admin.user-sessions.index'));
+
+    expect(UserSession::query()->where('user_id', $targetUser->id)->whereNull('revoked_at')->count())->toBe(0);
+});

@@ -56,9 +56,6 @@ return [
     'exportTemplates' => require __DIR__.'/pages/exportTemplates.php',
     'templeRefugeRegistrations' => require __DIR__.'/pages/templeRefugeRegistrations.php',
     'templeRefugePeriods' => require __DIR__.'/pages/templeRefugePeriods.php',
+    'userSessions' => require __DIR__.'/pages/userSessions.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
-    'userSessions' => [
-        'suspiciousRevoked' => '当前会话存在异常或已被注销，请重新登录。',
-        'revokedSuccess' => '已标记为可疑会话并强制用户退出登录。',
-    ],
 ];

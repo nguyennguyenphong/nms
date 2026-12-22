@@ -267,6 +267,10 @@ return [
     'templeRefugePeriodsDetailDescription' => 'Xem và cập nhật thông tin đợt lễ Quy Y và trạng thái mở cổng.',
     'templeRefugePeriodsDeleteTitle' => 'Xóa đợt Quy Y',
     'templeRefugePeriodsDeleteDescription' => 'Bạn có chắc chắn muốn xóa đợt Quy Y này?',
+    'userSessionsTitle' => 'Quản lý phiên đăng nhập',
+    'userSessionsDescription' => 'Theo dõi phiên hoạt động, phát hiện bất thường và buộc đăng xuất phiên đáng ngờ ngay lập tức.',
+    'userSessionsDetailTitle' => 'Chi tiết phiên đăng nhập',
+    'userSessionsDetailDescription' => 'Thông tin chi tiết phiên truy cập, địa chỉ IP và trạng thái bảo mật.',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -277,6 +281,7 @@ return [
         'exportTemplates' => 'Mẫu xuất dữ liệu',
         'templeRefugeRegistrations' => 'Đăng ký Quy Y',
         'templeRefugePeriods' => 'Đợt Quy Y',
+        'userSessions' => 'Quản lý phiên',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

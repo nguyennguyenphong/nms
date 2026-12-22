@@ -13,6 +13,10 @@ Route::prefix('user-sessions')->as('user-sessions.')->group(function () {
     Route::post('/{id}/revoke', [UserSessionsController::class, 'revoke'])
         ->middleware('permission:user_sessions.update')
         ->name('revoke');
+    Route::post('/users/{userId}/revoke-all', [UserSessionsController::class, 'revokeAllForUser'])
+        ->whereNumber('userId')
+        ->middleware('permission:user_sessions.update')
+        ->name('revokeAllForUser');
     Route::delete('/{id}', [UserSessionsController::class, 'destroy'])
         ->middleware('permission:user_sessions.delete')
         ->name('destroy');

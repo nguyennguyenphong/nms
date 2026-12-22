@@ -267,6 +267,10 @@ return [
     'templeRefugePeriodsDetailDescription' => '查看并更新皈依法会期次安排、名额与入口状态。',
     'templeRefugePeriodsDeleteTitle' => '删除皈依期次',
     'templeRefugePeriodsDeleteDescription' => '确定要删除此皈依期次吗？',
+    'userSessionsTitle' => '会话安全管理',
+    'userSessionsDescription' => '实时监控登录会话、识别异常行为并立即强制下线可疑会话。',
+    'userSessionsDetailTitle' => '登录会话详情',
+    'userSessionsDetailDescription' => '查看访问设备、IP 地址及会话安全状态。',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -277,6 +281,7 @@ return [
         'exportTemplates' => '导出模板',
         'templeRefugeRegistrations' => '皈依报名',
         'templeRefugePeriods' => '皈依期次',
+        'userSessions' => '会话管理',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

@@ -1,45 +1,35 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
 import type { UserSessionIndexProps } from '@/features/admin/user-sessions/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface UserSessionStatsProps {
     stats: UserSessionIndexProps['stats'];
 }
 
 export default function UserSessionStats({ stats }: UserSessionStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-            <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                <AppPaper>
-                    <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                        Tổng phiên đăng nhập
-                    </Text>
-                    <Text size="xl" fw={700} c="blue" mt={4}>
-                        {stats.total ?? 0}
-                    </Text>
-                </AppPaper>
-            </AppGrid.Col>
-            <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                <AppPaper>
-                    <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                        Đang hoạt động
-                    </Text>
-                    <Text size="xl" fw={700} c="green" mt={4}>
-                        {stats.active ?? 0}
-                    </Text>
-                </AppPaper>
-            </AppGrid.Col>
-            <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                <AppPaper>
-                    <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                        Đáng ngờ / Bị khóa
-                    </Text>
-                    <Text size="xl" fw={700} c="red" mt={4}>
-                        {stats.suspicious ?? 0}
-                    </Text>
-                </AppPaper>
-            </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+            <StatCard
+                label={t('userSessions.totalSessions')}
+                value={stats.total ?? 0}
+                icon={<Icon name="lockCheck" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('userSessions.activeCount')}
+                value={stats.active ?? 0}
+                icon={<Icon name="check" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('userSessions.suspiciousCount')}
+                value={stats.suspicious ?? 0}
+                icon={<Icon name="shield" size={20} />}
+                color="red"
+            />
+        </AppSimpleGrid>
     );
 }

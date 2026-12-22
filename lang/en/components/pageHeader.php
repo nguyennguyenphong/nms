@@ -267,6 +267,10 @@ return [
     'templeRefugePeriodsDetailDescription' => 'View and update refuge period schedule, capacity, and portal status.',
     'templeRefugePeriodsDeleteTitle' => 'Delete Refuge Period',
     'templeRefugePeriodsDeleteDescription' => 'Are you sure you want to delete this refuge period?',
+    'userSessionsTitle' => 'User Sessions',
+    'userSessionsDescription' => 'Monitor active sessions, detect anomalies, and force-logout suspicious sessions immediately.',
+    'userSessionsDetailTitle' => 'User Session Details',
+    'userSessionsDetailDescription' => 'Inspect session access details, IP address, and security status.',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -277,6 +281,7 @@ return [
         'exportTemplates' => 'Export Templates',
         'templeRefugeRegistrations' => 'Refuge Registrations',
         'templeRefugePeriods' => 'Refuge Periods',
+        'userSessions' => 'User Sessions',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

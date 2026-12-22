@@ -939,6 +939,10 @@ export interface AdminTranslations {
         templeRefugePeriodsDetailDescription: string;
         templeRefugePeriodsDeleteTitle: string;
         templeRefugePeriodsDeleteDescription: string;
+        userSessionsTitle: string;
+        userSessionsDescription: string;
+        userSessionsDetailTitle: string;
+        userSessionsDetailDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
@@ -948,6 +952,7 @@ export interface AdminTranslations {
             exportTemplates: string;
             templeRefugeRegistrations: string;
             templeRefugePeriods: string;
+            userSessions: string;
             roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
@@ -3218,10 +3223,6 @@ export interface AdminTranslations {
         guardMismatchParent: string;
         unsafeLink: string;
     };
-    userSessions: {
-        suspiciousRevoked: string;
-        revokedSuccess: string;
-    };
     templeTags: {
         name: string;
         namePlaceholder: string;
@@ -3553,5 +3554,55 @@ export interface AdminTranslations {
         statusSectionDescription: string;
         maxBelowRegistered: string;
         cannotDeleteWithRegistrations: string;
+    };
+    userSessions: {
+        username: string;
+        email: string;
+        ipAddress: string;
+        device: string;
+        userAgent: string;
+        securityStatus: string;
+        sessionState: string;
+        suspiciousReason: string;
+        lastActivityAt: string;
+        expiresAt: string;
+        revokedAt: string;
+        createdAt: string;
+        currentSessionBadge: string;
+        normal: string;
+        suspicious: string;
+        active: string;
+        revoked: string;
+        totalSessions: string;
+        activeCount: string;
+        suspiciousCount: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        detailSectionTitle: string;
+        detailSectionDescription: string;
+        actionSectionTitle: string;
+        actionSectionDescription: string;
+        revokeReasonLabel: string;
+        revokeReasonPlaceholder: string;
+        revokeButton: string;
+        revokeAllButton: string;
+        deleteButton: string;
+        confirmRevokeTitle: string;
+        confirmRevokeMessage: string;
+        confirmRevokeAllTitle: string;
+        confirmRevokeAllMessage: string;
+        confirmDeleteTitle: string;
+        confirmDeleteMessage: string;
+        suspiciousRevoked: string;
+        revokedSuccess: string;
+        revokedAllSuccess: string;
+        devices: {
+            desktop: string;
+            mobile: string;
+            tablet: string;
+            other: string;
+        };
     };
 }

@@ -1,19 +1,19 @@
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useUserSession } from '@/features/admin/user-sessions/hooks';
 import type { UserSessionIndexProps } from '@/features/admin/user-sessions/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader, SectionCard } from '@/shared/ui';
 
 const UserSessionStats = lazy(
-    () => import('@/features/admin/user-sessions/components/UserSessionStats'),
+    () =>
+        import('@/features/admin/user-sessions/components/UserSessionStats'),
 );
 
 const UserSessionTable = lazy(
-    () => import('@/features/admin/user-sessions/components/UserSessionTable'),
+    () =>
+        import('@/features/admin/user-sessions/components/UserSessionTable'),
 );
 
 export default function UserSessionIndex({
@@ -22,6 +22,7 @@ export default function UserSessionIndex({
     stats,
     urls,
 }: UserSessionIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
         setSearch,
@@ -32,21 +33,20 @@ export default function UserSessionIndex({
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useUserSession({
         indexUrl: urls.index,
         filters,
-        defaultSortBy: 'lastActivityAt',
     });
 
     return (
-        <AdminLayout title="Quản lý phiên đăng nhập">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.userSessionsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Quản lý phiên đăng nhập"
-                    description="Theo dõi phiên hoạt động, phát hiện bất thường và thu hồi phiên đáng ngờ ngay lập tức."
+                    title={t('pageHeader.userSessionsTitle')}
+                    description={t('pageHeader.userSessionsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Quản lý phiên đăng nhập' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.userSessions') },
                     ]}
                 />
 
@@ -55,7 +55,7 @@ export default function UserSessionIndex({
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <UserSessionTable
                             items={items}
                             filters={filters}
@@ -69,9 +69,9 @@ export default function UserSessionIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }
