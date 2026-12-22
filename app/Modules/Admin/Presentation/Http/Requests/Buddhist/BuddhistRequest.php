@@ -60,6 +60,7 @@ class BuddhistRequest extends BaseFormRequest
         if ($this->filled('date_of_birth')) {
             $refugeDateRules[] = 'after_or_equal:date_of_birth';
         }
+        $refugeMasterRules = [$hasTakenRefuge ? 'required' : 'nullable', 'string', 'max:255'];
 
         return [
             'user_id' => [
@@ -77,7 +78,7 @@ class BuddhistRequest extends BaseFormRequest
             'ward' => ['nullable', 'string', 'max:100'],
             'has_taken_refuge' => ['required', 'boolean'],
             'refuge_date' => $refugeDateRules,
-            'refuge_master' => ['nullable', 'string', 'max:255'],
+            'refuge_master' => $refugeMasterRules,
             'refuge_certificate_number' => ['nullable', 'string', 'max:50'],
             'occupation' => ['nullable', 'string', 'max:255'],
             'education_level' => ['nullable', 'string', 'max:100'],

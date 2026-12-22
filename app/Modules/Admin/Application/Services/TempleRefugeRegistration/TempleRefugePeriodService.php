@@ -112,7 +112,7 @@ class TempleRefugePeriodService
     }
 
     /**
-     * @return array<int, array{value: string, label: string, ceremony_date: string}>
+     * @return array<int, array{value: string, label: string, ceremony_date: string, refuge_master: string}>
      */
     public function getPeriodOptions(): array
     {
@@ -123,11 +123,12 @@ class TempleRefugePeriodService
         return TempleRefugePeriod::query()
             ->where('is_active', true)
             ->orderByDesc('ceremony_date')
-            ->get(['id', 'title', 'ceremony_date'])
+            ->get(['id', 'title', 'ceremony_date', 'refuge_master'])
             ->map(static fn (TempleRefugePeriod $period): array => [
                 'value' => (string) $period->id,
                 'label' => $period->title.' ('.DateTimeHelper::formatNullableDate($period->ceremony_date).')',
                 'ceremony_date' => $period->ceremony_date?->format('Y-m-d') ?? '',
+                'refuge_master' => (string) ($period->refuge_master ?? ''),
             ])
             ->all();
     }

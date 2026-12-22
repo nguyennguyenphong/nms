@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\TempleRefugeRegistrations;
 
+use App\Models\TempleRefugePeriod;
 use App\Models\TempleRefugeRegistration;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Support\Str;
@@ -53,6 +54,7 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
     public function rules(): array
     {
         $id = $this->route('id');
+        $isCompleted = $this->input('status') === 'completed';
 
         return [
             'slug' => [
@@ -71,8 +73,8 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['required', 'string', 'max:1000'],
             'desired_dharma_name' => ['nullable', 'string', 'max:100'],
-            'assigned_dharma_name' => ['nullable', 'string', 'max:100'],
-            'refuge_master' => ['nullable', 'string', 'max:255'],
+            'assigned_dharma_name' => [$isCompleted ? 'required' : 'nullable', 'string', 'max:100'],
+            'refuge_master' => [$isCompleted ? 'required' : 'nullable', 'string', 'max:255'],
             'certificate_number' => ['nullable', 'string', 'max:50'],
             'ceremony_date' => ['required', 'date', 'after_or_equal:today'],
             'status' => ['required', 'string', Rule::in(self::VALID_STATUSES)],
@@ -102,6 +104,22 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
             if ($duplicate) {
                 $validator->errors()->add('phone', trans('admin.templeRefugeRegistrations.duplicateRegistration'));
             }
+
+            $periodId = $this->input('period_id');
+            if ($periodId !== null) {
+                $period = TempleRefugePeriod::query()->whereKey((int) $periodId)->first();
+                if ($period !== null && $period->max_participants !== null) {
+                    $activeCount = TempleRefugeRegistration::query()
+                        ->where('period_id', $period->id)
+                        ->where('status', '!=', 'cancelled')
+                        ->when($id !== null, static fn ($q) => $q->where('id', '!=', (int) $id))
+                        ->count();
+
+                    if ($activeCount >= (int) $period->max_participants) {
+                        $validator->errors()->add('period_id', trans('admin.templeRefugeRegistrations.periodFull'));
+                    }
+                }
+            }
         });
     }
 
@@ -130,6 +148,8 @@ class TempleRefugeRegistrationRequest extends BaseFormRequest
             'email.email' => trans('admin.validation.email'),
             'address.required' => trans('admin.validation.required'),
             'address.max' => trans('admin.validation.max1000', ['max' => 1000]),
+            'assigned_dharma_name.required' => trans('admin.validation.required'),
+            'refuge_master.required' => trans('admin.validation.required'),
             'ceremony_date.required' => trans('admin.validation.required'),
             'ceremony_date.date' => trans('admin.validation.date'),
             'ceremony_date.after_or_equal' => trans('admin.templeRefugeRegistrations.ceremonyDateNotInPast'),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Buddhist;
 use App\Models\ExportTemplate;
 use App\Models\Permission;
 use App\Models\Role;
@@ -906,4 +907,32 @@ test('temple refuge period controls public user registration portal and capacity
     // Cannot delete period that has active registrations
     $this->delete(route('admin.temple-refuge-periods.destroy', ['id' => $period->id]))
         ->assertSessionHas('type', 'error');
+
+    // Completing a refuge registration linked to a Buddhist automatically syncs refuge fields
+    $buddhist = Buddhist::create([
+        'user_id' => $this->admin->id,
+        'full_name' => 'Nguyễn Văn An',
+        'has_taken_refuge' => false,
+    ]);
+
+    $this->put(route('admin.temple-refuge-registrations.update', ['id' => $registration->id]), [
+        'period_id' => $period->id,
+        'buddhist_id' => $buddhist->id,
+        'full_name' => 'Nguyễn Văn An',
+        'gender' => 'male',
+        'date_of_birth' => '1995-05-10',
+        'phone' => '0901234567',
+        'address' => '123 Lê Lợi, TP.HCM',
+        'ceremony_date' => now()->addDays(15)->format('Y-m-d'),
+        'assigned_dharma_name' => 'Minh Tâm',
+        'refuge_master' => 'HT. Thích Minh Đức',
+        'certificate_number' => 'QY-2026-099',
+        'status' => 'completed',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $buddhist->refresh();
+    expect($buddhist->has_taken_refuge)->toBeTrue()
+        ->and($buddhist->dharma_name)->toBe('Minh Tâm')
+        ->and($buddhist->refuge_master)->toBe('HT. Thích Minh Đức')
+        ->and($buddhist->refuge_certificate_number)->toBe('QY-2026-099');
 });

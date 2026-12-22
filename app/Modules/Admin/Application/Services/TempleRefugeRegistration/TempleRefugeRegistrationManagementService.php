@@ -108,11 +108,12 @@ class TempleRefugeRegistrationManagementService
     {
         $payload = $this->filterPersistedColumns($data);
 
-        return DB::transaction(static function () use ($payload, $adminId): TempleRefugeRegistration {
+        return DB::transaction(function () use ($payload, $adminId): TempleRefugeRegistration {
             $record = new TempleRefugeRegistration($payload);
             $record->created_by = $adminId;
             $record->updated_by = $adminId;
             $record->save();
+            $this->syncLinkedBuddhist($record, $adminId);
 
             return $record;
         });
@@ -135,9 +136,10 @@ class TempleRefugeRegistrationManagementService
         $changed = $record->isDirty();
 
         if ($changed) {
-            DB::transaction(static function () use ($record, $adminId): void {
+            DB::transaction(function () use ($record, $adminId): void {
                 $record->updated_by = $adminId;
                 $record->save();
+                $this->syncLinkedBuddhist($record, $adminId);
             });
         }
 
@@ -201,6 +203,27 @@ class TempleRefugeRegistrationManagementService
         }
 
         return $data;
+    }
+
+    private function syncLinkedBuddhist(TempleRefugeRegistration $record, ?int $adminId): void
+    {
+        if ($record->status !== 'completed' || $record->buddhist_id === null) {
+            return;
+        }
+
+        $buddhist = Buddhist::query()->whereKey($record->buddhist_id)->first();
+        if ($buddhist === null) {
+            return;
+        }
+
+        $buddhist->forceFill([
+            'has_taken_refuge' => true,
+            'refuge_date' => $record->ceremony_date,
+            'refuge_master' => $record->refuge_master ?: $buddhist->refuge_master,
+            'refuge_certificate_number' => $record->certificate_number ?: $buddhist->refuge_certificate_number,
+            'dharma_name' => $record->assigned_dharma_name ?: $buddhist->dharma_name,
+            'updated_by' => $adminId,
+        ])->save();
     }
 
     private function applySearch(Builder $query, ?string $search): void

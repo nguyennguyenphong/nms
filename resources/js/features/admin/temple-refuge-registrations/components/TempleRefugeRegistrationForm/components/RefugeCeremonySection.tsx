@@ -21,6 +21,9 @@ export default function RefugeCeremonySection({
     onChange,
 }: RefugeCeremonySectionProps) {
     const { t } = useTranslation();
+    const isApprovedOrCompleted =
+        data.status === 'approved' || data.status === 'completed';
+    const isCompleted = data.status === 'completed';
 
     return (
         <SectionCard
@@ -43,6 +46,9 @@ export default function RefugeCeremonySection({
                             const selected = periodOptions.find((p) => p.value === value);
                             if (selected?.ceremony_date) {
                                 onChange('ceremony_date', selected.ceremony_date);
+                            }
+                            if (selected?.refuge_master && !data.refuge_master) {
+                                onChange('refuge_master', selected.refuge_master);
                             }
                         }}
                     />
@@ -80,50 +86,62 @@ export default function RefugeCeremonySection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
-                    <TextField
-                        label={t('templeRefugeRegistrations.assignedDharmaName')}
-                        placeholder={t(
-                            'templeRefugeRegistrations.assignedDharmaNamePlaceholder',
-                        )}
-                        value={data.assigned_dharma_name}
-                        error={errors.assigned_dharma_name}
-                        maxLength={100}
-                        onChange={(event) =>
-                            onChange('assigned_dharma_name', event.currentTarget.value)
-                        }
-                    />
-                </AppGrid.Col>
+                {isApprovedOrCompleted && (
+                    <>
+                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                            <TextField
+                                required={isCompleted}
+                                label={t('templeRefugeRegistrations.assignedDharmaName')}
+                                placeholder={t(
+                                    'templeRefugeRegistrations.assignedDharmaNamePlaceholder',
+                                )}
+                                value={data.assigned_dharma_name}
+                                error={errors.assigned_dharma_name}
+                                maxLength={100}
+                                onChange={(event) =>
+                                    onChange(
+                                        'assigned_dharma_name',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
-                    <TextField
-                        label={t('templeRefugeRegistrations.refugeMaster')}
-                        placeholder={t(
-                            'templeRefugeRegistrations.refugeMasterPlaceholder',
-                        )}
-                        value={data.refuge_master}
-                        error={errors.refuge_master}
-                        maxLength={255}
-                        onChange={(event) =>
-                            onChange('refuge_master', event.currentTarget.value)
-                        }
-                    />
-                </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                            <TextField
+                                required={isCompleted}
+                                label={t('templeRefugeRegistrations.refugeMaster')}
+                                placeholder={t(
+                                    'templeRefugeRegistrations.refugeMasterPlaceholder',
+                                )}
+                                value={data.refuge_master}
+                                error={errors.refuge_master}
+                                maxLength={255}
+                                onChange={(event) =>
+                                    onChange('refuge_master', event.currentTarget.value)
+                                }
+                            />
+                        </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
-                    <TextField
-                        label={t('templeRefugeRegistrations.certificateNumber')}
-                        placeholder={t(
-                            'templeRefugeRegistrations.certificateNumberPlaceholder',
-                        )}
-                        value={data.certificate_number}
-                        error={errors.certificate_number}
-                        maxLength={50}
-                        onChange={(event) =>
-                            onChange('certificate_number', event.currentTarget.value)
-                        }
-                    />
-                </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                            <TextField
+                                label={t('templeRefugeRegistrations.certificateNumber')}
+                                placeholder={t(
+                                    'templeRefugeRegistrations.certificateNumberPlaceholder',
+                                )}
+                                value={data.certificate_number}
+                                error={errors.certificate_number}
+                                maxLength={50}
+                                onChange={(event) =>
+                                    onChange(
+                                        'certificate_number',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                    </>
+                )}
             </AppGrid>
         </SectionCard>
     );

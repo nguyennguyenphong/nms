@@ -11,6 +11,7 @@ export interface SelectOption {
 
 export interface PeriodSelectOption extends SelectOption {
     ceremony_date: string;
+    refuge_master?: string;
 }
 
 export interface TempleRefugePeriodItem {
