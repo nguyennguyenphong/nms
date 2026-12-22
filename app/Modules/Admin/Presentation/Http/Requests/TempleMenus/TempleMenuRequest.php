@@ -118,6 +118,50 @@ class TempleMenuRequest extends BaseFormRequest
         });
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'title_vi.required' => trans('admin.validation.required'),
+            'title_vi.string' => trans('admin.validation.string'),
+            'title_vi.max' => trans('admin.validation.max255', ['max' => 255]),
+            'title_en.string' => trans('admin.validation.string'),
+            'title_en.max' => trans('admin.validation.max255', ['max' => 255]),
+            'title_zh.string' => trans('admin.validation.string'),
+            'title_zh.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.required' => trans('admin.validation.required'),
+            'slug.string' => trans('admin.validation.string'),
+            'slug.max' => trans('admin.validation.max255', ['max' => 255]),
+            'slug.unique' => trans('admin.validation.unique'),
+            'link.string' => trans('admin.validation.string'),
+            'link.max' => trans('admin.validation.max255', ['max' => 255]),
+            'icon.string' => trans('admin.validation.string'),
+            'icon.max' => trans('admin.validation.max100', ['max' => 100]),
+            'target.required' => trans('admin.validation.required'),
+            'target.in' => trans('admin.validation.in'),
+            'parent_id.integer' => trans('admin.validation.integer'),
+            'parent_id.exists' => trans('admin.validation.exists'),
+            'parent_id.not_in' => trans('admin.validation.in'),
+            'display_order.required' => trans('admin.validation.required'),
+            'display_order.integer' => trans('admin.validation.integer'),
+            'display_order.min' => trans('admin.validation.min0', ['min' => 0]),
+            'guard_name.required' => trans('admin.validation.required'),
+            'guard_name.in' => trans('admin.validation.in'),
+            'visibility.required' => trans('admin.validation.required'),
+            'visibility.in' => trans('admin.validation.in'),
+            'type.required' => trans('admin.validation.required'),
+            'type.in' => trans('admin.validation.in'),
+            'reference_id.integer' => trans('admin.validation.integer'),
+            'reference_id.min' => trans('admin.validation.min1', ['min' => 1]),
+            'is_active.required' => trans('admin.validation.required'),
+            'is_active.boolean' => trans('admin.validation.boolean'),
+            'is_system.required' => trans('admin.validation.required'),
+            'is_system.boolean' => trans('admin.validation.boolean'),
+        ];
+    }
+
     private function protectsLockoutMenu(int $menuId): bool
     {
         $ids = [$menuId, ...app(TempleMenuService::class)->getDescendantIds($menuId)];
