@@ -63,7 +63,7 @@ return [
     'createdAt' => 'Ngày tạo',
     'updatedAt' => 'Cập nhật lúc',
     'dispatchNowButton' => 'Phân phối ngay',
-    'dispatchedSuccess' => 'Đã phân phối thông báo tới :count người dùng mới.',
+    'dispatchedSuccess' => 'Đã đưa yêu cầu phân phối thông báo vào hàng đợi xử lý nền.',
     'yes' => 'Có',
     'no' => 'Không',
 
@@ -101,10 +101,19 @@ return [
     ],
 
     'titleRequired' => 'Vui lòng nhập tiêu đề thông báo.',
+    'titleMin' => 'Tiêu đề thông báo phải có ít nhất 5 ký tự.',
     'slugFormat' => 'Mã định danh chỉ được chứa chữ thường, số và dấu gạch ngang.',
     'slugUnique' => 'Mã định danh (slug) này đã tồn tại.',
     'contentRequired' => 'Vui lòng nhập nội dung thông báo.',
     'targetRolesRequired' => 'Vui lòng chọn ít nhất một vai trò nhận thông báo.',
     'targetUsersRequired' => 'Vui lòng chọn ít nhất một người dùng nhận thông báo.',
-    'publishEndAfterStart' => 'Thời gian kết thúc phải sau hoặc bằng thời gian bắt đầu.',
+    'publishStartNotInPast' => 'Thời gian bắt đầu hiển thị không được ở quá khứ.',
+    'publishEndNotInPast' => 'Thời gian kết thúc hiển thị không được ở quá khứ.',
+    'publishEndAfterStart' => 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu hiển thị.',
+
+    'inboxTitle' => 'Thông báo của bạn',
+    'markAllRead' => 'Đánh dấu tất cả đã đọc',
+    'noNotifications' => 'Bạn chưa có thông báo nào.',
+    'dismissNotification' => 'Ẩn thông báo',
+    'viewActionLink' => 'Xem chi tiết liên kết',
 ];

@@ -50,6 +50,7 @@ export default function TempleWebAnnouncementsShow(
                         userOptions={props.userOptions}
                         actionUrl={props.urls.update}
                         cancelUrl={props.urls.index}
+                        audienceOptionsUrl={props.urls.audienceOptions}
                         dispatchUrl={props.urls.dispatch}
                         deleteConfirmationUrl={props.urls.deleteConfirmation}
                         method="put"

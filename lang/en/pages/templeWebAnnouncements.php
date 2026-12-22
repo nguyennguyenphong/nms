@@ -63,7 +63,7 @@ return [
     'createdAt' => 'Created At',
     'updatedAt' => 'Updated At',
     'dispatchNowButton' => 'Dispatch Now',
-    'dispatchedSuccess' => 'Announcement dispatched to :count new users.',
+    'dispatchedSuccess' => 'Announcement dispatch has been queued for background processing.',
     'yes' => 'Yes',
     'no' => 'No',
 
@@ -101,10 +101,19 @@ return [
     ],
 
     'titleRequired' => 'Please enter the announcement title.',
+    'titleMin' => 'Announcement title must be at least 5 characters.',
     'slugFormat' => 'Slug may only contain lowercase letters, numbers, and hyphens.',
     'slugUnique' => 'This slug already exists.',
     'contentRequired' => 'Please enter the announcement content.',
     'targetRolesRequired' => 'Please select at least one target role.',
     'targetUsersRequired' => 'Please select at least one target user.',
-    'publishEndAfterStart' => 'Publish end time must be after or equal to publish start time.',
+    'publishStartNotInPast' => 'Publish start time cannot be in the past.',
+    'publishEndNotInPast' => 'Publish end time cannot be in the past.',
+    'publishEndAfterStart' => 'Publish end time must be greater than publish start time.',
+
+    'inboxTitle' => 'Your Notifications',
+    'markAllRead' => 'Mark all as read',
+    'noNotifications' => 'You have no notifications.',
+    'dismissNotification' => 'Dismiss notification',
+    'viewActionLink' => 'Open link',
 ];

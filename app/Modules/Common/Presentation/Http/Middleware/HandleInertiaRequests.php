@@ -3,16 +3,18 @@
 namespace App\Modules\Common\Presentation\Http\Middleware;
 
 use App\Models\TempleInfo;
+use App\Models\User;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Application\Services\TempleRefugeRegistration\TempleRefugePeriodService;
+use App\Modules\Common\Application\Services\Announcement\UserAnnouncementService;
 use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
 use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use App\Modules\Common\Application\Services\Setting\SystemSettingService;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Inertia\Middleware;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Date;
+use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -43,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'mediaConfig' => $this->mediaConfig(),
             'admin' => $this->adminSharedData($request),
+            'notifications' => fn (): array => $this->sharedNotifications($request),
             'flash' => [
                 'type' => fn () => $request->session()->get('type'),
                 'message' => fn () => $request->session()->get('message'),
@@ -347,6 +350,25 @@ class HandleInertiaRequests extends Middleware
             );
         } catch (\Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * @return array{unreadCount: int}
+     */
+    private function sharedNotifications(Request $request): array
+    {
+        $user = $request->user('admin') ?? $request->user('web') ?? $request->user();
+        if (! $user instanceof User) {
+            return ['unreadCount' => 0];
+        }
+
+        try {
+            return [
+                'unreadCount' => app(UserAnnouncementService::class)->getUnreadCount($user),
+            ];
+        } catch (\Throwable) {
+            return ['unreadCount' => 0];
         }
     }
 }

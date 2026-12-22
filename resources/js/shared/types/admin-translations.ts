@@ -3710,11 +3710,19 @@ export interface AdminTranslations {
             archived: string;
         };
         titleRequired: string;
+        titleMin: string;
         slugFormat: string;
         slugUnique: string;
         contentRequired: string;
         targetRolesRequired: string;
         targetUsersRequired: string;
+        publishStartNotInPast: string;
+        publishEndNotInPast: string;
         publishEndAfterStart: string;
+        inboxTitle: string;
+        markAllRead: string;
+        noNotifications: string;
+        dismissNotification: string;
+        viewActionLink: string;
     };
 }

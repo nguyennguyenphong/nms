@@ -61,7 +61,7 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
         $id = $this->route('id');
 
         return [
-            'title' => ['required', 'string', 'min:2', 'max:500'],
+            'title' => ['required', 'string', 'min:5', 'max:500'],
             'slug' => [
                 'nullable',
                 'string',
@@ -86,8 +86,13 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             'is_pinned' => ['required', 'boolean'],
             'auto_dispatch' => ['required', 'boolean'],
             'status' => ['required', 'string', Rule::in(self::VALID_STATUSES)],
-            'publish_start' => ['nullable', 'date'],
-            'publish_end' => ['nullable', 'date', 'after_or_equal:publish_start'],
+            'publish_start' => ['nullable', 'date', 'after_or_equal:today'],
+            'publish_end' => [
+                'nullable',
+                'date',
+                'after_or_equal:today',
+                Rule::when($this->filled('publish_start'), ['after:publish_start']),
+            ],
         ];
     }
 
@@ -98,12 +103,15 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
     {
         return [
             'title.required' => trans('admin.templeWebAnnouncements.titleRequired'),
+            'title.min' => trans('admin.templeWebAnnouncements.titleMin'),
             'slug.regex' => trans('admin.templeWebAnnouncements.slugFormat'),
             'slug.unique' => trans('admin.templeWebAnnouncements.slugUnique'),
             'content.required' => trans('admin.templeWebAnnouncements.contentRequired'),
             'target_role_ids.required_if' => trans('admin.templeWebAnnouncements.targetRolesRequired'),
             'target_user_ids.required_if' => trans('admin.templeWebAnnouncements.targetUsersRequired'),
-            'publish_end.after_or_equal' => trans('admin.templeWebAnnouncements.publishEndAfterStart'),
+            'publish_start.after_or_equal' => trans('admin.templeWebAnnouncements.publishStartNotInPast'),
+            'publish_end.after_or_equal' => trans('admin.templeWebAnnouncements.publishEndNotInPast'),
+            'publish_end.after' => trans('admin.templeWebAnnouncements.publishEndAfterStart'),
         ];
     }
 

@@ -10,6 +10,9 @@ Route::prefix('temple-web-announcements')->as('temple-web-announcements.')->grou
     Route::get('/create', [TempleWebAnnouncementsController::class, 'create'])
         ->middleware('permission:temple_web_announcements.create')
         ->name('create');
+    Route::get('/audience-options', [TempleWebAnnouncementsController::class, 'audienceOptions'])
+        ->middleware('permission:temple_web_announcements.read')
+        ->name('audienceOptions');
     Route::post('', [TempleWebAnnouncementsController::class, 'store'])
         ->middleware('permission:temple_web_announcements.create')
         ->name('store');

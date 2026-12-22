@@ -8,6 +8,7 @@ use App\Modules\Admin\Application\Services\TempleWebAnnouncement\TempleWebAnnoun
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\TempleWebAnnouncements\TempleWebAnnouncementRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,6 +72,7 @@ class TempleWebAnnouncementsController extends Controller
             'urls' => [
                 'index' => route('admin.temple-web-announcements.index'),
                 'store' => route('admin.temple-web-announcements.store'),
+                'audienceOptions' => route('admin.temple-web-announcements.audienceOptions'),
             ],
         ]);
     }
@@ -102,11 +104,12 @@ class TempleWebAnnouncementsController extends Controller
 
         return Inertia::render('admin/temple-web-announcements/show', [
             'item' => $this->service->formatRecord($record),
-            ...$this->service->getFormOptions(),
+            ...$this->service->getFormOptions($record),
             'urls' => [
                 'index' => route('admin.temple-web-announcements.index'),
                 'update' => route('admin.temple-web-announcements.update', ['id' => $id]),
                 'dispatch' => route('admin.temple-web-announcements.dispatch', ['id' => $id]),
+                'audienceOptions' => route('admin.temple-web-announcements.audienceOptions'),
                 'deleteConfirmation' => route('admin.temple-web-announcements.confirmDelete', ['id' => $id]),
             ],
         ]);
@@ -157,19 +160,29 @@ class TempleWebAnnouncementsController extends Controller
                 return $this->redirectIndexWithFlash('admin.temple-web-announcements.index', 'error', trans('admin.messages.notFound'));
             }
 
-            $count = $this->service->dispatchNow($record);
+            $this->service->dispatchNow($record);
 
             return $this->redirectShowWithFlash(
                 'admin.temple-web-announcements.show',
                 $id,
                 'success',
-                trans('admin.templeWebAnnouncements.dispatchedSuccess', ['count' => $count])
+                trans('admin.templeWebAnnouncements.dispatchedSuccess')
             );
         } catch (\Throwable $e) {
             Log::error('Failed to dispatch announcement', ['id' => $id, 'exception' => $e]);
 
             return $this->redirectBackWithError(trans('admin.messages.error'));
         }
+    }
+
+    public function audienceOptions(Request $request): JsonResponse
+    {
+        $type = $request->string('type')->toString() === 'roles' ? 'roles' : 'users';
+        $search = $request->string('search')->toString();
+
+        return response()->json([
+            'data' => $this->service->searchAudienceOptions($type, $search),
+        ]);
     }
 
     public function destroy(int $id): RedirectResponse

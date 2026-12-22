@@ -22,6 +22,7 @@ export default function TempleWebAnnouncementForm({
     userOptions,
     actionUrl,
     cancelUrl,
+    audienceOptionsUrl,
     dispatchUrl,
     deleteConfirmationUrl,
     method = 'post',
@@ -60,6 +61,7 @@ export default function TempleWebAnnouncementForm({
                     displayChannelOptions={displayChannelOptions}
                     roleOptions={roleOptions}
                     userOptions={userOptions}
+                    audienceOptionsUrl={audienceOptionsUrl}
                     onChange={setData}
                 />
 

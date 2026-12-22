@@ -83,6 +83,7 @@ export interface TempleWebAnnouncementCreateProps extends TempleWebAnnouncementF
     urls: {
         index: string;
         store: string;
+        audienceOptions: string;
     };
 }
 
@@ -92,6 +93,7 @@ export interface TempleWebAnnouncementShowProps extends TempleWebAnnouncementFor
         index: string;
         update: string;
         dispatch: string;
+        audienceOptions: string;
         deleteConfirmation: string;
     };
 }

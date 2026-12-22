@@ -63,7 +63,7 @@ return [
     'createdAt' => '创建时间',
     'updatedAt' => '更新时间',
     'dispatchNowButton' => '立即分发',
-    'dispatchedSuccess' => '已成功向 :count 位新用户分发公告。',
+    'dispatchedSuccess' => '已将公告分发任务加入后台队列处理。',
     'yes' => '是',
     'no' => '否',
 
@@ -101,10 +101,19 @@ return [
     ],
 
     'titleRequired' => '请输入公告标题。',
+    'titleMin' => '公告标题至少需要 5 个字符。',
     'slugFormat' => '别名只能包含小写字母、数字和连字符。',
     'slugUnique' => '该别名已存在。',
     'contentRequired' => '请输入公告内容。',
     'targetRolesRequired' => '请至少选择一个目标角色。',
     'targetUsersRequired' => '请至少选择一个目标用户。',
-    'publishEndAfterStart' => '结束时间必须晚于或等于开始时间。',
+    'publishStartNotInPast' => '开始时间不能早于当前日期。',
+    'publishEndNotInPast' => '结束时间不能早于当前日期。',
+    'publishEndAfterStart' => '结束时间必须大于开始时间。',
+
+    'inboxTitle' => '我的通知',
+    'markAllRead' => '全部标记为已读',
+    'noNotifications' => '暂无通知。',
+    'dismissNotification' => '隐藏通知',
+    'viewActionLink' => '查看详情链接',
 ];

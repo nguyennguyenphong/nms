@@ -49,6 +49,7 @@ export default function TempleWebAnnouncementsCreate(
                         userOptions={props.userOptions}
                         actionUrl={props.urls.store}
                         cancelUrl={props.urls.index}
+                        audienceOptionsUrl={props.urls.audienceOptions}
                         method="post"
                     />
                 </LazySection>

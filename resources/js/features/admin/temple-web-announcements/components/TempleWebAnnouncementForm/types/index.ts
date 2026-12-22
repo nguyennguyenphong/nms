@@ -28,6 +28,7 @@ export interface TempleWebAnnouncementFormProps extends TempleWebAnnouncementFor
     item?: TempleWebAnnouncementItem;
     actionUrl: string;
     cancelUrl: string;
+    audienceOptionsUrl: string;
     dispatchUrl?: string | null;
     deleteConfirmationUrl?: string | null;
     method?: 'post' | 'put';

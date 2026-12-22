@@ -34,6 +34,7 @@ export default function AnnouncementBasicSection({
                     <TextField
                         required
                         autoFocus
+                        minLength={5}
                         label={t('templeWebAnnouncements.title')}
                         placeholder={t(
                             'templeWebAnnouncements.titlePlaceholder',

@@ -8,6 +8,7 @@ use App\Helpers\DateTimeHelper;
 use App\Models\Role;
 use App\Models\TempleWebAnnouncement;
 use App\Models\User;
+use App\Modules\Admin\Application\Jobs\DispatchTempleWebAnnouncementJob;
 use App\Modules\Admin\Presentation\Http\Requests\TempleWebAnnouncements\TempleWebAnnouncementRequest;
 use App\Modules\Common\Application\Services\Announcement\UserAnnouncementService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -79,34 +80,67 @@ class TempleWebAnnouncementManagementService
     /**
      * @return array<string, mixed>
      */
-    public function getFormOptions(): array
+    public function getFormOptions(?TempleWebAnnouncement $record = null): array
     {
+        $selectedRoleIds = array_values(array_filter(array_map('intval', (array) ($record?->target_role_ids ?? []))));
+        $selectedUserIds = array_values(array_filter(array_map('intval', (array) ($record?->target_user_ids ?? []))));
+
         return [
             'announcementTypeOptions' => $this->mapTranslatedOptions(TempleWebAnnouncementRequest::VALID_TYPES, 'announcementTypes'),
             'displayChannelOptions' => $this->mapTranslatedOptions(TempleWebAnnouncementRequest::VALID_CHANNELS, 'displayChannels'),
             'audienceTypeOptions' => $this->mapTranslatedOptions(TempleWebAnnouncementRequest::VALID_AUDIENCES, 'audienceTypes'),
             'priorityOptions' => $this->mapTranslatedOptions(TempleWebAnnouncementRequest::VALID_PRIORITIES, 'priorities'),
             'statusOptions' => $this->mapTranslatedOptions(TempleWebAnnouncementRequest::VALID_STATUSES, 'statuses'),
-            'roleOptions' => Role::query()
+            'roleOptions' => $selectedRoleIds !== [] ? $this->searchAudienceOptions('roles', '', $selectedRoleIds) : [],
+            'userOptions' => $selectedUserIds !== [] ? $this->searchAudienceOptions('users', '', $selectedUserIds) : [],
+        ];
+    }
+
+    /**
+     * @param  list<int>  $selectedIds
+     * @return list<array{value: string, label: string}>
+     */
+    public function searchAudienceOptions(string $type, string $search = '', array $selectedIds = []): array
+    {
+        $term = trim($search);
+
+        if ($type === 'roles') {
+            return Role::query()
                 ->where('is_active', true)
+                ->when($selectedIds !== [] && $term === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
+                ->when($term !== '', static function (Builder $q) use ($term): void {
+                    $q->where(static function (Builder $sub) use ($term): void {
+                        $sub->where('role_name', 'like', "%{$term}%")
+                            ->orWhere('description', 'like', "%{$term}%");
+                    });
+                })
                 ->orderBy('role_name')
+                ->limit(50)
                 ->get(['id', 'role_name', 'description'])
                 ->map(static fn (Role $role): array => [
                     'value' => (string) $role->id,
                     'label' => $role->description ? "{$role->role_name} ({$role->description})" : $role->role_name,
                 ])
-                ->all(),
-            'userOptions' => User::query()
-                ->where('is_active', true)
-                ->orderBy('username')
-                ->limit(300)
-                ->get(['id', 'username', 'email'])
-                ->map(static fn (User $user): array => [
-                    'value' => (string) $user->id,
-                    'label' => "{$user->username} ({$user->email})",
-                ])
-                ->all(),
-        ];
+                ->all();
+        }
+
+        return User::query()
+            ->where('is_active', true)
+            ->when($selectedIds !== [] && $term === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
+            ->when($term !== '', static function (Builder $q) use ($term): void {
+                $q->where(static function (Builder $sub) use ($term): void {
+                    $sub->where('username', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%");
+                });
+            })
+            ->orderBy('username')
+            ->limit(50)
+            ->get(['id', 'username', 'email'])
+            ->map(static fn (User $user): array => [
+                'value' => (string) $user->id,
+                'label' => "{$user->username} ({$user->email})",
+            ])
+            ->all();
     }
 
     public function findById(int $id): ?TempleWebAnnouncement
@@ -156,7 +190,7 @@ class TempleWebAnnouncementManagementService
         );
 
         if ($record->status === 'published' && $record->auto_dispatch) {
-            $this->userAnnouncementService->dispatchToEligibleUsers($record);
+            DispatchTempleWebAnnouncementJob::dispatch($record->id);
         }
 
         return $record;
@@ -191,7 +225,7 @@ class TempleWebAnnouncementManagementService
         );
 
         if ($shouldDispatch) {
-            $this->userAnnouncementService->dispatchToEligibleUsers($record);
+            DispatchTempleWebAnnouncementJob::dispatch($record->id);
         }
 
         return true;
@@ -214,9 +248,9 @@ class TempleWebAnnouncementManagementService
         );
     }
 
-    public function dispatchNow(TempleWebAnnouncement $record): int
+    public function dispatchNow(TempleWebAnnouncement $record): void
     {
-        return $this->userAnnouncementService->dispatchToEligibleUsers($record);
+        DispatchTempleWebAnnouncementJob::dispatch($record->id);
     }
 
     /**

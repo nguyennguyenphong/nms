@@ -12,7 +12,7 @@ Route::prefix('announcements')->group(function (): void {
 });
 
 Route::prefix('me/notifications')
-    ->middleware(['auth:web,admin', 'throttle:60,1'])
+    ->middleware(['web', 'auth:web,admin', 'throttle:60,1'])
     ->group(function (): void {
         Route::get('', [UserAnnouncementApiController::class, 'inbox'])
             ->name('api.v1.me.notifications.index');

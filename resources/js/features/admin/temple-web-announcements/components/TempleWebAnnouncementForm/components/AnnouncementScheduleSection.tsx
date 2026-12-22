@@ -15,6 +15,15 @@ export default function AnnouncementScheduleSection({
     onChange,
 }: AnnouncementScheduleSectionProps) {
     const { t } = useTranslation();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const parsedStart = data.publish_start
+        ? new Date(data.publish_start)
+        : null;
+    const minEndDate =
+        parsedStart && !Number.isNaN(parsedStart.getTime()) && parsedStart > today
+            ? parsedStart
+            : today;
 
     return (
         <SectionCard
@@ -45,6 +54,7 @@ export default function AnnouncementScheduleSection({
                             onChange('publish_start', nextValue ?? '')
                         }
                         dateTimePickerProps={{
+                            minDate: today,
                             timePickerProps: {
                                 format: '24h',
                                 withSeconds: true,
@@ -64,6 +74,7 @@ export default function AnnouncementScheduleSection({
                             onChange('publish_end', nextValue ?? '')
                         }
                         dateTimePickerProps={{
+                            minDate: minEndDate,
                             timePickerProps: {
                                 format: '24h',
                                 withSeconds: true,

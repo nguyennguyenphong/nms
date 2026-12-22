@@ -201,3 +201,15 @@ test('user only receives notifications addressed to them and mobile api read/dis
     expect($publicTitles)->toContain('Thông báo chung toàn hệ thống')
         ->not->toContain('Thông báo riêng cho User A');
 });
+
+test('audience options endpoint searches roles and users asynchronously', function () {
+    $this->actingAs($this->admin, 'admin')
+        ->getJson(route('admin.temple-web-announcements.audienceOptions', ['type' => 'roles', 'search' => 'super']))
+        ->assertOk()
+        ->assertJsonFragment(['value' => (string) $this->superadminRole->id]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->getJson(route('admin.temple-web-announcements.audienceOptions', ['type' => 'users', 'search' => 'announcement_admin']))
+        ->assertOk()
+        ->assertJsonFragment(['value' => (string) $this->admin->id]);
+});
