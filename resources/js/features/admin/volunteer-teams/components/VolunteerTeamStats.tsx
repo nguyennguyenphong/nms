@@ -1,45 +1,41 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
-import type { VolunteerTeamIndexProps } from '@/features/admin/volunteer-teams/types';
+import type { VolunteerTeamStatsData } from '@/features/admin/volunteer-teams/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface VolunteerTeamStatsProps {
-    stats: VolunteerTeamIndexProps['stats'];
+    stats: VolunteerTeamStatsData;
 }
 
 export default function VolunteerTeamStats({ stats }: VolunteerTeamStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tổng số đội
-                        </Text>
-                        <Text size="xl" fw={700} c="blue" mt={4}>
-                            {stats.total ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Đang hoạt động
-                        </Text>
-                        <Text size="xl" fw={700} c="green" mt={4}>
-                            {stats.active ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tạm ngưng
-                        </Text>
-                        <Text size="xl" fw={700} c="gray" mt={4}>
-                            {stats.inactive ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
+            <StatCard
+                label={t('volunteerTeams.total')}
+                value={stats.total ?? 0}
+                icon={<Icon name="users" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('volunteerTeams.activeCount')}
+                value={stats.active ?? 0}
+                icon={<Icon name="eye" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('volunteerTeams.inactiveCount')}
+                value={stats.inactive ?? 0}
+                icon={<Icon name="eyeOff" size={20} />}
+                color="gray"
+            />
+            <StatCard
+                label={t('volunteerTeams.deletedCount')}
+                value={stats.deleted ?? 0}
+                icon={<Icon name="trash" size={20} />}
+                color="red"
+            />
+        </AppSimpleGrid>
     );
 }

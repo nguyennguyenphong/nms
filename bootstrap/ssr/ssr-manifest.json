@@ -1770,13 +1770,28 @@
     "/build/assets/VolunteerTeamMemberTable-C9BoePiD.js"
   ],
   "resources/js/features/admin/volunteer-teams/components/VolunteerTeamForm.tsx": [
-    "/build/assets/VolunteerTeamForm-CqByJsXv.js"
+    "/build/assets/VolunteerTeamForm-yapB2Dyd.js"
   ],
   "resources/js/features/admin/volunteer-teams/components/VolunteerTeamStats.tsx": [
-    "/build/assets/VolunteerTeamStats-Ch-GdIfm.js"
+    "/build/assets/VolunteerTeamStats-CZT1iXZK.js"
   ],
   "resources/js/features/admin/volunteer-teams/components/VolunteerTeamTable.tsx": [
-    "/build/assets/VolunteerTeamTable-DuxaWRjL.js"
+    "/build/assets/VolunteerTeamTable-B3HlcFjS.js"
+  ],
+  "resources/js/features/admin/volunteer-teams/constants.ts": [
+    "/build/assets/VolunteerTeamTable-B3HlcFjS.js"
+  ],
+  "resources/js/features/admin/volunteer-teams/hooks/index.ts": [
+    "/build/assets/volunteer-teams-CatLEdjT.js"
+  ],
+  "resources/js/features/admin/volunteer-teams/hooks/useVolunteerTeam.ts": [
+    "/build/assets/volunteer-teams-CatLEdjT.js"
+  ],
+  "resources/js/features/admin/volunteer-teams/hooks/useVolunteerTeamAdditionalColumns.tsx": [
+    "/build/assets/volunteer-teams-CatLEdjT.js"
+  ],
+  "resources/js/features/admin/volunteer-teams/hooks/useVolunteerTeamColumns.tsx": [
+    "/build/assets/volunteer-teams-CatLEdjT.js"
   ],
   "resources/js/features/errors/components/BuddhistErrorArtwork.tsx": [
     "/build/assets/ErrorPageLayout-BvdDdVd8.js"
@@ -2340,16 +2355,16 @@
     "/build/assets/show-CrwF_dvc.js"
   ],
   "resources/js/pages/admin/volunteer-teams/create.tsx": [
-    "/build/assets/create-AguCiSOU.js"
+    "/build/assets/create-C2to58RX.js"
   ],
   "resources/js/pages/admin/volunteer-teams/delete.tsx": [
-    "/build/assets/delete-CNFN4_Xs.js"
+    "/build/assets/delete-BOIW-IYm.js"
   ],
   "resources/js/pages/admin/volunteer-teams/index.tsx": [
-    "/build/assets/volunteer-teams-DVzX8BiY.js"
+    "/build/assets/volunteer-teams-CatLEdjT.js"
   ],
   "resources/js/pages/admin/volunteer-teams/show.tsx": [
-    "/build/assets/show-0dxn24zX.js"
+    "/build/assets/show-B8rU399_.js"
   ],
   "resources/js/pages/errors/forbidden.tsx": [
     "/build/assets/forbidden-C9d5boam.js"

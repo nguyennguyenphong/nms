@@ -17,7 +17,6 @@ class VolunteerTeamRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->normalizeBooleanInputs(['is_active']);
         $teamName = trim((string) $this->input('team_name', ''));
         $rawSlug = trim((string) $this->input('slug', ''));
 
@@ -26,6 +25,7 @@ class VolunteerTeamRequest extends BaseFormRequest
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : Str::slug($teamName),
             'description' => $this->filled('description') ? trim((string) $this->input('description')) : null,
             'leader_id' => $this->filled('leader_id') ? (int) $this->input('leader_id') : null,
+            'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
         ]);
     }
 
@@ -37,11 +37,11 @@ class VolunteerTeamRequest extends BaseFormRequest
         $id = $this->route('id');
 
         return [
-            'team_name' => ['required', 'string', 'min:2', 'max:255'],
+            'team_name' => ['required', 'string', 'min:5', 'max:255'],
             'slug' => [
-                'required',
+                'nullable',
                 'string',
-                'min:2',
+                'min:5',
                 'max:255',
                 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('volunteer_teams', 'slug')->ignore($id)->whereNull('deleted_at'),
@@ -49,6 +49,20 @@ class VolunteerTeamRequest extends BaseFormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'leader_id' => ['nullable', 'integer', Rule::exists('buddhists', 'id')->whereNull('deleted_at')],
             'is_active' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'team_name.required' => trans('admin.volunteerTeams.teamNameRequired'),
+            'team_name.min' => trans('admin.volunteerTeams.teamNameMin'),
+            'slug.regex' => trans('admin.volunteerTeams.slugFormat'),
+            'slug.unique' => trans('admin.volunteerTeams.slugUnique'),
+            'leader_id.exists' => trans('admin.volunteerTeams.leaderNotFound'),
         ];
     }
 }

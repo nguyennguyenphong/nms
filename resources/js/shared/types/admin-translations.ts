@@ -951,6 +951,14 @@ export interface AdminTranslations {
         templeWebAnnouncementsDetailDescription: string;
         templeWebAnnouncementsDeleteTitle: string;
         templeWebAnnouncementsDeleteDescription: string;
+        volunteerTeamsTitle: string;
+        volunteerTeamsDescription: string;
+        volunteerTeamsCreateTitle: string;
+        volunteerTeamsCreateDescription: string;
+        volunteerTeamsDetailTitle: string;
+        volunteerTeamsDetailDescription: string;
+        volunteerTeamsDeleteTitle: string;
+        volunteerTeamsDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
@@ -962,6 +970,7 @@ export interface AdminTranslations {
             templeRefugePeriods: string;
             userSessions: string;
             templeWebAnnouncements: string;
+            volunteerTeams: string;
             roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
@@ -3724,5 +3733,40 @@ export interface AdminTranslations {
         noNotifications: string;
         dismissNotification: string;
         viewActionLink: string;
+    };
+    volunteerTeams: {
+        total: string;
+        activeCount: string;
+        inactiveCount: string;
+        deletedCount: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        formTitle: string;
+        formDescription: string;
+        teamName: string;
+        teamNamePlaceholder: string;
+        teamNameHelpText: string;
+        slug: string;
+        slugPlaceholder: string;
+        slugHelpText: string;
+        leader: string;
+        leaderPlaceholder: string;
+        leaderHelpText: string;
+        description: string;
+        descriptionPlaceholder: string;
+        isActive: string;
+        isActiveHelpText: string;
+        active: string;
+        inactive: string;
+        membersCount: string;
+        createdBy: string;
+        updatedBy: string;
+        teamNameRequired: string;
+        teamNameMin: string;
+        slugFormat: string;
+        slugUnique: string;
+        leaderNotFound: string;
     };
 }

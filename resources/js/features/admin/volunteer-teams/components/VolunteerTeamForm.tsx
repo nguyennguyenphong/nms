@@ -1,19 +1,27 @@
-import { router, useForm } from '@inertiajs/react';
-import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
+import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 
-import AppButton from '@/shared/ui/actions/AppButton';
-import SelectField from '@/shared/ui/forms/SelectField';
-import SwitchField from '@/shared/ui/forms/SwitchField';
-import TextField from '@/shared/ui/forms/TextField';
-import TextareaField from '@/shared/ui/forms/TextareaField';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-
-import type { VolunteerTeamItem, SelectOption } from '@/features/admin/volunteer-teams/types';
+import type {
+    SelectOption,
+    VolunteerTeamItem,
+} from '@/features/admin/volunteer-teams/types';
+import { useTranslation } from '@/shared/i18n';
+import {
+    AppGrid,
+    AppStack,
+    SectionCard,
+    SelectField,
+    SwitchField,
+    TextField,
+    TextareaField,
+} from '@/shared/ui';
+import AppActions from '@/shared/ui/actions/AppActions';
 
 interface VolunteerTeamFormProps {
     item?: VolunteerTeamItem;
     leaderOptions: SelectOption[];
+    leaderOptionsUrl: string;
     actionUrl: string;
     cancelUrl: string;
     deleteConfirmationUrl?: string | null;
@@ -23,98 +31,198 @@ interface VolunteerTeamFormProps {
 export default function VolunteerTeamForm({
     item,
     leaderOptions,
+    leaderOptionsUrl,
     actionUrl,
     cancelUrl,
     deleteConfirmationUrl,
     method = 'post',
 }: VolunteerTeamFormProps) {
-    const { data, setData, post, put, processing, errors } = useForm<Record<string, string | number | boolean>>({
-        team_name: item?.team_name != null ? String(item.team_name) : '',
-        slug: item?.slug != null ? String(item.slug) : '',
-        leader_id: item?.leader_id != null ? String(item.leader_id) : '',
-        description: item?.description != null ? String(item.description) : '',
+    const { t } = useTranslation();
+    const [dynamicLeaders, setDynamicLeaders] =
+        useState<SelectOption[]>(leaderOptions);
+    const [leaderSearch, setLeaderSearch] = useState('');
+
+    const { data, setData, post, put, processing, errors } = useForm<{
+        team_name: string;
+        slug: string;
+        leader_id: string;
+        description: string;
+        is_active: boolean;
+    }>({
+        team_name: item?.team_name ?? '',
+        slug: item?.slug ?? '',
+        leader_id: item?.leader_id ?? '',
+        description: item?.description ?? '',
         is_active: item ? Boolean(item.is_active) : true,
     });
+
+    useEffect(() => {
+        if (!leaderSearch.trim()) {
+            return;
+        }
+        const controller = new AbortController();
+        const timer = window.setTimeout(async () => {
+            try {
+                const params = new URLSearchParams({ search: leaderSearch });
+                const response = await fetch(
+                    `${leaderOptionsUrl}?${params.toString()}`,
+                    {
+                        credentials: 'same-origin',
+                        signal: controller.signal,
+                        headers: { Accept: 'application/json' },
+                    },
+                );
+                if (!response.ok) {
+                    return;
+                }
+                const json = (await response.json()) as {
+                    data?: SelectOption[];
+                };
+                const fetched = json.data ?? [];
+                setDynamicLeaders((prev) => {
+                    const map = new Map<string, SelectOption>();
+                    for (const row of prev) map.set(row.value, row);
+                    for (const row of fetched) map.set(row.value, row);
+
+                    return Array.from(map.values());
+                });
+            } catch (error) {
+                if ((error as { name?: string }).name !== 'AbortError') {
+                    console.error('Failed to search leaders:', error);
+                }
+            }
+        }, 250);
+
+        return () => {
+            controller.abort();
+            window.clearTimeout(timer);
+        };
+    }, [leaderOptionsUrl, leaderSearch]);
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
         if (method === 'put') {
-            put(actionUrl);
+            put(actionUrl, { preserveScroll: true });
             return;
         }
-        post(actionUrl);
+        post(actionUrl, { preserveScroll: true });
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
             <AppStack gap="md">
-                <SectionCard title="Thông tin chi tiết">
+                <SectionCard
+                    title={t('volunteerTeams.formTitle')}
+                    description={t('volunteerTeams.formDescription')}
+                    padding="md"
+                >
                     <AppGrid>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
-                        <TextField required
-                            label="Tên đội"
-                            value={String(data.team_name ?? '')}
-                            error={errors.team_name}
-                            onChange={(event) => setData('team_name', event.currentTarget.value)}
-                        />
-                    </AppGrid.Col>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
-                        <TextField required
-                            label="Mã định danh (Slug)"
-                            value={String(data.slug ?? '')}
-                            error={errors.slug}
-                            onChange={(event) => setData('slug', event.currentTarget.value)}
-                        />
-                    </AppGrid.Col>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
-                        <SelectField
-                            searchable
-                            clearable
-                            label="Đội trưởng"
-                            placeholder="Chọn đội trưởng"
-                            data={leaderOptions}
-                            value={data.leader_id ? String(data.leader_id) : null}
-                            error={errors.leader_id}
-                            onChange={(value) => setData('leader_id', value ?? '')}
-                        />
-                    </AppGrid.Col>
-                    <AppGrid.Col span={12}>
-                        <TextareaField
-                            autosize
-                            minRows={3}
-                            label="Mô tả nhiệm vụ"
-                            value={String(data.description ?? '')}
-                            error={errors.description}
-                            onChange={(event) => setData('description', event.currentTarget.value)}
-                        />
-                    </AppGrid.Col>
-                    <AppGrid.Col span={{ base: 12, md: 6 }}>
-                        <SwitchField
-                            label="Kích hoạt"
-                            checked={Boolean(data.is_active)}
-                            error={errors.is_active}
-                            onChange={(event) => setData('is_active', event.currentTarget.checked)}
-                        />
-                    </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                            <TextField
+                                required
+                                autoFocus
+                                minLength={5}
+                                maxLength={255}
+                                label={t('volunteerTeams.teamName')}
+                                placeholder={t(
+                                    'volunteerTeams.teamNamePlaceholder',
+                                )}
+                                description={t(
+                                    'volunteerTeams.teamNameHelpText',
+                                )}
+                                value={data.team_name}
+                                error={errors.team_name}
+                                onChange={(event) =>
+                                    setData(
+                                        'team_name',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                            <TextField
+                                maxLength={255}
+                                label={t('volunteerTeams.slug')}
+                                placeholder={t(
+                                    'volunteerTeams.slugPlaceholder',
+                                )}
+                                description={t('volunteerTeams.slugHelpText')}
+                                value={data.slug}
+                                error={errors.slug}
+                                onChange={(event) =>
+                                    setData('slug', event.currentTarget.value)
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={12}>
+                            <SelectField
+                                searchable
+                                clearable
+                                label={t('volunteerTeams.leader')}
+                                placeholder={t(
+                                    'volunteerTeams.leaderPlaceholder',
+                                )}
+                                description={t('volunteerTeams.leaderHelpText')}
+                                data={dynamicLeaders}
+                                value={data.leader_id || null}
+                                error={errors.leader_id}
+                                onSearchChange={setLeaderSearch}
+                                onChange={(value) =>
+                                    setData('leader_id', value ?? '')
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={12}>
+                            <TextareaField
+                                rows={4}
+                                maxLength={2000}
+                                label={t('volunteerTeams.description')}
+                                placeholder={t(
+                                    'volunteerTeams.descriptionPlaceholder',
+                                )}
+                                value={data.description}
+                                error={errors.description}
+                                onChange={(event) =>
+                                    setData(
+                                        'description',
+                                        event.currentTarget.value,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={12}>
+                            <SwitchField
+                                label={t('volunteerTeams.isActive')}
+                                description={t(
+                                    'volunteerTeams.isActiveHelpText',
+                                )}
+                                checked={data.is_active}
+                                onChange={(event) =>
+                                    setData(
+                                        'is_active',
+                                        event.currentTarget.checked,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
                     </AppGrid>
                 </SectionCard>
 
-                <AppGroup justify="space-between">
-                    <AppGroup>
-                        <AppButton type="submit" loading={processing}>
-                            {item ? 'Cập nhật' : 'Tạo mới'}
-                        </AppButton>
-                        <AppButton variant="default" onClick={() => router.visit(cancelUrl)}>
-                            Quay lại
-                        </AppButton>
-                    </AppGroup>
-
-                    {deleteConfirmationUrl && (
-                        <AppButton color="red" variant="light" onClick={() => router.visit(deleteConfirmationUrl)}>
-                            Xóa bản ghi
-                        </AppButton>
-                    )}
-                </AppGroup>
+                <AppActions
+                    back={{ href: cancelUrl, label: t('actions.backToList') }}
+                    save={{ loading: processing, label: t('actions.save') }}
+                    delete={
+                        item && deleteConfirmationUrl
+                            ? {
+                                show: true,
+                                href: deleteConfirmationUrl,
+                                label: t('actions.delete'),
+                            }
+                            : false
+                    }
+                    scrollTopLabel={t('actions.scrollToTop')}
+                />
             </AppStack>
         </form>
     );

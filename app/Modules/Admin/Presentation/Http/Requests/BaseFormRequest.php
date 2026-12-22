@@ -48,11 +48,16 @@ abstract class BaseFormRequest extends FormRequest
 
     protected function failedValidation(Validator $validator)
     {
+        $message = $validator->errors()->first() ?: trans('admin.messages.error');
+
         throw new HttpResponseException(
-            back()->with('toast', [
-                'type' => 'error',
-                'message' => $validator->errors()->first(),
-            ])->withErrors($validator)->withInput()
+            back()
+                ->withInput()
+                ->withErrors($validator)
+                ->with([
+                    'type' => 'error',
+                    'message' => $message,
+                ])
         );
     }
 }

@@ -279,6 +279,14 @@ return [
     'templeWebAnnouncementsDetailDescription' => 'Xem, cập nhật nội dung và theo dõi trạng thái phân phối thông báo.',
     'templeWebAnnouncementsDeleteTitle' => 'Xóa thông báo',
     'templeWebAnnouncementsDeleteDescription' => 'Bạn có chắc chắn muốn xóa thông báo này khỏi hệ thống?',
+    'volunteerTeamsTitle' => 'Đội tình nguyện',
+    'volunteerTeamsDescription' => 'Quản lý các đội/ban tình nguyện viên, trưởng ban phụ trách và trạng thái hoạt động.',
+    'volunteerTeamsCreateTitle' => 'Tạo đội tình nguyện mới',
+    'volunteerTeamsCreateDescription' => 'Thiết lập đội tình nguyện mới, chỉ định trưởng ban phụ trách và mô tả nhiệm vụ.',
+    'volunteerTeamsDetailTitle' => 'Chi tiết đội tình nguyện',
+    'volunteerTeamsDetailDescription' => 'Xem và cập nhật thông tin đội tình nguyện, trưởng ban và trạng thái.',
+    'volunteerTeamsDeleteTitle' => 'Xóa đội tình nguyện',
+    'volunteerTeamsDeleteDescription' => 'Bạn có chắc chắn muốn xóa đội tình nguyện này?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -291,6 +299,7 @@ return [
         'templeRefugePeriods' => 'Đợt Quy Y',
         'userSessions' => 'Quản lý phiên',
         'templeWebAnnouncements' => 'Thông báo hệ thống',
+        'volunteerTeams' => 'Đội tình nguyện',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

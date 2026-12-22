@@ -279,6 +279,14 @@ return [
     'templeWebAnnouncementsDetailDescription' => 'View, edit, and monitor per-user announcement delivery.',
     'templeWebAnnouncementsDeleteTitle' => 'Delete Announcement',
     'templeWebAnnouncementsDeleteDescription' => 'Are you sure you want to delete this announcement?',
+    'volunteerTeamsTitle' => 'Volunteer Teams',
+    'volunteerTeamsDescription' => 'Manage volunteer teams, assigned team leaders, and active statuses.',
+    'volunteerTeamsCreateTitle' => 'Create Volunteer Team',
+    'volunteerTeamsCreateDescription' => 'Create a new volunteer team, assign a leader, and describe team duties.',
+    'volunteerTeamsDetailTitle' => 'Volunteer Team Details',
+    'volunteerTeamsDetailDescription' => 'View and update volunteer team details, leader, and status.',
+    'volunteerTeamsDeleteTitle' => 'Delete Volunteer Team',
+    'volunteerTeamsDeleteDescription' => 'Are you sure you want to delete this volunteer team?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -291,6 +299,7 @@ return [
         'templeRefugePeriods' => 'Refuge Periods',
         'userSessions' => 'User Sessions',
         'templeWebAnnouncements' => 'Announcements',
+        'volunteerTeams' => 'Volunteer Teams',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

@@ -1,38 +1,44 @@
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
-import type {
-    BaseResourceRecord,
-    ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
 
 export interface SelectOption {
     value: string;
     label: string;
 }
 
-export interface VolunteerTeamItem extends BaseResourceRecord {
-    description: string | number | boolean | null;
+export interface VolunteerTeamItem {
+    id: number;
+    team_name: string;
+    slug: string;
+    description: string | null;
+    leader_id: string | null;
+    leader_name: string | null;
+    members_count: number;
     is_active: boolean;
-    leader_id: string | number | boolean | null;
-    leader_name: string | number | boolean | null;
-    slug: string | number | boolean | null;
-    team_name: string | number | boolean | null;
+    created_by: string | null;
+    updated_by: string | null;
+    created_at: string | null;
+    updated_at: string | null;
     urls: {
         show: string;
-        deleteConfirmation?: string | null;
+        delete: string;
     };
+}
+
+export interface VolunteerTeamStatsData {
+    total: number;
+    active: number;
+    inactive: number;
+    deleted: number;
 }
 
 export interface VolunteerTeamIndexProps {
     items: ResourcePaginatedData<VolunteerTeamItem>;
     filters: BaseResourceFilters;
-    stats: {
-        total: number;
-        active: number;
-        inactive: number;
-    };
+    stats: VolunteerTeamStatsData;
     urls: {
         index: string;
-        create?: string | null;
+        create: string;
     };
 }
 
@@ -41,6 +47,7 @@ export interface VolunteerTeamCreateProps {
     urls: {
         index: string;
         store: string;
+        leaderOptions: string;
     };
 }
 
@@ -50,15 +57,7 @@ export interface VolunteerTeamShowProps {
     urls: {
         index: string;
         update: string;
-        deleteConfirmation?: string | null;
-    };
-}
-
-export interface VolunteerTeamDeleteProps {
-    item: VolunteerTeamItem;
-    urls: {
-        index: string;
-        show: string;
-        delete: string;
+        leaderOptions: string;
+        deleteConfirmation: string;
     };
 }

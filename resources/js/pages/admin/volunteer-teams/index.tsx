@@ -1,64 +1,68 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useVolunteerTeam } from '@/features/admin/volunteer-teams/hooks';
 import type { VolunteerTeamIndexProps } from '@/features/admin/volunteer-teams/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const VolunteerTeamStats = lazy(
-    () => import('@/features/admin/volunteer-teams/components/VolunteerTeamStats'),
+    () =>
+        import(
+            '@/features/admin/volunteer-teams/components/VolunteerTeamStats'
+        ),
 );
-
 const VolunteerTeamTable = lazy(
-    () => import('@/features/admin/volunteer-teams/components/VolunteerTeamTable'),
+    () =>
+        import(
+            '@/features/admin/volunteer-teams/components/VolunteerTeamTable'
+        ),
 );
 
-export default function VolunteerTeamIndex({
+export default function VolunteerTeamsIndex({
     items,
     filters,
     stats,
     urls,
 }: VolunteerTeamIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
-        setSearch,
         fetching,
         hasActiveFilters,
+        setSearch,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
-        indexUrl: urls.index,
-        filters,
-    });
+    } = useVolunteerTeam(urls.index, filters);
 
     return (
-        <AdminLayout title="Đội tình nguyện">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.volunteerTeamsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Đội tình nguyện"
-                    description="Quản lý các đội, ban công quả tình nguyện."
+                    title={t('pageHeader.volunteerTeamsTitle')}
+                    description={t('pageHeader.volunteerTeamsDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Đội tình nguyện' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.volunteerTeams') },
                     ]}
                     actions={
-                        urls.create ? (
-                            <AppButton
-                                leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
-                            >
-                                Thêm mới
-                            </AppButton>
-                        ) : null
+                        <AppButton
+                            leftSection={<Icon name="plus" size={17} />}
+                            onClick={() => router.visit(urls.create)}
+                        >
+                            {t('actions.create')}
+                        </AppButton>
                     }
                 />
 
@@ -66,8 +70,8 @@ export default function VolunteerTeamIndex({
                     <VolunteerTeamStats stats={stats} />
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
                         <VolunteerTeamTable
                             items={items}
                             filters={filters}
@@ -81,9 +85,9 @@ export default function VolunteerTeamIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

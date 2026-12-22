@@ -279,6 +279,14 @@ return [
     'templeWebAnnouncementsDetailDescription' => '查看、更新公告内容及用户分发阅读状态。',
     'templeWebAnnouncementsDeleteTitle' => '删除公告',
     'templeWebAnnouncementsDeleteDescription' => '确定要删除此公告吗？',
+    'volunteerTeamsTitle' => '义工团队',
+    'volunteerTeamsDescription' => '管理义工团队、负责人及启用状态。',
+    'volunteerTeamsCreateTitle' => '新增义工团队',
+    'volunteerTeamsCreateDescription' => '创建新的义工团队并指定负责人及职责。',
+    'volunteerTeamsDetailTitle' => '义工团队详情',
+    'volunteerTeamsDetailDescription' => '查看并更新义工团队信息、负责人与状态。',
+    'volunteerTeamsDeleteTitle' => '删除义工团队',
+    'volunteerTeamsDeleteDescription' => '确定要删除此义工团队吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -291,6 +299,7 @@ return [
         'templeRefugePeriods' => '皈依期次',
         'userSessions' => '会话管理',
         'templeWebAnnouncements' => '系统公告',
+        'volunteerTeams' => '义工团队',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

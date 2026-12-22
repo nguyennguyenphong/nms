@@ -1,36 +1,46 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { VolunteerTeamCreateProps } from '@/features/admin/volunteer-teams/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const VolunteerTeamForm = lazy(
-    () => import('@/features/admin/volunteer-teams/components/VolunteerTeamForm'),
+    () =>
+        import(
+            '@/features/admin/volunteer-teams/components/VolunteerTeamForm'
+        ),
 );
 
-export default function VolunteerTeamCreate({ leaderOptions, urls }: VolunteerTeamCreateProps) {
+export default function VolunteerTeamsCreate(props: VolunteerTeamCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Đội tình nguyện">
+        <AdminLayout title={t('pageHeader.volunteerTeamsCreateTitle')}>
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Đội tình nguyện"
-                    description="Quản lý các đội, ban công quả tình nguyện."
+                    title={t('pageHeader.volunteerTeamsCreateTitle')}
+                    description={t(
+                        'pageHeader.volunteerTeamsCreateDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Đội tình nguyện', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.volunteerTeams'),
+                            href: props.urls.index,
+                        },
+                        { label: t('actions.create') },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <VolunteerTeamForm
-                    leaderOptions={leaderOptions}
-                    actionUrl={urls.store}
-                    cancelUrl={urls.index}
-                    method="post"
-                />
+                        leaderOptions={props.leaderOptions}
+                        leaderOptionsUrl={props.urls.leaderOptions}
+                        actionUrl={props.urls.store}
+                        cancelUrl={props.urls.index}
+                        method="post"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

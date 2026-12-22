@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeams;
 
-use App\Helpers\DateTimeHelper;
-use App\Models\Buddhist;
-use App\Models\VolunteerTeam;
+use App\Modules\Admin\Application\Services\VolunteerTeam\VolunteerTeamManagementService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeams\VolunteerTeamRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,37 +23,28 @@ class VolunteerTeamsController extends Controller
     private const SORT_MAP = [
         'teamName' => 'team_name',
         'team_name' => 'team_name',
+        'slug' => 'slug',
         'isActive' => 'is_active',
         'updatedAt' => 'updated_at',
     ];
 
+    public function __construct(
+        private readonly VolunteerTeamManagementService $service
+    ) {}
+
     public function index(Request $request): Response
     {
         $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
-        $query = VolunteerTeam::query()->with(['leader:id,full_name,dharma_name', 'creator:id,username', 'updater:id,username']);
-        $this->applyLikeSearch($query, $filters['search'], ['team_name', 'slug', 'description']);
-        $query->orderBy($filters['sort_by'], $filters['sort_dir']);
-
-        $items = $query->paginate($filters['per_page'])
-            ->through(fn (VolunteerTeam $item): array => $this->formatRecord($item));
-
-        $counts = VolunteerTeam::query()
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active_count')
-            ->first();
 
         return Inertia::render('admin/volunteer-teams/index', [
-            'items' => $items,
+            'items' => $this->service->paginate($filters),
             'filters' => [
                 'search' => $filters['search'],
                 'sortBy' => $filters['sortBy'],
                 'sortDir' => $filters['sortDir'],
                 'perPage' => $filters['perPage'],
             ],
-            'stats' => [
-                'total' => (int) ($counts?->total ?? 0),
-                'active' => (int) ($counts?->active_count ?? 0),
-                'inactive' => (int) (($counts?->total ?? 0) - ($counts?->active_count ?? 0)),
-            ],
+            'stats' => $this->service->getStats(),
             'urls' => [
                 'index' => route('admin.volunteer-teams.index'),
                 'create' => route('admin.volunteer-teams.create'),
@@ -66,10 +55,11 @@ class VolunteerTeamsController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/volunteer-teams/create', [
-            'leaderOptions' => $this->getLeaderOptions(),
+            'leaderOptions' => $this->service->searchLeaderOptions(),
             'urls' => [
                 'index' => route('admin.volunteer-teams.index'),
                 'store' => route('admin.volunteer-teams.store'),
+                'leaderOptions' => route('admin.volunteer-teams.leaderOptions'),
             ],
         ]);
     }
@@ -77,23 +67,7 @@ class VolunteerTeamsController extends Controller
     public function store(VolunteerTeamRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $adminId = Auth::guard('admin')->id();
-
-            $model = DB::transaction(function () use ($data, $adminId): VolunteerTeam {
-                $trashed = VolunteerTeam::withTrashed()->where('slug', $data['slug'])->whereNotNull('deleted_at')->first();
-                $record = $trashed ?? new VolunteerTeam;
-                if ($trashed !== null) {
-                    $trashed->restore();
-                } else {
-                    $record->created_by = $adminId;
-                }
-                $record->fill($data);
-                $record->updated_by = $adminId;
-                $record->save();
-
-                return $record;
-            });
+            $model = $this->service->create($request->validated(), Auth::guard('admin')->id());
 
             return $this->redirectShowWithFlash('admin.volunteer-teams.show', $model->id, 'success', trans('admin.messages.created'));
         } catch (\Throwable $e) {
@@ -105,17 +79,18 @@ class VolunteerTeamsController extends Controller
 
     public function show(int $id): Response|RedirectResponse
     {
-        $record = VolunteerTeam::query()->with(['leader:id,full_name,dharma_name', 'creator:id,username', 'updater:id,username'])->whereKey($id)->first();
+        $record = $this->service->findById($id);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.volunteer-teams.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/volunteer-teams/show', [
-            'item' => $this->formatRecord($record),
-            'leaderOptions' => $this->getLeaderOptions(),
+            'item' => $this->service->formatRecord($record),
+            'leaderOptions' => $this->service->searchLeaderOptions('', $record->leader_id),
             'urls' => [
                 'index' => route('admin.volunteer-teams.index'),
                 'update' => route('admin.volunteer-teams.update', ['id' => $id]),
+                'leaderOptions' => route('admin.volunteer-teams.leaderOptions'),
                 'deleteConfirmation' => route('admin.volunteer-teams.confirmDelete', ['id' => $id]),
             ],
         ]);
@@ -123,13 +98,13 @@ class VolunteerTeamsController extends Controller
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
-        $record = VolunteerTeam::query()->whereKey($id)->first();
+        $record = $this->service->findById($id);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.volunteer-teams.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/volunteer-teams/delete', [
-            'item' => $this->formatRecord($record),
+            'item' => $this->service->formatRecord($record),
             'urls' => [
                 'index' => route('admin.volunteer-teams.index'),
                 'show' => route('admin.volunteer-teams.show', ['id' => $id]),
@@ -141,22 +116,14 @@ class VolunteerTeamsController extends Controller
     public function update(VolunteerTeamRequest $request, int $id): RedirectResponse
     {
         try {
-            $record = VolunteerTeam::query()->whereKey($id)->first();
+            $record = $this->service->findById($id);
             if ($record === null) {
                 return $this->redirectIndexWithFlash('admin.volunteer-teams.index', 'error', trans('admin.messages.notFound'));
             }
 
-            $record->fill($request->validated());
-            $flashType = 'info';
-            $flashMessage = trans('admin.messages.noChanges');
-            if ($record->isDirty()) {
-                DB::transaction(static function () use ($record): void {
-                    $record->updated_by = Auth::guard('admin')->id();
-                    $record->save();
-                });
-                $flashType = 'success';
-                $flashMessage = trans('admin.messages.updated');
-            }
+            $changed = $this->service->update($record, $request->validated(), Auth::guard('admin')->id());
+            $flashType = $changed ? 'success' : 'info';
+            $flashMessage = $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges');
 
             return $this->redirectShowWithFlash('admin.volunteer-teams.show', $id, $flashType, $flashMessage);
         } catch (\Throwable $e) {
@@ -169,15 +136,12 @@ class VolunteerTeamsController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $record = VolunteerTeam::query()->whereKey($id)->first();
+            $record = $this->service->findById($id);
             if ($record === null) {
                 return $this->redirectIndexWithFlash('admin.volunteer-teams.index', 'error', trans('admin.messages.notFound'));
             }
 
-            DB::transaction(static function () use ($record): void {
-                $record->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-                $record->delete();
-            });
+            $this->service->delete($record, Auth::guard('admin')->id());
 
             return $this->redirectIndexWithFlash('admin.volunteer-teams.index', 'success', trans('admin.messages.deleted'));
         } catch (\Throwable $e) {
@@ -187,42 +151,10 @@ class VolunteerTeamsController extends Controller
         }
     }
 
-    /**
-     * @return list<array{value: string, label: string}>
-     */
-    private function getLeaderOptions(): array
+    public function leaderOptions(Request $request): JsonResponse
     {
-        return Buddhist::query()
-            ->orderBy('full_name')
-            ->limit(200)
-            ->get(['id', 'full_name', 'dharma_name'])
-            ->map(static fn (Buddhist $b): array => [
-                'value' => (string) $b->id,
-                'label' => $b->dharma_name ? "{$b->full_name} ({$b->dharma_name})" : $b->full_name,
-            ])
-            ->values()
-            ->all();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatRecord(VolunteerTeam $record): array
-    {
-        return [
-            'id' => (int) $record->id,
-            'slug' => $record->slug,
-            'team_name' => $record->team_name,
-            'description' => $record->description,
-            'leader_id' => $record->leader_id ? (string) $record->leader_id : null,
-            'leader_name' => $record->leader?->full_name,
-            'is_active' => (bool) $record->is_active,
-            'created_at' => DateTimeHelper::formatNullableDateTime($record->created_at),
-            'updated_at' => DateTimeHelper::formatNullableDateTime($record->updated_at),
-            'urls' => [
-                'show' => route('admin.volunteer-teams.show', ['id' => $record->id]),
-                'deleteConfirmation' => route('admin.volunteer-teams.confirmDelete', ['id' => $record->id]),
-            ],
-        ];
+        return response()->json([
+            'data' => $this->service->searchLeaderOptions($request->string('search')->toString()),
+        ]);
     }
 }

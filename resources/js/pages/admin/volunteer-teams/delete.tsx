@@ -1,12 +1,27 @@
-import type { VolunteerTeamDeleteProps } from '@/features/admin/volunteer-teams/types';
+import type { VolunteerTeamItem } from '@/features/admin/volunteer-teams/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceDeletePage from '@/shared/ui/crud/AdminResourceDeletePage';
 
-export default function VolunteerTeamDelete({ item, urls }: VolunteerTeamDeleteProps) {
+interface VolunteerTeamsDeleteProps {
+    item: VolunteerTeamItem;
+    urls: {
+        index: string;
+        show: string;
+        delete: string;
+    };
+}
+
+export default function VolunteerTeamsDelete({
+    item,
+    urls,
+}: VolunteerTeamsDeleteProps) {
+    const { t } = useTranslation();
+
     return (
         <AdminResourceDeletePage
-            pageTitle="Xóa - Đội tình nguyện"
-            moduleLabel="Đội tình nguyện"
-            itemLabel={String(item.team_name ?? '#' + item.id)}
+            pageTitle={t('pageHeader.volunteerTeamsDeleteTitle')}
+            moduleLabel={t('pageHeader.breadcrumbs.volunteerTeams')}
+            itemLabel={item.team_name || `#${item.id}`}
             urls={urls}
         />
     );
