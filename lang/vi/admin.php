@@ -54,6 +54,7 @@ return [
     'templeTags' => require __DIR__.'/pages/templeTags.php',
     'templeAchievements' => require __DIR__.'/pages/templeAchievements.php',
     'exportTemplates' => require __DIR__.'/pages/exportTemplates.php',
+    'templeRefugeRegistrations' => require __DIR__.'/pages/templeRefugeRegistrations.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
     'userSessions' => [
         'suspiciousRevoked' => 'Phiên đăng nhập có dấu hiệu bất thường hoặc đã bị thu hồi. Vui lòng đăng nhập lại.',

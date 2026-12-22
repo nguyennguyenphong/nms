@@ -1,73 +1,107 @@
-import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useTempleRefugeRegistration } from '@/features/admin/temple-refuge-registrations/hooks';
 import type { TempleRefugeRegistrationIndexProps } from '@/features/admin/temple-refuge-registrations/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+
+const TempleRefugePeriodBanner = lazy(
+    () =>
+        import(
+            '@/features/admin/temple-refuge-registrations/components/TempleRefugePeriodBanner'
+        ),
+);
 
 const TempleRefugeRegistrationStats = lazy(
-    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationStats'),
+    () =>
+        import(
+            '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationStats'
+        ),
 );
 
 const TempleRefugeRegistrationTable = lazy(
-    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationTable'),
+    () =>
+        import(
+            '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationTable'
+        ),
 );
 
 export default function TempleRefugeRegistrationIndex({
     items,
     filters,
     stats,
+    activePeriod,
+    publicRegisterUrl,
     urls,
 }: TempleRefugeRegistrationIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
         setSearch,
         fetching,
         hasActiveFilters,
+        handleCreate,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useTempleRefugeRegistration({
         indexUrl: urls.index,
+        createUrl: urls.create,
         filters,
     });
 
     return (
-        <AdminLayout title="Đăng ký Quy Y Tam Bảo">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeRefugeRegistrationsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Đăng ký Quy Y Tam Bảo"
-                    description="Quản lý hồ sơ đăng ký quy y và cấp pháp danh."
+                    title={t('pageHeader.templeRefugeRegistrationsTitle')}
+                    description={t(
+                        'pageHeader.templeRefugeRegistrationsDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Đăng ký Quy Y Tam Bảo' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeRefugeRegistrations',
+                            ),
+                        },
                     ]}
                     actions={
                         urls.create ? (
                             <AppButton
                                 leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
+                                onClick={handleCreate}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
                 />
+
+                <LazySection height={150}>
+                    <TempleRefugePeriodBanner
+                        activePeriod={activePeriod}
+                        publicRegisterUrl={publicRegisterUrl}
+                        savePeriodUrl={urls.savePeriod}
+                    />
+                </LazySection>
 
                 <LazySection height={104}>
                     <TempleRefugeRegistrationStats stats={stats} />
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <TempleRefugeRegistrationTable
                             items={items}
                             filters={filters}
@@ -81,9 +115,9 @@ export default function TempleRefugeRegistrationIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

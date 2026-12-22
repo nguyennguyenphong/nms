@@ -251,6 +251,14 @@ return [
     'exportTemplatesDetailDescription' => '查看并更新 HTML/CSS 源码、模板变量与启用状态。',
     'exportTemplatesDeleteTitle' => '删除导出模板',
     'exportTemplatesDeleteDescription' => '确定要删除此导出模板吗？',
+    'templeRefugeRegistrationsTitle' => '三皈依报名管理',
+    'templeRefugeRegistrationsDescription' => '管理三皈依报名档案、赐予法名及开放用户在线报名入口。',
+    'templeRefugeRegistrationsCreateTitle' => '新增皈依报名',
+    'templeRefugeRegistrationsCreateDescription' => '创建新的三皈依报名档案并关联法会期次与法名。',
+    'templeRefugeRegistrationsDetailTitle' => '皈依报名详情',
+    'templeRefugeRegistrationsDetailDescription' => '查看与审核皈依申请人资料、赐予法名及皈依证号。',
+    'templeRefugeRegistrationsDeleteTitle' => '删除皈依报名',
+    'templeRefugeRegistrationsDeleteDescription' => '确定要删除此皈依报名记录吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -259,6 +267,7 @@ return [
         'templeTags' => '内容标签',
         'templeAchievements' => '寺院成就',
         'exportTemplates' => '导出模板',
+        'templeRefugeRegistrations' => '皈依报名',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

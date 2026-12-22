@@ -1,40 +1,64 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleRefugeRegistrationShowProps } from '@/features/admin/temple-refuge-registrations/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleRefugeRegistrationForm = lazy(
-    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm'),
+    () =>
+        import(
+            '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm/TempleRefugeRegistrationForm'
+        ),
 );
 
-export default function TempleRefugeRegistrationShow({ item, buddhistOptions, genderOptions, statusOptions, urls }: TempleRefugeRegistrationShowProps) {
+export default function TempleRefugeRegistrationShow({
+    item,
+    buddhistOptions,
+    periodOptions,
+    genderOptions,
+    statusOptions,
+    urls,
+}: TempleRefugeRegistrationShowProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title={`Chi tiết - Đăng ký Quy Y Tam Bảo`}>
+        <AdminLayout
+            title={t('pageHeader.templeRefugeRegistrationsDetailTitle')}
+        >
             <AppStack>
                 <PageHeader
-                    title={String(item.full_name ?? 'Đăng ký Quy Y Tam Bảo')}
-                    description="Quản lý hồ sơ đăng ký quy y và cấp pháp danh."
+                    title={
+                        item.full_name ||
+                        t('pageHeader.templeRefugeRegistrationsDetailTitle')
+                    }
+                    description={t(
+                        'pageHeader.templeRefugeRegistrationsDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Đăng ký Quy Y Tam Bảo', href: urls.index },
-                        { label: String(item.full_name ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeRefugeRegistrations',
+                            ),
+                            href: urls.index,
+                        },
+                        { label: item.full_name || `#${item.id}` },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <TempleRefugeRegistrationForm
-                    item={item}
-                    buddhistOptions={buddhistOptions}
-                    genderOptions={genderOptions}
-                    statusOptions={statusOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={item}
+                        buddhistOptions={buddhistOptions}
+                        periodOptions={periodOptions}
+                        genderOptions={genderOptions}
+                        statusOptions={statusOptions}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

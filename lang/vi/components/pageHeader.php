@@ -251,6 +251,14 @@ return [
     'exportTemplatesDetailDescription' => 'Xem và cập nhật mã nguồn HTML/CSS, biến dữ liệu và trạng thái kích hoạt.',
     'exportTemplatesDeleteTitle' => 'Xóa mẫu xuất dữ liệu',
     'exportTemplatesDeleteDescription' => 'Bạn có chắc chắn muốn xóa mẫu xuất dữ liệu này?',
+    'templeRefugeRegistrationsTitle' => 'Đăng ký Quy Y Tam Bảo',
+    'templeRefugeRegistrationsDescription' => 'Quản lý hồ sơ đăng ký Quy Y, cấp pháp danh và mở cổng đăng ký trực tuyến cho người dùng.',
+    'templeRefugeRegistrationsCreateTitle' => 'Thêm hồ sơ Quy Y Tam Bảo',
+    'templeRefugeRegistrationsCreateDescription' => 'Tạo mới hồ sơ đăng ký Quy Y và gán đợt lễ, pháp danh.',
+    'templeRefugeRegistrationsDetailTitle' => 'Chi tiết hồ sơ Quy Y Tam Bảo',
+    'templeRefugeRegistrationsDetailDescription' => 'Xem, xét duyệt hồ sơ Quy Y, cấp pháp danh và số Điệp Quy Y.',
+    'templeRefugeRegistrationsDeleteTitle' => 'Xóa hồ sơ Quy Y Tam Bảo',
+    'templeRefugeRegistrationsDeleteDescription' => 'Bạn có chắc chắn muốn xóa hồ sơ đăng ký Quy Y này?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -259,6 +267,7 @@ return [
         'templeTags' => 'Thẻ nội dung (Tags)',
         'templeAchievements' => 'Thành tựu tự viện',
         'exportTemplates' => 'Mẫu xuất dữ liệu',
+        'templeRefugeRegistrations' => 'Đăng ký Quy Y',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

@@ -15,6 +15,7 @@ return new class extends Migration
             Schema::create('temple_refuge_registrations', function (Blueprint $table) {
                 $table->id();
                 $table->string('slug', 255)->nullable();
+                $table->unsignedBigInteger('period_id')->nullable()->index();
                 $table->unsignedBigInteger('buddhist_id')->nullable()->comment('Link if registrant already has a lay account');
                 $table->string('full_name', 255);
                 $table->string('gender');

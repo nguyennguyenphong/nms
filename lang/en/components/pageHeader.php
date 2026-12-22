@@ -251,6 +251,14 @@ return [
     'exportTemplatesDetailDescription' => 'View and update HTML/CSS source code, template variables, and activation status.',
     'exportTemplatesDeleteTitle' => 'Delete Export Template',
     'exportTemplatesDeleteDescription' => 'Are you sure you want to delete this export template?',
+    'templeRefugeRegistrationsTitle' => 'Refuge Registrations',
+    'templeRefugeRegistrationsDescription' => 'Manage Three Jewels refuge applications, Dharma names, and the public registration portal.',
+    'templeRefugeRegistrationsCreateTitle' => 'Create Refuge Registration',
+    'templeRefugeRegistrationsCreateDescription' => 'Create a new refuge registration record with ceremony period and Dharma name.',
+    'templeRefugeRegistrationsDetailTitle' => 'Refuge Registration Details',
+    'templeRefugeRegistrationsDetailDescription' => 'Review and update refuge applicant details, Dharma name, and certificate number.',
+    'templeRefugeRegistrationsDeleteTitle' => 'Delete Refuge Registration',
+    'templeRefugeRegistrationsDeleteDescription' => 'Are you sure you want to delete this refuge registration?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -259,6 +267,7 @@ return [
         'templeTags' => 'Content Tags',
         'templeAchievements' => 'Temple Achievements',
         'exportTemplates' => 'Export Templates',
+        'templeRefugeRegistrations' => 'Refuge Registrations',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

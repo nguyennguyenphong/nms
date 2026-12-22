@@ -1,26 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
-
+import {
+    REFUGE_ACCESSOR_TO_QUERY,
+    REFUGE_QUERY_TO_ACCESSOR,
+} from '@/features/admin/temple-refuge-registrations/constants';
+import {
+    useTempleRefugeRegistrationAdditionalColumns,
+    useTempleRefugeRegistrationColumns,
+} from '@/features/admin/temple-refuge-registrations/hooks';
+import type { TempleRefugeRegistrationItem } from '@/features/admin/temple-refuge-registrations/types';
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceTable, {
     type ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
-
-import type { TempleRefugeRegistrationItem } from '@/features/admin/temple-refuge-registrations/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    full_name: 'full_name',
-    status: 'status',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    full_name: 'full_name',
-    status: 'status',
-};
 
 interface TempleRefugeRegistrationTableProps {
     items: ResourcePaginatedData<TempleRefugeRegistrationItem>;
@@ -49,65 +40,26 @@ export default function TempleRefugeRegistrationTable({
     onRecordsPerPageChange,
     onPageChange,
 }: TempleRefugeRegistrationTableProps) {
-    const columns: DataTableColumn<TempleRefugeRegistrationItem>[] = [
-        {
-            accessor: 'full_name',
-            title: 'Họ và tên',
-            sortable: true,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.full_name ?? record.full_name ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'phone',
-            title: 'Điện thoại',
-            sortable: false,
-            render: (record) => String(record.phone ?? '-'),
-        },
-        {
-            accessor: 'desired_dharma_name',
-            title: 'Pháp danh mong muốn',
-            sortable: false,
-            render: (record) => String(record.desired_dharma_name ?? '-'),
-        },
-        {
-            accessor: 'assigned_dharma_name',
-            title: 'Pháp danh chính thức',
-            sortable: false,
-            render: (record) => String(record.assigned_dharma_name ?? '-'),
-        },
-        {
-            accessor: 'status',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge variant="light">
-                    {String(record.status ?? '-')}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const columns = useTempleRefugeRegistrationColumns();
+    const additionalColumns = useTempleRefugeRegistrationAdditionalColumns();
 
     return (
-        <AdminResourceTable<TempleRefugeRegistrationItem>
-            storeColumnsKey="temple-refuge-registrations-table"
+        <AdminResourceTable
+            storeColumnsKey="admin-temple-refuge-registrations-table"
             items={items}
             filters={filters}
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo họ tên, pháp danh, số điện thoại..."
+            extraAdditionalColumns={additionalColumns}
             search={search}
+            searchLabel={t('templeRefugeRegistrations.searchLabel')}
+            searchPlaceholder={t('templeRefugeRegistrations.searchPlaceholder')}
             fetching={fetching}
             hasActiveFilters={hasActiveFilters}
+            emptyTitle={t('templeRefugeRegistrations.emptyTitle')}
+            emptyDescription={t('templeRefugeRegistrations.emptyDescription')}
+            queryToAccessor={REFUGE_QUERY_TO_ACCESSOR}
+            accessorToQuery={REFUGE_ACCESSOR_TO_QUERY}
             onSearchChange={onSearchChange}
             onSearchSubmit={onSearchSubmit}
             onResetFilters={onResetFilters}

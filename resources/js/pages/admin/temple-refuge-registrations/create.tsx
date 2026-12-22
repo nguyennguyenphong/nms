@@ -1,38 +1,58 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleRefugeRegistrationCreateProps } from '@/features/admin/temple-refuge-registrations/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleRefugeRegistrationForm = lazy(
-    () => import('@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm'),
+    () =>
+        import(
+            '@/features/admin/temple-refuge-registrations/components/TempleRefugeRegistrationForm/TempleRefugeRegistrationForm'
+        ),
 );
 
-export default function TempleRefugeRegistrationCreate({ buddhistOptions, genderOptions, statusOptions, urls }: TempleRefugeRegistrationCreateProps) {
+export default function TempleRefugeRegistrationCreate({
+    buddhistOptions,
+    periodOptions,
+    genderOptions,
+    statusOptions,
+    urls,
+}: TempleRefugeRegistrationCreateProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title="Thêm mới - Đăng ký Quy Y Tam Bảo">
+        <AdminLayout
+            title={t('pageHeader.templeRefugeRegistrationsCreateTitle')}
+        >
             <AppStack>
                 <PageHeader
-                    title="Thêm mới Đăng ký Quy Y Tam Bảo"
-                    description="Quản lý hồ sơ đăng ký quy y và cấp pháp danh."
+                    title={t('pageHeader.templeRefugeRegistrationsCreateTitle')}
+                    description={t(
+                        'pageHeader.templeRefugeRegistrationsCreateDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Đăng ký Quy Y Tam Bảo', href: urls.index },
-                        { label: 'Thêm mới' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeRefugeRegistrations',
+                            ),
+                            href: urls.index,
+                        },
+                        { label: t('actions.create') },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <TempleRefugeRegistrationForm
-                    buddhistOptions={buddhistOptions}
-                    genderOptions={genderOptions}
-                    statusOptions={statusOptions}
-                    actionUrl={urls.store}
-                    cancelUrl={urls.index}
-                    method="post"
-                />
+                        buddhistOptions={buddhistOptions}
+                        periodOptions={periodOptions}
+                        genderOptions={genderOptions}
+                        statusOptions={statusOptions}
+                        actionUrl={urls.store}
+                        cancelUrl={urls.index}
+                        method="post"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

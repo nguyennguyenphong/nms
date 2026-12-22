@@ -4,6 +4,7 @@ namespace App\Modules\Common\Presentation\Http\Middleware;
 
 use App\Models\TempleInfo;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
+use App\Modules\Admin\Application\Services\TempleRefugeRegistration\TempleRefugePeriodService;
 use App\Modules\Common\Application\Services\Cloudflare\TurnstileService;
 use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use App\Modules\Common\Application\Services\Setting\SystemSettingService;
@@ -49,6 +50,16 @@ class HandleInertiaRequests extends Middleware
                 'siteKey' => app(TurnstileService::class)->siteKey(),
             ],
             'systemSettings' => fn (): array => app(SystemSettingService::class)->getPublicSettings(),
+            'refugeRegistration' => function (): array {
+                $period = app(TempleRefugePeriodService::class)->getCurrentOpenPeriod();
+
+                return [
+                    'isOpen' => $period !== null,
+                    'title' => $period?->title,
+                    'ceremonyDate' => $period?->ceremony_date?->format('Y-m-d'),
+                    'url' => route('refuge-registration.index'),
+                ];
+            },
         ];
     }
 

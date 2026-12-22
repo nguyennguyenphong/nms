@@ -12,6 +12,7 @@ use App\Modules\User\Presentation\Http\Controllers\Website\Introduction\Introduc
 use App\Modules\User\Presentation\Http\Controllers\Website\Monastic\MonasticController as FrontendMonasticController;
 use App\Modules\User\Presentation\Http\Controllers\Website\News\NewsController;
 use App\Modules\User\Presentation\Http\Controllers\Website\Privacy\PrivacyController;
+use App\Modules\User\Presentation\Http\Controllers\Website\RefugeRegistration\PublicRefugeRegistrationController;
 use App\Modules\User\Presentation\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
 use App\Modules\User\Presentation\Http\Controllers\Website\Search\SearchController;
 use App\Modules\User\Presentation\Http\Controllers\Website\Terms\TermsController;
@@ -108,6 +109,14 @@ Route::middleware('web')->group(function () {
      */
     Route::post('/subscribe', [SubscriptionController::class, 'subscribe'])->name('subscribe');
     Route::get('/buddhists/unsubscribe/{token}', [SubscriptionController::class, 'unsubscribe'])->name('subscribe.unsubscribe');
+
+    /**
+     * Public Refuge Registration Portal (visible & submittable when admin opens a period)
+     */
+    Route::get('/dang-ky-quy-y', [PublicRefugeRegistrationController::class, 'index'])->name('refuge-registration.index');
+    Route::post('/dang-ky-quy-y', [PublicRefugeRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('refuge-registration.store');
 });
 
 Route::get('/storage/{path}', function (string $path) {

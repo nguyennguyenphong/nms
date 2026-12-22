@@ -1,45 +1,37 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
 import type { TempleRefugeRegistrationIndexProps } from '@/features/admin/temple-refuge-registrations/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface TempleRefugeRegistrationStatsProps {
     stats: TempleRefugeRegistrationIndexProps['stats'];
 }
 
-export default function TempleRefugeRegistrationStats({ stats }: TempleRefugeRegistrationStatsProps) {
+export default function TempleRefugeRegistrationStats({
+    stats,
+}: TempleRefugeRegistrationStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tổng hồ sơ
-                        </Text>
-                        <Text size="xl" fw={700} c="blue" mt={4}>
-                            {stats.total ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Đã quy y
-                        </Text>
-                        <Text size="xl" fw={700} c="green" mt={4}>
-                            {stats.completed ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Chờ duyệt
-                        </Text>
-                        <Text size="xl" fw={700} c="orange" mt={4}>
-                            {stats.pending ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+            <StatCard
+                label={t('templeRefugeRegistrations.totalRegistrations')}
+                value={stats.total ?? 0}
+                icon={<Icon name="users" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('templeRefugeRegistrations.completedCount')}
+                value={stats.completed ?? 0}
+                icon={<Icon name="check" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('templeRefugeRegistrations.pendingCount')}
+                value={stats.pending ?? 0}
+                icon={<Icon name="clock" size={20} />}
+                color="orange"
+            />
+        </AppSimpleGrid>
     );
 }

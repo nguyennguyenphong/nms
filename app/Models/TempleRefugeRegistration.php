@@ -15,6 +15,7 @@ class TempleRefugeRegistration extends Model
 
     protected $fillable = [
         'slug',
+        'period_id',
         'buddhist_id',
         'full_name',
         'gender',
@@ -40,6 +41,7 @@ class TempleRefugeRegistration extends Model
     protected function casts(): array
     {
         return [
+            'period_id' => 'integer',
             'buddhist_id' => 'integer',
             'date_of_birth' => 'date',
             'ceremony_date' => 'date',
@@ -68,10 +70,41 @@ class TempleRefugeRegistration extends Model
     }
 
     /**
+     * @return BelongsTo<TempleRefugePeriod, TempleRefugeRegistration>
+     */
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(TempleRefugePeriod::class, 'period_id', 'id');
+    }
+
+    /**
      * @return BelongsTo<User, TempleRefugeRegistration>
      */
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (Model $model): void {
+            /** @var TempleRefugeRegistration $model */
+            if (empty($model->slug) && ! empty($model->full_name)) {
+                $model->slug = generateSlug($model, $model->full_name);
+            } elseif (! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
+            }
+        });
+
+        static::updating(function (Model $model): void {
+            /** @var TempleRefugeRegistration $model */
+            if ($model->isDirty('slug') && ! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
+            } elseif ($model->isDirty('full_name') && (empty($model->slug) || ! $model->isDirty('slug'))) {
+                $model->slug = generateSlug($model, $model->full_name);
+            }
+        });
     }
 }

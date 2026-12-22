@@ -89,7 +89,7 @@ class SettingSeeder extends Seeder
                     ['value' => '16', 'label' => '16px (Lớn)'],
                     ['value' => '18', 'label' => '18px (Rất lớn)'],
                 ],
-                'value' => '14',
+                'value' => '16',
                 'description' => 'Cỡ chữ cơ bản (px) của giao diện.',
                 'is_encrypted' => false,
             ],

@@ -6,6 +6,8 @@ use App\Models\Role;
 use App\Models\RoleMenuPermission;
 use App\Models\TempleAchievement;
 use App\Models\TempleMenu;
+use App\Models\TempleRefugePeriod;
+use App\Models\TempleRefugeRegistration;
 use App\Models\TempleTag;
 use App\Models\TempleWebAnnouncement;
 use App\Models\User;
@@ -819,4 +821,73 @@ test('export templates prioritize active db html for emails and pdfs and fall ba
     expect($fallbackHtml)
         ->not->toContain('data-custom-db-email="true"')
         ->toContain('889900');
+});
+
+test('temple refuge period controls public user registration portal and capacity', function () {
+    // Initially closed: public page renders closed state and rejects POST
+    $this->get(route('refuge-registration.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('user/refuge-registration/index')
+            ->where('openPeriod', null)
+        );
+
+    $this->post(route('refuge-registration.store'), [
+        'full_name' => 'Nguyễn Văn An',
+        'gender' => 'male',
+        'date_of_birth' => '1995-05-10',
+        'phone' => '0901234567',
+        'address' => '123 Lê Lợi, TP.HCM',
+    ])->assertSessionHas('type', 'error');
+
+    // Admin creates and opens a refuge registration period (max 1 participant)
+    $this->post(route('admin.temple-refuge-registrations.periods.store'), [
+        'title' => 'Lễ Quy Y Mùa Xuân 2026',
+        'ceremony_date' => '2026-06-15',
+        'max_participants' => 1,
+        'location' => 'Chánh điện',
+        'is_open' => true,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $period = TempleRefugePeriod::query()->firstOrFail();
+
+    $this->get(route('refuge-registration.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('user/refuge-registration/index')
+            ->where('openPeriod.id', $period->id)
+            ->where('openPeriod.remaining_slots', 1)
+        );
+
+    // User submits registration
+    $this->post(route('refuge-registration.store'), [
+        'full_name' => 'Nguyễn Văn An',
+        'gender' => 'male',
+        'date_of_birth' => '1995-05-10',
+        'phone' => '0901234567',
+        'email' => 'an@example.com',
+        'address' => '123 Lê Lợi, TP.HCM',
+        'desired_dharma_name' => 'Minh Tâm',
+    ])->assertSessionHas('type', 'success')->assertRedirect(route('refuge-registration.index'));
+
+    $registration = TempleRefugeRegistration::query()->where('phone', '0901234567')->firstOrFail();
+    expect($registration->period_id)->toBe($period->id)
+        ->and($registration->status)->toBe('pending');
+
+    // Second submission rejected because period reached max_participants = 1
+    $this->post(route('refuge-registration.store'), [
+        'full_name' => 'Trần Thị Bình',
+        'gender' => 'female',
+        'date_of_birth' => '1996-08-20',
+        'phone' => '0909876543',
+        'address' => '456 Nguyễn Huệ, TP.HCM',
+    ])->assertSessionHas('type', 'error');
+
+    // Admin closes period
+    $this->patch(route('admin.temple-refuge-registrations.periods.toggle', ['periodId' => $period->id]), [
+        'is_open' => false,
+    ])->assertRedirect();
+
+    expect($period->fresh()->is_open)->toBeFalse();
 });
