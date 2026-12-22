@@ -3322,7 +3322,12 @@ export interface AdminTranslations {
         configurationSectionDescription: string;
         slugFormat: string;
         unsafeHtmlDirective: string;
+        invalidModelType: string;
         invalidVariablesJson: string;
+        invalidJson: string;
+        preview: string;
+        previewTitle: string;
+        previewHint: string;
         types: {
             email: string;
             certificate: string;

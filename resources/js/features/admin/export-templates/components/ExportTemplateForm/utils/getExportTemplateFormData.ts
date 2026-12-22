@@ -11,6 +11,7 @@ export function getExportTemplateFormData(
 
     return {
         model_id: item?.model_id ?? '',
+        model_type: item?.model_type ?? '',
         name: item?.name ?? '',
         slug: item?.slug ?? '',
         type: item?.type ?? 'email',

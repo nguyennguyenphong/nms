@@ -135,6 +135,23 @@ class DynamicPdfExportService
      */
     public function findActiveTemplate(string $modelCode): ?ExportTemplate
     {
+        if (Schema::hasColumn('export_templates', 'model_type')) {
+            $modelClass = str_starts_with($modelCode, 'App\\Models\\')
+                ? $modelCode
+                : Model::query()->where('table_name', $modelCode)->value('model_name');
+
+            if (is_string($modelClass) && $modelClass !== '') {
+                $byType = ExportTemplate::query()
+                    ->where('model_type', $modelClass)
+                    ->where('is_active', true)
+                    ->first();
+
+                if ($byType !== null) {
+                    return $byType;
+                }
+            }
+        }
+
         if (Schema::hasColumn('export_templates', 'model_id')) {
             $model = Model::query()
                 ->when(

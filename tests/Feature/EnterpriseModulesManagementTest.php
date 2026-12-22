@@ -51,6 +51,7 @@ test('export templates module supports Inertia CRUD', function () {
         );
 
     $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
         'name' => 'Mẫu phiếu công đức',
         'slug' => 'mau-phieu-cong-duc',
         'type' => 'receipt',
@@ -72,6 +73,7 @@ test('export templates module supports Inertia CRUD', function () {
         );
 
     $this->put(route('admin.export-templates.update', ['id' => $template->id]), [
+        'model_type' => User::class,
         'name' => 'Mẫu phiếu công đức v2',
         'slug' => 'mau-phieu-cong-duc',
         'type' => 'receipt',
@@ -767,6 +769,7 @@ test('temple achievements support create, image upload, update, and soft delete'
 
 test('export templates prioritize active db html for emails and pdfs and fall back to blade views', function () {
     $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
         'name' => 'Unsafe Template',
         'slug' => '',
         'type' => 'email',
@@ -778,6 +781,7 @@ test('export templates prioritize active db html for emails and pdfs and fall ba
     ])->assertSessionHasErrors('html_content');
 
     $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
         'name' => 'Email OTP 2FA Tùy Chỉnh',
         'slug' => 'emails-admin-2fa-otp',
         'type' => 'email',
@@ -799,6 +803,7 @@ test('export templates prioritize active db html for emails and pdfs and fall ba
 
     // When deactivated, Mailable automatically falls back to resources/views/emails/admin-2fa-otp.blade.php
     $this->put(route('admin.export-templates.update', ['id' => $template->id]), [
+        'model_type' => User::class,
         'name' => 'Email OTP 2FA Tùy Chỉnh',
         'slug' => 'emails-admin-2fa-otp',
         'type' => 'email',

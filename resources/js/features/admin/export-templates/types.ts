@@ -17,6 +17,7 @@ export interface ExportTemplateVariableItem {
 
 export interface ExportTemplateItem extends BaseResourceRecord {
     model_id: string | null;
+    model_type: string | null;
     name: string;
     slug: string;
     type: string;

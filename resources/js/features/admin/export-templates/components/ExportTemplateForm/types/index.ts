@@ -5,6 +5,7 @@ import type {
 
 export interface ExportTemplateFormValues {
     model_id: string;
+    model_type: string;
     name: string;
     slug: string;
     type: string;

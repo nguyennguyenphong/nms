@@ -35,7 +35,7 @@ export default function TemplateInformationSection({
             description={t('exportTemplates.informationSectionDescription')}
         >
             <AppGrid>
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
+                <AppGrid.Col span={12}>
                     <TextField
                         required
                         autoFocus
@@ -51,7 +51,7 @@ export default function TemplateInformationSection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
+                <AppGrid.Col span={12}>
                     <TextField
                         label={t('exportTemplates.slug')}
                         placeholder={t('exportTemplates.slugPlaceholder')}
@@ -80,15 +80,15 @@ export default function TemplateInformationSection({
 
                 <AppGrid.Col span={{ base: 12, md: 6 }}>
                     <SelectField
+                        required
                         searchable
-                        clearable
                         label={t('exportTemplates.model')}
                         placeholder={t('exportTemplates.modelPlaceholder')}
                         description={t('exportTemplates.modelHelpText')}
                         data={modelOptions}
-                        value={data.model_id || null}
-                        error={errors.model_id}
-                        onChange={(value) => onChange('model_id', value ?? '')}
+                        value={data.model_type || null}
+                        error={errors.model_type}
+                        onChange={(value) => onChange('model_type', value ?? '')}
                     />
                 </AppGrid.Col>
 

@@ -71,19 +71,35 @@ class ExportTemplateManagementService
      */
     public function getModelOptions(): array
     {
-        if (! Schema::hasTable('models') || ! Schema::hasColumn('export_templates', 'model_id')) {
-            return [];
+        $options = [];
+
+        if (Schema::hasTable('models')) {
+            $options = SystemModel::query()
+                ->where('is_active', true)
+                ->orderBy('model_name')
+                ->get(['model_name', 'table_name', 'display_name'])
+                ->map(static fn (SystemModel $model): array => [
+                    'value' => $model->model_name,
+                    'label' => trim(($model->display_name ?: $model->table_name).' ('.$model->model_name.')'),
+                ])
+                ->all();
         }
 
-        return SystemModel::query()
-            ->where('is_active', true)
-            ->orderBy('model_name')
-            ->get(['id', 'model_name', 'table_name'])
-            ->map(static fn (SystemModel $model): array => [
-                'value' => (string) $model->id,
-                'label' => $model->model_name.' ('.$model->table_name.')',
-            ])
-            ->all();
+        if ($options !== []) {
+            return $options;
+        }
+
+        $files = glob(app_path('Models/*.php')) ?: [];
+        sort($files);
+
+        return array_map(static function (string $file): array {
+            $className = 'App\\Models\\'.basename($file, '.php');
+
+            return [
+                'value' => $className,
+                'label' => basename($file, '.php').' ('.$className.')',
+            ];
+        }, $files);
     }
 
     /**
@@ -158,6 +174,7 @@ class ExportTemplateManagementService
         return [
             'id' => (int) $record->id,
             'model_id' => $record->model_id !== null ? (string) $record->model_id : null,
+            'model_type' => $record->model_type,
             'name' => $record->name,
             'slug' => $record->slug,
             'type' => $record->type,
@@ -187,6 +204,9 @@ class ExportTemplateManagementService
     {
         if (! Schema::hasColumn('export_templates', 'model_id')) {
             unset($data['model_id']);
+        }
+        if (! Schema::hasColumn('export_templates', 'model_type')) {
+            unset($data['model_type']);
         }
 
         return $data;

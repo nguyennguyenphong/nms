@@ -14,6 +14,7 @@ return new class extends Migration
         if (! Schema::hasTable('export_templates')) {
             Schema::create('export_templates', function (Blueprint $table) {
                 $table->id();
+                $table->string('model_type', 255)->nullable()->index()->comment('Soft link to Eloquent model class, e.g. App\\Models\\Donation');
                 $table->string('name', 255);
                 $table->string('slug', 255)->unique();
                 $table->string('type')->default('other');

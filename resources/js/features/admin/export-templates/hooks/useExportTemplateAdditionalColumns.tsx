@@ -10,6 +10,15 @@ export function useExportTemplateAdditionalColumns(): DataTableColumn<ExportTemp
     return useMemo(
         () => [
             {
+                accessor: 'model_type',
+                title: t('exportTemplates.model'),
+                sortable: false,
+                toggleable: true,
+                defaultToggle: false,
+                width: 210,
+                render: (record) => record.model_type || '-',
+            },
+            {
                 accessor: 'paper_size',
                 title: t('exportTemplates.paperSize'),
                 sortable: false,

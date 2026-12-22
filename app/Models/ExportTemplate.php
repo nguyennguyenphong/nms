@@ -38,6 +38,7 @@ class ExportTemplate extends Model
 
     protected $fillable = [
         'model_id',
+        'model_type',
         'name',
         'slug',
         'type',

@@ -36,6 +36,7 @@ class ExportTemplateRequest extends BaseFormRequest
 
         $this->merge([
             'model_id' => $this->filled('model_id') ? (int) $this->input('model_id') : null,
+            'model_type' => trim((string) $this->input('model_type', '')),
             'name' => $name,
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : null,
             'type' => mb_strtolower(trim((string) $this->input('type', 'other'))),
@@ -57,6 +58,7 @@ class ExportTemplateRequest extends BaseFormRequest
 
         return [
             'model_id' => ['nullable', 'integer', 'exists:models,id'],
+            'model_type' => ['required', 'string', 'max:255', 'regex:/^App\\\\Models\\\\[A-Za-z0-9_]+$/'],
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'slug' => [
                 'nullable',
@@ -79,10 +81,19 @@ class ExportTemplateRequest extends BaseFormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            $this->validateModelType($validator);
             $this->validateSafeHtml($validator);
             $this->validateUniqueName($validator);
             $this->validateTrashedSlugConflict($validator);
         });
+    }
+
+    private function validateModelType(Validator $validator): void
+    {
+        $modelType = trim((string) $this->input('model_type', ''));
+        if ($modelType !== '' && ! class_exists($modelType)) {
+            $validator->errors()->add('model_type', trans('admin.exportTemplates.invalidModelType'));
+        }
     }
 
     private function validateSafeHtml(Validator $validator): void
@@ -147,6 +158,10 @@ class ExportTemplateRequest extends BaseFormRequest
         return [
             'model_id.integer' => trans('admin.validation.integer'),
             'model_id.exists' => trans('admin.validation.exists'),
+            'model_type.required' => trans('admin.validation.required'),
+            'model_type.string' => trans('admin.validation.string'),
+            'model_type.max' => trans('admin.validation.max255', ['max' => 255]),
+            'model_type.regex' => trans('admin.exportTemplates.invalidModelType'),
             'name.required' => trans('admin.validation.required'),
             'name.string' => trans('admin.validation.string'),
             'name.min' => trans('admin.validation.min2', ['min' => 2]),

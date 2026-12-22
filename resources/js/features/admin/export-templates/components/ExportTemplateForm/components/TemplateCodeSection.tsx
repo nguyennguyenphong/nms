@@ -1,6 +1,23 @@
+import { lazy, Suspense, useState } from 'react';
+
 import type { ExportTemplateFormValues } from '@/features/admin/export-templates/components/ExportTemplateForm/types';
 import { useTranslation } from '@/shared/i18n';
-import { AppGrid, SectionCard, TextareaField } from '@/shared/ui';
+import {
+    AppButton,
+    AppGrid,
+    AppGroup,
+    JsonField,
+    SectionCard,
+    TextareaField,
+} from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
+
+const TemplatePreviewModal = lazy(
+    () =>
+        import(
+            '@/features/admin/export-templates/components/ExportTemplateForm/components/TemplatePreviewModal'
+        ),
+);
 
 interface TemplateCodeSectionProps {
     data: ExportTemplateFormValues;
@@ -17,11 +34,35 @@ export default function TemplateCodeSection({
     onChange,
 }: TemplateCodeSectionProps) {
     const { t } = useTranslation();
+    const [hasOpenedPreview, setHasOpenedPreview] = useState(false);
+    const [previewOpened, setPreviewOpened] = useState(false);
+
+    const handleOpenPreview = () => {
+        if (!hasOpenedPreview) {
+            setHasOpenedPreview(true);
+            requestAnimationFrame(() => setPreviewOpened(true));
+            return;
+        }
+        setPreviewOpened(true);
+    };
 
     return (
         <SectionCard
             title={t('exportTemplates.codeSectionTitle')}
             description={t('exportTemplates.codeSectionDescription')}
+            actions={
+                <AppGroup gap="xs">
+                    <AppButton
+                        type="button"
+                        variant="light"
+                        leftSection={<Icon name="eye" size={16} />}
+                        disabled={!data.html_content.trim()}
+                        onClick={handleOpenPreview}
+                    >
+                        {t('exportTemplates.preview')}
+                    </AppButton>
+                </AppGroup>
+            }
         >
             <AppGrid>
                 <AppGrid.Col span={12}>
@@ -45,7 +86,7 @@ export default function TemplateCodeSection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
+                <AppGrid.Col span={12}>
                     <TextareaField
                         label={t('exportTemplates.cssContent')}
                         placeholder={t('exportTemplates.cssContentPlaceholder')}
@@ -65,26 +106,35 @@ export default function TemplateCodeSection({
                     />
                 </AppGrid.Col>
 
-                <AppGrid.Col span={{ base: 12, md: 6 }}>
-                    <TextareaField
+                <AppGrid.Col span={12}>
+                    <JsonField
                         label={t('exportTemplates.variables')}
                         placeholder={t('exportTemplates.variablesPlaceholder')}
                         description={t('exportTemplates.variablesHelpText')}
+                        validationError={t('exportTemplates.invalidJson')}
                         value={data.variables}
                         error={errors.variables}
-                        rows={6}
-                        styles={{
-                            input: {
-                                fontFamily: 'monospace',
-                                fontSize: '0.85rem',
-                            },
-                        }}
-                        onChange={(event) =>
-                            onChange('variables', event.currentTarget.value)
-                        }
+                        onChange={(value) => onChange('variables', value)}
                     />
                 </AppGrid.Col>
             </AppGrid>
+
+            {hasOpenedPreview && (
+                <Suspense fallback={null}>
+                    <TemplatePreviewModal
+                        opened={previewOpened}
+                        onClose={() => setPreviewOpened(false)}
+                        htmlContent={data.html_content}
+                        cssContent={data.css_content}
+                        variablesJson={data.variables}
+                        title={
+                            data.name
+                                ? `${t('exportTemplates.previewTitle')}: ${data.name}`
+                                : t('exportTemplates.previewTitle')
+                        }
+                    />
+                </Suspense>
+            )}
         </SectionCard>
     );
 }
