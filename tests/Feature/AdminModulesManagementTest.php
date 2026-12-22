@@ -31,8 +31,8 @@ beforeEach(function () {
     );
 
     $this->admin = User::factory()->create([
-        'username' => 'enterprise_admin',
-        'email' => 'enterprise.admin@example.test',
+        'username' => 'admin_operator',
+        'email' => 'admin.operator@example.test',
         'is_active' => true,
     ]);
 
@@ -93,7 +93,7 @@ test('export templates module supports Inertia CRUD', function () {
     expect(ExportTemplate::query()->whereKey($template->id)->exists())->toBeFalse();
 });
 
-test('new enterprise modules render index and create pages', function (string $routeName, string $component) {
+test('admin modules render index and create pages', function (string $routeName, string $component) {
     $this->get(route($routeName))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component($component));
