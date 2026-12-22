@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Infrastructure\Mail;
 
 use App\Models\User;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateRenderService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -33,16 +34,19 @@ class AdminTwoFactorOtpMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.admin-2fa-otp',
-            with: [
+        $html = app(ExportTemplateRenderService::class)->renderHtml(
+            ['emails.admin-2fa-otp', 'emails-admin-2fa-otp', 'admin-2fa-otp'],
+            [
                 'user' => $this->user,
                 'otp' => $this->otp,
                 'expiresIn' => $this->metaData['expires_in'] ?? 5,
                 'ip' => $this->metaData['ip'] ?? 'Không rõ',
                 'time' => $this->metaData['time'] ?? now()->toDateTimeString(),
             ],
+            'emails.admin-2fa-otp',
         );
+
+        return new Content(htmlString: $html);
     }
 
     /**

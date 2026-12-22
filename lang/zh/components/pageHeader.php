@@ -243,6 +243,14 @@ return [
     'templeAchievementsDetailDescription' => '查看并更新寺院成就的展示信息、图标颜色与启用状态。',
     'templeAchievementsDeleteTitle' => '删除寺院成就',
     'templeAchievementsDeleteDescription' => '确定要删除此寺院成就吗？',
+    'exportTemplatesTitle' => '导出与 HTML 邮件模板',
+    'exportTemplatesDescription' => '管理可自定义的邮件、证书、收据和 PDF 文档 HTML 模板。',
+    'exportTemplatesCreateTitle' => '新增导出模板',
+    'exportTemplatesCreateDescription' => '创建自定义 HTML/邮件/PDF 模板以优先替代系统默认视图。',
+    'exportTemplatesDetailTitle' => '导出模板详情',
+    'exportTemplatesDetailDescription' => '查看并更新 HTML/CSS 源码、模板变量与启用状态。',
+    'exportTemplatesDeleteTitle' => '删除导出模板',
+    'exportTemplatesDeleteDescription' => '确定要删除此导出模板吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -250,6 +258,7 @@ return [
         'templeMenus' => '菜单配置',
         'templeTags' => '内容标签',
         'templeAchievements' => '寺院成就',
+        'exportTemplates' => '导出模板',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

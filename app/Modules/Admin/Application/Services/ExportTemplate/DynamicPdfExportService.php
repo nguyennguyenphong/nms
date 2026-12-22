@@ -6,16 +6,18 @@ namespace App\Modules\Admin\Application\Services\ExportTemplate;
 
 use App\Models\ExportTemplate;
 use App\Models\Model;
-use App\Modules\Admin\Domain\Exceptions\UnsafeExportTemplateException;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPDFInstance;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class DynamicPdfExportService
 {
+    public function __construct(
+        private readonly ?ExportTemplateRenderService $renderService = null,
+    ) {}
+
     /**
      * Render PDF dynamically from ExportTemplate DB record or fallback to Blade view.
      *
@@ -27,19 +29,10 @@ class DynamicPdfExportService
     {
         $template = $this->findActiveTemplate($modelCode);
 
-        if ($template && ! empty(trim($template->html_content))) {
+        if ($template && ! empty(trim((string) $template->html_content))) {
             try {
-                $css = ! empty(trim($template->css_content ?? ''))
-                    ? '<style>'.$template->css_content.'</style>'
-                    : '';
-
-                $htmlWithCss = $css.$template->html_content;
-
-                if (preg_match('/@php\b|<\?php|<\?=/i', $htmlWithCss) === 1) {
-                    throw UnsafeExportTemplateException::unsafeDirectiveDetected();
-                }
-
-                $renderedHtml = Blade::render($htmlWithCss, $data);
+                $renderer = $this->renderService ?? app(ExportTemplateRenderService::class);
+                $renderedHtml = $renderer->renderTemplateRecord($template, $data);
                 $renderedHtml = $this->ensureUtf8AndFontSupport($renderedHtml);
 
                 return Pdf::loadHTML($renderedHtml)
@@ -142,25 +135,46 @@ class DynamicPdfExportService
      */
     public function findActiveTemplate(string $modelCode): ?ExportTemplate
     {
-        if (! Schema::hasColumn('export_templates', 'model_id')) {
-            return null;
+        if (Schema::hasColumn('export_templates', 'model_type')) {
+            $modelClass = str_starts_with($modelCode, 'App\\Models\\')
+                ? $modelCode
+                : Model::query()->where('table_name', $modelCode)->value('model_name');
+
+            if (is_string($modelClass) && $modelClass !== '') {
+                $byType = ExportTemplate::query()
+                    ->where('model_type', $modelClass)
+                    ->where('is_active', true)
+                    ->first();
+
+                if ($byType !== null) {
+                    return $byType;
+                }
+            }
         }
 
-        $model = Model::query()
-            ->when(
-                is_numeric($modelCode),
-                static fn ($query) => $query->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
-                static fn ($query) => $query->where('table_name', $modelCode)
-            )
-            ->first();
+        if (Schema::hasColumn('export_templates', 'model_id')) {
+            $model = Model::query()
+                ->when(
+                    is_numeric($modelCode),
+                    static fn ($query) => $query->where('id', (int) $modelCode)->orWhere('table_name', $modelCode),
+                    static fn ($query) => $query->where('table_name', $modelCode)
+                )
+                ->first();
 
-        if (! $model) {
-            return null;
+            if ($model !== null) {
+                $byModel = ExportTemplate::query()
+                    ->where('model_id', $model->id)
+                    ->where('is_active', true)
+                    ->first();
+
+                if ($byModel !== null) {
+                    return $byModel;
+                }
+            }
         }
 
-        return ExportTemplate::query()
-            ->where('model_id', $model->id)
-            ->where('is_active', true)
-            ->first();
+        $renderer = $this->renderService ?? app(ExportTemplateRenderService::class);
+
+        return $renderer->findActiveByKeys($modelCode);
     }
 }

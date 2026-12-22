@@ -38,6 +38,7 @@ class ExportTemplate extends Model
 
     protected $fillable = [
         'model_id',
+        'model_type',
         'name',
         'slug',
         'type',
@@ -89,15 +90,20 @@ class ExportTemplate extends Model
     {
         parent::boot();
 
-        static::creating(function (Model $model) {
-
+        static::creating(function (Model $model): void {
+            /** @var ExportTemplate $model */
             if (empty($model->slug) && ! empty($model->name)) {
                 $model->slug = generateSlug($model, $model->name);
+            } elseif (! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
             }
         });
 
-        static::updating(function (Model $model) {
-            if (empty($model->slug) && ! empty($model->name)) {
+        static::updating(function (Model $model): void {
+            /** @var ExportTemplate $model */
+            if ($model->isDirty('slug') && ! empty($model->slug)) {
+                $model->slug = generateSlug($model, $model->slug);
+            } elseif ($model->isDirty('name') && (empty($model->slug) || ! $model->isDirty('slug'))) {
                 $model->slug = generateSlug($model, $model->name);
             }
         });

@@ -9,16 +9,29 @@ export interface SelectOption {
     label: string;
 }
 
+export interface ExportTemplateVariableItem {
+    name: string;
+    type?: string;
+    label?: string;
+}
+
 export interface ExportTemplateItem extends BaseResourceRecord {
-    css_content: string | number | boolean | null;
-    description: string | number | boolean | null;
-    html_content: string | number | boolean | null;
+    model_id: string | null;
+    model_type: string | null;
+    name: string;
+    slug: string;
+    type: string;
+    description: string | null;
+    html_content: string;
+    css_content: string | null;
+    variables: ExportTemplateVariableItem[];
+    orientation: string;
+    paper_size: string;
     is_active: boolean;
-    name: string | number | boolean | null;
-    orientation: string | number | boolean | null;
-    paper_size: string | number | boolean | null;
-    slug: string | number | boolean | null;
-    type: string | number | boolean | null;
+    created_at: string | null;
+    updated_at: string | null;
+    created_by_name?: string | null;
+    updated_by_name?: string | null;
     urls: {
         show: string;
         deleteConfirmation?: string | null;
@@ -43,6 +56,7 @@ export interface ExportTemplateCreateProps {
     typeOptions: SelectOption[];
     orientationOptions: SelectOption[];
     paperSizeOptions: SelectOption[];
+    modelOptions: SelectOption[];
     urls: {
         index: string;
         store: string;
@@ -54,6 +68,7 @@ export interface ExportTemplateShowProps {
     typeOptions: SelectOption[];
     orientationOptions: SelectOption[];
     paperSizeOptions: SelectOption[];
+    modelOptions: SelectOption[];
     urls: {
         index: string;
         update: string;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Infrastructure\Mail;
 
 use App\Models\EmailSubscriber;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateRenderService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -52,10 +53,9 @@ class CampaignNotificationMail extends Mailable
     public function content(): Content
     {
         $recipientName = trim((string) ($this->subscriber->name ?: $this->subscriber->email));
-
-        return new Content(
-            view: 'emails.campaign-notification',
-            with: [
+        $html = app(ExportTemplateRenderService::class)->renderHtml(
+            ['emails.campaign-notification', 'emails-campaign-notification', 'campaign-notification'],
+            [
                 'locale' => 'vi',
                 'subjectLine' => $this->subjectLine,
                 'templeName' => $this->templeInfo['name'],
@@ -67,7 +67,10 @@ class CampaignNotificationMail extends Mailable
                 'unsubscribeUrl' => $this->unsubscribeUrl,
                 'unsubscribeLabel' => 'Hủy đăng ký nhận email',
             ],
+            'emails.campaign-notification',
         );
+
+        return new Content(htmlString: $html);
     }
 
     /**

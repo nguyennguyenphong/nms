@@ -1,45 +1,37 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
 import type { ExportTemplateIndexProps } from '@/features/admin/export-templates/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface ExportTemplateStatsProps {
     stats: ExportTemplateIndexProps['stats'];
 }
 
-export default function ExportTemplateStats({ stats }: ExportTemplateStatsProps) {
+export default function ExportTemplateStats({
+    stats,
+}: ExportTemplateStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tổng số mẫu
-                        </Text>
-                        <Text size="xl" fw={700} c="blue" mt={4}>
-                            {stats.total ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Đang hoạt động
-                        </Text>
-                        <Text size="xl" fw={700} c="green" mt={4}>
-                            {stats.active ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tạm ẩn
-                        </Text>
-                        <Text size="xl" fw={700} c="gray" mt={4}>
-                            {stats.inactive ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+            <StatCard
+                label={t('exportTemplates.totalTemplates')}
+                value={stats.total ?? 0}
+                icon={<Icon name="fileText" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('exportTemplates.activeCount')}
+                value={stats.active ?? 0}
+                icon={<Icon name="check" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('exportTemplates.inactiveCount')}
+                value={stats.inactive ?? 0}
+                icon={<Icon name="eyeOff" size={20} />}
+                color="gray"
+            />
+        </AppSimpleGrid>
     );
 }

@@ -10,6 +10,7 @@ use App\Models\TempleTag;
 use App\Models\TempleWebAnnouncement;
 use App\Models\User;
 use App\Models\UserSession;
+use App\Modules\Admin\Infrastructure\Mail\AdminTwoFactorOtpMail;
 use App\Modules\User\Application\Services\Hero\TempleHeroDisplayService;
 use Database\Seeders\RoleMenuPermissionSeeder;
 use Database\Seeders\TempleMenuSeeder;
@@ -50,6 +51,7 @@ test('export templates module supports Inertia CRUD', function () {
         );
 
     $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
         'name' => 'Mẫu phiếu công đức',
         'slug' => 'mau-phieu-cong-duc',
         'type' => 'receipt',
@@ -71,6 +73,7 @@ test('export templates module supports Inertia CRUD', function () {
         );
 
     $this->put(route('admin.export-templates.update', ['id' => $template->id]), [
+        'model_type' => User::class,
         'name' => 'Mẫu phiếu công đức v2',
         'slug' => 'mau-phieu-cong-duc',
         'type' => 'receipt',
@@ -762,4 +765,58 @@ test('temple achievements support create, image upload, update, and soft delete'
     ])->assertSessionHasNoErrors()->assertRedirect();
 
     expect($record->fresh()->achievement_image)->toBeNull();
+});
+
+test('export templates prioritize active db html for emails and pdfs and fall back to blade views', function () {
+    $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
+        'name' => 'Unsafe Template',
+        'slug' => '',
+        'type' => 'email',
+        'html_content' => '<p>@php echo 1; @endphp</p>',
+        'variables' => '[]',
+        'orientation' => 'portrait',
+        'paper_size' => 'A4',
+        'is_active' => true,
+    ])->assertSessionHasErrors('html_content');
+
+    $this->post(route('admin.export-templates.store'), [
+        'model_type' => User::class,
+        'name' => 'Email OTP 2FA Tùy Chỉnh',
+        'slug' => 'emails-admin-2fa-otp',
+        'type' => 'email',
+        'html_content' => '<div data-custom-db-email="true">OTP của bạn: {{ $otp }}</div>',
+        'css_content' => 'div { color: #228be6; }',
+        'variables' => json_encode([['name' => 'otp', 'type' => 'string', 'label' => 'Mã OTP']]),
+        'orientation' => 'portrait',
+        'paper_size' => 'A4',
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $template = ExportTemplate::query()->where('slug', 'emails-admin-2fa-otp')->firstOrFail();
+
+    $recipientUser = User::factory()->create();
+    $mailable = new AdminTwoFactorOtpMail($recipientUser, '889900');
+    expect($mailable->render())
+        ->toContain('data-custom-db-email="true"')
+        ->toContain('OTP của bạn: 889900');
+
+    // When deactivated, Mailable automatically falls back to resources/views/emails/admin-2fa-otp.blade.php
+    $this->put(route('admin.export-templates.update', ['id' => $template->id]), [
+        'model_type' => User::class,
+        'name' => 'Email OTP 2FA Tùy Chỉnh',
+        'slug' => 'emails-admin-2fa-otp',
+        'type' => 'email',
+        'html_content' => '<div data-custom-db-email="true">OTP của bạn: {{ $otp }}</div>',
+        'css_content' => '',
+        'variables' => json_encode([['name' => 'otp', 'type' => 'string', 'label' => 'Mã OTP']]),
+        'orientation' => 'portrait',
+        'paper_size' => 'A4',
+        'is_active' => false,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $fallbackHtml = (new AdminTwoFactorOtpMail($recipientUser, '889900'))->render();
+    expect($fallbackHtml)
+        ->not->toContain('data-custom-db-email="true"')
+        ->toContain('889900');
 });
