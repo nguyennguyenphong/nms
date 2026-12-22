@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Application\Services\TempleMenu;
 
 use App\Helpers\DateTimeHelper;
 use App\Models\TempleMenu;
+use App\Modules\Admin\Domain\Entities\TempleMenu as TempleMenuEntity;
 use App\Modules\Admin\Presentation\Http\Requests\TempleMenus\TempleMenuRequest;
 use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +60,34 @@ class TempleMenuService
         $this->menuService->clearCache();
 
         return $record;
+    }
+
+    public function create(TempleMenuEntity $entity): TempleMenuEntity
+    {
+        $menu = DB::transaction(static function () use ($entity): TempleMenu {
+            return TempleMenu::query()->create([
+                'title' => $entity->getTitle(),
+                'slug' => $entity->getSlug(),
+                'link' => $entity->getLink(),
+                'icon' => $entity->getIcon(),
+                'target' => $entity->getTarget(),
+                'parent_id' => $entity->getParentId(),
+                'display_order' => $entity->getDisplayOrder(),
+                'depth' => $entity->getDepth(),
+                'guard_name' => $entity->getGuardName(),
+                'visibility' => $entity->getVisibility(),
+                'type' => $entity->getType(),
+                'reference_id' => $entity->getReferenceId(),
+                'is_active' => $entity->getIsActive(),
+                'is_system' => $entity->getIsSystem(),
+                'created_by' => $entity->getCreatedBy(),
+                'updated_by' => $entity->getUpdatedBy(),
+            ]);
+        });
+
+        $this->menuService->clearCache();
+
+        return TempleMenuEntity::reconstitute($menu->fresh()?->toArray() ?? $menu->toArray());
     }
 
     /**
@@ -123,7 +152,7 @@ class TempleMenuService
             ->orderBy('guard_name')
             ->orderBy('display_order')
             ->get(['id', 'title', 'guard_name'])
-            ->map(fn (TempleMenu $m): array => [
+            ->map(fn (object $m): array => [
                 'value' => (string) $m->id,
                 'label' => "[{$m->guard_name}] ".$this->extractTitle($m->title, 'vi'),
             ])
@@ -227,6 +256,15 @@ class TempleMenuService
         }
         $decoded = json_decode((string) $raw, true);
 
-        return is_array($decoded) ? (string) ($decoded[$locale] ?? $decoded['vi'] ?? reset($decoded) ?: '') : (string) $raw;
+        if (! is_array($decoded)) {
+            return (string) $raw;
+        }
+
+        $value = $decoded[$locale]
+            ?? $decoded['vi']
+            ?? reset($decoded)
+            ?: '';
+
+        return (string) $value;
     }
 }

@@ -1,6 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { AppGroup, AppStack } from '@/shared/ui';
-import { IconArrowRight } from '@tabler/icons-react';
 import type { SyntheticEvent } from 'react';
 import { useState } from 'react';
 
@@ -11,6 +10,7 @@ import TurnstileField from '@/shared/ui/forms/TurnstileField';
 import AppButton from '@/shared/ui/actions/AppButton';
 import CheckboxField from '@/shared/ui/forms/CheckboxField';
 import { useTranslation } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 export default function LoginPage() {
     const { t } = useTranslation();
@@ -83,7 +83,7 @@ export default function LoginPage() {
                         type="submit"
                         fullWidth
                         loading={form.processing}
-                        rightSection={<IconArrowRight size={18} />}
+                        rightSection={<Icon name="arrowRight" size={18} />}
                     >
                         {t("actions.login")}
                     </AppButton>

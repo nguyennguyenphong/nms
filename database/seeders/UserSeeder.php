@@ -33,7 +33,6 @@ class UserSeeder extends Seeder
         }
 
         DB::transaction(function () use ($username, $email, $password): void {
-            $user = new User;
             $admin = User::firstOrCreate(
                 ['email' => $email],
                 [

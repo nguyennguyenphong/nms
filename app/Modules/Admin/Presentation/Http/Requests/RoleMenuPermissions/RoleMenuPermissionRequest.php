@@ -6,6 +6,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\RoleMenuPermissions;
 
 use App\Models\Role;
 use App\Models\TempleMenu;
+use App\Models\User;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use App\Modules\Common\Application\Services\Menu\AdminMenuService;
 use Illuminate\Support\Facades\Auth;
@@ -57,7 +58,7 @@ class RoleMenuPermissionRequest extends BaseFormRequest
         $validator->after(function (Validator $validator): void {
             $roleName = Role::query()->whereKey((int) $this->input('role_id'))->value('role_name');
             $actor = Auth::guard('admin')->user();
-            $isSuperadmin = $actor !== null && $actor->hasRole('superadmin');
+            $isSuperadmin = $actor instanceof User && $actor->hasRole('superadmin');
 
             if ($roleName === 'superadmin' && ! $isSuperadmin) {
                 $validator->errors()->add('role_id', trans('admin.roleMenuPermissions.superadminProtected'));

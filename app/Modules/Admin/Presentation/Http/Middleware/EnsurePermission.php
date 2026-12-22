@@ -17,10 +17,9 @@ class EnsurePermission
      */
     public function handle(Request $request, Closure $next, string $permission): Response
     {
-        /** @var User|null $user */
         $user = Auth::guard('admin')->user() ?? Auth::user();
 
-        if (! $user) {
+        if (! ($user instanceof User)) {
             abort(401);
         }
 
