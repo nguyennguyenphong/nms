@@ -11,7 +11,7 @@ import {
     ConfirmDialog,
     SectionCard,
     StatusBadge,
-    TextField,
+    TextareaField,
 } from '@/shared/ui';
 import AppActions from '@/shared/ui/actions/AppActions';
 import { Icon } from '@/shared/ui/icons/Icon';
@@ -207,7 +207,7 @@ export default function UserSessionDetailCard({
                     title={t('userSessions.actionSectionTitle')}
                     description={t('userSessions.actionSectionDescription')}
                 >
-                    <TextField
+                    <TextareaField
                         label={t('userSessions.revokeReasonLabel')}
                         placeholder={t('userSessions.revokeReasonPlaceholder')}
                         value={reason}
@@ -225,11 +225,11 @@ export default function UserSessionDetailCard({
                 delete={
                     urls.delete
                         ? {
-                              show: true,
-                              label: t('userSessions.deleteButton'),
-                              loading: loading && confirmMode === 'delete',
-                              onClick: () => setConfirmMode('delete'),
-                          }
+                            show: true,
+                            label: t('userSessions.deleteButton'),
+                            loading: loading && confirmMode === 'delete',
+                            onClick: () => setConfirmMode('delete'),
+                        }
                         : false
                 }
                 extraRightActions={
@@ -266,15 +266,15 @@ export default function UserSessionDetailCard({
                     confirmMode === 'revoke'
                         ? t('userSessions.confirmRevokeTitle')
                         : confirmMode === 'revokeAll'
-                          ? t('userSessions.confirmRevokeAllTitle')
-                          : t('userSessions.confirmDeleteTitle')
+                            ? t('userSessions.confirmRevokeAllTitle')
+                            : t('userSessions.confirmDeleteTitle')
                 }
                 message={
                     confirmMode === 'revoke'
                         ? t('userSessions.confirmRevokeMessage')
                         : confirmMode === 'revokeAll'
-                          ? t('userSessions.confirmRevokeAllMessage')
-                          : t('userSessions.confirmDeleteMessage')
+                            ? t('userSessions.confirmRevokeAllMessage')
+                            : t('userSessions.confirmDeleteMessage')
                 }
                 confirmLabel={t('actions.confirm')}
                 cancelLabel={t('actions.cancel')}
