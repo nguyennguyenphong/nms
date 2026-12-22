@@ -1,45 +1,43 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
-import type { TempleWebAnnouncementIndexProps } from '@/features/admin/temple-web-announcements/types';
+import type { TempleWebAnnouncementStatsData } from '@/features/admin/temple-web-announcements/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface TempleWebAnnouncementStatsProps {
-    stats: TempleWebAnnouncementIndexProps['stats'];
+    stats: TempleWebAnnouncementStatsData;
 }
 
-export default function TempleWebAnnouncementStats({ stats }: TempleWebAnnouncementStatsProps) {
+export default function TempleWebAnnouncementStats({
+    stats,
+}: TempleWebAnnouncementStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tổng thông báo
-                        </Text>
-                        <Text size="xl" fw={700} c="blue" mt={4}>
-                            {stats.total ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Đã xuất bản
-                        </Text>
-                        <Text size="xl" fw={700} c="green" mt={4}>
-                            {stats.published ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Đang ghim
-                        </Text>
-                        <Text size="xl" fw={700} c="orange" mt={4}>
-                            {stats.pinned ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
+            <StatCard
+                label={t('templeWebAnnouncements.total')}
+                value={stats.total ?? 0}
+                icon={<Icon name="bell" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('templeWebAnnouncements.published')}
+                value={stats.published ?? 0}
+                icon={<Icon name="check" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('templeWebAnnouncements.pinned')}
+                value={stats.pinned ?? 0}
+                icon={<Icon name="announcement" size={20} />}
+                color="orange"
+            />
+            <StatCard
+                label={t('templeWebAnnouncements.dispatched')}
+                value={stats.dispatched ?? 0}
+                icon={<Icon name="send" size={20} />}
+                color="violet"
+            />
+        </AppSimpleGrid>
     );
 }

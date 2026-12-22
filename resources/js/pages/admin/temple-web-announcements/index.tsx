@@ -1,89 +1,98 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useTempleWebAnnouncement } from '@/features/admin/temple-web-announcements/hooks';
 import type { TempleWebAnnouncementIndexProps } from '@/features/admin/temple-web-announcements/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import { AppButton, AppStack, LazySection, PageHeader } from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const TempleWebAnnouncementStats = lazy(
-    () => import('@/features/admin/temple-web-announcements/components/TempleWebAnnouncementStats'),
+    () =>
+        import(
+            '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementStats'
+        ),
 );
-
 const TempleWebAnnouncementTable = lazy(
-    () => import('@/features/admin/temple-web-announcements/components/TempleWebAnnouncementTable'),
+    () =>
+        import(
+            '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementTable'
+        ),
 );
 
-export default function TempleWebAnnouncementIndex({
+export default function TempleWebAnnouncementsIndex({
     items,
     filters,
     stats,
+    statusOptions,
+    audienceTypeOptions,
+    announcementTypeOptions,
     urls,
 }: TempleWebAnnouncementIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
-        setSearch,
         fetching,
         hasActiveFilters,
+        setSearch,
+        setFilterValue,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
-        indexUrl: urls.index,
-        filters,
-    });
+    } = useTempleWebAnnouncement(urls.index, filters);
 
     return (
-        <AdminLayout title="Thông báo Website">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.templeWebAnnouncementsTitle')}>
+            <AppStack gap="md">
                 <PageHeader
-                    title="Thông báo Website"
-                    description="Quản lý thông báo hiển thị trên cổng thông tin chùa."
+                    title={t('pageHeader.templeWebAnnouncementsTitle')}
+                    description={t(
+                        'pageHeader.templeWebAnnouncementsDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thông báo Website' },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeWebAnnouncements',
+                            ),
+                        },
                     ]}
                     actions={
-                        urls.create ? (
-                            <AppButton
-                                leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
-                            >
-                                Thêm mới
-                            </AppButton>
-                        ) : null
+                        <AppButton
+                            leftSection={<Icon name="plus" size={16} />}
+                            onClick={() => router.visit(urls.create)}
+                        >
+                            {t('actions.create')}
+                        </AppButton>
                     }
                 />
 
-                <LazySection height={104}>
+                <LazySection height={108}>
                     <TempleWebAnnouncementStats stats={stats} />
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
-                        <TempleWebAnnouncementTable
-                            items={items}
-                            filters={filters}
-                            search={search}
-                            fetching={fetching}
-                            hasActiveFilters={hasActiveFilters}
-                            onSearchChange={setSearch}
-                            onSearchSubmit={handleSearchSubmit}
-                            onResetFilters={handleResetFilters}
-                            onSortChange={handleSortChange}
-                            onRecordsPerPageChange={handleRecordsPerPageChange}
-                            onPageChange={handlePageChange}
-                        />
-                    </Suspense>
-                </SectionCard>
-            </Stack>
+                <LazySection height={360}>
+                    <TempleWebAnnouncementTable
+                        items={items}
+                        filters={filters}
+                        search={search}
+                        fetching={fetching}
+                        hasActiveFilters={hasActiveFilters}
+                        statusOptions={statusOptions}
+                        audienceTypeOptions={audienceTypeOptions}
+                        announcementTypeOptions={announcementTypeOptions}
+                        onFilterChange={setFilterValue}
+                        onSearchChange={setSearch}
+                        onSearchSubmit={handleSearchSubmit}
+                        onResetFilters={handleResetFilters}
+                        onSortChange={handleSortChange}
+                        onRecordsPerPageChange={handleRecordsPerPageChange}
+                        onPageChange={handlePageChange}
+                    />
+                </LazySection>
+            </AppStack>
         </AdminLayout>
     );
 }

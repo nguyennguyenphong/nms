@@ -1,39 +1,59 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleWebAnnouncementShowProps } from '@/features/admin/temple-web-announcements/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleWebAnnouncementForm = lazy(
-    () => import('@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm'),
+    () =>
+        import(
+            '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm'
+        ),
 );
 
-export default function TempleWebAnnouncementShow({ item, priorityOptions, statusOptions, urls }: TempleWebAnnouncementShowProps) {
+export default function TempleWebAnnouncementsShow(
+    props: TempleWebAnnouncementShowProps,
+) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title={`Chi tiết - Thông báo Website`}>
-            <AppStack>
+        <AdminLayout
+            title={t('pageHeader.templeWebAnnouncementsDetailTitle')}
+        >
+            <AppStack gap="md">
                 <PageHeader
-                    title={String(item.title ?? 'Thông báo Website')}
-                    description="Quản lý thông báo hiển thị trên cổng thông tin chùa."
+                    title={props.item.title}
+                    description={t(
+                        'pageHeader.templeWebAnnouncementsDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thông báo Website', href: urls.index },
-                        { label: String(item.title ?? '#' + item.id) },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeWebAnnouncements',
+                            ),
+                            href: props.urls.index,
+                        },
+                        { label: props.item.title },
                     ]}
                 />
 
-                <LazySection height={360}>
+                <LazySection height={480}>
                     <TempleWebAnnouncementForm
-                    item={item}
-                    priorityOptions={priorityOptions}
-                    statusOptions={statusOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={props.item}
+                        announcementTypeOptions={props.announcementTypeOptions}
+                        displayChannelOptions={props.displayChannelOptions}
+                        audienceTypeOptions={props.audienceTypeOptions}
+                        priorityOptions={props.priorityOptions}
+                        statusOptions={props.statusOptions}
+                        roleOptions={props.roleOptions}
+                        userOptions={props.userOptions}
+                        actionUrl={props.urls.update}
+                        cancelUrl={props.urls.index}
+                        dispatchUrl={props.urls.dispatch}
+                        deleteConfirmationUrl={props.urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

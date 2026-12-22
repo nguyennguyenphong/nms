@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../routes/web.php',
             __DIR__.'/../routes/admin/web.php',
         ],
+        api: __DIR__.'/../routes/api/v1.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',

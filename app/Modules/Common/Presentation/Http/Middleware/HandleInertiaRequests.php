@@ -11,6 +11,8 @@ use App\Modules\Common\Application\Services\Setting\SystemSettingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Date;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -52,11 +54,18 @@ class HandleInertiaRequests extends Middleware
             'systemSettings' => fn (): array => app(SystemSettingService::class)->getPublicSettings(),
             'refugeRegistration' => function (): array {
                 $period = app(TempleRefugePeriodService::class)->getCurrentOpenPeriod();
+                $ceremonyDate = $period?->ceremony_date;
+
+                $formattedDate = match (true) {
+                    $ceremonyDate instanceof CarbonInterface => $ceremonyDate->format('Y-m-d'),
+                    is_string($ceremonyDate) && $ceremonyDate !== '' => Date::parse($ceremonyDate)->format('Y-m-d'),
+                    default => null,
+                };
 
                 return [
                     'isOpen' => $period !== null,
                     'title' => $period?->title,
-                    'ceremonyDate' => $period?->ceremony_date?->format('Y-m-d'),
+                    'ceremonyDate' => $formattedDate,
                     'url' => route('refuge-registration.index'),
                 ];
             },

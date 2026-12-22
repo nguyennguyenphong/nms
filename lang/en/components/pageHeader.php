@@ -271,6 +271,14 @@ return [
     'userSessionsDescription' => 'Monitor active sessions, detect anomalies, and force-logout suspicious sessions immediately.',
     'userSessionsDetailTitle' => 'User Session Details',
     'userSessionsDetailDescription' => 'Inspect session access details, IP address, and security status.',
+    'templeWebAnnouncementsTitle' => 'Web & System Announcements',
+    'templeWebAnnouncementsDescription' => 'Manage, target, and auto-dispatch announcements across web and mobile.',
+    'templeWebAnnouncementsCreateTitle' => 'Create Announcement',
+    'templeWebAnnouncementsCreateDescription' => 'Compose a new announcement, select target audience, and configure auto-dispatch.',
+    'templeWebAnnouncementsDetailTitle' => 'Announcement Details',
+    'templeWebAnnouncementsDetailDescription' => 'View, edit, and monitor per-user announcement delivery.',
+    'templeWebAnnouncementsDeleteTitle' => 'Delete Announcement',
+    'templeWebAnnouncementsDeleteDescription' => 'Are you sure you want to delete this announcement?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -282,6 +290,7 @@ return [
         'templeRefugeRegistrations' => 'Refuge Registrations',
         'templeRefugePeriods' => 'Refuge Periods',
         'userSessions' => 'User Sessions',
+        'templeWebAnnouncements' => 'Announcements',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

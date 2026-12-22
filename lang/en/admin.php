@@ -57,5 +57,6 @@ return [
     'templeRefugeRegistrations' => require __DIR__.'/pages/templeRefugeRegistrations.php',
     'templeRefugePeriods' => require __DIR__.'/pages/templeRefugePeriods.php',
     'userSessions' => require __DIR__.'/pages/userSessions.php',
+    'templeWebAnnouncements' => require __DIR__.'/pages/templeWebAnnouncements.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
 ];

@@ -271,6 +271,14 @@ return [
     'userSessionsDescription' => 'Theo dõi phiên hoạt động, phát hiện bất thường và buộc đăng xuất phiên đáng ngờ ngay lập tức.',
     'userSessionsDetailTitle' => 'Chi tiết phiên đăng nhập',
     'userSessionsDetailDescription' => 'Thông tin chi tiết phiên truy cập, địa chỉ IP và trạng thái bảo mật.',
+    'templeWebAnnouncementsTitle' => 'Thông báo hệ thống & Website',
+    'templeWebAnnouncementsDescription' => 'Quản lý, nhắm đối tượng và tự động phân phối thông báo tới người dùng trên Web và Mobile.',
+    'templeWebAnnouncementsCreateTitle' => 'Tạo thông báo mới',
+    'templeWebAnnouncementsCreateDescription' => 'Soạn thông báo mới, chọn đối tượng nhận và cấu hình phân phối tự động.',
+    'templeWebAnnouncementsDetailTitle' => 'Chi tiết thông báo',
+    'templeWebAnnouncementsDetailDescription' => 'Xem, cập nhật nội dung và theo dõi trạng thái phân phối thông báo.',
+    'templeWebAnnouncementsDeleteTitle' => 'Xóa thông báo',
+    'templeWebAnnouncementsDeleteDescription' => 'Bạn có chắc chắn muốn xóa thông báo này khỏi hệ thống?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -282,6 +290,7 @@ return [
         'templeRefugeRegistrations' => 'Đăng ký Quy Y',
         'templeRefugePeriods' => 'Đợt Quy Y',
         'userSessions' => 'Quản lý phiên',
+        'templeWebAnnouncements' => 'Thông báo hệ thống',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

@@ -21,6 +21,10 @@ Route::prefix('temple-web-announcements')->as('temple-web-announcements.')->grou
         ->whereNumber('id')
         ->middleware('permission:temple_web_announcements.delete')
         ->name('confirmDelete');
+    Route::post('/{id}/dispatch', [TempleWebAnnouncementsController::class, 'dispatch'])
+        ->whereNumber('id')
+        ->middleware('permission:temple_web_announcements.update')
+        ->name('dispatch');
     Route::put('/{id}', [TempleWebAnnouncementsController::class, 'update'])
         ->whereNumber('id')
         ->middleware('permission:temple_web_announcements.update')

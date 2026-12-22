@@ -271,6 +271,14 @@ return [
     'userSessionsDescription' => '实时监控登录会话、识别异常行为并立即强制下线可疑会话。',
     'userSessionsDetailTitle' => '登录会话详情',
     'userSessionsDetailDescription' => '查看访问设备、IP 地址及会话安全状态。',
+    'templeWebAnnouncementsTitle' => '网站与系统公告',
+    'templeWebAnnouncementsDescription' => '管理、定向并自动向网站及移动端用户分发系统公告。',
+    'templeWebAnnouncementsCreateTitle' => '新增公告',
+    'templeWebAnnouncementsCreateDescription' => '撰写新公告、选择接收对象并配置自动分发。',
+    'templeWebAnnouncementsDetailTitle' => '公告详情',
+    'templeWebAnnouncementsDetailDescription' => '查看、更新公告内容及用户分发阅读状态。',
+    'templeWebAnnouncementsDeleteTitle' => '删除公告',
+    'templeWebAnnouncementsDeleteDescription' => '确定要删除此公告吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -282,6 +290,7 @@ return [
         'templeRefugeRegistrations' => '皈依报名',
         'templeRefugePeriods' => '皈依期次',
         'userSessions' => '会话管理',
+        'templeWebAnnouncements' => '系统公告',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

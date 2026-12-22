@@ -10,6 +10,12 @@ use Illuminate\Validation\Rule;
 
 class TempleWebAnnouncementRequest extends BaseFormRequest
 {
+    public const VALID_TYPES = ['general', 'system', 'event', 'ceremony', 'maintenance', 'urgent'];
+
+    public const VALID_CHANNELS = ['all', 'web_banner', 'inbox', 'mobile_push'];
+
+    public const VALID_AUDIENCES = ['all', 'admins', 'members', 'roles', 'users'];
+
     public const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
     public const VALID_STATUSES = ['draft', 'published', 'archived'];
@@ -21,7 +27,7 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->normalizeBooleanInputs(['is_pinned']);
+        $this->normalizeBooleanInputs(['is_pinned', 'auto_dispatch']);
         $title = trim((string) $this->input('title', ''));
         $rawSlug = trim((string) $this->input('slug', ''));
 
@@ -30,6 +36,14 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : Str::slug($title),
             'summary' => $this->filled('summary') ? trim((string) $this->input('summary')) : null,
             'content' => trim((string) $this->input('content', '')),
+            'announcement_type' => mb_strtolower(trim((string) $this->input('announcement_type', 'general'))),
+            'display_channel' => mb_strtolower(trim((string) $this->input('display_channel', 'all'))),
+            'audience_type' => mb_strtolower(trim((string) $this->input('audience_type', 'all'))),
+            'target_role_ids' => $this->normalizeIdList($this->input('target_role_ids')),
+            'target_user_ids' => $this->normalizeIdList($this->input('target_user_ids')),
+            'action_url' => $this->filled('action_url') ? trim((string) $this->input('action_url')) : null,
+            'deep_link' => $this->filled('deep_link') ? trim((string) $this->input('deep_link')) : null,
+            'payload' => $this->normalizeJsonPayload($this->input('payload')),
             'priority' => mb_strtolower(trim((string) $this->input('priority', 'normal'))),
             'status' => mb_strtolower(trim((string) $this->input('status', 'draft'))),
             'publish_start' => $this->filled('publish_start') ? (string) $this->input('publish_start') : null,
@@ -47,7 +61,7 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
         return [
             'title' => ['required', 'string', 'min:2', 'max:500'],
             'slug' => [
-                'required',
+                'nullable',
                 'string',
                 'min:2',
                 'max:500',
@@ -56,11 +70,70 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             ],
             'summary' => ['nullable', 'string', 'max:1000'],
             'content' => ['required', 'string'],
+            'announcement_type' => ['required', 'string', Rule::in(self::VALID_TYPES)],
+            'display_channel' => ['required', 'string', Rule::in(self::VALID_CHANNELS)],
+            'audience_type' => ['required', 'string', Rule::in(self::VALID_AUDIENCES)],
+            'target_role_ids' => ['nullable', 'array', 'required_if:audience_type,roles'],
+            'target_role_ids.*' => ['integer', 'exists:roles,id'],
+            'target_user_ids' => ['nullable', 'array', 'required_if:audience_type,users'],
+            'target_user_ids.*' => ['integer', 'exists:users,id'],
+            'action_url' => ['nullable', 'string', 'max:500'],
+            'deep_link' => ['nullable', 'string', 'max:500'],
+            'payload' => ['nullable', 'array'],
             'priority' => ['required', 'string', Rule::in(self::VALID_PRIORITIES)],
             'is_pinned' => ['required', 'boolean'],
+            'auto_dispatch' => ['required', 'boolean'],
             'status' => ['required', 'string', Rule::in(self::VALID_STATUSES)],
             'publish_start' => ['nullable', 'date'],
             'publish_end' => ['nullable', 'date', 'after_or_equal:publish_start'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'title.required' => trans('admin.templeWebAnnouncements.titleRequired'),
+            'slug.regex' => trans('admin.templeWebAnnouncements.slugFormat'),
+            'slug.unique' => trans('admin.templeWebAnnouncements.slugUnique'),
+            'content.required' => trans('admin.templeWebAnnouncements.contentRequired'),
+            'target_role_ids.required_if' => trans('admin.templeWebAnnouncements.targetRolesRequired'),
+            'target_user_ids.required_if' => trans('admin.templeWebAnnouncements.targetUsersRequired'),
+            'publish_end.after_or_equal' => trans('admin.templeWebAnnouncements.publishEndAfterStart'),
+        ];
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private function normalizeIdList(mixed $value): ?array
+    {
+        if (! is_array($value)) {
+            return null;
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $value), static fn (int $v): bool => $v > 0)));
+
+        return $ids !== [] ? $ids : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function normalizeJsonPayload(mixed $value): ?array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded) ? $decoded : null;
     }
 }

@@ -1,70 +1,97 @@
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
-import type {
-    BaseResourceRecord,
-    ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
 
 export interface SelectOption {
     value: string;
     label: string;
 }
 
-export interface TempleWebAnnouncementItem extends BaseResourceRecord {
-    content: string | number | boolean | null;
+export interface TempleWebAnnouncementItem {
+    id: number;
+    title: string;
+    slug: string;
+    summary: string | null;
+    content: string;
+    announcement_type: string;
+    display_channel: string;
+    audience_type: string;
+    target_role_ids: string[];
+    target_user_ids: string[];
+    action_url: string | null;
+    deep_link: string | null;
+    payload: string;
+    priority: string;
     is_pinned: boolean;
-    priority: string | number | boolean | null;
-    publish_end: string | number | boolean | null;
-    publish_start: string | number | boolean | null;
-    slug: string | number | boolean | null;
-    status: string | number | boolean | null;
-    summary: string | number | boolean | null;
-    title: string | number | boolean | null;
-    view_count: number | null;
+    auto_dispatch: boolean;
+    dispatched_at: string | null;
+    recipients_count: number;
+    read_recipients_count: number;
+    view_count: number;
+    status: string;
+    publish_start: string | null;
+    publish_end: string | null;
+    publish_start_input: string;
+    publish_end_input: string;
+    created_by: string | null;
+    updated_by: string | null;
+    created_at: string | null;
+    updated_at: string | null;
     urls: {
         show: string;
-        deleteConfirmation?: string | null;
+        delete: string;
+        dispatch: string;
     };
+}
+
+export interface TempleWebAnnouncementFilters extends BaseResourceFilters {
+    status?: string;
+    audienceType?: string;
+    announcementType?: string;
+}
+
+export interface TempleWebAnnouncementStatsData {
+    total: number;
+    published: number;
+    pinned: number;
+    dispatched: number;
+}
+
+export interface TempleWebAnnouncementFormOptions {
+    announcementTypeOptions: SelectOption[];
+    displayChannelOptions: SelectOption[];
+    audienceTypeOptions: SelectOption[];
+    priorityOptions: SelectOption[];
+    statusOptions: SelectOption[];
+    roleOptions: SelectOption[];
+    userOptions: SelectOption[];
 }
 
 export interface TempleWebAnnouncementIndexProps {
     items: ResourcePaginatedData<TempleWebAnnouncementItem>;
-    filters: BaseResourceFilters;
-    stats: {
-        total: number;
-        published: number;
-        pinned: number;
-    };
+    filters: TempleWebAnnouncementFilters;
+    stats: TempleWebAnnouncementStatsData;
+    statusOptions: SelectOption[];
+    audienceTypeOptions: SelectOption[];
+    announcementTypeOptions: SelectOption[];
     urls: {
         index: string;
-        create?: string | null;
+        create: string;
     };
 }
 
-export interface TempleWebAnnouncementCreateProps {
-    priorityOptions: SelectOption[];
-    statusOptions: SelectOption[];
+export interface TempleWebAnnouncementCreateProps extends TempleWebAnnouncementFormOptions {
     urls: {
         index: string;
         store: string;
     };
 }
 
-export interface TempleWebAnnouncementShowProps {
+export interface TempleWebAnnouncementShowProps extends TempleWebAnnouncementFormOptions {
     item: TempleWebAnnouncementItem;
-    priorityOptions: SelectOption[];
-    statusOptions: SelectOption[];
     urls: {
         index: string;
         update: string;
-        deleteConfirmation?: string | null;
-    };
-}
-
-export interface TempleWebAnnouncementDeleteProps {
-    item: TempleWebAnnouncementItem;
-    urls: {
-        index: string;
-        show: string;
-        delete: string;
+        dispatch: string;
+        deleteConfirmation: string;
     };
 }

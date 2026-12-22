@@ -354,28 +354,28 @@
     "/build/assets/hooks-DPbnGBJP.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/EmailSubscriberForm.tsx": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/components/EmailSubscriberDigestModal.tsx": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/components/EmailSubscriberInformationSection.tsx": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/components/EmailSubscriberSettingsSection.tsx": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/components/index.ts": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/hooks/index.ts": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/hooks/useEmailSubscriberForm.ts": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberForm/utils/getEmailSubscriberFormData.ts": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/EmailSubscriberForm-BmV49sG5.js"
   ],
   "resources/js/features/admin/email-subscriber/components/EmailSubscriberStats.tsx": [
     "/build/assets/EmailSubscriberStats-ZM1x2IeA.js"
@@ -1632,16 +1632,31 @@
     "/build/assets/temple-tags-Dr9UHe72.js"
   ],
   "resources/js/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm.tsx": [
-    "/build/assets/TempleWebAnnouncementForm-Cujrp3iJ.js"
+    "/build/assets/TempleWebAnnouncementForm-DNONku3N.js"
   ],
   "resources/js/features/admin/temple-web-announcements/components/TempleWebAnnouncementStats.tsx": [
-    "/build/assets/TempleWebAnnouncementStats-CggSEd8C.js"
+    "/build/assets/TempleWebAnnouncementStats-BmBflaFn.js"
   ],
   "resources/js/features/admin/temple-web-announcements/components/TempleWebAnnouncementTable.tsx": [
-    "/build/assets/TempleWebAnnouncementTable-BszJmQFR.js"
+    "/build/assets/TempleWebAnnouncementTable-BXKe8Kt_.js"
+  ],
+  "resources/js/features/admin/temple-web-announcements/constants.ts": [
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
+  ],
+  "resources/js/features/admin/temple-web-announcements/hooks/index.ts": [
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
+  ],
+  "resources/js/features/admin/temple-web-announcements/hooks/useTempleWebAnnouncement.ts": [
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
+  ],
+  "resources/js/features/admin/temple-web-announcements/hooks/useTempleWebAnnouncementAdditionalColumns.tsx": [
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
+  ],
+  "resources/js/features/admin/temple-web-announcements/hooks/useTempleWebAnnouncementColumns.tsx": [
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
   ],
   "resources/js/features/admin/user-sessions/components/UserSessionDetailCard.tsx": [
-    "/build/assets/UserSessionDetailCard-CiqzpeI4.js"
+    "/build/assets/UserSessionDetailCard-BAEX2wy6.js"
   ],
   "resources/js/features/admin/user-sessions/components/UserSessionStats.tsx": [
     "/build/assets/UserSessionStats-TIBG14Qy.js"
@@ -1854,7 +1869,7 @@
     "/build/assets/show-dykrERQz.js"
   ],
   "resources/js/pages/admin/email-subscriber/create.tsx": [
-    "/build/assets/create-ClmcZ6YJ.js"
+    "/build/assets/create-C0sjEcy5.js"
   ],
   "resources/js/pages/admin/email-subscriber/delete.tsx": [
     "/build/assets/delete-VX6JGX7Y.js"
@@ -1863,7 +1878,7 @@
     "/build/assets/email-subscriber-v4HwYmJN.js"
   ],
   "resources/js/pages/admin/email-subscriber/show.tsx": [
-    "/build/assets/show-CnGCWRud.js"
+    "/build/assets/show-CgJYMf91.js"
   ],
   "resources/js/pages/admin/export-templates/create.tsx": [
     "/build/assets/create-GKU0JMcf.js"
@@ -2247,22 +2262,22 @@
     "/build/assets/show-B0Ch6Y8J.js"
   ],
   "resources/js/pages/admin/temple-web-announcements/create.tsx": [
-    "/build/assets/create-iRfmSlTh.js"
+    "/build/assets/create-TvcDtSLW.js"
   ],
   "resources/js/pages/admin/temple-web-announcements/delete.tsx": [
-    "/build/assets/delete-DmPKDA28.js"
+    "/build/assets/delete-KXPIW5gp.js"
   ],
   "resources/js/pages/admin/temple-web-announcements/index.tsx": [
-    "/build/assets/temple-web-announcements-FDNKt2eM.js"
+    "/build/assets/temple-web-announcements-D-ykGDJf.js"
   ],
   "resources/js/pages/admin/temple-web-announcements/show.tsx": [
-    "/build/assets/show-DfRD8LYH.js"
+    "/build/assets/show-DafquS0a.js"
   ],
   "resources/js/pages/admin/user-sessions/index.tsx": [
     "/build/assets/user-sessions-DNR1i2_k.js"
   ],
   "resources/js/pages/admin/user-sessions/show.tsx": [
-    "/build/assets/show-D7drhbsp.js"
+    "/build/assets/show-BlCkkj2-.js"
   ],
   "resources/js/pages/admin/user/create.tsx": [
     "/build/assets/create-BiXvQ57P.js"
@@ -2450,7 +2465,7 @@
     "/build/assets/ui-BewzKbAF.js"
   ],
   "resources/js/shared/ui/forms/MultiSelectField.tsx": [
-    "/build/assets/EmailSubscriberForm-FEJTcBXI.js"
+    "/build/assets/MultiSelectField-RK2OCeHf.js"
   ],
   "resources/js/shared/ui/forms/NumberField.tsx": [
     "/build/assets/ui-BewzKbAF.js"

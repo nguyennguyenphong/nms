@@ -1,12 +1,27 @@
-import type { TempleWebAnnouncementDeleteProps } from '@/features/admin/temple-web-announcements/types';
+import type { TempleWebAnnouncementItem } from '@/features/admin/temple-web-announcements/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceDeletePage from '@/shared/ui/crud/AdminResourceDeletePage';
 
-export default function TempleWebAnnouncementDelete({ item, urls }: TempleWebAnnouncementDeleteProps) {
+interface TempleWebAnnouncementsDeleteProps {
+    item: TempleWebAnnouncementItem;
+    urls: {
+        index: string;
+        show: string;
+        delete: string;
+    };
+}
+
+export default function TempleWebAnnouncementsDelete({
+    item,
+    urls,
+}: TempleWebAnnouncementsDeleteProps) {
+    const { t } = useTranslation();
+
     return (
         <AdminResourceDeletePage
-            pageTitle="Xóa - Thông báo Website"
-            moduleLabel="Thông báo Website"
-            itemLabel={String(item.title ?? '#' + item.id)}
+            pageTitle={t('pageHeader.templeWebAnnouncementsDeleteTitle')}
+            moduleLabel={t('pageHeader.breadcrumbs.templeWebAnnouncements')}
+            itemLabel={item.title || `#${item.id}`}
             urls={urls}
         />
     );
