@@ -66,20 +66,18 @@ class ExportTemplateRenderService
      */
     public function renderHtml(string|array $templateKey, array $data, string $fallbackView): string
     {
-        $template = $this->findActiveByKeys($templateKey);
-
-        if ($template !== null) {
-            try {
+        try {
+            $template = $this->findActiveByKeys($templateKey);
+            if ($template !== null) {
                 return $this->renderTemplateRecord($template, $data);
-            } catch (\Throwable $exception) {
-                Log::warning(sprintf(
-                    'ExportTemplateRenderService failed rendering DB template [%s] (id: %s). Error: %s. Falling back to [%s].',
-                    implode(',', is_array($templateKey) ? $templateKey : [$templateKey]),
-                    (string) $template->id,
-                    $exception->getMessage(),
-                    $fallbackView
-                ));
             }
+        } catch (\Throwable $exception) {
+            Log::warning(sprintf(
+                'ExportTemplateRenderService failed rendering DB template [%s]. Error: %s. Falling back to [%s].',
+                implode(',', is_array($templateKey) ? $templateKey : [$templateKey]),
+                $exception->getMessage(),
+                $fallbackView
+            ));
         }
 
         return view($fallbackView, $data)->render();
