@@ -4,19 +4,16 @@ import type {
     ResourcePaginatedData,
 } from '@/shared/ui/crud/AdminResourceTable';
 
-export interface SelectOption {
-    value: string;
-    label: string;
-}
-
 export interface TempleAchievementItem extends BaseResourceRecord {
-    achievement_icon: string | number | boolean | null;
-    achievement_icon_color: string | number | boolean | null;
-    achievement_image: string | number | boolean | null;
-    achievement_name: string | number | boolean | null;
-    display_order: number | null;
+    achievement_name: string;
+    slug: string;
+    achievement_image: string | null;
+    achievement_icon: string | null;
+    achievement_icon_color: string | null;
+    display_order: number;
     is_active: boolean;
-    slug: string | number | boolean | null;
+    created_by_name: string | null;
+    updated_by_name: string | null;
     urls: {
         show: string;
         deleteConfirmation?: string | null;
@@ -38,7 +35,6 @@ export interface TempleAchievementIndexProps {
 }
 
 export interface TempleAchievementCreateProps {
-
     urls: {
         index: string;
         store: string;
@@ -47,7 +43,6 @@ export interface TempleAchievementCreateProps {
 
 export interface TempleAchievementShowProps {
     item: TempleAchievementItem;
-
     urls: {
         index: string;
         update: string;

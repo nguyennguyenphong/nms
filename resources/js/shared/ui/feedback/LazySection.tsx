@@ -1,5 +1,10 @@
 import { Skeleton, type SkeletonProps } from '@mantine/core';
-import { type ReactNode, Suspense, memo } from 'react';
+import {
+    type ReactNode,
+    Suspense,
+    memo,
+    useSyncExternalStore,
+} from 'react';
 
 interface LazySectionProps {
     children: ReactNode;
@@ -7,11 +12,25 @@ interface LazySectionProps {
     radius?: SkeletonProps['radius'];
 }
 
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 function LazySectionComponent({
     children,
     height = 320,
     radius = 'md',
 }: LazySectionProps) {
+    const isClient = useSyncExternalStore(
+        emptySubscribe,
+        getClientSnapshot,
+        getServerSnapshot,
+    );
+
+    if (!isClient) {
+        return <Skeleton height={height} radius={radius} />;
+    }
+
     return (
         <Suspense fallback={<Skeleton height={height} radius={radius} />}>
             {children}

@@ -1,38 +1,51 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { TempleAchievementShowProps } from '@/features/admin/temple-achievements/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const TempleAchievementForm = lazy(
-    () => import('@/features/admin/temple-achievements/components/TempleAchievementForm'),
+    () =>
+        import(
+            '@/features/admin/temple-achievements/components/TempleAchievementForm/TempleAchievementForm'
+        ),
 );
 
-export default function TempleAchievementShow({ item, urls }: TempleAchievementShowProps) {
+export default function TempleAchievementShow({
+    item,
+    urls,
+}: TempleAchievementShowProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title={`Chi tiết - Thành tựu chùa`}>
+        <AdminLayout title={t('pageHeader.templeAchievementsDetailTitle')}>
             <AppStack>
                 <PageHeader
-                    title={String(item.achievement_name ?? 'Thành tựu chùa')}
-                    description="Quản lý các thành tựu và cột mốc phát triển."
+                    title={item.achievement_name}
+                    description={t(
+                        'pageHeader.templeAchievementsDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thành tựu chùa', href: urls.index },
-                        { label: String(item.achievement_name ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.templeAchievements',
+                            ),
+                            href: urls.index,
+                        },
+                        { label: item.achievement_name },
                     ]}
                 />
 
-                <LazySection height={360}>
+                <LazySection height={320}>
                     <TempleAchievementForm
-                    item={item}
-                    
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={item}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

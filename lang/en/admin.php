@@ -52,6 +52,7 @@ return [
     'pages' => require __DIR__.'/pages/pages.php',
     'templeMenus' => require __DIR__.'/pages/templeMenus.php',
     'templeTags' => require __DIR__.'/pages/templeTags.php',
+    'templeAchievements' => require __DIR__.'/pages/templeAchievements.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
     'userSessions' => [
         'suspiciousRevoked' => 'Your session was flagged as suspicious or revoked. Please sign in again.',
