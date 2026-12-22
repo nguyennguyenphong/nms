@@ -31,7 +31,7 @@ return [
     'summary' => '摘要',
     'summaryPlaceholder' => '简短描述公告内容',
     'content' => '详细内容',
-    'contentPlaceholder' => '请输入完整公告内容...',
+    'contentPlaceholder' => '请输入完整公告内容',
     'announcementType' => '公告类型',
     'displayChannel' => '展示渠道',
     'audienceType' => '接收对象',

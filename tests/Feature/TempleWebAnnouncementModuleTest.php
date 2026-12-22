@@ -213,3 +213,61 @@ test('audience options endpoint searches roles and users asynchronously', functi
         ->assertOk()
         ->assertJsonFragment(['value' => (string) $this->admin->id]);
 });
+
+test('announcement sanitizes xss content, blocks unsafe action_url, and prunes removed recipients', function () {
+    $userA = User::factory()->create(['is_active' => true]);
+    $userB = User::factory()->create(['is_active' => true]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.temple-web-announcements.store'), [
+            'title' => 'Kiểm tra bảo mật thông báo',
+            'content' => '<p>Nội dung an toàn</p><script>alert(1)</script>',
+            'announcement_type' => 'system',
+            'display_channel' => 'inbox',
+            'audience_type' => 'users',
+            'target_user_ids' => [$userA->id, $userB->id],
+            'action_url' => 'javascript:alert(1)',
+            'priority' => 'normal',
+            'status' => 'published',
+        ])
+        ->assertSessionHasErrors(['action_url']);
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.temple-web-announcements.store'), [
+            'title' => 'Kiểm tra bảo mật thông báo',
+            'content' => '<p>Nội dung an toàn</p><script>alert(1)</script>',
+            'announcement_type' => 'system',
+            'display_channel' => 'inbox',
+            'audience_type' => 'users',
+            'target_user_ids' => [$userA->id, $userB->id],
+            'action_url' => '/notifications/safe-path',
+            'priority' => 'normal',
+            'status' => 'published',
+            'auto_dispatch' => true,
+        ])
+        ->assertRedirect();
+
+    $announcement = TempleWebAnnouncement::query()->where('slug', 'kiem-tra-bao-mat-thong-bao')->firstOrFail();
+    expect($announcement->content)->not->toContain('<script>')
+        ->and(TempleWebAnnouncementRecipient::query()->where('announcement_id', $announcement->id)->count())->toBe(2);
+
+    // Removing userB from target_user_ids prunes userB's recipient row
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.temple-web-announcements.update', ['id' => $announcement->id]), [
+            'title' => 'Kiểm tra bảo mật thông báo',
+            'slug' => $announcement->slug,
+            'content' => '<p>Nội dung an toàn cập nhật</p>',
+            'announcement_type' => 'system',
+            'display_channel' => 'inbox',
+            'audience_type' => 'users',
+            'target_user_ids' => [$userA->id],
+            'action_url' => '/notifications/safe-path',
+            'priority' => 'normal',
+            'status' => 'published',
+            'auto_dispatch' => true,
+        ])
+        ->assertRedirect();
+
+    expect(TempleWebAnnouncementRecipient::query()->where('announcement_id', $announcement->id)->pluck('user_id')->all())
+        ->toBe([$userA->id]);
+});

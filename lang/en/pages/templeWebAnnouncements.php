@@ -31,7 +31,7 @@ return [
     'summary' => 'Summary',
     'summaryPlaceholder' => 'Short summary of the announcement',
     'content' => 'Content',
-    'contentPlaceholder' => 'Enter full announcement content...',
+    'contentPlaceholder' => 'Enter full announcement content',
     'announcementType' => 'Announcement Type',
     'displayChannel' => 'Display Channel',
     'audienceType' => 'Target Audience',

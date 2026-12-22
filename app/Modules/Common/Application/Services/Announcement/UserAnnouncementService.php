@@ -28,11 +28,15 @@ class UserAnnouncementService
         $now = now();
         $channel = $announcement->display_channel ?: 'inbox';
         $inserted = 0;
+        $eligibleIds = [];
 
         $this->buildTargetUsersQuery($announcement)
             ->select(['users.id'])
             ->orderBy('users.id')
-            ->chunkById(self::CHUNK_SIZE, function (Collection $users) use ($announcement, $channel, $now, &$inserted): void {
+            ->chunkById(self::CHUNK_SIZE, function (Collection $users) use ($announcement, $channel, $now, &$inserted, &$eligibleIds): void {
+                $batchIds = $users->pluck('id')->all();
+                array_push($eligibleIds, ...$batchIds);
+
                 $rows = $users->map(static fn (User $user): array => [
                     'announcement_id' => $announcement->id,
                     'user_id' => $user->id,
@@ -44,16 +48,44 @@ class UserAnnouncementService
 
                 if ($rows !== []) {
                     $inserted += DB::table('temple_web_announcement_recipients')->insertOrIgnore($rows);
-                    foreach ($users as $user) {
-                        $this->forgetUserCaches($user->id);
+                    foreach ($batchIds as $userId) {
+                        $this->forgetUserCaches((int) $userId);
                     }
                 }
             });
 
+        $this->pruneIneligibleRecipients($announcement->id, $eligibleIds);
         $announcement->forceFill(['dispatched_at' => $now])->saveQuietly();
         Cache::forget('public_web_announcements_feed');
 
         return $inserted;
+    }
+
+    /**
+     * @param  list<int>  $eligibleIds
+     */
+    private function pruneIneligibleRecipients(int $announcementId, array $eligibleIds): void
+    {
+        $staleQuery = TempleWebAnnouncementRecipient::query()
+            ->where('announcement_id', $announcementId);
+
+        if ($eligibleIds !== []) {
+            $staleQuery->whereNotIn('user_id', $eligibleIds);
+        }
+
+        $staleUserIds = $staleQuery->pluck('user_id')->all();
+        if ($staleUserIds === []) {
+            return;
+        }
+
+        TempleWebAnnouncementRecipient::query()
+            ->where('announcement_id', $announcementId)
+            ->whereIn('user_id', $staleUserIds)
+            ->delete();
+
+        foreach ($staleUserIds as $staleUserId) {
+            $this->forgetUserCaches((int) $staleUserId);
+        }
     }
 
     public function syncMissingInboxForUser(User $user): void

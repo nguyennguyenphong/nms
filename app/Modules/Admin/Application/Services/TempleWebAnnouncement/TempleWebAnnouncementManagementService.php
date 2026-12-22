@@ -11,8 +11,10 @@ use App\Models\User;
 use App\Modules\Admin\Application\Jobs\DispatchTempleWebAnnouncementJob;
 use App\Modules\Admin\Presentation\Http\Requests\TempleWebAnnouncements\TempleWebAnnouncementRequest;
 use App\Modules\Common\Application\Services\Announcement\UserAnnouncementService;
+use App\Modules\Common\Infrastructure\Support\HtmlContentSanitizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class TempleWebAnnouncementManagementService
@@ -20,6 +22,7 @@ class TempleWebAnnouncementManagementService
     public function __construct(
         private readonly UserAnnouncementService $userAnnouncementService,
         private readonly TempleWebAnnouncementMediaHelper $mediaHelper,
+        private readonly HtmlContentSanitizer $htmlSanitizer,
     ) {}
 
     /**
@@ -102,16 +105,18 @@ class TempleWebAnnouncementManagementService
      */
     public function searchAudienceOptions(string $type, string $search = '', array $selectedIds = []): array
     {
-        $term = trim($search);
+        $raw = mb_substr(trim($search), 0, 100);
+        $sanitized = str_replace('%', '', $raw);
+        $likePattern = "%{$sanitized}%";
 
         if ($type === 'roles') {
             return Role::query()
                 ->where('is_active', true)
-                ->when($selectedIds !== [] && $term === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
-                ->when($term !== '', static function (Builder $q) use ($term): void {
-                    $q->where(static function (Builder $sub) use ($term): void {
-                        $sub->where('role_name', 'like', "%{$term}%")
-                            ->orWhere('description', 'like', "%{$term}%");
+                ->when($selectedIds !== [] && $raw === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
+                ->when($raw !== '', static function (Builder $q) use ($likePattern): void {
+                    $q->where(static function (Builder $sub) use ($likePattern): void {
+                        $sub->where('role_name', 'like', $likePattern)
+                            ->orWhere('description', 'like', $likePattern);
                     });
                 })
                 ->orderBy('role_name')
@@ -126,11 +131,11 @@ class TempleWebAnnouncementManagementService
 
         return User::query()
             ->where('is_active', true)
-            ->when($selectedIds !== [] && $term === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
-            ->when($term !== '', static function (Builder $q) use ($term): void {
-                $q->where(static function (Builder $sub) use ($term): void {
-                    $sub->where('username', 'like', "%{$term}%")
-                        ->orWhere('email', 'like', "%{$term}%");
+            ->when($selectedIds !== [] && $raw === '', static fn (Builder $q) => $q->whereIn('id', $selectedIds))
+            ->when($raw !== '', static function (Builder $q) use ($likePattern): void {
+                $q->where(static function (Builder $sub) use ($likePattern): void {
+                    $sub->where('username', 'like', $likePattern)
+                        ->orWhere('email', 'like', $likePattern);
                 });
             })
             ->orderBy('username')
@@ -160,6 +165,10 @@ class TempleWebAnnouncementManagementService
      */
     public function create(array $data, ?int $adminId): TempleWebAnnouncement
     {
+        if (isset($data['content']) && is_string($data['content'])) {
+            $data['content'] = $this->htmlSanitizer->sanitize($data['content'], 'full');
+        }
+
         $record = DB::transaction(static function () use ($data, $adminId): TempleWebAnnouncement {
             $trashed = TempleWebAnnouncement::withTrashed()
                 ->where('slug', $data['slug'])
@@ -201,6 +210,10 @@ class TempleWebAnnouncementManagementService
      */
     public function update(TempleWebAnnouncement $record, array $data, ?int $adminId): bool
     {
+        if (isset($data['content']) && is_string($data['content'])) {
+            $data['content'] = $this->htmlSanitizer->sanitize($data['content'], 'full');
+        }
+
         $record->fill($data);
         if (! $record->isDirty()) {
             return false;
@@ -214,6 +227,8 @@ class TempleWebAnnouncementManagementService
             $record->updated_by = $adminId;
             $record->save();
         });
+
+        Cache::forget('public_web_announcements_feed');
 
         $this->mediaHelper->dispatchSync(
             modelId: $record->id,
@@ -237,6 +252,8 @@ class TempleWebAnnouncementManagementService
             $record->forceFill(['updated_by' => $adminId])->save();
             $record->delete();
         });
+
+        Cache::forget('public_web_announcements_feed');
 
         $this->mediaHelper->dispatchSync(
             modelId: $record->id,

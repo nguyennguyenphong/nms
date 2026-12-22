@@ -35,7 +35,9 @@ class UserAnnouncementApiController extends Controller
         $perPage = $request->integer('per_page', 15);
         $unreadOnly = $request->boolean('unread_only');
 
-        return response()->json($this->service->getUserInbox($user, $perPage, $unreadOnly));
+        return response()
+            ->json($this->service->getUserInbox($user, $perPage, $unreadOnly))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function unreadCount(Request $request): JsonResponse
@@ -45,9 +47,9 @@ class UserAnnouncementApiController extends Controller
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        return response()->json([
-            'unread_count' => $this->service->getUnreadCount($user),
-        ]);
+        return response()
+            ->json(['unread_count' => $this->service->getUnreadCount($user)])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function markRead(Request $request, int $id): JsonResponse
@@ -93,6 +95,14 @@ class UserAnnouncementApiController extends Controller
     {
         $user = $request->user('web') ?? $request->user('admin') ?? $request->user();
 
-        return $user instanceof User ? $user : null;
+        if (! $user instanceof User || ! $user->is_active || $user->deleted_at !== null) {
+            return null;
+        }
+
+        if ($user->locked_until !== null && $user->locked_until->isFuture()) {
+            return null;
+        }
+
+        return $user;
     }
 }

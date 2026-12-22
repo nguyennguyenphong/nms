@@ -79,7 +79,7 @@ class TempleWebAnnouncementRequest extends BaseFormRequest
             'target_role_ids.*' => ['integer', 'exists:role,id'],
             'target_user_ids' => ['nullable', 'array', 'required_if:audience_type,users'],
             'target_user_ids.*' => ['integer', 'exists:users,id'],
-            'action_url' => ['nullable', 'string', 'max:500'],
+            'action_url' => ['nullable', 'string', 'max:500', 'regex:/^(\/(?!\/)|https?:\/\/).+/i'],
             'deep_link' => ['nullable', 'string', 'max:500'],
             'payload' => ['nullable', 'array'],
             'priority' => ['required', 'string', Rule::in(self::VALID_PRIORITIES)],

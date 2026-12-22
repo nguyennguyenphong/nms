@@ -11,7 +11,7 @@ Route::prefix('temple-web-announcements')->as('temple-web-announcements.')->grou
         ->middleware('permission:temple_web_announcements.create')
         ->name('create');
     Route::get('/audience-options', [TempleWebAnnouncementsController::class, 'audienceOptions'])
-        ->middleware('permission:temple_web_announcements.read')
+        ->middleware(['permission:temple_web_announcements.read', 'throttle:60,1'])
         ->name('audienceOptions');
     Route::post('', [TempleWebAnnouncementsController::class, 'store'])
         ->middleware('permission:temple_web_announcements.create')

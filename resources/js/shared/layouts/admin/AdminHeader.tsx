@@ -12,7 +12,7 @@ import { useDisclosure } from '@mantine/hooks';
 
 import type { AdminSharedProps } from '@/shared/types/admin';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
-import NotificationBell from '@/shared/ui/navigation/NotificationBell';
+import NotificationBell from '@/shared/ui/navigation/NotificationBell/NotificationBell';
 import TextField from '@/shared/ui/forms/TextField';
 import AppButton from '@/shared/ui/actions/AppButton';
 import { useTranslation } from '@/shared/i18n';

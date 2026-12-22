@@ -31,7 +31,7 @@ return [
     'summary' => 'Tóm tắt ngắn',
     'summaryPlaceholder' => 'Mô tả ngắn gọn nội dung thông báo',
     'content' => 'Nội dung chi tiết',
-    'contentPlaceholder' => 'Nhập nội dung đầy đủ của thông báo...',
+    'contentPlaceholder' => 'Nhập nội dung đầy đủ của thông báo',
     'announcementType' => 'Loại thông báo',
     'displayChannel' => 'Kênh hiển thị',
     'audienceType' => 'Đối tượng nhận',
