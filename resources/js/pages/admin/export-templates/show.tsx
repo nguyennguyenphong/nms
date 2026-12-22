@@ -1,40 +1,57 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { ExportTemplateShowProps } from '@/features/admin/export-templates/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const ExportTemplateForm = lazy(
-    () => import('@/features/admin/export-templates/components/ExportTemplateForm'),
+    () =>
+        import(
+            '@/features/admin/export-templates/components/ExportTemplateForm/ExportTemplateForm'
+        ),
 );
 
-export default function ExportTemplateShow({ item, typeOptions, orientationOptions, paperSizeOptions, urls }: ExportTemplateShowProps) {
+export default function ExportTemplateShow({
+    item,
+    typeOptions,
+    orientationOptions,
+    paperSizeOptions,
+    modelOptions,
+    urls,
+}: ExportTemplateShowProps) {
+    const { t } = useTranslation();
+
     return (
-        <AdminLayout title={`Chi tiết - Mẫu xuất dữ liệu`}>
+        <AdminLayout title={t('pageHeader.exportTemplatesDetailTitle')}>
             <AppStack>
                 <PageHeader
-                    title={String(item.name ?? 'Mẫu xuất dữ liệu')}
-                    description="Quản lý các mẫu xuất file PDF, Excel và Word."
+                    title={item.name || t('pageHeader.exportTemplatesDetailTitle')}
+                    description={t(
+                        'pageHeader.exportTemplatesDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Mẫu xuất dữ liệu', href: urls.index },
-                        { label: String(item.name ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t('pageHeader.breadcrumbs.exportTemplates'),
+                            href: urls.index,
+                        },
+                        { label: item.name || `#${item.id}` },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <ExportTemplateForm
-                    item={item}
-                    typeOptions={typeOptions}
-                    orientationOptions={orientationOptions}
-                    paperSizeOptions={paperSizeOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={item}
+                        typeOptions={typeOptions}
+                        orientationOptions={orientationOptions}
+                        paperSizeOptions={paperSizeOptions}
+                        modelOptions={modelOptions}
+                        actionUrl={urls.update}
+                        cancelUrl={urls.index}
+                        deleteConfirmationUrl={urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

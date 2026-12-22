@@ -1,22 +1,30 @@
-import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useExportTemplate } from '@/features/admin/export-templates/hooks';
 import type { ExportTemplateIndexProps } from '@/features/admin/export-templates/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const ExportTemplateStats = lazy(
-    () => import('@/features/admin/export-templates/components/ExportTemplateStats'),
+    () =>
+        import(
+            '@/features/admin/export-templates/components/ExportTemplateStats'
+        ),
 );
 
 const ExportTemplateTable = lazy(
-    () => import('@/features/admin/export-templates/components/ExportTemplateTable'),
+    () =>
+        import(
+            '@/features/admin/export-templates/components/ExportTemplateTable'
+        ),
 );
 
 export default function ExportTemplateIndex({
@@ -25,38 +33,41 @@ export default function ExportTemplateIndex({
     stats,
     urls,
 }: ExportTemplateIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
         setSearch,
         fetching,
         hasActiveFilters,
+        handleCreate,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
+    } = useExportTemplate({
         indexUrl: urls.index,
+        createUrl: urls.create,
         filters,
     });
 
     return (
-        <AdminLayout title="Mẫu xuất dữ liệu">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.exportTemplatesTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Mẫu xuất dữ liệu"
-                    description="Quản lý các mẫu xuất file PDF, Excel và Word."
+                    title={t('pageHeader.exportTemplatesTitle')}
+                    description={t('pageHeader.exportTemplatesDescription')}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Mẫu xuất dữ liệu' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        { label: t('pageHeader.breadcrumbs.exportTemplates') },
                     ]}
                     actions={
                         urls.create ? (
                             <AppButton
                                 leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
+                                onClick={handleCreate}
                             >
-                                Thêm mới
+                                {t('actions.create')}
                             </AppButton>
                         ) : null
                     }
@@ -67,7 +78,7 @@ export default function ExportTemplateIndex({
                 </LazySection>
 
                 <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                    <LazySection height={320}>
                         <ExportTemplateTable
                             items={items}
                             filters={filters}
@@ -81,9 +92,9 @@ export default function ExportTemplateIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

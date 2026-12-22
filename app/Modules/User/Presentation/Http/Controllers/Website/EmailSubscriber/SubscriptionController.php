@@ -3,6 +3,7 @@
 namespace App\Modules\User\Presentation\Http\Controllers\Website\EmailSubscriber;
 
 use App\Models\EmailSubscriber;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateRenderService;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -84,17 +85,29 @@ class SubscriptionController extends Controller
             ->first();
 
         if (! $subscriber) {
-            return response()->view('emails.unsubscribed', [
-                'success' => false,
-                'message' => 'Liên kết hủy đăng ký không hợp lệ hoặc đã hết hạn.',
-            ], 404);
+            $html = app(ExportTemplateRenderService::class)->renderHtml(
+                ['emails.unsubscribed', 'emails-unsubscribed', 'unsubscribed'],
+                [
+                    'success' => false,
+                    'message' => 'Liên kết hủy đăng ký không hợp lệ hoặc đã hết hạn.',
+                ],
+                'emails.unsubscribed',
+            );
+
+            return response($html, 404);
         }
 
         $subscriber->processUnsubscribe();
 
-        return response()->view('emails.unsubscribed', [
-            'success' => true,
-            'message' => 'Quý vị đã hủy đăng ký nhận email thành công. Quý vị sẽ không còn nhận các bản tin định kỳ từ hệ thống.',
-        ]);
+        $html = app(ExportTemplateRenderService::class)->renderHtml(
+            ['emails.unsubscribed', 'emails-unsubscribed', 'unsubscribed'],
+            [
+                'success' => true,
+                'message' => 'Quý vị đã hủy đăng ký nhận email thành công. Quý vị sẽ không còn nhận các bản tin định kỳ từ hệ thống.',
+            ],
+            'emails.unsubscribed',
+        );
+
+        return response($html);
     }
 }

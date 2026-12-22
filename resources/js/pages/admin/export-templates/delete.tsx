@@ -1,12 +1,18 @@
 import type { ExportTemplateDeleteProps } from '@/features/admin/export-templates/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminResourceDeletePage from '@/shared/ui/crud/AdminResourceDeletePage';
 
-export default function ExportTemplateDelete({ item, urls }: ExportTemplateDeleteProps) {
+export default function ExportTemplateDelete({
+    item,
+    urls,
+}: ExportTemplateDeleteProps) {
+    const { t } = useTranslation();
+
     return (
         <AdminResourceDeletePage
-            pageTitle="Xóa - Mẫu xuất dữ liệu"
-            moduleLabel="Mẫu xuất dữ liệu"
-            itemLabel={String(item.name ?? '#' + item.id)}
+            pageTitle={t('pageHeader.exportTemplatesDeleteTitle')}
+            moduleLabel={t('pageHeader.breadcrumbs.exportTemplates')}
+            itemLabel={item.name || `#${item.id}`}
             urls={urls}
         />
     );

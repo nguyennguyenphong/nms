@@ -243,6 +243,14 @@ return [
     'templeAchievementsDetailDescription' => 'View and update achievement information, icon styling, and visibility.',
     'templeAchievementsDeleteTitle' => 'Delete Temple Achievement',
     'templeAchievementsDeleteDescription' => 'Are you sure you want to delete this temple achievement?',
+    'exportTemplatesTitle' => 'Export & HTML Email Templates',
+    'exportTemplatesDescription' => 'Manage customizable HTML templates for emails, certificates, receipts, and PDF documents.',
+    'exportTemplatesCreateTitle' => 'Create Export Template',
+    'exportTemplatesCreateDescription' => 'Create a customizable HTML/Email/PDF template to override default system views.',
+    'exportTemplatesDetailTitle' => 'Export Template Details',
+    'exportTemplatesDetailDescription' => 'View and update HTML/CSS source code, template variables, and activation status.',
+    'exportTemplatesDeleteTitle' => 'Delete Export Template',
+    'exportTemplatesDeleteDescription' => 'Are you sure you want to delete this export template?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -250,6 +258,7 @@ return [
         'templeMenus' => 'Menu Configuration',
         'templeTags' => 'Content Tags',
         'templeAchievements' => 'Temple Achievements',
+        'exportTemplates' => 'Export Templates',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

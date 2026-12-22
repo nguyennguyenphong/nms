@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Infrastructure\Mail;
 
 use App\Models\User;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateRenderService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -36,15 +37,18 @@ class UserPasswordResetByAdminMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.user-password-reset-by-admin',
-            with: [
+        $html = app(ExportTemplateRenderService::class)->renderHtml(
+            ['emails.user-password-reset-by-admin', 'emails-user-password-reset-by-admin', 'user-password-reset-by-admin'],
+            [
                 'user' => $this->user,
                 'plainPassword' => $this->plainPassword,
                 'templeName' => $this->templeName,
                 'resetAt' => $this->resetAt,
             ],
+            'emails.user-password-reset-by-admin',
         );
+
+        return new Content(htmlString: $html);
     }
 
     /**

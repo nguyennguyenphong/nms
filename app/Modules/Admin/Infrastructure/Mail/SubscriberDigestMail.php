@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Infrastructure\Mail;
 
 use App\Models\EmailSubscriber;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateRenderService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -55,9 +56,9 @@ class SubscriberDigestMail extends Mailable
         $locale = 'vi';
         $recipientName = trim((string) ($this->subscriber->name ?: $this->subscriber->email));
 
-        return new Content(
-            view: 'emails.subscriber-digest',
-            with: [
+        $html = app(ExportTemplateRenderService::class)->renderHtml(
+            ['emails.subscriber-digest', 'emails-subscriber-digest', 'subscriber-digest'],
+            [
                 'locale' => $locale,
                 'subjectLine' => $this->subjectLine,
                 'frequencyLabel' => $this->frequencyLabel,
@@ -74,7 +75,10 @@ class SubscriberDigestMail extends Mailable
                 'unsubscribeUrl' => $this->unsubscribeUrl,
                 'sections' => $this->sections,
             ],
+            'emails.subscriber-digest',
         );
+
+        return new Content(htmlString: $html);
     }
 
     /**

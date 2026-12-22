@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\ExportTemplates;
 
-use App\Helpers\DateTimeHelper;
-use App\Models\ExportTemplate;
+use App\Modules\Admin\Application\Services\ExportTemplate\ExportTemplateManagementService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\ExportTemplates\ExportTemplateRequest;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,43 +19,23 @@ class ExportTemplatesController extends Controller
 {
     use HandlesResourceCrud;
 
-    private const SORT_MAP = [
-        'name' => 'name',
-        'slug' => 'slug',
-        'type' => 'type',
-        'isActive' => 'is_active',
-        'is_active' => 'is_active',
-        'createdAt' => 'created_at',
-        'updatedAt' => 'updated_at',
-    ];
+    public function __construct(
+        private readonly ExportTemplateManagementService $service,
+    ) {}
 
     public function index(Request $request): Response
     {
-        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
-        $query = ExportTemplate::query()->with(['creator:id,username', 'updater:id,username']);
-        $this->applyLikeSearch($query, $filters['search'], ['name', 'slug', 'type', 'description']);
-        $query->orderBy($filters['sort_by'], $filters['sort_dir']);
-
-        $items = $query->paginate($filters['per_page'])
-            ->through(fn (ExportTemplate $item): array => $this->formatRecord($item));
-
-        $counts = ExportTemplate::query()
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_active = true THEN 1 ELSE 0 END) as active_count')
-            ->first();
+        $filters = $this->resolveBaseFilters($request, ExportTemplateManagementService::SORT_MAP);
 
         return Inertia::render('admin/export-templates/index', [
-            'items' => $items,
+            'items' => $this->service->paginate($filters),
             'filters' => [
                 'search' => $filters['search'],
                 'sortBy' => $filters['sortBy'],
                 'sortDir' => $filters['sortDir'],
                 'perPage' => $filters['perPage'],
             ],
-            'stats' => [
-                'total' => (int) ($counts?->total ?? 0),
-                'active' => (int) ($counts?->active_count ?? 0),
-                'inactive' => (int) (($counts?->total ?? 0) - ($counts?->active_count ?? 0)),
-            ],
+            'stats' => $this->service->getStats(),
             'urls' => [
                 'index' => route('admin.export-templates.index'),
                 'create' => route('admin.export-templates.create'),
@@ -68,9 +46,10 @@ class ExportTemplatesController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/export-templates/create', [
-            'typeOptions' => $this->buildOptions(ExportTemplateRequest::VALID_TYPES),
-            'orientationOptions' => $this->buildOptions(ExportTemplateRequest::VALID_ORIENTATIONS),
-            'paperSizeOptions' => $this->buildOptions(ExportTemplateRequest::VALID_PAPER_SIZES),
+            'typeOptions' => $this->buildTypeOptions(),
+            'orientationOptions' => $this->buildOrientationOptions(),
+            'paperSizeOptions' => $this->buildPaperSizeOptions(),
+            'modelOptions' => $this->service->getModelOptions(),
             'urls' => [
                 'index' => route('admin.export-templates.index'),
                 'store' => route('admin.export-templates.store'),
@@ -81,23 +60,7 @@ class ExportTemplatesController extends Controller
     public function store(ExportTemplateRequest $request): RedirectResponse
     {
         try {
-            $data = $request->validated();
-            $adminId = Auth::guard('admin')->id();
-
-            $model = DB::transaction(function () use ($data, $adminId): ExportTemplate {
-                $trashed = ExportTemplate::withTrashed()->where('slug', $data['slug'])->whereNotNull('deleted_at')->first();
-                $record = $trashed ?? new ExportTemplate;
-                if ($trashed !== null) {
-                    $trashed->restore();
-                } else {
-                    $record->created_by = $adminId;
-                }
-                $record->fill($data);
-                $record->updated_by = $adminId;
-                $record->save();
-
-                return $record;
-            });
+            $model = $this->service->createTemplate($request->validated(), Auth::guard('admin')->id());
 
             return $this->redirectShowWithFlash('admin.export-templates.show', $model->id, 'success', trans('admin.messages.created'));
         } catch (\Throwable $e) {
@@ -109,16 +72,17 @@ class ExportTemplatesController extends Controller
 
     public function show(int $id): Response|RedirectResponse
     {
-        $record = ExportTemplate::query()->with(['creator:id,username', 'updater:id,username'])->whereKey($id)->first();
+        $record = $this->service->findById($id);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/export-templates/show', [
-            'item' => $this->formatRecord($record),
-            'typeOptions' => $this->buildOptions(ExportTemplateRequest::VALID_TYPES),
-            'orientationOptions' => $this->buildOptions(ExportTemplateRequest::VALID_ORIENTATIONS),
-            'paperSizeOptions' => $this->buildOptions(ExportTemplateRequest::VALID_PAPER_SIZES),
+            'item' => $this->service->formatRecord($record),
+            'typeOptions' => $this->buildTypeOptions(),
+            'orientationOptions' => $this->buildOrientationOptions(),
+            'paperSizeOptions' => $this->buildPaperSizeOptions(),
+            'modelOptions' => $this->service->getModelOptions(),
             'urls' => [
                 'index' => route('admin.export-templates.index'),
                 'update' => route('admin.export-templates.update', ['id' => $id]),
@@ -129,13 +93,13 @@ class ExportTemplatesController extends Controller
 
     public function confirmDelete(int $id): Response|RedirectResponse
     {
-        $record = ExportTemplate::query()->whereKey($id)->first();
+        $record = $this->service->findById($id);
         if ($record === null) {
             return $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
         }
 
         return Inertia::render('admin/export-templates/delete', [
-            'item' => $this->formatRecord($record),
+            'item' => $this->service->formatRecord($record),
             'urls' => [
                 'index' => route('admin.export-templates.index'),
                 'show' => route('admin.export-templates.show', ['id' => $id]),
@@ -147,24 +111,17 @@ class ExportTemplatesController extends Controller
     public function update(ExportTemplateRequest $request, int $id): RedirectResponse
     {
         try {
-            $record = ExportTemplate::query()->whereKey($id)->first();
+            $record = $this->service->findById($id);
             if ($record === null) {
-                return $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
+            } else {
+                $changed = $this->service->updateTemplate($record, $request->validated(), Auth::guard('admin')->id());
+                $type = $changed ? 'success' : 'info';
+                $message = $changed ? trans('admin.messages.updated') : trans('admin.messages.noChanges');
+                $response = $this->redirectShowWithFlash('admin.export-templates.show', $id, $type, $message);
             }
 
-            $record->fill($request->validated());
-            $flashType = 'info';
-            $flashMessage = trans('admin.messages.noChanges');
-            if ($record->isDirty()) {
-                DB::transaction(static function () use ($record): void {
-                    $record->updated_by = Auth::guard('admin')->id();
-                    $record->save();
-                });
-                $flashType = 'success';
-                $flashMessage = trans('admin.messages.updated');
-            }
-
-            return $this->redirectShowWithFlash('admin.export-templates.show', $id, $flashType, $flashMessage);
+            return $response;
         } catch (\Throwable $e) {
             Log::error('Failed to update export template', ['id' => $id, 'exception' => $e]);
 
@@ -175,17 +132,15 @@ class ExportTemplatesController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         try {
-            $record = ExportTemplate::query()->whereKey($id)->first();
+            $record = $this->service->findById($id);
             if ($record === null) {
-                return $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
+                $response = $this->redirectIndexWithFlash('admin.export-templates.index', 'error', trans('admin.messages.notFound'));
+            } else {
+                $this->service->deleteTemplate($record, Auth::guard('admin')->id());
+                $response = $this->redirectIndexWithFlash('admin.export-templates.index', 'success', trans('admin.messages.deleted'));
             }
 
-            DB::transaction(static function () use ($record): void {
-                $record->forceFill(['updated_by' => Auth::guard('admin')->id()])->save();
-                $record->delete();
-            });
-
-            return $this->redirectIndexWithFlash('admin.export-templates.index', 'success', trans('admin.messages.deleted'));
+            return $response;
         } catch (\Throwable $e) {
             Log::error('Failed to delete export template', ['id' => $id, 'exception' => $e]);
 
@@ -194,39 +149,35 @@ class ExportTemplatesController extends Controller
     }
 
     /**
-     * @param  array<int, string>  $values
-     * @return list<array{value: string, label: string}>
+     * @return array<int, array{value: string, label: string}>
      */
-    private function buildOptions(array $values): array
+    private function buildTypeOptions(): array
     {
-        return array_map(static fn (string $v): array => ['value' => $v, 'label' => ucfirst($v)], $values);
+        return array_map(static fn (string $value): array => [
+            'value' => $value,
+            'label' => trans('admin.exportTemplates.types.'.$value),
+        ], ExportTemplateRequest::VALID_TYPES);
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int, array{value: string, label: string}>
      */
-    private function formatRecord(ExportTemplate $record): array
+    private function buildOrientationOptions(): array
     {
-        return [
-            'id' => (int) $record->id,
-            'name' => $record->name,
-            'slug' => $record->slug,
-            'type' => $record->type,
-            'description' => $record->description,
-            'html_content' => $record->html_content,
-            'css_content' => $record->css_content,
-            'variables' => is_array($record->variables) ? $record->variables : [],
-            'orientation' => $record->orientation,
-            'paper_size' => $record->paper_size,
-            'is_active' => (bool) $record->is_active,
-            'created_at' => DateTimeHelper::formatNullableDateTime($record->created_at),
-            'updated_at' => DateTimeHelper::formatNullableDateTime($record->updated_at),
-            'created_by_name' => $record->creator?->username,
-            'updated_by_name' => $record->updater?->username,
-            'urls' => [
-                'show' => route('admin.export-templates.show', ['id' => $record->id]),
-                'deleteConfirmation' => route('admin.export-templates.confirmDelete', ['id' => $record->id]),
-            ],
-        ];
+        return array_map(static fn (string $value): array => [
+            'value' => $value,
+            'label' => trans('admin.exportTemplates.orientations.'.$value),
+        ], ExportTemplateRequest::VALID_ORIENTATIONS);
+    }
+
+    /**
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function buildPaperSizeOptions(): array
+    {
+        return array_map(static fn (string $value): array => [
+            'value' => $value,
+            'label' => $value,
+        ], ExportTemplateRequest::VALID_PAPER_SIZES);
     }
 }

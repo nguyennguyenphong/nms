@@ -243,6 +243,14 @@ return [
     'templeAchievementsDetailDescription' => 'Xem và cập nhật thông tin, biểu tượng và trạng thái hiển thị của thành tựu.',
     'templeAchievementsDeleteTitle' => 'Xóa thành tựu tự viện',
     'templeAchievementsDeleteDescription' => 'Bạn có chắc chắn muốn xóa thành tựu tự viện này?',
+    'exportTemplatesTitle' => 'Mẫu xuất dữ liệu & Email HTML',
+    'exportTemplatesDescription' => 'Quản lý các mẫu HTML cho email, chứng nhận, biên nhận và tài liệu PDF.',
+    'exportTemplatesCreateTitle' => 'Thêm mẫu xuất dữ liệu',
+    'exportTemplatesCreateDescription' => 'Tạo mới mẫu HTML/Email/PDF tùy chỉnh để ưu tiên áp dụng trên hệ thống.',
+    'exportTemplatesDetailTitle' => 'Chi tiết mẫu xuất dữ liệu',
+    'exportTemplatesDetailDescription' => 'Xem và cập nhật mã nguồn HTML/CSS, biến dữ liệu và trạng thái kích hoạt.',
+    'exportTemplatesDeleteTitle' => 'Xóa mẫu xuất dữ liệu',
+    'exportTemplatesDeleteDescription' => 'Bạn có chắc chắn muốn xóa mẫu xuất dữ liệu này?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -250,6 +258,7 @@ return [
         'templeMenus' => 'Cấu hình Menu',
         'templeTags' => 'Thẻ nội dung (Tags)',
         'templeAchievements' => 'Thành tựu tự viện',
+        'exportTemplates' => 'Mẫu xuất dữ liệu',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

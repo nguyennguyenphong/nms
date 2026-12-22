@@ -398,14 +398,47 @@
   "resources/js/features/admin/email-subscriber/hooks/useEmailSubscriberColumns.tsx": [
     "/build/assets/email-subscriber-CCYxcCiT.js"
   ],
-  "resources/js/features/admin/export-templates/components/ExportTemplateForm.tsx": [
-    "/build/assets/ExportTemplateForm-pvkhRBeO.js"
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/ExportTemplateForm.tsx": [
+    "/build/assets/ExportTemplateForm-Qk8FE_nN.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/components/TemplateCodeSection.tsx": [
+    "/build/assets/TemplateCodeSection-BPwSgb9D.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/components/TemplateConfigurationSection.tsx": [
+    "/build/assets/TemplateConfigurationSection-CHfhByae.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/components/TemplateInformationSection.tsx": [
+    "/build/assets/TemplateInformationSection-CBSnYs_Z.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/components/index.ts": [
+    "/build/assets/ExportTemplateForm-Qk8FE_nN.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/hooks/useExportTemplateForm.ts": [
+    "/build/assets/ExportTemplateForm-Qk8FE_nN.js"
+  ],
+  "resources/js/features/admin/export-templates/components/ExportTemplateForm/utils/getExportTemplateFormData.ts": [
+    "/build/assets/ExportTemplateForm-Qk8FE_nN.js"
   ],
   "resources/js/features/admin/export-templates/components/ExportTemplateStats.tsx": [
-    "/build/assets/ExportTemplateStats-CeEUPDgP.js"
+    "/build/assets/ExportTemplateStats-COPxiy3g.js"
   ],
   "resources/js/features/admin/export-templates/components/ExportTemplateTable.tsx": [
-    "/build/assets/ExportTemplateTable-DCWZ6B75.js"
+    "/build/assets/ExportTemplateTable-By1heN8C.js"
+  ],
+  "resources/js/features/admin/export-templates/constants.ts": [
+    "/build/assets/ExportTemplateTable-By1heN8C.js"
+  ],
+  "resources/js/features/admin/export-templates/hooks/index.ts": [
+    "/build/assets/export-templates-agveS-Vc.js"
+  ],
+  "resources/js/features/admin/export-templates/hooks/useExportTemplate.ts": [
+    "/build/assets/export-templates-agveS-Vc.js"
+  ],
+  "resources/js/features/admin/export-templates/hooks/useExportTemplateAdditionalColumns.tsx": [
+    "/build/assets/export-templates-agveS-Vc.js"
+  ],
+  "resources/js/features/admin/export-templates/hooks/useExportTemplateColumns.tsx": [
+    "/build/assets/export-templates-agveS-Vc.js"
   ],
   "resources/js/features/admin/faqs/components/FaqForm.tsx": [
     "/build/assets/FaqForm-BzzDLEuy.js"
@@ -1734,16 +1767,16 @@
     "/build/assets/show-CYo74lXU.js"
   ],
   "resources/js/pages/admin/export-templates/create.tsx": [
-    "/build/assets/create-BjY8xE30.js"
+    "/build/assets/create-BF1uvPtm.js"
   ],
   "resources/js/pages/admin/export-templates/delete.tsx": [
-    "/build/assets/delete-8zizeiGH.js"
+    "/build/assets/delete-CFcAqA0x.js"
   ],
   "resources/js/pages/admin/export-templates/index.tsx": [
-    "/build/assets/export-templates-CNVEdq-8.js"
+    "/build/assets/export-templates-agveS-Vc.js"
   ],
   "resources/js/pages/admin/export-templates/show.tsx": [
-    "/build/assets/show-CcU7vmFU.js"
+    "/build/assets/show-C0EMifO_.js"
   ],
   "resources/js/pages/admin/faqs/create.tsx": [
     "/build/assets/create-C7ODkTqK.js"
