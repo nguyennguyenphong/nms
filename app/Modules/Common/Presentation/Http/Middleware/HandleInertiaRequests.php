@@ -4,6 +4,7 @@ namespace App\Modules\Common\Presentation\Http\Middleware;
 
 use App\Models\TempleInfo;
 use App\Models\User;
+use App\Models\VolunteerTeam;
 use App\Modules\Admin\Application\Services\TempleInfo\TempleInfoService;
 use App\Modules\Admin\Application\Services\TempleRefugeRegistration\TempleRefugePeriodService;
 use App\Modules\Common\Application\Services\Announcement\UserAnnouncementService;
@@ -70,6 +71,15 @@ class HandleInertiaRequests extends Middleware
                     'title' => $period?->title,
                     'ceremonyDate' => $formattedDate,
                     'url' => route('refuge-registration.index'),
+                ];
+            },
+            'volunteerRegistration' => function (): array {
+                $openCount = VolunteerTeam::query()->currentlyOpenRegistration()->count();
+
+                return [
+                    'isOpen' => $openCount > 0,
+                    'openTeamsCount' => $openCount,
+                    'url' => route('volunteer-registration.index'),
                 ];
             },
         ];

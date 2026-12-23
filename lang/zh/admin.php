@@ -60,5 +60,6 @@ return [
     'templeWebAnnouncements' => require __DIR__.'/pages/templeWebAnnouncements.php',
     'volunteerTeams' => require __DIR__.'/pages/volunteerTeams.php',
     'volunteerTeamMembers' => require __DIR__.'/pages/volunteerTeamMembers.php',
+    'volunteerAssignments' => require __DIR__.'/pages/volunteerAssignments.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
 ];

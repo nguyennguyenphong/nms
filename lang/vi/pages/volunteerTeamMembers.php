@@ -29,9 +29,13 @@ return [
     'inactive' => 'Ngừng hoạt động',
     'createdBy' => 'Người tạo',
     'updatedBy' => 'Người cập nhật',
+    'skills' => 'Kỹ năng / Nguyện vọng',
+    'exportExcel' => 'Xuất Excel',
 
     'teamRequired' => 'Vui lòng chọn đội tình nguyện.',
     'teamNotFound' => 'Đội tình nguyện được chọn không tồn tại.',
+    'teamInactive' => 'Đội tình nguyện được chọn hiện đang ngừng hoạt động.',
+    'teamFull' => 'Đội tình nguyện đã đạt số lượng thành viên tối đa.',
     'buddhistRequired' => 'Vui lòng chọn Phật tử.',
     'buddhistNotFound' => 'Phật tử được chọn không tồn tại.',
     'duplicateMember' => 'Phật tử này đã thuộc đội tình nguyện đã chọn.',

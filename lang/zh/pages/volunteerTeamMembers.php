@@ -29,9 +29,13 @@ return [
     'inactive' => '停用',
     'createdBy' => '创建人',
     'updatedBy' => '更新人',
+    'skills' => '特长 / 意向',
+    'exportExcel' => '导出 Excel',
 
     'teamRequired' => '请选择义工团队。',
     'teamNotFound' => '所选义工团队不存在。',
+    'teamInactive' => '所选义工团队当前已停用。',
+    'teamFull' => '所选义工团队已达到最大成员人数上限。',
     'buddhistRequired' => '请选择信众。',
     'buddhistNotFound' => '所选信众不存在。',
     'duplicateMember' => '该信众已在所选义工团队中。',

@@ -19,6 +19,10 @@ return new class extends Migration
                 $table->text('description')->nullable();
                 $table->unsignedBigInteger('leader_id')->nullable()->comment('FK to buddhists.id');
                 $table->boolean('is_active')->default(true);
+                $table->boolean('is_registration_open')->default(false);
+                $table->timestamp('registration_opens_at')->nullable();
+                $table->timestamp('registration_closes_at')->nullable();
+                $table->unsignedInteger('max_members')->nullable();
                 $table->softDeletes();
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

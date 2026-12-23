@@ -42,6 +42,7 @@ export interface VolunteerTeamMemberIndexProps {
     urls: {
         index: string;
         create: string;
+        exportExcel?: string;
     };
 }
 

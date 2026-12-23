@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -139,6 +140,22 @@ class Buddhist extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    /**
+     * @return HasMany<VolunteerTeamMember, Buddhist>
+     */
+    public function volunteerTeamMemberships(): HasMany
+    {
+        return $this->hasMany(VolunteerTeamMember::class, 'buddhist_id', 'id');
+    }
+
+    /**
+     * @return HasMany<VolunteerAssignment, Buddhist>
+     */
+    public function volunteerAssignments(): HasMany
+    {
+        return $this->hasMany(VolunteerAssignment::class, 'buddhist_id', 'id');
     }
 
     /* =======================================================

@@ -1,24 +1,19 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
+import type { DataTableSortStatus } from 'mantine-datatable';
 
-import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
-import AdminResourceTable, {
-    type ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
-
+import {
+    VOLUNTEER_ASSIGNMENT_ACCESSOR_TO_QUERY,
+    VOLUNTEER_ASSIGNMENT_QUERY_TO_ACCESSOR,
+} from '@/features/admin/volunteer-assignments/constants';
+import {
+    useVolunteerAssignmentAdditionalColumns,
+    useVolunteerAssignmentColumns,
+} from '@/features/admin/volunteer-assignments/hooks';
 import type { VolunteerAssignmentItem } from '@/features/admin/volunteer-assignments/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    status: 'status',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    status: 'status',
-};
+import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
+import DataTable from '@/shared/ui/data-display/DataTable';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 interface VolunteerAssignmentTableProps {
     items: ResourcePaginatedData<VolunteerAssignmentItem>;
@@ -47,71 +42,69 @@ export default function VolunteerAssignmentTable({
     onRecordsPerPageChange,
     onPageChange,
 }: VolunteerAssignmentTableProps) {
-    const columns: DataTableColumn<VolunteerAssignmentItem>[] = [
-        {
-            accessor: 'task_description',
-            title: 'Nhiệm vụ',
-            sortable: false,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.task_description ?? record.task_description ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'team_name',
-            title: 'Đội',
-            sortable: false,
-            render: (record) => String(record.team_name ?? '-'),
-        },
-        {
-            accessor: 'buddhist_name',
-            title: 'Phật tử',
-            sortable: false,
-            render: (record) => String(record.buddhist_name ?? '-'),
-        },
-        {
-            accessor: 'event_title',
-            title: 'Sự kiện',
-            sortable: false,
-            render: (record) => String(record.event_title ?? '-'),
-        },
-        {
-            accessor: 'status',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge variant="light">
-                    {String(record.status ?? '-')}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const { numberFormat } = useSystemFormat();
+    const columns = useVolunteerAssignmentColumns(
+        items.current_page,
+        items.per_page,
+    );
+    const additionalColumns = useVolunteerAssignmentAdditionalColumns();
+
+    const sortStatus: DataTableSortStatus<VolunteerAssignmentItem> = {
+        columnAccessor:
+            VOLUNTEER_ASSIGNMENT_QUERY_TO_ACCESSOR[
+                filters.sortBy ?? 'updatedAt'
+            ] ?? 'updated_at',
+        direction: filters.sortDir ?? 'desc',
+    };
 
     return (
-        <AdminResourceTable<VolunteerAssignmentItem>
-            storeColumnsKey="volunteer-assignments-table"
-            items={items}
-            filters={filters}
+        <DataTable
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo công việc, đội, sự kiện..."
-            search={search}
+            records={items.data}
+            idAccessor="id"
+            storeColumnsKey="admin-volunteer-assignments-columns-v2"
+            minWidth={720}
             fetching={fetching}
+            emptyTitle={t('volunteerAssignments.emptyTitle')}
+            emptyDescription={t('volunteerAssignments.emptyDescription')}
+            search={{
+                value: search,
+                label: t('volunteerAssignments.searchLabel'),
+                placeholder: t('volunteerAssignments.searchPlaceholder'),
+                buttonLabel: t('actions.search'),
+                onChange: onSearchChange,
+                onSearch: onSearchSubmit,
+            }}
             hasActiveFilters={hasActiveFilters}
-            onSearchChange={onSearchChange}
-            onSearchSubmit={onSearchSubmit}
-            onResetFilters={onResetFilters}
-            onSortChange={onSortChange}
-            onRecordsPerPageChange={onRecordsPerPageChange}
-            onPageChange={onPageChange}
+            clearFiltersLabel={t('actions.resetFilters')}
+            onClearFilters={onResetFilters}
+            columnVisibility={{
+                label: t('actions.columnVisibility'),
+                resetLabel: t('actions.resetColumns'),
+                columns: additionalColumns,
+            }}
+            sortStatus={sortStatus}
+            onSortStatusChange={(status) => {
+                const rawSortBy = status.sortKey ?? status.columnAccessor;
+                if (typeof rawSortBy === 'string') {
+                    const mapped =
+                        VOLUNTEER_ASSIGNMENT_ACCESSOR_TO_QUERY[rawSortBy] ??
+                        rawSortBy;
+                    onSortChange(mapped, status.direction);
+                }
+            }}
+            pagination={{
+                page: items.current_page,
+                onPageChange,
+                totalRecords: items.total,
+                recordsPerPage: items.per_page,
+                onRecordsPerPageChange,
+                recordsPerPageOptions: [10, 25, 50, 100],
+                recordsPerPageLabel: t('templeEvent.perPage'),
+                paginationText: ({ from, to, totalRecords }) =>
+                    `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+            }}
         />
     );
 }

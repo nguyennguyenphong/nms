@@ -1,0 +1,297 @@
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { Container } from '@mantine/core';
+import type { SyntheticEvent } from 'react';
+
+import type {
+    SelectOption,
+    VolunteerTeamItem,
+} from '@/features/admin/volunteer-teams/types';
+import { useTranslation } from '@/shared/i18n';
+import {
+    AppBadge,
+    AppButton,
+    AppGrid,
+    AppGroup,
+    AppPaper,
+    AppStack,
+    FeedbackAlert,
+    SectionCard,
+    SelectField,
+    TextareaField,
+    TextField,
+} from '@/shared/ui';
+import DateField from '@/shared/ui/forms/DateField';
+import { Icon } from '@/shared/ui/icons/Icon';
+import { AppText } from '@/shared/ui/typography/AppText';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+
+interface PublicVolunteerRegistrationProps {
+    openTeams: VolunteerTeamItem[];
+    genderOptions: SelectOption[];
+    urls: {
+        store: string;
+        home: string;
+    };
+}
+
+export default function PublicVolunteerRegistrationIndex({
+    openTeams,
+    genderOptions,
+    urls,
+}: PublicVolunteerRegistrationProps) {
+    const { t } = useTranslation();
+    const { flash } = usePage().props;
+
+    const teamOptions: SelectOption[] = openTeams.map((team) => ({
+        value: String(team.id),
+        label:
+            team.remaining_slots !== null
+                ? `${team.team_name} (${t('volunteerTeams.remainingSlots')}: ${team.remaining_slots})`
+                : team.team_name,
+    }));
+
+    const form = useForm({
+        team_id: openTeams[0] ? String(openTeams[0].id) : '',
+        full_name: '',
+        dharma_name: '',
+        gender: 'male',
+        date_of_birth: '',
+        address: '',
+        volunteer_skills: '',
+    });
+
+    const handleSubmit = (event: SyntheticEvent) => {
+        event.preventDefault();
+        form.post(urls.store, {
+            preserveScroll: true,
+            onSuccess: () => form.reset('full_name', 'dharma_name', 'date_of_birth', 'address', 'volunteer_skills'),
+        });
+    };
+
+    return (
+        <>
+            <Head title={t('volunteerTeams.publicTitle')} />
+
+            <Container size="md" py="xl">
+                <AppStack gap="lg">
+                    <AppPaper p="lg" radius="md" withBorder>
+                        <AppStack gap="xs">
+                            <AppGroup justify="space-between" align="center">
+                                <AppTitle order={2}>
+                                    {t('volunteerTeams.publicTitle')}
+                                </AppTitle>
+                                <AppBadge
+                                    color={openTeams.length > 0 ? 'green' : 'gray'}
+                                    variant="light"
+                                >
+                                    {openTeams.length > 0
+                                        ? t('volunteerTeams.registrationOpen')
+                                        : t('volunteerTeams.registrationClosed')}
+                                </AppBadge>
+                            </AppGroup>
+                            <AppText size="sm" c="dimmed">
+                                {t('volunteerTeams.publicSubtitle')}
+                            </AppText>
+                        </AppStack>
+                    </AppPaper>
+
+                    {flash?.message && (
+                        <FeedbackAlert
+                            color={flash.type === 'error' ? 'red' : 'green'}
+                            variant="light"
+                        >
+                            {flash.message}
+                        </FeedbackAlert>
+                    )}
+
+                    {openTeams.length === 0 ? (
+                        <FeedbackAlert
+                            color="orange"
+                            variant="light"
+                            title={t('volunteerTeams.publicClosedTitle')}
+                        >
+                            {t('volunteerTeams.publicClosedMessage')}
+                        </FeedbackAlert>
+                    ) : (
+                        <SectionCard
+                            title={t('volunteerTeams.publicTitle')}
+                            description={t('volunteerTeams.publicSubtitle')}
+                        >
+                            <form onSubmit={handleSubmit}>
+                                <AppStack gap="md">
+                                    <AppGrid>
+                                        <AppGrid.Col span={12}>
+                                            <SelectField
+                                                required
+                                                searchable
+                                                label={t(
+                                                    'volunteerTeams.publicTeamLabel',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicTeamPlaceholder',
+                                                )}
+                                                data={teamOptions}
+                                                value={form.data.team_id || null}
+                                                error={form.errors.team_id}
+                                                onChange={(value) =>
+                                                    form.setData(
+                                                        'team_id',
+                                                        value ?? '',
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                                            <TextField
+                                                required
+                                                label={t(
+                                                    'volunteerTeams.publicFullName',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicFullNamePlaceholder',
+                                                )}
+                                                value={form.data.full_name}
+                                                error={form.errors.full_name}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'full_name',
+                                                        event.currentTarget.value,
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                                            <TextField
+                                                label={t(
+                                                    'volunteerTeams.publicDharmaName',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicDharmaNamePlaceholder',
+                                                )}
+                                                value={form.data.dharma_name}
+                                                error={form.errors.dharma_name}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'dharma_name',
+                                                        event.currentTarget.value,
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                                            <SelectField
+                                                required
+                                                label={t(
+                                                    'volunteerTeams.publicGender',
+                                                )}
+                                                data={genderOptions}
+                                                value={form.data.gender || null}
+                                                error={form.errors.gender}
+                                                onChange={(value) =>
+                                                    form.setData(
+                                                        'gender',
+                                                        value ?? 'male',
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={{ base: 12, md: 6 }}>
+                                            <DateField
+                                                clearable
+                                                label={t(
+                                                    'volunteerTeams.publicDateOfBirth',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicDateOfBirthPlaceholder',
+                                                )}
+                                                value={
+                                                    form.data.date_of_birth ||
+                                                    null
+                                                }
+                                                error={
+                                                    form.errors.date_of_birth
+                                                }
+                                                datePickerProps={{
+                                                    maxDate: new Date(),
+                                                }}
+                                                onChange={(value) =>
+                                                    form.setData(
+                                                        'date_of_birth',
+                                                        typeof value ===
+                                                            'string'
+                                                            ? value
+                                                            : '',
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={12}>
+                                            <TextareaField
+                                                rows={2}
+                                                label={t(
+                                                    'volunteerTeams.publicAddress',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicAddressPlaceholder',
+                                                )}
+                                                value={form.data.address}
+                                                error={form.errors.address}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'address',
+                                                        event.currentTarget.value,
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+
+                                        <AppGrid.Col span={12}>
+                                            <TextareaField
+                                                rows={3}
+                                                label={t(
+                                                    'volunteerTeams.publicSkills',
+                                                )}
+                                                placeholder={t(
+                                                    'volunteerTeams.publicSkillsPlaceholder',
+                                                )}
+                                                value={
+                                                    form.data.volunteer_skills
+                                                }
+                                                error={
+                                                    form.errors.volunteer_skills
+                                                }
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'volunteer_skills',
+                                                        event.currentTarget.value,
+                                                    )
+                                                }
+                                            />
+                                        </AppGrid.Col>
+                                    </AppGrid>
+
+                                    <AppGroup justify="flex-end">
+                                        <AppButton
+                                            type="submit"
+                                            loading={form.processing}
+                                            leftSection={
+                                                <Icon name="check" size={16} />
+                                            }
+                                        >
+                                            {t('volunteerTeams.publicSubmit')}
+                                        </AppButton>
+                                    </AppGroup>
+                                </AppStack>
+                            </form>
+                        </SectionCard>
+                    )}
+                </AppStack>
+            </Container>
+        </>
+    );
+}

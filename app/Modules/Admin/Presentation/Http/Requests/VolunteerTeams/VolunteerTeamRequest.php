@@ -7,6 +7,7 @@ namespace App\Modules\Admin\Presentation\Http\Requests\VolunteerTeams;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class VolunteerTeamRequest extends BaseFormRequest
 {
@@ -26,6 +27,10 @@ class VolunteerTeamRequest extends BaseFormRequest
             'description' => $this->filled('description') ? trim((string) $this->input('description')) : null,
             'leader_id' => $this->filled('leader_id') ? (int) $this->input('leader_id') : null,
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
+            'is_registration_open' => $this->has('is_registration_open') ? $this->boolean('is_registration_open') : false,
+            'registration_opens_at' => $this->filled('registration_opens_at') ? trim((string) $this->input('registration_opens_at')) : null,
+            'registration_closes_at' => $this->filled('registration_closes_at') ? trim((string) $this->input('registration_closes_at')) : null,
+            'max_members' => $this->filled('max_members') ? (int) $this->input('max_members') : null,
         ]);
     }
 
@@ -49,7 +54,20 @@ class VolunteerTeamRequest extends BaseFormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'leader_id' => ['nullable', 'integer', Rule::exists('buddhists', 'id')->whereNull('deleted_at')],
             'is_active' => ['required', 'boolean'],
+            'is_registration_open' => ['required', 'boolean'],
+            'registration_opens_at' => ['nullable', 'date'],
+            'registration_closes_at' => ['nullable', 'date', 'after_or_equal:registration_opens_at'],
+            'max_members' => ['nullable', 'integer', 'min:1', 'max:10000'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if (! $this->boolean('is_active') && $this->boolean('is_registration_open')) {
+                $validator->errors()->add('is_registration_open', trans('admin.volunteerTeams.cannotOpenWhenInactive'));
+            }
+        });
     }
 
     /**
@@ -63,6 +81,8 @@ class VolunteerTeamRequest extends BaseFormRequest
             'slug.regex' => trans('admin.volunteerTeams.slugFormat'),
             'slug.unique' => trans('admin.volunteerTeams.slugUnique'),
             'leader_id.exists' => trans('admin.volunteerTeams.leaderNotFound'),
+            'registration_closes_at.after_or_equal' => trans('admin.volunteerTeams.registrationClosesAfterOpens'),
+            'max_members.min' => trans('admin.volunteerTeams.maxMembersMin'),
         ];
     }
 }

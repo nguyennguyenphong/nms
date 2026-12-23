@@ -295,6 +295,14 @@ return [
     'volunteerTeamMembersDetailDescription' => 'View and update team member details, participation dates, and status.',
     'volunteerTeamMembersDeleteTitle' => 'Remove Volunteer Team Member',
     'volunteerTeamMembersDeleteDescription' => 'Are you sure you want to remove this member from the volunteer team?',
+    'volunteerAssignmentsTitle' => 'Task Assignments',
+    'volunteerAssignmentsDescription' => 'Coordinate volunteer shifts, event duties, and task statuses.',
+    'volunteerAssignmentsCreateTitle' => 'Create Task Assignment',
+    'volunteerAssignmentsCreateDescription' => 'Assign a duty and shift schedule to a volunteer.',
+    'volunteerAssignmentsDetailTitle' => 'Task Assignment Details',
+    'volunteerAssignmentsDetailDescription' => 'View and update task assignment details, shift schedule, and status.',
+    'volunteerAssignmentsDeleteTitle' => 'Delete Task Assignment',
+    'volunteerAssignmentsDeleteDescription' => 'Are you sure you want to delete this task assignment?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -309,6 +317,7 @@ return [
         'templeWebAnnouncements' => 'Announcements',
         'volunteerTeams' => 'Volunteer Teams',
         'volunteerTeamMembers' => 'Team Members',
+        'volunteerAssignments' => 'Task Assignments',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

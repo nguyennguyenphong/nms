@@ -20,7 +20,10 @@ class VolunteerTeamManagementService
     {
         $query = VolunteerTeam::query()
             ->with(['leader:id,full_name,dharma_name', 'creator:id,username', 'updater:id,username'])
-            ->withCount('members');
+            ->withCount([
+                'members',
+                'members as active_members_count' => static fn (Builder $q) => $q->where('is_active', true)->whereNull('left_at'),
+            ]);
 
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
@@ -91,9 +94,31 @@ class VolunteerTeamManagementService
     {
         return VolunteerTeam::query()
             ->with(['leader:id,full_name,dharma_name', 'creator:id,username', 'updater:id,username'])
-            ->withCount('members')
+            ->withCount([
+                'members',
+                'members as active_members_count' => static fn (Builder $q) => $q->where('is_active', true)->whereNull('left_at'),
+            ])
             ->whereKey($id)
             ->first();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getCurrentlyOpenTeams(): array
+    {
+        return VolunteerTeam::query()
+            ->currentlyOpenRegistration()
+            ->with('leader:id,full_name,dharma_name')
+            ->withCount([
+                'members as active_members_count' => static fn (Builder $q) => $q->where('is_active', true)->whereNull('left_at'),
+            ])
+            ->orderBy('team_name')
+            ->get()
+            ->filter(static fn (VolunteerTeam $team): bool => $team->max_members === null || (int) $team->active_members_count < (int) $team->max_members)
+            ->map(fn (VolunteerTeam $team): array => $this->formatRecord($team))
+            ->values()
+            ->all();
     }
 
     /**
@@ -153,6 +178,9 @@ class VolunteerTeamManagementService
      */
     public function formatRecord(VolunteerTeam $record): array
     {
+        $activeCount = (int) ($record->active_members_count ?? $record->members_count ?? 0);
+        $remainingSlots = $record->max_members !== null ? max(0, (int) $record->max_members - $activeCount) : null;
+
         return [
             'id' => $record->id,
             'team_name' => $record->team_name,
@@ -161,7 +189,16 @@ class VolunteerTeamManagementService
             'leader_id' => $record->leader_id ? (string) $record->leader_id : null,
             'leader_name' => $record->leader?->full_name,
             'members_count' => (int) ($record->members_count ?? 0),
+            'active_members_count' => $activeCount,
             'is_active' => (bool) $record->is_active,
+            'is_registration_open' => (bool) $record->is_registration_open,
+            'is_currently_open' => $record->isCurrentlyOpenForRegistration() && ($remainingSlots === null || $remainingSlots > 0),
+            'registration_opens_at' => DateTimeHelper::formatNullableDateTime($record->registration_opens_at),
+            'registration_closes_at' => DateTimeHelper::formatNullableDateTime($record->registration_closes_at),
+            'registration_opens_at_input' => $record->registration_opens_at?->format('Y-m-d H:i:s') ?? '',
+            'registration_closes_at_input' => $record->registration_closes_at?->format('Y-m-d H:i:s') ?? '',
+            'max_members' => $record->max_members !== null ? (int) $record->max_members : null,
+            'remaining_slots' => $remainingSlots,
             'created_by' => $record->creator?->username,
             'updated_by' => $record->updater?->username,
             'created_at' => DateTimeHelper::formatDateTime($record->created_at),

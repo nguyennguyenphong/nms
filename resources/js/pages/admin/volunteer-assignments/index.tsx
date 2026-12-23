@@ -1,64 +1,74 @@
 import { router } from '@inertiajs/react';
-import { Skeleton, Stack } from '@mantine/core';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
+import { useVolunteerAssignment } from '@/features/admin/volunteer-assignments/hooks';
 import type { VolunteerAssignmentIndexProps } from '@/features/admin/volunteer-assignments/types';
-import { useResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import AppButton from '@/shared/ui/actions/AppButton';
+import {
+    AppButton,
+    AppStack,
+    LazySection,
+    PageHeader,
+    SectionCard,
+} from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
-import SectionCard from '@/shared/ui/layout/SectionCard';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
 
 const VolunteerAssignmentStats = lazy(
-    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentStats'),
+    () =>
+        import(
+            '@/features/admin/volunteer-assignments/components/VolunteerAssignmentStats'
+        ),
 );
-
 const VolunteerAssignmentTable = lazy(
-    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentTable'),
+    () =>
+        import(
+            '@/features/admin/volunteer-assignments/components/VolunteerAssignmentTable'
+        ),
 );
 
-export default function VolunteerAssignmentIndex({
+export default function VolunteerAssignmentsIndex({
     items,
     filters,
     stats,
     urls,
 }: VolunteerAssignmentIndexProps) {
+    const { t } = useTranslation();
     const {
         search,
-        setSearch,
         fetching,
         hasActiveFilters,
+        setSearch,
         handleSearchSubmit,
         handleResetFilters,
         handleSortChange,
         handleRecordsPerPageChange,
         handlePageChange,
-    } = useResourceFilters({
-        indexUrl: urls.index,
-        filters,
-    });
+    } = useVolunteerAssignment(urls.index, filters);
 
     return (
-        <AdminLayout title="Phân công tình nguyện">
-            <Stack gap="md">
+        <AdminLayout title={t('pageHeader.volunteerAssignmentsTitle')}>
+            <AppStack>
                 <PageHeader
-                    title="Phân công tình nguyện"
-                    description="Phân công lịch trực và nhiệm vụ cho tình nguyện viên."
+                    title={t('pageHeader.volunteerAssignmentsTitle')}
+                    description={t(
+                        'pageHeader.volunteerAssignmentsDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Phân công tình nguyện' },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.volunteerAssignments',
+                            ),
+                        },
                     ]}
                     actions={
-                        urls.create ? (
-                            <AppButton
-                                leftSection={<Icon name="plus" size={17} />}
-                                onClick={() => router.visit(urls.create!)}
-                            >
-                                Thêm mới
-                            </AppButton>
-                        ) : null
+                        <AppButton
+                            leftSection={<Icon name="plus" size={17} />}
+                            onClick={() => router.visit(urls.create)}
+                        >
+                            {t('actions.create')}
+                        </AppButton>
                     }
                 />
 
@@ -66,8 +76,8 @@ export default function VolunteerAssignmentIndex({
                     <VolunteerAssignmentStats stats={stats} />
                 </LazySection>
 
-                <SectionCard>
-                    <Suspense fallback={<Skeleton height={320} radius="md" />}>
+                <SectionCard padding="md">
+                    <LazySection height={360}>
                         <VolunteerAssignmentTable
                             items={items}
                             filters={filters}
@@ -81,9 +91,9 @@ export default function VolunteerAssignmentIndex({
                             onRecordsPerPageChange={handleRecordsPerPageChange}
                             onPageChange={handlePageChange}
                         />
-                    </Suspense>
+                    </LazySection>
                 </SectionCard>
-            </Stack>
+            </AppStack>
         </AdminLayout>
     );
 }

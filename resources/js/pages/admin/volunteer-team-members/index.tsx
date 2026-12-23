@@ -7,6 +7,7 @@ import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
 import {
     AppButton,
+    AppGroup,
     AppStack,
     LazySection,
     PageHeader,
@@ -63,12 +64,49 @@ export default function VolunteerTeamMembersIndex({
                         },
                     ]}
                     actions={
-                        <AppButton
-                            leftSection={<Icon name="plus" size={17} />}
-                            onClick={() => router.visit(urls.create)}
-                        >
-                            {t('actions.create')}
-                        </AppButton>
+                        <AppGroup gap="sm">
+                            {urls.exportExcel && (
+                                <AppButton
+                                    variant="light"
+                                    color="green"
+                                    leftSection={
+                                        <Icon name="download" size={17} />
+                                    }
+                                    onClick={() => {
+                                        const params = new URLSearchParams();
+                                        if (search.trim()) {
+                                            params.set('search', search.trim());
+                                        }
+                                        if (filters.sortBy) {
+                                            params.set(
+                                                'sortBy',
+                                                filters.sortBy,
+                                            );
+                                        }
+                                        if (filters.sortDir) {
+                                            params.set(
+                                                'sortDir',
+                                                filters.sortDir,
+                                            );
+                                        }
+                                        const qs = params.toString();
+                                        window.location.assign(
+                                            qs
+                                                ? `${urls.exportExcel}?${qs}`
+                                                : urls.exportExcel!,
+                                        );
+                                    }}
+                                >
+                                    {t('volunteerTeamMembers.exportExcel')}
+                                </AppButton>
+                            )}
+                            <AppButton
+                                leftSection={<Icon name="plus" size={17} />}
+                                onClick={() => router.visit(urls.create)}
+                            >
+                                {t('actions.create')}
+                            </AppButton>
+                        </AppGroup>
                     }
                 />
 

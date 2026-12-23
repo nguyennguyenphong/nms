@@ -295,6 +295,14 @@ return [
     'volunteerTeamMembersDetailDescription' => 'Xem và cập nhật thông tin thành viên, ngày tham gia/rời đội và trạng thái.',
     'volunteerTeamMembersDeleteTitle' => 'Xóa thành viên đội tình nguyện',
     'volunteerTeamMembersDeleteDescription' => 'Bạn có chắc chắn muốn xóa thành viên này khỏi đội tình nguyện?',
+    'volunteerAssignmentsTitle' => 'Phân công nhiệm vụ',
+    'volunteerAssignmentsDescription' => 'Phân công lịch trực, sự kiện và nhiệm vụ cụ thể cho tình nguyện viên.',
+    'volunteerAssignmentsCreateTitle' => 'Thêm phân công nhiệm vụ',
+    'volunteerAssignmentsCreateDescription' => 'Tạo phân công nhiệm vụ mới cho tình nguyện viên theo đội và ca trực.',
+    'volunteerAssignmentsDetailTitle' => 'Chi tiết phân công nhiệm vụ',
+    'volunteerAssignmentsDetailDescription' => 'Xem và cập nhật thông tin phân công, thời gian ca trực và trạng thái.',
+    'volunteerAssignmentsDeleteTitle' => 'Xóa phân công nhiệm vụ',
+    'volunteerAssignmentsDeleteDescription' => 'Bạn có chắc chắn muốn xóa phân công nhiệm vụ này?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -309,6 +317,7 @@ return [
         'templeWebAnnouncements' => 'Thông báo hệ thống',
         'volunteerTeams' => 'Đội tình nguyện',
         'volunteerTeamMembers' => 'Thành viên đội tình nguyện',
+        'volunteerAssignments' => 'Phân công nhiệm vụ',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

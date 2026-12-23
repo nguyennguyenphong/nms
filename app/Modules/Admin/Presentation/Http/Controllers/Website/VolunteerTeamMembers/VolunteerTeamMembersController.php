@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Controllers\Website\VolunteerTeamMembers;
 
+use App\Modules\Admin\Application\Services\VolunteerTeamMember\VolunteerTeamMemberExcelExportService;
 use App\Modules\Admin\Application\Services\VolunteerTeamMember\VolunteerTeamMemberManagementService;
 use App\Modules\Admin\Presentation\Http\Controllers\Website\Concerns\HandlesResourceCrud;
 use App\Modules\Admin\Presentation\Http\Requests\VolunteerTeamMembers\VolunteerTeamMemberRequest;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class VolunteerTeamMembersController extends Controller
 {
@@ -29,7 +31,8 @@ class VolunteerTeamMembersController extends Controller
     ];
 
     public function __construct(
-        private readonly VolunteerTeamMemberManagementService $service
+        private readonly VolunteerTeamMemberManagementService $service,
+        private readonly VolunteerTeamMemberExcelExportService $excelExportService,
     ) {}
 
     public function index(Request $request): Response
@@ -48,6 +51,7 @@ class VolunteerTeamMembersController extends Controller
             'urls' => [
                 'index' => route('admin.volunteer-team-members.index'),
                 'create' => route('admin.volunteer-team-members.create'),
+                'exportExcel' => route('admin.volunteer-team-members.exportExcel'),
             ],
         ]);
     }
@@ -160,5 +164,13 @@ class VolunteerTeamMembersController extends Controller
         return response()->json([
             'data' => $this->service->searchSelectOptions($type, $request->string('search')->toString()),
         ]);
+    }
+
+    public function exportExcel(Request $request): BinaryFileResponse
+    {
+        $filters = $this->resolveBaseFilters($request, self::SORT_MAP);
+        $teamId = $request->filled('team_id') ? $request->integer('team_id') : null;
+
+        return $this->excelExportService->export($filters, $teamId);
     }
 }

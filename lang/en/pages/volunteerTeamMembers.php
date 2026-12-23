@@ -29,9 +29,13 @@ return [
     'inactive' => 'Inactive',
     'createdBy' => 'Created By',
     'updatedBy' => 'Updated By',
+    'skills' => 'Skills / Preferences',
+    'exportExcel' => 'Export Excel',
 
     'teamRequired' => 'Please select a volunteer team.',
     'teamNotFound' => 'Selected volunteer team does not exist.',
+    'teamInactive' => 'The selected volunteer team is currently inactive.',
+    'teamFull' => 'The selected volunteer team has reached its maximum member capacity.',
     'buddhistRequired' => 'Please select a Buddhist.',
     'buddhistNotFound' => 'Selected Buddhist does not exist.',
     'duplicateMember' => 'This Buddhist is already a member of the selected team.',

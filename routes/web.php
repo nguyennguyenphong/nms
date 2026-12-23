@@ -16,6 +16,7 @@ use App\Modules\User\Presentation\Http\Controllers\Website\RefugeRegistration\Pu
 use App\Modules\User\Presentation\Http\Controllers\Website\RitualRetreat\RitualRetreatController;
 use App\Modules\User\Presentation\Http\Controllers\Website\Search\SearchController;
 use App\Modules\User\Presentation\Http\Controllers\Website\Terms\TermsController;
+use App\Modules\User\Presentation\Http\Controllers\Website\VolunteerRegistration\PublicVolunteerRegistrationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -117,6 +118,14 @@ Route::middleware('web')->group(function () {
     Route::post('/dang-ky-quy-y', [PublicRefugeRegistrationController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('refuge-registration.store');
+
+    /**
+     * Public Volunteer Registration Portal (visible & submittable when admin opens a team for registration)
+     */
+    Route::get('/dang-ky-tinh-nguyen', [PublicVolunteerRegistrationController::class, 'index'])->name('volunteer-registration.index');
+    Route::post('/dang-ky-tinh-nguyen', [PublicVolunteerRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('volunteer-registration.store');
 });
 
 Route::get('/storage/{path}', function (string $path) {

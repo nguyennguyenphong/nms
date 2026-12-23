@@ -1,45 +1,43 @@
-import { Text } from '@mantine/core';
-import { AppGrid, AppPaper } from '@/shared/ui';
-
-import type { VolunteerAssignmentIndexProps } from '@/features/admin/volunteer-assignments/types';
+import type { VolunteerAssignmentStatsData } from '@/features/admin/volunteer-assignments/types';
+import { useTranslation } from '@/shared/i18n';
+import { AppSimpleGrid, StatCard } from '@/shared/ui';
+import { Icon } from '@/shared/ui/icons/Icon';
 
 interface VolunteerAssignmentStatsProps {
-    stats: VolunteerAssignmentIndexProps['stats'];
+    stats: VolunteerAssignmentStatsData;
 }
 
-export default function VolunteerAssignmentStats({ stats }: VolunteerAssignmentStatsProps) {
+export default function VolunteerAssignmentStats({
+    stats,
+}: VolunteerAssignmentStatsProps) {
+    const { t } = useTranslation();
+
     return (
-        <AppGrid>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Tổng phân công
-                        </Text>
-                        <Text size="xl" fw={700} c="blue" mt={4}>
-                            {stats.total ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Hoàn thành
-                        </Text>
-                        <Text size="xl" fw={700} c="green" mt={4}>
-                            {stats.completed ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-                <AppGrid.Col span={{ base: 12, sm: 4 }}>
-                    <AppPaper>
-                        <Text size="xs" c="dimmed" fw={600} tt="uppercase">
-                            Chờ / Đang làm
-                        </Text>
-                        <Text size="xl" fw={700} c="orange" mt={4}>
-                            {stats.pending ?? 0}
-                        </Text>
-                    </AppPaper>
-                </AppGrid.Col>
-        </AppGrid>
+        <AppSimpleGrid cols={{ base: 1, xs: 2, xl: 4 }} spacing="md">
+            <StatCard
+                label={t('volunteerAssignments.total')}
+                value={stats.total ?? 0}
+                icon={<Icon name="clipboardList" size={20} />}
+                color="blue"
+            />
+            <StatCard
+                label={t('volunteerAssignments.activeCount')}
+                value={stats.active ?? 0}
+                icon={<Icon name="clock" size={20} />}
+                color="cyan"
+            />
+            <StatCard
+                label={t('volunteerAssignments.completedCount')}
+                value={stats.completed ?? 0}
+                icon={<Icon name="check" size={20} />}
+                color="green"
+            />
+            <StatCard
+                label={t('volunteerAssignments.cancelledCount')}
+                value={stats.cancelled ?? 0}
+                icon={<Icon name="x" size={20} />}
+                color="gray"
+            />
+        </AppSimpleGrid>
     );
 }

@@ -118,6 +118,16 @@ test('volunteer team members supports crud, async search, duplicate check, and f
         ->get(route('admin.volunteer-team-members.show', ['id' => $member->id]))
         ->assertOk();
 
+    // Excel export streams a valid .xlsx download
+    $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.volunteer-team-members.exportExcel', ['search' => 'Thanh Tịnh']))
+        ->assertOk()
+        ->assertDownload()
+        ->assertHeader(
+            'content-type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
     $this->actingAs($this->admin, 'admin')
         ->put(route('admin.volunteer-team-members.update', ['id' => $member->id]), [
             'team_id' => $team->id,

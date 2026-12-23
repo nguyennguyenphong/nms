@@ -1,41 +1,56 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { VolunteerAssignmentShowProps } from '@/features/admin/volunteer-assignments/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const VolunteerAssignmentForm = lazy(
-    () => import('@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm'),
+    () =>
+        import(
+            '@/features/admin/volunteer-assignments/components/VolunteerAssignmentForm/VolunteerAssignmentForm'
+        ),
 );
 
-export default function VolunteerAssignmentShow({ item, teamOptions, eventOptions, buddhistOptions, statusOptions, urls }: VolunteerAssignmentShowProps) {
+export default function VolunteerAssignmentsShow(
+    props: VolunteerAssignmentShowProps,
+) {
+    const { t } = useTranslation();
+    const label = props.item.task_description || `#${props.item.id}`;
+
     return (
-        <AdminLayout title={`Chi tiết - Phân công tình nguyện`}>
+        <AdminLayout title={t('pageHeader.volunteerAssignmentsDetailTitle')}>
             <AppStack>
                 <PageHeader
-                    title={String(item.task_description ?? 'Phân công tình nguyện')}
-                    description="Phân công lịch trực và nhiệm vụ cho tình nguyện viên."
+                    title={label}
+                    description={t(
+                        'pageHeader.volunteerAssignmentsDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Phân công tình nguyện', href: urls.index },
-                        { label: String(item.task_description ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.volunteerAssignments',
+                            ),
+                            href: props.urls.index,
+                        },
+                        { label },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <VolunteerAssignmentForm
-                    item={item}
-                    teamOptions={teamOptions}
-                    eventOptions={eventOptions}
-                    buddhistOptions={buddhistOptions}
-                    statusOptions={statusOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={props.item}
+                        teamOptions={props.teamOptions}
+                        eventOptions={props.eventOptions}
+                        buddhistOptions={props.buddhistOptions}
+                        statusOptions={props.statusOptions}
+                        selectOptionsUrl={props.urls.selectOptions}
+                        actionUrl={props.urls.update}
+                        cancelUrl={props.urls.index}
+                        deleteConfirmationUrl={props.urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

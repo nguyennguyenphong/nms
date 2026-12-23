@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,10 @@ class VolunteerTeam extends Model
         'description',
         'leader_id',
         'is_active',
+        'is_registration_open',
+        'registration_opens_at',
+        'registration_closes_at',
+        'max_members',
         'created_by',
         'updated_by',
     ];
@@ -33,12 +38,50 @@ class VolunteerTeam extends Model
         return [
             'leader_id' => 'integer',
             'is_active' => 'boolean',
+            'is_registration_open' => 'boolean',
+            'registration_opens_at' => 'datetime',
+            'registration_closes_at' => 'datetime',
+            'max_members' => 'integer',
             'created_by' => 'integer',
             'updated_by' => 'integer',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @param  Builder<VolunteerTeam>  $query
+     * @return Builder<VolunteerTeam>
+     */
+    public function scopeCurrentlyOpenRegistration(Builder $query): Builder
+    {
+        $now = now();
+
+        return $query
+            ->where('is_active', true)
+            ->where('is_registration_open', true)
+            ->where(static function (Builder $q) use ($now): void {
+                $q->whereNull('registration_opens_at')
+                    ->orWhere('registration_opens_at', '<=', $now);
+            })
+            ->where(static function (Builder $q) use ($now): void {
+                $q->whereNull('registration_closes_at')
+                    ->orWhere('registration_closes_at', '>=', $now);
+            });
+    }
+
+    public function isCurrentlyOpenForRegistration(): bool
+    {
+        if (! $this->is_active || ! $this->is_registration_open) {
+            return false;
+        }
+
+        $now = now();
+        $opensOk = $this->registration_opens_at === null || $this->registration_opens_at->lte($now);
+        $closesOk = $this->registration_closes_at === null || $this->registration_closes_at->gte($now);
+
+        return $opensOk && $closesOk;
     }
 
     /**
@@ -55,6 +98,14 @@ class VolunteerTeam extends Model
     public function members(): HasMany
     {
         return $this->hasMany(VolunteerTeamMember::class, 'team_id', 'id');
+    }
+
+    /**
+     * @return HasMany<VolunteerAssignment, VolunteerTeam>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(VolunteerAssignment::class, 'team_id', 'id');
     }
 
     /**

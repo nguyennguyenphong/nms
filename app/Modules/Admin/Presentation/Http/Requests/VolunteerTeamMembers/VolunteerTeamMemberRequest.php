@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Admin\Presentation\Http\Requests\VolunteerTeamMembers;
 
+use App\Models\VolunteerTeam;
+use App\Models\VolunteerTeamMember;
 use App\Modules\Admin\Presentation\Http\Requests\BaseFormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class VolunteerTeamMemberRequest extends BaseFormRequest
 {
@@ -47,6 +50,36 @@ class VolunteerTeamMemberRequest extends BaseFormRequest
             'left_at' => ['nullable', 'date', 'after:joined_at'],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $teamId = (int) $this->input('team_id', 0);
+            if ($teamId <= 0 || ! $this->boolean('is_active') || $validator->errors()->has('team_id')) {
+                return;
+            }
+
+            $team = VolunteerTeam::query()->whereKey($teamId)->first(['id', 'is_active', 'max_members']);
+            if ($team === null || ! $team->is_active) {
+                $validator->errors()->add('team_id', trans('admin.volunteerTeamMembers.teamInactive'));
+
+                return;
+            }
+
+            if ($team->max_members !== null) {
+                $currentId = $this->route('id');
+                $activeCount = VolunteerTeamMember::query()
+                    ->where('team_id', $teamId)
+                    ->where('is_active', true)
+                    ->when($currentId !== null, static fn ($q) => $q->where('id', '!=', (int) $currentId))
+                    ->count();
+
+                if ($activeCount >= (int) $team->max_members) {
+                    $validator->errors()->add('team_id', trans('admin.volunteerTeamMembers.teamFull'));
+                }
+            }
+        });
     }
 
     /**

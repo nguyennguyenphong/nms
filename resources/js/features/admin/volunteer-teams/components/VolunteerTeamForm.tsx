@@ -10,6 +10,7 @@ import { useTranslation } from '@/shared/i18n';
 import {
     AppGrid,
     AppStack,
+    NumberField,
     SectionCard,
     SelectField,
     SwitchField,
@@ -17,6 +18,7 @@ import {
     TextareaField,
 } from '@/shared/ui';
 import AppActions from '@/shared/ui/actions/AppActions';
+import DateField from '@/shared/ui/forms/DateField';
 
 interface VolunteerTeamFormProps {
     item?: VolunteerTeamItem;
@@ -48,12 +50,20 @@ export default function VolunteerTeamForm({
         leader_id: string;
         description: string;
         is_active: boolean;
+        is_registration_open: boolean;
+        registration_opens_at: string;
+        registration_closes_at: string;
+        max_members: string | number;
     }>({
         team_name: item?.team_name ?? '',
         slug: item?.slug ?? '',
         leader_id: item?.leader_id ?? '',
         description: item?.description ?? '',
         is_active: item ? Boolean(item.is_active) : true,
+        is_registration_open: Boolean(item?.is_registration_open ?? false),
+        registration_opens_at: item?.registration_opens_at_input ?? '',
+        registration_closes_at: item?.registration_closes_at_input ?? '',
+        max_members: item?.max_members ?? '',
     });
 
     useEffect(() => {
@@ -203,6 +213,90 @@ export default function VolunteerTeamForm({
                                         'is_active',
                                         event.currentTarget.checked,
                                     )
+                                }
+                            />
+                        </AppGrid.Col>
+                    </AppGrid>
+                </SectionCard>
+
+                <SectionCard
+                    title={t('volunteerTeams.registrationTitle')}
+                    description={t('volunteerTeams.registrationDescription')}
+                    padding="md"
+                >
+                    <AppGrid>
+                        <AppGrid.Col span={12}>
+                            <SwitchField
+                                label={t('volunteerTeams.isRegistrationOpen')}
+                                description={t(
+                                    'volunteerTeams.isRegistrationOpenHelpText',
+                                )}
+                                checked={data.is_registration_open}
+                                error={errors.is_registration_open}
+                                onChange={(event) =>
+                                    setData(
+                                        'is_registration_open',
+                                        event.currentTarget.checked,
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 4 }}>
+                            <DateField
+                                mode="datetime"
+                                clearable
+                                label={t('volunteerTeams.registrationOpensAt')}
+                                placeholder={t(
+                                    'volunteerTeams.registrationOpensAtPlaceholder',
+                                )}
+                                value={data.registration_opens_at || null}
+                                error={errors.registration_opens_at}
+                                dateTimePickerProps={{
+                                    timePickerProps: { format: '24h' },
+                                }}
+                                onChange={(value) =>
+                                    setData(
+                                        'registration_opens_at',
+                                        value ?? '',
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 4 }}>
+                            <DateField
+                                mode="datetime"
+                                clearable
+                                label={t('volunteerTeams.registrationClosesAt')}
+                                placeholder={t(
+                                    'volunteerTeams.registrationClosesAtPlaceholder',
+                                )}
+                                value={data.registration_closes_at || null}
+                                error={errors.registration_closes_at}
+                                dateTimePickerProps={{
+                                    timePickerProps: { format: '24h' },
+                                }}
+                                onChange={(value) =>
+                                    setData(
+                                        'registration_closes_at',
+                                        value ?? '',
+                                    )
+                                }
+                            />
+                        </AppGrid.Col>
+                        <AppGrid.Col span={{ base: 12, md: 4 }}>
+                            <NumberField
+                                min={1}
+                                max={10000}
+                                allowNegative={false}
+                                allowDecimal={false}
+                                label={t('volunteerTeams.maxMembers')}
+                                placeholder={t(
+                                    'volunteerTeams.maxMembersPlaceholder',
+                                )}
+                                value={data.max_members}
+                                error={errors.max_members}
+                                onChange={(value) =>
+                                    setData('max_members', value)
                                 }
                             />
                         </AppGrid.Col>

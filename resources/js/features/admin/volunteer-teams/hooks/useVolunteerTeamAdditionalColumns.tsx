@@ -62,6 +62,22 @@ export function useVolunteerTeamAdditionalColumns(): DataTableColumn<VolunteerTe
                 ),
             },
             {
+                accessor: 'is_registration_open',
+                title: t('volunteerTeams.registrationStatus'),
+                sortable: false,
+                toggleable: true,
+                defaultToggle: false,
+                render: (record) => (
+                    <StatusBadge
+                        status={record.is_currently_open ? 'active' : 'inactive'}
+                        labels={{
+                            active: t('volunteerTeams.registrationOpen'),
+                            inactive: t('volunteerTeams.registrationClosed'),
+                        }}
+                    />
+                ),
+            },
+            {
                 accessor: 'created_by',
                 title: t('volunteerTeams.createdBy'),
                 sortable: false,

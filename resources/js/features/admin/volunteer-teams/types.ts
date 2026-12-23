@@ -14,7 +14,16 @@ export interface VolunteerTeamItem {
     leader_id: string | null;
     leader_name: string | null;
     members_count: number;
+    active_members_count?: number;
     is_active: boolean;
+    is_registration_open?: boolean;
+    is_currently_open?: boolean;
+    registration_opens_at?: string | null;
+    registration_closes_at?: string | null;
+    registration_opens_at_input?: string;
+    registration_closes_at_input?: string;
+    max_members?: number | null;
+    remaining_slots?: number | null;
     created_by: string | null;
     updated_by: string | null;
     created_at: string | null;

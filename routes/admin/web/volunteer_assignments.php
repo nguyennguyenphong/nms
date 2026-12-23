@@ -10,6 +10,9 @@ Route::prefix('volunteer-assignments')->as('volunteer-assignments.')->group(func
     Route::get('/create', [VolunteerAssignmentsController::class, 'create'])
         ->middleware('permission:volunteer_assignments.create')
         ->name('create');
+    Route::get('/select-options', [VolunteerAssignmentsController::class, 'selectOptions'])
+        ->middleware('permission:volunteer_assignments.read')
+        ->name('selectOptions');
     Route::post('', [VolunteerAssignmentsController::class, 'store'])
         ->middleware('permission:volunteer_assignments.create')
         ->name('store');

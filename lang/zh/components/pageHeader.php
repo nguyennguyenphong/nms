@@ -295,6 +295,14 @@ return [
     'volunteerTeamMembersDetailDescription' => '查看并更新团队成员信息、加入/离队日期及状态。',
     'volunteerTeamMembersDeleteTitle' => '移除团队成员',
     'volunteerTeamMembersDeleteDescription' => '确定要将该成员从义工团队中移除吗？',
+    'volunteerAssignmentsTitle' => '任务分配',
+    'volunteerAssignmentsDescription' => '协调义工值班排期、活动职责及任务执行状态。',
+    'volunteerAssignmentsCreateTitle' => '新增任务分配',
+    'volunteerAssignmentsCreateDescription' => '为义工分配具体任务与值班班次。',
+    'volunteerAssignmentsDetailTitle' => '任务分配详情',
+    'volunteerAssignmentsDetailDescription' => '查看并更新任务分配信息、班次时间及状态。',
+    'volunteerAssignmentsDeleteTitle' => '删除任务分配',
+    'volunteerAssignmentsDeleteDescription' => '确定要删除该任务分配记录吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -309,6 +317,7 @@ return [
         'templeWebAnnouncements' => '系统公告',
         'volunteerTeams' => '义工团队',
         'volunteerTeamMembers' => '团队成员',
+        'volunteerAssignments' => '任务分配',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',
