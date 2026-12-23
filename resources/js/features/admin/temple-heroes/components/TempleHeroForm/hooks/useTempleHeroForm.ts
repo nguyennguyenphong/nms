@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import type { TempleHeroFormValues } from '@/features/admin/temple-heroes/components/TempleHeroForm/types';
 import { getTempleHeroFormData } from '@/features/admin/temple-heroes/components/TempleHeroForm/utils/getTempleHeroFormData';
@@ -46,7 +46,7 @@ export function useTempleHeroForm({
         );
     };
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
             form.put(actionUrl);

@@ -287,6 +287,14 @@ return [
     'volunteerTeamsDetailDescription' => 'Xem và cập nhật thông tin đội tình nguyện, trưởng ban và trạng thái.',
     'volunteerTeamsDeleteTitle' => 'Xóa đội tình nguyện',
     'volunteerTeamsDeleteDescription' => 'Bạn có chắc chắn muốn xóa đội tình nguyện này?',
+    'volunteerTeamMembersTitle' => 'Thành viên đội tình nguyện',
+    'volunteerTeamMembersDescription' => 'Quản lý danh sách Phật tử tham gia các đội tình nguyện và thời gian hoạt động.',
+    'volunteerTeamMembersCreateTitle' => 'Thêm thành viên đội tình nguyện',
+    'volunteerTeamMembersCreateDescription' => 'Gán Phật tử vào đội tình nguyện và thiết lập ngày tham gia.',
+    'volunteerTeamMembersDetailTitle' => 'Chi tiết thành viên đội tình nguyện',
+    'volunteerTeamMembersDetailDescription' => 'Xem và cập nhật thông tin thành viên, ngày tham gia/rời đội và trạng thái.',
+    'volunteerTeamMembersDeleteTitle' => 'Xóa thành viên đội tình nguyện',
+    'volunteerTeamMembersDeleteDescription' => 'Bạn có chắc chắn muốn xóa thành viên này khỏi đội tình nguyện?',
 
     'breadcrumbs' => [
         'dashboard' => 'Tổng quan',
@@ -300,6 +308,7 @@ return [
         'userSessions' => 'Quản lý phiên',
         'templeWebAnnouncements' => 'Thông báo hệ thống',
         'volunteerTeams' => 'Đội tình nguyện',
+        'volunteerTeamMembers' => 'Thành viên đội tình nguyện',
         'roleMenuPermissions' => 'Phân quyền Menu',
         'eventCategories' => 'Danh mục sự kiện',
         'createEventCategory' => 'Tạo danh mục sự kiện',

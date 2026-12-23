@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { useEffect, useState } from 'react';
 
 import type {
@@ -99,7 +99,7 @@ export default function VolunteerTeamForm({
         };
     }, [leaderOptionsUrl, leaderSearch]);
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
             put(actionUrl, { preserveScroll: true });

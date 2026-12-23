@@ -287,6 +287,14 @@ return [
     'volunteerTeamsDetailDescription' => '查看并更新义工团队信息、负责人与状态。',
     'volunteerTeamsDeleteTitle' => '删除义工团队',
     'volunteerTeamsDeleteDescription' => '确定要删除此义工团队吗？',
+    'volunteerTeamMembersTitle' => '义工团队成员',
+    'volunteerTeamMembersDescription' => '管理加入各义工团队的信众成员及其参与时间与状态。',
+    'volunteerTeamMembersCreateTitle' => '新增团队成员',
+    'volunteerTeamMembersCreateDescription' => '将信众分配至义工团队并设置加入日期。',
+    'volunteerTeamMembersDetailTitle' => '团队成员详情',
+    'volunteerTeamMembersDetailDescription' => '查看并更新团队成员信息、加入/离队日期及状态。',
+    'volunteerTeamMembersDeleteTitle' => '移除团队成员',
+    'volunteerTeamMembersDeleteDescription' => '确定要将该成员从义工团队中移除吗？',
 
     'breadcrumbs' => [
         'dashboard' => '概览',
@@ -300,6 +308,7 @@ return [
         'userSessions' => '会话管理',
         'templeWebAnnouncements' => '系统公告',
         'volunteerTeams' => '义工团队',
+        'volunteerTeamMembers' => '团队成员',
         'roleMenuPermissions' => '菜单权限',
         'eventCategories' => '活动类别',
         'createEventCategory' => '创建活动类别',

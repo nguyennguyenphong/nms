@@ -287,6 +287,14 @@ return [
     'volunteerTeamsDetailDescription' => 'View and update volunteer team details, leader, and status.',
     'volunteerTeamsDeleteTitle' => 'Delete Volunteer Team',
     'volunteerTeamsDeleteDescription' => 'Are you sure you want to delete this volunteer team?',
+    'volunteerTeamMembersTitle' => 'Volunteer Team Members',
+    'volunteerTeamMembersDescription' => 'Manage Buddhist members assigned to volunteer teams and their participation dates.',
+    'volunteerTeamMembersCreateTitle' => 'Add Volunteer Team Member',
+    'volunteerTeamMembersCreateDescription' => 'Assign a Buddhist to a volunteer team with join date and status.',
+    'volunteerTeamMembersDetailTitle' => 'Volunteer Team Member Details',
+    'volunteerTeamMembersDetailDescription' => 'View and update team member details, participation dates, and status.',
+    'volunteerTeamMembersDeleteTitle' => 'Remove Volunteer Team Member',
+    'volunteerTeamMembersDeleteDescription' => 'Are you sure you want to remove this member from the volunteer team?',
 
     'breadcrumbs' => [
         'dashboard' => 'Overview',
@@ -300,6 +308,7 @@ return [
         'userSessions' => 'User Sessions',
         'templeWebAnnouncements' => 'Announcements',
         'volunteerTeams' => 'Volunteer Teams',
+        'volunteerTeamMembers' => 'Team Members',
         'roleMenuPermissions' => 'Menu Permissions',
         'eventCategories' => 'Event Categories',
         'createEventCategory' => 'Create Event Category',

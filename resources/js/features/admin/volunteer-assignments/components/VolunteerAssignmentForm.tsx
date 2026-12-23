@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
 import SelectField from '@/shared/ui/forms/SelectField';
@@ -44,7 +44,7 @@ export default function VolunteerAssignmentForm({
         task_description: item?.task_description != null ? String(item.task_description) : '',
     });
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
             put(actionUrl);

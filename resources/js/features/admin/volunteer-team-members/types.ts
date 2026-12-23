@@ -1,41 +1,47 @@
 import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
-import type {
-    BaseResourceRecord,
-    ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
 
 export interface SelectOption {
     value: string;
     label: string;
 }
 
-export interface VolunteerTeamMemberItem extends BaseResourceRecord {
-    buddhist_id: string | number | boolean | null;
-    buddhist_name: string | number | boolean | null;
+export interface VolunteerTeamMemberItem {
+    id: number;
+    team_id: string;
+    team_name: string | null;
+    buddhist_id: string;
+    buddhist_name: string | null;
+    dharma_name: string | null;
+    joined_at: string | null;
+    left_at: string | null;
+    joined_at_input: string;
+    left_at_input: string;
     is_active: boolean;
-    joined_at: string | number | boolean | null;
-    joined_at_formatted: string | number | boolean | null;
-    left_at: string | number | boolean | null;
-    left_at_formatted: string | number | boolean | null;
-    team_id: string | number | boolean | null;
-    team_name: string | number | boolean | null;
+    created_by: string | null;
+    updated_by: string | null;
+    created_at: string | null;
+    updated_at: string | null;
     urls: {
         show: string;
-        deleteConfirmation?: string | null;
+        delete: string;
     };
+}
+
+export interface VolunteerTeamMemberStatsData {
+    total: number;
+    active: number;
+    inactive: number;
+    left: number;
 }
 
 export interface VolunteerTeamMemberIndexProps {
     items: ResourcePaginatedData<VolunteerTeamMemberItem>;
     filters: BaseResourceFilters;
-    stats: {
-        total: number;
-        active: number;
-        inactive: number;
-    };
+    stats: VolunteerTeamMemberStatsData;
     urls: {
         index: string;
-        create?: string | null;
+        create: string;
     };
 }
 
@@ -45,6 +51,7 @@ export interface VolunteerTeamMemberCreateProps {
     urls: {
         index: string;
         store: string;
+        selectOptions: string;
     };
 }
 
@@ -55,15 +62,7 @@ export interface VolunteerTeamMemberShowProps {
     urls: {
         index: string;
         update: string;
-        deleteConfirmation?: string | null;
-    };
-}
-
-export interface VolunteerTeamMemberDeleteProps {
-    item: VolunteerTeamMemberItem;
-    urls: {
-        index: string;
-        show: string;
-        delete: string;
+        selectOptions: string;
+        deleteConfirmation: string;
     };
 }

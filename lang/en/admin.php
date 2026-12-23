@@ -59,5 +59,6 @@ return [
     'userSessions' => require __DIR__.'/pages/userSessions.php',
     'templeWebAnnouncements' => require __DIR__.'/pages/templeWebAnnouncements.php',
     'volunteerTeams' => require __DIR__.'/pages/volunteerTeams.php',
+    'volunteerTeamMembers' => require __DIR__.'/pages/volunteerTeamMembers.php',
     'roleMenuPermissions' => require __DIR__.'/pages/roleMenuPermissions.php',
 ];

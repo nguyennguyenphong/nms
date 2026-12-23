@@ -1,26 +1,19 @@
-import { Link } from '@inertiajs/react';
-import { Badge } from '@mantine/core';
-import type { DataTableColumn } from 'mantine-datatable';
+import type { DataTableSortStatus } from 'mantine-datatable';
 
-import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
-import AdminResourceTable, {
-    type ResourcePaginatedData,
-} from '@/shared/ui/crud/AdminResourceTable';
-
+import {
+    VOLUNTEER_TEAM_MEMBER_ACCESSOR_TO_QUERY,
+    VOLUNTEER_TEAM_MEMBER_QUERY_TO_ACCESSOR,
+} from '@/features/admin/volunteer-team-members/constants';
+import {
+    useVolunteerTeamMemberAdditionalColumns,
+    useVolunteerTeamMemberColumns,
+} from '@/features/admin/volunteer-team-members/hooks';
 import type { VolunteerTeamMemberItem } from '@/features/admin/volunteer-team-members/types';
-
-const QUERY_TO_ACCESSOR: Record<string, string> = {
-    updatedAt: 'updated_at',
-    updated_at: 'updated_at',
-    joined_at_formatted: 'joined_at_formatted',
-    is_active: 'is_active',
-};
-
-const ACCESSOR_TO_QUERY: Record<string, string> = {
-    updated_at: 'updatedAt',
-    joined_at_formatted: 'joined_at_formatted',
-    is_active: 'is_active',
-};
+import type { BaseResourceFilters } from '@/shared/hooks/useResourceFilters';
+import { useTranslation } from '@/shared/i18n';
+import type { ResourcePaginatedData } from '@/shared/ui/crud/AdminResourceTable';
+import DataTable from '@/shared/ui/data-display/DataTable';
+import { useSystemFormat } from '@/shared/utils/systemFormat';
 
 interface VolunteerTeamMemberTableProps {
     items: ResourcePaginatedData<VolunteerTeamMemberItem>;
@@ -49,71 +42,69 @@ export default function VolunteerTeamMemberTable({
     onRecordsPerPageChange,
     onPageChange,
 }: VolunteerTeamMemberTableProps) {
-    const columns: DataTableColumn<VolunteerTeamMemberItem>[] = [
-        {
-            accessor: 'buddhist_name',
-            title: 'Thành viên',
-            sortable: false,
-            render: (record) => (
-                <Link
-                    href={record.urls.show}
-                    style={{ fontWeight: 600, color: 'var(--mantine-color-blue-6)', textDecoration: 'none' }}
-                >
-                    {String(record.buddhist_name ?? record.buddhist_name ?? '#' + record.id)}
-                </Link>
-            ),
-        },
-        {
-            accessor: 'team_name',
-            title: 'Đội tình nguyện',
-            sortable: false,
-            render: (record) => String(record.team_name ?? '-'),
-        },
-        {
-            accessor: 'joined_at_formatted',
-            title: 'Ngày tham gia',
-            sortable: true,
-            render: (record) => String(record.joined_at_formatted ?? '-'),
-        },
-        {
-            accessor: 'left_at_formatted',
-            title: 'Ngày rời đội',
-            sortable: false,
-            render: (record) => String(record.left_at_formatted ?? '-'),
-        },
-        {
-            accessor: 'is_active',
-            title: 'Trạng thái',
-            sortable: true,
-            render: (record) => (
-                <Badge color={record.is_active ? 'green' : 'gray'} variant="light">
-                    {record.is_active ? 'Hoạt động' : 'Tạm ẩn'}
-                </Badge>
-            ),
-        },
-    ];
+    const { t } = useTranslation();
+    const { numberFormat } = useSystemFormat();
+    const columns = useVolunteerTeamMemberColumns(
+        items.current_page,
+        items.per_page,
+    );
+    const additionalColumns = useVolunteerTeamMemberAdditionalColumns();
+
+    const sortStatus: DataTableSortStatus<VolunteerTeamMemberItem> = {
+        columnAccessor:
+            VOLUNTEER_TEAM_MEMBER_QUERY_TO_ACCESSOR[
+                filters.sortBy ?? 'updatedAt'
+            ] ?? 'updated_at',
+        direction: filters.sortDir ?? 'desc',
+    };
 
     return (
-        <AdminResourceTable<VolunteerTeamMemberItem>
-            storeColumnsKey="volunteer-team-members-table"
-            items={items}
-            filters={filters}
+        <DataTable
             columns={columns}
-            queryToAccessor={QUERY_TO_ACCESSOR}
-            accessorToQuery={ACCESSOR_TO_QUERY}
-            emptyTitle="Chưa có dữ liệu"
-            emptyDescription="Không tìm thấy bản ghi nào phù hợp."
-            searchLabel="Tìm kiếm"
-            searchPlaceholder="Tìm theo tên thành viên hoặc đội..."
-            search={search}
+            records={items.data}
+            idAccessor="id"
+            storeColumnsKey="admin-volunteer-team-members-columns-v2"
+            minWidth={720}
             fetching={fetching}
+            emptyTitle={t('volunteerTeamMembers.emptyTitle')}
+            emptyDescription={t('volunteerTeamMembers.emptyDescription')}
+            search={{
+                value: search,
+                label: t('volunteerTeamMembers.searchLabel'),
+                placeholder: t('volunteerTeamMembers.searchPlaceholder'),
+                buttonLabel: t('actions.search'),
+                onChange: onSearchChange,
+                onSearch: onSearchSubmit,
+            }}
             hasActiveFilters={hasActiveFilters}
-            onSearchChange={onSearchChange}
-            onSearchSubmit={onSearchSubmit}
-            onResetFilters={onResetFilters}
-            onSortChange={onSortChange}
-            onRecordsPerPageChange={onRecordsPerPageChange}
-            onPageChange={onPageChange}
+            clearFiltersLabel={t('actions.resetFilters')}
+            onClearFilters={onResetFilters}
+            columnVisibility={{
+                label: t('actions.columnVisibility'),
+                resetLabel: t('actions.resetColumns'),
+                columns: additionalColumns,
+            }}
+            sortStatus={sortStatus}
+            onSortStatusChange={(status) => {
+                const rawSortBy = status.sortKey ?? status.columnAccessor;
+                if (typeof rawSortBy === 'string') {
+                    const mapped =
+                        VOLUNTEER_TEAM_MEMBER_ACCESSOR_TO_QUERY[rawSortBy] ??
+                        rawSortBy;
+                    onSortChange(mapped, status.direction);
+                }
+            }}
+            pagination={{
+                page: items.current_page,
+                onPageChange,
+                totalRecords: items.total,
+                recordsPerPage: items.per_page,
+                onRecordsPerPageChange,
+                recordsPerPageOptions: [10, 25, 50, 100],
+                recordsPerPageLabel: t('templeEvent.perPage'),
+                paginationText: ({ from, to, totalRecords }) =>
+                    `${numberFormat.format(from)} - ${numberFormat.format(to)} / ${numberFormat.format(totalRecords)}`,
+            }}
         />
     );
 }

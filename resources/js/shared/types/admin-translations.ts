@@ -959,6 +959,14 @@ export interface AdminTranslations {
         volunteerTeamsDetailDescription: string;
         volunteerTeamsDeleteTitle: string;
         volunteerTeamsDeleteDescription: string;
+        volunteerTeamMembersTitle: string;
+        volunteerTeamMembersDescription: string;
+        volunteerTeamMembersCreateTitle: string;
+        volunteerTeamMembersCreateDescription: string;
+        volunteerTeamMembersDetailTitle: string;
+        volunteerTeamMembersDetailDescription: string;
+        volunteerTeamMembersDeleteTitle: string;
+        volunteerTeamMembersDeleteDescription: string;
         breadcrumbs: {
             dashboard: string;
             pages: string;
@@ -971,6 +979,7 @@ export interface AdminTranslations {
             userSessions: string;
             templeWebAnnouncements: string;
             volunteerTeams: string;
+            volunteerTeamMembers: string;
             roleMenuPermissions: string;
             eventCategories: string;
             createEventCategory: string;
@@ -3768,5 +3777,41 @@ export interface AdminTranslations {
         slugFormat: string;
         slugUnique: string;
         leaderNotFound: string;
+    };
+    volunteerTeamMembers: {
+        total: string;
+        activeCount: string;
+        inactiveCount: string;
+        leftCount: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        formTitle: string;
+        formDescription: string;
+        team: string;
+        teamPlaceholder: string;
+        teamHelpText: string;
+        buddhist: string;
+        buddhistPlaceholder: string;
+        buddhistHelpText: string;
+        dharmaName: string;
+        joinedAt: string;
+        joinedAtPlaceholder: string;
+        leftAt: string;
+        leftAtPlaceholder: string;
+        isActive: string;
+        isActiveHelpText: string;
+        active: string;
+        inactive: string;
+        createdBy: string;
+        updatedBy: string;
+        teamRequired: string;
+        teamNotFound: string;
+        buddhistRequired: string;
+        buddhistNotFound: string;
+        duplicateMember: string;
+        joinedAtRequired: string;
+        leftAtAfterJoined: string;
     };
 }

@@ -10,6 +10,9 @@ Route::prefix('volunteer-team-members')->as('volunteer-team-members.')->group(fu
     Route::get('/create', [VolunteerTeamMembersController::class, 'create'])
         ->middleware('permission:volunteer_team_members.create')
         ->name('create');
+    Route::get('/select-options', [VolunteerTeamMembersController::class, 'selectOptions'])
+        ->middleware(['permission:volunteer_team_members.read', 'throttle:60,1'])
+        ->name('selectOptions');
     Route::post('', [VolunteerTeamMembersController::class, 'store'])
         ->middleware('permission:volunteer_team_members.create')
         ->name('store');

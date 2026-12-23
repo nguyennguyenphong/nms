@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { AppGrid, AppGroup, AppStack } from '@/shared/ui';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import AppButton from '@/shared/ui/actions/AppButton';
 import NumberField from '@/shared/ui/forms/NumberField';
@@ -38,7 +38,7 @@ export default function FaqForm({
         is_active: item ? Boolean(item.is_active) : true,
     });
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
             put(actionUrl);

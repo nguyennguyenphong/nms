@@ -24,12 +24,12 @@ class VolunteerTeamManagementService
 
         $search = trim((string) ($filters['search'] ?? ''));
         if ($search !== '') {
-            $sanitized = str_replace('%', '', $search);
+            $sanitized = str_replace('%', '', mb_strtolower($search));
             $term = "%{$sanitized}%";
             $query->where(static function (Builder $q) use ($term): void {
-                $q->where('team_name', 'like', $term)
-                    ->orWhere('slug', 'like', $term)
-                    ->orWhere('description', 'like', $term);
+                $q->whereRaw('LOWER(team_name) like ?', [$term])
+                    ->orWhereRaw('LOWER(slug) like ?', [$term])
+                    ->orWhereRaw('LOWER(description) like ?', [$term]);
             });
         }
 
@@ -66,15 +66,15 @@ class VolunteerTeamManagementService
     public function searchLeaderOptions(string $search = '', ?int $selectedId = null): array
     {
         $raw = mb_substr(trim($search), 0, 100);
-        $sanitized = str_replace('%', '', $raw);
+        $sanitized = str_replace('%', '', mb_strtolower($raw));
         $term = "%{$sanitized}%";
 
         return Buddhist::query()
             ->when($selectedId !== null && $raw === '', static fn (Builder $q) => $q->whereKey($selectedId))
             ->when($raw !== '', static function (Builder $q) use ($term): void {
                 $q->where(static function (Builder $sub) use ($term): void {
-                    $sub->where('full_name', 'like', $term)
-                        ->orWhere('dharma_name', 'like', $term);
+                    $sub->whereRaw('LOWER(full_name) like ?', [$term])
+                        ->orWhereRaw('LOWER(dharma_name) like ?', [$term]);
                 });
             })
             ->orderBy('full_name')

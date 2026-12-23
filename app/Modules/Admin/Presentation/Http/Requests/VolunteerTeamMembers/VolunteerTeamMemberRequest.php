@@ -16,13 +16,12 @@ class VolunteerTeamMemberRequest extends BaseFormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->normalizeBooleanInputs(['is_active']);
-
         $this->merge([
             'team_id' => (int) $this->input('team_id', 0),
             'buddhist_id' => (int) $this->input('buddhist_id', 0),
             'joined_at' => $this->filled('joined_at') ? (string) $this->input('joined_at') : now()->toDateString(),
             'left_at' => $this->filled('left_at') ? (string) $this->input('left_at') : null,
+            'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
         ]);
     }
 
@@ -41,12 +40,28 @@ class VolunteerTeamMemberRequest extends BaseFormRequest
                 'integer',
                 Rule::exists('buddhists', 'id')->whereNull('deleted_at'),
                 Rule::unique('volunteer_team_members', 'buddhist_id')
-                    ->where(fn ($q) => $q->where('team_id', $teamId))
+                    ->where(static fn ($q) => $q->where('team_id', $teamId))
                     ->ignore($id),
             ],
             'joined_at' => ['required', 'date'],
-            'left_at' => ['nullable', 'date', 'after_or_equal:joined_at'],
+            'left_at' => ['nullable', 'date', 'after:joined_at'],
             'is_active' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'team_id.required' => trans('admin.volunteerTeamMembers.teamRequired'),
+            'team_id.exists' => trans('admin.volunteerTeamMembers.teamNotFound'),
+            'buddhist_id.required' => trans('admin.volunteerTeamMembers.buddhistRequired'),
+            'buddhist_id.exists' => trans('admin.volunteerTeamMembers.buddhistNotFound'),
+            'buddhist_id.unique' => trans('admin.volunteerTeamMembers.duplicateMember'),
+            'joined_at.required' => trans('admin.volunteerTeamMembers.joinedAtRequired'),
+            'left_at.after' => trans('admin.volunteerTeamMembers.leftAtAfterJoined'),
         ];
     }
 }

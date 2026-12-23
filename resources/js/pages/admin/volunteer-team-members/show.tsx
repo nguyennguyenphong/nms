@@ -1,39 +1,54 @@
 import { lazy } from 'react';
-import { AppStack } from '@/shared/ui';
 
 import type { VolunteerTeamMemberShowProps } from '@/features/admin/volunteer-team-members/types';
+import { useTranslation } from '@/shared/i18n';
 import AdminLayout from '@/shared/layouts/admin/AdminLayout';
-import LazySection from '@/shared/ui/feedback/LazySection';
-import PageHeader from '@/shared/ui/navigation/PageHeader';
+import { AppStack, LazySection, PageHeader } from '@/shared/ui';
 
 const VolunteerTeamMemberForm = lazy(
-    () => import('@/features/admin/volunteer-team-members/components/VolunteerTeamMemberForm'),
+    () =>
+        import(
+            '@/features/admin/volunteer-team-members/components/VolunteerTeamMemberForm/VolunteerTeamMemberForm'
+        ),
 );
 
-export default function VolunteerTeamMemberShow({ item, teamOptions, buddhistOptions, urls }: VolunteerTeamMemberShowProps) {
+export default function VolunteerTeamMembersShow(
+    props: VolunteerTeamMemberShowProps,
+) {
+    const { t } = useTranslation();
+    const label = props.item.buddhist_name || `#${props.item.id}`;
+
     return (
-        <AdminLayout title={`Chi tiết - Thành viên đội tình nguyện`}>
+        <AdminLayout title={t('pageHeader.volunteerTeamMembersDetailTitle')}>
             <AppStack>
                 <PageHeader
-                    title={String(item.buddhist_name ?? 'Thành viên đội tình nguyện')}
-                    description="Quản lý danh sách thành viên thuộc các đội tình nguyện."
+                    title={label}
+                    description={t(
+                        'pageHeader.volunteerTeamMembersDetailDescription',
+                    )}
                     breadcrumbs={[
-                        { label: 'Bảng điều khiển' },
-                        { label: 'Thành viên đội tình nguyện', href: urls.index },
-                        { label: String(item.buddhist_name ?? '#' + item.id) },
+                        { label: t('pageHeader.breadcrumbs.dashboard') },
+                        {
+                            label: t(
+                                'pageHeader.breadcrumbs.volunteerTeamMembers',
+                            ),
+                            href: props.urls.index,
+                        },
+                        { label },
                     ]}
                 />
 
                 <LazySection height={360}>
                     <VolunteerTeamMemberForm
-                    item={item}
-                    teamOptions={teamOptions}
-                    buddhistOptions={buddhistOptions}
-                    actionUrl={urls.update}
-                    cancelUrl={urls.index}
-                    deleteConfirmationUrl={urls.deleteConfirmation}
-                    method="put"
-                />
+                        item={props.item}
+                        teamOptions={props.teamOptions}
+                        buddhistOptions={props.buddhistOptions}
+                        selectOptionsUrl={props.urls.selectOptions}
+                        actionUrl={props.urls.update}
+                        cancelUrl={props.urls.index}
+                        deleteConfirmationUrl={props.urls.deleteConfirmation}
+                        method="put"
+                    />
                 </LazySection>
             </AppStack>
         </AdminLayout>

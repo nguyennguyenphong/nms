@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { useState } from 'react';
 
 import type { TempleWebAnnouncementFormData } from '@/features/admin/temple-web-announcements/components/TempleWebAnnouncementForm/types';
@@ -26,7 +26,7 @@ export function useTempleWebAnnouncementForm({
             getTempleWebAnnouncementFormData(item),
         );
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
         if (method === 'put') {
             put(actionUrl);

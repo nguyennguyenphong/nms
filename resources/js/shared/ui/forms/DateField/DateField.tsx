@@ -61,8 +61,9 @@ function DateField(props: DateFieldProps) {
         setInternalValue(defaultValue ?? null);
     }
 
-    const currentValue =
+    const rawValue =
         value !== undefined ? value : internalValue;
+    const currentValue = rawValue === '' ? null : rawValue;
 
     const handleChange = (nextValue: DateFieldValue) => {
         if (value === undefined) {
