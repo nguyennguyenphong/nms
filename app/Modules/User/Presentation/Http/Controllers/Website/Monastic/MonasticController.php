@@ -4,13 +4,15 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\Monastic;
 
 use App\Models\Monastic;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class MonasticController extends Controller
 {
     /**
      * Display a listing of the resident monastics on the frontend.
      */
-    public function index()
+    public function index(): Response
     {
         $monastics = Monastic::query()
             ->active()
@@ -18,6 +20,8 @@ class MonasticController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        return view('pages.buddhist.monastic.index', compact('monastics'));
+        return Inertia::render('user/monastic/index', [
+            'monastics' => $monastics,
+        ]);
     }
 }

@@ -4,7 +4,8 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\Account;
 
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AccountController extends Controller
 {
@@ -12,9 +13,8 @@ class AccountController extends Controller
      * Display the user account dashboard with the active tab.
      *
      * @param  string  $tab
-     * @return View
      */
-    public function index(Request $request, $tab = 'thong-tin-ca-nhan')
+    public function index(Request $request, $tab = 'thong-tin-ca-nhan'): Response
     {
         $validTabs = [
             'thong-tin-ca-nhan' => 'profile',
@@ -30,6 +30,9 @@ class AccountController extends Controller
 
         $activeTab = $validTabs[$tab];
 
-        return view('pages.buddhist.account.index', compact('activeTab', 'tab'));
+        return Inertia::render('user/account/index', [
+            'activeTab' => $activeTab,
+            'tab' => $tab,
+        ]);
     }
 }

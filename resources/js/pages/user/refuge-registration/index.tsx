@@ -1,11 +1,17 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Container } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import type { SyntheticEvent } from 'react';
 
 import type {
     SelectOption,
     TempleRefugePeriodItem,
 } from '@/features/admin/temple-refuge-registrations/types';
+import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import {
+    MOCK_GENDER_OPTIONS,
+    MOCK_OPEN_REFUGE_PERIOD,
+} from '@/features/user/data/mockPortalData';
+import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppBadge,
@@ -26,21 +32,25 @@ import { AppText } from '@/shared/ui/typography/AppText';
 import AppTitle from '@/shared/ui/typography/AppTitle';
 
 interface PublicRefugeRegistrationProps {
-    openPeriod: TempleRefugePeriodItem | null;
-    genderOptions: SelectOption[];
-    urls: {
+    openPeriod?: TempleRefugePeriodItem | null;
+    genderOptions?: SelectOption[];
+    urls?: {
         store: string;
         home: string;
     };
 }
 
-export default function PublicRefugeRegistrationIndex({
-    openPeriod,
-    genderOptions,
+export function RefugeRegistrationView({
+    openPeriod: propOpenPeriod,
+    genderOptions: propGenderOptions,
     urls,
-}: PublicRefugeRegistrationProps) {
+}: PublicRefugeRegistrationProps = {}) {
     const { t } = useTranslation();
     const { flash } = usePage().props;
+
+    const openPeriod =
+        propOpenPeriod !== undefined ? propOpenPeriod : MOCK_OPEN_REFUGE_PERIOD;
+    const genderOptions = propGenderOptions ?? MOCK_GENDER_OPTIONS;
 
     const form = useForm({
         full_name: '',
@@ -55,19 +65,28 @@ export default function PublicRefugeRegistrationIndex({
 
     const handleSubmit = (event: SyntheticEvent) => {
         event.preventDefault();
-        form.post(urls.store, {
-            preserveScroll: true,
-            onSuccess: () => form.reset(),
+        if (urls?.store) {
+            form.post(urls.store, {
+                preserveScroll: true,
+                onSuccess: () => form.reset(),
+            });
+            return;
+        }
+        notifications.show({
+            title: 'Ghi nhận Đăng ký Quy y Tam Bảo',
+            message: `Chúc mừng ${form.data.full_name || 'quý Phật tử'} đã gửi hồ sơ Quy y thành công (Chế độ xem trước).`,
+            color: 'teal',
         });
+        form.reset();
     };
 
     return (
         <>
             <Head title={t('templeRefugeRegistrations.publicTitle')} />
 
-            <Container size="md" py="xl">
+            <ClientContainer size="md">
                 <AppStack gap="lg">
-                    <AppPaper p="lg" radius="md" withBorder>
+                    <AppPaper p="lg" radius="md" withBorder className="bg-white">
                         <AppStack gap="xs">
                             <AppGroup justify="space-between" align="center">
                                 <AppTitle order={2}>
@@ -298,6 +317,7 @@ export default function PublicRefugeRegistrationIndex({
                                         <AppGroup justify="flex-end">
                                             <AppButton
                                                 type="submit"
+                                                color="amber"
                                                 loading={form.processing}
                                                 leftSection={<Icon name="check" size={16} />}
                                             >
@@ -310,7 +330,17 @@ export default function PublicRefugeRegistrationIndex({
                         </>
                     )}
                 </AppStack>
-            </Container>
+            </ClientContainer>
         </>
+    );
+}
+
+export default function PublicRefugeRegistrationIndex(
+    props: PublicRefugeRegistrationProps,
+) {
+    return (
+        <ClientPortalShell initialRoute="refuge-registration">
+            <RefugeRegistrationView {...props} />
+        </ClientPortalShell>
     );
 }

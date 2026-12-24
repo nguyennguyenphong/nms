@@ -4,16 +4,15 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\Privacy;
 
 use App\Models\Page;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class PrivacyController extends Controller
 {
     /**
      * Display the privacy policy page.
-     *
-     * @return View
      */
-    public function index()
+    public function index(): Response
     {
         $page = Page::where('id', 'privacy-policy')
             ->where('is_active', true)
@@ -30,6 +29,8 @@ class PrivacyController extends Controller
                 'version' => 'LK 0.0.0',
             ]);
 
-        return view('pages.buddhist.privacy.index', compact('page'));
+        return Inertia::render('user/legal/privacy', [
+            'page' => $page,
+        ]);
     }
 }

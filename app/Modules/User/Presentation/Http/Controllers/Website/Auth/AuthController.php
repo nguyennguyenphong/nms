@@ -4,39 +4,41 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\Auth;
 
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AuthController extends Controller
 {
     /**
      * Show the login page.
      */
-    public function login()
+    public function login(): Response
     {
-        return view('pages.buddhist.auth.login');
+        return Inertia::render('user/auth/login');
     }
 
     /**
      * Show the register page.
      */
-    public function register()
+    public function register(): Response
     {
-        return view('pages.buddhist.auth.register');
+        return Inertia::render('user/auth/register');
     }
 
     /**
      * Show the forgot password page.
      */
-    public function forgotPassword()
+    public function forgotPassword(): Response
     {
-        return view('pages.buddhist.auth.forgot-password');
+        return Inertia::render('user/auth/forgot-password');
     }
 
     /**
      * Show the verify otp page.
      */
-    public function verifyOtp()
+    public function verifyOtp(): Response
     {
-        return view('pages.buddhist.auth.verify-otp');
+        return Inertia::render('user/auth/verify-otp');
     }
 
     /**
@@ -64,9 +66,9 @@ class AuthController extends Controller
     /**
      * Show the reset password page.
      */
-    public function resetPassword()
+    public function resetPassword(): Response
     {
-        return view('pages.buddhist.auth.reset-password');
+        return Inertia::render('user/auth/reset-password');
     }
 
     /**

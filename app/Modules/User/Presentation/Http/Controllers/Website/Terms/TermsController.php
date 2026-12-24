@@ -4,16 +4,15 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\Terms;
 
 use App\Models\Page;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TermsController extends Controller
 {
     /**
      * Display the terms of use / account policy page.
-     *
-     * @return View
      */
-    public function index()
+    public function index(): Response
     {
         $page = Page::where('id', 'account-policy')
             ->where('is_active', true)
@@ -30,6 +29,8 @@ class TermsController extends Controller
                 'version' => 'LK 0.0.0',
             ]);
 
-        return view('pages.buddhist.terms.index', compact('page'));
+        return Inertia::render('user/legal/terms', [
+            'page' => $page,
+        ]);
     }
 }

@@ -1,0 +1,182 @@
+import { Head } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+
+import ClientFilterBar from '@/features/user/components/ClientFilterBar';
+import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
+import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import { MOCK_GALLERY } from '@/features/user/data/mockPortalData';
+import {
+    AppBadge,
+    AppButton,
+    AppGroup,
+    AppModal,
+    AppPaper,
+    AppSimpleGrid,
+    AppStack,
+    EmptyState,
+    OptimizedImage,
+} from '@/shared/ui';
+import { AppText } from '@/shared/ui/typography/AppText';
+import AppTitle from '@/shared/ui/typography/AppTitle';
+
+export function GalleryView() {
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState<string | null>(null);
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+    const categoryOptions = useMemo(() => {
+        const names = Array.from(new Set(MOCK_GALLERY.map((g) => g.category_name)));
+        return names.map((name) => ({ value: name, label: name }));
+    }, []);
+
+    const filtered = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return MOCK_GALLERY.filter((item) => {
+            const matchQ =
+                !q ||
+                item.title.toLowerCase().includes(q) ||
+                item.description.toLowerCase().includes(q);
+            const matchCat = !category || item.category_name === category;
+            return matchQ && matchCat;
+        });
+    }, [search, category]);
+
+    const activeItem =
+        activeIndex !== null ? filtered[activeIndex] ?? null : null;
+
+    return (
+        <>
+            <Head title="Thư viện Hình ảnh" />
+
+            <ClientContainer>
+                <AppStack gap="lg">
+                    <ClientSectionHeader
+                        eyebrow="Khoảnh khắc Thanh tịnh"
+                        title="Thư viện Hình ảnh Phật sự"
+                        description="Lưu giữ những hình ảnh trang nghiêm về kiến trúc tự viện, các đại lễ và khóa tu tập."
+                    />
+
+                    <ClientFilterBar
+                        search={search}
+                        onSearchChange={setSearch}
+                        searchPlaceholder="Tìm kiếm album, hình ảnh..."
+                        category={category}
+                        onCategoryChange={setCategory}
+                        categoryOptions={categoryOptions}
+                        hasActiveFilters={Boolean(search || category)}
+                        onReset={() => {
+                            setSearch('');
+                            setCategory(null);
+                        }}
+                    />
+
+                    {filtered.length === 0 ? (
+                        <EmptyState
+                            title="Không tìm thấy hình ảnh phù hợp"
+                            description="Quý Phật tử vui lòng thử từ khóa khác."
+                        />
+                    ) : (
+                        <AppSimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+                            {filtered.map((item, idx) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setActiveIndex(idx)}
+                                    className="block w-full text-left"
+                                >
+                                    <AppPaper
+                                        radius="md"
+                                        withBorder
+                                        className="group overflow-hidden border-stone-200/90 bg-white transition hover:border-amber-300 hover:shadow-md"
+                                    >
+                                        <div className="relative aspect-4/3 overflow-hidden bg-stone-100">
+                                            <OptimizedImage
+                                                src={item.image_url}
+                                                alt={item.title}
+                                                width={640}
+                                                height={480}
+                                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                            />
+                                            <div className="absolute top-2.5 left-2.5">
+                                                <AppBadge color="amber" variant="filled" size="xs">
+                                                    {item.category_name}
+                                                </AppBadge>
+                                            </div>
+                                        </div>
+                                        <div className="p-3.5">
+                                            <AppTitle order={5} className="line-clamp-1 font-bold text-stone-900">
+                                                {item.title}
+                                            </AppTitle>
+                                            <AppText size="xs" c="dimmed" mt={4}>
+                                                {item.taken_at} · {item.photographer}
+                                            </AppText>
+                                        </div>
+                                    </AppPaper>
+                                </button>
+                            ))}
+                        </AppSimpleGrid>
+                    )}
+                </AppStack>
+            </ClientContainer>
+
+            <AppModal
+                opened={Boolean(activeItem)}
+                onClose={() => setActiveIndex(null)}
+                title={activeItem?.title ?? 'Hình ảnh'}
+                size="xl"
+            >
+                {activeItem && activeIndex !== null && (
+                    <AppStack gap="md">
+                        <div className="overflow-hidden rounded-lg bg-stone-950">
+                            <OptimizedImage
+                                src={activeItem.image_url}
+                                alt={activeItem.title}
+                                width={1200}
+                                height={800}
+                                className="max-h-[65vh] w-full object-contain"
+                            />
+                        </div>
+                        <AppGroup justify="space-between" wrap="wrap">
+                            <div>
+                                <AppText size="sm" fw={600}>
+                                    {activeItem.description}
+                                </AppText>
+                                <AppText size="xs" c="dimmed">
+                                    {activeItem.category_name} · {activeItem.taken_at} · {activeItem.photographer}
+                                </AppText>
+                            </div>
+                            <AppGroup gap="xs">
+                                <AppButton
+                                    variant="default"
+                                    size="xs"
+                                    disabled={activeIndex <= 0}
+                                    onClick={() => setActiveIndex(activeIndex - 1)}
+                                >
+                                    ‹ Ảnh trước
+                                </AppButton>
+                                <AppButton
+                                    variant="default"
+                                    size="xs"
+                                    disabled={activeIndex >= filtered.length - 1}
+                                    onClick={() => setActiveIndex(activeIndex + 1)}
+                                >
+                                    Ảnh tiếp ›
+                                </AppButton>
+                            </AppGroup>
+                        </AppGroup>
+                    </AppStack>
+                )}
+            </AppModal>
+        </>
+    );
+}
+
+import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
+
+export default function GalleryPage() {
+    return (
+        <ClientPortalShell initialRoute="gallery">
+            <GalleryView />
+        </ClientPortalShell>
+    );
+}

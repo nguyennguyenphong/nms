@@ -4,6 +4,8 @@ namespace App\Modules\User\Presentation\Http\Controllers\Website\News;
 
 use App\Modules\Common\Application\Services\TranslationService;
 use App\Modules\Common\Presentation\Http\Controllers\Controller;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class NewsController extends Controller
 {
@@ -15,14 +17,16 @@ class NewsController extends Controller
     }
 
     // Display posts page
-    public function index()
+    public function index(): Response
     {
-        return view('pages.buddhist.news.index');
+        return Inertia::render('user/news/index');
     }
 
     // Display post detail page
-    public function show($slug)
+    public function show($slug): Response
     {
-        return view('pages.buddhist.news.show');
+        return Inertia::render('user/news/show', [
+            'slug' => $slug,
+        ]);
     }
 }
