@@ -1890,7 +1890,7 @@
     "/build/assets/ClientContainer-CHS7aKIB.js"
   ],
   "resources/js/features/user/components/ui/ClientDrawer.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/features/user/components/ui/ClientPrimitives.tsx": [
     "/build/assets/ClientPrimitives-CDVvFBXh.js"
@@ -2492,8 +2492,14 @@
   "resources/js/pages/user/account/components/AccountAssignmentsTab.tsx": [
     "/build/assets/AccountAssignmentsTab-CEeavk1A.js"
   ],
+  "resources/js/pages/user/account/components/AccountCommentsTab.tsx": [
+    "/build/assets/AccountCommentsTab-BDABG8t8.js"
+  ],
   "resources/js/pages/user/account/components/AccountDonationsTab.tsx": [
     "/build/assets/AccountDonationsTab-CftIjpo3.js"
+  ],
+  "resources/js/pages/user/account/components/AccountFavoritesTab.tsx": [
+    "/build/assets/AccountFavoritesTab-BJfcgLaA.js"
   ],
   "resources/js/pages/user/account/components/AccountProfileTab.tsx": [
     "/build/assets/AccountProfileTab-BhQuo1T9.js"
@@ -2508,40 +2514,40 @@
     "/build/assets/AccountSecurityTab-D3z_mzZ_.js"
   ],
   "resources/js/pages/user/account/index.tsx": [
-    "/build/assets/account-qCFTwfIj.js"
+    "/build/assets/account-CjRiY-6J.js"
   ],
   "resources/js/pages/user/auth/AuthPages.tsx": [
     "/build/assets/AuthPages-D6Kzz4Bq.js"
   ],
   "resources/js/pages/user/auth/forgot-password.tsx": [
-    "/build/assets/forgot-password-CgCCTjqx.js"
+    "/build/assets/forgot-password-C3Bt4EuW.js"
   ],
   "resources/js/pages/user/auth/login.tsx": [
-    "/build/assets/login-wVomODjL.js"
+    "/build/assets/login-BeAh0FLf.js"
   ],
   "resources/js/pages/user/auth/register.tsx": [
-    "/build/assets/register-BUciHtnR.js"
+    "/build/assets/register-CfMe-GV6.js"
   ],
   "resources/js/pages/user/auth/reset-password.tsx": [
-    "/build/assets/reset-password-BHNqY40m.js"
+    "/build/assets/reset-password-CajaBZef.js"
   ],
   "resources/js/pages/user/auth/verify-otp.tsx": [
-    "/build/assets/verify-otp-CZ8ejNMh.js"
+    "/build/assets/verify-otp-HGZqLGJ8.js"
   ],
   "resources/js/pages/user/dharma-voice/index.tsx": [
-    "/build/assets/dharma-voice-DD0artPt.js"
+    "/build/assets/dharma-voice-C799zcZ6.js"
   ],
   "resources/js/pages/user/donation/index.tsx": [
-    "/build/assets/donation-C2N_k4HR.js"
+    "/build/assets/donation-DYnXORzu.js"
   ],
   "resources/js/pages/user/errors/ClientErrorViews.tsx": [
     "/build/assets/ClientErrorViews-C4HjTJ_K.js"
   ],
   "resources/js/pages/user/faq/index.tsx": [
-    "/build/assets/faq-CnvpTfT9.js"
+    "/build/assets/faq-BEZKwKEQ.js"
   ],
   "resources/js/pages/user/gallery/index.tsx": [
-    "/build/assets/gallery-BXwO7Sdz.js"
+    "/build/assets/gallery-BNvURQZv.js"
   ],
   "resources/js/pages/user/home/components/HomeDharmaAndFundsSection.tsx": [
     "/build/assets/HomeDharmaAndFundsSection-BGHDnMfy.js"
@@ -2559,37 +2565,37 @@
     "/build/assets/HomeRetreatsSection-DbVJ3jhH.js"
   ],
   "resources/js/pages/user/home/index.tsx": [
-    "/build/assets/home-Dd7M098R.js"
+    "/build/assets/home-BCm99_ly.js"
   ],
   "resources/js/pages/user/introduction/index.tsx": [
-    "/build/assets/introduction-YDVsM67X.js"
+    "/build/assets/introduction-C-GOVQ2e.js"
   ],
   "resources/js/pages/user/legal/privacy.tsx": [
-    "/build/assets/privacy-DVyYmlZd.js"
+    "/build/assets/privacy-Ny2q-mp2.js"
   ],
   "resources/js/pages/user/legal/terms.tsx": [
-    "/build/assets/terms-BeFVqeQh.js"
+    "/build/assets/terms-BhXb2yci.js"
   ],
   "resources/js/pages/user/monastic/index.tsx": [
-    "/build/assets/monastic-87lXfEdR.js"
+    "/build/assets/monastic-DCdqIoEL.js"
   ],
   "resources/js/pages/user/news/index.tsx": [
-    "/build/assets/news-BISIipWm.js"
+    "/build/assets/news-KX8aodFv.js"
   ],
   "resources/js/pages/user/news/show.tsx": [
-    "/build/assets/show-CGui3wZP.js"
+    "/build/assets/show-EL3pArAk.js"
   ],
   "resources/js/pages/user/refuge-registration/index.tsx": [
-    "/build/assets/refuge-registration-CJlu4mln.js"
+    "/build/assets/refuge-registration-Bl8fpJZU.js"
   ],
   "resources/js/pages/user/ritual-retreat/index.tsx": [
-    "/build/assets/ritual-retreat-C1YIlaCW.js"
+    "/build/assets/ritual-retreat-BdKGkasN.js"
   ],
   "resources/js/pages/user/search/index.tsx": [
-    "/build/assets/search-C-YOQJiM.js"
+    "/build/assets/search-CvTFpw-h.js"
   ],
   "resources/js/pages/user/volunteer-registration/index.tsx": [
-    "/build/assets/volunteer-registration-CUtsVW1P.js"
+    "/build/assets/volunteer-registration-E-Xt06Q0.js"
   ],
   "resources/js/shared/hooks/useButtonLoading.ts": [
     "/build/assets/AppButton-CuYlyF8D.js"
@@ -2617,25 +2623,25 @@
     "/build/assets/AdminLayout-CUVMvuW1.js"
   ],
   "resources/js/shared/layouts/user/BuddhistPortalLayout.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/ClientPortalShell.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientAnnouncementBar.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientFooter.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientHeader.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientMobileDrawer.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientSitemapDrawer.tsx": [
-    "/build/assets/ClientPortalShell-BOxyrqd3.js"
+    "/build/assets/ClientPortalShell-CIr18y6i.js"
   ],
   "resources/js/shared/providers/AppDateLocaleProvider.tsx": [],
   "resources/js/shared/providers/AppProviders.tsx": [],

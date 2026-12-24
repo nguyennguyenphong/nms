@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Seeder cấu hình Menu cho Cổng Thông Tin Phật Tử / Client (guard_name = 'web').
  *
- * Lưu ý: Seeder này CHỈ xóa & nạp lại các bản ghi có guard_name = 'web',
- * không ảnh hưởng đến menu của trang quản trị (guard_name = 'admin').
+ * Menu được tinh gọn thành 5 nhóm chính quan trọng, gộp các chức năng liên quan.
+ * Các cổng đăng ký theo đợt (Quy y Tam Bảo, Phụng sự) sẽ chỉ hiển thị với user
+ * khi Admin mở đợt đăng ký tương ứng ở backend.
  */
 class WebTempleMenuSeeder extends Seeder
 {
@@ -98,11 +99,10 @@ class WebTempleMenuSeeder extends Seeder
      *    Vào Admin -> Quản lý Menu -> Lọc theo Guard = "web" để thêm/sửa/ẩn hiện
      *    hoặc kéo thả thứ tự hiển thị cho từng mục menu của Phật tử.
      *
-     * 3. Quy ước trường dữ liệu:
-     *    - `slug`: Mã định danh duy nhất (không trùng).
-     *    - `link`: Đường dẫn route web tương ứng (khớp với `routes/web.php`).
-     *    - `visibility`: 'all' (ai cũng thấy) | 'auth_only' (đã đăng nhập) | 'guest_only' (chưa đăng nhập).
-     *    - `is_system`: true nếu là mục cốt lõi cần hạn chế xóa nhầm trong Admin.
+     * 3. Quy ước các mục mở theo trạng thái Backend:
+     *    - `web-refuge-registration` (/dang-ky-quy-y): chỉ hiển thị khi có Đợt Quy y đang mở.
+     *    - `web-volunteer-registration` (/dang-ky-tinh-nguyen): chỉ hiển thị khi có Ban Phụng sự đang mở.
+     *    - `web-account` (/tai-khoan-ca-nhan): `visibility => 'auth_only'` (chỉ hiện khi đã đăng nhập).
      * ==========================================================================
      *
      * @return array<int, array<string, mixed>>
@@ -119,14 +119,14 @@ class WebTempleMenuSeeder extends Seeder
                 'is_system' => true,
             ],
             [
-                'slug' => 'web-introduction',
-                'title' => ['vi' => 'Giới thiệu', 'en' => 'About Temple', 'zh' => '寺院简介'],
+                'slug' => 'web-temple-group',
+                'title' => ['vi' => 'Tự viện', 'en' => 'Temple', 'zh' => '寺院'],
                 'link' => '/gioi-thieu',
                 'icon' => 'building',
                 'children' => [
                     [
-                        'slug' => 'web-temple-info',
-                        'title' => ['vi' => 'Tổng quan & Lịch sử Tự viện', 'en' => 'Temple History', 'zh' => '寺院历史'],
+                        'slug' => 'web-introduction',
+                        'title' => ['vi' => 'Giới thiệu Tự viện', 'en' => 'About Temple', 'zh' => '寺院简介'],
                         'link' => '/gioi-thieu',
                         'icon' => 'info',
                     ],
@@ -134,33 +134,34 @@ class WebTempleMenuSeeder extends Seeder
                         'slug' => 'web-monastics',
                         'title' => ['vi' => 'Chư Tăng Ni', 'en' => 'Monastics', 'zh' => '僧众'],
                         'link' => '/tang-ni',
-                        'icon' => 'users',
+                        'icon' => 'abbot',
+                    ],
+                    [
+                        'slug' => 'web-faq',
+                        'title' => ['vi' => 'Hỏi đáp Phật pháp', 'en' => 'FAQ', 'zh' => '佛法问答'],
+                        'link' => '/hoi-dap',
+                        'icon' => 'helpCircle',
                     ],
                 ],
             ],
             [
-                'slug' => 'web-news',
-                'title' => ['vi' => 'Tin tức & Phật sự', 'en' => 'News & Activities', 'zh' => '佛事新闻'],
-                'link' => '/tin-tuc',
-                'icon' => 'news',
-            ],
-            [
-                'slug' => 'web-dharma',
+                'slug' => 'web-dharma-voice',
                 'title' => ['vi' => 'Pháp âm & Kinh tạng', 'en' => 'Dharma & Scriptures', 'zh' => '法音经典'],
                 'link' => '/phap-am',
                 'icon' => 'book',
+                'is_system' => true,
             ],
             [
-                'slug' => 'web-retreats',
+                'slug' => 'web-practice-group',
                 'title' => ['vi' => 'Nghi lễ & Khóa tu', 'en' => 'Rituals & Retreats', 'zh' => '法会禅修'],
                 'link' => '/nghi-le-khoa-tu',
-                'icon' => 'calendarEvent',
+                'icon' => 'flower',
                 'children' => [
                     [
-                        'slug' => 'web-retreat-schedule',
-                        'title' => ['vi' => 'Lịch Khóa tu & Đại lễ', 'en' => 'Retreat Schedule', 'zh' => '禅修日程'],
+                        'slug' => 'web-ritual-retreat',
+                        'title' => ['vi' => 'Lịch Nghi lễ & Khóa tu', 'en' => 'Rituals & Retreats', 'zh' => '法会禅修'],
                         'link' => '/nghi-le-khoa-tu',
-                        'icon' => 'calendar',
+                        'icon' => 'calendarEvent',
                     ],
                     [
                         'slug' => 'web-refuge-registration',
@@ -171,7 +172,7 @@ class WebTempleMenuSeeder extends Seeder
                     ],
                     [
                         'slug' => 'web-volunteer-registration',
-                        'title' => ['vi' => 'Đăng ký Phụng sự (Tình nguyện)', 'en' => 'Volunteer Registration', 'zh' => '义工报名'],
+                        'title' => ['vi' => 'Đăng ký Phụng sự', 'en' => 'Volunteer Registration', 'zh' => '义工报名'],
                         'link' => '/dang-ky-tinh-nguyen',
                         'icon' => 'users',
                         'is_system' => true,
@@ -179,22 +180,24 @@ class WebTempleMenuSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'web-monastics-root',
-                'title' => ['vi' => 'Chư Tăng Ni', 'en' => 'Monastics', 'zh' => '僧众'],
-                'link' => '/tang-ni',
-                'icon' => 'abbot',
-            ],
-            [
-                'slug' => 'web-gallery',
-                'title' => ['vi' => 'Thư viện Ảnh', 'en' => 'Gallery', 'zh' => '寺院相册'],
-                'link' => '/thu-vien-anh',
-                'icon' => 'photo',
-            ],
-            [
-                'slug' => 'web-faq',
-                'title' => ['vi' => 'Hỏi đáp Phật pháp', 'en' => 'FAQ', 'zh' => '佛法问答'],
-                'link' => '/hoi-dap',
-                'icon' => 'helpCircle',
+                'slug' => 'web-news-group',
+                'title' => ['vi' => 'Tin tức & Thư viện', 'en' => 'News & Gallery', 'zh' => '新闻相册'],
+                'link' => '/tin-tuc',
+                'icon' => 'news',
+                'children' => [
+                    [
+                        'slug' => 'web-news',
+                        'title' => ['vi' => 'Tin tức & Phật sự', 'en' => 'News & Activities', 'zh' => '佛事新闻'],
+                        'link' => '/tin-tuc',
+                        'icon' => 'article',
+                    ],
+                    [
+                        'slug' => 'web-gallery',
+                        'title' => ['vi' => 'Thư viện Hình ảnh', 'en' => 'Photo Gallery', 'zh' => '寺院相册'],
+                        'link' => '/thu-vien-anh',
+                        'icon' => 'photo',
+                    ],
+                ],
             ],
             [
                 'slug' => 'web-account',

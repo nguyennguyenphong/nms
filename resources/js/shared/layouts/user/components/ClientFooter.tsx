@@ -112,9 +112,9 @@ export default function ClientFooter({
                                 [
                                     'refuge-registration',
                                     'volunteer-registration',
-                                    'donation',
                                     'gallery',
                                     'faq',
+                                    'search',
                                 ] as ClientRouteKey[]
                             ).map((r) => (
                                 <li key={r}>

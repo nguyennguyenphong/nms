@@ -35,6 +35,12 @@ const LazyAccountAssignmentsTab = lazy(
 const LazyAccountSecurityTab = lazy(
     () => import('@/pages/user/account/components/AccountSecurityTab'),
 );
+const LazyAccountCommentsTab = lazy(
+    () => import('@/pages/user/account/components/AccountCommentsTab'),
+);
+const LazyAccountFavoritesTab = lazy(
+    () => import('@/pages/user/account/components/AccountFavoritesTab'),
+);
 
 const ACCOUNT_TABS: Array<{ id: string; label: string; icon: IconName }> = [
     { id: 'thong-tin-ca-nhan', label: 'Thông tin Cá nhân', icon: 'user' },
@@ -50,6 +56,8 @@ const ACCOUNT_TABS: Array<{ id: string; label: string; icon: IconName }> = [
     },
     { id: 'lich-su-cung-duong', label: 'Lịch sử Cúng dường', icon: 'cash' },
     { id: 'hoat-dong-phung-su', label: 'Lịch Phụng sự', icon: 'users' },
+    { id: 'cac-y-kien-cua-toi', label: 'Các ý kiến của tôi', icon: 'messageCircle' },
+    { id: 'bai-viet-yeu-thich', label: 'Bài lưu yêu thích', icon: 'heart' },
     {
         id: 'mat-khau-bao-mat',
         label: 'Mật khẩu & Bảo mật',
@@ -75,6 +83,10 @@ export function AccountView() {
                 return <LazyAccountDonationsTab />;
             case 'hoat-dong-phung-su':
                 return <LazyAccountAssignmentsTab />;
+            case 'cac-y-kien-cua-toi':
+                return <LazyAccountCommentsTab />;
+            case 'bai-viet-yeu-thich':
+                return <LazyAccountFavoritesTab />;
             case 'mat-khau-bao-mat':
                 return <LazyAccountSecurityTab />;
             default:
