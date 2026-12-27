@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { ClientButton } from '@/features/user/components/ui/ClientPrimitives';
 import {
-    AppButton,
     AppPaper,
     SearchField,
     SelectField,
@@ -69,14 +69,13 @@ export default function ClientFilterBar({
                 {extraSlot}
 
                 {hasActiveFilters && onReset && (
-                    <AppButton
-                        variant="subtle"
-                        color="gray"
+                    <ClientButton
+                        variant="ghost"
                         size="sm"
                         onClick={onReset}
                     >
                         Đặt lại bộ lọc
-                    </AppButton>
+                    </ClientButton>
                 )}
             </div>
         </AppPaper>

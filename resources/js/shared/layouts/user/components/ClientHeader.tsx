@@ -501,7 +501,7 @@ export default function ClientHeader({
                                                         })),
                                                     )
                                                 }
-                                                className="text-xs font-semibold text-amber-800 hover:underline"
+                                                className="text-xs! font-semibold text-amber-800 hover:underline"
                                             >
                                                 Đánh dấu đã đọc
                                             </button>

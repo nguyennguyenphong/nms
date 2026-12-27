@@ -344,3 +344,23 @@ export interface ClientUserSessionRecord {
     last_active: string;
     is_current: boolean;
 }
+
+export interface ClientBuddhismPostItem {
+    id: number;
+    category_name: string;
+    title: string;
+    slug: string;
+    excerpt: string;
+    reading_time: string;
+    author_name: string;
+}
+
+export interface ClientBuddhistGroupItem {
+    id: number;
+    name: string;
+    schedule: string;
+    location: string;
+    leader_name: string;
+    members_count: number;
+}
+

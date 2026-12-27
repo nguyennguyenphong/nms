@@ -4,10 +4,12 @@ import { useMemo, useState } from 'react';
 import ClientFilterBar from '@/features/user/components/ClientFilterBar';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import {
+    ClientBadge,
+    ClientButton,
+} from '@/features/user/components/ui/ClientPrimitives';
 import { MOCK_GALLERY } from '@/features/user/data/mockPortalData';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppModal,
     AppPaper,
@@ -98,9 +100,9 @@ export function GalleryView() {
                                                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                             />
                                             <div className="absolute top-2.5 left-2.5">
-                                                <AppBadge color="amber" variant="filled" size="xs">
+                                                <ClientBadge tone="amber" variant="filled">
                                                     {item.category_name}
-                                                </AppBadge>
+                                                </ClientBadge>
                                             </div>
                                         </div>
                                         <div className="p-3.5">
@@ -146,22 +148,22 @@ export function GalleryView() {
                                 </AppText>
                             </div>
                             <AppGroup gap="xs">
-                                <AppButton
-                                    variant="default"
+                                <ClientButton
+                                    variant="outline"
                                     size="xs"
                                     disabled={activeIndex <= 0}
                                     onClick={() => setActiveIndex(activeIndex - 1)}
                                 >
                                     ‹ Ảnh trước
-                                </AppButton>
-                                <AppButton
-                                    variant="default"
+                                </ClientButton>
+                                <ClientButton
+                                    variant="primary"
                                     size="xs"
                                     disabled={activeIndex >= filtered.length - 1}
                                     onClick={() => setActiveIndex(activeIndex + 1)}
                                 >
                                     Ảnh tiếp ›
-                                </AppButton>
+                                </ClientButton>
                             </AppGroup>
                         </AppGroup>
                     </AppStack>

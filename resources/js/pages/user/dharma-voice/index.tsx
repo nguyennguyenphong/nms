@@ -5,6 +5,10 @@ import { useMemo, useState } from 'react';
 import ClientFilterBar from '@/features/user/components/ClientFilterBar';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import {
+    ClientBadge,
+    ClientButton,
+} from '@/features/user/components/ui/ClientPrimitives';
 import ClientTabs, {
     ClientTabPanel,
 } from '@/features/user/components/ui/ClientTabs';
@@ -17,8 +21,6 @@ import type {
     ClientScriptureItem,
 } from '@/features/user/types';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppModal,
     AppPaper,
@@ -85,9 +87,9 @@ export function DharmaVoiceView() {
                                 label: 'Pháp âm & Pháp thoại',
                                 icon: <Icon name="volume" size={16} />,
                                 badge: (
-                                    <AppBadge size="xs" variant="light" color="amber">
+                                    <ClientBadge tone="amber" variant="light">
                                         {MOCK_DHARMA_VOICES.length}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ),
                             },
                             {
@@ -95,9 +97,9 @@ export function DharmaVoiceView() {
                                 label: 'Kinh tạng & Tài liệu PDF',
                                 icon: <Icon name="book" size={16} />,
                                 badge: (
-                                    <AppBadge size="xs" variant="light" color="teal">
+                                    <ClientBadge tone="teal" variant="light">
                                         {MOCK_SCRIPTURES.length}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ),
                             },
                         ]}
@@ -153,9 +155,9 @@ export function DharmaVoiceView() {
                                                     className="h-full w-full object-cover"
                                                 />
                                                 <div className="absolute top-3 left-3 flex gap-1.5">
-                                                    <AppBadge color="amber" variant="filled" size="sm">
+                                                    <ClientBadge tone="amber" variant="filled">
                                                         {voice.type_label}
-                                                    </AppBadge>
+                                                    </ClientBadge>
                                                 </div>
                                                 <div className="absolute right-3 bottom-3 rounded-md bg-stone-900/80 px-2 py-0.5 text-xs font-medium text-white">
                                                     {voice.duration_formatted}
@@ -178,13 +180,13 @@ export function DharmaVoiceView() {
                                                     <AppText size="xs" c="dimmed">
                                                         {voice.view_count.toLocaleString('vi-VN')} lượt nghe
                                                     </AppText>
-                                                    <AppButton
+                                                    <ClientButton
                                                         size="xs"
-                                                        color="amber"
+                                                        variant="primary"
                                                         onClick={() => setActiveVoice(voice)}
                                                     >
                                                         {voice.type === 'text' ? 'Đọc bài giảng' : 'Nghe / Xem ngay'}
-                                                    </AppButton>
+                                                    </ClientButton>
                                                 </div>
                                             </div>
                                         </AppPaper>
@@ -217,9 +219,9 @@ export function DharmaVoiceView() {
                                                     className="h-32 w-24 shrink-0 rounded-md object-cover shadow-xs"
                                                 />
                                                 <div className="min-w-0 flex-1">
-                                                    <AppBadge color="teal" variant="light" size="xs">
+                                                    <ClientBadge tone="teal" variant="light">
                                                         {scripture.category_name}
-                                                    </AppBadge>
+                                                    </ClientBadge>
                                                     <AppTitle order={5} className="mt-1 line-clamp-2 font-bold text-stone-900">
                                                         {scripture.title}
                                                     </AppTitle>
@@ -236,19 +238,17 @@ export function DharmaVoiceView() {
                                                     {scripture.summary}
                                                 </AppText>
                                                 <AppGroup justify="space-between" mt="md" className="border-t border-stone-100 pt-3">
-                                                    <AppButton
-                                                        variant="light"
-                                                        color="amber"
+                                                    <ClientButton
+                                                        variant="soft"
                                                         size="xs"
                                                         onClick={() => setActiveScripture(scripture)}
                                                     >
                                                         Đọc trực tuyến
-                                                    </AppButton>
-                                                    <AppButton
+                                                    </ClientButton>
+                                                    <ClientButton
                                                         variant="outline"
-                                                        color="teal"
                                                         size="xs"
-                                                        leftSection={<Icon name="download" size={14} />}
+                                                        leftIcon={<Icon name="download" size={14} />}
                                                         onClick={() =>
                                                             notifications.show({
                                                                 title: 'Đang tải Kinh sách PDF',
@@ -258,7 +258,7 @@ export function DharmaVoiceView() {
                                                         }
                                                     >
                                                         Tải PDF ({scripture.download_count.toLocaleString('vi-VN')})
-                                                    </AppButton>
+                                                    </ClientButton>
                                                 </AppGroup>
                                             </div>
                                         </AppPaper>
@@ -280,7 +280,9 @@ export function DharmaVoiceView() {
                 {activeVoice && (
                     <AppStack gap="md">
                         <AppGroup justify="space-between">
-                            <AppBadge color="amber">{activeVoice.type_label}</AppBadge>
+                            <ClientBadge tone="amber" variant="filled">
+                                {activeVoice.type_label}
+                            </ClientBadge>
                             <AppText size="xs" c="dimmed">
                                 Giảng sư: {activeVoice.monastic_name} · {activeVoice.duration_formatted}
                             </AppText>
@@ -321,7 +323,9 @@ export function DharmaVoiceView() {
                 {activeScripture && (
                     <AppStack gap="md">
                         <AppGroup justify="space-between">
-                            <AppBadge color="teal">{activeScripture.category_name}</AppBadge>
+                            <ClientBadge tone="teal" variant="filled">
+                                {activeScripture.category_name}
+                            </ClientBadge>
                             <AppText size="xs" c="dimmed">
                                 Dịch giả: {activeScripture.translator}
                             </AppText>

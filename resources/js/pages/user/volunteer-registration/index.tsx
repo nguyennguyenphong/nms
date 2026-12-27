@@ -7,6 +7,7 @@ import type {
     VolunteerTeamItem,
 } from '@/features/admin/volunteer-teams/types';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import { ClientButton } from '@/features/user/components/ui/ClientPrimitives';
 import {
     MOCK_GENDER_OPTIONS,
     MOCK_OPEN_VOLUNTEER_TEAMS,
@@ -15,7 +16,6 @@ import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppPaper,
@@ -307,16 +307,16 @@ export function VolunteerRegistrationView({
                                     </AppGrid>
 
                                     <AppGroup justify="flex-end">
-                                        <AppButton
+                                        <ClientButton
                                             type="submit"
-                                            color="amber"
+                                            variant="primary"
                                             loading={form.processing}
-                                            leftSection={
+                                            leftIcon={
                                                 <Icon name="check" size={16} />
                                             }
                                         >
                                             {t('volunteerTeams.publicSubmit')}
-                                        </AppButton>
+                                        </ClientButton>
                                     </AppGroup>
                                 </AppStack>
                             </form>

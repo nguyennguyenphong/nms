@@ -1,7 +1,10 @@
-import { ClientLotusEmblem } from '@/features/user/components/ui/ClientPrimitives';
+import {
+    ClientButton,
+    ClientLotusEmblem,
+} from '@/features/user/components/ui/ClientPrimitives';
 import { MOCK_TEMPLE_INFO } from '@/features/user/data/mockPortalData';
 import type { ClientBuddhistProfile } from '@/features/user/types';
-import { AppBadge, AppButton, AppGroup, AppPaper } from '@/shared/ui';
+import { AppBadge, AppGroup, AppPaper } from '@/shared/ui';
 import { Icon } from '@/shared/ui/icons/Icon';
 import { AppText } from '@/shared/ui/typography/AppText';
 import AppTitle from '@/shared/ui/typography/AppTitle';
@@ -105,15 +108,14 @@ export default function ClientRefugeCardPreview({
                         Địa chỉ: {MOCK_TEMPLE_INFO.address}
                     </AppText>
                     {onPrint && (
-                        <AppButton
+                        <ClientButton
                             variant="outline"
-                            color="amber"
                             size="xs"
-                            leftSection={<Icon name="download" size={14} />}
+                            leftIcon={<Icon name="download" size={14} />}
                             onClick={onPrint}
                         >
                             In / Tải Thẻ Quy y
-                        </AppButton>
+                        </ClientButton>
                     )}
                 </AppGroup>
             </div>

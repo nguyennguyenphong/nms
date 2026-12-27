@@ -1005,3 +1005,63 @@ export const MOCK_GENDER_OPTIONS = [
     { value: 'male', label: 'Nam' },
     { value: 'female', label: 'Nữ' },
 ];
+
+export const MOCK_BUDDHISM_POSTS = [
+    {
+        id: 1,
+        category_name: 'Giáo lý Căn bản',
+        title: 'Hiểu Đúng Về Tam Quy & Ngũ Giới Trong Đời Sống Hiện Đại',
+        slug: 'hieu-dung-ve-tam-quy-ngu-gioi',
+        excerpt:
+            'Quy y Tam Bảo là quay về nương tựa ba ngôi báu Phật – Pháp – Tăng để thắp sáng tuệ giác tự thân.',
+        reading_time: '6 phút đọc',
+        author_name: 'TT. Thích Minh Tuệ',
+    },
+    {
+        id: 2,
+        category_name: 'Đạo Hiếu & Nhân Quả',
+        title: 'Chữ Hiếu Trong Tinh Thần Kinh Vu Lan Bồn',
+        slug: 'chu-hieu-trong-kinh-vu-lan',
+        excerpt:
+            'Báo hiếu cha mẹ không chỉ bằng vật chất mà còn bằng sự lắng nghe, cảm thông và hướng thiện.',
+        reading_time: '5 phút đọc',
+        author_name: 'ĐĐ. Thích Chánh Niệm',
+    },
+    {
+        id: 3,
+        category_name: 'Thiền Tập Hằng Ngày',
+        title: 'Bốn Bước Thực Tập Chánh Niệm Khi Làm Việc & Giao Tiếp',
+        slug: 'bon-buoc-thuc-tap-chanh-niem',
+        excerpt:
+            'Dừng lại, hít thở sâu, nhận diện cảm xúc và mỉm cười an trú ngay giữa bộn bề công việc.',
+        reading_time: '4 phút đọc',
+        author_name: 'SC. Thích Nữ Tuệ An',
+    },
+];
+
+export const MOCK_BUDDHIST_GROUPS = [
+    {
+        id: 1,
+        name: 'Đạo tràng Pháp Hoa Thanh Tịnh',
+        schedule: '19:00 Thứ Ba & Thứ Sáu hằng tuần',
+        location: 'Chánh điện',
+        leader_name: 'Phật tử Diệu Hoa',
+        members_count: 85,
+    },
+    {
+        id: 2,
+        name: 'Gia đình Phật tử Sen Hồng (Thanh thiếu niên)',
+        schedule: '08:00 Chủ Nhật hằng tuần',
+        location: 'Vườn Thiền Trúc Lâm',
+        leader_name: 'Huynh trưởng Thiện Đức',
+        members_count: 64,
+    },
+];
+
+export const MOCK_DAILY_SCHEDULE = [
+    { time: '04:30 – 05:45', activity: 'Công phu Khuya & Tọa thiền' },
+    { time: '07:30 – 11:00', activity: 'Tiếp đón Phật tử lễ Phật & Tư vấn Quy y' },
+    { time: '14:00 – 16:30', activity: 'Sinh hoạt Đạo tràng & Đọc kinh tại Thư viện' },
+    { time: '18:30 – 20:00', activity: 'Công phu Tối & Thiền hành' },
+];
+

@@ -4,7 +4,11 @@ import { useMemo, useState } from 'react';
 import ClientDonationModal from '@/features/user/components/ClientDonationModal';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
-import { ClientProgress } from '@/features/user/components/ui/ClientPrimitives';
+import {
+    ClientBadge,
+    ClientButton,
+    ClientProgress,
+} from '@/features/user/components/ui/ClientPrimitives';
 import {
     MOCK_CHARITY_ACTIVITIES,
     MOCK_DONATION_FUNDS,
@@ -12,8 +16,6 @@ import {
 } from '@/features/user/data/mockPortalData';
 import type { ClientDonationRecord } from '@/features/user/types';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppPaper,
     AppSimpleGrid,
@@ -117,17 +119,17 @@ export function DonationView() {
                         title="Cúng dường & Hoạt động Từ thiện Xã hội"
                         description="Mọi khoản tịnh tài, tịnh vật phát tâm của quý Phật tử đều được ghi nhận công khai, minh bạch theo từng quỹ Phật sự."
                         rightSlot={
-                            <AppButton
-                                color="amber"
+                            <ClientButton
+                                variant="primary"
                                 size="md"
-                                leftSection={<Icon name="heart" size={18} />}
+                                leftIcon={<Icon name="heart" size={18} />}
                                 onClick={() => {
                                     setSelectedFundId(undefined);
                                     setModalOpen(true);
                                 }}
                             >
                                 Phát tâm Cúng dường
-                            </AppButton>
+                            </ClientButton>
                         }
                     />
 
@@ -178,12 +180,12 @@ export function DonationView() {
                                         className="flex flex-col border-stone-200/90 bg-white"
                                     >
                                         <AppGroup justify="space-between" mb="xs">
-                                            <AppBadge color="teal" variant="light" size="xs">
+                                            <ClientBadge tone="teal" variant="light">
                                                 {fund.donors_count} lượt phát tâm
-                                            </AppBadge>
-                                            <AppBadge color="amber" variant="light" size="xs">
+                                            </ClientBadge>
+                                            <ClientBadge tone="amber" variant="light">
                                                 {pct}%
-                                            </AppBadge>
+                                            </ClientBadge>
                                         </AppGroup>
                                         <AppTitle order={4} className="font-bold text-stone-900">
                                             {fund.fund_name}
@@ -202,18 +204,17 @@ export function DonationView() {
                                             </AppGroup>
                                             <ClientProgress value={pct} />
                                         </div>
-                                        <AppButton
-                                            color="amber"
-                                            variant="light"
+                                        <ClientButton
+                                            variant="soft"
                                             fullWidth
-                                            mt="md"
+                                            className="mt-4"
                                             onClick={() => {
                                                 setSelectedFundId(fund.id);
                                                 setModalOpen(true);
                                             }}
                                         >
                                             Ủng hộ Quỹ này
-                                        </AppButton>
+                                        </ClientButton>
                                     </AppPaper>
                                 );
                             })}
@@ -243,17 +244,16 @@ export function DonationView() {
                                         </div>
                                         <div className="p-4 sm:col-span-7">
                                             <AppGroup justify="space-between" mb="xs">
-                                                <AppBadge
-                                                    color={
+                                                <ClientBadge
+                                                    tone={
                                                         act.status === 'completed'
                                                             ? 'teal'
                                                             : 'amber'
                                                     }
                                                     variant="light"
-                                                    size="xs"
                                                 >
                                                     {act.status_label}
-                                                </AppBadge>
+                                                </ClientBadge>
                                                 <AppText size="xs" c="dimmed">
                                                     {act.event_date}
                                                 </AppText>

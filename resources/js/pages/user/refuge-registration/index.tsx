@@ -7,6 +7,7 @@ import type {
     TempleRefugePeriodItem,
 } from '@/features/admin/temple-refuge-registrations/types';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import { ClientButton } from '@/features/user/components/ui/ClientPrimitives';
 import {
     MOCK_GENDER_OPTIONS,
     MOCK_OPEN_REFUGE_PERIOD,
@@ -15,7 +16,6 @@ import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 import { useTranslation } from '@/shared/i18n';
 import {
     AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppPaper,
@@ -315,14 +315,14 @@ export function RefugeRegistrationView({
                                         </AppGrid>
 
                                         <AppGroup justify="flex-end">
-                                            <AppButton
+                                            <ClientButton
                                                 type="submit"
-                                                color="amber"
+                                                variant="primary"
                                                 loading={form.processing}
-                                                leftSection={<Icon name="check" size={16} />}
+                                                leftIcon={<Icon name="check" size={16} />}
                                             >
                                                 {t('templeRefugeRegistrations.publicSubmit')}
-                                            </AppButton>
+                                            </ClientButton>
                                         </AppGroup>
                                     </AppStack>
                                 </form>

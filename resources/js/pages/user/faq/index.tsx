@@ -6,10 +6,12 @@ import ClientFilterBar from '@/features/user/components/ClientFilterBar';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientAccordion from '@/features/user/components/ui/ClientAccordion';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import {
+    ClientBadge,
+    ClientButton,
+} from '@/features/user/components/ui/ClientPrimitives';
 import { MOCK_FAQS } from '@/features/user/data/mockPortalData';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppModal,
     AppStack,
@@ -66,9 +68,9 @@ export function FaqView() {
                         title="Câu hỏi Thường gặp & Hỏi đáp Phật pháp"
                         description="Tổng hợp các giải đáp về Quy y Tam Bảo, khóa tu, nghi lễ và sinh hoạt tại tự viện."
                         rightSlot={
-                            <AppButton color="amber" onClick={() => setAskOpen(true)}>
+                            <ClientButton variant="primary" onClick={() => setAskOpen(true)}>
                                 Gửi Câu hỏi cho Quý Thầy
-                            </AppButton>
+                            </ClientButton>
                         }
                     />
 
@@ -98,9 +100,9 @@ export function FaqView() {
                                 title: faq.question,
                                 subtitle: `Chuyên mục: ${faq.category}`,
                                 badge: faq.is_featured ? (
-                                    <AppBadge color="amber" variant="light" size="xs">
+                                    <ClientBadge tone="amber" variant="light">
                                         Phổ biến
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ) : undefined,
                                 content: faq.answer,
                             }))}
@@ -134,12 +136,12 @@ export function FaqView() {
                             onChange={(e) => setQuestionTitle(e.currentTarget.value)}
                         />
                         <AppGroup justify="flex-end">
-                            <AppButton variant="default" onClick={() => setAskOpen(false)}>
+                            <ClientButton variant="outline" onClick={() => setAskOpen(false)}>
                                 Đóng
-                            </AppButton>
-                            <AppButton type="submit" color="amber">
+                            </ClientButton>
+                            <ClientButton type="submit" variant="primary">
                                 Gửi câu hỏi
-                            </AppButton>
+                            </ClientButton>
                         </AppGroup>
                     </AppStack>
                 </form>

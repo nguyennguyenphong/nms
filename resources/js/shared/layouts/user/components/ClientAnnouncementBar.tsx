@@ -20,7 +20,7 @@ export default function ClientAnnouncementBar({
         <div
             role="region"
             aria-label="Thông báo Phật sự"
-            className="border-b border-amber-900/20 bg-gradient-to-r from-amber-900 via-amber-800 to-amber-900 text-amber-50"
+            className="border-b border-[#5c1f0b] bg-[#7c2d12] text-amber-50"
         >
             <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
                 <span className="inline-flex shrink-0 items-center rounded-full bg-amber-100/15 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-100 uppercase">
@@ -31,7 +31,7 @@ export default function ClientAnnouncementBar({
                     <Marquee
                         pauseOnHover
                         fadeEdges
-                        fadeEdgeColor="#78350f"
+                        fadeEdgeColor="#7c2d12"
                         fadeEdgeSize="24px"
                         duration={28000}
                         repeat={3}

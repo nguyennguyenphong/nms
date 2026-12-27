@@ -6,6 +6,10 @@ import ClientFilterBar from '@/features/user/components/ClientFilterBar';
 import ClientRetreatEventCard from '@/features/user/components/ClientRetreatEventCard';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import {
+    ClientBadge,
+    ClientButton,
+} from '@/features/user/components/ui/ClientPrimitives';
 import ClientTabs, {
     ClientTabPanel,
 } from '@/features/user/components/ui/ClientTabs';
@@ -14,8 +18,6 @@ import {
     MOCK_RETREATS,
 } from '@/features/user/data/mockPortalData';
 import {
-    AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppModal,
@@ -100,9 +102,9 @@ export function RitualRetreatView() {
                                 label: 'Khóa tu Tập trung',
                                 icon: <Icon name="flower" size={16} />,
                                 badge: (
-                                    <AppBadge size="xs" variant="light" color="amber">
+                                    <ClientBadge tone="amber" variant="light">
                                         {MOCK_RETREATS.length}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ),
                             },
                             {
@@ -110,9 +112,9 @@ export function RitualRetreatView() {
                                 label: 'Đại lễ & Sự kiện Tự viện',
                                 icon: <Icon name="calendarEvent" size={16} />,
                                 badge: (
-                                    <AppBadge size="xs" variant="light" color="teal">
+                                    <ClientBadge tone="teal" variant="light">
                                         {MOCK_EVENTS.length}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ),
                             },
                         ]}
@@ -236,15 +238,15 @@ export function RitualRetreatView() {
                             onChange={(e) => setNote(e.currentTarget.value)}
                         />
                         <AppGroup justify="flex-end">
-                            <AppButton
-                                variant="default"
+                            <ClientButton
+                                variant="outline"
                                 onClick={() => setRegisterTarget(null)}
                             >
                                 Hủy
-                            </AppButton>
-                            <AppButton type="submit" color="amber">
+                            </ClientButton>
+                            <ClientButton type="submit" variant="primary">
                                 Xác nhận Đăng ký
-                            </AppButton>
+                            </ClientButton>
                         </AppGroup>
                     </AppStack>
                 </form>

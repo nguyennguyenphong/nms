@@ -1866,22 +1866,22 @@
     "/build/assets/ErrorPageLayout-BvdDdVd8.js"
   ],
   "resources/js/features/user/components/ClientArticleCard.tsx": [
-    "/build/assets/ClientArticleCard-BUU1yiKB.js"
+    "/build/assets/ClientArticleCard-B3_MDaC0.js"
   ],
   "resources/js/features/user/components/ClientDonationModal.tsx": [
-    "/build/assets/ClientDonationModal-BeCNpqmh.js"
+    "/build/assets/donation-B12bh_Gl.js"
   ],
   "resources/js/features/user/components/ClientFilterBar.tsx": [
-    "/build/assets/ClientFilterBar-C9jjoeGN.js"
+    "/build/assets/ClientFilterBar-DZrXv3ED.js"
   ],
   "resources/js/features/user/components/ClientRefugeCardPreview.tsx": [
-    "/build/assets/AccountRefugeCardTab-B94g_36k.js"
+    "/build/assets/AccountRefugeCardTab-DMgRXscU.js"
   ],
   "resources/js/features/user/components/ClientRetreatEventCard.tsx": [
-    "/build/assets/ClientRetreatEventCard-BLpFdVRR.js"
+    "/build/assets/ClientRetreatEventCard-Da0FWBwR.js"
   ],
   "resources/js/features/user/components/ClientSectionHeader.tsx": [
-    "/build/assets/ClientSectionHeader-DpGVW7Aj.js"
+    "/build/assets/ClientSectionHeader-ZWLNrNmu.js"
   ],
   "resources/js/features/user/components/ui/ClientAccordion.tsx": [
     "/build/assets/ClientAccordion-C41TLHJv.js"
@@ -1890,19 +1890,19 @@
     "/build/assets/ClientContainer-CHS7aKIB.js"
   ],
   "resources/js/features/user/components/ui/ClientDrawer.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/features/user/components/ui/ClientPrimitives.tsx": [
-    "/build/assets/ClientPrimitives-CDVvFBXh.js"
+    "/build/assets/ClientPrimitives-IDrnSxsC.js"
   ],
   "resources/js/features/user/components/ui/ClientTabs.tsx": [
-    "/build/assets/ClientTabs-DEGce4E7.js"
+    "/build/assets/ClientTabs-CG0I2Qr9.js"
   ],
   "resources/js/features/user/context/ClientNavigationContext.tsx": [
     "/build/assets/ClientNavigationContext-INNredUN.js"
   ],
   "resources/js/features/user/data/mockPortalData.ts": [
-    "/build/assets/mockPortalData-BAAdMMtZ.js"
+    "/build/assets/mockPortalData-Bj-3i7ka.js"
   ],
   "resources/js/pages/admin/activity-log/index.tsx": [
     "/build/assets/activity-log-Bebj13-7.js"
@@ -2490,112 +2490,121 @@
     "/build/assets/unauthorized-DnsEFbJM.js"
   ],
   "resources/js/pages/user/account/components/AccountAssignmentsTab.tsx": [
-    "/build/assets/AccountAssignmentsTab-CEeavk1A.js"
+    "/build/assets/AccountAssignmentsTab-0ie2Tyy5.js"
   ],
   "resources/js/pages/user/account/components/AccountCommentsTab.tsx": [
-    "/build/assets/AccountCommentsTab-BDABG8t8.js"
+    "/build/assets/AccountCommentsTab-BP18lI4R.js"
   ],
   "resources/js/pages/user/account/components/AccountDonationsTab.tsx": [
-    "/build/assets/AccountDonationsTab-CftIjpo3.js"
+    "/build/assets/AccountDonationsTab-CuDPYaK6.js"
   ],
   "resources/js/pages/user/account/components/AccountFavoritesTab.tsx": [
-    "/build/assets/AccountFavoritesTab-BJfcgLaA.js"
+    "/build/assets/AccountFavoritesTab-BD8R4Myi.js"
   ],
   "resources/js/pages/user/account/components/AccountProfileTab.tsx": [
-    "/build/assets/AccountProfileTab-BhQuo1T9.js"
+    "/build/assets/AccountProfileTab-XIXJHwgB.js"
   ],
   "resources/js/pages/user/account/components/AccountRefugeCardTab.tsx": [
-    "/build/assets/AccountRefugeCardTab-B94g_36k.js"
+    "/build/assets/AccountRefugeCardTab-DMgRXscU.js"
   ],
   "resources/js/pages/user/account/components/AccountRetreatsTab.tsx": [
-    "/build/assets/AccountRetreatsTab-BucNuE0M.js"
+    "/build/assets/AccountRetreatsTab-C1dgo-I-.js"
   ],
   "resources/js/pages/user/account/components/AccountSecurityTab.tsx": [
-    "/build/assets/AccountSecurityTab-D3z_mzZ_.js"
+    "/build/assets/AccountSecurityTab-D7dAH-ay.js"
   ],
   "resources/js/pages/user/account/index.tsx": [
-    "/build/assets/account-CjRiY-6J.js"
+    "/build/assets/account-BWtXMb8I.js"
   ],
   "resources/js/pages/user/auth/AuthPages.tsx": [
-    "/build/assets/AuthPages-D6Kzz4Bq.js"
+    "/build/assets/AuthPages-BBUQ2o-0.js"
   ],
   "resources/js/pages/user/auth/forgot-password.tsx": [
-    "/build/assets/forgot-password-C3Bt4EuW.js"
+    "/build/assets/forgot-password-COwJAHdm.js"
   ],
   "resources/js/pages/user/auth/login.tsx": [
-    "/build/assets/login-BeAh0FLf.js"
+    "/build/assets/login-GgGBfPyM.js"
   ],
   "resources/js/pages/user/auth/register.tsx": [
-    "/build/assets/register-CfMe-GV6.js"
+    "/build/assets/register-T2CegLvL.js"
   ],
   "resources/js/pages/user/auth/reset-password.tsx": [
-    "/build/assets/reset-password-CajaBZef.js"
+    "/build/assets/reset-password-DahgJUCs.js"
   ],
   "resources/js/pages/user/auth/verify-otp.tsx": [
-    "/build/assets/verify-otp-HGZqLGJ8.js"
+    "/build/assets/verify-otp-CRfkcuom.js"
   ],
   "resources/js/pages/user/dharma-voice/index.tsx": [
-    "/build/assets/dharma-voice-C799zcZ6.js"
+    "/build/assets/dharma-voice-eTEAghbZ.js"
   ],
   "resources/js/pages/user/donation/index.tsx": [
-    "/build/assets/donation-DYnXORzu.js"
+    "/build/assets/donation-B12bh_Gl.js"
   ],
   "resources/js/pages/user/errors/ClientErrorViews.tsx": [
     "/build/assets/ClientErrorViews-C4HjTJ_K.js"
   ],
   "resources/js/pages/user/faq/index.tsx": [
-    "/build/assets/faq-BEZKwKEQ.js"
+    "/build/assets/faq-BkflJCyQ.js"
   ],
   "resources/js/pages/user/gallery/index.tsx": [
-    "/build/assets/gallery-BNvURQZv.js"
+    "/build/assets/gallery-BdXvd7M-.js"
+  ],
+  "resources/js/pages/user/home/components/HomeAbbotAndScheduleSection.tsx": [
+    "/build/assets/HomeAbbotAndScheduleSection-CbTlIkeB.js"
   ],
   "resources/js/pages/user/home/components/HomeDharmaAndFundsSection.tsx": [
-    "/build/assets/HomeDharmaAndFundsSection-BGHDnMfy.js"
+    "/build/assets/HomeDharmaAndFundsSection-DbSIB30y.js"
+  ],
+  "resources/js/pages/user/home/components/HomeDharmaAndScripturesSection.tsx": [
+    "/build/assets/HomeDharmaAndScripturesSection-elhS8mYF.js"
   ],
   "resources/js/pages/user/home/components/HomeHeroSection.tsx": [
-    "/build/assets/HomeHeroSection-CT3cifYH.js"
+    "/build/assets/HomeHeroSection-CgtB_IaZ.js"
   ],
   "resources/js/pages/user/home/components/HomeNewsSection.tsx": [
-    "/build/assets/HomeNewsSection-CtuU3Rpw.js"
+    "/build/assets/HomeNewsSection-DazRM_q2.js"
+  ],
+  "resources/js/pages/user/home/components/HomePrayerModal.tsx": [
+    "/build/assets/HomePrayerModal-CN7CM7_L.js"
   ],
   "resources/js/pages/user/home/components/HomeQuickActions.tsx": [
-    "/build/assets/HomeQuickActions-4v3TP0gD.js"
+    "/build/assets/HomeQuickActions-Cl2pdoJ2.js"
   ],
   "resources/js/pages/user/home/components/HomeRetreatsSection.tsx": [
-    "/build/assets/HomeRetreatsSection-DbVJ3jhH.js"
+    "/build/assets/HomeRetreatsSection-Cldji3Wu.js"
   ],
   "resources/js/pages/user/home/index.tsx": [
-    "/build/assets/home-BCm99_ly.js"
+    "/build/assets/home-BPzo3UEF.js"
   ],
   "resources/js/pages/user/introduction/index.tsx": [
-    "/build/assets/introduction-C-GOVQ2e.js"
+    "/build/assets/introduction-CLIMJV58.js"
   ],
   "resources/js/pages/user/legal/privacy.tsx": [
-    "/build/assets/privacy-Ny2q-mp2.js"
+    "/build/assets/privacy--njC257Y.js"
   ],
   "resources/js/pages/user/legal/terms.tsx": [
-    "/build/assets/terms-BhXb2yci.js"
+    "/build/assets/terms-BvsXNBsM.js"
   ],
   "resources/js/pages/user/monastic/index.tsx": [
-    "/build/assets/monastic-DCdqIoEL.js"
+    "/build/assets/monastic-u9qviBD5.js"
   ],
   "resources/js/pages/user/news/index.tsx": [
-    "/build/assets/news-KX8aodFv.js"
+    "/build/assets/news-DwlQ1XLP.js"
   ],
   "resources/js/pages/user/news/show.tsx": [
-    "/build/assets/show-EL3pArAk.js"
+    "/build/assets/show-DV70E2yw.js"
   ],
   "resources/js/pages/user/refuge-registration/index.tsx": [
-    "/build/assets/refuge-registration-Bl8fpJZU.js"
+    "/build/assets/refuge-registration-Bc3Dte3E.js"
   ],
   "resources/js/pages/user/ritual-retreat/index.tsx": [
-    "/build/assets/ritual-retreat-BdKGkasN.js"
+    "/build/assets/ritual-retreat-0Ukyva06.js"
   ],
   "resources/js/pages/user/search/index.tsx": [
-    "/build/assets/search-CvTFpw-h.js"
+    "/build/assets/search-DdsjUoWX.js"
   ],
   "resources/js/pages/user/volunteer-registration/index.tsx": [
-    "/build/assets/volunteer-registration-E-Xt06Q0.js"
+    "/build/assets/volunteer-registration-BghP9kS3.js"
   ],
   "resources/js/shared/hooks/useButtonLoading.ts": [
     "/build/assets/AppButton-CuYlyF8D.js"
@@ -2623,25 +2632,25 @@
     "/build/assets/AdminLayout-CUVMvuW1.js"
   ],
   "resources/js/shared/layouts/user/BuddhistPortalLayout.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/ClientPortalShell.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientAnnouncementBar.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientFooter.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientHeader.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientMobileDrawer.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/layouts/user/components/ClientSitemapDrawer.tsx": [
-    "/build/assets/ClientPortalShell-CIr18y6i.js"
+    "/build/assets/ClientPortalShell-07l8Cm2i.js"
   ],
   "resources/js/shared/providers/AppDateLocaleProvider.tsx": [],
   "resources/js/shared/providers/AppProviders.tsx": [],

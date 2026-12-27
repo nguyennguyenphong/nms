@@ -1,28 +1,31 @@
 import { Head } from '@inertiajs/react';
 import { lazy, useState } from 'react';
 
-import ClientDonationModal from '@/features/user/components/ClientDonationModal';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
 import { useClientNavigation } from '@/features/user/context/ClientNavigationContext';
 import { MOCK_TEMPLE_INFO } from '@/features/user/data/mockPortalData';
 import HomeHeroSection from '@/pages/user/home/components/HomeHeroSection';
+import HomePrayerModal from '@/pages/user/home/components/HomePrayerModal';
 import HomeQuickActions from '@/pages/user/home/components/HomeQuickActions';
 import ClientPortalShell from '@/shared/layouts/user/ClientPortalShell';
 import LazySection from '@/shared/ui/feedback/LazySection';
 
+const LazyHomeAbbotAndSchedule = lazy(
+    () => import('@/pages/user/home/components/HomeAbbotAndScheduleSection'),
+);
 const LazyHomeNewsSection = lazy(
     () => import('@/pages/user/home/components/HomeNewsSection'),
 );
 const LazyHomeRetreatsSection = lazy(
     () => import('@/pages/user/home/components/HomeRetreatsSection'),
 );
-const LazyHomeDharmaAndFundsSection = lazy(
-    () => import('@/pages/user/home/components/HomeDharmaAndFundsSection'),
+const LazyHomeDharmaAndScriptures = lazy(
+    () => import('@/pages/user/home/components/HomeDharmaAndScripturesSection'),
 );
 
 export function HomeView() {
     const { navigate } = useClientNavigation();
-    const [donationModalOpen, setDonationModalOpen] = useState(false);
+    const [prayerModalOpen, setPrayerModalOpen] = useState(false);
 
     return (
         <>
@@ -32,10 +35,17 @@ export function HomeView() {
                 <div className="space-y-8 sm:space-y-10">
                     <HomeHeroSection
                         onNavigate={navigate}
-                        onOpenDonation={() => setDonationModalOpen(true)}
+                        onOpenPrayer={() => setPrayerModalOpen(true)}
                     />
 
-                    <HomeQuickActions onNavigate={navigate} />
+                    <HomeQuickActions
+                        onNavigate={navigate}
+                        onOpenPrayer={() => setPrayerModalOpen(true)}
+                    />
+
+                    <LazySection height={280}>
+                        <LazyHomeAbbotAndSchedule onNavigate={navigate} />
+                    </LazySection>
 
                     <LazySection height={360}>
                         <LazyHomeNewsSection onNavigate={navigate} />
@@ -45,18 +55,15 @@ export function HomeView() {
                         <LazyHomeRetreatsSection onNavigate={navigate} />
                     </LazySection>
 
-                    <LazySection height={420}>
-                        <LazyHomeDharmaAndFundsSection
-                            onNavigate={navigate}
-                            onOpenDonation={() => setDonationModalOpen(true)}
-                        />
+                    <LazySection height={440}>
+                        <LazyHomeDharmaAndScriptures onNavigate={navigate} />
                     </LazySection>
                 </div>
             </ClientContainer>
 
-            <ClientDonationModal
-                opened={donationModalOpen}
-                onClose={() => setDonationModalOpen(false)}
+            <HomePrayerModal
+                opened={prayerModalOpen}
+                onClose={() => setPrayerModalOpen(false)}
             />
         </>
     );

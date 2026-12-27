@@ -6,13 +6,13 @@ import ClientSectionHeader from '@/features/user/components/ClientSectionHeader'
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
 import {
     ClientAvatar,
+    ClientBadge,
+    ClientButton,
     ClientDivider,
 } from '@/features/user/components/ui/ClientPrimitives';
 import { MOCK_MONASTICS } from '@/features/user/data/mockPortalData';
 import type { ClientMonasticItem } from '@/features/user/types';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppModal,
     AppPaper,
@@ -97,13 +97,13 @@ export function MonasticView() {
                                             className="ring-2 ring-amber-200"
                                         />
                                         <AppGroup gap={6} mt="md">
-                                            <AppBadge color="amber" variant="light" size="xs">
+                                            <ClientBadge tone="amber" variant="light">
                                                 {item.rank_title}
-                                            </AppBadge>
+                                            </ClientBadge>
                                             {item.is_deceased && (
-                                                <AppBadge color="gray" variant="light" size="xs">
+                                                <ClientBadge tone="stone" variant="light">
                                                     Tổ sư Khai sơn
-                                                </AppBadge>
+                                                </ClientBadge>
                                             )}
                                         </AppGroup>
                                         <AppTitle order={4} className="mt-2 font-bold text-stone-900">
@@ -131,16 +131,15 @@ export function MonasticView() {
                                         {item.biography}
                                     </AppText>
 
-                                    <AppButton
-                                        variant="light"
-                                        color="amber"
+                                    <ClientButton
+                                        variant="soft"
                                         size="xs"
                                         fullWidth
-                                        mt="md"
+                                        className="mt-4"
                                         onClick={() => setSelected(item)}
                                     >
                                         Xem Tiểu sử & Hành trạng
-                                    </AppButton>
+                                    </ClientButton>
                                 </AppPaper>
                             ))}
                         </AppSimpleGrid>

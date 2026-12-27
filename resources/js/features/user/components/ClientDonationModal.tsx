@@ -1,10 +1,10 @@
 import { notifications } from '@mantine/notifications';
 import { useState, type SyntheticEvent } from 'react';
 
+import { ClientButton } from '@/features/user/components/ui/ClientPrimitives';
 import { MOCK_DONATION_FUNDS, MOCK_TEMPLE_INFO } from '@/features/user/data/mockPortalData';
 import {
     AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppModal,
@@ -204,12 +204,12 @@ export default function ClientDonationModal({
                     </FeedbackAlert>
 
                     <AppGroup justify="flex-end" gap="sm">
-                        <AppButton variant="default" onClick={onClose}>
+                        <ClientButton variant="outline" onClick={onClose}>
                             Đóng
-                        </AppButton>
-                        <AppButton type="submit" color="amber">
+                        </ClientButton>
+                        <ClientButton type="submit" variant="primary">
                             Xác nhận Phát tâm
-                        </AppButton>
+                        </ClientButton>
                     </AppGroup>
                 </AppStack>
             </form>

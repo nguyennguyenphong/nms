@@ -3,11 +3,13 @@ import { notifications } from '@mantine/notifications';
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
 
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
-import { ClientLotusEmblem } from '@/features/user/components/ui/ClientPrimitives';
+import {
+    ClientButton,
+    ClientLotusEmblem,
+} from '@/features/user/components/ui/ClientPrimitives';
 import { useClientNavigation } from '@/features/user/context/ClientNavigationContext';
 import { MOCK_TEMPLE_INFO } from '@/features/user/data/mockPortalData';
 import {
-    AppButton,
     AppGroup,
     AppPaper,
     AppStack,
@@ -111,9 +113,9 @@ export function LoginView() {
                                 Quên mật khẩu?
                             </button>
                         </AppGroup>
-                        <AppButton type="submit" color="amber" fullWidth>
+                        <ClientButton type="submit" variant="primary" fullWidth>
                             Đăng nhập
-                        </AppButton>
+                        </ClientButton>
                         <div className="text-center text-xs text-stone-600">
                             Chưa có tài khoản Phật tử?{' '}
                             <button
@@ -186,9 +188,9 @@ export function RegisterView() {
                             value={password}
                             onChange={(e) => setPassword(e.currentTarget.value)}
                         />
-                        <AppButton type="submit" color="amber" fullWidth>
+                        <ClientButton type="submit" variant="primary" fullWidth>
                             Đăng ký Tài khoản
-                        </AppButton>
+                        </ClientButton>
                         <div className="text-center text-xs text-stone-600">
                             Đã có tài khoản?{' '}
                             <button
@@ -237,17 +239,16 @@ export function ForgotPasswordView() {
                             value={email}
                             onChange={(e) => setEmail(e.currentTarget.value)}
                         />
-                        <AppButton type="submit" color="amber" fullWidth>
+                        <ClientButton type="submit" variant="primary" fullWidth>
                             Gửi mã OTP
-                        </AppButton>
-                        <AppButton
-                            variant="subtle"
-                            color="gray"
+                        </ClientButton>
+                        <ClientButton
+                            variant="ghost"
                             fullWidth
                             onClick={() => navigate('login')}
                         >
                             Quay lại Đăng nhập
-                        </AppButton>
+                        </ClientButton>
                     </AppStack>
                 </form>
             </AuthCardShell>
@@ -288,9 +289,9 @@ export function VerifyOtpView() {
                             value={otp}
                             onChange={(e) => setOtp(e.currentTarget.value)}
                         />
-                        <AppButton type="submit" color="amber" fullWidth>
+                        <ClientButton type="submit" variant="primary" fullWidth>
                             Xác nhận OTP
-                        </AppButton>
+                        </ClientButton>
                     </AppStack>
                 </form>
             </AuthCardShell>
@@ -342,9 +343,9 @@ export function ResetPasswordView() {
                             value={confirm}
                             onChange={(e) => setConfirm(e.currentTarget.value)}
                         />
-                        <AppButton type="submit" color="amber" fullWidth>
+                        <ClientButton type="submit" variant="primary" fullWidth>
                             Lưu mật khẩu mới
-                        </AppButton>
+                        </ClientButton>
                     </AppStack>
                 </form>
             </AuthCardShell>

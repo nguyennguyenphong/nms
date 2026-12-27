@@ -162,8 +162,8 @@ export function AccountView() {
                                     className={clsx(
                                         'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition',
                                         isSelected
-                                            ? 'bg-amber-700 text-white shadow-xs'
-                                            : 'border border-stone-200 bg-white text-stone-700 hover:border-amber-300 hover:text-amber-900',
+                                            ? 'bg-[#7c2d12] text-white shadow-xs'
+                                            : 'border border-stone-200 bg-white text-stone-700 hover:border-[#7c2d12]/40 hover:text-[#7c2d12]',
                                     )}
                                 >
                                     <Icon name={tab.icon} size={15} />

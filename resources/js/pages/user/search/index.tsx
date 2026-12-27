@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
+import { ClientBadge } from '@/features/user/components/ui/ClientPrimitives';
 import { useClientNavigation } from '@/features/user/context/ClientNavigationContext';
 import {
     MOCK_DHARMA_VOICES,
@@ -15,7 +16,6 @@ import {
 } from '@/features/user/data/mockPortalData';
 import type { ClientRouteKey } from '@/features/user/types';
 import {
-    AppBadge,
     AppPaper,
     AppStack,
     EmptyState,
@@ -148,10 +148,10 @@ export function SearchView() {
                                         className="border-stone-200/90 bg-white transition hover:border-amber-300"
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <AppBadge color="amber" variant="light" size="xs">
+                                            <ClientBadge tone="amber" variant="light">
                                                 {entry.type}
-                                            </AppBadge>
-                                            <AppText size="xs" fw={600} className="text-amber-800">
+                                            </ClientBadge>
+                                            <AppText size="xs" fw={600} className="text-[#7c2d12]">
                                                 Xem chi tiết →
                                             </AppText>
                                         </div>

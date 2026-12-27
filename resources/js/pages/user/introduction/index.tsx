@@ -3,7 +3,11 @@ import { Head } from '@inertiajs/react';
 import ClientSectionHeader from '@/features/user/components/ClientSectionHeader';
 import ClientAccordion from '@/features/user/components/ui/ClientAccordion';
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
-import { ClientAvatar } from '@/features/user/components/ui/ClientPrimitives';
+import {
+    ClientAvatar,
+    ClientBadge,
+    ClientButton,
+} from '@/features/user/components/ui/ClientPrimitives';
 import { useClientNavigation } from '@/features/user/context/ClientNavigationContext';
 import {
     MOCK_ABBOT,
@@ -12,8 +16,6 @@ import {
     MOCK_TEMPLE_RULES,
 } from '@/features/user/data/mockPortalData';
 import {
-    AppBadge,
-    AppButton,
     AppGrid,
     AppGroup,
     AppPaper,
@@ -43,12 +45,12 @@ export function IntroductionView() {
                     >
                         <AppStack gap="sm">
                             <AppGroup justify="space-between" wrap="wrap">
-                                <AppBadge color="amber" variant="light" size="md">
+                                <ClientBadge tone="amber" variant="light">
                                     Khai sơn năm {MOCK_TEMPLE_INFO.founding_year}
-                                </AppBadge>
-                                <AppBadge color="teal" variant="light" size="md">
+                                </ClientBadge>
+                                <ClientBadge tone="teal" variant="light">
                                     {MOCK_TEMPLE_INFO.sect}
-                                </AppBadge>
+                                </ClientBadge>
                             </AppGroup>
                             <AppTitle
                                 order={1}
@@ -94,19 +96,18 @@ export function IntroductionView() {
                                         </AppText>
                                     </AppPaper>
                                     <AppGroup gap="sm">
-                                        <AppButton
-                                            color="amber"
+                                        <ClientButton
+                                            variant="primary"
                                             onClick={() => navigate('monastic')}
                                         >
                                             Xem Danh sách Chư Tăng Ni
-                                        </AppButton>
-                                        <AppButton
-                                            variant="light"
-                                            color="amber"
+                                        </ClientButton>
+                                        <ClientButton
+                                            variant="soft"
                                             onClick={() => navigate('ritual-retreat')}
                                         >
                                             Xem Lịch Khóa tu
-                                        </AppButton>
+                                        </ClientButton>
                                     </AppGroup>
                                 </AppStack>
                             </SectionCard>
@@ -122,9 +123,9 @@ export function IntroductionView() {
                                             label={MOCK_ABBOT.dharma_name}
                                         />
                                         <div>
-                                            <AppBadge color="amber" variant="light" size="xs">
+                                            <ClientBadge tone="amber" variant="light">
                                                 {MOCK_ABBOT.rank_title}
-                                            </AppBadge>
+                                            </ClientBadge>
                                             <AppTitle order={4} className="mt-1 font-bold">
                                                 {MOCK_ABBOT.dharma_name} ({MOCK_ABBOT.han_nom_name})
                                             </AppTitle>
@@ -157,13 +158,12 @@ export function IntroductionView() {
                                 title: `${rule.code} · ${rule.title}`,
                                 subtitle: `Phân nhóm: ${rule.category}`,
                                 badge: (
-                                    <AppBadge
-                                        color={rule.is_mandatory ? 'amber' : 'gray'}
+                                    <ClientBadge
+                                        tone={rule.is_mandatory ? 'amber' : 'stone'}
                                         variant="light"
-                                        size="xs"
                                     >
                                         {rule.is_mandatory ? 'Bắt buộc' : 'Khuyến nghị'}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ),
                                 content: rule.content,
                             }))}
@@ -186,9 +186,9 @@ export function IntroductionView() {
                                     className="border-stone-200/90 bg-white"
                                 >
                                     <AppGroup justify="space-between" mb="xs">
-                                        <AppBadge color="amber" variant="filled">
+                                        <ClientBadge tone="amber" variant="filled">
                                             Năm {ach.year}
-                                        </AppBadge>
+                                        </ClientBadge>
                                         <Icon name="award" size={18} />
                                     </AppGroup>
                                     <AppTitle order={5} className="font-bold text-stone-900">

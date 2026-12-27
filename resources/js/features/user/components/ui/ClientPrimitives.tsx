@@ -5,9 +5,9 @@ export type ClientTone = 'amber' | 'teal' | 'red' | 'stone' | 'blue';
 
 const BADGE_TONES: Record<ClientTone, Record<'light' | 'filled' | 'outline', string>> = {
     amber: {
-        light: 'bg-amber-50 text-amber-900 ring-1 ring-amber-200/80',
-        filled: 'bg-amber-700 text-white',
-        outline: 'border border-amber-300 text-amber-900 bg-white',
+        light: 'bg-[#7c2d12]/10 text-[#7c2d12] ring-1 ring-[#7c2d12]/20',
+        filled: 'bg-[#7c2d12] text-white',
+        outline: 'border border-[#7c2d12]/35 text-[#7c2d12] bg-white',
     },
     teal: {
         light: 'bg-teal-50 text-teal-800 ring-1 ring-teal-200/80',
@@ -60,12 +60,12 @@ const BUTTON_VARIANTS: Record<
     string
 > = {
     primary:
-        'bg-amber-700 text-white shadow-xs hover:bg-amber-800 active:bg-amber-900 focus-visible:ring-2 focus-visible:ring-amber-500/40',
-    soft: 'bg-amber-50 text-amber-900 ring-1 ring-amber-200/80 hover:bg-amber-100 active:bg-amber-200/70',
+        'bg-[#7c2d12] text-white shadow-xs hover:bg-[#66240e] active:bg-[#521c0a] focus-visible:ring-2 focus-visible:ring-[#7c2d12]/40',
+    soft: 'bg-[#7c2d12] text-white shadow-xs hover:bg-[#66240e] active:bg-[#521c0a] focus-visible:ring-2 focus-visible:ring-[#7c2d12]/40',
     outline:
-        'border border-stone-300 bg-white text-stone-800 hover:border-amber-400 hover:bg-amber-50/40',
-    ghost: 'text-stone-700 hover:bg-stone-100 hover:text-stone-950',
-    white: 'bg-white text-stone-900 shadow-xs hover:bg-amber-50',
+        'border border-[#7c2d12] bg-white text-[#7c2d12] hover:bg-[#7c2d12] hover:text-white active:bg-[#66240e]',
+    ghost: 'text-[#7c2d12] hover:bg-[#7c2d12]/10',
+    white: 'bg-[#7c2d12] text-white ring-1 ring-amber-200/70 shadow-xs hover:bg-[#66240e]',
 };
 
 const BUTTON_SIZES: Record<'xs' | 'sm' | 'md', string> = {
@@ -79,6 +79,7 @@ export interface ClientButtonProps
     variant?: 'primary' | 'soft' | 'outline' | 'ghost' | 'white';
     size?: 'xs' | 'sm' | 'md';
     fullWidth?: boolean;
+    loading?: boolean;
     leftIcon?: ReactNode;
     rightIcon?: ReactNode;
 }
@@ -88,6 +89,8 @@ export function ClientButton({
     variant = 'primary',
     size = 'sm',
     fullWidth = false,
+    loading = false,
+    disabled = false,
     leftIcon,
     rightIcon,
     type = 'button',
@@ -97,6 +100,8 @@ export function ClientButton({
     return (
         <button
             type={type}
+            disabled={disabled || loading}
+            aria-busy={loading || undefined}
             className={clsx(
                 'inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-all duration-150 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
                 BUTTON_VARIANTS[variant],
@@ -106,7 +111,14 @@ export function ClientButton({
             )}
             {...props}
         >
-            {leftIcon}
+            {loading ? (
+                <span
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+            ) : (
+                leftIcon
+            )}
             <span>{children}</span>
             {rightIcon}
         </button>

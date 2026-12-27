@@ -7,14 +7,14 @@ import ClientSectionHeader from '@/features/user/components/ClientSectionHeader'
 import ClientContainer from '@/features/user/components/ui/ClientContainer';
 import {
     ClientAvatar,
+    ClientBadge,
+    ClientButton,
     ClientDivider,
 } from '@/features/user/components/ui/ClientPrimitives';
 import { useClientNavigation } from '@/features/user/context/ClientNavigationContext';
 import { MOCK_COMMENTS, MOCK_NEWS } from '@/features/user/data/mockPortalData';
 import type { ClientCommentItem } from '@/features/user/types';
 import {
-    AppBadge,
-    AppButton,
     AppGroup,
     AppPaper,
     AppSimpleGrid,
@@ -67,15 +67,14 @@ export function NewsDetailView() {
             <ClientContainer size="lg">
                 <AppStack gap="xl">
                     <div>
-                        <AppButton
-                            variant="subtle"
-                            color="gray"
+                        <ClientButton
+                            variant="ghost"
                             size="xs"
-                            leftSection={<Icon name="arrowLeft" size={14} />}
+                            leftIcon={<Icon name="arrowLeft" size={14} />}
                             onClick={() => navigate('news')}
                         >
                             Quay lại danh sách Tin tức
-                        </AppButton>
+                        </ClientButton>
                     </div>
 
                     <AppPaper
@@ -86,16 +85,16 @@ export function NewsDetailView() {
                     >
                         <AppStack gap="md">
                             <AppGroup gap="xs" wrap="wrap">
-                                <AppBadge color="amber" variant="filled">
+                                <ClientBadge tone="amber" variant="filled">
                                     {article.category_name}
-                                </AppBadge>
-                                <AppBadge color="gray" variant="light">
+                                </ClientBadge>
+                                <ClientBadge tone="stone" variant="light">
                                     {article.priority_label}
-                                </AppBadge>
+                                </ClientBadge>
                                 {article.tags.map((tag) => (
-                                    <AppBadge key={tag} color="teal" variant="outline">
+                                    <ClientBadge key={tag} tone="teal" variant="outline">
                                         #{tag}
-                                    </AppBadge>
+                                    </ClientBadge>
                                 ))}
                             </AppGroup>
 
@@ -146,20 +145,18 @@ export function NewsDetailView() {
 
                             <AppGroup justify="space-between" wrap="wrap">
                                 <AppGroup gap="xs">
-                                    <AppButton
-                                        variant={liked ? 'filled' : 'light'}
-                                        color="amber"
+                                    <ClientButton
+                                        variant={liked ? 'primary' : 'soft'}
                                         size="xs"
-                                        leftSection={<Icon name="heart" size={14} />}
+                                        leftIcon={<Icon name="heart" size={14} />}
                                         onClick={() => setLiked(!liked)}
                                     >
                                         Hoan hỷ ({article.like_count + (liked ? 1 : 0)})
-                                    </AppButton>
-                                    <AppButton
-                                        variant="light"
-                                        color="gray"
+                                    </ClientButton>
+                                    <ClientButton
+                                        variant="outline"
                                         size="xs"
-                                        leftSection={<Icon name="link" size={14} />}
+                                        leftIcon={<Icon name="link" size={14} />}
                                         onClick={() =>
                                             notifications.show({
                                                 title: 'Đã sao chép liên kết',
@@ -169,7 +166,7 @@ export function NewsDetailView() {
                                         }
                                     >
                                         Chia sẻ ({article.share_count})
-                                    </AppButton>
+                                    </ClientButton>
                                 </AppGroup>
                             </AppGroup>
                         </AppStack>
@@ -193,9 +190,9 @@ export function NewsDetailView() {
                                             }
                                         />
                                         <AppGroup justify="flex-end">
-                                            <AppButton type="submit" color="amber" size="sm">
+                                            <ClientButton type="submit" variant="primary" size="sm">
                                                 Gửi bình luận
-                                            </AppButton>
+                                            </ClientButton>
                                         </AppGroup>
                                     </AppStack>
                                 </form>

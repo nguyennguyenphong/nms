@@ -19,7 +19,7 @@ export interface ClientTabsProps extends Omit<TabsProps, 'children'> {
 export default function ClientTabs({
     items,
     children,
-    color = 'amber',
+    color = '#7c2d12',
     variant = 'pills',
     radius = 'md',
     className,
