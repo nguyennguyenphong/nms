@@ -13,15 +13,29 @@ use Illuminate\Database\Seeder;
 class RoleMenuPermissionSeeder extends Seeder
 {
     /**
-     * Grant default admin menu visibility to superadmin and admin roles.
+     * Grant default menu visibility:
+     * - `superadmin` and `admin` roles -> `admin` guard menus
+     * - `buddhist` and `user` (client) roles -> `web` guard menus
      */
     public function run(): void
     {
-        $roles = Role::query()->whereIn('role_name', ['superadmin', 'admin'])->get();
-        $menus = TempleMenu::query()->where('guard_name', 'admin')->get();
+        $adminRoles = Role::query()->whereIn('role_name', ['superadmin', 'admin'])->get();
+        $adminMenus = TempleMenu::query()->where('guard_name', 'admin')->get();
 
-        foreach ($roles as $role) {
-            foreach ($menus as $menu) {
+        foreach ($adminRoles as $role) {
+            foreach ($adminMenus as $menu) {
+                RoleMenuPermission::query()->firstOrCreate(
+                    ['role_id' => $role->id, 'menu_id' => $menu->id],
+                    ['can_view' => true, 'is_active' => true]
+                );
+            }
+        }
+
+        $clientRoles = Role::query()->whereIn('role_name', ['buddhist', 'user'])->get();
+        $webMenus = TempleMenu::query()->where('guard_name', 'web')->get();
+
+        foreach ($clientRoles as $role) {
+            foreach ($webMenus as $menu) {
                 RoleMenuPermission::query()->firstOrCreate(
                     ['role_id' => $role->id, 'menu_id' => $menu->id],
                     ['can_view' => true, 'is_active' => true]

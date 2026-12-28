@@ -12,7 +12,18 @@ use Illuminate\Validation\Rule;
 
 class TempleHeroRequest extends BaseFormRequest
 {
-    public const VALID_SOURCE_TYPES = ['manual', 'latest_news', 'upcoming_event', 'featured_retreat'];
+    public const VALID_SOURCE_TYPES = [
+        'manual',
+        'latest_news',
+        'upcoming_event',
+        'featured_retreat',
+        'latest_dharma_voice',
+        'featured_scripture',
+        'featured_gallery',
+        'latest_announcement',
+        'monastic_list',
+        'charity_activity',
+    ];
 
     private const HEX_COLOR_REGEX = '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/';
 
@@ -58,12 +69,18 @@ class TempleHeroRequest extends BaseFormRequest
             }
         }
 
+        $heroMode = mb_strtolower(trim((string) $this->input('hero_mode', 'image_text')));
+        $heroModeIndex = array_search($heroMode, TempleHero::HERO_MODES, true);
+        $resolvedDisplayType = $heroModeIndex !== false
+            ? $heroModeIndex + 1
+            : (int) $this->input('display_type', 1);
+
         $merged = [
             'title' => $title,
             'slug' => $rawSlug !== '' ? Str::slug($rawSlug) : Str::slug($title),
             'menu_id' => $this->filled('menu_id') ? (int) $this->input('menu_id') : null,
-            'display_type' => (int) $this->input('display_type', 1),
-            'hero_mode' => mb_strtolower(trim((string) $this->input('hero_mode', 'image_text'))),
+            'display_type' => $resolvedDisplayType,
+            'hero_mode' => $heroMode,
             'description' => $this->filled('description') ? trim((string) $this->input('description')) : null,
             'background_color' => $this->filled('background_color') ? trim((string) $this->input('background_color')) : '#7c2d12',
             'text_color' => $this->filled('text_color') ? trim((string) $this->input('text_color')) : '#ffffff',
@@ -105,7 +122,11 @@ class TempleHeroRequest extends BaseFormRequest
                 'regex:/^[a-z0-9-]+$/',
                 Rule::unique('temple_heroes', 'slug')->ignore($id)->whereNull('deleted_at'),
             ],
-            'menu_id' => ['nullable', 'integer', Rule::exists('temple_menus', 'id')->whereNull('deleted_at')],
+            'menu_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('temple_menus', 'id')->where('guard_name', 'web')->whereNull('deleted_at'),
+            ],
             'display_type' => ['required', 'integer', 'between:1,6'],
             'hero_mode' => ['required', 'string', Rule::in(TempleHero::HERO_MODES)],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -147,6 +168,16 @@ class TempleHeroRequest extends BaseFormRequest
 
             $trimmed = trim($value);
             if ($trimmed === '') {
+                return;
+            }
+
+            if (str_contains($trimmed, '..')) {
+                $fail('Đường dẫn không hợp lệ.');
+
+                return;
+            }
+
+            if (str_starts_with($trimmed, 'storage/')) {
                 return;
             }
 

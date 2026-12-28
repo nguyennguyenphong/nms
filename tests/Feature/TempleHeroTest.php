@@ -69,15 +69,26 @@ test('index page lists temple heroes with deferred stats', function () {
 });
 
 test('create page renders form options', function () {
+    $adminMenu = TempleMenu::query()->create([
+        'title' => ['vi' => 'Admin Dashboard'],
+        'slug' => 'admin-dashboard-test',
+        'link' => 'admin.dashboard.index',
+        'guard_name' => 'admin',
+        'is_active' => true,
+    ]);
+
     $this->get(route('admin.temple-heroes.create'))
         ->assertStatus(200)
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/temple-heroes/create')
-            ->has('menuOptions')
+            ->has('menuOptions', 1)
+            ->where('menuOptions.0.value', (string) $this->menu->id)
             ->has('heroModeOptions', 6)
-            ->has('sourceTypeOptions', 4)
+            ->has('sourceTypeOptions', 10)
             ->has('urls.store')
         );
+
+    expect($adminMenu->id)->not->toBe($this->menu->id);
 });
 
 test('store creates temple hero, clears menu cache, and redirects to show', function () {
@@ -297,8 +308,31 @@ test('store and update handle uploaded background image and removal like temple 
     $storedPath = str_replace('storage/', '', (string) $hero->background_image);
     Storage::disk('public')->assertExists($storedPath);
 
+    // Updating another field while keeping existing storage/... background_image must pass validation
     $this->put(route('admin.temple-heroes.update', ['id' => $hero->id]), [
-        'title' => 'Hero Upload Ảnh',
+        'title' => 'Hero Upload Ảnh Đã Cập Nhật',
+        'slug' => 'hero-upload-anh',
+        'hero_mode' => 'carousel',
+        'background_image' => $hero->background_image,
+        'background_color' => '#7c2d12',
+        'text_color' => '#ffffff',
+        'overlay_opacity' => 40,
+        'marquee_speed' => 30,
+        'autoplay_interval' => 5000,
+        'display_order' => 0,
+        'source_type' => 'manual',
+        'source_limit' => 5,
+        'is_active' => true,
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $hero->refresh();
+    expect($hero->title)->toBe('Hero Upload Ảnh Đã Cập Nhật')
+        ->and($hero->display_type)->toBe(6)
+        ->and($hero->background_image)->toBe('storage/'.$storedPath);
+
+    // Removing background_image deletes stored file and sets column to null
+    $this->put(route('admin.temple-heroes.update', ['id' => $hero->id]), [
+        'title' => 'Hero Upload Ảnh Đã Cập Nhật',
         'slug' => 'hero-upload-anh',
         'display_type' => 1,
         'hero_mode' => 'image_text',

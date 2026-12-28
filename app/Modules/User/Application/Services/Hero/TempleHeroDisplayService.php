@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\User\Application\Services\Hero;
 
+use App\Models\CharityActivity;
+use App\Models\DharmaVoice;
+use App\Models\Monastic;
 use App\Models\Retreat;
 use App\Models\TempleEvent;
+use App\Models\TempleGallery;
 use App\Models\TempleHero;
 use App\Models\TempleNews;
+use App\Models\TempleScripture;
+use App\Models\TempleWebAnnouncement;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -171,6 +177,102 @@ class TempleHeroDisplayService
                     'subtitle' => $r->description,
                     'image' => $r->banner ?: $r->thumbnail,
                     'link' => route('ritual-retreat.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'latest_dharma_voice' && Schema::hasTable('temple_dharma_voices')) {
+            return DharmaVoice::query()
+                ->where('status', 'published')
+                ->orderByDesc('is_featured')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['title', 'description', 'thumbnail'])
+                ->map(static fn (DharmaVoice $d): array => [
+                    'title' => $d->title,
+                    'subtitle' => $d->description,
+                    'image' => $d->thumbnail,
+                    'link' => route('dharma-voice.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'featured_scripture' && Schema::hasTable('temple_scriptures')) {
+            return TempleScripture::query()
+                ->where('is_public', true)
+                ->orderByDesc('is_featured')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['title', 'summary', 'cover_image'])
+                ->map(static fn (TempleScripture $s): array => [
+                    'title' => $s->title,
+                    'subtitle' => $s->summary,
+                    'image' => $s->cover_image,
+                    'link' => route('dharma-voice.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'featured_gallery' && Schema::hasTable('temple_galleries')) {
+            return TempleGallery::query()
+                ->where('status', 'published')
+                ->orderByDesc('is_featured')
+                ->orderBy('display_order')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['title', 'description', 'thumbnail', 'banner'])
+                ->map(static fn (TempleGallery $g): array => [
+                    'title' => $g->title,
+                    'subtitle' => $g->description,
+                    'image' => $g->banner ?: $g->thumbnail,
+                    'link' => route('gallery.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'latest_announcement' && Schema::hasTable('temple_web_announcements')) {
+            return TempleWebAnnouncement::query()
+                ->whereIn('status', ['published', 'active', 'dispatched'])
+                ->orderByDesc('is_pinned')
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['title', 'summary', 'action_url'])
+                ->map(fn (TempleWebAnnouncement $a): array => [
+                    'title' => $a->title,
+                    'subtitle' => $a->summary,
+                    'image' => null,
+                    'link' => $this->sanitizeUrl($a->action_url) ?? route('home.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'monastic_list' && Schema::hasTable('monastics')) {
+            return Monastic::query()
+                ->where('is_published', true)
+                ->orderBy('display_order')
+                ->orderBy('id')
+                ->limit($limit)
+                ->get(['dharma_name', 'role_at_temple', 'avatar'])
+                ->map(static fn (Monastic $m): array => [
+                    'title' => $m->dharma_name,
+                    'subtitle' => $m->role_at_temple,
+                    'image' => $m->avatar,
+                    'link' => route('monastic.index'),
+                ])
+                ->all();
+        }
+
+        if ($sourceType === 'charity_activity' && Schema::hasTable('charity_activities')) {
+            return CharityActivity::query()
+                ->whereIn('status', ['published', 'active', 'ongoing', 'upcoming'])
+                ->orderByDesc('id')
+                ->limit($limit)
+                ->get(['title', 'description', 'thumbnail', 'banner'])
+                ->map(static fn (CharityActivity $c): array => [
+                    'title' => $c->title,
+                    'subtitle' => $c->description,
+                    'image' => $c->banner ?: $c->thumbnail,
+                    'link' => route('home.index'),
                 ])
                 ->all();
         }

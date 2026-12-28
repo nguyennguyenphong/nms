@@ -21,6 +21,12 @@ export default function useHeroAdditionalColumns(): DataTableColumn<TempleHeroIt
         latest_news: t('templeHeroes.sourceTypes.latest_news'),
         upcoming_event: t('templeHeroes.sourceTypes.upcoming_event'),
         featured_retreat: t('templeHeroes.sourceTypes.featured_retreat'),
+        latest_dharma_voice: t('templeHeroes.sourceTypes.latest_dharma_voice'),
+        featured_scripture: t('templeHeroes.sourceTypes.featured_scripture'),
+        featured_gallery: t('templeHeroes.sourceTypes.featured_gallery'),
+        latest_announcement: t('templeHeroes.sourceTypes.latest_announcement'),
+        monastic_list: t('templeHeroes.sourceTypes.monastic_list'),
+        charity_activity: t('templeHeroes.sourceTypes.charity_activity'),
     };
 
     return [

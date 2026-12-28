@@ -85,5 +85,11 @@ return [
         'latest_news' => 'Tin tức mới nhất',
         'upcoming_event' => 'Sự kiện sắp tới',
         'featured_retreat' => 'Khóa tu nổi bật',
+        'latest_dharma_voice' => 'Pháp âm mới nhất',
+        'featured_scripture' => 'Kinh điển nổi bật',
+        'featured_gallery' => 'Thư viện hình ảnh',
+        'latest_announcement' => 'Thông báo Website',
+        'monastic_list' => 'Chư Tăng Ni',
+        'charity_activity' => 'Hoạt động từ thiện',
     ],
 ];

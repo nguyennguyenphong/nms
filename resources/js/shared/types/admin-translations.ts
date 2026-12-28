@@ -3809,6 +3809,12 @@ export interface AdminTranslations {
             latest_news: string;
             upcoming_event: string;
             featured_retreat: string;
+            latest_dharma_voice: string;
+            featured_scripture: string;
+            featured_gallery: string;
+            latest_announcement: string;
+            monastic_list: string;
+            charity_activity: string;
         };
     };
     volunteerTeams: {

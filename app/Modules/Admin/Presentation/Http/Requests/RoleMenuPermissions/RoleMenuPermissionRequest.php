@@ -69,7 +69,7 @@ class RoleMenuPermissionRequest extends BaseFormRequest
                 ->whereKey((int) $this->input('menu_id'))
                 ->first(['id', 'slug', 'link', 'guard_name']);
 
-            if ($menu !== null && $menu->guard_name !== 'admin') {
+            if ($menu !== null && ! in_array($menu->guard_name, ['admin', 'web'], true)) {
                 $validator->errors()->add('menu_id', trans('admin.roleMenuPermissions.adminGuardOnly'));
             }
 

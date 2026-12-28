@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Admin\Application\Services\TempleHero;
 
 use App\Helpers\DateTimeHelper;
+use App\Models\RoleMenuPermission;
 use App\Models\TempleHero;
 use App\Models\TempleMenu;
+use App\Modules\Admin\Presentation\Http\Requests\TempleHeroes\TempleHeroRequest;
 use App\Modules\User\Application\Services\Hero\TempleHeroDisplayService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -148,16 +150,37 @@ class TempleHeroAdminService
      */
     public function formOptions(): array
     {
-        $menus = TempleMenu::query()
+        $roleMenuIds = RoleMenuPermission::query()
+            ->where('can_view', true)
             ->where('is_active', true)
+            ->whereHas('role', static fn (Builder $q) => $q
+                ->whereIn('role_name', ['buddhist', 'user'])
+                ->where('is_active', true))
+            ->pluck('menu_id');
+
+        $menuRows = TempleMenu::query()
+            ->where('is_active', true)
+            ->where('guard_name', 'web')
+            ->when($roleMenuIds->isNotEmpty(), static fn (Builder $q) => $q->whereIn('id', $roleMenuIds))
+            ->orderBy('depth')
             ->orderBy('display_order')
-            ->get(['id', 'title', 'guard_name'])
-            ->map(static function (TempleMenu $m): array {
+            ->orderBy('id')
+            ->get(['id', 'parent_id', 'title', 'link']);
+
+        $byId = $menuRows->keyBy('id');
+
+        $menus = $menuRows
+            ->map(static function (TempleMenu $m) use ($byId): array {
                 $title = is_array($m->title) ? (string) ($m->title['vi'] ?? '') : (string) $m->title;
+                $parent = $m->parent_id !== null ? $byId->get($m->parent_id) : null;
+                $parentTitle = $parent instanceof TempleMenu
+                    ? (is_array($parent->title) ? (string) ($parent->title['vi'] ?? '') : (string) $parent->title)
+                    : '';
+                $label = $parentTitle !== '' ? "{$parentTitle} / {$title}" : $title;
 
                 return [
                     'value' => (string) $m->id,
-                    'label' => $m->guard_name ? "{$title} [{$m->guard_name}]" : $title,
+                    'label' => $m->link ? "{$label} ({$m->link})" : $label,
                 ];
             })
             ->values()
@@ -176,7 +199,7 @@ class TempleHeroAdminService
                 'value' => $sourceType,
                 'label' => trans("admin.templeHeroes.sourceTypes.{$sourceType}"),
             ],
-            ['manual', 'latest_news', 'upcoming_event', 'featured_retreat'],
+            TempleHeroRequest::VALID_SOURCE_TYPES,
         );
 
         return [

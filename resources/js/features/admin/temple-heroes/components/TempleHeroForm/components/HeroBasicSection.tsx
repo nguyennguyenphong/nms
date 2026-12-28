@@ -51,7 +51,6 @@ export default function HeroBasicSection({
                 </AppGrid.Col>
                 <AppGrid.Col span={12}>
                     <TextField
-                        required
                         label={t('templeHeroes.slug')}
                         placeholder={t('templeHeroes.slugPlaceholder')}
                         description={t('input.helptexts.slug')}

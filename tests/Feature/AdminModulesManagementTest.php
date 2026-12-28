@@ -416,19 +416,40 @@ test('role menu permissions enforce superadmin protection, admin guard validatio
         'is_system' => false,
     ]);
 
+    $apiMenu = TempleMenu::create([
+        'title' => ['vi' => 'Menu Test API', 'en' => 'API Test Menu'],
+        'slug' => 'menu-test-api-rmp',
+        'guard_name' => 'api',
+        'visibility' => 'all',
+        'type' => 'custom',
+        'target' => '_self',
+        'display_order' => 1,
+        'depth' => 0,
+        'is_active' => true,
+        'is_system' => false,
+    ]);
+
     $editorRole = Role::create([
         'role_name' => 'editor_rmp_test',
         'is_system' => false,
         'is_active' => true,
     ]);
 
-    // Reject non-admin guard menu assignment
+    // Reject unsupported guard (e.g. api) menu assignment
+    $this->post(route('admin.role-menu-permissions.store'), [
+        'role_id' => $editorRole->id,
+        'menu_id' => $apiMenu->id,
+        'can_view' => true,
+        'is_active' => true,
+    ])->assertSessionHasErrors('menu_id');
+
+    // Allow web guard menu assignment
     $this->post(route('admin.role-menu-permissions.store'), [
         'role_id' => $editorRole->id,
         'menu_id' => $webMenu->id,
         'can_view' => true,
         'is_active' => true,
-    ])->assertSessionHasErrors('menu_id');
+    ])->assertSessionHasNoErrors()->assertRedirect();
 
     // Create valid admin menu permission
     $this->post(route('admin.role-menu-permissions.store'), [

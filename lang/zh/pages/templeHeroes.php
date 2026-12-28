@@ -85,5 +85,11 @@ return [
         'latest_news' => '最新佛事新闻',
         'upcoming_event' => '即将举行的法会',
         'featured_retreat' => '精选禅修营',
+        'latest_dharma_voice' => '最新法音开示',
+        'featured_scripture' => '精选佛经经典',
+        'featured_gallery' => '寺院相册图库',
+        'latest_announcement' => '网站公告通知',
+        'monastic_list' => '常住僧众名录',
+        'charity_activity' => '慈善公益活动',
     ],
 ];

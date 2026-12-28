@@ -1125,72 +1125,49 @@
     "/build/assets/temple-gallery-qAEOe6T5.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/TempleHeroForm.tsx": [
-<<<<<<< HEAD
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroBasicSection.tsx": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroItemsSection.tsx": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroStyleSection.tsx": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/index.ts": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/hooks/index.ts": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/hooks/useTempleHeroForm.ts": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroForm/utils/getTempleHeroFormData.ts": [
-    "/build/assets/TempleHeroForm-BD8ndB2F.js"
-=======
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
-  ],
-  "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroBasicSection.tsx": [
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
-  ],
-  "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroItemsSection.tsx": [
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
-  ],
-  "resources/js/features/admin/temple-heroes/components/TempleHeroForm/components/HeroStyleSection.tsx": [
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
-  ],
-  "resources/js/features/admin/temple-heroes/components/TempleHeroForm/hooks/useTempleHeroForm.ts": [
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
-  ],
-  "resources/js/features/admin/temple-heroes/components/TempleHeroForm/utils/getTempleHeroFormData.ts": [
-    "/build/assets/TempleHeroForm-CE6pUXw3.js"
->>>>>>> 113-design-ui-for-buddhist-using-tailwind-main-and-man
+    "/build/assets/TempleHeroForm-OZnJijvo.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroStats.tsx": [
-    "/build/assets/TempleHeroStats-Pke-cfii.js"
+    "/build/assets/TempleHeroStats-CjAt3qEs.js"
   ],
   "resources/js/features/admin/temple-heroes/components/TempleHeroTable.tsx": [
-<<<<<<< HEAD
-    "/build/assets/TempleHeroTable-CwZIxNy6.js"
+    "/build/assets/TempleHeroTable-CNyZXXEm.js"
   ],
   "resources/js/features/admin/temple-heroes/constants.ts": [
-    "/build/assets/TempleHeroTable-CwZIxNy6.js"
+    "/build/assets/TempleHeroTable-CNyZXXEm.js"
   ],
   "resources/js/features/admin/temple-heroes/hooks/index.ts": [
-    "/build/assets/temple-heroes-DA3TRZT2.js"
+    "/build/assets/temple-heroes-qI8OX6Uf.js"
   ],
   "resources/js/features/admin/temple-heroes/hooks/useHeroAdditionalColumns.tsx": [
-    "/build/assets/temple-heroes-DA3TRZT2.js"
+    "/build/assets/temple-heroes-qI8OX6Uf.js"
   ],
   "resources/js/features/admin/temple-heroes/hooks/useHeroColumns.tsx": [
-    "/build/assets/temple-heroes-DA3TRZT2.js"
+    "/build/assets/temple-heroes-qI8OX6Uf.js"
   ],
   "resources/js/features/admin/temple-heroes/hooks/useTempleHero.ts": [
-    "/build/assets/temple-heroes-DA3TRZT2.js"
-=======
-    "/build/assets/TempleHeroTable-C0p0tkl8.js"
->>>>>>> 113-design-ui-for-buddhist-using-tailwind-main-and-man
+    "/build/assets/temple-heroes-qI8OX6Uf.js"
   ],
   "resources/js/features/admin/temple-info/components/TempleInfoForm/TempleInfoForm.tsx": [
     "/build/assets/TempleInfoForm-DdiE1pas.js"
@@ -2291,29 +2268,16 @@
     "/build/assets/show-CYvRd5ac.js"
   ],
   "resources/js/pages/admin/temple-heroes/create.tsx": [
-<<<<<<< HEAD
-    "/build/assets/create-CIGHsWu9.js"
+    "/build/assets/create-DsvbmgFB.js"
   ],
   "resources/js/pages/admin/temple-heroes/delete.tsx": [
-    "/build/assets/delete-BxPb_br8.js"
+    "/build/assets/delete-DREZa1Zi.js"
   ],
   "resources/js/pages/admin/temple-heroes/index.tsx": [
-    "/build/assets/temple-heroes-DA3TRZT2.js"
+    "/build/assets/temple-heroes-qI8OX6Uf.js"
   ],
   "resources/js/pages/admin/temple-heroes/show.tsx": [
-    "/build/assets/show-DWh51Px8.js"
-=======
-    "/build/assets/create-CU23RC9M.js"
-  ],
-  "resources/js/pages/admin/temple-heroes/delete.tsx": [
-    "/build/assets/delete-Bq8urvJe.js"
-  ],
-  "resources/js/pages/admin/temple-heroes/index.tsx": [
-    "/build/assets/temple-heroes-CgOy3R8f.js"
-  ],
-  "resources/js/pages/admin/temple-heroes/show.tsx": [
-    "/build/assets/show-g20EGp7F.js"
->>>>>>> 113-design-ui-for-buddhist-using-tailwind-main-and-man
+    "/build/assets/show-BxE_3y5n.js"
   ],
   "resources/js/pages/admin/temple-info/index.tsx": [
     "/build/assets/temple-info-rjUVY42o.js"

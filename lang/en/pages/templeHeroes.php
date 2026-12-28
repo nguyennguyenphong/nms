@@ -85,5 +85,11 @@ return [
         'latest_news' => 'Latest News',
         'upcoming_event' => 'Upcoming Events',
         'featured_retreat' => 'Featured Retreats',
+        'latest_dharma_voice' => 'Latest Dharma Voices',
+        'featured_scripture' => 'Featured Scriptures',
+        'featured_gallery' => 'Photo Gallery',
+        'latest_announcement' => 'Website Announcements',
+        'monastic_list' => 'Monastics',
+        'charity_activity' => 'Charity Activities',
     ],
 ];

@@ -198,7 +198,8 @@ class RoleMenuPermissionService
             ->all();
 
         $menuRows = TempleMenu::query()
-            ->where('guard_name', 'admin')
+            ->whereIn('guard_name', ['admin', 'web'])
+            ->orderBy('guard_name')
             ->orderBy('depth')
             ->orderBy('display_order')
             ->orderBy('id')
@@ -217,7 +218,7 @@ class RoleMenuPermissionService
 
             $menus[] = [
                 'value' => (string) $menu->id,
-                'label' => $parentPrefix.$this->extractMenuTitle($menu->title).' ('.$menu->slug.')',
+                'label' => "[{$menu->guard_name}] ".$parentPrefix.$this->extractMenuTitle($menu->title).' ('.$menu->slug.')',
                 'description' => (string) ($menu->link ?: $menu->slug),
             ];
         }
