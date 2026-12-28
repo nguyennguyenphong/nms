@@ -332,6 +332,9 @@ class HandleInertiaRequests extends Middleware
             'authConfirmPasswordPost' => route('admin.auth.confirmPassword.post'),
             'authResendOtp' => route('admin.auth.resendOtp'),
             'localeSwitch' => route('lang.switch'),
+            'settings' => route('admin.account.settings'),
+            'appearance' => route('admin.setting.index', ['group' => 'appearance']),
+            'security' => route('admin.account.security'),
         ];
     }
 

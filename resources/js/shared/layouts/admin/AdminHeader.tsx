@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import {
     Avatar,
+    Box,
     Burger,
     Group,
     Menu,
     ActionIcon,
     Image,
+    Stack,
+    UnstyledButton,
     useComputedColorScheme,
     useMantineColorScheme,
 } from '@mantine/core';
@@ -16,7 +19,6 @@ import type { AdminSharedProps } from '@/shared/types/admin';
 import LanguageSwitcher from '@/shared/ui/navigation/LanguageSwitcher';
 import NotificationBell from '@/shared/ui/navigation/NotificationBell/NotificationBell';
 import TextField from '@/shared/ui/forms/TextField';
-import AppButton from '@/shared/ui/actions/AppButton';
 import { useTranslation } from '@/shared/i18n';
 import Tooltip from '@/shared/ui/overlays/Tooltip';
 import ConfirmDialog from '@/shared/ui/overlays/ConfirmDialog';
@@ -57,6 +59,7 @@ export default function AdminHeader({
     const templeName = admin.templeInfo?.name?.trim() || 'NMS';
     const templeSlogan = admin.templeInfo?.slogan?.trim() || title;
     const [opened, { open, close }] = useDisclosure(false);
+    const [menuOpened, setMenuOpened] = useState(false);
 
     const { setColorScheme } = useMantineColorScheme();
     const computedColorScheme = useComputedColorScheme('light', {
@@ -214,48 +217,107 @@ export default function AdminHeader({
                         </ActionIcon>
                     </Tooltip>
 
-                    <Menu position="bottom-end" width={200} trigger="hover" withinPortal>
+                    <Menu
+                        position="bottom-end"
+                        width={248}
+                        trigger="click-hover"
+                        openDelay={80}
+                        closeDelay={180}
+                        shadow="md"
+                        radius="md"
+                        withinPortal
+                        opened={menuOpened}
+                        onChange={setMenuOpened}
+                    >
                         <Menu.Target>
-                            <AppButton variant="default" p={6}>
-                                <Group gap="xs" wrap="nowrap">
-                                    <Avatar color="blue" radius="xl" size={34}>
-                                        {initials}
-                                    </Avatar>
+                            <UnstyledButton
+                                aria-label={username}
+                                className="flex items-center gap-2 transition-colors hover:bg-[var(--mantine-color-default-hover)]"
+                                style={{
+                                    height: 34,
+                                    padding: '0 10px 0 6px',
+                                    borderRadius: 'var(--mantine-radius-default)',
+                                    border: '1px solid var(--mantine-color-default-border)',
+                                    backgroundColor: 'var(--mantine-color-default)',
+                                }}
+                            >
+                                <Avatar
+                                    color="blue"
+                                    variant="filled"
+                                    radius="xl"
+                                    size={24}
+                                >
+                                    {initials}
+                                </Avatar>
 
-                                    <AppText size="sm" fw={600} visibleFrom="sm" lineClamp={1}>
-                                        {username}
-                                    </AppText>
+                                <AppText
+                                    size="sm"
+                                    fw={600}
+                                    visibleFrom="sm"
+                                    lineClamp={1}
+                                    className="max-w-[140px]"
+                                >
+                                    {username}
+                                </AppText>
 
+                                <span
+                                    className="inline-flex transition-transform duration-200"
+                                    style={{
+                                        transform: menuOpened
+                                            ? 'rotate(180deg)'
+                                            : 'rotate(0deg)',
+                                    }}
+                                >
                                     <Icon name="chevronDown" size={14} />
-                                </Group>
-                            </AppButton>
+                                </span>
+                            </UnstyledButton>
                         </Menu.Target>
 
-                        <Menu.Dropdown>
-                            {admin.user?.email && (
-                                <Menu.Label>{admin.user.username}</Menu.Label>
-                            )}
+                        <Menu.Dropdown p={6}>
+                            <Box
+                                className="mb-1 flex items-center gap-2.5 rounded-md px-2.5 py-2"
+                                style={{
+                                    border: '1px solid var(--mantine-color-default-border)',
+                                    backgroundColor: 'var(--mantine-color-default-hover)',
+                                }}
+                            >
+                                <Avatar
+                                    color="blue"
+                                    variant="filled"
+                                    radius="xl"
+                                    size={34}
+                                >
+                                    {initials}
+                                </Avatar>
+                                <Stack gap={0} miw={0} className="flex-1">
+                                    <AppText size="sm" fw={600} truncate>
+                                        {username}
+                                    </AppText>
+                                    {admin.user?.email && (
+                                        <AppText size="xs" c="dimmed" truncate>
+                                            {admin.user.email}
+                                        </AppText>
+                                    )}
+                                </Stack>
+                            </Box>
+
+                            <Menu.Divider />
 
                             <Menu.Item
                                 leftSection={<Icon name="settings" size={16} />}
-                                onClick={() => router.post(admin.routes.settings)}
+                                onClick={() => router.visit(admin.routes.settings)}
                             >
                                 {t('layout.header.settings')}
                             </Menu.Item>
 
                             <Menu.Item
-                                leftSection={<Icon name="sunMoon" size={16} />}
-                                onClick={() => router.post(admin.routes.appearance)}
-                            >
-                                {t('layout.header.appearance')}
-                            </Menu.Item>
-
-                            <Menu.Item
                                 leftSection={<Icon name="shieldCheck" size={16} />}
-                                onClick={() => router.post(admin.routes.security)}
+                                onClick={() => router.visit(admin.routes.security)}
                             >
                                 {t('layout.header.security')}
                             </Menu.Item>
+
+                            <Menu.Divider />
 
                             <Menu.Item
                                 color="red"

@@ -219,6 +219,16 @@ export interface AdminTranslations {
         commentModerationDescription: string;
         commentReplyTitle: string;
         commentReplyDescription: string;
+        accountPasswordTitle: string;
+        accountPasswordDescription: string;
+        accountTwoFactorTitle: string;
+        accountTwoFactorDescription: string;
+        accountSessionsTitle: string;
+        accountSessionsDescription: string;
+        accountProfileTitle: string;
+        accountProfileDescription: string;
+        accountAvatarTitle: string;
+        accountAvatarDescription: string;
     };
     errors: {
         "401": {
@@ -705,6 +715,10 @@ export interface AdminTranslations {
         commentsCreateTitle: string;
         commentsCreateDescription: string;
         commentsShowDescription: string;
+        accountSecurityTitle: string;
+        accountSecurityDescription: string;
+        accountSettingsTitle: string;
+        accountSettingsDescription: string;
         dashboardTitle: string;
         dashboardDescription: string;
         templeEventCategoryTitle: string;
@@ -1042,6 +1056,8 @@ export interface AdminTranslations {
             createFaq: string;
             comments: string;
             createComment: string;
+            accountSecurity: string;
+            accountSettings: string;
             createTempleHero: string;
             templeNotificationCampaign: string;
             createTempleNotificationCampaign: string;
@@ -3954,6 +3970,49 @@ export interface AdminTranslations {
             temple_gallery: string;
             charity_activity: string;
         };
+    };
+    accountSecurity: {
+        currentPassword: string;
+        currentPasswordPlaceholder: string;
+        newPassword: string;
+        newPasswordPlaceholder: string;
+        confirmPassword: string;
+        confirmPasswordPlaceholder: string;
+        updatePassword: string;
+        passwordUpdated: string;
+        passwordMustDiffer: string;
+        twoFactorTitle: string;
+        twoFactorDescription: string;
+        twoFactorEnabled: string;
+        twoFactorDisabled: string;
+        twoFactorToggleLabel: string;
+        twoFactorSave: string;
+        twoFactorEnabledMsg: string;
+        twoFactorDisabledMsg: string;
+        sessionsEmpty: string;
+        currentSession: string;
+        revokeSession: string;
+        sessionRevoked: string;
+        cannotRevokeCurrentSession: string;
+        lastActivity: string;
+        ipAddress: string;
+        lastLogin: string;
+    };
+    accountSettings: {
+        username: string;
+        usernamePlaceholder: string;
+        email: string;
+        emailPlaceholder: string;
+        phone: string;
+        phonePlaceholder: string;
+        avatar: string;
+        avatarDescription: string;
+        lastLoginAt: string;
+        lastLoginIp: string;
+        noValue: string;
+        saveProfile: string;
+        updatedSuccess: string;
+        updateFailed: string;
     };
     volunteerTeams: {
         total: string;

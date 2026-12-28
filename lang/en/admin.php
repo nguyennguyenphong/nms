@@ -61,6 +61,8 @@ return [
     'templeHeroes' => require __DIR__.'/pages/templeHeroes.php',
     'faqs' => require __DIR__.'/pages/faqs.php',
     'comments' => require __DIR__.'/pages/comments.php',
+    'accountSecurity' => require __DIR__.'/pages/accountSecurity.php',
+    'accountSettings' => require __DIR__.'/pages/accountSettings.php',
     'volunteerTeams' => require __DIR__.'/pages/volunteerTeams.php',
     'volunteerTeamMembers' => require __DIR__.'/pages/volunteerTeamMembers.php',
     'volunteerAssignments' => require __DIR__.'/pages/volunteerAssignments.php',
