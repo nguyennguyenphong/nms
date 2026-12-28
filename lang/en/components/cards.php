@@ -192,7 +192,7 @@ return [
     'commentReplyTitle' => 'Reply to Comment',
     'commentReplyDescription' => 'View existing replies and post an official administrator response.',
     'accountPasswordTitle' => 'Change Password',
-    'accountPasswordDescription' => 'Use a strong password with uppercase, lowercase letters, and numbers.',
+    'accountPasswordDescription' => 'Password must be 8-20 characters long and include uppercase, lowercase letters, numbers, and special characters.',
     'accountTwoFactorTitle' => 'Two-Factor Authentication (2FA)',
     'accountTwoFactorDescription' => 'Add an extra layer of protection with email OTP codes on sign-in.',
     'accountSessionsTitle' => 'Active Sessions',

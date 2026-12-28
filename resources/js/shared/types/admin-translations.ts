@@ -3992,7 +3992,14 @@ export interface AdminTranslations {
         sessionsEmpty: string;
         currentSession: string;
         revokeSession: string;
+        revokeAllSessions: string;
+        revokeAllSessionsConfirmTitle: string;
+        revokeAllSessionsConfirmMessage: string;
+        revokeAllSessionsConfirmButton: string;
+        cancel: string;
         sessionRevoked: string;
+        allSessionsRevoked: string;
+        noOtherSessionsToRevoke: string;
         cannotRevokeCurrentSession: string;
         lastActivity: string;
         ipAddress: string;

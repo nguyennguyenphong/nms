@@ -19,6 +19,9 @@ Route::prefix('account')->as('account.')->group(function () {
     Route::put('/security/two-factor', [AccountSecurityController::class, 'toggleTwoFactor'])
         ->middleware('throttle:10,1')
         ->name('security.two-factor');
+    Route::delete('/security/sessions', [AccountSecurityController::class, 'revokeAllSessions'])
+        ->middleware('throttle:10,1')
+        ->name('security.sessions.revoke-all');
     Route::delete('/security/sessions/{sessionId}', [AccountSecurityController::class, 'revokeSession'])
         ->where('sessionId', '[A-Za-z0-9_-]+')
         ->name('security.sessions.revoke');

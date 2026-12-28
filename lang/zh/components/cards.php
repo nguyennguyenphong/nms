@@ -192,7 +192,7 @@ return [
     'commentReplyTitle' => '回复评论',
     'commentReplyDescription' => '查看现有回复并发布管理员官方回复。',
     'accountPasswordTitle' => '修改登录密码',
-    'accountPasswordDescription' => '请使用包含大小写字母和数字的强密码保护管理员账号。',
+    'accountPasswordDescription' => '密码长度需为 8-20 位，且必须包含大小写字母、数字和特殊字符。',
     'accountTwoFactorTitle' => '双因素认证 (2FA)',
     'accountTwoFactorDescription' => '在登录时通过邮箱 OTP 验证码提供额外安全保护。',
     'accountSessionsTitle' => '活跃登录会话',

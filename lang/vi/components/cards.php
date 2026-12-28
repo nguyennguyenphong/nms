@@ -192,7 +192,7 @@ return [
     'commentReplyTitle' => 'Trả lời bình luận',
     'commentReplyDescription' => 'Xem các phản hồi hiện có và gửi câu trả lời chính thức từ ban quản trị.',
     'accountPasswordTitle' => 'Đổi mật khẩu đăng nhập',
-    'accountPasswordDescription' => 'Sử dụng mật khẩu mạnh gồm chữ hoa, chữ thường và số để bảo vệ tài khoản quản trị.',
+    'accountPasswordDescription' => 'Mật khẩu phải từ 8–20 ký tự, bao gồm chữ cái in hoa, in thường, chữ số và ký tự đặc biệt.',
     'accountTwoFactorTitle' => 'Xác thực hai bước (2FA)',
     'accountTwoFactorDescription' => 'Tăng cường bảo vệ tài khoản bằng mã xác thực OTP qua email khi đăng nhập.',
     'accountSessionsTitle' => 'Phiên đăng nhập đang hoạt động',

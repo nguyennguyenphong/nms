@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -64,12 +65,36 @@ test('admin can view and update own account settings', function () {
         'username' => 'updated_admin',
         'email' => 'updated_admin@example.com',
         'phone' => '0901234567',
-    ])->assertSessionHasNoErrors()->assertRedirect();
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'success')
+        ->assertSessionHas('message', trans('admin.accountSettings.updatedSuccess'))
+        ->assertRedirect();
 
     $this->user->refresh();
     expect($this->user->username)->toBe('updated_admin')
         ->and($this->user->email)->toBe('updated_admin@example.com')
         ->and($this->user->phone)->toBe('0901234567');
+
+    $this->put(route('admin.account.settings.update'), [
+        'username' => 'updated_admin',
+        'email' => 'updated_admin@example.com',
+        'phone' => '0901234567',
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'info')
+        ->assertSessionHas('message', trans('admin.messages.noChanges'))
+        ->assertRedirect();
+});
+
+test('admin password update enforces 8 to 20 chars with letters, mixed case, numbers, and symbols', function () {
+    $this->withoutMiddleware(ThrottleRequests::class);
+
+    foreach (['NewPass123', 'newpass123!', 'NEWPASS123!', 'NewPass!@#', 'Np1!', 'NewPass123!TooLongPassword'] as $invalidPassword) {
+        $this->put(route('admin.account.security.password'), [
+            'current_password' => 'OldPass123!',
+            'password' => $invalidPassword,
+            'password_confirmation' => $invalidPassword,
+        ])->assertSessionHasErrors('password');
+    }
 });
 
 test('admin can update own password after verifying current password', function () {
@@ -83,7 +108,10 @@ test('admin can update own password after verifying current password', function 
         'current_password' => 'OldPass123!',
         'password' => 'NewPass123!',
         'password_confirmation' => 'NewPass123!',
-    ])->assertSessionHasNoErrors()->assertRedirect();
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'success')
+        ->assertSessionHas('message', trans('admin.accountSecurity.passwordUpdated'))
+        ->assertRedirect();
 
     $this->user->refresh();
     expect(Hash::check('NewPass123!', $this->user->password))->toBeTrue();
@@ -93,10 +121,21 @@ test('admin can toggle own two-factor authentication with password confirmation'
     $this->put(route('admin.account.security.two-factor'), [
         'two_factor_enabled' => true,
         'current_password' => 'OldPass123!',
-    ])->assertSessionHasNoErrors()->assertRedirect();
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'success')
+        ->assertSessionHas('message', trans('admin.accountSecurity.twoFactorEnabledMsg'))
+        ->assertRedirect();
 
     $this->user->refresh();
     expect($this->user->two_factor_enabled)->toBeTrue();
+
+    $this->put(route('admin.account.security.two-factor'), [
+        'two_factor_enabled' => true,
+        'current_password' => 'OldPass123!',
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('type', 'info')
+        ->assertSessionHas('message', trans('admin.messages.noChanges'))
+        ->assertRedirect();
 });
 
 test('admin can revoke own other session and cannot revoke another users session', function () {
@@ -130,4 +169,49 @@ test('admin can revoke own other session and cannot revoke another users session
 
     $otherSession->refresh();
     expect($otherSession->revoked_at)->toBeNull();
+});
+
+test('admin can revoke all other active sessions at once', function () {
+    $sessionOne = UserSession::query()->create([
+        'id' => 'other-device-one',
+        'user_id' => $this->user->id,
+        'ip_address' => '127.0.0.1',
+        'user_agent' => 'DeviceOne/1.0',
+        'payload' => '',
+        'last_activity' => time(),
+    ]);
+
+    $sessionTwo = UserSession::query()->create([
+        'id' => 'other-device-two',
+        'user_id' => $this->user->id,
+        'ip_address' => '127.0.0.2',
+        'user_agent' => 'DeviceTwo/1.0',
+        'payload' => '',
+        'last_activity' => time(),
+    ]);
+
+    $otherUser = User::factory()->create();
+    $otherSession = UserSession::query()->create([
+        'id' => 'foreign-device',
+        'user_id' => $otherUser->id,
+        'ip_address' => '10.0.0.9',
+        'user_agent' => 'Foreign/1.0',
+        'payload' => '',
+        'last_activity' => time(),
+    ]);
+
+    $this->delete(route('admin.account.security.sessions.revoke-all'))
+        ->assertSessionHas('type', 'success')
+        ->assertSessionHas('message', trans('admin.accountSecurity.allSessionsRevoked'))
+        ->assertRedirect(route('admin.auth.login'));
+
+    $this->assertGuest('admin');
+
+    $sessionOne->refresh();
+    $sessionTwo->refresh();
+    $otherSession->refresh();
+
+    expect($sessionOne->revoked_at)->not->toBeNull()
+        ->and($sessionTwo->revoked_at)->not->toBeNull()
+        ->and($otherSession->revoked_at)->toBeNull();
 });
