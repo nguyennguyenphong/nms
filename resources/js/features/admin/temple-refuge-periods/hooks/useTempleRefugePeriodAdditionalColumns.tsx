@@ -38,7 +38,7 @@ export function useTempleRefugePeriodAdditionalColumns(): DataTableColumn<Temple
             },
             {
                 accessor: 'created_by_name',
-                title: t('common.createdBy'),
+                title: t('table.createdBy'),
                 sortable: false,
                 toggleable: true,
                 defaultToggle: false,
@@ -47,7 +47,7 @@ export function useTempleRefugePeriodAdditionalColumns(): DataTableColumn<Temple
             },
             {
                 accessor: 'updated_by_name',
-                title: t('common.updatedBy'),
+                title: t('table.updatedBy'),
                 sortable: false,
                 toggleable: true,
                 defaultToggle: false,

@@ -13,6 +13,7 @@ export interface AdminTranslations {
         confirm: string;
         viewAll: string;
         backToList: string;
+        back: string;
         delete: string;
         scrollToTop: string;
         edit: string;
@@ -22,7 +23,6 @@ export interface AdminTranslations {
         resetColumns: string;
         create: string;
         appAction: string;
-        insertYoutube: string;
         update: string;
         yes: string;
         no: string;
@@ -261,6 +261,7 @@ export interface AdminTranslations {
             title: string;
             description: string;
         };
+        boundaryTitle: string;
         actions: {
             goBack: string;
             goHome: string;
@@ -615,6 +616,7 @@ export interface AdminTranslations {
         ifEmailBelongToAdmin: string;
         pleaseEnterEmail: string;
         verifyOtpSuccess: string;
+        resendOtpSuccess: string;
         doItAgain: string;
         changePasswordSuccess: string;
         created: string;
@@ -1158,6 +1160,8 @@ export interface AdminTranslations {
         index: string;
         createdAt: string;
         updatedAt: string;
+        createdBy: string;
+        updatedBy: string;
         actions: string;
     };
     validation: {
@@ -1171,6 +1175,7 @@ export interface AdminTranslations {
         otpExpired: string;
         tooManyAttempts: string;
         otpIncorrect: string;
+        otpInvalid: string;
         verifyOtpBeforeResetPassword: string;
         rateLimited: string;
         duplicateFile: string;
@@ -1184,9 +1189,14 @@ export interface AdminTranslations {
         richTextEditorNotReady: string;
         required: string;
         string: string;
+        array: string;
+        min: string;
+        min8: string;
         min5: string;
         min3: string;
         max255: string;
+        max1000: string;
+        max51200: string;
         integer: string;
         min1: string;
         boolean: string;
@@ -1232,6 +1242,16 @@ export interface AdminTranslations {
         abbotDeathAfterOrdination: string;
         abbotTenureStartAfterBirth: string;
         abbotTenureEndAfterStart: string;
+    };
+    invalidData: string;
+    invalidUpdateData: string;
+    login: {
+        validation: {
+            email_required: string;
+            email_invalid: string;
+            password_required: string;
+            password_min: string;
+        };
     };
     dashboard: {
         userRegistrationTitle: string;

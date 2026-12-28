@@ -14,6 +14,16 @@ return [
     'stats' => require __DIR__.'/components/stats.php',
     'table' => require __DIR__.'/components/table.php',
     'validation' => require __DIR__.'/components/validation.php',
+    'invalidData' => '输入数据无效。',
+    'invalidUpdateData' => '更新数据无效。',
+    'login' => [
+        'validation' => [
+            'email_required' => '请输入电子邮箱。',
+            'email_invalid' => '电子邮箱格式无效。',
+            'password_required' => '请输入密码。',
+            'password_min' => '密码至少需要 :min 个字符。',
+        ],
+    ],
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
     'retreat' => require __DIR__.'/pages/retreat.php',

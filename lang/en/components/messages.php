@@ -7,6 +7,7 @@ return [
     'ifEmailBelongToAdmin' => 'If the email belongs to an admin account, a verification code will be sent to that address.',
     'pleaseEnterEmail' => 'Please enter the password recovery email first.',
     'verifyOtpSuccess' => 'The OTP is correct. Please set a new password.',
+    'resendOtpSuccess' => 'A new OTP code has been sent to your email.',
     'doItAgain' => 'Please repeat the password recovery process.',
     'changePasswordSuccess' => 'Password changed successfully. Please log in with the new password.',
     'created' => 'The resource has been created successfully.',

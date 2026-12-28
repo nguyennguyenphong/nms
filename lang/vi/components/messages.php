@@ -7,6 +7,7 @@ return [
     'ifEmailBelongToAdmin' => 'Nếu email thuộc về tài khoản quản trị viên, mã xác thực sẽ được gửi đến địa chỉ đó.',
     'pleaseEnterEmail' => 'Vui lòng nhập email khôi phục mật khẩu trước.',
     'verifyOtpSuccess' => 'Mã OTP chính xác. Vui lòng đặt mật khẩu mới.',
+    'resendOtpSuccess' => 'Mã OTP mới đã được gửi đến email của bạn.',
     'doItAgain' => 'Vui lòng thực hiện lại quy trình khôi phục mật khẩu.',
     'changePasswordSuccess' => 'Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.',
     'created' => 'Tài nguyên đã được tạo thành công.',

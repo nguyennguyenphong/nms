@@ -33,7 +33,7 @@ export default function TempleEventDelete({
     }
 
     return (
-        <AdminLayout title={t("layout.deleteEventTitle", { name: item.title })}>
+        <AdminLayout title={t("pageHeader.deleteEventTitle", { name: item.title })}>
             <AppStack>
                 <PageHeader
                     title={t("pageHeader.deleteEventTitle", { name: item.title })}

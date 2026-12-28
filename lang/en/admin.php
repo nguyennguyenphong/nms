@@ -14,6 +14,16 @@ return [
     'stats' => require __DIR__.'/components/stats.php',
     'table' => require __DIR__.'/components/table.php',
     'validation' => require __DIR__.'/components/validation.php',
+    'invalidData' => 'The provided input data is invalid.',
+    'invalidUpdateData' => 'The provided update data is invalid.',
+    'login' => [
+        'validation' => [
+            'email_required' => 'Please enter your email address.',
+            'email_invalid' => 'Please enter a valid email address.',
+            'password_required' => 'Please enter your password.',
+            'password_min' => 'Password must be at least :min characters.',
+        ],
+    ],
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
     'retreat' => require __DIR__.'/pages/retreat.php',

@@ -161,7 +161,7 @@ class TempleHeroRequest extends BaseFormRequest
             }
 
             if (! is_string($value)) {
-                $fail(trans('validation.string', ['attribute' => $attribute]));
+                $fail(trans('admin.validation.string', ['attribute' => $attribute]));
 
                 return;
             }

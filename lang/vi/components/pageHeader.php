@@ -369,6 +369,7 @@ return [
         'templeNotificationLog' => 'Nhật ký thông báo',
         'retreatCategories' => 'Danh mục khóa tu',
         'createRetreatCategory' => 'Tạo danh mục khóa tu',
+        'retreat' => 'Khóa tu',
         'createRetreat' => 'Tạo khóa tu',
         'donationFunds' => 'Quỹ thiện nguyện',
         'createDonationFund' => 'Tạo quỹ thiện nguyện',

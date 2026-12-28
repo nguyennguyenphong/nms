@@ -112,6 +112,7 @@ return [
         'templeNewsCategoryName' => 'Nhập tên danh mục tin tức',
         'templeNotificationCategoryName' => 'Nhập tên danh mục thông báo',
         'parentNotificationCategory' => 'Chọn danh mục cha (tối đa 3 cấp)',
+        'retreatCategoryName' => 'Nhập tên danh mục khóa tu',
         'dharmaVoiceTitle' => 'Nhập tiêu đề bài pháp âm',
         'dharmaVoiceCategory' => 'Chọn danh mục pháp âm',
         'dharmaVoiceType' => 'Chọn định dạng phương tiện',

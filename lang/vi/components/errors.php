@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'boundaryTitle' => 'Đã xảy ra lỗi khi tải nội dung',
     'actions' => [
         'goBack' => 'Quay lại',
         'goHome' => 'Trang chủ',

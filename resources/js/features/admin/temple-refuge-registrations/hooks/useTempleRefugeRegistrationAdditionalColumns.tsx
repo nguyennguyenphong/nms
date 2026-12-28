@@ -47,7 +47,7 @@ export function useTempleRefugeRegistrationAdditionalColumns(): DataTableColumn<
             },
             {
                 accessor: 'created_by_name',
-                title: t('common.createdBy'),
+                title: t('table.createdBy'),
                 sortable: false,
                 toggleable: true,
                 defaultToggle: false,
@@ -56,7 +56,7 @@ export function useTempleRefugeRegistrationAdditionalColumns(): DataTableColumn<
             },
             {
                 accessor: 'updated_by_name',
-                title: t('common.updatedBy'),
+                title: t('table.updatedBy'),
                 sortable: false,
                 toggleable: true,
                 defaultToggle: false,

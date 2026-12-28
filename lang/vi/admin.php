@@ -14,6 +14,16 @@ return [
     'stats' => require __DIR__.'/components/stats.php',
     'table' => require __DIR__.'/components/table.php',
     'validation' => require __DIR__.'/components/validation.php',
+    'invalidData' => 'Dữ liệu đầu vào không hợp lệ.',
+    'invalidUpdateData' => 'Dữ liệu cập nhật không hợp lệ.',
+    'login' => [
+        'validation' => [
+            'email_required' => 'Vui lòng nhập địa chỉ email.',
+            'email_invalid' => 'Địa chỉ email không hợp lệ.',
+            'password_required' => 'Vui lòng nhập mật khẩu.',
+            'password_min' => 'Mật khẩu phải có ít nhất :min ký tự.',
+        ],
+    ],
     // Pages
     'dashboard' => require __DIR__.'/pages/dashboard.php',
     'retreat' => require __DIR__.'/pages/retreat.php',

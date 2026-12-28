@@ -7,6 +7,7 @@ return [
     'ifEmailBelongToAdmin' => '如果该邮箱属于管理员账号，验证码将发送至该地址。',
     'pleaseEnterEmail' => '请先输入用于找回密码的电子邮箱。',
     'verifyOtpSuccess' => '验证码正确，请设置新密码。',
+    'resendOtpSuccess' => '新的验证码已发送至您的邮箱。',
     'doItAgain' => '请重新进行密码找回流程。',
     'changePasswordSuccess' => '密码修改成功，请使用新密码登录。',
     'created' => '资源已成功创建。',

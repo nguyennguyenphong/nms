@@ -29,9 +29,7 @@ export default function ErrorBoundaryFallback({
                 <AppGroup gap="xs">
                     <Icon name="alertTriangle" size={18} />
                     <AppText fw={600} size="sm">
-                        {t('errors.somethingWentWrong', {
-                            defaultValue: 'Đã xảy ra lỗi khi tải nội dung',
-                        })}
+                        {t('errors.boundaryTitle')}
                     </AppText>
                 </AppGroup>
 
@@ -48,16 +46,14 @@ export default function ErrorBoundaryFallback({
                         leftSection={<Icon name="refresh" size={14} />}
                         onClick={onReset}
                     >
-                        {t('actions.retry', { defaultValue: 'Thử lại' })}
+                        {t('errors.actions.retry')}
                     </AppButton>
                     <AppButton
                         size="xs"
                         variant="default"
                         onClick={handleReload}
                     >
-                        {t('actions.reloadPage', {
-                            defaultValue: 'Tải lại trang',
-                        })}
+                        {t('errors.actions.reload')}
                     </AppButton>
                 </AppGroup>
             </AppStack>

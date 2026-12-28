@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'boundaryTitle' => 'Failed to load content',
     'actions' => [
         'goBack' => 'Go Back',
         'goHome' => 'Go Home',

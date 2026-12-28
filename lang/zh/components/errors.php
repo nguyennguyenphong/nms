@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'boundaryTitle' => '加载内容时发生错误',
     'actions' => [
         'goBack' => '返回',
         'goHome' => '返回首页',
